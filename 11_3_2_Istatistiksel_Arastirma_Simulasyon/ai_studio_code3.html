@@ -1,0 +1,1224 @@
+--- START OF FILE index.html ---
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İstatistiksel Araştırma Süreci - Eleştirel Denetim Simülasyonu</title>
+    <!-- Derlenmiş ve warning-free kararlı Tailwind CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <!-- Chart.js Kütüphanesi -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* İtalik karakterlerin tamamen kaldırılması */
+        * {
+            font-style: normal !important;
+        }
+
+        /* ===== TEMA DEĞİŞKENLERİ VE ÖZEL STİLLER ===== */
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-card: #f1f5f9;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent: #4f46e5;
+            --border: #cbd5e1;
+            --shadow: rgba(0, 0, 0, 0.05);
+        }
+
+        html.dark {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #0f172a;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent: #818cf8;
+            --border: #334155;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .custom-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px var(--shadow);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        /* Karanlık mod uyumluluk garantisi */
+        html.dark body {
+            background-color: #0f172a !important;
+            color: #f8fafc !important;
+        }
+        html.dark .custom-card {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+        html.dark .bg-gray-50, html.dark .bg-gray-100 {
+            background-color: #0f172a !important;
+        }
+        html.dark .bg-white {
+            background-color: #1e293b !important;
+        }
+        html.dark .border-gray-200, html.dark .border-gray-300 {
+            border-color: #334155 !important;
+        }
+        html.dark .text-gray-600, html.dark .text-gray-550 {
+            color: #94a3b8 !important;
+        }
+        html.dark .text-gray-700 {
+            color: #cbd5e1 !important;
+        }
+        html.dark .text-gray-800 {
+            color: #f8fafc !important;
+        }
+        html.dark .bg-indigo-50, html.dark .bg-green-50, html.dark .bg-yellow-50 {
+            background-color: #1e1b4b !important;
+            color: #e0e7ff !important;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* GÜVENLİ DİYALOG PENCERESİ CSS YAPISI */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(4px);
+        }
+
+        .dialog-overlay.active {
+            display: flex !important;
+        }
+
+        .dialog-box {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            max-width: 650px;
+            width: 90%;
+            max-height: 80vh;
+            border-radius: 16px;
+            padding: 24px;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        html.dark .dialog-box {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+            color: #f8fafc !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col" id="app-body">
+
+    <!-- Giriş Bilgilendirme Ekranı (Onboarding Dialog) -->
+    <div class="dialog-overlay active" id="introDialog">
+        <div class="dialog-box">
+            <h2 class="text-xl font-bold text-indigo-600 mb-3">🎯 İstatistiksel Değerlendirme Simülasyonu</h2>
+            <div class="text-sm space-y-4 text-gray-600 dark:text-gray-300">
+                <p>Bu simülasyonda bir <strong>"Veri Denetçisi"</strong> rolünü üstleneceksiniz. Göreviniz, diğer araştırmacıların sunduğu iki nicel değişkenli istatistiksel sonuç, yorum ve gelecek tahminlerini eleştirel gözle incelemektir.</p>
+                
+                <div>
+                    <h3 class="font-bold text-gray-800 dark:text-white mb-2">🌍 Denetleyeceğiniz Sanal Araştırmalar</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>1. Aşama (Arda'nın Raporu):</strong> Haftalık spor süresi ve sağlıklı beslenme harcamaları araştırmasında verilerin güvenilirliği ve seçim şeklinin sonuçları nasıl etkilediğini görme.</li>
+                        <li><strong>2. Aşama (Selin'in Grafiği):</strong> Kafein ve odaklanma süresi serpme diyagramında, sıra dışı (uç) değerlerin genel eğilim üzerindeki saptırıcı etkisini analiz etme.</li>
+                        <li><strong>3. Aşama (Kaan'ın Tahmini):</strong> Şarj istasyonu gelirleri zaman serisinde, geçici kriz dönemlerindeki ani düşüşlerin gelecek hedef tahminlerine etkisini arındırma.</li>
+                        <li><strong>4. Aşama (Değerlendirme):</strong> Çeşitli hakemlik senaryolarıyla edindiğiniz eleştirel bakış açısını test etme.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-indigo-50 p-3 rounded text-xs leading-relaxed text-indigo-900">
+                    <strong>💡 Kazanım Odağı (MAT.11.3.2):</strong> Başkalarının sunduğu nicel verilerin elde edilme yöntemlerini, yanlılık durumlarını, uç değer saptırmalarını ve eksik temellendirmelerini analiz ederek hatalı yorumları ayıklamaktır.
+                </div>
+            </div>
+            <div class="flex justify-end mt-6">
+                <button onclick="closeIntro()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-lg text-sm transition">
+                    Simülasyonu Başlat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ortak Bilgilendirme Diyalog Kutusu -->
+    <div class="dialog-overlay" id="helpDialog">
+        <div class="dialog-box">
+            <h2 class="text-lg font-bold text-indigo-600 mb-3" id="helpTitle">İstatistiksel Bilgi</h2>
+            <div class="text-xs md:text-sm text-gray-600 dark:text-gray-300 leading-relaxed space-y-3" id="helpContent"></div>
+            <div class="flex justify-end mt-6">
+                <button onclick="closeHelp()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-5 rounded-lg text-xs md:text-sm transition">
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Üst Başlık ve Tema Değiştirici -->
+    <header class="bg-indigo-900 text-white py-4 md:py-6 shadow-md">
+        <div class="container mx-auto px-4 flex justify-between items-center max-w-5xl">
+            <div class="text-left">
+                <h1 class="text-lg md:text-2xl font-bold tracking-tight">İstatistiksel Araştırma Süreci</h1>
+                <p class="text-indigo-200 mt-1 text-xs md:text-sm">İki Nicel Değişkenli Verilerin İlişkililiğine Dayalı Sonuç ve Yorumları Eleştirel Değerlendirme</p>
+            </div>
+            <button onclick="toggleTheme()" id="theme-btn" class="bg-indigo-800 hover:bg-indigo-700 border border-indigo-500 px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition">
+                🌙 Gece Teması
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigasyon Sekmeleri -->
+    <div class="bg-white border-b border-gray-200 sticky top-0 z-50 shadow-sm">
+        <div class="container mx-auto px-4 max-w-5xl">
+            <nav class="flex justify-between md:justify-center space-x-1 md:space-x-8 py-3 overflow-x-auto" id="tab-nav">
+                <button onclick="switchTab('tab1')" id="nav-tab1" class="tab-btn whitespace-nowrap px-3 py-2 text-xs md:text-sm font-semibold rounded-lg text-indigo-600 bg-indigo-50 border-b-2 border-indigo-600 transition-all">
+                    1. Aşama: Doğruluk ve Güvenilirlik
+                </button>
+                <button onclick="switchTab('tab2')" id="nav-tab2" class="tab-btn whitespace-nowrap px-3 py-2 text-xs md:text-sm font-semibold rounded-lg text-gray-600 hover:text-indigo-600 hover:bg-gray-50 transition-all">
+                    2. Aşama: İlişki ve Korelasyon
+                </button>
+                <button onclick="switchTab('tab3')" id="nav-tab3" class="tab-btn whitespace-nowrap px-3 py-2 text-xs md:text-sm font-semibold rounded-lg text-gray-600 hover:text-indigo-600 hover:bg-gray-50 transition-all">
+                    3. Aşama: Sıra Dışı Değerler ve Tahmin
+                </button>
+                <button onclick="switchTab('tab4')" id="nav-tab4" class="tab-btn whitespace-nowrap px-3 py-2 text-xs md:text-sm font-semibold rounded-lg text-gray-600 hover:text-indigo-600 hover:bg-gray-50 transition-all">
+                    4. Aşama: Değerlendirme Soruları
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="container mx-auto px-4 py-6 flex-grow max-w-5xl">
+
+        <!-- 1. AŞAMA -->
+        <section id="tab1" class="tab-content active custom-card p-4 md:p-6 rounded-2xl">
+            <div class="border-b border-gray-100 pb-4 mb-6">
+                <span class="bg-indigo-100 text-indigo-800 text-xs font-bold px-3 py-1 rounded-full uppercase">Kazanım: Veri Güvenilirliği ve Seçim Şekli</span>
+                <h2 class="text-xl md:text-2xl font-bold mt-2 text-gray-800">1. Aşama: Arda'nın "Sağlıklı Beslenme ve Spor" Raporu Denetimi</h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Sol Kolon: Etkileşimli Alan -->
+                <div class="bg-gray-50 p-5 rounded-xl border border-gray-200 flex flex-col justify-between">
+                    <div>
+                        <span class="bg-indigo-100 text-indigo-800 text-[10px] px-2 py-0.5 rounded font-bold uppercase">Simülasyon Alanı</span>
+                        <h3 class="font-bold text-gray-800 mt-2 mb-2">Veri Toplama Ortamını Değiştirin</h3>
+                        <p class="text-xs text-gray-500 mb-4 leading-relaxed">
+                            Arda, "Haftalık spor yapma süresi ile sağlıklı beslenme harcamaları arasındaki ilişkiyi" araştırmaktadır. Farklı ortamlardan veri toplayarak ulaştığı sonuçların ve sunduğu iddiaların nasıl değiştiğini izleyin:
+                        </p>
+
+                        <div class="grid grid-cols-3 gap-2 mb-4">
+                            <button onclick="selectStage1Env('luxury')" id="env-btn-luxury" class="p-2 border border-indigo-600 bg-indigo-50 text-indigo-900 rounded text-xs font-bold transition">
+                                🏋️ Özel Spor Salonu
+                            </button>
+                            <button onclick="selectStage1Env('park')" id="env-btn-park" class="p-2 border border-gray-300 bg-white text-gray-700 rounded text-xs font-bold transition">
+                                🌳 Belediye Parkı
+                            </button>
+                            <button onclick="selectStage1Env('fastfood')" id="env-btn-fastfood" class="p-2 border border-gray-300 bg-white text-gray-700 rounded text-xs font-bold transition">
+                                🍔 Fast Food Önü
+                            </button>
+                        </div>
+
+                        <!-- Dinamik Katılımcı Tablosu -->
+                        <div class="mb-4">
+                            <h4 class="text-[11px] font-bold text-gray-500 uppercase mb-2">Seçilen Ortamdaki Örneklem Profilleri (Katılımcı Değerleri):</h4>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-[11px] border border-gray-200 bg-white rounded">
+                                    <thead>
+                                        <tr class="bg-gray-100 text-gray-600">
+                                            <th class="p-1 border-b text-left">Katılımcı</th>
+                                            <th class="p-1 border-b text-center">Spor (Saat/Hafta)</th>
+                                            <th class="p-1 border-b text-center">Sağlıklı Beslenme (TL/Hafta)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="stage1-table-body">
+                                        <!-- Dinamik olarak dolacaktır -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Dinamik Oluşan Rapor Kartı -->
+                    <div class="p-4 bg-white rounded-lg border border-indigo-200">
+                        <span class="text-[10px] font-bold text-indigo-500 uppercase block mb-1">Arda'nın Dinamik Araştırma Raporu Çıktısı:</span>
+                        <p id="arda-report-text" class="text-xs text-gray-600 leading-relaxed italic">
+                            Yükleniyor...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Column -->
+                <div class="border border-gray-200 rounded-xl p-5 flex flex-col justify-between">
+                    <div>
+                        <h3 class="font-bold text-sm md:text-base mb-2">🔍 Denetçi İnceleme Formu</h3>
+                        <p class="text-xs text-gray-500 leading-relaxed mb-4">
+                            Arda'nın yukarıdaki raporunda yer alan çıkarımları değerlendirin. Seçtiğiniz örneklem ortamına göre Arda'nın veri toplama yöntemindeki hangi hataları saptadınız?
+                        </p>
+                        
+                        <div class="space-y-3">
+                            <label class="flex items-start p-3 rounded-lg border border-gray-200 bg-gray-50 cursor-pointer hover:bg-gray-100 transition">
+                                <input type="checkbox" id="arda-bias-1" class="mt-1 mr-3">
+                                <span class="text-xs text-gray-700"><strong>Verilerin Güvenilir Olmaması:</strong> Veriler sadece fast-food restoranı veya özel spor kulübü gibi belirli kitlelerin toplandığı ortamlara dayandırıldığında tüm grubu doğru temsil edemez.</span>
+                            </label>
+                            <label class="flex items-start p-3 rounded-lg border border-gray-200 bg-gray-50 cursor-pointer hover:bg-gray-100 transition">
+                                <input type="checkbox" id="arda-bias-2" class="mt-1 mr-3">
+                                <span class="text-xs text-gray-700"><strong>Doğrudan Genelleme Hatası:</strong> Belirli bir gruptan toplanan ilişki sonucunun tüm toplum için kesin bir kural gibi sunulması hatalıdır.</span>
+                            </label>
+                            <label class="flex items-start p-3 rounded-lg border border-gray-200 bg-gray-50 cursor-pointer hover:bg-gray-100 transition">
+                                <input type="checkbox" id="arda-bias-3" class="mt-1 mr-3">
+                                <span class="text-xs text-gray-700"><strong>Yüzde Hesaplama Hatası:</strong> Katılımcıların spor yapma yüzdesi toplanırken matematiksel işlem hatası yapılmıştır. (Sistemde böyle bir işlem hatası bulunmamaktadır).</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 flex justify-end">
+                        <button onclick="evaluateStage1()" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2.5 px-4 rounded-lg transition shadow-sm">
+                            Denetim Bulgularını Kaydet
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Geri Dönüt -->
+            <div id="stage1-result" class="hidden mt-6 p-4 rounded-xl border transition-all duration-300"></div>
+        </section>
+
+        <!-- 2. AŞAMA -->
+        <section id="tab2" class="tab-content custom-card p-4 md:p-6 rounded-2xl">
+            <div class="border-b border-gray-100 pb-4 mb-6">
+                <span class="bg-green-100 text-green-800 text-xs font-bold px-3 py-1 rounded-full uppercase">Kazanım: Sıra Dışı (Uç) Değerlerin Korelasyona Etkisi</span>
+                <h2 class="text-xl md:text-2xl font-bold mt-2 text-gray-800">2. Aşama: Selin'in "Kafein ve Odaklanma Süresi" Çalışması</h2>
+                
+                <p class="text-xs text-gray-500 mt-2 leading-relaxed">
+                    Sanal araştırmacı Selin, "Günlük kafein tüketimi (mg) ile odaklanma süresi (dakika)" arasındaki ilişkiyi incelemek için akranlarından veri toplamıştır. Selin, doğrusal bir grafik çizerek güçlü bir ilişki iddia etmektedir. Aşağıdaki uç değer butonlarıyla oynayarak, veri setindeki katsayının ve Selin'in yorumlarının nasıl değiştiğini izleyin:
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="md:col-span-1 bg-gray-50 p-4 rounded-xl border border-gray-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-sm md:text-base">⚙️ Uç Değer Yönetimi</h3>
+                            <button onclick="showHelp(2)" class="w-6 h-6 rounded-full bg-indigo-100 hover:bg-indigo-200 text-indigo-600 font-bold text-xs flex items-center justify-center transition">?</button>
+                        </div>
+                        <p class="text-[11px] text-gray-500 mb-4 leading-relaxed">
+                            Kafein hassasiyeti olan uç değerleri simülasyona dahil edip çıkararak, korelasyon katsayısının anlık hesaplanan formülle nasıl değiştiğini izleyin.
+                        </p>
+
+                        <div class="space-y-3">
+                            <label class="relative flex items-center p-3 rounded-lg bg-white border border-gray-200 cursor-pointer hover:bg-gray-50 transition text-gray-800">
+                                <input type="checkbox" id="toggle-outlier-deniz" class="mr-3" onchange="updateStage2()">
+                                <span class="text-xs font-semibold">Deniz'i Ekle (Uç Değer: Aşırı Kafein, Sıfır Odak)</span>
+                            </label>
+                            <label class="relative flex items-center p-3 rounded-lg bg-white border border-gray-200 cursor-pointer hover:bg-gray-50 transition text-gray-800">
+                                <input type="checkbox" id="toggle-outlier-mert" class="mr-3" onchange="updateStage2()">
+                                <span class="text-xs font-semibold">Mert'i Ekle (Sıra Dışı Değer: Hiç Kafein, Yüksek Odak)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Çıktılar -->
+                    <div class="pt-4 border-t border-gray-200 mt-4 space-y-3">
+                        <div>
+                            <div class="text-[10px] text-gray-400">Hesaplanan Korelasyon Katsayısı (r):</div>
+                            <div class="flex items-baseline space-x-2">
+                                <span id="corr-val" class="text-xl md:text-2xl font-extrabold text-green-600">0,980</span>
+                                <span id="corr-interpretation" class="text-[10px] font-semibold text-gray-550">(Güçlü Pozitif İlişki)</span>
+                            </div>
+                        </div>
+
+                        <div class="p-3 bg-white rounded-lg border border-gray-200">
+                            <span class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Selin'in Dinamik Çıkarımı:</span>
+                            <p id="selin-comment-text" class="text-[11px] text-gray-600 leading-relaxed italic">
+                                "Kafein odaklanma süresini her koşulda doğrudan artırır."
+                            </p>
+                        </div>
+
+                        <button onclick="evaluateStage2Comment()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-3 rounded-lg transition shadow-sm">
+                            Selin'in Çıkarımını Denetle
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grafik Alanı -->
+                <div class="md:col-span-2 border border-gray-200 rounded-xl p-4 flex flex-col">
+                    <h3 class="font-bold text-sm md:text-base mb-2 text-gray-800">📈 Kafein Miktarı & Odaklanma Süresi Serpme Diyagramı</h3>
+                    <div class="flex-grow min-h-[280px] md:min-h-[320px] relative">
+                        <canvas id="scatterChart"></canvas>
+                    </div>
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mt-4 text-[10px] text-gray-400">
+                        <span>Yatay Eksen (x): Tüketilen Kafein (mg) | Dikey Eksen (y): Odaklanma Süresi (Dakika)</span>
+                        <button onclick="switchTab('tab3')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-4 rounded-lg transition shadow-sm self-stretch sm:self-auto text-center">
+                            Sonraki Aşama →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Geri Dönüt Kutusu -->
+            <div id="stage2-result" class="hidden mt-6 p-4 rounded-xl border transition-all duration-300"></div>
+        </section>
+
+        <!-- 3. AŞAMA -->
+        <section id="tab3" class="tab-content custom-card p-4 md:p-6 rounded-2xl">
+            <div class="border-b border-gray-100 pb-4 mb-6">
+                <span class="bg-yellow-100 text-yellow-800 text-xs font-bold px-3 py-1 rounded-full uppercase">Kazanım: Geçici Krizler ve Gelecek Projeksiyonları</span>
+                <h2 class="text-xl md:text-2xl font-bold mt-2 text-gray-800">3. Aşama: Kaan'ın "Şarj İstasyonu Gelirleri" Gelecek Tahmini</h2>
+                
+                <p class="text-xs text-gray-500 mt-2 leading-relaxed">
+                    Sanal araştırmacı Kaan, 2015-2024 yılları arasındaki yıllık Elektrikli Araç Şarj İstasyonu gelirlerine bakarak 2025 yılı için bir hedef tahmini üretmiştir. Ancak 2021 yılındaki geçici küresel mikroçip tedarik krizi nedeniyle elektrikli araç teslimatları durmuş ve istasyon gelirleri o yıl geçici olarak dip yapmıştır.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="md:col-span-1 bg-gray-50 p-4 rounded-xl border border-gray-200 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <h3 class="font-bold text-sm md:text-base">📊 Kriz Etkisi Yönetimi</h3>
+                            <button onclick="showHelp(3)" class="w-6 h-6 rounded-full bg-indigo-100 hover:bg-indigo-200 text-indigo-600 font-bold text-xs flex items-center justify-center transition">?</button>
+                        </div>
+                        <p class="text-[11px] text-gray-500 mb-4 leading-relaxed">
+                            Aşağıdaki yılların üzerine tıklayarak (aktif/pasif yaparak) o yılları model dışı bırakın. Formülün 2025 tahmini çubuğunu grafik üzerinde anlık nasıl aşağı/yukarı hareket ettirdiğini izleyin:
+                        </p>
+
+                        <!-- Dinamik Yıl Kontrol Butonları -->
+                        <div class="grid grid-cols-5 gap-1 mb-4" id="timeline-buttons-container">
+                            <!-- JS ile oluşturulacak -->
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-gray-200">
+                        <span class="text-[10px] font-bold text-gray-400 uppercase block mb-1">Gelecek Hedef Tahmini:</span>
+                        <div id="forecast-revenue-val" class="text-lg font-bold text-indigo-600">-- Milyon TL</div>
+                    </div>
+                </div>
+
+                <!-- Grafik -->
+                <div class="md:col-span-2 border border-gray-200 rounded-xl p-4 flex flex-col">
+                    <h3 class="font-bold text-sm md:text-base mb-2 text-gray-800">📊 Şarj İstasyonu Yıllık Gelirleri (Milyon TL) ve Projeksiyon</h3>
+                    <div class="flex-grow min-h-[280px] md:min-h-[320px] relative">
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+                    <div class="flex justify-between items-center mt-4">
+                        <span class="text-[9px] text-gray-400">Not: Yılların analize katılımını değiştirdikçe 2025 tahmin sütununu izleyin.</span>
+                        <button onclick="switchTab('tab4')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-4 rounded-lg transition shadow-sm self-stretch sm:self-auto text-center">
+                            Değerlendirme Sorularına Geç →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Geri Dönüt Kutusu -->
+            <div id="stage3-result" class="hidden mt-6 p-4 rounded-xl border transition-all duration-300"></div>
+        </section>
+
+        <!-- 4. AŞAMA (DEĞERLENDİRME SORULARI) -->
+        <section id="tab4" class="tab-content custom-card p-4 md:p-6 rounded-2xl">
+            <div class="border-b border-gray-100 pb-4 mb-6">
+                <span class="bg-purple-100 text-purple-800 text-xs font-bold px-3 py-1 rounded-full uppercase">Eleştirel Değerlendirme</span>
+                <h2 class="text-xl md:text-2xl font-bold mt-2 text-gray-800">4. Aşama: Bilimsel Hakemlik Sınavı</h2>
+                <p class="text-gray-500 text-xs md:text-sm mt-1">Özgün araştırmacı senaryolarına dayanan aşağıdaki sorularla eleştirel değerlendirme yeteneğinizi test edin.</p>
+            </div>
+
+            <div class="space-y-6">
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200" id="q1-container">
+                    <h3 class="text-xs md:text-sm font-semibold mb-3">1. Bir araştırmacı, "Haftalık fast-food tüketim sıklığı ile gençlerin uyku kalitesi arasındaki ilişkiyi" incelemek için sadece kendi mahallesindeki bir oyun salonuna giden 15 gençle anket yapmış ve "Fast-food tüketimi uyku kalitesini kesinlikle bozmaktadır, bu kural tüm popülasyon için geçerlidir" demiştir. Bu araştırmanın en zayıf yönü nedir?</h3>
+                    <div class="space-y-2">
+                        <button onclick="checkAnswer(1, 'A', true)" class="option-btn-1 w-full text-left bg-white hover:bg-gray-100 border border-gray-200 rounded-lg p-3 text-xs transition leading-relaxed text-gray-700">
+                            A) Örneklemin sadece lise çağındaki oyun salonu ziyaretçileriyle kısıtlı ve yanlı olması, ulaşılan sonucun tüm popülasyona doğrudan genellenmesini olanaksız kılar.
+                        </button>
+                        <button onclick="checkAnswer(1, 'B', false)" class="option-btn-1 w-full text-left bg-white hover:bg-gray-100 border border-gray-200 rounded-lg p-3 text-xs transition leading-relaxed text-gray-700">
+                            B) Fast-food tüketimi ile uyku kalitesi arasında hiçbir zaman doğrusal ve istatistiksel bir ilişki kurulamaz.
+                        </button>
+                        <button onclick="checkAnswer(1, 'C', false)" class="option-btn-1 w-full text-left bg-white hover:bg-gray-100 border border-gray-200 rounded-lg p-3 text-xs transition leading-relaxed text-gray-700">
+                            C) Araştırmacının anket formundaki aritmetik ortalama toplama işlemlerini yanlış yapmış olması.
+                        </button>
+                    </div>
+                    <div id="feedback-1" class="hidden mt-4 p-4 rounded-lg text-xs leading-relaxed"></div>
+                </div>
+
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200" id="q2-container">
+                    <h3 class="text-xs md:text-sm font-semibold mb-3">2. "Bir şehirdeki dondurma satışları ile boğulma vakaları arasında pozitif yönlü güçlü bir doğrusal ilişki (korelasyon) bulunmuştur. Dolayısıyla dondurma yemek doğrudan boğulmaya sebep olmaktadır." Bu çıkarımda düşülen temel istatistiksel yanılgı nedir?</h3>
+                    <div class="space-y-2">
+                        <button onclick="checkAnswer(2, 'A', false)" class="option-btn-2 w-full text-left bg-white hover:bg-gray-100 border border-gray-200 rounded-lg p-3 text-xs transition leading-relaxed text-gray-700">
+                            A) Dondurma satış miktarının yanlış hesaplanmış olması.
+                        </button>
+                        <button onclick="checkAnswer(2, 'B', true)" class="option-btn-2 w-full text-left bg-white hover:bg-gray-100 border border-gray-200 rounded-lg p-3 text-xs transition leading-relaxed text-gray-700">
+                            B) Korelasyon (birlikte değişme eğilimi) doğrudan bir neden-sonuç ilişkisini ispatlamaz; her iki değişkeni de etkileyen üçüncü bir gizli değişken (örneğin hava sıcaklığı) göz ardı edilmiştir.
+                        </button>
+                        <button onclick="checkAnswer(2, 'C', false)" class="option-btn-2 w-full text-left bg-white hover:bg-gray-100 border border-gray-200 rounded-lg p-3 text-xs transition leading-relaxed text-gray-700">
+                            C) İki nicel değişken arasında pozitif bir ilişki varsa, bu durum her koşulda mutlak neden-sonuç ilişkisini doğrular.
+                        </button>
+                    </div>
+                    <div id="feedback-2" class="hidden mt-4 p-4 rounded-lg text-xs leading-relaxed"></div>
+                </div>
+
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200" id="q3-container">
+                    <h3 class="text-xs md:text-sm font-semibold mb-3">3. Bir veri setinde genel doğrusal eğilime uymayan tekil sıra dışı (uç) değerler bulunması durumunda, bu değerlere yönelik nasıl bir eleştirel yaklaşım sergilenmelidir?</h3>
+                    <div class="space-y-2">
+                        <button onclick="checkAnswer(3, 'A', false)" class="option-btn-3 w-full text-left bg-white hover:bg-gray-100 border border-gray-200 rounded-lg p-3 text-xs transition leading-relaxed text-gray-700">
+                            A) Uç değerler korelasyon katsayısını her zaman artıracağı için analizden asla çıkarılmamalıdır.
+                        </button>
+                        <button onclick="checkAnswer(3, 'B', true)" class="option-btn-3 w-full text-left bg-white hover:bg-gray-100 border border-gray-200 rounded-lg p-3 text-xs transition leading-relaxed text-gray-700">
+                            B) Uç değerler korelasyon katsayısını önemli ölçüde saptırıp yanıltıcı sonuçlara yol açabileceği için, bu değerlerin nedeni sorgulanmalı ve analizde yarattığı değişimler ayrıca değerlendirilmelidir.
+                        </button>
+                        <button onclick="checkAnswer(3, 'C', false)" class="option-btn-3 w-full text-left bg-white hover:bg-gray-100 border border-gray-200 rounded-lg p-3 text-xs transition leading-relaxed text-gray-700">
+                            C) Uç değerler istatistikte hiçbir etkiye sahip değildir, dolayısıyla serpme diyagramında gösterilmelerine gerek yoktur.
+                        </button>
+                    </div>
+                    <div id="feedback-3" class="hidden mt-4 p-4 rounded-lg text-xs leading-relaxed"></div>
+                </div>
+
+                <div class="bg-gray-50 p-4 rounded-xl border border-gray-200" id="q4-container">
+                    <h3 class="text-xs md:text-sm font-semibold mb-3">4. Bir zaman serisinde doğal afetler veya geçici ekonomik krizler gibi olağanüstü dönemlerin getirdiği ani değişimler gelecek projeksiyonlarına doğrudan dahil edildiğinde ortaya çıkacak temel sorun nedir?</h3>
+                    <div class="space-y-2">
+                        <button onclick="checkAnswer(4, 'A', true)" class="option-btn-4 w-full text-left bg-white hover:bg-gray-100 border border-gray-200 rounded-lg p-3 text-xs transition leading-relaxed text-gray-700">
+                            A) Geleceğe yönelik projeksiyonların yapay şekilde aşırı karamsar ya da saptırılmış çıkmasına neden olarak tutarsız hedefler belirlenmesine yol açar.
+                        </button>
+                        <button onclick="checkAnswer(4, 'B', false)" class="option-btn-4 w-full text-left bg-white hover:bg-gray-100 border border-gray-200 rounded-lg p-3 text-xs transition leading-relaxed text-gray-700">
+                            B) Kriz yılları gelecek yılların da kesinlikle aynı krizlerle geçeceğini matematiksel olarak garantiler.
+                        </button>
+                        <button onclick="checkAnswer(4, 'C', false)" class="option-btn-4 w-full text-left bg-white hover:bg-gray-100 border border-gray-200 rounded-lg p-3 text-xs transition leading-relaxed text-gray-700">
+                            C) Olağanüstü durumların modele katılması en mükemmel ve hatasız gelecek tahminlerini üretir.
+                        </button>
+                    </div>
+                    <div id="feedback-4" class="hidden mt-4 p-4 rounded-lg text-xs leading-relaxed"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="bg-gray-800 text-gray-400 py-4 text-center text-xs mt-8">
+        İstatistiksel Araştırma Süreci Simülasyonu - MAT.11.3.2 Eleştirel Denetim Paneli
+    </footer>
+
+    <!-- JavaScript Kodları -->
+    <script>
+        // ==========================================
+        // GÜVENLİK KONTROLLERİ (CORS & file:// ÇAKIŞMA ENGELLEYİCİSİ)
+        // ==========================================
+        function isLocalFileProtocol() {
+            try {
+                return window.location.protocol === 'file:';
+            } catch (e) {
+                return true;
+            }
+        }
+
+        // ==========================================
+        // SCORM LMS BAĞLANTI ALTYAPISI
+        // ==========================================
+        let scormAPI = null;
+        let answeredQuestions = { 1: null, 2: null, 3: null, 4: null };
+
+        function findAPI(win) {
+            if (isLocalFileProtocol()) return null; // file:// altında opener ve parent sorgularını tamamen kapat.
+
+            let findAttempts = 0;
+            while (findAttempts < 500) {
+                try {
+                    if (win == null) return null;
+                    if (win.API != null) {
+                        return win.API;
+                    }
+                    if (win.parent == null || win.parent === win) {
+                        break;
+                    }
+                    win = win.parent;
+                } catch (e) {
+                    console.warn("SCORM API araması güvenli çapraz sınır engeli nedeniyle durduruldu.");
+                    break;
+                }
+                findAttempts++;
+            }
+            return null;
+        }
+
+        function getAPI() {
+            if (isLocalFileProtocol()) return null; // file:// altında opener ve parent sorgularını tamamen kapat.
+            let theAPI = findAPI(window);
+            if (theAPI == null) {
+                try {
+                    if (window.opener != null && typeof(window.opener) != "undefined") {
+                        theAPI = findAPI(window.opener);
+                    }
+                } catch (e) {
+                    console.warn("Opener penceresine erişim güvenlik nedeniyle engellendi.");
+                }
+            }
+            return theAPI;
+        }
+
+        function scormInit() {
+            if (isLocalFileProtocol()) {
+                console.log("file:// protokolü aktif. SCORM API araması atlandı. Yerel mod çalışıyor.");
+                return;
+            }
+            scormAPI = getAPI();
+            if (scormAPI) {
+                try {
+                    let initResult = scormAPI.LMSInitialize("");
+                    if (initResult === "true") {
+                        scormAPI.LMSSetValue("cmi.core.lesson_status", "incomplete");
+                        scormAPI.LMSCommit("");
+                    }
+                } catch(e) {
+                    console.warn("LMS API metod çağrısı hatası:", e);
+                }
+            }
+        }
+
+        function scormSetScore(score) {
+            if (scormAPI) {
+                try {
+                    scormAPI.LMSSetValue("cmi.core.score.raw", Math.round(score).toString());
+                    scormAPI.LMSSetValue("cmi.core.score.min", "0");
+                    scormAPI.LMSSetValue("cmi.core.score.max", "100");
+                    scormAPI.LMSCommit("");
+                } catch(e) {
+                    console.warn("LMS SetValue hatası:", e);
+                }
+            }
+        }
+
+        function scormSetCompleted(status) {
+            if (scormAPI) {
+                try {
+                    scormAPI.LMSSetValue("cmi.core.lesson_status", status);
+                    scormAPI.LMSCommit("");
+                } catch(e) {
+                    console.warn("LMS SetStatus hatası:", e);
+                }
+            }
+        }
+
+        function scormTerminate() {
+            if (scormAPI) {
+                try {
+                    scormAPI.LMSFinish("");
+                } catch(e) {
+                    console.warn("LMS Finish hatası:", e);
+                }
+            }
+        }
+
+        function updateScormProgress() {
+            let answeredCount = 0;
+            let correctCount = 0;
+            
+            for (let key in answeredQuestions) {
+                if (answeredQuestions[key] !== null) {
+                    answeredCount++;
+                    if (answeredQuestions[key] === true) {
+                        correctCount++;
+                    }
+                }
+            }
+            
+            let currentScore = (correctCount / 4) * 100;
+            scormSetScore(currentScore);
+            
+            if (answeredCount === 4) {
+                if (currentScore >= 50) {
+                    scormSetCompleted("passed");
+                } else {
+                    scormSetCompleted("failed");
+                }
+            }
+        }
+
+        window.onunload = window.onbeforeunload = function() {
+            scormTerminate();
+        };
+
+        function formatTR(num) {
+            if (num === null || num === undefined || isNaN(num)) return '';
+            let parsed = parseFloat(Number(num).toFixed(3)); 
+            return parsed.toString().replace('.', ',');
+        }
+
+        // ==========================================
+        // TEMA YÖNETİMİ
+        // ==========================================
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            
+            const themeBtn = document.getElementById('theme-btn');
+            const isDark = html.classList.contains('dark');
+            if (isDark) {
+                themeBtn.innerText = "☀️ Gündüz Teması";
+                updateChartThemes(true);
+            } else {
+                themeBtn.innerText = "🌙 Gece Teması";
+                updateChartThemes(false);
+            }
+        }
+
+        function updateChartThemes(isDark) {
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+            const gridColor = isDark ? '#334155' : '#f1f5f9';
+            
+            if (scatterChart) {
+                scatterChart.options.scales.x.grid.color = gridColor;
+                scatterChart.options.scales.x.ticks.color = textColor;
+                scatterChart.options.scales.y.grid.color = gridColor;
+                scatterChart.options.scales.y.ticks.color = textColor;
+                scatterChart.options.plugins.legend.labels.color = textColor;
+                scatterChart.update();
+            }
+            if (forecastChart) {
+                forecastChart.options.scales.x.grid.color = gridColor;
+                forecastChart.options.scales.x.ticks.color = textColor;
+                forecastChart.options.scales.y.grid.color = gridColor;
+                forecastChart.options.scales.y.ticks.color = textColor;
+                forecastChart.options.plugins.legend.labels.color = textColor;
+                forecastChart.update();
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn whitespace-nowrap px-3 py-2 text-xs md:text-sm font-semibold rounded-lg text-gray-600 hover:text-indigo-600 hover:bg-gray-50 transition-all";
+            });
+
+            document.getElementById(tabId).classList.add('active');
+            const activeBtn = document.getElementById('nav-' + tabId);
+            activeBtn.className = "tab-btn whitespace-nowrap px-3 py-2 text-xs md:text-sm font-semibold rounded-lg text-indigo-600 bg-indigo-50 border-b-2 border-indigo-600 transition-all";
+
+            if(tabId === 'tab2' && scatterChart) {
+                scatterChart.resize();
+            }
+            if(tabId === 'tab3' && forecastChart) {
+                forecastChart.resize();
+                renderTimelineButtons();
+            }
+        }
+
+        function closeIntro() {
+            document.getElementById('introDialog').classList.remove('active');
+        }
+
+        function showHelp(stageNum) {
+            const helpDialog = document.getElementById('helpDialog');
+            const helpTitle = document.getElementById('helpTitle');
+            const helpContent = document.getElementById('helpContent');
+
+            if (stageNum === 2) {
+                helpTitle.innerText = "İlişki ve Korelasyon Çıkarımı";
+                helpContent.innerHTML = `
+                    <p><strong>Dinamik Kafein & Odak Analizi:</strong></p>
+                    <p>İki nicel değişken arasındaki doğrusal ilişki gücü korelasyon katsayısıyla (r) belirlenir. Uç değerler modele dahil edildiğinde katsayının anlık olarak nasıl gerilediğini formül çıktısıyla görebilirsiniz.</p>
+                    <p>İstatistikte uç değerler her zaman özel bir analiz gerektirir ve doğrudan silinmemelidir. Ancak araştırmacının bu sıra dışı değerleri tamamen görmezden gelerek her koşulda geçerli mutlak bir genelleme yapması temel bir hatadır.</p>
+                `;
+            } else if (stageNum === 3) {
+                helpTitle.innerText = "Zaman Serilerinde Geçici Krizlerin Etkisi";
+                helpContent.innerHTML = `
+                    <p><strong>Projeksiyon ve Kriz Arındırma Analizi:</strong></p>
+                    <p>2021 yılındaki mikroçip krizi gibi geçici anomaliler zaman serisindeki doğrusal artış eğilimini yapay olarak bozar. </p>
+                    <p>Butonları kullanarak bu yılları aktif ya da pasif hale getirebilir, formülün 2025 yılı tahmin değerini canlı olarak nasıl güncellediğini izleyebilirsiniz. Kriz yılının devreden çıkarılması doğrusal modeli çok daha tutarlı ve rasyonel kılacaktır.</p>
+                `;
+            }
+
+            helpDialog.classList.add('active');
+        }
+
+        function closeHelp() {
+            document.getElementById('helpDialog').classList.remove('active');
+        }
+
+        // ==========================================
+        // 1. AŞAMA DİNAMİK SİMÜLASYONU
+        // ==========================================
+        const stage1Profiles = {
+            luxury: {
+                title: "Seçenek A: Sadece Lüks bir Wellness Kulübünün Çıkışındaki 15 Kişi",
+                comment: "Arda'nın Raporu: Wellness kulübündeki katılımcılardan elde ettiğim verilere göre spor süresi ile sağlıklı gıda harcaması arasında r = 0.94 seviyesinde mükemmel pozitif ilişki vardır. Demek ki haftalık spor süresi ne kadar çoksa, sağlıklı beslenme bütçesi her koşulda doğrusal olarak o kadar artar; bu kural tüm toplum için geçerlidir.",
+                data: [
+                    { name: "Ece K.", sport: 10, food: 1200 },
+                    { name: "Kerem Y.", sport: 8, food: 950 },
+                    { name: "Melis A.", sport: 12, food: 1400 },
+                    { name: "Deniz T.", sport: 6, food: 800 },
+                    { name: "Bora Ş.", sport: 9, food: 1100 }
+                ]
+            },
+            park: {
+                title: "Seçenek B: Farklı Semtlerdeki Belediye Parklarında Rastgele Seçilen 100 Kişi",
+                comment: "Arda'nın Raporu: Parklarda rastgele seçilen 100 kişiden aldığım verilere göre spor süresi ile beslenme harcaması ilişkisi r = 0.32 seviyesindedir. Spor salonundaki güçlü eğilim geniş kitlelerde gözlenmemiştir; çünkü gelir düzeyi gibi dış değişkenler sağlıklı gıdaya ayrılan bütçeyi doğrudan etkilemektedir.",
+                data: [
+                    { name: "Ece K.", sport: 4, food: 350 },
+                    { name: "Kerem Y.", sport: 2, food: 180 },
+                    { name: "Melis A.", sport: 6, food: 500 },
+                    { name: "Deniz T.", sport: 1, food: 100 },
+                    { name: "Bora Ş.", sport: 3, food: 220 }
+                ]
+            },
+            fastfood: {
+                title: "Seçenek C: Fast Food Restoranı Önü",
+                comment: "Arda'nın Raporu: Fast food çıkışında görüştüğüm gençlerde spor süresi de sağlıklı beslenme bütçesi de sıfıra yakındır. Dolayısıyla toplumda sağlıklı beslenen ve spor yapan hiç kimse yoktur.",
+                data: [
+                    { name: "Ece K.", sport: 1, food: 80 },
+                    { name: "Kerem Y.", sport: 0, food: 50 },
+                    { name: "Melis A.", sport: 0, food: 90 },
+                    { name: "Deniz T.", sport: 2, food: 120 },
+                    { name: "Bora Ş.", sport: 0, food: 60 }
+                ]
+            }
+        };
+
+        function selectStage1Env(envKey) {
+            // Buton durumlarını güncelle
+            const keys = ['luxury', 'park', 'fastfood'];
+            keys.forEach(k => {
+                const btn = document.getElementById('env-btn-' + k);
+                if (k === envKey) {
+                    btn.className = "p-2 border border-indigo-600 bg-indigo-50 text-indigo-900 rounded text-xs font-bold transition";
+                } else {
+                    btn.className = "p-2 border border-gray-300 bg-white text-gray-700 rounded text-xs font-bold transition";
+                }
+            });
+
+            // Tabloyu güncelle
+            const tbody = document.getElementById('stage1-table-body');
+            tbody.innerHTML = '';
+            
+            const selectedEnv = stage1Profiles[envKey];
+            selectedEnv.data.forEach(item => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td class="p-1.5 border-b text-left text-gray-800 font-semibold">${item.name}</td>
+                        <td class="p-1.5 border-b text-center text-gray-600">${item.sport} saat</td>
+                        <td class="p-1.5 border-b text-center text-gray-600">${item.food} TL</td>
+                    </tr>
+                `;
+            });
+
+            // Rapor metnini güncelle
+            document.getElementById('arda-report-text').innerText = selectedEnv.comment;
+            
+            // Seçimi sakla
+            selectedStage1Env = envKey;
+        }
+
+        function evaluateStage1() {
+            const b1 = document.getElementById('arda-bias-1').checked;
+            const b2 = document.getElementById('arda-bias-2').checked;
+            const b3 = document.getElementById('arda-bias-3').checked;
+
+            const resultDiv = document.getElementById('stage1-result');
+            resultDiv.classList.remove('hidden');
+
+            if (selectedStage1Env === "luxury" || selectedStage1Env === "fastfood") {
+                if (b1 && b2 && !b3) {
+                    resultDiv.className = "mt-6 p-4 rounded-xl border border-green-500 bg-green-50 text-green-900 text-xs leading-relaxed";
+                    resultDiv.innerHTML = `
+                        <strong>✅ Hakem Değerlendirmesi: Arda'nın Raporundaki Tüm Kusurları Başarıyla Saptadınız!</strong><br><br>
+                        Arda'nın ulaştığı sonuçlar tamamen <strong>güvenilirlikten yoksundur:</strong><br>
+                        1. <strong>Verilerin Güvenilir Olmaması:</strong> Fast-food çıkışı veya lüks wellness kulübü gibi sadece belirli özelliklere sahip dar gruplardan veri toplanması tüm grubu doğru temsil edemez.<br>
+                        2. <strong>Genelleme Hatası:</strong> Elde ettiği ilişkileri 'tüm toplum için geçerli' şeklinde sunması temel bir bilimsel çıkarım hatasıdır.
+                    `;
+                } else {
+                    resultDiv.className = "mt-6 p-4 rounded-xl border border-yellow-500 bg-yellow-50 text-yellow-900 text-xs leading-relaxed";
+                    resultDiv.innerHTML = `
+                        <strong>⚠️ Eksik Denetim!</strong> Bu örneklem ortamındaki yanlılık durumunu ve genelleme hatasını işaretlediğinizden emin olun (Yüzde hesaplama hatası seçeneğini işaretlemeyiniz).
+                    `;
+                }
+            } else {
+                // Belediye parkı durumu (Rastgele grup)
+                if (b2 && !b1 && !b3) {
+                    resultDiv.className = "mt-6 p-4 rounded-xl border border-green-500 bg-green-50 text-green-900 text-xs leading-relaxed";
+                    resultDiv.innerHTML = `
+                        <strong>✅ Hakem Değerlendirmesi: Doğru Analiz!</strong><br><br>
+                        Geniş ve rastgele seçilmiş bir grupta (Seçenek B) örneklem yanlılığı hatası çözülmüştür. Ancak Arda'nın r = 0,32 gibi zayıf bir ilişkiye bakarak hala kesin ve mutlak çıkarımlar yapmaya çalışması bir <strong>Genelleme Hatasıdır.</strong>
+                    `;
+                } else {
+                    resultDiv.className = "mt-6 p-4 rounded-xl border border-yellow-500 bg-yellow-50 text-yellow-900 text-xs leading-relaxed";
+                    resultDiv.innerHTML = `
+                        <strong>⚠️ Dikkat!</strong> Belediye parkındaki grupta örneklem yapısının yanlılığı çözülmüştür, ancak zayıf ilişkiye dayalı genelleme hatası hala denetlenmelidir.
+                    `;
+                }
+            }
+        }
+
+        // ==========================================
+        // 2. AŞAMA DİNAMİK SİMÜLASYONU
+        // ==========================================
+        let scatterChart;
+        const baseCaffeineData = [
+            { x: 50, y: 30 }, { x: 100, y: 45 }, { x: 150, y: 60 }, { x: 200, y: 70 },
+            { x: 250, y: 85 }, { x: 300, y: 90 }, { x: 350, y: 100 }, { x: 400, y: 115 }
+        ];
+        const caffeineOutlier = { x: 450, y: 15 }; // Deniz
+        const caffeineOutlierMert = { x: 50, y: 120 };  // Mert
+
+        function calculatePearsonR(data) {
+            const n = data.length;
+            if (n < 2) return 0;
+            let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0, sumYY = 0;
+            for (let i = 0; i < n; i++) {
+                sumX += data[i].x;
+                sumY += data[i].y;
+                sumXY += data[i].x * data[i].y;
+                sumXX += data[i].x * data[i].x;
+                sumYY += data[i].y * data[i].y;
+            }
+            const num = n * sumXY - sumX * sumY;
+            const den = Math.sqrt((n * sumXX - sumX * sumX) * (n * sumYY - sumY * sumY));
+            if (den === 0) return 0;
+            return num / den;
+        }
+
+        function initScatterChart() {
+            const ctx = document.getElementById('scatterChart').getContext('2d');
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? '#334155' : '#cbd5e1';
+
+            scatterChart = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Katılımcılar',
+                        data: [...baseCaffeineData],
+                        backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                        borderColor: 'rgb(16, 185, 129)',
+                        pointRadius: 6,
+                        pointHoverRadius: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: isDark ? '#94a3b8' : '#64748b' } },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Kafein: ${context.parsed.x} mg, Odaklanma: ${context.parsed.y} dk`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { 
+                            title: { display: true, text: 'Tüketilen Kafein (mg)' }, 
+                            min: 0, 
+                            max: 500,
+                            grid: { borderColor: gridColor }
+                        },
+                        y: { 
+                            title: { display: true, text: 'Odaklanma Süresi (Dakika)' }, 
+                            min: 0, 
+                            max: 130,
+                            grid: { borderColor: gridColor }
+                        }
+                    }
+                }
+            });
+        }
+
+        function updateStage2() {
+            const addDeniz = document.getElementById('toggle-outlier-deniz').checked;
+            const addMert = document.getElementById('toggle-outlier-mert').checked;
+            
+            let currentData = [...baseCaffeineData];
+
+            if (addDeniz) currentData.push(caffeineOutlier);
+            if (addMert) currentData.push(caffeineOutlierMert);
+
+            scatterChart.data.datasets[0].data = currentData;
+            
+            scatterChart.data.datasets[0].pointBackgroundColor = currentData.map(d => {
+                if (d.x === 450 && d.y === 15) return 'red';
+                if (d.x === 50 && d.y === 120) return 'orange';
+                return 'rgba(16, 185, 129, 0.7)';
+            });
+            scatterChart.data.datasets[0].pointBorderColor = currentData.map(d => {
+                if (d.x === 450 && d.y === 15) return 'darkred';
+                if (d.x === 50 && d.y === 120) return 'darkorange';
+                return 'rgb(16, 185, 129)';
+            });
+
+            scatterChart.update();
+
+            const dynamicR = calculatePearsonR(currentData);
+            document.getElementById('corr-val').innerText = formatTR(dynamicR);
+
+            let interpretation = "";
+            if (dynamicR >= 0.8) interpretation = "(Çok Güçlü Pozitif İlişki)";
+            else if (dynamicR >= 0.4) interpretation = "(Orta Derece Pozitif İlişki)";
+            else if (dynamicR >= 0) interpretation = "(Zayıf Pozitif İlişki)";
+            else interpretation = "(Ters/Negatif İlişki)";
+
+            document.getElementById('corr-interpretation').innerText = interpretation;
+
+            const commentText = document.getElementById('selin-comment-text');
+            if (dynamicR >= 0.8) {
+                commentText.innerText = `Selin'in Raporu: Hesapladığım korelasyon katsayısı r = ${formatTR(dynamicR)} değeri, her koşulda daha fazla kafein tüketmenin odağı artırdığını mükemmel kanıtlar.`;
+            } else {
+                commentText.innerText = `Selin'in Raporu: Uç değerler eklenince katsayı r = ${formatTR(dynamicR)} değerine geriledi ama iddiam hala herkes için doğrudur.`;
+            }
+        }
+
+        function evaluateStage2Comment() {
+            const addDeniz = document.getElementById('toggle-outlier-deniz').checked;
+            const addMert = document.getElementById('toggle-outlier-mert').checked;
+            const resultDiv = document.getElementById('stage2-result');
+            resultDiv.classList.remove('hidden');
+
+            resultDiv.className = "mt-6 p-4 rounded-xl border border-indigo-500 bg-indigo-50 text-indigo-950 text-xs leading-relaxed space-y-2";
+            
+            let analysisNotes = "";
+            if (addDeniz || addMert) {
+                analysisNotes = `Uç değerleri eklediğiniz için katsayı anlık olarak düştü. Deniz ve Mert gibi sıra dışı profillerin genel doğrusal kuralı nasıl bozduğunu gördünüz.`;
+            } else {
+                analysisNotes = `Şu an uç değerler hariç tutulduğu için r = 0,980'dir. Uç değer butonlarını kullanarak değişimi inceleyebilirsiniz.`;
+            }
+
+            resultDiv.innerHTML = `
+                <strong>🔍 Denetçi Raporu: Selin'in Çıkarımının Değerlendirilmesi:</strong><br><br>
+                ${analysisNotes}<br><br>
+                1. <strong>Uç Değerleri Görmezden Gelme Hatası:</strong> Selin'in uç değerlerin yarattığı düşüşü yok sayması yanlıştır. Kafein anksiyete ve titreme yaratarak (Deniz örneği) belirli bir sınırdan sonra odağı çökertebilir. Bu durum Selin'in mutlak genellemesini çürütür.<br>
+                2. <strong>Nedensellik Yanılgısı:</strong> Güçlü doğrusal ilişki (r = 0,98) odağın tek sebebinin kafein olduğunu ispatlamaz. Dış etkenler de sürece dahildir.
+            `;
+        }
+
+        // ==========================================
+        // 3. AŞAMA DİNAMİK SİMÜLASYONU (İNTERAKTİF TAHMİN)
+        // ==========================================
+        let forecastChart;
+        const initialYears = [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
+        const initialRevenues = [12.4, 15.8, 18.2, 22.1, 28.5, 33.1, 15.1, 10.2, 42.6, 49.8, 54.2, 57.0, 60.4]; // 2019 kriz yılı dip
+
+        let timelineStates = initialYears.map((yr, idx) => ({
+            year: yr,
+            revenue: initialRevenues[idx],
+            active: true
+        }));
+
+        function renderTimelineButtons() {
+            const container = document.getElementById('timeline-buttons-container');
+            container.innerHTML = "";
+            timelineStates.forEach(item => {
+                const isActive = item.active;
+                const isCrisisYear = item.year === 2019; // Kriz yılı
+                
+                let btnClass = "p-1.5 rounded text-center text-[10px] font-bold transition border ";
+                if (isActive) {
+                    btnClass += isCrisisYear 
+                        ? "bg-red-500 border-red-700 text-white hover:bg-red-600" 
+                        : "bg-indigo-600 border-indigo-800 text-white hover:bg-indigo-700";
+                } else {
+                    btnClass += "bg-gray-100 border-gray-300 text-gray-400 hover:bg-gray-200";
+                }
+
+                container.innerHTML += `
+                    <button onclick="toggleTimelineYear(${item.year})" class="${btnClass}">
+                        ${item.year}<br>(${item.revenue})
+                    </button>
+                `;
+            });
+        }
+
+        function toggleTimelineYear(yr) {
+            timelineStates = timelineStates.map(item => {
+                if (item.year === yr) {
+                    return { ...item, active: !item.active };
+                }
+                return item;
+            });
+            renderTimelineButtons();
+            recalculateStage3Projection();
+        }
+
+        function calculateLinearRegression(activeData, targetYear) {
+            const n = activeData.length;
+            if (n < 2) return 0;
+            
+            let sumX = 0, sumY = 0, sumXY = 0, sumXX = 0;
+            activeData.forEach(p => {
+                sumX += p.x;
+                sumY += p.y;
+                sumXY += p.x * p.y;
+                sumXX += p.x * p.x;
+            });
+
+            // Eğim ve Kesişim hesabı (En küçük kareler yöntemi)
+            const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+            const intercept = (sumY - slope * sumX) / n;
+
+            return parseFloat((slope * targetYear + intercept).toFixed(1));
+        }
+
+        function recalculateStage3Projection() {
+            const activeItems = timelineStates.filter(item => item.active);
+            const regressionPoints = activeItems.map(item => ({ x: item.year, y: item.revenue }));
+            
+            const projected2025 = calculateLinearRegression(regressionPoints, 2025);
+            
+            // Dinamik tahmini ekranda yazma
+            const forecastDiv = document.getElementById('forecast-revenue-val');
+            forecastDiv.innerText = isNaN(projected2025) ? "Hesaplanamıyor" : `${formatTR(projected2025)} Milyon TL`;
+
+            // Grafik verilerini güncelleme
+            const barColors = timelineStates.map(item => {
+                if (!item.active) return 'rgba(203, 213, 225, 0.4)'; // pasif gri
+                if (item.year === 2019) return 'rgba(239, 68, 68, 0.7)'; // kriz kırmızı
+                return 'rgba(59, 130, 246, 0.7)'; // normal mavi
+            });
+
+            const currentRevenues = timelineStates.map(item => item.active ? item.revenue : null);
+
+            forecastChart.data.datasets[0].data = [...currentRevenues, null];
+            forecastChart.data.datasets[0].backgroundColor = [...barColors, 'rgba(0,0,0,0)'];
+            forecastChart.data.datasets[1].data = [...Array(initialYears.length).fill(null), projected2025];
+            
+            forecastChart.update();
+
+            // Geri dönüt metnini güncelleme
+            const resultDiv = document.getElementById('stage3-result');
+            const is2019Active = timelineStates.find(item => item.year === 2019).active;
+            
+            resultDiv.classList.remove('hidden');
+            if (is2019Active) {
+                resultDiv.className = "mt-6 p-4 rounded-xl border border-red-500 bg-red-50 text-red-950 text-xs leading-relaxed";
+                resultDiv.innerHTML = `
+                    <strong>⚠️ Denetçi İkazı: Olağanüstü Kriz Dönemi Modelde Aktif!</strong><br><br>
+                    2019 yılındaki geçici kriz (ani düşüş) verisini modele dahil ettiğiniz için 2025 tahmini <strong>${formatTR(projected2025)} Milyon TL</strong> gibi yapay bir şekilde düşük (karamsar) hesaplanmaktadır. Doğal büyümeyi görmek için yukarıdaki timeline üzerinden 2019 yılı butonunu tıklayıp pasifleştirin.
+                `;
+            } else {
+                resultDiv.className = "mt-6 p-4 rounded-xl border border-green-500 bg-green-50 text-green-900 text-xs leading-relaxed";
+                resultDiv.innerHTML = `
+                    <strong>✅ Denetçi Raporu: Kriz Yılı Arındırıldı!</strong><br><br>
+                    Geçici krizin (2019) yarattığı ani düşüş etkisini pasif hale getirerek modeli temizlediniz. Güncel 2025 tahmini <strong>${formatTR(projected2025)} Milyon TL</strong> olarak doğrulanmıştır. Kriz yılları gibi geçici sapmaların ayıklanması, rasyonel gelecek hedefleri belirlemenin temel kuralıdır.
+                `;
+            }
+        }
+
+        function initForecastChart() {
+            const ctx = document.getElementById('forecastChart').getContext('2d');
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+            const gridColor = isDark ? '#334155' : '#cbd5e1';
+
+            forecastChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [...initialYears.map(String), '2025 (Hedef)'],
+                    datasets: [
+                        {
+                            label: 'Yıllık Gelir (Milyon TL)',
+                            data: [...initialRevenues, null], 
+                            backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                            borderColor: 'rgb(59, 130, 246)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Projeksiyon (Gelecek Hedef Tahmini)',
+                            data: [...Array(initialYears.length).fill(null), null],
+                            backgroundColor: 'rgba(217, 119, 6, 0.7)',
+                            borderColor: 'rgb(217, 119, 6)',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { labels: { color: textColor } }
+                    },
+                    scales: {
+                        x: { ticks: { color: textColor }, grid: { display: false } },
+                        y: { ticks: { color: textColor }, grid: { borderColor: gridColor } }
+                    }
+                }
+            });
+        }
+
+        // ==========================================
+        // 4. AŞAMA DÖNÜT SİSTEMİ
+        // ==========================================
+        const feedbacks = {
+            1: {
+                correct: "Doğru cevap. Belirli bir mekandan (oyun salonu) ve çok az sayıdaki kişiden (15 kişi) elde edilen veriler homojendir ve tüm popülasyon hakkında genelleme yapmakta kesinlikle kullanılamaz.",
+                incorrect: "Yeniden değerlendirin. Fast-food ve uyku arasındaki ilişki yönünden önce, verilerin toplandığı grubun taraflılığı ve darlığı eleştirilmelidir. Doğru cevap A seçeneğidir."
+            },
+            2: {
+                correct: "Doğru cevap. İki nicel değişkenin birlikte hareket etmesi doğrudan bir neden-sonuç olduğunu kanıtlamaz. Sıcak havalar hem dondurma tüketimini hem de yüzme oranını (boğulmaları) artıran asıl gizli değişkendir.",
+                incorrect: "Yeniden düşünün. Korelasyonun nedensellik anlamına gelmeyeceğini ve üçüncü değişkenlerin sürece etkisini düşünün. Doğru cevap B seçeneğidir."
+            },
+            3: {
+                correct: "Doğru cevap. Uç değerlerin korelasyon katsayısını saptırma gücü çok yüksektir; bu nedenle doğrudan yoksayılmamalı veya saptırıcı etkisi analiz edilerek ayrıca incelenmelidir.",
+                incorrect: "Gözden geçirin. Uç değerler istatistiki katsayıların (r) güvenirliğini bozar. Doğru cevap B seçeneğidir."
+            },
+            4: {
+                correct: "Doğru cevap. Geçici kriz dönemleri veri serisinin eğilimini bozarak geleceğe yönelik gerçek dışı, karamsar ve tutarsız hedef tahminlerinin yapılmasına neden olur.",
+                incorrect: "Yeniden değerlendirin. Kriz yılları kalıcı trendleri temsil etmediği için tahmini aşağı yönde saptırır. Doğru cevap A seçeneğidir."
+            }
+        };
+
+        function checkAnswer(questionNum, selectedOption, isCorrect) {
+            const buttons = document.querySelectorAll(`.option-btn-${questionNum}`);
+            buttons.forEach(btn => {
+                btn.disabled = true; 
+                btn.classList.add('opacity-60');
+            });
+
+            const eventTarget = window.event.target;
+            if (isCorrect) {
+                eventTarget.classList.remove('opacity-60');
+                eventTarget.classList.add('bg-green-100', 'border-green-500', 'text-green-900', 'font-semibold');
+            } else {
+                eventTarget.classList.remove('opacity-60');
+                eventTarget.classList.add('bg-red-100', 'border-red-500', 'text-red-900', 'font-semibold');
+            }
+
+            const feedbackDiv = document.getElementById(`feedback-${questionNum}`);
+            feedbackDiv.classList.remove('hidden');
+            
+            if (isCorrect) {
+                feedbackDiv.className = "mt-4 p-4 rounded-lg text-xs leading-relaxed bg-green-50 border-l-4 border-green-500 text-green-900";
+                feedbackDiv.innerText = feedbacks[questionNum].correct;
+            } else {
+                feedbackDiv.className = "mt-4 p-4 rounded-lg text-xs leading-relaxed bg-red-50 border-l-4 border-red-500 text-red-900";
+                feedbackDiv.innerText = feedbacks[questionNum].incorrect;
+            }
+
+            answeredQuestions[questionNum] = isCorrect;
+            updateScormProgress();
+        }
+
+        window.onload = function() {
+            scormInit(); 
+            selectStage1Env('luxury');
+            initScatterChart();
+            updateStage2(); 
+            initForecastChart();
+            renderTimelineButtons();
+            recalculateStage3Projection();
+        };
+    </script>
+</body>
+</html>
+--- END OF FILE index.html ---

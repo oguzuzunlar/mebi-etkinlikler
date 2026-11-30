@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="day">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Işık Rampası 3D — Gök Fotonu</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Tam Ekran 3D WebGL Sahnesi -->
+  <div id="sceneContainer" aria-label="3B Işık Rampası oyun sahnesi"></div>
+
+  <!-- Minimal Yüzen Üst HUD -->
+  <header class="hud-top">
+    <div class="hud-brand">
+      <span class="orb-badge" aria-hidden="true">✦</span>
+      <div>
+        <h1>Işık Rampası 3D</h1>
+        <p id="lvSubtitle">Bölüm 1 · Yükselen Işık</p>
+      </div>
+    </div>
+
+    <nav class="lv-strip" id="lvStrip" aria-label="Bölümler"></nav>
+
+    <div class="hud-tools">
+      <button type="button" class="icon-pill" id="camBtn" title="3B Kamera Açısı" aria-label="Kamera açısını değiştir">🎥</button>
+      <button type="button" class="icon-pill" id="soundBtn" title="Ses" aria-label="Sesi aç veya kapat">🔇</button>
+      <button type="button" class="icon-pill" id="themeBtn" title="Gündüz / Gece" aria-label="Gündüz veya gece teması">🌙</button>
+      <button type="button" class="icon-pill" id="fsBtn" title="Tam Ekran" aria-label="Tam ekran">⛶</button>
+    </div>
+  </header>
+
+  <!-- Sahne İçi Kısa Mesaj Balonu -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastText">Tabanı seçip Fırlat düğmesine dokununuz!</span>
+  </div>
+
+  <!-- Bölüm Geçiş Kutlama Katmanı -->
+  <div class="win-overlay" id="winOverlay" hidden>
+    <div class="win-card">
+      <div class="win-stars" aria-hidden="true">✦ ✦ ✦</div>
+      <h2 id="winTitle">Harika Uçuş!</h2>
+      <p id="winFormula"></p>
+      <div class="win-actions">
+        <button type="button" class="btn-ghost" id="replayLvBtn">Tekrar İzle</button>
+        <button type="button" class="btn-play" id="nextLvBtn">Sonraki Bölüm →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alt Yüzen Oyun Konsolu (Ultra Sade & Dokunmatik) -->
+  <footer class="dock" id="dock">
+    <div class="dock-row-main">
+      <div class="formula-box" id="formulaBox" aria-live="polite"></div>
+      <div class="dock-btns">
+        <button type="button" class="btn-ghost" id="hintBtn">?</button>
+        <button type="button" class="btn-play" id="launchBtn">▶ FIRLAT</button>
+      </div>
+    </div>
+    <div class="dock-chips" id="dockChips"></div>
+  </footer>
+
+  <!-- Başlangıç Ekranı -->
+  <div class="splash" id="splash">
+    <div class="splash-card">
+      <div class="splash-icon" aria-hidden="true">✦</div>
+      <h2>Işık Rampası 3D</h2>
+      <p>Üstel ışık rayını 3B gökyüzünde şekillendiriniz, foton küresini fırlatıp tüm yıldız kristallerini toplayınız!</p>
+      <div class="splash-btns">
+        <button type="button" class="btn-ghost" id="splashThemeBtn">🌙 Gece Modu</button>
+        <button type="button" class="btn-play big" id="startBtn">▶ OYNA</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="completion.js"></script>
+  <script src="game3d.js"></script>
+</body>
+</html>

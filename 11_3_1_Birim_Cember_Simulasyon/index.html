@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Birim Çemberden Trigonometrik Grafiklere</title>
+  <link rel="stylesheet" href="gozlem.css">
+  <script src="math.js" defer></script>
+  <script src="math-view.js" defer></script>
+  <script src="renderer.js" defer></script>
+  <script src="axis.js" defer></script>
+  <script src="graph.js" defer></script>
+  <script src="gozlem-math.js" defer></script>
+  <script src="vendor/mathjax/tex-svg-full.js" defer></script>
+  <script src="gozlem.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#workspace">Çizim alanına geç</a>
+  <header class="topbar"><div class="shell">
+    <h1>Birim Çemberden Trigonometrik Grafiklere</h1>
+    <div class="head-actions">
+      <button class="icon-button" id="theme" type="button" aria-label="Koyu tema" aria-pressed="false" title="Koyu tema">☾</button>
+      <button class="icon-button" id="info" type="button" aria-label="Kullanım bilgisini aç" title="Kullanım bilgisi" aria-haspopup="dialog" aria-controls="guide">ⓘ</button>
+    </div>
+  </div></header>
+  <main class="shell layout">
+    <section class="panel workspace" id="workspace" tabindex="-1" aria-label="Grafik ve birim çember">
+      <div class="graph-area">
+        <div class="graph-head">
+          <h2 id="formula"></h2>
+          <div class="graph-tools">
+            <button id="trace-mobile" class="mobile-trace" type="button" aria-label="Grafiği oluştur">Çiz</button>
+            <div class="nav-actions" role="group" aria-label="Grafik penceresini kaydır">
+              <button type="button" id="previous" aria-label="Grafiğin daha soluna git">←<span class="nav-label"> Sola</span></button>
+              <button type="button" id="next" aria-label="Grafiğin daha sağına git"><span class="nav-label">Sağa </span>→</button>
+            </div>
+          </div>
+        </div>
+        <div class="graph-frame"><svg id="graph" viewBox="0 0 800 350" role="img" tabindex="0" aria-label="Fonksiyon grafiği. Ok tuşlarıyla yatay kaydırılabilir." aria-describedby="graph-note"></svg></div>
+        <p id="graph-note" class="hint">Çemberde okunan fonksiyon değeri, grafikte x ekseninden kırmızı noktaya uzanan kırmızı doğru parçasıyla gösterilir.</p>
+      </div>
+      <div class="circle-area" id="circle-panel" tabindex="-1" aria-labelledby="circle-title">
+        <div class="circle-head"><h2 id="circle-title">Birim çember</h2><p id="circle-value" class="relation-value"></p></div>
+        <div class="circle-frame"><svg id="circle" viewBox="0 0 640 420" role="img" aria-label="Seçili açının birim çemberdeki görünümü" aria-describedby="circle-coordinates circle-note"></svg></div>
+        <div class="circle-readout">
+          <p class="angle-reading"><span id="circle-angle"></span><span id="circle-turns"></span></p>
+          <p class="coordinate-reading" id="circle-coordinates"></p>
+          <p class="hint" id="circle-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel controls" id="control-panel" tabindex="-1" aria-labelledby="controls-title">
+      <h2 id="controls-title">Fonksiyon ve Kontroller</h2>
+      <div class="functions" role="group" aria-label="Fonksiyon seçimi">
+        <button type="button" data-function="sin" aria-pressed="true">Sinüs</button>
+        <button type="button" data-function="cos" aria-pressed="false">Kosinüs</button>
+        <button type="button" data-function="tan" aria-pressed="false">Tanjant</button>
+        <button type="button" data-function="cot" aria-pressed="false">Kotanjant</button>
+      </div>
+      <form id="angle-form">
+        <div class="angle-settings">
+          <label for="angle">Seçili açı α</label>
+          <select id="angle-unit" aria-label="Seçili açının birimi"><option value="radian">Radyan</option><option value="degree">Derece</option></select>
+        </div>
+        <div class="entry">
+          <div class="angle-field"><input id="angle" value="π/6" maxlength="100" required><span id="angle-display" class="angle-display" aria-hidden="true"></span><span id="degree-suffix" class="degree-suffix" aria-hidden="true" hidden>°</span></div>
+          <button type="submit">Git</button>
+        </div>
+      </form>
+      <div class="steps" role="group" aria-label="Seçili açıyı değiştir">
+        <button type="button" data-step="-4" aria-label="Açıyı pi bölü 12 azalt"><span aria-hidden="true">−π/12</span></button>
+        <button type="button" data-step="4" aria-label="Açıyı pi bölü 12 artır"><span aria-hidden="true">+π/12</span></button>
+      </div>
+      <p class="hint">Çemberde P noktasını sürükleyebilir veya grafikten bir açı seçebilirsin.</p>
+      <button id="trace" class="trace-toggle" type="button">Grafiği oluştur</button>
+      <div class="view-controls">
+        <button id="show-angle" type="button" hidden>Seçili açıya git</button>
+        <button id="reset" type="button">Başa dön</button>
+      </div>
+      <p id="graph-status" class="hint" role="status" hidden></p>
+      <p id="entry-status" class="entry-status" role="status" hidden></p>
+    </section>
+
+    <section class="panel inspector" id="inspection-panel" tabindex="-1" aria-labelledby="inspect-title">
+      <h2 id="inspect-title">İnceleyiniz</h2>
+      <fieldset id="inspection-options" aria-label="Grafikte incelenecek özellik">
+        <label><input type="radio" name="inspection" value="none" checked> Yalnızca grafiği göster</label>
+        <label><input type="radio" name="inspection" value="monotone"> Fonksiyonun artan ve azalan olduğu aralıklar</label>
+        <label><input type="radio" name="inspection" value="sign"> Fonksiyonun pozitif ve negatif olduğu aralıklar</label>
+        <label><input type="radio" name="inspection" value="period"> Esas periyot ve periyotlar</label>
+        <label><input type="radio" name="inspection" value="extrema"> Fonksiyonun maksimum ve minimum noktaları</label>
+        <label><input type="radio" name="inspection" value="parity"> Fonksiyonun tek veya çift olma durumu</label>
+      </fieldset>
+      <p id="inspection-status" class="hint" hidden>İnceleme seçeneklerini kullanmak için çizimi duraklatın veya tamamlanmasını bekleyin.</p>
+      <div id="mono-note" class="observation" hidden><strong>Artan ve azalan aralıklar</strong><p><strong>Yeşil ↑</strong> artan, <strong>turuncu ↓</strong> azalan aralığı gösterir.</p></div>
+      <div id="sign-note" class="observation" hidden><strong>Pozitif ve negatif aralıklar</strong><p><strong>Mavi +</strong> pozitif, <strong>kırmızı −</strong> negatif değerleri gösterir. Grafikte x eksenindeki dolu noktalar <strong>fonksiyonun sıfırlarıdır</strong>.</p></div>
+      <div id="period-note" class="observation" hidden>
+        <strong>Esas periyot ve periyotlar</strong>
+        <p>Esas periyot T, f(x + T) = f(x) eşitliğini sağlayan <strong>en küçük pozitif kaydırmadır</strong>. Bu fonksiyonlarda esas periyodun pozitif tam katları da birer periyottur.</p>
+        <label class="period-choice" for="period-count"><span>Tam tekrar sayısı</span><select id="period-count"><option value="1">1</option><option value="2" selected>2</option><option value="3">3</option></select></label>
+        <p>Esas periyot <b id="fundamental-value"></b></p>
+        <p>Seçilen periyot <b id="period-value"></b></p>
+      </div>
+      <div id="extrema-note" class="observation" hidden><strong>Maksimum ve minimum</strong><p id="extrema-detail"></p></div>
+      <div id="parity-note" class="observation" hidden>
+        <strong id="parity-title"></strong><p id="parity-rule"></p>
+        <p><span class="key-selected" aria-hidden="true">●</span> <span id="parity-selected"></span><br><span class="key-mirror" aria-hidden="true">★</span> <span id="parity-mirror"></span></p>
+        <p id="parity-detail"></p><button id="show-origin" type="button" hidden>Orijini göster</button>
+      </div>
+    </section>
+  </main>
+  <nav class="mobile-nav" aria-label="Simülasyon bölümleri">
+    <a href="#workspace">Grafik</a>
+    <a href="#circle-panel">Çember</a>
+    <a href="#control-panel">Kontroller</a>
+    <a href="#inspection-panel">İnceleyiniz</a>
+  </nav>
+  <dialog id="welcome" class="app-dialog" aria-labelledby="welcome-title">
+    <div class="dialog-head"><h2 id="welcome-title" tabindex="-1">Birim Çemberden Trigonometrik Grafiklere Simülasyonu</h2><button id="welcome-theme" class="icon-button" type="button" aria-label="Koyu tema" aria-pressed="false" title="Koyu tema">☾</button></div>
+    <p>Birim çemberdeki P noktasını hareket ettiriniz. Çemberde okuduğunuz değerin grafikte nasıl gösterildiğini inceleyiniz.</p>
+    <ul>
+      <li>Sinüs, kosinüs, tanjant ve kotanjant fonksiyonlarını bu simülasyonda karşılaştırınız.</li>
+      <li><strong>Grafiği oluştur</strong> düğmesiyle eğrinin −4π ile 12π arasında çizilişini izleyiniz.</li>
+      <li><strong>İnceleyiniz</strong> bölümünden bir özellik seçip grafikteki karşılığını gözlemleyiniz.</li>
+    </ul>
+    <div class="dialog-actions"><button type="button" class="dialog-primary" id="start">Başla</button></div>
+  </dialog>
+  <dialog id="guide" class="app-dialog" aria-labelledby="guide-title">
+    <div class="dialog-head"><h2 id="guide-title" tabindex="-1">Kullanım Bilgisi</h2></div>
+    <dl>
+      <dt>Seçili açıyı değiştiriniz</dt><dd>P noktasını sürükleyiniz, grafikten bir açı seçiniz veya kutuya radyan için π/6, derece için 30 gibi bir değer yazınız. Birimi seçim aracından değiştirebilirsiniz. Grafiğin yatay ekseni radyan cinsindendir.</dd>
+      <dt>Dönüşü izleyiniz</dt><dd>Turuncu sarmal pozitif x ekseninden başlar. Ok dönüş yönünü, her dolanım bir tam turu gösterir. Her yönde en çok altı tur seçebilirsiniz (−12π ile 12π). Alt satırda açının radyan cinsinden tam değerini okuyabilirsiniz.</dd>
+      <dt>Çember ile grafiği karşılaştırınız</dt><dd>Çemberdeki kırmızı parça fonksiyonun değerini gösterir. Grafikte aynı değer, x ekseninden kırmızı noktaya uzanan parçayla gösterilir.</dd>
+      <dt>Grafiği çiziniz ve kaydırınız</dt><dd>Grafiği oluştur düğmesi çizimi <strong>−4π noktasından</strong> başlatır. Grafik penceresi seçili açıyı takip eder ve çizim 12π noktasında tamamlanır. <strong>Duraklat</strong> ve <strong>Sürdür</strong> düğmelerini kullanabilir veya <strong>Başa dön</strong> ile başlangıca dönebilirsiniz. Grafiği elle kaydırmak için sürükleyiniz veya yön düğmelerini kullanınız.</dd>
+      <dt>Bir özelliği inceleyiniz</dt><dd>İnceleyiniz panelinden artma ve azalma, işaret, periyot, maksimum ve minimum veya tek–çift simetrisini seçiniz.</dd>
+    </dl>
+    <div class="dialog-actions"><button type="button" class="dialog-primary" id="close-guide">Simülasyona dön</button></div>
+  </dialog>
+  <noscript><p class="shell">Bu etkinlik için tarayıcıda JavaScript etkin olmalıdır.</p></noscript>
+</body>
+</html>

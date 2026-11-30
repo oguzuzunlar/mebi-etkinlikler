@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="day">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Derin Deniz Kaşifi — Üstel Sonar Görevi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Ana Oyun Alanı -->
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas" tabindex="0" aria-label="Derin Deniz Kaşifi üstel fonksiyon sonar oyunu"></canvas>
+
+      <!-- Yüzen Üst HUD -->
+      <header class="hud-bar" aria-label="Oyun durumu">
+        <div class="hud-left">
+          <div class="shield-pill" id="shieldDisplay" aria-label="Kalkan durumu">⚡⚡⚡</div>
+          <div class="score-pill" id="scoreDisplay">Puan: 0</div>
+          <div class="found-pill" id="foundDisplay">Bulunan: 0 / 2</div>
+        </div>
+        <div class="hud-right">
+          <div class="timer-pill" id="timerDisplay" aria-label="Kalan süre">05:00</div>
+          <button type="button" class="hud-icon" id="soundBtn" aria-pressed="false" aria-label="Sesi aç veya kapat" title="Ses">🔇</button>
+          <button type="button" class="hud-icon" id="themeBtn" aria-pressed="false" aria-label="Gündüz ve gece teması" title="Gündüz / Gece">🌙</button>
+          <button type="button" class="hud-icon" id="fsBtn" aria-pressed="false" aria-label="Tam ekran" title="Tam Ekran">⛶</button>
+          <button type="button" class="hud-icon" id="helpBtn" aria-label="Oyun kuralları ve yardım" title="Yardım">?</button>
+          <button type="button" class="hud-icon" id="menuBtn" aria-label="Duraklatma menüsü" title="Menü">☰</button>
+        </div>
+      </header>
+
+      <!-- Anlık Kısa Geri Bildirim Şeridi -->
+      <div class="feedback-pill" id="feedbackPill" hidden role="status" aria-live="polite"></div>
+
+      <!-- Başlangıç / Kurallar Penceresi (Tek Ekrana Sığar, Kaydırmasız) -->
+      <div class="overlay" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+        <div class="modal-card">
+          <div class="modal-badge">🌊 DERİN DENİZ SONAR GÖREVİ</div>
+          <h1 id="introTitle" tabindex="-1">Derin Deniz Kaşifi</h1>
+          <p class="modal-lead">
+            Araştırma denizaltınızı yönlendiriniz ve alttaki matematiksel özelliği sağlayan tüm enerji kapsüllerini <strong>sonar halkası</strong> ile yakalayınız.
+          </p>
+          <ul class="rules-list">
+            <li><strong>Yönlendirme:</strong> Ok tuşları / WASD veya fare/parmak hareketi ile denizaltıyı sürünüz.</li>
+            <li><strong>Sonar Gönderme:</strong> <code>Boşluk (Space)</code> tuşuna basınız veya sahneye tıklayınız.</li>
+            <li><strong>Çoklu Hedef:</strong> Her görevde 2 veya 3 doğru kapsül bulunabilir; üstteki <em>Bulunan</em> göstergesini izleyiniz.</li>
+            <li><strong>Kalkan &amp; Puan:</strong> Her doğru görev <strong>+100 puan</strong> kazandırır; yanlış kapsüle çarpmak veya sonar göndermek <strong>1 kalkan</strong> eksiltir.</li>
+          </ul>
+          <div class="modal-prefs">
+            <div class="seg-group" role="group" aria-label="Tema seçimi">
+              <button type="button" class="seg-btn active" id="mDayBtn" aria-pressed="true">☀ Gündüz</button>
+              <button type="button" class="seg-btn" id="mNightBtn" aria-pressed="false">🌙 Gece</button>
+            </div>
+            <button type="button" class="btn-sec" id="mFsBtn">⛶ Tam Ekran</button>
+          </div>
+          <div class="modal-actions">
+            <button type="button" class="btn-primary" id="startBtn">Başlat</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Duraklatma Menüsü -->
+      <div class="overlay" id="pauseModal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+        <div class="modal-card compact">
+          <h2 id="pauseTitle" tabindex="-1">Görev Duraklatıldı</h2>
+          <p class="modal-lead">Dalışa kaldığınız yerden devam edebilir veya yeni bir dalış başlatabilirsiniz.</p>
+          <div class="modal-actions stack">
+            <button type="button" class="btn-primary" id="resumeBtn">Dalışa Devam Et</button>
+            <button type="button" class="btn-sec" id="restartBtn">Yeniden Başlat</button>
+            <button type="button" class="btn-sec" id="endNowBtn">Görevi Bitir ve Raporu Gör</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Görev Raporu (Bitiş Ekranı) -->
+      <div class="overlay" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle" hidden>
+        <div class="modal-card">
+          <div class="medal-icon" id="reportMedal" aria-hidden="true">🥇</div>
+          <h2 id="reportTitle" tabindex="-1">Görev Raporu</h2>
+          <p class="report-score" id="reportScore">Toplam Puan: 0</p>
+          <p class="modal-lead" id="reportSummary"></p>
+          <div class="review-box" id="reviewBox" hidden></div>
+          <div class="modal-actions">
+            <button type="button" class="btn-primary" id="playAgainBtn">Yeniden Oyna</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alt Görev Şeridi (Galaksi Koruyucusu Düzeni) -->
+    <footer class="mission-dock" aria-label="Aktif görev sorusu">
+      <div class="mission-tag" id="missionTag">Görev 1 / 10</div>
+      <div class="mission-main">
+        <p class="mission-q" id="missionQuestion">Yükleniyor...</p>
+        <p class="mission-sub" id="missionSub">Uygun kapsüllere sonar göndermek için Space tuşuna basınız veya tıklayınız.</p>
+      </div>
+      <button type="button" class="btn-fire-mobile" id="fireBtn" aria-label="Sonar gönder">⚡ Sonar</button>
+    </footer>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="missions.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

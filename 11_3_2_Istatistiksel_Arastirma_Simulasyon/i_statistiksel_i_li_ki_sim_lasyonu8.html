@@ -1,0 +1,1157 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAT.11.3.2 - İki Nicel Değişken İlişkisi Simülasyonu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MathJax for rendering perfect LaTeX expressions safely inside the canvas iframe -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        /* Zero Italics Global Rule Override */
+        * {
+            font-style: normal !important;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        
+        .step-transition {
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* Landscape Mode Dynamic Device Enforcement Overlay */
+        @media (max-width: 840px) and (orientation: portrait) {
+            .portrait-blocker {
+                display: flex !important;
+            }
+            main, header, footer {
+                display: none !important;
+            }
+        }
+
+        /* Mobile Modal Transform Classes */
+        @media (max-width: 1023px) {
+            .mobile-chart-modal {
+                position: fixed !important;
+                top: 1.5rem !important;
+                bottom: 1.5rem !important;
+                left: 1rem !important;
+                right: 1rem !important;
+                z-index: 50 !important;
+                display: flex !important;
+                box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5) !important;
+                border: 1.5px solid #4338ca !important;
+                border-radius: 1rem !important;
+                background-color: #ffffff !important;
+                animation: modalFadeIn 0.25s ease-out;
+            }
+            body.dark-mode .mobile-chart-modal {
+                background-color: #1e293b !important;
+                border-color: #4f46e5 !important;
+            }
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        /* Premium Dark Mode Styles */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        body.dark-mode {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        body.dark-mode .bg-white {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode .text-slate-800 {
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .text-slate-900 {
+            color: #f8fafc !important;
+        }
+        body.dark-mode .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+        body.dark-mode .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .bg-slate-50 {
+            background-color: #111827 !important;
+        }
+        body.dark-mode .bg-slate-100 {
+            background-color: #1e293b !important;
+        }
+        body.dark-mode .border-slate-200 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .border-slate-150, body.dark-mode .border-slate-100 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .sticky {
+            background-color: #1e293b !important;
+            border-bottom-color: #334155 !important;
+        }
+        body.dark-mode footer {
+            background-color: #0f172a !important;
+            border-top-color: #334155 !important;
+        }
+        body.dark-mode .bg-indigo-50 {
+            background-color: #1e1b4b !important;
+            color: #e0e7ff !important;
+        }
+        body.dark-mode .bg-indigo-50\/50 {
+            background-color: rgba(30, 27, 75, 0.5) !important;
+        }
+        body.dark-mode .text-indigo-900, body.dark-mode .text-indigo-950 {
+            color: #e0e7ff !important;
+        }
+        body.dark-mode .border-indigo-100 {
+            border-color: #312e81 !important;
+        }
+        body.dark-mode .bg-slate-50.p-4 {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans flex flex-col justify-between">
+
+    <!-- Portrait Blocker Screen (Enforces landscape on smaller devices) -->
+    <div class="portrait-blocker hidden fixed inset-0 z-[9999] bg-slate-950 text-white flex-col items-center justify-center p-6 text-center">
+        <svg class="w-16 h-16 text-indigo-400 mb-4 animate-bounce" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 10l3-3 3 3M20 14l-3 3-3-3"></path>
+        </svg>
+        <h3 class="text-lg font-extrabold mb-2">Cihazınızı Yatay Çevirin</h3>
+        <p class="text-sm text-slate-300 max-w-sm font-normal">Bu istatistik simülasyonu, grafiklerin, tabloların ve muhakeme adımlarının iki sütunlu düzende kolayca karşılaştırılabilmesi için yatay "landscape" ekran yönünde kullanılmak üzere tasarlanmıştır.</p>
+    </div>
+
+    <!-- Giriş ve Bilgilendirme Karşılama Modalı -->
+    <div id="intro-modal" class="fixed inset-0 z-[999] bg-slate-950/80 flex items-center justify-center p-4">
+        <div class="bg-white rounded-xl border border-indigo-200 max-w-2xl w-full p-6 shadow-2xl animate-fade-in text-slate-800">
+            <div class="flex items-center gap-2 mb-3">
+                <span class="bg-indigo-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">Hoş Geldiniz</span>
+                <span class="text-xs text-slate-400">İki Nicel Değişken İlişkisi Platformu</span>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900 mb-4">Simülasyon Portalına Giriş</h2>
+            <div class="space-y-3 text-xs text-slate-600 leading-relaxed font-normal">
+                <p>
+                    Bu simülasyon uygulaması, iki nicel değişken arasındaki ilişkiye dayalı olarak başkaları tarafından ortaya atılan çeşitli istatistiksel sonuç ve iddiaları eleştirel bir gözle tartışabilmenizi amaçlar.
+                </p>
+                <div class="p-3 bg-indigo-50 border border-indigo-100 rounded-lg text-[11px] text-indigo-900">
+                    <strong>Etkinlik Yönergesi:</strong>
+                    <ul class="list-disc list-inside mt-1 space-y-1">
+                        <li>Farklı aşamalarda farklı bilimsel bağlamları ve yapay veri setlerini inceleyeceksiniz.</li>
+                        <li>Görev adımlarında sunulan iddiaları, sağ sütundaki canlı güncellenen grafikleri analiz ederek değerlendireceksiniz.</li>
+                        <li>Veri setindeki aykırı gözlemleri çıkarıp korelasyon katsayısının değişimini test edeceksiniz.</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="mt-6 flex justify-end">
+                <button onclick="closeIntroModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs py-2 px-5 rounded-lg transition shadow-sm">
+                    Simülasyona Başla
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Modal Backdrop Cover -->
+    <div id="chart-modal-backdrop" onclick="closeMobileCharts()" class="fixed inset-0 bg-slate-950/80 z-40 hidden lg:hidden"></div>
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-900 text-white shadow-md py-4 px-4 relative shrink-0">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="bg-indigo-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">MAT.11.3.2 Kazanımı</span>
+                    <span class="text-xs text-slate-300">Değişken İlişkisi Muhakeme Portalı</span>
+                </div>
+                <h1 class="text-lg md:text-xl font-extrabold tracking-tight mt-0.5">İstatistiksel İddiaları Çürütme ve Kabul Etme Simülasyonu</h1>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <button onclick="toggleTheme()" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 py-1.5 px-3 rounded-lg text-xs font-bold transition flex items-center gap-2">
+                    <span id="theme-icon">🌙</span>
+                    <span id="theme-text">Gece Modu</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana Çift Sütunlu Panel Düzeni -->
+    <main class="max-w-7xl w-full mx-auto px-4 py-4 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        
+        <!-- SOL SÜTUN (KONTROLLER VE ADIMLAR - 5 Kolon Genişliğinde) -->
+        <section class="lg:col-span-5 flex flex-col justify-between bg-white rounded-xl shadow-sm border border-slate-200 p-5 min-h-[460px]">
+            
+            <!-- Adım Navigasyon Çubuğu -->
+            <div class="border-b border-slate-150 pb-4 mb-4">
+                <div class="flex items-center justify-between relative px-2">
+                    <!-- Arka plan kılavuz çizgisi -->
+                    <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 bg-slate-100 rounded -z-10"></div>
+                    <div id="progress-line" class="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-indigo-600 rounded -z-10 step-transition" style="width: 0%;"></div>
+
+                    <!-- Adım Daireleri -->
+                    <button onclick="goToStep(1)" id="step-btn-1" class="w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-sm border-2 border-white focus:outline-none transition hover:scale-105">1</button>
+                    <button onclick="goToStep(2)" id="step-btn-2" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs border-2 border-white focus:outline-none transition hover:scale-105">2</button>
+                    <button onclick="goToStep(3)" id="step-btn-3" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs border-2 border-white focus:outline-none transition hover:scale-105">3</button>
+                    <button onclick="goToStep(4)" id="step-btn-4" class="w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs border-2 border-white focus:outline-none transition hover:scale-105">4</button>
+                </div>
+                <div class="flex justify-between mt-1 px-1 text-[9px] font-bold text-slate-400 uppercase tracking-tight">
+                    <span id="step-title-lbl-1" class="text-indigo-600">Görev A</span>
+                    <span id="step-title-lbl-2">Görev B</span>
+                    <span id="step-title-lbl-3">Görev C</span>
+                    <span id="step-title-lbl-4">Görev D</span>
+                </div>
+            </div>
+
+            <!-- MOBİL GRAFİK TETİKLEYİCİ BUTONU -->
+            <div class="lg:hidden mb-4">
+                <button onclick="openMobileCharts()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-sm text-xs animate-pulse">
+                    <span>📊</span>
+                    <span>Grafikleri ve Canlı İstatistikleri Göster (r = <span id="mobile-r-indicator">0,743</span>)</span>
+                </button>
+            </div>
+
+            <!-- ADIM DETAY PANELI ALANI -->
+            <div class="flex-1 overflow-y-auto pr-1 custom-scrollbar">
+                
+                <!-- ADIM 1 GÖRÜNÜMÜ: GÖREV A (TEMELLENDİRME) -->
+                <div id="step-panel-1" class="space-y-3 step-transition">
+                    <span class="bg-indigo-100 text-indigo-900 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Görev A: Bilimsel Temellendirme</span>
+                    <h3 class="text-base font-extrabold text-slate-900 mt-1">Bağlam: Turizm Tanıtım Ofisi</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed font-normal">
+                        Muğla Bölge Turizm Ofisi, yabancı turistlerin ilgisini çekmek için yapılan reklam harcamaları ($\text{x}$ - Bin TL) ve ofisin aylık turizm gelirleri ($\text{y}$ - Milyon TL) arasındaki ilişkiyi incelemek üzere 20 farklı tanıtım kampanyasından veri toplamıştır.
+                    </p>
+                    
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-150 text-[11px] text-slate-600 leading-relaxed font-normal space-y-2">
+                        <span class="font-bold text-indigo-950 block">Yönetim İddiası:</span>
+                        <p>
+                            "8 ve 17 dönemlerdeki yüksek bütçeli reklamların ardından turizm gelirleri zirveye ulaştı. Dolayısıyla sadece bu iki başarılı döneme dayanarak reklam bütçesini artırma kararını temellendirebiliriz."
+                        </p>
+                    </div>
+
+                    <div class="space-y-2 text-[11px] font-normal pt-2">
+                        <p class="font-bold text-xs text-slate-800">Soru: Yönetimin bu iddiasını doğrulamak veya bilimsel bir zemine oturtmak için sunulması gereken en doğru istatistiksel temellendirme hangisidir?</p>
+                        
+                        <div class="grid grid-cols-1 gap-2">
+                            <label class="border border-slate-200 rounded p-2.5 flex items-start gap-2 cursor-pointer hover:bg-slate-50 transition" onclick="selectOption(1, 'A')">
+                                <input type="radio" name="m1-opt" value="A" class="mt-0.5">
+                                <div><strong>Seçenek A:</strong> "İddia doğrudur; en yüksek bütçeli iki dönem bütçe artırım kararını tek başına doğrulamaya yeterlidir."</div>
+                            </label>
+                            <label class="border border-slate-200 rounded p-2.5 flex items-start gap-2 cursor-pointer hover:bg-slate-50 transition" onclick="selectOption(1, 'B')">
+                                <input type="radio" name="m1-opt" value="B" class="mt-0.5">
+                                <div><strong>Seçenek B:</strong> "İddia yetersizdir; iki değişken arasındaki ilişkiyi temellendirmek için tekil uç örneklere değil, sağdaki serpme diyagramının genel yükselme eğilimine ve $\text{r} \approx 0,743$ düzeyindeki güçlü pozitif korelasyon katsayısına bakılmalıdır."</div>
+                            </label>
+                        </div>
+                        <button onclick="checkAnswer(1)" class="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold py-2 rounded transition">Gerekçeyi Gönder</button>
+                        <div id="m1-feedback" class="hidden p-2.5 rounded border text-[11px] font-normal"></div>
+                    </div>
+                </div>
+
+                <!-- ADIM 2 GÖRÜNÜMÜ: GÖREV B (GENELLEME) -->
+                <div id="step-panel-2" class="space-y-3 step-transition hidden">
+                    <span class="bg-indigo-100 text-indigo-900 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Görev B: Örneklem ve Genellenebilirlik</span>
+                    <h3 class="text-base font-extrabold text-slate-900 mt-1">Bağlam: Ekran Süresi ve Uyku Oranı</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed font-normal">
+                        Bir okul psikolojik danışmanı, sadece belirli bir okulun 11. sınıf öğrencilerinden rastgele seçtiği 20 öğrenciden veri toplamıştır. Bağımsız değişken günlük akıllı telefon kullanım süresi ($\text{x}$ - Saat), bağımlı değişken ise günlük ortalama uyku süresidir ($\text{y}$ - Saat).
+                    </p>
+                    
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-150 text-[11px] text-slate-600 leading-relaxed font-normal space-y-1.5">
+                        <span class="font-bold text-indigo-950 block">Okul Temsilcisi İddiası:</span>
+                        <p>
+                            "Seçilen 20 kişiden elde ettiğimiz negatif yönlü ilişki ($\text{r} \approx -0,638$), ekran süresi arttıkça uykunun azaldığını göstermektedir. Bu bulguyu doğrudan ildeki tüm resmi ve özel okulların 11. sınıf öğrencilerine genelleyebiliriz."
+                        </p>
+                    </div>
+                    
+                    <div class="space-y-2 text-[11px] font-normal pt-2">
+                        <p class="font-bold text-xs text-slate-800">Soru: Yukarıdaki iddiayı kabul eder misiniz, yoksa çürütür müsünüz?</p>
+                        
+                        <div class="flex gap-4">
+                            <button onclick="setClaimSelectionB(true)" id="btn-claimB-t" class="px-4 py-2 border rounded-lg text-xs font-bold bg-white text-slate-700 hover:bg-emerald-50 hover:border-emerald-500 transition">KABUL ET</button>
+                            <button onclick="setClaimSelectionB(false)" id="btn-claimB-f" class="px-4 py-2 border rounded-lg text-xs font-bold bg-white text-slate-700 hover:bg-rose-50 hover:border-rose-500 transition">ÇÜRÜT</button>
+                        </div>
+                        <button onclick="checkAnswer(2)" class="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold py-2 rounded transition">Kararı Gönder</button>
+                        <div id="m2-feedback" class="hidden p-2.5 rounded border text-[11px] font-normal"></div>
+                    </div>
+                </div>
+
+                <!-- ADIM 3 GÖRÜNÜMÜ: GÖREV C (YANLILIK ve AYKIRI DEĞER) -->
+                <div id="step-panel-3" class="space-y-3 step-transition hidden">
+                    <span class="bg-indigo-100 text-indigo-900 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Görev C: Aykırı Değerlerin Korelasyona Etkisi</span>
+                    <h3 class="text-base font-extrabold text-slate-900 mt-1">Bağlam: Sertifikalı Tohum ve Ürün Verimi</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed font-normal">
+                        Tarım İl Müdürlüğü, çiftçilerin kullandığı sertifikalı tohum kullanım oranı ($\text{x}$ - %) ve dekar başına buğday verimi ($\text{y}$ - kg) arasındaki ilişkiyi 20 farklı çiftlikten topladığı verilerle analiz etmektedir.
+                    </p>
+                    
+                    <div class="p-3 bg-rose-50 border border-rose-100 text-rose-950 rounded-lg text-[11px] leading-relaxed font-normal space-y-1.5">
+                        <span class="font-bold block">Bir Ziraat Yatırımcısının İddiası:</span>
+                        <p>
+                            "12. Çiftçi %60 oranında sertifikalı tohum kullanmasına rağmen dekar başına sadece 110 kg verim almıştır. Bu tohumlar tamamen etkisizdir ve sertifikalı tohum kullanımının verimi artırdığı iddiası koca bir yalandır."
+                        </p>
+                    </div>
+
+                    <div class="space-y-2 text-[11px] font-normal pt-2">
+                        <p class="font-bold text-xs text-slate-800">Soru: Sağdaki grafikte kırmızı ile gösterilen ve lokal bir böcek istilasına uğrayan "12. Çiftçi" verisini (aykırı değeri) çıkarıp inceleyiniz. Yatırımcının iddiasını nasıl çürütürsünüz?</p>
+                        
+                        <div class="bg-slate-50 p-2.5 rounded border border-slate-150 space-y-2">
+                            <p class="text-[10px] text-slate-600">Aykırı değeri çıkarıp korelasyon katsayısının ($\text{r}$) nasıl değiştiğini görmek için aşağıdaki butona basın:</p>
+                            <div class="flex gap-2">
+                                <button id="toggle-outliers-btn" onclick="toggleOutliers()" class="bg-white hover:bg-slate-50 text-indigo-950 font-bold text-[10px] px-3 py-1.5 rounded border border-slate-200 transition">
+                                    12. Çiftçi Verisini Çıkar / Geri Yükle
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 gap-2 pt-1">
+                            <label class="border border-slate-200 rounded p-2.5 flex items-start gap-2 cursor-pointer hover:bg-slate-50 transition" onclick="selectOption(3, 'A')">
+                                <input type="radio" name="m3-opt" value="A" class="mt-0.5">
+                                <div><strong>Seçenek A:</strong> "İddia yanlıştır; tek bir aykırı veriye bakılarak genelleme yapılamaz. Aykırı değer çıkarıldığında ilişki gücü $\text{r} \approx 0,38$'den $\text{r} \approx 0,85$ seviyesine fırlamakta ve tohumun verimliliği açıkça kanıtlanmaktadır."</div>
+                            </label>
+                            <label class="border border-slate-200 rounded p-2.5 flex items-start gap-2 cursor-pointer hover:bg-slate-50 transition" onclick="selectOption(3, 'B')">
+                                <input type="radio" name="m3-opt" value="B" class="mt-0.5">
+                                <div><strong>Seçenek B:</strong> "İddia doğrudur, tek bir çiftlikte dahi başarısız olduysa ürün güvenilmez demektir."</div>
+                            </label>
+                        </div>
+                        <button onclick="checkAnswer(3)" class="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold py-2 rounded transition">Gerekçeyi Gönder</button>
+                        <div id="m3-feedback" class="hidden p-2.5 rounded border text-[11px] font-normal"></div>
+                    </div>
+                </div>
+
+                <!-- ADIM 4 GÖRÜNÜMÜ: GÖREV D (NEDEN-SONUÇ) -->
+                <div id="step-panel-4" class="space-y-3 step-transition hidden">
+                    <span class="bg-indigo-100 text-indigo-900 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase">Görev D: Nedensellik ve Korelasyon İlişkisi</span>
+                    <h3 class="text-base font-extrabold text-slate-900 mt-1">Bağlam: Dondurma Satışları ve Boğulma Vakaları</h3>
+                    <p class="text-xs text-slate-600 leading-relaxed font-normal">
+                        Korelasyon katsayısının yüksek olması, değişkenlerin birbirinin doğrudan "nedeni" olduğu anlamına gelmez. Yaz aylarında bir sahil kasabasındaki aylık dondurma satış miktarı ($\text{x}$ - Ton) ile deniz ve havuzlarda yaşanan boğulma vakası sayısı ($\text{y}$ - Kişi) arasındaki ilişki 20 farklı bölgeden toplanan verilerle analiz edilmiştir.
+                    </p>
+                    
+                    <div class="p-3 bg-slate-50 rounded-lg border border-slate-150 text-[11px] text-slate-600 leading-relaxed font-normal space-y-1.5">
+                        <span class="font-bold text-indigo-950 block">Araştırmacı İddiası:</span>
+                        <p>
+                            "Bölgelerdeki dondurma satış miktarı ile boğulma vakası sayısı arasında pozitif yönlü çok güçlü bir doğrusal ilişki vardır. Bu durum, dondurma tüketiminin artmasının doğrudan boğulma vakalarının artmasına sebep olduğunu kanıtlar."
+                        </p>
+                    </div>
+
+                    <div class="space-y-2 text-[11px] font-normal pt-2">
+                        <p class="font-bold text-xs text-slate-800">Soru: Değişkenler arasındaki korelasyonun doğrudan bir neden-sonuç (nedensellik) ilişkisi oluşturmadığı ilkesine dayanarak bu iddiayı kabul mü edersiniz, yoksa çürütür müsünüz?</p>
+                        
+                        <div class="flex gap-4">
+                            <button onclick="setClaimSelectionD(true)" id="btn-claimD-t" class="px-4 py-2 border rounded-lg text-xs font-bold bg-white text-slate-700 hover:bg-emerald-50 hover:border-emerald-500 transition">KABUL ET</button>
+                            <button onclick="setClaimSelectionD(false)" id="btn-claimD-f" class="px-4 py-2 border rounded-lg text-xs font-bold bg-white text-slate-700 hover:bg-rose-50 hover:border-rose-500 transition">ÇÜRÜT</button>
+                        </div>
+                        <button onclick="checkAnswer(4)" class="w-full mt-2 bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold py-2 rounded transition">Nedensellik Kararını Gönder</button>
+                        <div id="m4-feedback" class="hidden p-2.5 rounded border text-[11px] font-normal"></div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ALT ADIM GEÇİŞ BUTONLARI -->
+            <div class="flex justify-between items-center pt-4 border-t border-slate-150 mt-4 shrink-0">
+                <button id="prev-btn" onclick="prevStep()" class="px-3 py-1.5 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded transition disabled:opacity-50" disabled>
+                    ← Geri
+                </button>
+                <span id="step-indicator" class="text-[10px] font-bold text-slate-400 uppercase">Aşama 1 / 4</span>
+                <button id="next-btn" onclick="nextStep()" class="px-3 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded transition">
+                    İleri →
+                </button>
+            </div>
+
+        </section>
+
+        <!-- SAĞ SÜTUN (DAİMA GÖRÜNÜR CANLI GRAFİKLER - 7 Kolon Genişliğinde, Mobilde Modal'a Dönüşebilir) -->
+        <section id="chart-section" class="hidden lg:flex lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex-col justify-between">
+            
+            <!-- Grafikler Sekme Menüsü -->
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+                <div>
+                    <h4 class="font-extrabold text-slate-900 text-sm" id="active-baglam-title">Yapay Veri Görselleştirme Güvertesi</h4>
+                    <p class="text-[10px] text-slate-500 font-normal hidden sm:block" id="active-baglam-desc">Seçili aşamaya ait veri dağılım grafikleri otomatik yüklenir.</p>
+                </div>
+                
+                <div class="flex items-center gap-2">
+                    <div class="flex bg-slate-150 p-1 rounded-lg">
+                        <button id="btn-bar" onclick="switchTab('bar')" class="px-2.5 py-1.5 text-[10px] font-bold rounded-md bg-white text-slate-800 shadow-sm transition">
+                            Sütun Grafiği
+                        </button>
+                        <button id="btn-scatter" onclick="switchTab('scatter')" class="px-2.5 py-1.5 text-[10px] font-bold rounded-md text-slate-600 hover:text-slate-800 transition">
+                            Serpme Diyagramı
+                        </button>
+                    </div>
+                    
+                    <!-- Mobil için Kapatma Butonu (Masaüstünde Gizli) -->
+                    <button onclick="closeMobileCharts()" class="lg:hidden text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Kapat">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Grafik Gösterim Alanı (Yükseklik Optimize Edildi) -->
+            <div class="relative h-[250px] w-full flex items-center justify-center bg-slate-50/50 rounded-lg p-2 border border-slate-100">
+                <!-- Sütun Grafiği Container -->
+                <div id="chart-bar-container" class="w-full h-full flex flex-col justify-between">
+                    <div class="flex-1 w-full relative" id="bar-svg-wrapper"></div>
+                </div>
+
+                <!-- Serpme Diyagramı Container -->
+                <div id="chart-scatter-container" class="w-full h-full flex flex-col justify-between hidden">
+                    <div class="flex-1 w-full relative" id="scatter-svg-wrapper"></div>
+                </div>
+            </div>
+
+            <!-- Canlı İstatistiksel Göstergeler (Dashboard Altlığı) -->
+            <div class="grid grid-cols-3 gap-2 mt-4 pt-3 border-t border-slate-150 bg-slate-50 p-3 rounded-lg text-center">
+                <div>
+                    <div class="text-[9px] text-slate-500 uppercase font-bold">Örneklem ($\text{n}$)</div>
+                    <div id="stats-n" class="text-base font-extrabold text-indigo-950 mt-0.5">20</div>
+                </div>
+                <div class="text-center border-l border-slate-200">
+                    <div class="text-[9px] text-slate-500 uppercase font-bold">Korelasyon ($\text{r}$)</div>
+                    <div id="stats-r" class="text-base font-extrabold text-indigo-600 mt-0.5">0,743</div>
+                </div>
+                <div class="text-center border-l border-slate-200">
+                    <div class="text-[9px] text-slate-500 uppercase font-bold">İlişki Sınıflaması</div>
+                    <div id="stats-desc" class="text-[10px] font-bold text-slate-700 mt-1 truncate">Pozitif Doğrusal</div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 border-t border-slate-800 text-[10px] text-slate-500 py-3 text-center shrink-0">
+        <p>© 2026 İstatistiksel Araştırma Süreçleri Laboratuvarı | MAT.11.3.2 Müfredat Kazanım Projesi</p>
+    </footer>
+
+    <!-- Simülasyon Motoru ve JavaScript Kod Yapısı -->
+    <script>
+        // Her aşamaya özel benzersiz 20'şer kişilik veri kümeleri (Context-Specific Datasets)
+        const datasets = {
+            1: {
+                title: "Reklam Harcaması ve Turizm Geliri Dağılımı",
+                desc: "Görev A: Muğla Bölge Ofisi Tanıtım Verileri (n=20)",
+                xLabel: "Tanıtım Kampanyası Bütçesi (x - Bin TL)",
+                yLabel: "Aylık Turizm Geliri (y - Milyon TL)",
+                xMax: 65,
+                yMax: 550,
+                data: [
+                    { id: 1, name: "1. K.", x: 15, y: 150, active: true },
+                    { id: 2, name: "2. K.", x: 30, y: 350, active: true },
+                    { id: 3, name: "3. K.", x: 25, y: 300, active: true },
+                    { id: 4, name: "4. K.", x: 40, y: 400, active: true },
+                    { id: 5, name: "5. K.", x: 10, y: 150, active: true },
+                    { id: 6, name: "6. K.", x: 35, y: 450, active: true },
+                    { id: 7, name: "7. K.", x: 20, y: 250, active: true },
+                    { id: 8, name: "8. K.", x: 45, y: 500, active: true },
+                    { id: 9, name: "9. K.", x: 50, y: 500, active: true },
+                    { id: 10, name: "10. K.", x: 5, y: 100, active: true },
+                    { id: 11, name: "11. K.", x: 30, y: 350, active: true },
+                    { id: 12, name: "12. K.", x: 15, y: 300, active: true },
+                    { id: 13, name: "13. K.", x: 40, y: 450, active: true },
+                    { id: 14, name: "14. K.", x: 25, y: 350, active: true },
+                    { id: 15, name: "15. K.", x: 35, y: 380, active: true },
+                    { id: 16, name: "16. K.", x: 40, y: 450, active: true },
+                    { id: 17, name: "17. K.", x: 35, y: 400, active: true },
+                    { id: 18, name: "18. K.", x: 5, y: 125, active: true },
+                    { id: 19, name: "19. K.", x: 48, y: 490, active: true },
+                    { id: 20, name: "20. K.", x: 25, y: 400, active: true }
+                ]
+            },
+            2: {
+                title: "Ekran Süresi ve Uyku Süresi Dağılımı",
+                desc: "Görev B: Seçilen 11. Sınıf Öğrencileri Örneklemi (n=20)",
+                xLabel: "Telefon Ekran Süresi (x - Saat)",
+                yLabel: "Ortalama Uyku Süresi (y - Saat)",
+                xMax: 12,
+                yMax: 12,
+                data: [
+                    { id: 1, name: "1. K.", x: 2, y: 9, active: true },
+                    { id: 2, name: "2. K.", x: 4, y: 8, active: true },
+                    { id: 3, name: "3. K.", x: 6, y: 7, active: true },
+                    { id: 4, name: "4. K.", x: 8, y: 5, active: true },
+                    { id: 5, name: "5. K.", x: 3, y: 8, active: true },
+                    { id: 6, name: "6. K.", x: 7, y: 6, active: true },
+                    { id: 7, name: "7. K.", x: 5, y: 7, active: true },
+                    { id: 8, name: "8. K.", x: 9, y: 4, active: true },
+                    { id: 9, name: "9. K.", x: 10, y: 5, active: true },
+                    { id: 10, name: "10. K.", x: 1, y: 10, active: true },
+                    { id: 11, name: "11. K.", x: 4, y: 9, active: true },
+                    { id: 12, name: "12. K.", x: 6, y: 6, active: true },
+                    { id: 13, name: "13. K.", x: 8, y: 6, active: true },
+                    { id: 14, name: "14. K.", x: 5, y: 8, active: true },
+                    { id: 15, name: "15. K.", x: 7, y: 5, active: true },
+                    { id: 16, name: "16. K.", x: 9, y: 5, active: true },
+                    { id: 17, name: "17. K.", x: 6, y: 7, active: true },
+                    { id: 18, name: "18. K.", x: 2, y: 9, active: true },
+                    { id: 19, name: "19. K.", x: 8, y: 4, active: true },
+                    { id: 20, name: "20. K.", x: 4, y: 7, active: true }
+                ]
+            },
+            3: {
+                title: "Tohum Kullanım Oranı ve Buğday Verimi Dağılımı",
+                desc: "Görev C: Sertifikalı Tohum Kullanan Çiftçiler (n=20)",
+                xLabel: "Sertifikalı Tohum Oranı (x - %)",
+                yLabel: "Ürün Verimi (y - kg/dekar)",
+                xMax: 100,
+                yMax: 650,
+                data: [
+                    { id: 1, name: "1. K.", x: 20, y: 220, active: true },
+                    { id: 2, name: "2. K.", x: 40, y: 310, active: true },
+                    { id: 3, name: "3. K.", x: 30, y: 270, active: true },
+                    { id: 4, name: "4. K.", x: 50, y: 410, active: true },
+                    { id: 5, name: "5. K.", x: 10, y: 150, active: true },
+                    { id: 6, name: "6. K.", x: 60, y: 480, active: true },
+                    { id: 7, name: "7. K.", x: 25, y: 240, active: true },
+                    { id: 8, name: "8. K.", x: 70, y: 520, active: true },
+                    { id: 9, name: "9. K.", x: 80, y: 590, active: true },
+                    { id: 10, name: "10. K.", x: 5, y: 120, active: true },
+                    { id: 11, name: "11. K.", x: 45, y: 380, active: true },
+                    // 12. Çiftçi: Yeni Tasarlanan Aykırı Gözlem Noktası
+                    { id: 12, name: "12. K.", x: 60, y: 110, active: true, outlier: true, desc: "12. Aykırı Gözlem (Tohum oranı yüksek, verim düşük)" },
+                    { id: 13, name: "13. K.", x: 65, y: 490, active: true },
+                    { id: 14, name: "14. K.", x: 35, y: 320, active: true },
+                    { id: 15, name: "15. K.", x: 55, y: 440, active: true },
+                    { id: 16, name: "16. K.", x: 75, y: 540, active: true },
+                    { id: 17, name: "17. K.", x: 85, y: 610, active: true },
+                    { id: 18, name: "18. K.", x: 15, y: 190, active: true },
+                    { id: 19, name: "19. K.", x: 90, y: 630, active: true },
+                    { id: 20, name: "20. K.", x: 50, y: 420, active: true }
+                ]
+            },
+            4: {
+                title: "Dondurma Satışları ve Boğulma Vakaları İlişkisi",
+                desc: "Görev D: Sahil Bölgeleri Aylık Verileri (n=20)",
+                xLabel: "Dondurma Satışı (x - Ton)",
+                yLabel: "Boğulma Vakası Sayısı (y - Kişi)",
+                xMax: 60,
+                yMax: 15,
+                data: [
+                    { id: 1, name: "1. B.", x: 10, y: 2, active: true },
+                    { id: 2, name: "2. B.", x: 25, y: 5, active: true },
+                    { id: 3, name: "3. B.", x: 15, y: 3, active: true },
+                    { id: 4, name: "4. B.", x: 45, y: 9, active: true },
+                    { id: 5, name: "5. B.", x: 5, y: 1, active: true },
+                    { id: 6, name: "6. B.", x: 30, y: 6, active: true },
+                    { id: 7, name: "7. B.", x: 20, y: 4, active: true },
+                    { id: 8, name: "8. B.", x: 50, y: 11, active: true },
+                    { id: 9, name: "9. B.", x: 40, y: 8, active: true },
+                    { id: 10, name: "10. B.", x: 2, y: 0, active: true },
+                    { id: 11, name: "11. B.", x: 35, y: 7, active: true },
+                    { id: 12, name: "12. B.", x: 18, y: 4, active: true },
+                    { id: 13, name: "13. B.", x: 48, y: 10, active: true },
+                    { id: 14, name: "14. B.", x: 22, y: 5, active: true },
+                    { id: 15, name: "15. B.", x: 12, y: 3, active: true },
+                    { id: 16, name: "16. B.", x: 38, y: 8, active: true },
+                    { id: 17, name: "17. B.", x: 42, y: 9, active: true },
+                    { id: 18, name: "18. B.", x: 8, y: 2, active: true },
+                    { id: 19, name: "19. B.", x: 28, y: 6, active: true },
+                    { id: 20, name: "20. B.", x: 16, y: 3, active: true }
+                ]
+            }
+        };
+
+        let currentStep = 1;
+        let activeTab = 'bar'; // 'bar' veya 'scatter'
+        let selectedAnswers = { m1: null, m2: null, m3: null, m4: null };
+        let activeTheme = 'light';
+        let showOutliers = true;
+
+        // Sayfa İlk Yüklendiğinde
+        window.onload = function() {
+            goToStep(1);
+            window.addEventListener('resize', renderCharts);
+        };
+
+        // Gece - Gündüz Modu Geçişi
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
+            
+            if (activeTheme === 'light') {
+                body.classList.add('dark-mode');
+                themeIcon.innerText = '☀️';
+                themeText.innerText = 'Gündüz Modu';
+                activeTheme = 'dark';
+            } else {
+                body.classList.remove('dark-mode');
+                themeIcon.innerText = '🌙';
+                themeText.innerText = 'Gece Modu';
+                activeTheme = 'light';
+            }
+            renderCharts();
+        }
+
+        // Pearson Korelasyon Katsayısı Hesaplama
+        function calculatePearson(data) {
+            let n = data.length;
+            if (n < 2) return 0;
+            
+            let sumX = 0, sumY = 0, sumXY = 0;
+            let sumX2 = 0, sumY2 = 0;
+            
+            for (let i = 0; i < n; i++) {
+                sumX += data[i].x;
+                sumY += data[i].y;
+                sumXY += (data[i].x * data[i].y);
+                sumX2 += (data[i].x * data[i].x);
+                sumY2 += (data[i].y * data[i].y);
+            }
+            
+            let num = (n * sumXY) - (sumX * sumY);
+            let den = Math.sqrt(((n * sumX2) - (sumX * sumX)) * ((n * sumY2) - (sumY * sumY)));
+            
+            if (den === 0) return 0;
+            return num / den;
+        }
+
+        // İkili Sütun Grafiği (Eksen Yön Okları İçerir)
+        function drawBarChart() {
+            const container = document.getElementById('bar-svg-wrapper');
+            if (!container) return;
+            const width = container.clientWidth || 600;
+            const height = 230;
+            
+            const padding = { top: 30, right: 65, bottom: 50, left: 65 };
+            const activeSet = datasets[currentStep];
+            const players = activeSet.data;
+            const totalItems = players.length;
+            const chartWidth = width - padding.left - padding.right;
+            const chartHeight = height - padding.top - padding.bottom;
+            
+            const colWidth = chartWidth / totalItems;
+            
+            let svgHtml = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="w-full h-full">`;
+            
+            // Ok Başları Tanımları (SVG syntax conforms strictly to standard dot decimals to prevent rendering bugs)
+            svgHtml += `
+            <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
+                </marker>
+            </defs>`;
+            
+            // Izgara ve Kılavuz Çizgileri
+            for (let i = 0; i <= 5; i++) {
+                const ratio = i / 5;
+                const yPos = height - padding.bottom - ratio * chartHeight;
+                const leftVal = Math.round(ratio * activeSet.xMax);
+                const rightVal = Math.round(ratio * activeSet.yMax * 10) / 10;
+                
+                const leftValStr = leftVal.toString().replace('.', ',');
+                const rightValStr = rightVal.toString().replace('.', ',');
+                
+                svgHtml += `<line x1="${padding.left}" y1="${yPos}" x2="${width - padding.right}" y2="${yPos}" stroke="${activeTheme === 'dark' ? '#334155' : '#f1f5f9'}" stroke-width="1" />`;
+                svgHtml += `<text x="${padding.left - 8}" y="${yPos + 3}" fill="#d97706" font-size="8.5" font-weight="600" text-anchor="end">${leftValStr}</text>`;
+                svgHtml += `<text x="${width - padding.right + 8}" y="${yPos + 3}" fill="#4f46e5" font-size="8.5" font-weight="600" text-anchor="start">${rightValStr}</text>`;
+            }
+
+            // Eksen Çizgileri (Ok İşaretleriyle Birlikte)
+            svgHtml += `<line x1="${padding.left}" y1="${height - padding.bottom}" x2="${padding.left}" y2="${padding.top - 12}" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />`;
+            svgHtml += `<line x1="${width - padding.right}" y1="${height - padding.bottom}" x2="${width - padding.right}" y2="${padding.top - 12}" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />`;
+            svgHtml += `<line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right + 12}" y2="${height - padding.bottom}" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />`;
+
+            // Düşey ve Yatay Değişken İsimleri (Textbook standard labels alongside axes)
+            svgHtml += `<text x="18" y="${padding.top + chartHeight/2}" fill="#d97706" font-size="8.5" font-weight="bold" text-anchor="middle" transform="rotate(-90, 18, ${padding.top + chartHeight/2})">${activeSet.xLabel}</text>`;
+            svgHtml += `<text x="${width - 18}" y="${padding.top + chartHeight/2}" fill="#4f46e5" font-size="8.5" font-weight="bold" text-anchor="middle" transform="rotate(90, ${width - 18}, ${padding.top + chartHeight/2})">${activeSet.yLabel}</text>`;
+            svgHtml += `<text x="${padding.left + chartWidth/2}" y="${height - 6}" fill="${activeTheme === 'dark' ? '#cbd5e1' : '#475569'}" font-size="8.5" font-weight="bold" text-anchor="middle">Gözlem Örnekleri (Kişi / Bölge)</text>`;
+
+            // Sütunların Çizilmesi
+            players.forEach((p, idx) => {
+                const xBase = padding.left + idx * colWidth;
+                const barGroupWidth = colWidth * 0.8;
+                const singleBarWidth = barGroupWidth * 0.45;
+                const gap = barGroupWidth * 0.05;
+                
+                // Sol Sütun (x Değişkeni - Turuncu)
+                const hLeft = (p.x / activeSet.xMax) * chartHeight;
+                const yLeft = height - padding.bottom - hLeft;
+                const opacity = p.active ? 1.0 : 0.15;
+                
+                svgHtml += `<rect x="${xBase + gap}" y="${yLeft}" width="${singleBarWidth}" height="${hLeft}" fill="#f59e0b" opacity="${opacity}" rx="0.5" />`;
+                
+                // Sağ Sütun (y Değişkeni - Mavi)
+                const hRight = (p.y / activeSet.yMax) * chartHeight;
+                const yRight = height - padding.bottom - hRight;
+                
+                svgHtml += `<rect x="${xBase + gap + singleBarWidth + gap}" y="${yRight}" width="${singleBarWidth}" height="${hRight}" fill="#4f46e5" opacity="${opacity}" rx="0.5" />`;
+                
+                // İsim Etiketleri
+                svgHtml += `<text x="${xBase + colWidth/2}" y="${height - padding.bottom + 12}" fill="${p.active ? (activeTheme === 'dark' ? '#cbd5e1' : '#475569') : '#cbd5e1'}" font-size="7.5" font-weight="600" text-anchor="middle" transform="rotate(25, ${xBase + colWidth/2}, ${height - padding.bottom + 12})">${p.name}</text>`;
+            });
+
+            svgHtml += `</svg>`;
+            container.innerHTML = svgHtml;
+        }
+
+        // Serpme Diyagramı (Eksen Yön Okları İçerir)
+        function drawScatterChart() {
+            const container = document.getElementById('scatter-svg-wrapper');
+            if (!container) return;
+            const width = container.clientWidth || 600;
+            const height = 230;
+            
+            const padding = { top: 30, right: 65, bottom: 50, left: 65 };
+            const activeSet = datasets[currentStep];
+            const players = activeSet.data;
+            const chartWidth = width - padding.left - padding.right;
+            const chartHeight = height - padding.top - padding.bottom;
+            
+            let svgHtml = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="w-full h-full">`;
+            
+            svgHtml += `
+            <defs>
+                <marker id="arrow-scatter" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
+                </marker>
+            </defs>`;
+            
+            // Izgara Çizgileri
+            for (let i = 0; i <= 5; i++) {
+                const ratio = i / 5;
+                const yPos = height - padding.bottom - ratio * chartHeight;
+                const yVal = Math.round(ratio * activeSet.yMax * 10) / 10;
+                const yValStr = yVal.toString().replace('.', ',');
+                svgHtml += `<line x1="${padding.left}" y1="${yPos}" x2="${width - padding.right}" y2="${yPos}" stroke="${activeTheme === 'dark' ? '#334155' : '#e2e8f0'}" stroke-width="1" stroke-dasharray="2 2" />`;
+                svgHtml += `<text x="${padding.left - 8}" y="${yPos + 3}" fill="${activeTheme === 'dark' ? '#cbd5e1' : '#475569'}" font-size="8.5" text-anchor="end">${yValStr}</text>`;
+            }
+            
+            for (let i = 0; i <= 6; i++) {
+                const ratio = i / 6;
+                const xPos = padding.left + ratio * chartWidth;
+                const xVal = Math.round(ratio * activeSet.xMax);
+                const xValStr = xVal.toString().replace('.', ',');
+                svgHtml += `<line x1="${xPos}" y1="${padding.top}" x2="${xPos}" y2="${height - padding.bottom}" stroke="${activeTheme === 'dark' ? '#334155' : '#e2e8f0'}" stroke-width="1" stroke-dasharray="2 2" />`;
+                svgHtml += `<text x="${xPos}" y="${height - padding.bottom + 13}" fill="${activeTheme === 'dark' ? '#cbd5e1' : '#475569'}" font-size="8.5" text-anchor="middle">${xValStr}</text>`;
+            }
+
+            // Eksenler (Eksen Oklarıyla)
+            svgHtml += `<line x1="${padding.left}" y1="${height - padding.bottom}" x2="${padding.left}" y2="${padding.top - 12}" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow-scatter)" />`;
+            svgHtml += `<line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right + 12}" y2="${height - padding.bottom}" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow-scatter)" />`;
+
+            // Eksen İsimleri (Textbook standard axis labels aligned appropriately)
+            svgHtml += `<text x="18" y="${padding.top + chartHeight/2}" fill="${activeTheme === 'dark' ? '#cbd5e1' : '#475569'}" font-size="8.5" font-weight="bold" text-anchor="middle" transform="rotate(-90, 18, ${padding.top + chartHeight/2})">${activeSet.yLabel}</text>`;
+            svgHtml += `<text x="${padding.left + chartWidth/2}" y="${height - 6}" fill="${activeTheme === 'dark' ? '#cbd5e1' : '#475569'}" font-size="8.5" font-weight="bold" text-anchor="middle">${activeSet.xLabel}</text>`;
+
+            // Regresyon Doğrusu (Eğilim Çizgisi)
+            const activeData = players.filter(p => p.active);
+            if (activeData.length >= 2) {
+                let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+                let n = activeData.length;
+                activeData.forEach(p => {
+                    sumX += p.x;
+                    sumY += p.y;
+                    sumXY += (p.x * p.y);
+                    sumX2 += (p.x * p.x);
+                });
+                
+                let m = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+                let c = (sumY - m * sumX) / n;
+                
+                const svgX1 = padding.left + (0 / activeSet.xMax) * chartWidth;
+                const svgY1 = height - padding.bottom - ((((m * 0 + c)) / activeSet.yMax) * chartHeight);
+                const svgX2 = padding.left + (activeSet.xMax / activeSet.xMax) * chartWidth;
+                const svgY2 = height - padding.bottom - ((((m * activeSet.xMax + c)) / activeSet.yMax) * chartHeight);
+                
+                svgHtml += `<line x1="${svgX1}" y1="${svgY1}" x2="${svgX2}" y2="${svgY2}" stroke="#10b981" stroke-width="2" opacity="0.8" />`;
+            }
+
+            // Noktaların Çizilmesi
+            players.forEach((p) => {
+                const svgX = padding.left + (p.x / activeSet.xMax) * chartWidth;
+                const svgY = height - padding.bottom - (p.y / activeSet.yMax) * chartHeight;
+                
+                let fill = "#4f46e5";
+                let radius = 5.5;
+                let stroke = "none";
+                let strokeWidth = 0;
+                
+                if (p.outlier) {
+                    fill = "#ef4444";
+                    radius = 6.5;
+                }
+                
+                if (!p.active) {
+                    fill = "#cbd5e1";
+                    radius = 4.5;
+                } else {
+                    stroke = "#ffffff";
+                    strokeWidth = 1.2;
+                }
+
+                svgHtml += `<g class="cursor-pointer" onclick="togglePlayer(${p.id})">`;
+                svgHtml += `<circle cx="${svgX}" cy="${svgY}" r="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" />`;
+                svgHtml += `<text x="${svgX + 7}" y="${svgY - 3}" fill="${p.active ? (activeTheme === 'dark' ? '#f8fafc' : '#1e293b') : '#94a3b8'}" font-size="7.5" font-weight="${p.outlier ? 'bold' : 'normal'}">${p.name}</text>`;
+                svgHtml += `</g>`;
+            });
+
+            svgHtml += `</svg>`;
+            container.innerHTML = svgHtml;
+        }
+
+        // Mobil Grafik Ekranını Açma (Modal Sheet)
+        function openMobileCharts() {
+            const chartSection = document.getElementById('chart-section');
+            const backdrop = document.getElementById('chart-modal-backdrop');
+            
+            chartSection.classList.add('mobile-chart-modal');
+            chartSection.classList.remove('hidden');
+            backdrop.classList.remove('hidden');
+            
+            // Render charts correctly inside the modal after DOM layout updates
+            setTimeout(renderCharts, 50);
+        }
+
+        // Mobil Grafik Ekranını Kapatma
+        function closeMobileCharts() {
+            const chartSection = document.getElementById('chart-section');
+            const backdrop = document.getElementById('chart-modal-backdrop');
+            
+            chartSection.classList.remove('mobile-chart-modal');
+            chartSection.classList.add('hidden');
+            backdrop.classList.add('hidden');
+        }
+
+        // Adım Geçiş Mekanizması
+        function goToStep(stepNum) {
+            currentStep = stepNum;
+            
+            // Her yeni adımda mobil grafik panelini kapat
+            closeMobileCharts();
+
+            // Veri seti başlıklarını güncelle
+            const activeSet = datasets[stepNum];
+            document.getElementById('active-baglam-title').innerText = activeSet.title;
+            document.getElementById('active-baglam-desc').innerText = activeSet.desc;
+
+            for (let i = 1; i <= 4; i++) {
+                const panel = document.getElementById(`step-panel-${i}`);
+                const lbl = document.getElementById(`step-title-lbl-${i}`);
+                if (panel) {
+                    if (i === stepNum) {
+                        panel.classList.remove('hidden');
+                    } else {
+                        panel.classList.add('hidden');
+                    }
+                }
+                if (lbl) {
+                    if (i === stepNum) {
+                        lbl.className = "text-indigo-600 dark:text-indigo-400 font-bold";
+                    } else {
+                        lbl.className = "text-slate-400 font-bold";
+                    }
+                }
+            }
+
+            // İlerleme Çubuğu Hesaplama
+            const progressPercent = ((stepNum - 1) / 3) * 100;
+            document.getElementById('progress-line').style.width = `${progressPercent}%`;
+
+            // Adım Buton Tasarımları
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`step-btn-${i}`);
+                if (btn) {
+                    if (i < stepNum) {
+                        btn.className = "w-7 h-7 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-xs border-2 border-white shadow-sm transition hover:scale-105";
+                        btn.innerHTML = "✓";
+                    } else if (i === stepNum) {
+                        btn.className = "w-7 h-7 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-xs border-2 border-white shadow-sm ring-2 ring-indigo-300 transition hover:scale-105";
+                        btn.innerHTML = i;
+                    } else {
+                        btn.className = "w-7 h-7 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-xs border-2 border-white transition hover:scale-105";
+                        btn.innerHTML = i;
+                    }
+                }
+            }
+
+            // Alt Navigasyon Butonlarının Aktifliği
+            document.getElementById('prev-btn').disabled = (stepNum === 1);
+            if (stepNum === 4) {
+                document.getElementById('next-btn').innerText = "Bitir";
+                document.getElementById('next-btn').className = "px-3 py-1.5 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded transition";
+            } else {
+                document.getElementById('next-btn').innerText = "İleri →";
+                document.getElementById('next-btn').className = "px-3 py-1.5 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded transition";
+            }
+
+            document.getElementById('step-indicator').innerText = `Aşama ${stepNum} / 4`;
+
+            // Her adımda o adıma ait veri setinin durumunu sıfırla
+            showOutliers = true;
+            
+            // Adım Değişiminde Çizimi Yenile
+            setTimeout(renderCharts, 50);
+
+            if (typeof MathJax !== 'undefined') {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < 4) {
+                goToStep(currentStep + 1);
+            } else {
+                goToStep(1); // Başa geri dön
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                goToStep(currentStep - 1);
+            }
+        }
+
+        // Çizimleri ve İstatistikleri Güncelleme Yöneticisi
+        function renderCharts() {
+            if (activeTab === 'bar') {
+                drawBarChart();
+            } else {
+                drawScatterChart();
+            }
+            updateStatistics();
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            const btnBar = document.getElementById('btn-bar');
+            const btnScatter = document.getElementById('btn-scatter');
+            const containerBar = document.getElementById('chart-bar-container');
+            const containerScatter = document.getElementById('chart-scatter-container');
+            
+            if (tab === 'bar') {
+                btnBar.className = "px-2.5 py-1.5 text-[10px] font-bold rounded-md bg-white text-slate-800 shadow-sm transition";
+                btnScatter.className = "px-2.5 py-1.5 text-[10px] font-bold rounded-md text-slate-600 hover:text-slate-800 transition";
+                containerBar.classList.remove('hidden');
+                containerScatter.classList.add('hidden');
+            } else {
+                btnScatter.className = "px-2.5 py-1.5 text-[10px] font-bold rounded-md bg-white text-slate-800 shadow-sm transition";
+                btnBar.className = "px-2.5 py-1.5 text-[10px] font-bold rounded-md text-slate-600 hover:text-slate-800 transition";
+                containerScatter.classList.remove('hidden');
+                containerScatter.classList.add('flex');
+                containerBar.classList.add('hidden');
+            }
+            renderCharts();
+        }
+
+        function togglePlayer(id) {
+            const activeSet = datasets[currentStep];
+            const p = activeSet.data.find(x => x.id === id);
+            if (p) {
+                p.active = !p.active;
+                renderCharts();
+            }
+        }
+
+        function updateStatistics() {
+            const activeSet = datasets[currentStep];
+            const activeData = activeSet.data.filter(p => p.active);
+            const n = activeData.length;
+            const r = calculatePearson(activeData);
+            
+            const rFormatted = r.toFixed(3).replace('.', ',');
+            
+            document.getElementById('stats-n').innerText = n;
+            document.getElementById('stats-r').innerText = rFormatted;
+            
+            // Mobil Buton Üstündeki Değeri Güncelle
+            const mobIndicator = document.getElementById('mobile-r-indicator');
+            if (mobIndicator) {
+                mobIndicator.innerText = rFormatted;
+            }
+            
+            let desc = "";
+            if (n < 2) {
+                desc = "Yetersiz Veri";
+            } else {
+                const absR = Math.abs(r);
+                let strength = "";
+                let direction = r > 0 ? "Pozitif" : "Negatif";
+                
+                if (absR >= 0.75) strength = "Güçlü";
+                else if (absR >= 0.40) strength = "Orta Düzey";
+                else if (absR >= 0.15) strength = "Zayıf";
+                else {
+                    strength = "İlişkisiz";
+                    direction = "";
+                }
+                
+                desc = `${direction} ${strength}`;
+            }
+            
+            document.getElementById('stats-desc').innerText = desc;
+        }
+
+        // Aykırı Değeri Çıkarma/Ekleme Butonu (Görev C için)
+        function toggleOutliers() {
+            showOutliers = !showOutliers;
+            const activeSet = datasets[3]; // Tohum verisi
+            const outlierPoint = activeSet.data.find(p => p.outlier);
+            if (outlierPoint) {
+                outlierPoint.active = showOutliers;
+            }
+            renderCharts();
+        }
+
+        // Sıfırlama Fonksiyonu
+        function resetData() {
+            const activeSet = datasets[currentStep];
+            activeSet.data.forEach(p => p.active = true);
+            showOutliers = true;
+            renderCharts();
+        }
+
+        // Görev Seçimleri ve Değerlendirmeler
+        function selectOption(missionNum, option) {
+            selectedAnswers[`m${missionNum}`] = option;
+        }
+
+        // Görev B için Kabul/Çürüt seçimi
+        function setClaimSelectionB(choice) {
+            selectedAnswers.m2 = choice;
+            const btnT = document.getElementById('btn-claimB-t');
+            const btnF = document.getElementById('btn-claimB-f');
+            
+            if (choice) {
+                btnT.className = "px-4 py-2 border rounded-lg text-xs font-bold bg-emerald-600 text-white border-emerald-600 shadow-sm transition";
+                btnF.className = "px-4 py-2 border rounded-lg text-xs font-bold bg-white text-slate-700 hover:bg-rose-50 hover:border-rose-500 transition";
+            } else {
+                btnF.className = "px-4 py-2 border rounded-lg text-xs font-bold bg-rose-600 text-white border-rose-600 shadow-sm transition";
+                btnT.className = "px-4 py-2 border rounded-lg text-xs font-bold bg-white text-slate-700 hover:bg-emerald-50 hover:border-emerald-500 transition";
+            }
+        }
+
+        // Görev D için Kabul/Çürüt seçimi
+        function setClaimSelectionD(choice) {
+            selectedAnswers.m4 = choice;
+            const btnT = document.getElementById('btn-claimD-t');
+            const btnF = document.getElementById('btn-claimD-f');
+            
+            if (choice) {
+                btnT.className = "px-4 py-2 border rounded-lg text-xs font-bold bg-emerald-600 text-white border-emerald-600 shadow-sm transition";
+                btnF.className = "px-4 py-2 border rounded-lg text-xs font-bold bg-white text-slate-700 hover:bg-rose-50 hover:border-rose-500 transition";
+            } else {
+                btnF.className = "px-4 py-2 border rounded-lg text-xs font-bold bg-rose-600 text-white border-rose-600 shadow-sm transition";
+                btnT.className = "px-4 py-2 border rounded-lg text-xs font-bold bg-white text-slate-700 hover:bg-emerald-50 hover:border-emerald-500 transition";
+            }
+        }
+
+        // Cevap Değerlendirme Sistemi
+        function checkAnswer(num) {
+            const fdb = document.getElementById(`m${num}-feedback`);
+            fdb.classList.remove('hidden');
+            
+            if (num === 1) {
+                const ans = selectedAnswers.m1;
+                if (!ans) {
+                    fdb.className = "p-2 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold";
+                    fdb.innerHTML = "⚠️ Lütfen bir seçeneği işaretleyin,";
+                    return;
+                }
+                if (ans === 'B') {
+                    fdb.className = "p-2 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] leading-relaxed";
+                    fdb.innerHTML = "<strong>✓ Doğru Temellendirme,</strong><br>İki nicel değişken arasındaki ilişkiye karar verirken veya bütçe kararlarını rasyonelleştirirken tekil gözlemlere odaklanmak yerine serpme diyagramının bütününe ve korelasyon katsayısına bakılır, $\\text{r} \\approx 0,743$ güçlü ve pozitif yönlü ilişki bilimsel zemini tam olarak doğrular,";
+                } else {
+                    fdb.className = "p-2 rounded bg-rose-50 border border-rose-200 text-rose-800 text-[10px] leading-relaxed";
+                    fdb.innerHTML = "<strong>❌ Hatalı Gerekçelendirme,</strong><br>Seçtiğiniz seçenek bütünden kopuk, tekil verilere dayalı bir tahminde bulunmaktadır,";
+                }
+            } else if (num === 2) {
+                const ans = selectedAnswers.m2;
+                if (ans === null) {
+                    fdb.className = "p-2 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold";
+                    fdb.innerHTML = "⚠️ Lütfen iddia için 'Kabul Et' ya da 'Çürüt' seçimi yapın,";
+                    return;
+                }
+                if (ans === false) { // Çürüt seçilmesi doğru karardır
+                    fdb.className = "p-2 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] leading-relaxed";
+                    fdb.innerHTML = "<strong>✓ Tebrikler, İddiayı Başarıyla Çürüttünüz,</strong><br>Tek bir okuldan ve dar bir örneklemden (20 kişi) elde edilen veriler genel evrene (ildeki tüm okullara) doğrudan genellenemez, Farklı okulların sosyo-ekonomik yapıları, eğitim olanakları, bütçeleri ve internet alışkanlıkları farklılık gösterecektir, Dolayısıyla bu iddia istatistiksel açıdan yanlıdır ve çürütülmelidir,";
+                } else {
+                    fdb.className = "p-2 rounded bg-rose-50 border border-rose-200 text-rose-800 text-[10px] leading-relaxed";
+                    fdb.innerHTML = "<strong>❌ Hatalı Karar,</strong><br>Bu iddiayı kabul etmek metodolojik açıdan hatalıdır, Dar ve tekil bir örneklemin tüm evreni temsil ettiğini varsaymak büyük bir yanlılığa (bias) neden olur,";
+                }
+            } else if (num === 3) {
+                const ans = selectedAnswers.m3;
+                if (!ans) {
+                    fdb.className = "p-2 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold";
+                    fdb.innerHTML = "⚠️ Lütfen bir seçeneği işaretleyin,";
+                    return;
+                }
+                if (ans === 'A') {
+                    fdb.className = "p-2 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] leading-relaxed";
+                    fdb.innerHTML = "<strong>✓ Doğru Teşhis ve Çürütme,</strong><br>İstatistiksel çalışmalarda, sadece 12, çiftçi gibi tek bir 'aykırı değere' odaklanarak genel hakkında genelleme yapmak en yaygın istatistiksel yanlılıktır, Noktayı çıkardığınızda $\\text{r}$'nin $0,38$'den $0,85$'e yükselmesi tohum kullanımının verim üzerindeki güçlü pozitif etkisini doğrular,";
+                } else {
+                    fdb.className = "p-2 rounded bg-rose-50 border border-rose-200 text-rose-800 text-[10px] leading-relaxed";
+                    fdb.innerHTML = "<strong>❌ Tekrar Deneyin,</strong><br>Yatırımcının iddiası veri ölçümüyle değil, münferit uç örneklerden yola çıkarak hatalı tümevarım yapmasıyla ilgilidir,";
+                }
+            } else if (num === 4) {
+                const c1 = selectedAnswers.m4.c1;
+                const c2 = selectedAnswers.m4.c2;
+                
+                if (c1 === null || c2 === null) {
+                    fdb.className = "p-2 rounded bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold";
+                    fdb.innerHTML = "⚠️ Lütfen tüm iddialar için Kabul/Çürüt seçimlerini yapın,";
+                    return;
+                }
+                
+                if (c1 === false && c2 === false) {
+                    fdb.className = "p-2 rounded bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] leading-relaxed";
+                    fdb.innerHTML = "<strong>✓ Harika! İki iddiayı da başarıyla çürüttünüz,</strong><br><br>1, <strong>İddia I (ÇÜRÜTÜLDÜ):</strong> Doğrudur, Dondurma satışı ile boğulma vakaları arasındaki ilişki doğrudan bir neden-sonuç ilişkisi değildir, Her iki değişkeni de eşzamanlı olarak etkileyen gizli bir üçüncü dış değişken (hava sıcaklığı/yaz mevsimi) vardır, Hava ısındıkça hem dondurma tüketimi hem de denize giren insan sayısı artar; boğulmaların asıl nedeni dondurma yemek değil denize giren insan sayısının artmasıdır,<br>2, <strong>İddia II (ÇÜRÜTÜLDÜ):</strong> Doğrudur, Tanıtım bütçesi ile gelir arasındaki ilişki doğrusal bir trend gösterse de, bu durum doğrudan her reklam artışının geliri tek başına artırdığını kanıtlamaz; ekonomik konjonktür, sezonsal indirimler veya rakip stratejiler gibi diğer faktörler de geliri belirlemede rol oynar,";
+                } else {
+                    fdb.className = "p-2 rounded bg-rose-50 border border-rose-200 text-rose-800 text-[10px] leading-relaxed";
+                    fdb.innerHTML = "<strong>❌ Sınıflandırmada Hatalar Var,</strong><br>İki değişken arasında doğrusal ilişki (korelasyon) çıkmasının her zaman bir neden-sonuç (nedensellik) ilişkisi belirtmediğini, araya gizli üçüncü değişkenlerin girebileceğini tekrar göz önünde bulundurun,";
+                }
+            }
+            if (typeof MathJax !== 'undefined') {
+                MathJax.typesetPromise();
+            }
+        }
+
+        // Giriş Modalı Kapatma
+        function closeIntroModal() {
+            const intro = document.getElementById('intro-modal');
+            if (intro) {
+                intro.classList.add('hidden');
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MAT.11.3.2 MEB Uyumlu Simulasyon</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-primary: #f5f2ea;
+            --bg-secondary: #fffdf8;
+            --bg-card: rgba(255, 253, 248, 0.92);
+            --bg-soft: #f1ede1;
+            --text-primary: #1f2933;
+            --text-secondary: #52606d;
+            --accent-primary: #0b6e6b;
+            --accent-secondary: #cc5a38;
+            --accent-tertiary: #d89b2b;
+            --success: #1f9d74;
+            --warning: #c78516;
+            --error: #be3e38;
+            --border: rgba(80, 89, 104, 0.16);
+            --shadow: rgba(31, 41, 51, 0.08);
+            --grid: rgba(82, 96, 109, 0.18);
+        }
+
+        body.dark-mode {
+            --bg-primary: #142027;
+            --bg-secondary: #1c2a33;
+            --bg-card: rgba(28, 42, 51, 0.94);
+            --bg-soft: #23333d;
+            --text-primary: #f5f7fa;
+            --text-secondary: #bcccdc;
+            --accent-primary: #53c7c2;
+            --accent-secondary: #ff9b72;
+            --accent-tertiary: #f5b94d;
+            --success: #4cd6a4;
+            --warning: #f3c969;
+            --error: #ff8f87;
+            --border: rgba(188, 204, 220, 0.16);
+            --shadow: rgba(0, 0, 0, 0.24);
+            --grid: rgba(188, 204, 220, 0.18);
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Aptos", "Trebuchet MS", "Segoe UI", sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(216, 155, 43, 0.16), transparent 28%),
+                radial-gradient(circle at top right, rgba(11, 110, 107, 0.18), transparent 26%),
+                linear-gradient(180deg, var(--bg-primary), #ebe5d7 100%);
+            color: var(--text-primary);
+            padding: 2rem 1rem 4.5rem;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        body.dark-mode {
+            background:
+                radial-gradient(circle at top left, rgba(83, 199, 194, 0.14), transparent 26%),
+                radial-gradient(circle at top right, rgba(255, 155, 114, 0.12), transparent 24%),
+                linear-gradient(180deg, #101a20, var(--bg-primary) 100%);
+        }
+
+        .app-shell {
+            width: 100%;
+            max-width: 1240px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            background: linear-gradient(140deg, rgba(11, 110, 107, 0.96), rgba(16, 61, 74, 0.92));
+            color: #f8fbfb;
+            border-radius: 28px;
+            padding: 1.6rem;
+            box-shadow: 0 20px 40px var(--shadow);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .hero::after {
+            content: "";
+            position: absolute;
+            inset: auto -50px -70px auto;
+            width: 220px;
+            height: 220px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.14), transparent 70%);
+            border-radius: 50%;
+        }
+
+        .hero-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 {
+            font-size: clamp(1.55rem, 3vw, 2.4rem);
+            line-height: 1.1;
+            margin-bottom: 0.45rem;
+        }
+
+        .hero p {
+            color: rgba(248, 251, 251, 0.86);
+            max-width: 760px;
+            line-height: 1.55;
+            font-size: 0.95rem;
+        }
+
+        .status-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 0.7rem;
+            min-width: 250px;
+        }
+
+        .status-pill,
+        .coverage-pill,
+        .stat-chip,
+        .goal-chip,
+        .tag-chip {
+            border-radius: 999px;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .status-pill {
+            align-self: flex-end;
+            background: rgba(255, 255, 255, 0.14);
+            padding: 0.75rem 1rem;
+            font-weight: 700;
+            backdrop-filter: blur(8px);
+        }
+
+        .coverage-grid {
+            display: flex;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+        }
+
+        .coverage-pill {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 0.5rem 0.85rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .alignment-banner {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        .banner-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 1rem;
+            box-shadow: 0 12px 28px var(--shadow);
+            backdrop-filter: blur(12px);
+        }
+
+        .banner-card h2 {
+            font-size: 0.95rem;
+            margin-bottom: 0.45rem;
+            color: var(--accent-primary);
+        }
+
+        .banner-card p {
+            color: var(--text-secondary);
+            font-size: 0.84rem;
+            line-height: 1.5;
+        }
+
+        .tab-row {
+            display: flex;
+            gap: 0.65rem;
+            overflow-x: auto;
+            padding-bottom: 0.35rem;
+            margin-bottom: 1rem;
+        }
+
+        .tab-btn {
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            border-radius: 16px;
+            padding: 0.9rem 1rem;
+            min-width: 235px;
+            text-align: left;
+            cursor: pointer;
+            transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+            box-shadow: 0 8px 24px var(--shadow);
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent-secondary);
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(160deg, rgba(11, 110, 107, 0.14), rgba(204, 90, 56, 0.12));
+            border-color: rgba(11, 110, 107, 0.35);
+        }
+
+        .tab-topline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .tab-code {
+            font-size: 0.72rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--accent-primary);
+            font-weight: 700;
+        }
+
+        .tab-check {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(82, 96, 109, 0.28);
+        }
+
+        .tab-check.complete {
+            background: var(--success);
+            box-shadow: 0 0 0 6px rgba(31, 157, 116, 0.16);
+        }
+
+        .tab-title {
+            font-size: 0.92rem;
+            font-weight: 700;
+            line-height: 1.35;
+            margin-bottom: 0.3rem;
+        }
+
+        .tab-subtitle {
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .lab-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            padding: 1.4rem;
+            box-shadow: 0 18px 36px var(--shadow);
+            backdrop-filter: blur(12px);
+        }
+
+        .lab-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+        }
+
+        .lab-header h2 {
+            font-size: clamp(1.2rem, 2vw, 1.8rem);
+            margin-top: 0.35rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: rgba(216, 155, 43, 0.16);
+            color: var(--warning);
+            border-radius: 999px;
+            padding: 0.35rem 0.75rem;
+            font-size: 0.76rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .lab-summary {
+            color: var(--text-secondary);
+            line-height: 1.55;
+            font-size: 0.92rem;
+            max-width: 760px;
+        }
+
+        .goal-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.55rem;
+            justify-content: flex-end;
+        }
+
+        .goal-chip {
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            padding: 0.55rem 0.8rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .lab-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.18fr) minmax(320px, 0.82fr);
+            gap: 1rem;
+        }
+
+        .visual-stack,
+        .qa-panel,
+        .sub-card {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+        }
+
+        .sub-card,
+        .qa-panel {
+            background: rgba(255, 255, 255, 0.44);
+            border: 1px solid var(--border);
+            border-radius: 22px;
+            padding: 1rem;
+        }
+
+        body.dark-mode .sub-card,
+        body.dark-mode .qa-panel {
+            background: rgba(20, 32, 39, 0.46);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 800;
+            margin-bottom: 0.15rem;
+        }
+
+        .card-intro {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            line-height: 1.45;
+        }
+
+        .visual-shell {
+            border: 1px solid var(--border);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(241, 237, 225, 0.7));
+            border-radius: 20px;
+            padding: 1rem;
+        }
+
+        body.dark-mode .visual-shell {
+            background: linear-gradient(180deg, rgba(35, 51, 61, 0.68), rgba(20, 32, 39, 0.74));
+        }
+
+        .chart-caption {
+            margin-top: 0.8rem;
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            line-height: 1.45;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.65rem;
+        }
+
+        .stat-chip {
+            padding: 0.9rem;
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            flex-direction: column;
+            align-items: flex-start;
+            border-radius: 18px;
+            min-height: 88px;
+        }
+
+        .stat-chip span {
+            font-size: 0.74rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-chip strong {
+            font-size: 0.98rem;
+            line-height: 1.3;
+        }
+
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.9rem;
+        }
+
+        .control-box {
+            background: var(--bg-soft);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 0.95rem;
+        }
+
+        .control-box h3 {
+            font-size: 0.84rem;
+            margin-bottom: 0.6rem;
+        }
+
+        .segmented {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+
+        .segmented button,
+        .series-btn,
+        .option-btn,
+        .intro-btn,
+        .theme-toggle {
+            border: none;
+            cursor: pointer;
+            transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+        }
+
+        .series-btn,
+        .segmented button {
+            border-radius: 14px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            text-align: left;
+            padding: 0.7rem 0.8rem;
+            font-size: 0.82rem;
+            line-height: 1.4;
+        }
+
+        .segmented button.active,
+        .series-btn.active {
+            background: rgba(11, 110, 107, 0.14);
+            border-color: rgba(11, 110, 107, 0.35);
+        }
+
+        .segmented button:hover,
+        .series-btn:hover,
+        .option-btn:hover,
+        .intro-btn:hover,
+        .theme-toggle:hover {
+            transform: translateY(-1px);
+        }
+
+        .inline-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.7rem;
+            margin-bottom: 0.55rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .range-value {
+            background: var(--accent-secondary);
+            color: white;
+            border-radius: 999px;
+            padding: 0.25rem 0.55rem;
+            font-size: 0.76rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-primary);
+            cursor: pointer;
+        }
+
+        .control-help,
+        .qa-note,
+        .source-note,
+        .feedback-box p {
+            color: var(--text-secondary);
+            font-size: 0.78rem;
+            line-height: 1.5;
+        }
+
+        .tablette {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 0.55rem;
+        }
+
+        .tag-chip {
+            justify-content: flex-start;
+            padding: 0.55rem 0.75rem;
+            background: rgba(11, 110, 107, 0.08);
+            border: 1px solid rgba(11, 110, 107, 0.18);
+            color: var(--text-primary);
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .scenario-box {
+            background: linear-gradient(180deg, rgba(204, 90, 56, 0.1), rgba(216, 155, 43, 0.08));
+            border-left: 5px solid var(--accent-secondary);
+            border-radius: 18px;
+            padding: 0.95rem 1rem;
+        }
+
+        .scenario-box h3 {
+            font-size: 0.95rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .scenario-box p {
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            line-height: 1.55;
+        }
+
+        .question-title {
+            font-size: 0.92rem;
+            font-weight: 800;
+            line-height: 1.45;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .option-btn {
+            text-align: left;
+            padding: 0.85rem 0.9rem;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            font-size: 0.84rem;
+            line-height: 1.5;
+        }
+
+        .option-btn.selected {
+            border-color: rgba(11, 110, 107, 0.35);
+            background: rgba(11, 110, 107, 0.08);
+        }
+
+        .feedback-box {
+            border-radius: 18px;
+            padding: 0.95rem;
+            border: 1px solid var(--border);
+            background: var(--bg-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+        }
+
+        .feedback-box.match {
+            border-left: 5px solid var(--success);
+            background: rgba(31, 157, 116, 0.08);
+        }
+
+        .feedback-box.partial {
+            border-left: 5px solid var(--warning);
+            background: rgba(216, 155, 43, 0.1);
+        }
+
+        .feedback-box strong {
+            font-size: 0.88rem;
+        }
+
+        .mini-heading {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--accent-primary);
+            font-weight: 800;
+        }
+
+        .empty-state {
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: left;
+            border: 1px dashed var(--border);
+            border-radius: 18px;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.28);
+        }
+
+        body.dark-mode .empty-state {
+            background: rgba(20, 32, 39, 0.36);
+        }
+
+        .empty-state h3 {
+            margin-bottom: 0.45rem;
+            color: var(--accent-secondary);
+        }
+
+        .empty-state ul {
+            margin-top: 0.6rem;
+            padding-left: 1rem;
+            color: var(--text-secondary);
+            font-size: 0.82rem;
+            line-height: 1.55;
+        }
+
+        .theme-toggle {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: linear-gradient(160deg, var(--accent-secondary), var(--accent-primary));
+            color: #fff;
+            font-size: 1.3rem;
+            box-shadow: 0 14px 28px var(--shadow);
+            z-index: 20;
+        }
+
+        .intro-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(14, 24, 29, 0.62);
+            backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1rem;
+            z-index: 30;
+        }
+
+        .intro-card {
+            width: min(760px, 100%);
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 28px;
+            box-shadow: 0 24px 48px var(--shadow);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .intro-card h2 {
+            font-size: clamp(1.35rem, 2.5vw, 2rem);
+            line-height: 1.15;
+        }
+
+        .intro-card p,
+        .intro-card li {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .intro-card ul {
+            padding-left: 1rem;
+            display: grid;
+            gap: 0.45rem;
+        }
+
+        .intro-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .intro-btn {
+            border-radius: 16px;
+            padding: 0.85rem 1.1rem;
+            font-weight: 800;
+            font-size: 0.9rem;
+        }
+
+        .intro-btn.primary {
+            background: var(--accent-primary);
+            color: white;
+        }
+
+        .intro-btn.secondary {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .visually-hidden {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border: 0;
+        }
+
+        @media (max-width: 1040px) {
+            .alignment-banner,
+            .stats-row,
+            .controls-grid,
+            .lab-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .goal-row {
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 720px) {
+            body {
+                padding: 1rem 0.75rem 4rem;
+            }
+
+            .hero,
+            .lab-card,
+            .intro-card {
+                border-radius: 22px;
+            }
+
+            .tab-btn {
+                min-width: 210px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div id="app"></div>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Temayi degistir">🌙</button>
+
+    <script>
+        const lab1Datasets = {
+            biased: {
+                label: "Apartmandaki 20 kisi",
+                source: "Burak'in kolay ulastigi dar cevre",
+                explanation: "Ayni sosyoekonomik cemberde toplanan veriler, iliskiyi gerektiginden daha net gosterebilir.",
+                points: [
+                    { label: "K1", x: 1, y: 24 },
+                    { label: "K2", x: 2, y: 26 },
+                    { label: "K3", x: 3, y: 27 },
+                    { label: "K4", x: 4, y: 29 },
+                    { label: "K5", x: 5, y: 31 },
+                    { label: "K6", x: 6, y: 33 },
+                    { label: "K7", x: 7, y: 34 },
+                    { label: "K8", x: 8, y: 36 },
+                    { label: "K9", x: 9, y: 38 },
+                    { label: "K10", x: 10, y: 39 },
+                    { label: "K11", x: 11, y: 41 },
+                    { label: "K12", x: 12, y: 43 },
+                    { label: "K13", x: 13, y: 44 },
+                    { label: "K14", x: 14, y: 46 },
+                    { label: "K15", x: 15, y: 48 },
+                    { label: "K16", x: 16, y: 49 },
+                    { label: "K17", x: 17, y: 51 },
+                    { label: "K18", x: 18, y: 53 },
+                    { label: "K19", x: 19, y: 54 },
+                    { label: "K20", x: 20, y: 56 }
+                ]
+            },
+            balanced: {
+                label: "Farkli sektorlerden dengeli orneklem",
+                source: "Rastgele secilmis 20 calisan",
+                explanation: "Iliski tamamen kaybolmuyor; ancak gelir sadece kidemle degil sektor, egitim ve gorev turuyle de degisiyor.",
+                points: [
+                    { label: "C1", x: 1, y: 17 },
+                    { label: "C2", x: 2, y: 32 },
+                    { label: "C3", x: 3, y: 20 },
+                    { label: "C4", x: 4, y: 27 },
+                    { label: "C5", x: 5, y: 18 },
+                    { label: "C6", x: 6, y: 35 },
+                    { label: "C7", x: 7, y: 24 },
+                    { label: "C8", x: 8, y: 29 },
+                    { label: "C9", x: 9, y: 22 },
+                    { label: "C10", x: 10, y: 31 },
+                    { label: "C11", x: 11, y: 26 },
+                    { label: "C12", x: 12, y: 28 },
+                    { label: "C13", x: 13, y: 27 },
+                    { label: "C14", x: 14, y: 34 },
+                    { label: "C15", x: 15, y: 30 },
+                    { label: "C16", x: 16, y: 33 },
+                    { label: "C17", x: 17, y: 29 },
+                    { label: "C18", x: 18, y: 42 },
+                    { label: "C19", x: 19, y: 34 },
+                    { label: "C20", x: 20, y: 36 }
+                ]
+            }
+        };
+
+        const lab2Claims = [
+            {
+                id: "I",
+                shortLabel: "Turkiye: Yas cay - kuru cay",
+                title: "Arastirmaci Sonucu I",
+                scenario: "Arastirmaci, Turkiye'de yas cay uretim miktari ile kuru cay uretim miktari arasinda pozitif yonlu ve guclu bir iliski oldugunu ileri surmektedir.",
+                xLabel: "Yas cay uretimi (bin ton)",
+                yLabel: "Kuru cay uretimi (bin ton)",
+                caption: "Yalnizca ortak yillar kullanildi: 2018-2021.",
+                points: [
+                    { label: "2018", x: 1481, y: 296 },
+                    { label: "2019", x: 1407, y: 282 },
+                    { label: "2020", x: 1418, y: 284 },
+                    { label: "2021", x: 1450, y: 290 }
+                ],
+                options: [
+                    {
+                        key: "A",
+                        status: "match",
+                        text: "A) Iddia kabul edilebilir; ortak yillarda iki degisken birlikte artip azalmakta ve cok guclu pozitif bir iliski gorulmektedir.",
+                        feedback: "Bu secim dogrudan veri temellendirmesi yapiyor. Ortak yillara indirgendiginde noktalar neredeyse ayni dogru uzerinde toplanir; bu nedenle yon ve guc yorumu desteklenebilir."
+                    },
+                    {
+                        key: "B",
+                        status: "partial",
+                        text: "B) Iddia reddedilmelidir; cunku yas cay ile kuru cay arasinda negatif yonlu iliski vardir.",
+                        feedback: "Veriler ters yonlu bir dagilim gostermiyor. Notalar sag ust yone toplanmis durumda oldugu icin negatif yon savunulamiyor."
+                    },
+                    {
+                        key: "C",
+                        status: "partial",
+                        text: "C) Hicbir istatistiksel yorum yapilamaz; cunku dort nokta oldugu icin iliski kavrami kullanilamaz.",
+                        feedback: "Nokta sayisi sinirli olsa da ayni yillara ait iki nicel degisken arasindaki dagilima bakilarak yon ve guc hakkinda temkinli bir yorum yine de yapilabilir."
+                    }
+                ]
+            },
+            {
+                id: "II",
+                shortLabel: "Turkiye: Yas cay - verim",
+                title: "Arastirmaci Sonucu II",
+                scenario: "Arastirmaci, Turkiye'de yas cay uretim miktari ile cay verimi miktari arasinda negatif yonlu ve orta duzeyde iliski oldugunu soyluyor.",
+                xLabel: "Yas cay uretimi (bin ton)",
+                yLabel: "Cay verimi (kg/dekar)",
+                caption: "2018-2022 yillari birlikte kullanildi.",
+                points: [
+                    { label: "2018", x: 1481, y: 1895 },
+                    { label: "2019", x: 1407, y: 1791 },
+                    { label: "2020", x: 1418, y: 1699 },
+                    { label: "2021", x: 1450, y: 1763 },
+                    { label: "2022", x: 1300, y: 1563 }
+                ],
+                options: [
+                    {
+                        key: "A",
+                        status: "partial",
+                        text: "A) Iddia kabul edilmelidir; cunku noktalar sola inen orta egimli bir dagilim sergiliyor.",
+                        feedback: "Bu secim veriyle uyusmuyor. Notalar genel olarak ayni yone hareket ediyor; hem yon hem de guc yorumu hatali kurulmus."
+                    },
+                    {
+                        key: "B",
+                        status: "match",
+                        text: "B) Iddia curutulmelidir; cunku veriler negatif degil, guclu pozitif iliskiye daha yakindir.",
+                        feedback: "Burada hata tespiti ve curutme birlikte yapiliyor. Arastirmaci hem yonu hem de iliski siddetini yanlis okumustur; noktalar guclu pozitif dagilim gostermektedir."
+                    },
+                    {
+                        key: "C",
+                        status: "partial",
+                        text: "C) Sonuc veri yetersizliginden dolayi degerlendirilemez; cunku Turkiye'ye ait hic verim verisi yoktur.",
+                        feedback: "Turkiye'ye ait verim verisi tabloda mevcut. Sorun veri eksikligi degil, mevcut verinin yanlis yorumlanmis olmasidir."
+                    }
+                ]
+            },
+            {
+                id: "III",
+                shortLabel: "Cin: Kuru cay - verim",
+                title: "Arastirmaci Sonucu III",
+                scenario: "Arastirmaci, Cin'de kuru cay uretimi arttikca cay veriminin de arttigini iddia ediyor.",
+                noData: true,
+                caption: "Tablo 2'de Cin'in kuru cay verisi var; Tablo 3'te ise Cin'in verim bilgisi yok.",
+                options: [
+                    {
+                        key: "A",
+                        status: "partial",
+                        text: "A) Iddia dogrudur; cunku Cin'in kuru cay uretimi yillara gore artmistir ve bu tek basina verimin de arttigini gosterir.",
+                        feedback: "Kuru cay miktarinin artmasi, verimin de arttigini otomatik olarak kanitlamaz. Verim degiskenine ait veri gormeden ikinci degisken hakkinda karar verilemez."
+                    },
+                    {
+                        key: "B",
+                        status: "partial",
+                        text: "B) Iddia yanlistir; cunku verimin kesinlikle azaldigi anlasiliyor.",
+                        feedback: "Azalma yonunde de karar verilemez; burada asil sorun verim degiskeninin tabloda hic sunulmamis olmasidir."
+                    },
+                    {
+                        key: "C",
+                        status: "match",
+                        text: "C) Bu sonuc kabul ya da red edilemez; cunku verilen tablolar Cin'in cay verimi bilgisini icermiyor.",
+                        feedback: "Bu secim tam olarak kazanimin b boyutunu karsiliyor: once veri eksikligini ve temellendirme boslugunu fark ediyor, sonra desteklenmeyen sonucu askida birakiyorsunuz."
+                    }
+                ]
+            },
+            {
+                id: "IV",
+                shortLabel: "Kenya: Yas cay - verim",
+                title: "Arastirmaci Sonucu IV",
+                scenario: "Arastirmaci, Kenya'da yas cay uretim miktari ile cay verimi miktari arasinda iliski yoktur sonucuna ulasmistir.",
+                xLabel: "Yas cay uretimi (bin ton)",
+                yLabel: "Cay verimi (kg/dekar)",
+                caption: "2018-2022 verileri kullanildi.",
+                points: [
+                    { label: "2018", x: 2143, y: 907 },
+                    { label: "2019", x: 1995, y: 741 },
+                    { label: "2020", x: 3050, y: 1132 },
+                    { label: "2021", x: 3050, y: 1221 },
+                    { label: "2022", x: 2326, y: 927 }
+                ],
+                options: [
+                    {
+                        key: "A",
+                        status: "partial",
+                        text: "A) Iddia kabul edilmelidir; cunku bes yil boyunca noktalar daginik oldugu icin hicbir iliski yoktur.",
+                        feedback: "Noktalar tamamen rastgele dagilmiyor. Uretim arttiginda verimin de genel olarak yukselme egiliminde oldugu acik bicimde gorulebiliyor."
+                    },
+                    {
+                        key: "B",
+                        status: "match",
+                        text: "B) Iddia curutulmelidir; cunku veriler iliski yok degil, guclu pozitif yone yakin bir dagilim sergiliyor.",
+                        feedback: "Bu secim hem hatayi tespit ediyor hem de veriye dayali olarak sonucu curutuyor. Kenya verileri 'iliski yok' yerine belirgin pozitif yonlu bir baglanti gosteriyor."
+                    },
+                    {
+                        key: "C",
+                        status: "partial",
+                        text: "C) Iddia dogrudur; cunku sadece 2020 yilindaki artis dikkate alinmalidir.",
+                        feedback: "Tek bir yili merkeze alip tum baglanti hakkinda karar vermek istatistiksel temellendirmeyi zayiflatir. Genel dagilim esas alinmalidir."
+                    }
+                ]
+            }
+        ];
+
+        const tourismPoints = [
+            { label: "2012", x: 36.4, y: 35.7 },
+            { label: "2013", x: 39.2, y: 40.1 },
+            { label: "2014", x: 41.4, y: 41.3 },
+            { label: "2015", x: 41.6, y: 37.7 },
+            { label: "2016", x: 31.2, y: 26.5 },
+            { label: "2017", x: 38.6, y: 31.2 },
+            { label: "2018", x: 45.6, y: 35.9 },
+            { label: "2019", x: 51.8, y: 42.8 },
+            { label: "2020", x: 15.8, y: 15.1, isOutlier: true },
+            { label: "2021", x: 29.3, y: 30.3 },
+            { label: "2022", x: 51.3, y: 49.8 },
+            { label: "2023", x: 57.0, y: 55.8 },
+            { label: "2024", x: 62.2, y: 60.4 }
+        ];
+
+        const phoneSeries = {
+            fixedMobile: {
+                label: "Sabit hattan mobil hatta",
+                values: [3.719, 3.447, 3.364, 3.238, 3.262, 3.274, 3.279, 3.318, 3.338, 3.929]
+            },
+            fixedFixed: {
+                label: "Sabit hattan sabit hatta",
+                values: [7.269, 5.506, 3.834, 3.199, 2.698, 2.294, 1.744, 1.462, 1.228, 1.062]
+            },
+            mobileFixed: {
+                label: "Mobil hattan sabit hatta",
+                values: [10.312, 10.394, 10.020, 9.833, 9.834, 11.047, 10.787, 10.144, 9.854, 9.184]
+            },
+            mobileMobile: {
+                label: "Mobil hattan mobil hatta",
+                values: [91.878, 105.592, 115.425, 122.996, 129.453, 145.173, 153.916, 153.956, 158.032, 161.715]
+            }
+        };
+
+        const phoneYears = [2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
+
+        const state = {
+            activeLab: "lab1",
+            visitedLabs: {
+                lab1: true,
+                lab2: false,
+                lab3: false,
+                lab4: false
+            },
+            introVisible: true,
+            lab1Mode: "biased",
+            lab1Count: 12,
+            lab2ClaimIndex: 0,
+            lab3Include2020: true,
+            lab4XSeries: "fixedFixed",
+            lab4YSeries: "mobileMobile",
+            answers: {
+                lab1: null,
+                lab3: null,
+                lab4: null
+            },
+            lab2Answers: {
+                0: null,
+                1: null,
+                2: null,
+                3: null
+            }
+        };
+
+        const app = document.getElementById("app");
+        const themeToggle = document.getElementById("theme-toggle");
+
+        function formatTR(value, digits = 1) {
+            return Number(value).toLocaleString("tr-TR", {
+                minimumFractionDigits: digits,
+                maximumFractionDigits: digits
+            });
+        }
+
+        function formatMaybeInt(value) {
+            if (Math.abs(value) >= 1000) {
+                return Number(value).toLocaleString("tr-TR", { maximumFractionDigits: 0 });
+            }
+            if (Math.abs(value) >= 100) {
+                return Number(value).toLocaleString("tr-TR", { maximumFractionDigits: 0 });
+            }
+            return formatTR(value, 1);
+        }
+
+        function pearson(points) {
+            if (!points || points.length < 2) return 0;
+            const meanX = points.reduce((sum, point) => sum + point.x, 0) / points.length;
+            const meanY = points.reduce((sum, point) => sum + point.y, 0) / points.length;
+            let sumXY = 0;
+            let sumXX = 0;
+            let sumYY = 0;
+            points.forEach((point) => {
+                const dx = point.x - meanX;
+                const dy = point.y - meanY;
+                sumXY += dx * dy;
+                sumXX += dx * dx;
+                sumYY += dy * dy;
+            });
+            if (sumXX === 0 || sumYY === 0) return 0;
+            return sumXY / Math.sqrt(sumXX * sumYY);
+        }
+
+        function linearRegression(points) {
+            if (!points || points.length < 2) {
+                return { slope: 0, intercept: 0 };
+            }
+            const n = points.length;
+            const sumX = points.reduce((sum, point) => sum + point.x, 0);
+            const sumY = points.reduce((sum, point) => sum + point.y, 0);
+            const sumXY = points.reduce((sum, point) => sum + point.x * point.y, 0);
+            const sumXX = points.reduce((sum, point) => sum + point.x * point.x, 0);
+            const denominator = n * sumXX - sumX * sumX;
+            if (denominator === 0) {
+                return { slope: 0, intercept: sumY / n };
+            }
+            const slope = (n * sumXY - sumX * sumY) / denominator;
+            const intercept = (sumY - slope * sumX) / n;
+            return { slope, intercept };
+        }
+
+        function relationText(r) {
+            const absR = Math.abs(r);
+            if (absR < 0.15) return "Belirgin iliski yok";
+            const direction = r > 0 ? "pozitif" : "negatif";
+            if (absR >= 0.85) return `Guclu ${direction} iliski`;
+            if (absR >= 0.55) return `Orta duzey ${direction} iliski`;
+            return `Zayif ${direction} iliski`;
+        }
+
+        function extent(values) {
+            let min = Math.min(...values);
+            let max = Math.max(...values);
+            if (min === max) {
+                min -= 1;
+                max += 1;
+            }
+            const pad = (max - min) * 0.08;
+            return {
+                min: Math.max(0, min - pad),
+                max: max + pad
+            };
+        }
+
+        function buildScatterSVG(config) {
+            const width = 420;
+            const height = 248;
+            const left = 58;
+            const right = 18;
+            const top = 18;
+            const bottom = 48;
+            const plotWidth = width - left - right;
+            const plotHeight = height - top - bottom;
+            const extraPoints = config.extraPoints || [];
+            const fullPoints = [...config.points, ...extraPoints];
+            const xRange = extent(fullPoints.map((point) => point.x));
+            const yRange = extent(fullPoints.map((point) => point.y));
+
+            const scaleX = (value) => left + ((value - xRange.min) / (xRange.max - xRange.min)) * plotWidth;
+            const scaleY = (value) => height - bottom - ((value - yRange.min) / (yRange.max - yRange.min)) * plotHeight;
+
+            const gridLines = [];
+            const xTicks = [];
+            const yTicks = [];
+
+            for (let i = 0; i <= 4; i += 1) {
+                const xVal = xRange.min + ((xRange.max - xRange.min) / 4) * i;
+                const xPos = scaleX(xVal);
+                gridLines.push(`<line x1="${xPos}" y1="${top}" x2="${xPos}" y2="${height - bottom}" stroke="var(--grid)" stroke-dasharray="4 4" />`);
+                xTicks.push(`<text x="${xPos}" y="${height - bottom + 18}" fill="var(--text-secondary)" font-size="10" text-anchor="middle">${formatMaybeInt(xVal)}</text>`);
+                const yVal = yRange.min + ((yRange.max - yRange.min) / 4) * i;
+                const yPos = scaleY(yVal);
+                gridLines.push(`<line x1="${left}" y1="${yPos}" x2="${width - right}" y2="${yPos}" stroke="var(--grid)" stroke-dasharray="4 4" />`);
+                yTicks.push(`<text x="${left - 8}" y="${yPos + 4}" fill="var(--text-secondary)" font-size="10" text-anchor="end">${formatMaybeInt(yVal)}</text>`);
+            }
+
+            let trendMarkup = "";
+            if (config.showTrend !== false && config.points.length >= 2) {
+                const trend = linearRegression(config.points);
+                const y1 = trend.slope * xRange.min + trend.intercept;
+                const y2 = trend.slope * xRange.max + trend.intercept;
+                trendMarkup = `<line x1="${scaleX(xRange.min)}" y1="${scaleY(y1)}" x2="${scaleX(xRange.max)}" y2="${scaleY(y2)}" stroke="${config.trendColor || "var(--accent-secondary)"}" stroke-width="2.2" stroke-dasharray="6 6" />`;
+            }
+
+            const pointMarkup = config.points.map((point) => {
+                const color = config.getPointColor ? config.getPointColor(point) : "var(--accent-primary)";
+                const radius = point.radius || 5.4;
+                const label = config.showLabels ? `<text x="${scaleX(point.x)}" y="${scaleY(point.y) - 10}" fill="var(--text-primary)" font-size="9" text-anchor="middle">${point.label}</text>` : "";
+                return `<g><circle cx="${scaleX(point.x)}" cy="${scaleY(point.y)}" r="${radius}" fill="${color}" />${label}</g>`;
+            }).join("");
+
+            const extraMarkup = extraPoints.map((point) => {
+                return `
+                    <g>
+                        <circle cx="${scaleX(point.x)}" cy="${scaleY(point.y)}" r="6.4" fill="${point.color || "var(--accent-tertiary)"}" stroke="${point.stroke || "var(--accent-secondary)"}" stroke-width="2" />
+                        <text x="${scaleX(point.x)}" y="${scaleY(point.y) - 11}" fill="${point.color || "var(--accent-tertiary)"}" font-size="9" text-anchor="middle">${point.label}</text>
+                    </g>
+                `;
+            }).join("");
+
+            return `
+                <svg viewBox="0 0 ${width} ${height}" width="100%" role="img" aria-label="${config.xLabel} ve ${config.yLabel} dagilim grafigi">
+                    ${gridLines.join("")}
+                    <line x1="${left}" y1="${height - bottom}" x2="${width - right}" y2="${height - bottom}" stroke="var(--text-primary)" stroke-width="1.4" />
+                    <line x1="${left}" y1="${top}" x2="${left}" y2="${height - bottom}" stroke="var(--text-primary)" stroke-width="1.4" />
+                    ${trendMarkup}
+                    ${pointMarkup}
+                    ${extraMarkup}
+                    ${xTicks.join("")}
+                    ${yTicks.join("")}
+                    <text x="${left + plotWidth / 2}" y="${height - 10}" fill="var(--text-primary)" font-size="10" font-weight="700" text-anchor="middle">${config.xLabel}</text>
+                    <text x="14" y="${top + plotHeight / 2}" fill="var(--text-primary)" font-size="10" font-weight="700" text-anchor="middle" transform="rotate(-90 14 ${top + plotHeight / 2})">${config.yLabel}</text>
+                </svg>
+            `;
+        }
+
+        function getCompletionRatio() {
+            const lab1Done = state.answers.lab1 ? 1 : 0;
+            const lab2Done = Object.values(state.lab2Answers).filter(Boolean).length / lab2Claims.length;
+            const lab3Done = state.answers.lab3 ? 1 : 0;
+            const lab4Done = state.answers.lab4 ? 1 : 0;
+            return (lab1Done + lab2Done + lab3Done + lab4Done) / 4;
+        }
+
+        function reportCompletion() {
+            const ratio = getCompletionRatio();
+            const result = {
+                score: {
+                    max: 100,
+                    min: 0,
+                    raw: Math.round(ratio * 100),
+                    scaled: ratio
+                },
+                completion: ratio === 1,
+                success: ratio >= 0.75,
+                duration: "PT8M"
+            };
+            try {
+                const lmsWindow = window.parent && window.parent.document
+                    ? window.parent.document.getElementById("frmApp-0")?.contentWindow
+                    : null;
+                if (lmsWindow?.onCompleted) {
+                    lmsWindow.onCompleted(result);
+                } else {
+                    console.log("MEB uyumlu simulasyon ilerlemesi:", result);
+                }
+            } catch (error) {
+                console.log("MEB uyumlu simulasyon ilerlemesi:", result);
+            }
+        }
+
+        function getLab1View() {
+            const dataset = lab1Datasets[state.lab1Mode];
+            const points = dataset.points.slice(0, state.lab1Count);
+            const r = pearson(points);
+            const relation = relationText(r);
+            const selected = state.answers.lab1;
+
+            return {
+                code: "Uygulama 9",
+                title: "Is Deneyimi ve Gelir Duzeyi Arasindaki Iliski",
+                summary: "Burak'in siniftaki sozel ifadelerden cikardigi sonucu, bu kez gercek bir iki nicel degisken grafigine donusturup sorguluyoruz: ayni iste calisma suresi ve gelir duzeyi.",
+                goals: [
+                    "a) Veriyle temellendirme",
+                    "b) Orneklem yanliligini fark etme",
+                    "c) Asiri genellemeyi curutme"
+                ],
+                scenarioTitle: "Burak'in iddiasi",
+                scenarioText: "Burak, sadece kolay ulastigi kisilerden veri toplayip 'geliri belirleyen sey esas olarak ayni iste kac yil calistigindir' demektedir. Grafik, bu iddianin farkli orneklem secimleri altinda nasil degistigini gosterir.",
+                chart: buildScatterSVG({
+                    points,
+                    xLabel: "Ayni iste calisma suresi (yil)",
+                    yLabel: "Aylik gelir duzeyi (bin TL)",
+                    showLabels: false,
+                    trendColor: "var(--accent-secondary)"
+                }),
+                caption: dataset.explanation,
+                stats: [
+                    {
+                        label: "Secili orneklem",
+                        value: dataset.label
+                    },
+                    {
+                        label: "Iliski ozeti",
+                        value: `${relation} (r = ${formatTR(r, 2)})`
+                    },
+                    {
+                        label: "Temsil gucu",
+                        value: state.lab1Mode === "biased" ? "Dusuk: dar ve tek cevre" : "Yuksek: daha dengeli dagilim"
+                    }
+                ],
+                controls: `
+                    <div class="control-box">
+                        <h3>Orneklem secimi</h3>
+                        <div class="segmented">
+                            <button class="${state.lab1Mode === "biased" ? "active" : ""}" onclick="setLab1Mode('biased')">Dar orneklem: apartmandaki 20 kisi</button>
+                            <button class="${state.lab1Mode === "balanced" ? "active" : ""}" onclick="setLab1Mode('balanced')">Dengeli orneklem: farkli sektorlerden 20 kisi</button>
+                        </div>
+                    </div>
+                    <div class="control-box">
+                        <div class="inline-control">
+                            <span>Gorunen veri sayisi</span>
+                            <span class="range-value">${state.lab1Count} kisi</span>
+                        </div>
+                        <input type="range" min="8" max="20" step="1" value="${state.lab1Count}" oninput="setLab1Count(this.value)" />
+                        <p class="control-help">Kisi sayisi artsa bile secim bicimi yanliysa genelleme sorunu tamamen ortadan kalkmaz.</p>
+                    </div>
+                `,
+                qa: renderQA({
+                    labKey: "lab1",
+                    scenarioTitle: "Bilimsel tartisma masasi",
+                    scenarioText: "Bu grafiklerden hangisi secilirse secilsin, Burak'in iddiasi ancak veri temelli ve temsil gucu dikkate alinarak degerlendirilebilir.",
+                    question: "Burak'in sonucunu MEB kazanimi acisindan en dogru nasil degerlendirirsiniz?",
+                    options: [
+                        {
+                            key: "A",
+                            status: "partial",
+                            text: "A) Iddia dogrudur; 20 kisilik herhangi bir grup, gelir gibi karmasik bir konuda genele karar vermek icin yeterlidir.",
+                            feedback: "Bu secim orneklem yanliligini gozden kaciriyor. Iki nicel degisken arasinda belli bir baglanti gorulse bile dar ve tek cevreli bir orneklem tum calisanlari temsil etmez."
+                        },
+                        {
+                            key: "B",
+                            status: "match",
+                            text: "B) Burak'in sonucu dogrudan kabul edilemez; cunku iliski gorulse bile veri yanli secilmis olabilir ve gelir sadece kideme bagli degildir.",
+                            feedback: `Bu secim a, b ve c boyutlarini birlikte kullaniyor. Su an secili grafikte ${relation.toLowerCase()} goruluyor; ancak temsil gucu sorgulanmadan 'tum toplum icin dogrudur' denemez.`
+                        },
+                        {
+                            key: "C",
+                            status: "partial",
+                            text: "C) Iki nicel degisken arasinda hic iliski yoktur; bu nedenle Burak'in verilerinin hepsi gecersizdir.",
+                            feedback: "Burada sorun iliskinin tamamen yok olmasi degil, eldeki iliskinin asiri genellenmesidir. Verileri silmek yerine temsil ve yorum kalitesini tartismak gerekir."
+                        }
+                    ],
+                    selected
+                })
+            };
+        }
+
+        function renderQA(config) {
+            const selected = config.selected;
+            const selectedOption = config.options.find((option) => option.key === selected);
+            const optionsHtml = config.options.map((option) => {
+                const isSelected = option.key === selected;
+                return `
+                    <button class="option-btn ${isSelected ? "selected" : ""}" onclick="selectAnswer('${config.labKey}', '${option.key}')">
+                        ${option.text}
+                    </button>
+                `;
+            }).join("");
+            const feedbackHtml = selectedOption
+                ? `
+                    <div class="feedback-box ${selectedOption.status}">
+                        <strong>${selectedOption.status === "match" ? "Istatistiksel olarak guclu secim" : "Eksik ya da sorunlu gerekce"}</strong>
+                        <p>${selectedOption.feedback}</p>
+                    </div>
+                `
+                : "<p class=\"qa-note\">Seceneklere tikladikca aciklamalar acilir. Amaç sadece dogruyu secmek degil, her yorumu veriye gore tartismaktir.</p>";
+
+            return `
+                <div class="qa-panel">
+                    <div class="mini-heading">Degerlendirme</div>
+                    <div class="scenario-box">
+                        <h3>${config.scenarioTitle}</h3>
+                        <p>${config.scenarioText}</p>
+                    </div>
+                    <div class="question-title">${config.question}</div>
+                    <div class="options-list">${optionsHtml}</div>
+                    ${feedbackHtml}
+                </div>
+            `;
+        }
+
+        function getLab2View() {
+            const claim = lab2Claims[state.lab2ClaimIndex];
+            const selected = state.lab2Answers[state.lab2ClaimIndex];
+            const viewedCount = Object.values(state.lab2Answers).filter(Boolean).length;
+            const relation = claim.noData ? "Hesaplanamaz" : relationText(pearson(claim.points));
+            const rText = claim.noData ? "Veri eksigi" : `r = ${formatTR(pearson(claim.points), 2)}`;
+            const chartHtml = claim.noData
+                ? `
+                    <div class="empty-state">
+                        <div>
+                            <h3>Eksik degisken uyarisi</h3>
+                            <p class="card-intro">Cin icin kuru cay uretimi bilgisi bulunuyor; ancak ayni ulkeye ait cay verimi degeri bu tabloda yer almiyor. Dolayisiyla iki nicel degisken arasindaki iliskiyi hesaplayacak eslesmis veri ciftleri yok.</p>
+                            <ul>
+                                <li>Yonu destekleyecek nokta diyagrami kurulamaz.</li>
+                                <li>Sonuc kabul de reddedilemez; once veri tamamlanmalidir.</li>
+                                <li>Bu durum, kitap kapsamina uygun bir "temellendirme boslugu" ornegidir.</li>
+                            </ul>
+                        </div>
+                    </div>
+                `
+                : buildScatterSVG({
+                    points: claim.points,
+                    xLabel: claim.xLabel,
+                    yLabel: claim.yLabel,
+                    showLabels: true,
+                    getPointColor: (point) => point.label === "2020" ? "var(--accent-tertiary)" : "var(--accent-primary)"
+                });
+
+            return {
+                code: "Uygulama 10",
+                title: "Dunyadaki Cay Verilerinden Uretilen Sonuclari Degerlendirme",
+                summary: "Bu modulde, kitapta verilen arastirmaci iddialari tek tek veriyle sinaniyor. Her iddiada once hangi iki nicel degiskenin karsilastirildigina, sonra da eldeki verinin yorumla uyumlu olup olmadigina bakilir.",
+                goals: [
+                    "a) Yon ve guc yorumu yapma",
+                    "b) Veri eksigi ya da yanli yorumu tespit etme",
+                    "c) Sonucu kabul ya da curutme"
+                ],
+                scenarioTitle: `${claim.title} - ${claim.shortLabel}`,
+                scenarioText: claim.scenario,
+                chart: chartHtml,
+                caption: claim.caption,
+                stats: [
+                    {
+                        label: "Secili iddia",
+                        value: `${claim.id}. sonuc`
+                    },
+                    {
+                        label: "Istatistiksel durum",
+                        value: relation
+                    },
+                    {
+                        label: "Kanit durumu",
+                        value: rText
+                    }
+                ],
+                controls: `
+                    <div class="control-box">
+                        <h3>Arastirmaci iddiasi sec</h3>
+                        <div class="segmented">
+                            ${lab2Claims.map((item, index) => `
+                                <button class="${state.lab2ClaimIndex === index ? "active" : ""}" onclick="setLab2Claim(${index})">
+                                    ${item.id}. ${item.shortLabel}
+                                </button>
+                            `).join("")}
+                        </div>
+                    </div>
+                    <div class="control-box">
+                        <h3>Inceleme notu</h3>
+                        <p class="control-help">Goruntulenen iddia sayisi: <strong>${viewedCount} / ${lab2Claims.length}</strong>. Ozellikle III. iddiada, verinin hic sunulmadigi durumda "yorum yapamama" secenegi pedagojik olarak kritiktir.</p>
+                    </div>
+                `,
+                qa: renderLab2QA(claim, selected)
+            };
+        }
+
+        function renderLab2QA(claim, selected) {
+            const selectedOption = claim.options.find((option) => option.key === selected);
+            const optionsHtml = claim.options.map((option) => {
+                const isSelected = option.key === selected;
+                return `
+                    <button class="option-btn ${isSelected ? "selected" : ""}" onclick="selectLab2Answer('${option.key}')">
+                        ${option.text}
+                    </button>
+                `;
+            }).join("");
+            const feedbackHtml = selectedOption
+                ? `
+                    <div class="feedback-box ${selectedOption.status}">
+                        <strong>${selectedOption.status === "match" ? "Veriyle uyumlu degerlendirme" : "Yeniden dusunulmesi gereken yorum"}</strong>
+                        <p>${selectedOption.feedback}</p>
+                    </div>
+                `
+                : "<p class=\"qa-note\">Her iddianin seceneklerini acip okudukca, ayni verinin nasil kabul, red veya askida birakma gerektirdigini karsilastirabilirsiniz.</p>";
+
+            return `
+                <div class="qa-panel">
+                    <div class="mini-heading">Iddia Sinama</div>
+                    <div class="scenario-box">
+                        <h3>${claim.title}</h3>
+                        <p>${claim.scenario}</p>
+                    </div>
+                    <div class="question-title">Bu secili iddiaya en uygun istatistiksel yorum hangisidir?</div>
+                    <div class="options-list">${optionsHtml}</div>
+                    ${feedbackHtml}
+                </div>
+            `;
+        }
+
+        function getTourismWorkingPoints() {
+            return tourismPoints.filter((point) => state.lab3Include2020 || point.label !== "2020");
+        }
+
+        function getLab3View() {
+            const points = getTourismWorkingPoints();
+            const r = pearson(points);
+            const relation = relationText(r);
+            const trend = linearRegression(points);
+            const projectedRevenue = trend.slope * 65.7 + trend.intercept;
+            const selected = state.answers.lab3;
+
+            return {
+                code: "Uygulama 11",
+                title: "Ziyaretci Sayisi ve Turizm Geliri Arasindaki Iliski",
+                summary: "Kitaptaki turizm orneginde esas tartisma, 2020 gibi siradisi bir yilin gelecege donuk yorumlarda nasil ele alinacagidir. Bu modulde x ekseninde ziyaretci sayisi, y ekseninde turizm geliri bulunur.",
+                goals: [
+                    "a) Serpme diyagramindan iliski kurma",
+                    "b) Sira disi yili ayirt etme",
+                    "c) Hedef yorumunu kabul ya da sinirlandirma"
+                ],
+                scenarioTitle: "Turizm sirketinin 2025 yorumu",
+                scenarioText: "Sirket, 2012-2024 verilerine bakarak 2025 icin 65,7 milyon ziyaretci hedefi belirliyor. Simdi, 2020 yilinin grafige dahil edilip edilmemesinin bu yorumu nasil etkiledigine bakiyoruz.",
+                chart: buildScatterSVG({
+                    points,
+                    xLabel: "Ziyaretci sayisi (milyon kisi)",
+                    yLabel: "Turizm geliri (milyar dolar)",
+                    showLabels: true,
+                    trendColor: "var(--accent-secondary)",
+                    getPointColor: (point) => point.isOutlier ? "var(--error)" : "var(--accent-primary)",
+                    extraPoints: [
+                        {
+                            label: "2025 hedef",
+                            x: 65.7,
+                            y: projectedRevenue,
+                            color: "var(--accent-tertiary)",
+                            stroke: "var(--accent-secondary)"
+                        }
+                    ]
+                }),
+                caption: state.lab3Include2020
+                    ? "2020 noktasi acik bir sapma yaratir; yine de genel iliski pozitiftir. Yorum yaparken bu yilin baglamini ayrica belirtmek gerekir."
+                    : "2020 noktasi cikinca dagilim daha tutarli hale gelir; 2025 hedef yorumu daha temiz bir baglamla okunur."
+                ,
+                stats: [
+                    {
+                        label: "Iliski ozeti",
+                        value: `${relation} (r = ${formatTR(r, 2)})`
+                    },
+                    {
+                        label: "2025 gelir yorumu",
+                        value: `65,7 milyon ziyaretci icin yaklasik ${formatTR(projectedRevenue, 1)} milyar dolar`
+                    },
+                    {
+                        label: "2020 notu",
+                        value: state.lab3Include2020 ? "Modele dahil" : "Baglamsal olarak ayri tutuldu"
+                    }
+                ],
+                controls: `
+                    <div class="control-box">
+                        <h3>2020 noktasini ele alis bicimi</h3>
+                        <div class="segmented">
+                            <button class="${state.lab3Include2020 ? "active" : ""}" onclick="setLab3Include2020(true)">2020 verisini iliskide tut</button>
+                            <button class="${!state.lab3Include2020 ? "active" : ""}" onclick="setLab3Include2020(false)">2020 verisini baglamsal olarak ayir</button>
+                        </div>
+                    </div>
+                    <div class="control-box">
+                        <h3>Okuma ipucu</h3>
+                        <p class="control-help">Burada amac, 2020'yi tamamen yok saymak degil; istatistiksel yorumu yaparken bu noktanin olağan disi kosullardan geldigini acikca belirtmektir.</p>
+                    </div>
+                `,
+                qa: renderQA({
+                    labKey: "lab3",
+                    scenarioTitle: "Tahmin ve baglam tartismasi",
+                    scenarioText: "Turizm sirketi 2025 hedefini yalniz sayilara bakarak degil, verinin baglamini da gozeterek kurmalidir.",
+                    question: "2020 yili icin en saglam istatistiksel yorum hangisidir?",
+                    options: [
+                        {
+                            key: "A",
+                            status: "partial",
+                            text: "A) 2020 yili dahil olsa da olmasa da hicbir sey degismez; bu nedenle baglamsal aciklama yapmaya gerek yoktur.",
+                            feedback: "Sira disi yillar iliskiyi tamamen yok etmese bile yorumun guvenilirligini etkiler. Verinin hangi kosullarda olustugunu aciklamak istatistiksel temellendirmenin parcasidir."
+                        },
+                        {
+                            key: "B",
+                            status: "match",
+                            text: "B) 2020 noktasi baglamiyla birlikte ayri okunmalidir; genel iliski yine pozitiftir ama hedef yorumu yaparken bu yilin istisnai oldugu belirtilmelidir.",
+                            feedback: `Bu secim hem iliskiyi kabul ediyor hem de yanliligi dogurabilecek baglam eksikligini onluyor. Su an secili gorunumde ${relation.toLowerCase()} bulunuyor ve 2025 hedef yorumu buna gore okunuyor.`
+                        },
+                        {
+                            key: "C",
+                            status: "partial",
+                            text: "C) 2020 oldugu icin ziyaretci sayisi ile turizm geliri arasinda hicbir iliski yoktur; gelecege donuk yorum yapilamaz.",
+                            feedback: "Tek bir sapma, tum iliskiyi yok etmez. Asil is, bu sapmayi nedenleriyle not ederek daha dikkatli bir yorum kurmaktir."
+                        }
+                    ],
+                    selected
+                })
+            };
+        }
+
+        function getPhonePoints() {
+            const xSeries = phoneSeries[state.lab4XSeries];
+            const ySeries = phoneSeries[state.lab4YSeries];
+            return phoneYears.map((year, index) => ({
+                label: String(year),
+                x: xSeries.values[index],
+                y: ySeries.values[index]
+            }));
+        }
+
+        function getLab4View() {
+            const points = getPhonePoints();
+            const r = pearson(points);
+            const relation = relationText(r);
+            const selected = state.answers.lab4;
+
+            return {
+                code: "Sayfa 65",
+                title: "Telefonlasma Trafigi Yorumlarini Veriyle Sinama",
+                summary: "Kitapta ogrenciler, sabit hattan sabit hatta ve mobil hattan mobil hatta aramalar icin iki sonuca ulasiyor. Bu ekranda serileri degistirerek yorumun hangi veri cifti icin gecerli oldugunu tartisabilirsiniz.",
+                goals: [
+                    "a) Korelasyon yon ve gucunu temellendirme",
+                    "b) Abartili ya da eksik yorumu ayiklama",
+                    "c) Sonucu veri ciftine gore kabul ya da duzeltme"
+                ],
+                scenarioTitle: "Ogrencilerin sonuclari",
+                scenarioText: "Varsayilan gorunumde, sabit hattan sabit hatta aramalar ile mobil hattan mobil hatta aramalar karsilastiriliyor. Istenen sey, 'negatif orta duzey' ve 'teknoloji ile trend degisimi' yorumlarinin ne kadar dogru oldugunu veriye bakarak tartismaktir.",
+                chart: buildScatterSVG({
+                    points,
+                    xLabel: `${phoneSeries[state.lab4XSeries].label} (milyon dk)`,
+                    yLabel: `${phoneSeries[state.lab4YSeries].label} (milyon dk)`,
+                    showLabels: true,
+                    trendColor: "var(--accent-secondary)",
+                    getPointColor: (point) => point.label === "2024" ? "var(--accent-tertiary)" : "var(--accent-primary)"
+                }),
+                caption: "Ayni tablodan farkli iki degisken secildiginde korelasyon yorumu da degisebilir. Bu nedenle her genelleme once hangi veri cifti uzerinden kurulduguyla birlikte okunmalidir.",
+                stats: [
+                    {
+                        label: "Secili veri cifti",
+                        value: `${phoneSeries[state.lab4XSeries].label} / ${phoneSeries[state.lab4YSeries].label}`
+                    },
+                    {
+                        label: "Iliski ozeti",
+                        value: `${relation} (r = ${formatTR(r, 2)})`
+                    },
+                    {
+                        label: "Yorum notu",
+                        value: state.lab4XSeries === "fixedFixed" && state.lab4YSeries === "mobileMobile"
+                            ? "Yonu dogru, guc ifadesi zayif kalabilir"
+                            : "Sonuc secilen degiskenlere gore farkli okunur"
+                    }
+                ],
+                controls: `
+                    <div class="control-box">
+                        <h3>X ekseni</h3>
+                        <div class="segmented">
+                            ${Object.keys(phoneSeries).map((key) => `
+                                <button class="${state.lab4XSeries === key ? "active" : ""}" onclick="setLab4Series('x', '${key}')">${phoneSeries[key].label}</button>
+                            `).join("")}
+                        </div>
+                    </div>
+                    <div class="control-box">
+                        <h3>Y ekseni</h3>
+                        <div class="segmented">
+                            ${Object.keys(phoneSeries).map((key) => `
+                                <button class="${state.lab4YSeries === key ? "active" : ""}" onclick="setLab4Series('y', '${key}')">${phoneSeries[key].label}</button>
+                            `).join("")}
+                        </div>
+                    </div>
+                `,
+                qa: renderQA({
+                    labKey: "lab4",
+                    scenarioTitle: "Tablodan cikarsama",
+                    scenarioText: "Asagidaki soru, varsayilan veri cifti olan 'sabit hattan sabit hatta' ile 'mobil hattan mobil hatta' karsilastirmasi icin sorulmaktadir.",
+                    question: "Ogrencilerin I ve II numarali sonuclari icin en uygun degerlendirme hangisidir?",
+                    options: [
+                        {
+                            key: "A",
+                            status: "match",
+                            text: "A) Negatif yon yorumu desteklenir; fakat 'orta duzey' ifadesi zayif kalir. Ayrica tabloda sabit hattan aramalar azalirken mobil hattan mobil aramalarin arttigi egilim de gorulmektedir.",
+                            feedback: "Bu secim veriyle en tutarli olandir. Varsayilan grafik kuvvetli negatif yone yakindir; dolayisiyla yon dogru, guc ifadesi ise eksik kalmistir. Tablo ayni zamanda ikinci trend yorumunu da destekler."
+                        },
+                        {
+                            key: "B",
+                            status: "partial",
+                            text: "B) Her iki sonuc da yanlistir; cunku korelasyon sadece yatay eksende sabit hat verisi varken hesaplanamaz.",
+                            feedback: "Korelasyon iki nicel degisken ciftine bakilarak hesaplanabilir ve burada boyle bir cift mevcut. Sorun veri yoklugu degil, guc seviyesini dogru adlandirmaktir."
+                        },
+                        {
+                            key: "C",
+                            status: "partial",
+                            text: "C) I numarali yorum kesinlikle dogrudur; cunku butun negatif iliskiler otomatik olarak orta duzeydedir ve ek inceleme gerektirmez.",
+                            feedback: "Yon ile guc ayni sey degildir. Negatif olmasi tek basina orta duzeyde oldugu anlamina gelmez; dagilimin ne kadar siki toplandigina da bakmak gerekir."
+                        }
+                    ],
+                    selected
+                })
+            };
+        }
+
+        function getActiveView() {
+            if (state.activeLab === "lab1") return getLab1View();
+            if (state.activeLab === "lab2") return getLab2View();
+            if (state.activeLab === "lab3") return getLab3View();
+            return getLab4View();
+        }
+
+        function render() {
+            const completion = Math.round(getCompletionRatio() * 100);
+            const activeView = getActiveView();
+            const tabs = [
+                {
+                    id: "lab1",
+                    code: "Uyg. 9",
+                    title: "Is deneyimi ve gelir",
+                    subtitle: "Orneklem yanliligi ve asiri genelleme"
+                },
+                {
+                    id: "lab2",
+                    code: "Uyg. 10",
+                    title: "Cay verileri",
+                    subtitle: "Veriyle kabul, red veya askida birakma"
+                },
+                {
+                    id: "lab3",
+                    code: "Uyg. 11",
+                    title: "Turizm hedef yorumu",
+                    subtitle: "Sira disi yil ve tahmin baglami"
+                },
+                {
+                    id: "lab4",
+                    code: "S. 65",
+                    title: "Telefon trafigi",
+                    subtitle: "Korelasyon gucu ve veri ciftleri"
+                }
+            ];
+
+            app.innerHTML = `
+                <div class="app-shell">
+                    <header class="hero">
+                        <div class="hero-top">
+                            <div>
+                                <div class="eyebrow">MAT.11.3.2 ile yeniden kurgulandi</div>
+                                <h1>Iki Nicel Degiskenli Verileri Tartisma Simulasyonu</h1>
+                                <p>Bu yeni surum, meb kitabindaki kapsamla uyumlu olacak sekilde duzenlendi: her modulde iki nicel degisken var, istatistiksel temellendirme isteniyor, hata ya da yanliliklar tespit ediliyor ve sonuc kabul ya da curutuluyor.</p>
+                            </div>
+                            <div class="status-stack">
+                                <div class="status-pill">Kapsam ilerlemesi: %${completion}</div>
+                                <div class="coverage-grid">
+                                    <span class="coverage-pill">Iki nicel degisken</span>
+                                    <span class="coverage-pill">Temellendirme</span>
+                                    <span class="coverage-pill">Hata tespiti</span>
+                                    <span class="coverage-pill">Kabul / curutme</span>
+                                </div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <section class="alignment-banner">
+                        <article class="banner-card">
+                            <h2>Kazanim a</h2>
+                            <p>Baskalari tarafindan kurulmus yorumlari, serpme diyagrami ve veri ciftleri uzerinden istatistiksel olarak temellendirir.</p>
+                        </article>
+                        <article class="banner-card">
+                            <h2>Kazanim b</h2>
+                            <p>Orneklem yanliligi, eksik degisken, yon-guc karisikligi ve sira disi yil etkisi gibi sorunlari gorunur hale getirir.</p>
+                        </article>
+                        <article class="banner-card">
+                            <h2>Kazanim c</h2>
+                            <p>Veri destekliyorsa kabul eder, desteklemiyorsa curutur, veri yoksa yorumu askida birakir.</p>
+                        </article>
+                    </section>
+
+                    <nav class="tab-row" aria-label="MEB kapsam sekmeleri">
+                        ${tabs.map((tab) => `
+                            <button class="tab-btn ${state.activeLab === tab.id ? "active" : ""}" onclick="switchLab('${tab.id}')">
+                                <div class="tab-topline">
+                                    <span class="tab-code">${tab.code}</span>
+                                    <span class="tab-check ${isTabComplete(tab.id) ? "complete" : ""}"></span>
+                                </div>
+                                <div class="tab-title">${tab.title}</div>
+                                <div class="tab-subtitle">${tab.subtitle}</div>
+                            </button>
+                        `).join("")}
+                    </nav>
+
+                    <section class="lab-card">
+                        <div class="lab-header">
+                            <div>
+                                <div class="eyebrow">${activeView.code}</div>
+                                <h2>${activeView.title}</h2>
+                                <p class="lab-summary">${activeView.summary}</p>
+                            </div>
+                            <div class="goal-row">
+                                ${activeView.goals.map((goal) => `<span class="goal-chip">${goal}</span>`).join("")}
+                            </div>
+                        </div>
+
+                        <div class="lab-grid">
+                            <div class="visual-stack">
+                                <section class="sub-card">
+                                    <div class="mini-heading">Senaryo</div>
+                                    <div class="scenario-box">
+                                        <h3>${activeView.scenarioTitle}</h3>
+                                        <p>${activeView.scenarioText}</p>
+                                    </div>
+                                </section>
+
+                                <section class="sub-card">
+                                    <div>
+                                        <div class="card-title">Veri gorunum alani</div>
+                                        <p class="card-intro">Kitaptaki baglam korunurken, yorum dogrudan iki nicel degiskenin dagilimi uzerinden kuruluyor.</p>
+                                    </div>
+                                    <div class="visual-shell">
+                                        ${activeView.chart}
+                                        <p class="chart-caption">${activeView.caption}</p>
+                                    </div>
+                                    <div class="stats-row">
+                                        ${activeView.stats.map((stat) => `
+                                            <div class="stat-chip">
+                                                <span>${stat.label}</span>
+                                                <strong>${stat.value}</strong>
+                                            </div>
+                                        `).join("")}
+                                    </div>
+                                </section>
+
+                                <section class="sub-card">
+                                    <div>
+                                        <div class="card-title">Inceleme kontrolleri</div>
+                                        <p class="card-intro">Kontroller, ayni veri setine farkli acilardan bakmanizi saglar. Boylece kitapta beklenen tartisma becerisi, secenekleri degistirdikce gorunur olur.</p>
+                                    </div>
+                                    <div class="controls-grid">
+                                        ${activeView.controls}
+                                    </div>
+                                </section>
+                            </div>
+                            ${activeView.qa}
+                        </div>
+                    </section>
+                </div>
+                ${state.introVisible ? renderIntro() : ""}
+            `;
+        }
+
+        function renderIntro() {
+            return `
+                <div class="intro-overlay">
+                    <div class="intro-card">
+                        <div class="eyebrow">MEB uyum dengelemesi</div>
+                        <h2>Bu surum neden yeniden duzenlendi?</h2>
+                        <p>Onceki simulasyonda ilk bolumde kategorik bir "evet / hayir" yapisi agir basiyordu. Bu yeni surumde ise her modulde iki nicel degisken kullanildi ve sorular dogrudan MAT.11.3.2 kazaniminin uc ayagina gore yazildi.</p>
+                        <ul>
+                            <li>Uygulama 9: is deneyimi ve gelir duzeyi, orneklem yanliligi ile birlikte ele alindi.</li>
+                            <li>Uygulama 10: cay tablolarindan uretilen arastirmaci sonuclari tek tek veriyle sinandi.</li>
+                            <li>Uygulama 11: ziyaretci sayisi ve turizm geliri eslestirilerek 2020 yilinin baglami tartisildi.</li>
+                            <li>Sayfa 65: telefon trafigi, korelasyon yonu ve gucu acisindan yeniden kurgulandi.</li>
+                        </ul>
+                        <div class="intro-actions">
+                            <span class="source-note">Hedef: veriyi gor, hatayi bul, yorumu kabul et ya da curut.</span>
+                            <div style="display:flex; gap:0.65rem;">
+                                <button class="intro-btn secondary" onclick="closeIntro()">Dogrudan basla</button>
+                                <button class="intro-btn primary" onclick="closeIntro()">Modulleri incele</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function isTabComplete(tabId) {
+            if (tabId === "lab1") return Boolean(state.answers.lab1);
+            if (tabId === "lab2") return Object.values(state.lab2Answers).every(Boolean);
+            if (tabId === "lab3") return Boolean(state.answers.lab3);
+            if (tabId === "lab4") return Boolean(state.answers.lab4);
+            return false;
+        }
+
+        function closeIntro() {
+            state.introVisible = false;
+            render();
+        }
+
+        function switchLab(labId) {
+            state.activeLab = labId;
+            state.visitedLabs[labId] = true;
+            render();
+        }
+
+        function setLab1Mode(mode) {
+            state.lab1Mode = mode;
+            render();
+        }
+
+        function setLab1Count(value) {
+            state.lab1Count = Number(value);
+            render();
+        }
+
+        function setLab2Claim(index) {
+            state.lab2ClaimIndex = index;
+            state.visitedLabs.lab2 = true;
+            render();
+        }
+
+        function setLab3Include2020(include) {
+            state.lab3Include2020 = include;
+            render();
+        }
+
+        function setLab4Series(axis, key) {
+            if (axis === "x") {
+                state.lab4XSeries = key;
+            } else {
+                state.lab4YSeries = key;
+            }
+            render();
+        }
+
+        function selectAnswer(labKey, optionKey) {
+            state.answers[labKey] = optionKey;
+            state.visitedLabs[labKey] = true;
+            reportCompletion();
+            render();
+        }
+
+        function selectLab2Answer(optionKey) {
+            state.lab2Answers[state.lab2ClaimIndex] = optionKey;
+            state.visitedLabs.lab2 = true;
+            reportCompletion();
+            render();
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle("dark-mode");
+            themeToggle.textContent = document.body.classList.contains("dark-mode") ? "☀️" : "🌙";
+        }
+
+        themeToggle.addEventListener("click", toggleTheme);
+        document.addEventListener("DOMContentLoaded", render);
+
+        window.closeIntro = closeIntro;
+        window.switchLab = switchLab;
+        window.setLab1Mode = setLab1Mode;
+        window.setLab1Count = setLab1Count;
+        window.setLab2Claim = setLab2Claim;
+        window.setLab3Include2020 = setLab3Include2020;
+        window.setLab4Series = setLab4Series;
+        window.selectAnswer = selectAnswer;
+        window.selectLab2Answer = selectLab2Answer;
+    </script>
+</body>
+
+</html>

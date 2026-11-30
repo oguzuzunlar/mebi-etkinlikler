@@ -1,0 +1,1281 @@
+<!-- START OF FILE i_statistiksel_i_ddia_sim_lasyonu.html -->
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MAT.11.3.2 - İki Nicel Değişkenli Verilerin İlişkililiğini Değerlendirme</title>
+    <style>
+        /* Sayfa genelinde hiçbir italik yazı stilinin bulunmamasını garanti eden kural */
+        * {
+            font-style: normal !important;
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root,
+        [data-theme="light"] {
+            --palette-cream: #FAFAFA;   /* Kusursuz açık gri */
+            --palette-sage: #A5C4D4;    /* Sisli gök mavisi */
+            --palette-lime: #E6EEF4;    /* Açık mavi parıltı */
+            --palette-peach: #FCE1D4;   /* Yumuşak mercan pembesi */
+            --palette-tan: #BACCD6;     /* Sınır çizgisi açık mavi-gri */
+            --bg-gradient: linear-gradient(160deg, #FAFAFA 0%, #E6EEF4 42%, #FCE1D4 100%);
+            --glass-bg: rgba(250, 250, 250, 0.85);
+            --glass-border: #BACCD6;
+            --surface-card: #FFFFFF;
+            --neon-cyan: #2A6F97;       /* Doğru cevaplar (Gece Mavisi) */
+            --neon-magenta: #E63946;    /* Hatalar ve uyarılar (Canlı Mercan) */
+            --neon-purple: #012A4A;     /* Vurgu metinleri (Koyu Çivit) */
+            --text-main: #012A4A;       /* Ana metin rengi */
+            --text-muted: #4A5759;      /* Soluk metin rengi */
+            --chart-axis: #012A4A;
+            --chart-bg: #E6EEF4;
+            --overlay-bg: rgba(250, 250, 250, 0.88);
+            --guide-overlay-bg: rgba(250, 250, 250, 0.5);
+            --btn-disabled-border: #BACCD6;
+            --btn-disabled-color: #8A9A86;
+            --btn-hover-text: #FAFAFA;
+            --context-bg: #E6EEF4;
+            --table-border: #BACCD6;
+            --table-head-bg: #E6EEF4;
+            --option-bg: #FFFFFF;
+            --option-border: #BACCD6;
+            --option-hover-bg: #E6EEF4;
+            --option-selected-bg: rgba(42, 111, 151, 0.12);
+            --option-selected-border: #2A6F97;
+            --shadow-color: rgba(1, 42, 74, 0.08);
+            --glow-cyan: rgba(42, 111, 151, 0.22);
+            --glow-magenta: rgba(230, 57, 70, 0.22);
+            --orb-cyan: #A5C4D4;
+            --orb-magenta: #FCE1D4;
+            --orb-opacity: 0.65;
+            --anim-overlay: rgba(250, 250, 250, 0.24);
+            --flow-stripe: rgba(42, 111, 151, 0.08);
+        }
+
+        [data-theme="dark"] {
+            --palette-cream: #FAFAFA;
+            --palette-sage: #457B9D;    /* Orta ton mavi */
+            --palette-lime: #1D2A44;    /* Derin lacivert */
+            --palette-peach: #6B2D2D;   /* Koyu sönük kırmızı */
+            --palette-tan: #2C3E50;     /* Koyu mavi-gri sınır */
+            --bg-gradient: linear-gradient(160deg, #0b0f19 0%, #111827 48%, #1e293b 100%);
+            --glass-bg: rgba(17, 24, 39, 0.85);
+            --glass-border: rgba(44, 62, 80, 0.45);
+            --surface-card: #111827;
+            --neon-cyan: #A8DADC;       /* Parlak açık mavi */
+            --neon-magenta: #FF7B00;    /* Parlak neon turuncu/mercan */
+            --neon-purple: #F1FAEE;     /* Parlak off-white */
+            --text-main: #F1FAEE;
+            --text-muted: #A8DADC;
+            --chart-axis: #F1FAEE;
+            --chart-bg: #111827;
+            --overlay-bg: rgba(11, 15, 25, 0.92);
+            --guide-overlay-bg: rgba(11, 15, 25, 0.6);
+            --btn-disabled-border: rgba(44, 62, 80, 0.3);
+            --btn-disabled-color: rgba(168, 218, 220, 0.35);
+            --btn-hover-text: #0b0f19;
+            --context-bg: #1D2A44;
+            --table-border: rgba(44, 62, 80, 0.4);
+            --table-head-bg: #2C3E50;
+            --option-bg: #1e293b;
+            --option-border: rgba(44, 62, 80, 0.45);
+            --option-hover-bg: #2C3E50;
+            --option-selected-bg: rgba(168, 218, 220, 0.22);
+            --option-selected-border: #A8DADC;
+            --shadow-color: rgba(0, 0, 0, 0.4);
+            --glow-cyan: rgba(168, 218, 220, 0.28);
+            --glow-magenta: rgba(255, 123, 0, 0.28);
+            --orb-cyan: #1D2A44;
+            --orb-magenta: #3E2723;
+            --orb-opacity: 0.45;
+            --anim-overlay: rgba(11, 15, 25, 0.42);
+            --flow-stripe: rgba(168, 218, 220, 0.07);
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 4.5rem 1rem 2rem;
+            overflow-x: hidden;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        /* Akışkan Arka Plan Yapısı */
+        .flow-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            contain: strict;
+        }
+
+        .flow-bg::before {
+            content: '';
+            position: absolute;
+            inset: -40%;
+            background: repeating-linear-gradient(
+                118deg,
+                transparent 0px,
+                transparent 72px,
+                var(--flow-stripe) 72px,
+                var(--flow-stripe) 73px
+            );
+            animation: flowStripeDrift 48s linear infinite;
+            opacity: 0.55;
+        }
+
+        .flow-bg canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .flow-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--anim-overlay);
+        }
+
+        @keyframes flowStripeDrift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(72px, 48px); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1100px;
+            background: var(--glass-bg);
+            border: 2px solid var(--glass-border);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 20px 50px var(--shadow-color);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            animation: fadeIn 0.6s ease;
+        }
+
+        header {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            margin-bottom: 2rem;
+            max-width: 800px;
+            animation: fadeIn 0.8s ease;
+            padding: 1.25rem 2rem;
+            border: 2px solid var(--palette-sage);
+            border-radius: 16px;
+            background: var(--glass-bg);
+            box-shadow: 0 8px 24px var(--shadow-color);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: var(--text-main);
+            margin-bottom: 0.4rem;
+            font-weight: 700;
+        }
+
+        header p {
+            color: var(--neon-purple);
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .top-bar {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.6rem;
+            z-index: 1000;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--palette-sage);
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--text-main);
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 16px var(--shadow-color);
+        }
+
+        .icon-btn:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            transform: translateY(-2px);
+        }
+
+        /* Sekmeler */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab-btn {
+            background-color: var(--option-bg);
+            border: 1px solid var(--option-border);
+            color: var(--text-main);
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--neon-cyan);
+            background-color: var(--option-hover-bg);
+        }
+
+        .tab-btn.active {
+            background-color: var(--neon-cyan);
+            color: var(--btn-hover-text);
+            border-color: var(--neon-cyan);
+        }
+
+        /* Izgara Düzeni */
+        .lab-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .lab-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--surface-card);
+            border: 1px solid var(--option-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 24px var(--shadow-color);
+        }
+
+        .card-title {
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1.20rem;
+            border-bottom: 2px solid var(--palette-peach);
+            padding-bottom: 0.5rem;
+            color: var(--text-main);
+        }
+
+        /* Grafik Süslemeleri */
+        .visualizer {
+            background-color: var(--chart-bg);
+            border-radius: 12px;
+            padding: 1rem;
+            border: 2px solid var(--palette-sage);
+            margin-bottom: 1rem;
+        }
+
+        .grid-line {
+            stroke: var(--glass-border);
+            stroke-width: 1;
+            stroke-dasharray: 2 2;
+        }
+
+        .axis-line {
+            stroke: var(--chart-axis);
+            stroke-width: 1.5;
+        }
+
+        .mean-line {
+            stroke: var(--neon-magenta);
+            stroke-width: 1.5;
+            stroke-dasharray: 4 4;
+        }
+
+        .axis-label {
+            fill: var(--text-main);
+            font-size: 8px;
+            font-weight: 600;
+        }
+
+        .axis-title {
+            fill: var(--text-muted);
+            font-size: 8.5px;
+            font-weight: 700;
+        }
+
+        .quadrant-label {
+            fill: var(--text-muted);
+            font-size: 9px;
+            font-weight: bold;
+            opacity: 0.75;
+        }
+
+        .stats-box {
+            margin-top: 1rem;
+            background-color: var(--context-bg);
+            border: 1px solid var(--option-border);
+            border-radius: 8px;
+            padding: 0.8rem;
+            text-align: center;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .control-panel {
+            background-color: var(--context-bg);
+            border: 1px solid var(--option-border);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--text-main);
+        }
+
+        .checkbox-container input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--neon-cyan);
+        }
+
+        .help-text {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Soru Kartı / Durum Tasarımı */
+        .lab-case {
+            background-color: var(--context-bg);
+            border-radius: 12px;
+            border-left: 4px solid var(--neon-magenta);
+            padding: 1rem;
+            margin-bottom: 1.2rem;
+            border-top: 1px solid var(--option-border);
+            border-right: 1px solid var(--option-border);
+            border-bottom: 1px solid var(--option-border);
+        }
+
+        .lab-case h3 {
+            font-size: 0.95rem;
+            margin-bottom: 0.4rem;
+            color: var(--text-main);
+        }
+
+        .case-text {
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: var(--text-muted);
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            font-size: 0.9rem;
+            color: var(--text-main);
+        }
+
+        /* Seçenekler */
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .option-btn {
+            text-align: left;
+            padding: 0.9rem;
+            background-color: var(--option-bg);
+            border: 1px solid var(--option-border);
+            border-radius: 10px;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--neon-cyan);
+            background-color: var(--option-hover-bg);
+            transform: translateX(4px);
+        }
+
+        .option-btn.correct-answer {
+            background-color: rgba(42, 111, 151, 0.18) !important;
+            border-color: var(--neon-cyan) !important;
+            color: var(--text-main) !important;
+            box-shadow: 0 0 0 2px var(--neon-cyan);
+            font-weight: 600;
+        }
+
+        .option-btn.wrong-answer {
+            background-color: rgba(230, 57, 70, 0.18) !important;
+            border-color: var(--neon-magenta) !important;
+            color: var(--text-main) !important;
+            box-shadow: 0 0 0 2px var(--neon-magenta);
+        }
+
+        /* Geri Bildirim Kutusu */
+        .feedback-box {
+            margin-top: 1.2rem;
+            padding: 1rem;
+            border-radius: 10px;
+            display: flex;
+            gap: 0.8rem;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .feedback-box.success {
+            background-color: rgba(42, 111, 151, 0.12);
+            border: 1.5px solid var(--neon-cyan);
+        }
+
+        .feedback-box.error {
+            background-color: rgba(230, 57, 70, 0.12);
+            border: 1.5px solid var(--neon-magenta);
+        }
+
+        .feedback-icon {
+            font-size: 1.2rem;
+        }
+
+        .feedback-box p {
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: var(--text-main);
+        }
+
+        /* Karşılama Popup / Kılavuz Tasarımı */
+        .guide-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--guide-overlay-bg);
+            backdrop-filter: blur(10px) saturate(110%);
+            -webkit-backdrop-filter: blur(10px) saturate(110%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .guide-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .guide-modal {
+            width: 100%;
+            max-width: 580px;
+            max-height: 85vh;
+            overflow-y: auto;
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 2px solid var(--palette-tan);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 24px 60px var(--shadow-color);
+            text-align: center;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .guide-modal h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-main);
+            letter-spacing: 0.5px;
+        }
+
+        .guide-subtitle {
+            color: var(--neon-purple);
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.6rem;
+            border-bottom: 2px solid var(--palette-peach);
+        }
+
+        .guide-modal p {
+            font-size: 0.85rem;
+            line-height: 1.65;
+            color: var(--text-main);
+            margin-bottom: 1rem;
+            text-align: justify;
+        }
+
+        .guide-modal ul {
+            margin: 1rem 0 1.5rem 1.25rem;
+            text-align: left;
+        }
+
+        .guide-modal li {
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+        }
+
+        .btn-start {
+            width: 100%;
+            background: transparent;
+            border: 2px solid var(--neon-magenta);
+            color: var(--neon-magenta);
+            padding: 0.8rem 1.8rem;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-start:hover {
+            background: var(--neon-magenta);
+            color: var(--btn-hover-text);
+            box-shadow: 0 4px 14px var(--glow-magenta);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body class="dark-mode">
+
+    <!-- Dinamik Akış Arka Planı -->
+    <div class="flow-bg" id="flowBg" aria-hidden="true">
+        <canvas id="flowCanvas"></canvas>
+    </div>
+
+    <!-- Üst Kontrol Barı -->
+    <div class="top-bar">
+        <button class="icon-btn" id="themeToggle" type="button" title="Temayı Değiştir" aria-label="Temayı Değiştir">🌙</button>
+        <button class="icon-btn" id="helpBtn" type="button" title="Kılavuz" aria-label="Kılavuz">?</button>
+    </div>
+
+    <!-- Başlangıç / Kılavuz Modalı -->
+    <div class="guide-overlay active" id="guideOverlay">
+        <div class="guide-modal">
+            <h2>İstatistiksel İddiaları Tartışma</h2>
+            <p class="guide-subtitle">MAT.11.3.2 KAZANIM MÜFREDAT DEĞERLENDİRME</p>
+            <p>Bu uygulamada, ders kitabınızın 1. temasında işlenen istatistiksel araştırma süreci örneklerini dinamik modeller üzerinden inceleyeceksiniz. Karşınıza çıkan iddiaları bilimsel istatistiksel ölçütlerle analiz ederek çürütecek veya kabul edeceksiniz.</p>
+            <ul>
+                <li>Simülasyonda 3 adet etkileşimli deney senaryosu bulunmaktadır.</li>
+                <li>Soruları çözerken grafik üzerindeki araçları (aritmetik ortalamalar, gizli değişkenler vb.) kullanabilirsiniz.</li>
+                <li>Doğru çürütme ve kabul etme kararlarını vererek toplamda 15 puan toplamayı hedefleyin.</li>
+            </ul>
+            <button class="btn-start" type="button" onclick="closeGuide()">Uygulamaya Başla 🚀</button>
+        </div>
+    </div>
+
+    <header>
+        <h1>İki Nicel Değişkenli Dağılımların Karşılaştırılması</h1>
+        <p>MAT.11.3.2 İstatistiki Kararları Tartışma ve Değerlendirme</p>
+    </header>
+
+    <div class="container">
+        <!-- Sekmeler -->
+        <div class="tabs">
+            <button class="tab-btn active" id="tab1" onclick="switchTab(1)">📊 1. Örnek: Zeytin Ağacı ve Sofralık Zeytin Üretimi (Sayfa 37-39)</button>
+            <button class="tab-btn" id="tab2" onclick="switchTab(2)">📈 2. Örnek: Orman Alanı ve Heyelan Sayısı (Sayfa 39-42)</button>
+            <button class="tab-btn" id="tab3" onclick="switchTab(3)">📉 3. Örnek: Yaş ve Günlük Uyku Süresi Analizi (Sayfa 42-43)</button>
+        </div>
+
+        <!-- Ana Simülasyon Arayüzü -->
+        <div class="lab-grid">
+            <div class="card sim-card">
+                <div class="card-title">Grafiksel Gösterim ve İstatistiksel Dağılım</div>
+                <div id="sim-visualization" class="visualizer"></div>
+                <div id="sim-controls" class="control-panel"></div>
+            </div>
+            <div class="card qa-card" id="qa-panel"></div>
+        </div>
+    </div>
+
+    <script>
+        const popSound = document.getElementById("pop");
+        if (popSound) popSound.volume = 0.2;
+
+        const themeToggleButton = document.getElementById("themeToggle");
+        const app = document.getElementById("app");
+
+        const simState = {
+            currentTab: 1,
+            scores: { lab1: 0, lab2: 0, lab3: 0 },
+            answers: { lab1: null, lab2: null, lab3: null },
+            showArithmeticMeans: false, 
+            showConfoundingFactors: false,
+            simulationTemperature: 28
+        };
+
+        function sendScoreToLMS(ogrenciPuani) {
+            var result = {
+                score: {
+                    max: 15,
+                    min: 0,
+                    raw: ogrenciPuani,
+                    scaled: ogrenciPuani / 15
+                },
+                completion: true,
+                success: true,
+                duration: "PT4.95S",
+                response: [ogrenciPuani]
+            };
+            var lmsWindow = window.parent.document.getElementById("frmApp-0")?.contentWindow;
+            if (lmsWindow?.onCompleted) {
+                lmsWindow.onCompleted(result);
+            } else {
+                console.log("Kazanım Gönderimi (MAT.11.3.2):", result);
+            }
+        }
+
+        function openGuide() {
+            document.getElementById('guideOverlay').classList.add('active');
+        }
+
+        function closeGuide() {
+            document.getElementById('guideOverlay').classList.remove('active');
+            playPopSound();
+        }
+
+        function playPopSound() {
+            if (popSound) {
+                try {
+                    popSound.play().catch(() => {});
+                } catch(e) {}
+            }
+        }
+
+        function switchTab(tabNum) {
+            simState.currentTab = tabNum;
+            simState.showArithmeticMeans = false;
+            simState.showConfoundingFactors = false;
+            playPopSound();
+            updateTabs();
+            updateSimulation();
+            updateQA();
+        }
+
+        function updateTabs() {
+            for(let i = 1; i <= 3; i++) {
+                const btn = document.getElementById(`tab${i}`);
+                if (btn) {
+                    if (i === simState.currentTab) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                }
+            }
+        }
+
+        function getTotalScore() {
+            return simState.scores.lab1 + simState.scores.lab2 + simState.scores.lab3;
+        }
+
+        function updateSimulation() {
+            const visualizer = document.getElementById("sim-visualization");
+            const controls = document.getElementById("sim-controls");
+            if (!visualizer || !controls) return;
+
+            if (simState.currentTab === 1) {
+                const points = [
+                    { x: 165000, y: 900000, q: 1 }, { x: 175000, y: 1166318, q: 1 }, { x: 163035, y: 938217, q: 1 },
+                    { x: 117942, y: 550000, q: 2 },
+                    { x: 106139, y: 512103, q: 3 }, { x: 109127, y: 460013, q: 3 }, { x: 111398, y: 375000, q: 3 },
+                    { x: 120821, y: 480000, q: 3 }, { x: 129161, y: 390000, q: 3 }, { x: 140712, y: 438000, q: 3 },
+                    { x: 144760, y: 400000, q: 4 }, { x: 147430, y: 430000, q: 4 }, { x: 148263, y: 460000, q: 4 },
+                    { x: 151069, y: 426995, q: 4 }, { x: 154037, y: 415000, q: 4 }, { x: 159382, y: 513140, q: 4 },
+                    { x: 157850, y: 555833, q: 4 }
+                ];
+
+                const showMeans = simState.showArithmeticMeans;
+
+                visualizer.innerHTML = `
+                    <div class="chart-wrapper">
+                        <svg viewBox="0 0 300 180" width="100%">
+                            <line x1="45" y1="20" x2="280" y2="20" class="grid-line" />
+                            <line x1="45" y1="75" x2="280" y2="75" class="grid-line" />
+                            <line x1="45" y1="130" x2="280" y2="130" class="grid-line" />
+                            
+                            <line x1="45" y1="145" x2="45" y2="10" class="axis-line" />
+                            <polygon points="45,5 41,15 49,15" fill="var(--text-main)" />
+                            <line x1="45" y1="145" x2="285" y2="145" class="axis-line" />
+                            <polygon points="290,145 280,141 280,149" fill="var(--text-main)" />
+                            
+                            <text x="35" y="23" class="axis-label" text-anchor="end">1,4 M</text>
+                            <text x="35" y="78" class="axis-label" text-anchor="end">700 K</text>
+                            <text x="35" y="148" class="axis-label" text-anchor="end">0</text>
+                            
+                            <text x="100" y="156" class="axis-label" text-anchor="middle">50 K</text>
+                            <text x="160" y="156" class="axis-label" text-anchor="middle">110 K</text>
+                            <text x="220" y="156" class="axis-label" text-anchor="middle">170 K</text>
+
+                            ${showMeans ? `
+                                <line x1="${45 + (141.250 * 220 / 200000)}" y1="10" x2="${45 + (141.250 * 220 / 200000)}" y2="145" class="mean-line" />
+                                <text x="${45 + (141.250 * 220 / 200000) + 3}" y="15" class="axis-label" fill="var(--neon-magenta)" font-weight="bold">X̄ = 141,250</text>
+                                
+                                <line x1="45" y1="${145 - (529448 * 125 / 1400000)}" x2="285" y2="${145 - (529448 * 125 / 1400000)}" class="mean-line" />
+                                <text x="280" y="${145 - (529448 * 125 / 1400000) - 4}" class="axis-label" text-anchor="end" fill="var(--neon-magenta)" font-weight="bold">Ȳ = 529,448</text>
+
+                                <text x="240" y="45" class="quadrant-label" text-anchor="middle">1. Bölge (3 Nokta)</text>
+                                <text x="100" y="45" class="quadrant-label" text-anchor="middle">2. Bölge (1 Nokta)</text>
+                                <text x="100" y="120" class="quadrant-label" text-anchor="middle">3. Bölge (6 Nokta)</text>
+                                <text x="240" y="120" class="quadrant-label" text-anchor="middle">4. Bölge (7 Nokta)</text>
+                            ` : ''}
+
+                            ${points.map(p => {
+                                const cx = 45 + (p.x * 220 / 200000);
+                                const cy = 145 - (p.y * 125 / 1400000);
+                                return `<circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--neon-cyan)" />`;
+                            }).join('')}
+
+                            <text x="165" y="172" class="axis-title" text-anchor="middle">Meyve Veren Zeytin Ağacı Sayısı (Bin)</text>
+                            <text x="12" y="75" class="axis-title" text-anchor="middle" transform="rotate(-90 12 75)">Üretilen Sofralık Zeytin Miktarı (Ton)</text>
+                        </svg>
+                    </div>
+                    <div class="stats-box">
+                        <span>Bölgelere Göre Sayım Oranı (BSO): <strong>${showMeans ? '0,05' : 'Hesaplanmamış'}</strong></span>
+                    </div>
+                `;
+
+                controls.innerHTML = `
+                    <div class="control-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="means-chk" ${showMeans ? 'checked' : ''} onchange="toggleMeans(this.checked)">
+                            <span>Aritmetik Ortalamaları Göster ve Koordinat Sistemini Dört Bölgeye Ayır (Sayfa 38)</span>
+                        </label>
+                        <p class="help-text"><strong>İstatistiksel İpucu:</strong> Aritmetik ortalama eksenlerini çizdiğinizde, her bölgedeki veri sıklığı ortaya çıkar. Formül gereği: BSO = [(1.Bölge + 3.Bölge) - (2.Bölge + 4.Bölge)] / Toplam Nokta Sayısı. Buradan BSO ≈ 0,05 (Zayıf Düzey) olarak elde edilir.</p>
+                    </div>
+                `;
+
+            } else if (simState.currentTab === 2) {
+                const points = [
+                    { x: 22343, y: 20 }, { x: 22622, y: 13 }, { x: 22740, y: 31 }, { x: 22933, y: 22 }, { x: 23110, y: 24 },
+                    { x: 21437, y: 20 },
+                    { x: 21537, y: 4 }, { x: 21678, y: 1 }, { x: 21678, y: 7 },
+                    { x: 22343, y: 9 }, { x: 22343, y: 8 }
+                ];
+
+                const showMeans = simState.showArithmeticMeans;
+                const showConfounding = simState.showConfoundingFactors;
+
+                visualizer.innerHTML = `
+                    <div class="chart-wrapper">
+                        <svg viewBox="0 0 300 180" width="100%">
+                            <line x1="45" y1="20" x2="280" y2="20" class="grid-line" />
+                            <line x1="45" y1="75" x2="280" y2="75" class="grid-line" />
+                            <line x1="45" y1="130" x2="280" y2="130" class="grid-line" />
+                            
+                            <line x1="45" y1="145" x2="45" y2="10" class="axis-line" />
+                            <polygon points="45,5 41,15 49,15" fill="var(--text-main)" />
+                            <line x1="45" y1="145" x2="285" y2="145" class="axis-line" />
+                            <polygon points="290,145 280,141 280,149" fill="var(--text-main)" />
+                            
+                            <text x="35" y="23" class="axis-label" text-anchor="end">35</text>
+                            <text x="35" y="78" class="axis-label" text-anchor="end">17,5</text>
+                            <text x="35" y="148" class="axis-label" text-anchor="end">0</text>
+                            
+                            <text x="80" y="156" class="axis-label" text-anchor="middle">21 K</text>
+                            <text x="160" y="156" class="axis-label" text-anchor="middle">22 K</text>
+                            <text x="240" y="156" class="axis-label" text-anchor="middle">23 K</text>
+
+                            ${showMeans ? `
+                                <line x1="${45 + (22212 - 21000) * 230 / 2500}" y1="10" x2="${45 + (22212 - 21000) * 230 / 2500}" y2="145" class="mean-line" />
+                                <text x="${45 + (22212 - 21000) * 230 / 2500 + 3}" y="15" class="axis-label" fill="var(--neon-magenta)" font-weight="bold">X̄ = 22.212</text>
+                                
+                                <line x1="45" y1="${145 - 14 * 125 / 35}" x2="285" y2="${145 - 14 * 125 / 35}" class="mean-line" />
+                                <text x="280" y="${145 - 14 * 125 / 35 - 4}" class="axis-label" text-anchor="end" fill="var(--neon-magenta)" font-weight="bold">Ȳ = 14</text>
+
+                                <text x="230" y="45" class="quadrant-label" text-anchor="middle">1. Bölge (5 Nokta)</text>
+                                <text x="100" y="45" class="quadrant-label" text-anchor="middle">2. Bölge (1 Nokta)</text>
+                                <text x="100" y="120" class="quadrant-label" text-anchor="middle">3. Bölge (3 Nokta)</text>
+                                <text x="230" y="120" class="quadrant-label" text-anchor="middle">4. Bölge (2 Nokta)</text>
+                            ` : ''}
+
+                            ${points.map(p => {
+                                const cx = 45 + (p.x - 21000) * 230 / 2500;
+                                const cy = 145 - p.y * 125 / 35;
+                                return `<circle cx="${cx}" cy="${cy}" r="4.5" fill="var(--neon-cyan)" />`;
+                            }).join('')}
+
+                            ${showConfounding ? `
+                                <rect x="50" y="15" width="200" height="25" fill="var(--palette-peach)" opacity="0.45" rx="4" stroke="var(--neon-magenta)" stroke-width="1.5"/>
+                                <text x="150" y="30" fill="var(--text-main)" font-size="7.5px" font-weight="bold" text-anchor="middle">Olası Gizli Değişkenler: Yoğun Yağışlar veya Kar Erimesi vb.</text>
+                                <path d="M 150 33 L 100 55 M 150 33 L 200 55" stroke="var(--neon-magenta)" stroke-width="1.5" stroke-dasharray="2 2" />
+                            ` : ''}
+
+                            <text x="165" y="172" class="axis-title" text-anchor="middle">Orman Alanı (Hektar)</text>
+                            <text x="12" y="75" class="axis-title" text-anchor="middle" transform="rotate(-90 12 75)">Yıllık Heyelan Sayısı</text>
+                        </svg>
+                    </div>
+                    <div class="stats-box">
+                        <span>Bölgelere Göre Sayım Oranı (BSO): <strong>${showMeans ? '0,45' : 'Hesaplanmamış'}</strong></span>
+                    </div>
+                `;
+
+                controls.innerHTML = `
+                    <div class="control-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="means-chk" ${showMeans ? 'checked' : ''} onchange="toggleMeans(this.checked)">
+                            <span>Aritmetik Ortalamaları ve Bölge Dağılımlarını Göster (BSO Analizi)</span>
+                        </label>
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="confounding-chk" ${showConfounding ? 'checked' : ''} onchange="toggleConfounding(this.checked)">
+                            <span>Olası Gizli Değişkenleri/Faktörleri Göster (Sayfa 35)</span>
+                        </label>
+                        <p class="help-text"><strong>İstatistiksel İpucu:</strong> BSO = 0,45 değeri orta düzeyde pozitif bir ilişkiyi gösterir. Ancak heyelanların artmasının nedeni doğrudan orman varlığının artması olmayabilir; her iki değişkeni de etkileyebilen şiddetli yağışlar, kar erimesi veya coğrafi yapı gibi başka gizli değişkenlerin (faktörlerin) varlığı da söz konusu olabilir.</p>
+                    </div>
+                `;
+
+            } else if (simState.currentTab === 3) {
+                const points = [
+                    { x: 17, y: 465 }, { x: 19, y: 450 }, { x: 23, y: 432 }, { x: 25, y: 420 },
+                    { x: 28, y: 405 }, { x: 32, y: 396 }, { x: 36, y: 381 }, { x: 38, y: 372 },
+                    { x: 41, y: 354 }, { x: 45, y: 358 }, { x: 48, y: 360 }, { x: 53, y: 352 },
+                    { x: 57, y: 340 }, { x: 62, y: 332 }, { x: 66, y: 320 }, { x: 70, y: 306 }
+                ];
+
+                visualizer.innerHTML = `
+                    <div class="chart-wrapper">
+                        <svg viewBox="0 0 300 180" width="100%">
+                            <line x1="45" y1="20" x2="280" y2="20" class="grid-line" />
+                            <line x1="45" y1="75" x2="280" y2="75" class="grid-line" />
+                            <line x1="45" y1="130" x2="280" y2="130" class="grid-line" />
+                            
+                            <line x1="45" y1="145" x2="45" y2="10" class="axis-line" />
+                            <polygon points="45,5 41,15 49,15" fill="var(--text-main)" />
+                            <line x1="45" y1="145" x2="285" y2="145" class="axis-line" />
+                            <polygon points="290,145 280,141 280,149" fill="var(--text-main)" />
+                            
+                            <text x="35" y="23" class="axis-label" text-anchor="end">500 dk</text>
+                            <text x="35" y="78" class="axis-label" text-anchor="end">250 dk</text>
+                            <text x="35" y="148" class="axis-label" text-anchor="end">0</text>
+                            
+                            <text x="75" y="156" class="axis-label" text-anchor="middle">20</text>
+                            <text x="145" y="156" class="axis-label" text-anchor="middle">40</text>
+                            <text x="215" y="156" class="axis-label" text-anchor="middle">60</text>
+                            <text x="270" y="156" class="axis-label" text-anchor="middle">80</text>
+
+                            <line x1="60" y1="25" x2="260" y2="115" stroke="var(--neon-magenta)" stroke-width="1.5" stroke-dasharray="4 2" />
+
+                            ${points.map(p => {
+                                const cx = 45 + (p.x * 230 / 80);
+                                const cy = 145 - (p.y * 125 / 500);
+                                return `<circle cx="${cx}" cy="${cy}" r="4" fill="var(--neon-cyan)" />`;
+                            }).join('')}
+
+                            <text x="165" y="172" class="axis-title" text-anchor="middle">Kişilerin Yaş Değerleri</text>
+                            <text x="12" y="75" class="axis-title" text-anchor="middle" transform="rotate(-90 12 75)">Günlük Uyku Süresi (Dakika)</text>
+                        </svg>
+                    </div>
+                    <div class="stats-box">
+                        <span>Korelasyon Katsayısı (r): <strong style="color:var(--neon-magenta);">-0,967</strong> (Negatif Güçlü İlişki)</span>
+                    </div>
+                `;
+
+                controls.innerHTML = `
+                    <div class="control-group">
+                        <p class="help-text"><strong>İstatistiksel İpucu:</strong> Serpme diyagramındaki noktalar sol üst köşeden sağ alt köşeye doğru net ve sıkı bir çizgi eğilimi oluşturmaktadır. Bu durum, r = -0,967 değeriyle birleştiğinde iki değişken arasında mükemmele yakın negatif yönlü ve güçlü bir ilişki olduğunu gösterir.</p>
+                    </div>
+                `;
+            }
+        }
+
+        const qaDatabase = {
+            1: {
+                title: "Zeytin Üretim Eğilimlerinin Analizi (Sayfa 37-39)",
+                scenario: "<strong>İddia:</strong> Bir araştırmacı, Türkiye'de meyve veren zeytin ağacı sayısı arttıkça üretilen sofralık zeytin miktarının da aynı oranda ve kesinlikle artacağını, aralarında mükemmel doğrusal bir ilişki olduğunu ileri sürmektedir.",
+                question: "BSO yöntemiyle elde ettiğiniz BSO ≈ 0,05 değerini ve iki nicel değişkenli verilerin özelliklerini göz önünde bulundurarak bu istatistiksel çıkarımı değerlendiriniz. İddiayı nasıl sonuçlandırırsınız?",
+                options: [
+                    "A) İddiayı ÇÜRÜTÜRÜM. BSO ≈ 0,05 değeri iki değişken arasında pozitif ancak zayıf düzeyde bir ilişki olduğunu gösterir. Yani ağaç sayısındaki her artışa sofralık zeytin üretiminde doğrusal ve düzenli bir artış kesinlikle eşlik etmez; iddia hatalıdır.",
+                    "B) İddiayı KABUL EDERİM. Türkiye zeytin üretiminde lider ülkelerden biri olduğu için ağaç sayısı ile sofralık zeytin verimi arasında her zaman mükemmel bir nedensellik ilişkisi bulunmak zorundadır."
+                ],
+                correctIndex: 0,
+                feedback: "<strong>Doğru Değerlendirme!</strong> Ders kitabımızın 39. sayfasındaki çözümde belirtildiği gibi, BSO değerinin 0 ile 0,30 arasında çıkması ilişkinin zayıf düzeyde olduğunu teyit eder. Ağaç sayısındaki artışın doğrudan orantılı bir artış getireceği iddiası istatistiksel ölçütlerle çürütülmüştür.",
+                points: 5
+            },
+            2: {
+                title: "Orman Alanı ve Heyelan İddiasının İrdelenmesi (Sayfa 39-42)",
+                scenario: "<strong>İddia:</strong> Bir çevre uzmanı, orman alanı ile heyelan sayısı arasındaki BSO değerinin 0,45 (orta düzeyde pozitif ilişki) çıkmasına dayanarak 'Türkiye'de orman alanı miktarı arttıkça heyelan sayısı da artacaktır, heyelanların doğrudan ve asıl nedeni orman varlığının artmasıdır' yorumunu yapmıştır.",
+                question: "Aralarında korelasyon bulunan iki nicel değişkenin ilişki türünü ve ders kitabındaki 'nedensellik' kurallarını dikkate alarak bu uzman yorumunu nasıl değerlendirirsiniz?",
+                options: [
+                    "A) Uzmanın yorumunu KABUL EDERİM. BSO değeri pozitif çıktığı için orman alanı ile heyelan sayısı arasında doğrudan bir neden-sonuç (nedensellik) ilişkisi vardır.",
+                    "B) Uzmanın yorumunu ÇÜRÜTÜRÜM. Korelasyon analizinde iki değişken arasında yüksek ilişki bulunması, aralarında doğrudan bir neden-sonuç ilişkisi olduğunu göstermez. Şiddetli ve sürekli yağan yağmurlar veya karların erimesi gibi başka gizli etkenlerin de heyelana neden olma olasılığı vardır."
+                ],
+                correctIndex: 1,
+                feedback: "<strong>Harika Bir Eleştirel Yaklaşım!</strong> Ders kitabımızın 35. ve 42. sayfalarında belirtildiği üzere, iki değişken arasında korelasyon olması her zaman doğrudan bir neden-sonuç ilişkisi kurulabileceği anlamına gelmez. Şiddetli yağışlar veya karların erimesi gibi başka gizli (karıştırıcı) etkenlerin de süreci etkiliyor olabileceği ihtimalini dikkate alarak iddiayı başarıyla çürüttünüz.",
+                points: 5
+            },
+            3: {
+                title: "Yaş ve Günlük Uyku Süresi İlişkisi (Sayfa 42-43)",
+                scenario: "<strong>İddia:</strong> Bir lise öğrencisi, yaşları 17 ile 70 arasında değişen 16 kişiden topladığı verilere bakarak, 'Bireylerin yaşı ilerledikçe günlük uyku süreleri de doğrusal olarak artış göstermektedir' çıkarımında bulunmuştur.",
+                question: "Oluşturulan serpme diyagramını ve hesaplanan r = -0,967 korelasyon katsayısını göz önünde bulundurarak öğrencinin istatistiksel çıkarımını nasıl değerlendirirsiniz?",
+                options: [
+                    "A) Öğrencinin iddiasını ÇÜRÜTÜRÜM. r = -0,967 değeri yaş ile günlük uyku süresi arasında negatif yönlü ve güçlü bir ilişki olduğunu gösterir. Yani yaş ilerledikçe günlük uyku süresi artmaz, tam aksine belirgin bir şekilde azalır.",
+                    "B) Öğrencinin iddiasını KABUL EDERİM. Korelasyon katsayısı sayısal değer olarak -1'e çok yakın çıktığı için yaş ile uyku süresi arasındaki pozitif artış eğilimi mükemmel seviyededir."
+                ],
+                correctIndex: 0,
+                feedback: "<strong>Doğru Temellendirme!</strong> Ders kitabımızın 43. sayfasındaki çözümde açıklandığı gibi, r = -0,967 negatif yönlü güçlü bir ilişkiye işaret eder. Yaşlandıkça uyku süresinin artacağı yönündeki çıkarım, yön hatasından dolayı istatistiksel verilerle tamamen çelişir ve çürütülür.",
+                points: 5
+            }
+        };
+
+        function updateQA() {
+            const qaPanel = document.getElementById("qa-panel");
+            if (!qaPanel) return;
+
+            const data = qaDatabase[simState.currentTab];
+            const userAnswer = simState.answers[`lab${simState.currentTab}`];
+            const isAnswered = userAnswer !== null;
+
+            let optionsHtml = data.options.map((opt, idx) => {
+                let btnClass = "option-btn";
+                if (isAnswered) {
+                    if (idx === data.correctIndex) {
+                        btnClass += " correct-answer";
+                    } else if (idx === userAnswer) {
+                        btnClass += " wrong-answer";
+                    }
+                }
+                const letter = idx === 0 ? 'A' : 'B';
+                return `
+                    <button class="${btnClass}" onclick="submitAnswer(${idx})" ${isAnswered ? 'disabled' : ''}>
+                        <strong>${letter})</strong> ${opt.substring(3)}
+                    </button>
+                `;
+            }).join('');
+
+            qaPanel.innerHTML = `
+                <div class="card-title">🔍 Bilimsel Karar ve Muhakeme Masası</div>
+                <div class="lab-case">
+                    <h3>${data.title}</h3>
+                    <p class="case-text">${data.scenario}</p>
+                </div>
+                <div class="question-container">
+                    <p class="question-text">${data.question}</p>
+                    <div class="options-list">${optionsHtml}</div>
+                </div>
+                <div id="feedback-container">
+                    ${isAnswered ? `
+                        <div class="feedback-box ${userAnswer === data.correctIndex ? 'success' : 'error'}">
+                            <span class="feedback-icon">${userAnswer === data.correctIndex ? '✓' : '✗'}</span>
+                            <p>${data.feedback}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function submitAnswer(idx) {
+            const data = qaDatabase[simState.currentTab];
+            const currentLabKey = `lab${simState.currentTab}`;
+
+            simState.answers[currentLabKey] = idx;
+            if (idx === data.correctIndex) {
+                simState.scores[currentLabKey] = data.points;
+            } else {
+                simState.scores[currentLabKey] = 0;
+            }
+
+            playPopSound();
+
+            const totalScore = getTotalScore();
+            sendScoreToLMS(totalScore);
+
+            const scoreBadge = document.querySelector(".score-badge");
+            if (scoreBadge) {
+                scoreBadge.innerHTML = `Puan Durumu: <span id="total-score-val" style="font-weight:bold;">${totalScore}</span> / 15`;
+            }
+            updateQA();
+        }
+
+        // --- DINAMIK ARKA PLAN KANVAS KODU (Gece Yarısı & Neon Mercan Temalı) ---
+        let flowAnimId = null;
+        let cachedAnimColors = null;
+        const flowReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const ANIM_COLORS_LIGHT = {
+            veil: 'rgba(1, 42, 74, 0.08)',
+            grid: 'rgba(42, 111, 151, 0.12)',
+            beam: 'rgba(252, 225, 212, 0.14)',
+            line1: 'rgba(165, 196, 212, 0.62)',
+            line2: 'rgba(252, 225, 212, 0.52)',
+            line3: 'rgba(230, 57, 70, 0.45)',
+            trace: 'rgba(42, 111, 151, 0.55)',
+            stream: 'rgba(1, 42, 74, 0.42)',
+            axis: 'rgba(42, 111, 151, 0.22)'
+        };
+
+        const ANIM_COLORS_DARK = {
+            veil: 'rgba(241, 250, 238, 0.06)',
+            grid: 'rgba(168, 218, 220, 0.1)',
+            beam: 'rgba(69, 123, 157, 0.1)',
+            line1: 'rgba(168, 218, 220, 0.48)',
+            line2: 'rgba(69, 123, 157, 0.4)',
+            line3: 'rgba(230, 57, 70, 0.36)',
+            trace: 'rgba(241, 250, 238, 0.38)',
+            stream: 'rgba(168, 218, 220, 0.32)',
+            axis: 'rgba(168, 218, 220, 0.16)'
+        };
+
+        function refreshAnimColors() {
+            const theme = document.documentElement.getAttribute('data-theme') || 'light';
+            cachedAnimColors = theme === 'dark' ? ANIM_COLORS_DARK : ANIM_COLORS_LIGHT;
+        }
+
+        function initFlowBg() {
+            const canvas = document.getElementById('flowCanvas');
+            if (!canvas?.getContext) return;
+
+            const ctx = canvas.getContext('2d');
+            let w = 0;
+            let h = 0;
+            let t = 0;
+            let veils;
+            let streams;
+            let flowLines;
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            veils = [
+                { y: h * 0.3, amp: 15, speed: 0.005, phase: 0 },
+                { y: h * 0.6, amp: 20, speed: 0.004, phase: Math.PI / 3 }
+            ];
+
+            flowLines = [
+                { yBase: 0.22, amp: 0.038, freq: 0.0075, speed: 0.55, key: 'line1', width: 1.8 },
+                { yBase: 0.46, amp: 0.048, freq: 0.0058, speed: 0.42, key: 'line2', width: 1.5 },
+                { yBase: 0.7, amp: 0.032, freq: 0.0082, speed: 0.48, key: 'line3', width: 1.6 }
+            ];
+
+            streams = [];
+            for (let i = 0; i < 28; i++) {
+                streams.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    len: 18 + Math.random() * 36,
+                    angle: -0.6 + Math.random() * 0.35,
+                    vx: 0.35 + Math.random() * 0.55,
+                    vy: 0.15 + Math.random() * 0.25,
+                    w: 0.8 + Math.random() * 1.2,
+                    a: 0.25 + Math.random() * 0.35
+                });
+            }
+
+            function drawGrid() {
+                const spacing = 88;
+                const drift = (t * 14) % spacing;
+                ctx.strokeStyle = cachedAnimColors.grid;
+                ctx.lineWidth = 1;
+                ctx.globalAlpha = 0.55;
+
+                for (let x = -spacing; x < w + spacing; x += spacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(x + drift, 0);
+                    ctx.lineTo(x + drift - h * 0.22, h);
+                    ctx.stroke();
+                }
+                for (let y = -spacing; y < h + spacing; y += spacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y + drift * 0.45);
+                    ctx.lineTo(w, y + drift * 0.28);
+                    ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            function drawBeams() {
+                for (let i = 0; i < 5; i++) {
+                    const shift = Math.sin(t * 0.22 + i * 1.1) * w * 0.12;
+                    const x = w * (0.1 + i * 0.19) + shift;
+                    const grad = ctx.createLinearGradient(x - 50, 0, x + 50, h);
+                    grad.addColorStop(0, 'rgba(0,0,0,0)');
+                    grad.addColorStop(0.45, cachedAnimColors.beam);
+                    grad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = grad;
+                    ctx.globalAlpha = 0.75;
+                    ctx.fillRect(x - 70, 0, 140, h);
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            function drawContourLines() {
+                flowLines.forEach((ln, idx) => {
+                    ctx.beginPath();
+                    for (let x = 0; x <= w; x += 4) {
+                        const y = h * ln.yBase
+                            + Math.sin(x * ln.freq + t * ln.speed + idx) * h * ln.amp
+                            + Math.sin(x * ln.freq * 2.1 + t * 0.28) * h * ln.amp * 0.28;
+                        if (x === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.strokeStyle = cachedAnimColors[ln.key];
+                    ctx.lineWidth = ln.width;
+                    ctx.globalAlpha = 0.68;
+                    ctx.stroke();
+                });
+                ctx.globalAlpha = 1;
+            }
+
+            function drawStreams() {
+                streams.forEach(s => {
+                    s.x += s.vx;
+                    s.y += s.vy;
+                    if (s.x > w + 40) { s.x = -40; s.y = Math.random() * h; }
+                    if (s.y > h + 20) s.y = -20;
+                    const ex = s.x + Math.cos(s.angle) * s.len;
+                    const ey = s.y + Math.sin(s.angle) * s.len;
+                    ctx.strokeStyle = cachedAnimColors.stream;
+                    ctx.lineWidth = s.w;
+                    ctx.globalAlpha = s.a;
+                    ctx.beginPath();
+                    ctx.moveTo(s.x, s.y);
+                    ctx.lineTo(ex, ey);
+                    ctx.stroke();
+                });
+                ctx.globalAlpha = 1;
+            }
+
+            function drawTrendAxis() {
+                const ox = w * 0.08 + Math.sin(t * 0.15) * 12;
+                const oy = h * 0.82 + Math.cos(t * 0.12) * 10;
+                const len = Math.min(w, h) * 0.32;
+                ctx.strokeStyle = cachedAnimColors.axis;
+                ctx.lineWidth = 1.5;
+                ctx.globalAlpha = 0.5;
+                ctx.beginPath();
+                ctx.moveTo(ox, oy);
+                ctx.lineTo(ox + len * 0.88, oy - len * 0.55);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(ox, oy);
+                ctx.lineTo(ox + len * 0.08, oy);
+                ctx.lineTo(ox, oy);
+                ctx.lineTo(ox, oy - len * 0.42);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
+
+            function drawLissajous() {
+                ctx.beginPath();
+                for (let a = 0; a <= Math.PI * 2; a += 0.035) {
+                    const x = w * 0.72 + Math.sin(a * 2.5 + t * 0.35) * w * 0.18 + Math.cos(t * 0.18) * 22;
+                    const y = h * 0.28 + Math.sin(a * 3.5 + t * 0.48) * h * 0.14 + Math.sin(t * 0.25) * 18;
+                    if (a === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = cachedAnimColors.trace;
+                ctx.lineWidth = 1.5;
+                ctx.globalAlpha = 0.48;
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
+
+            function animate() {
+                t += 0.011;
+                ctx.clearRect(0, 0, w, h);
+                drawGrid();
+                drawBeams();
+                drawContourLines();
+                drawStreams();
+                drawTrendAxis();
+                drawLissajous();
+                flowAnimId = requestAnimationFrame(animate);
+            }
+
+            if (!flowReducedMotion) {
+                animate();
+            } else {
+                ctx.clearRect(0, 0, w, h);
+                drawGrid();
+            }
+        }
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            const btn = document.getElementById('themeToggle');
+            if (btn) {
+                btn.textContent = (theme === 'dark') ? '☀' : '🌙';
+            }
+            refreshAnimColors();
+            updateSimulation();
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            setTheme(current === 'light' ? 'dark' : 'light');
+        }
+
+        function refreshAnimColors() {
+            const theme = document.documentElement.getAttribute('data-theme') || 'light';
+            cachedAnimColors = theme === 'dark' ? ANIM_COLORS_DARK : ANIM_COLORS_LIGHT;
+        }
+
+        document.getElementById('helpBtn').addEventListener('click', openGuide);
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setTheme('light');
+            initFlowBg();
+            updateSimulation();
+            updateQA();
+        });
+    </script>
+</body>
+
+</html>
+<!-- END OF FILE i_statistiksel_i_ddia_sim_lasyonu.html -->

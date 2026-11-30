@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>İki Nicel Değişkenli İlişkiler - Simülasyon Laboratuvarı</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Renk Değişkenleri (Ders Kitabı Tasarımına Uygun Tonlar) */
+        :root {
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --accent-primary: #0ea5e9;
+            --accent-secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --border: #e2e8f0;
+            --shadow: rgba(15, 23, 42, 0.05);
+        }
+
+        body.dark-mode {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --border: #334155;
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Üst Başlık Alanı */
+        .lab-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .lab-header h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            margin-top: 0.3rem;
+            font-size: 0.9rem;
+        }
+
+        .score-badge {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: white;
+            padding: 0.8rem 1.2rem;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 4px 15px var(--shadow);
+        }
+
+        /* Deney Seçim Sekmeleri */
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 5px;
+        }
+
+        .tab-btn {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            padding: 0.8rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent-primary);
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent-primary);
+            color: white;
+            border-color: var(--accent-primary);
+        }
+
+        /* Lab Tasarım Düzeni */
+        .lab-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 1.5rem;
+        }
+
+        @media (max-width: 900px) {
+            .lab-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Grafik Alanı */
+        .visualizer {
+            background-color: var(--bg-primary);
+            border-radius: 12px;
+            padding: 1.2rem 1rem;
+            border: 1px solid var(--border);
+            margin-bottom: 1rem;
+        }
+
+        .chart-wrapper {
+            width: 100%;
+        }
+
+        .grid-line {
+            stroke: var(--border);
+            stroke-width: 1;
+            stroke-dasharray: 2 2;
+        }
+
+        .axis-line {
+            stroke: var(--text-primary);
+            stroke-width: 1.5;
+        }
+
+        .axis-label {
+            fill: var(--text-primary);
+            font-size: 8px;
+            font-weight: 600;
+        }
+
+        .axis-title {
+            fill: var(--text-primary);
+            font-size: 8.5px;
+            font-weight: 700;
+        }
+
+        .stats-box {
+            margin-top: 1rem;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.8rem;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        /* Kontrol Paneli */
+        .control-panel {
+            background-color: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+        }
+
+        .control-group label {
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .val-badge {
+            background-color: var(--accent-secondary);
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--accent-primary);
+            cursor: pointer;
+        }
+
+        .help-text {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .checkbox-container input {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--accent-primary);
+        }
+
+        /* Soru ve Değerlendirme Bölümü */
+        .lab-case {
+            background-color: var(--bg-primary);
+            border-radius: 12px;
+            border-left: 4px solid var(--warning);
+            padding: 1rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .lab-case h3 {
+            font-size: 1rem;
+            margin-bottom: 0.4rem;
+        }
+
+        .case-text {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 1rem;
+            line-height: 1.4;
+            font-size: 0.95rem;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .option-btn {
+            text-align: left;
+            padding: 0.9rem;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent-primary);
+            background-color: rgba(14, 165, 233, 0.05);
+        }
+
+        .option-btn.correct-answer {
+            background-color: rgba(16, 185, 129, 0.15) !important;
+            border-color: var(--success) !important;
+            color: var(--success) !important;
+            font-weight: 500;
+        }
+
+        .option-btn.wrong-answer {
+            background-color: rgba(239, 68, 68, 0.15) !important;
+            border-color: var(--error) !important;
+            color: var(--error) !important;
+        }
+
+        /* Geri Bildirim */
+        .feedback-box {
+            margin-top: 1.2rem;
+            padding: 1rem;
+            border-radius: 10px;
+            display: flex;
+            gap: 0.8rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback-box.success {
+            background-color: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success);
+        }
+
+        .feedback-box.error {
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--error);
+        }
+
+        .feedback-icon {
+            font-size: 1.4rem;
+        }
+
+        .feedback-box p {
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        /* Tema Değiştirici */
+        #theme-toggle-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background-color: var(--accent-secondary);
+            color: white;
+            font-size: 1.4rem;
+            cursor: pointer;
+            box-shadow: 0 4px 10px var(--shadow);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            transition: transform 0.2s;
+        }
+
+        #theme-toggle-button:hover {
+            transform: scale(1.1);
+        }
+
+        /* Karşılama Popup */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .popup-content {
+            background-color: var(--bg-card);
+            padding: 2.5rem;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            border: 2px solid var(--border);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .popup-content h2 {
+            color: var(--accent-primary);
+            margin-bottom: 0.5rem;
+            font-size: 1.6rem;
+        }
+
+        .popup-content h3 {
+            margin-bottom: 1.2rem;
+            font-size: 1.2rem;
+            color: var(--text-secondary);
+        }
+
+        .popup-content p {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1.2rem;
+            color: var(--text-primary);
+        }
+
+        .popup-content button {
+            background-color: var(--accent-primary);
+            color: white;
+            border: none;
+            padding: 0.9rem 1.8rem;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 1rem;
+        }
+
+        .popup-content button:hover {
+            background-color: var(--accent-secondary);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="dark-mode">
+    <div id="app"></div>
+    <audio id="pop" src="https://www.soundjay.com/buttons/sounds/button-16a.mp3" preload="auto"></audio>
+
+    <button id="theme-toggle-button" aria-label="Temayı Değiştir">
+        ☀️
+    </button>
+
+    <script>
+        const popSound = document.getElementById("pop");
+        if (popSound) popSound.volume = 0.2;
+
+        const themeToggleButton = document.getElementById("theme-toggle-button");
+        const app = document.getElementById("app");
+
+        // Ders Kitabı Sınırlarında Durum Değişkenleri
+        const simState = {
+            currentTab: 1,
+            scores: { lab1: 0, lab2: 0, lab3: 0 },
+            answers: { lab1: null, lab2: null, lab3: null },
+            // Deney 1: Örneklem büyüklüğü sürgüsü (15 kişiden 500 kişiye)
+            sampleSize: 15,
+            // Deney 2: Aykırı değer kontrolü
+            excludeOutlier: false,
+            // Deney 3: Sıra dışı yılı dahil etme kontrolü
+            includeCrisisYear: true
+        };
+
+        // LMS Puan İletimi (15 üzerinden)
+        function sendScoreToLMS(ogrenciPuani) {
+            var result = {
+                score: {
+                    max: 15,
+                    min: 0,
+                    raw: ogrenciPuani,
+                    scaled: ogrenciPuani / 15
+                },
+                completion: true,
+                success: true,
+                duration: "PT4.95S",
+            };
+
+            var lmsWindow = window.parent.document.getElementById("frmApp-0")?.contentWindow;
+            if (lmsWindow?.onCompleted) {
+                lmsWindow.onCompleted(result);
+            } else {
+                console.log("LMS Sinyali (Ders Kitabı Modeli):", result);
+            }
+        }
+
+        // Giriş Ekranı
+        function showWelcomeScreen() {
+            app.innerHTML = `
+                <div class="popup-overlay">
+                    <div class="popup-content">
+                        <h2>İki Nicel Değişkenli Dağılımlar</h2>
+                        <h3>Uygulamalı Analiz Laboratuvarı</h3>
+                        <p>Ders kitabınızdaki "İstatistiksel Araştırma Süreci" ünitelerinde yer alan örnek olayları, grafik yorumlama ve çıkarım adımlarını etkileşimli modellerle inceleyeceksiniz.</p>
+                        <p>3 adet deneyi tamamlayıp her birinde doğru bilimsel çıkarımı yaptığınızda <strong>5'er puan</strong> kazanacaksınız. Toplam hedef: <strong>15 puan</strong>.</p>
+                        <button onclick="startSimulation()">Derse Başla 🚀</button>
+                    </div>
+                </div>
+            `;
+            playPopSound();
+        }
+
+        function playPopSound() {
+            if (popSound) {
+                popSound.play().catch(() => {});
+            }
+        }
+
+        function startSimulation() {
+            const overlay = document.querySelector('.popup-overlay');
+            if (overlay) overlay.remove();
+            renderAppLayout();
+        }
+
+        // Genel Arayüz Tasarımı
+        function renderAppLayout() {
+            app.innerHTML = `
+                <div class="container">
+                    <header class="lab-header">
+                        <div>
+                            <h1>İki Nicel Değişkenli Dağılımları Değerlendirme</h1>
+                            <p class="subtitle">Ders Kitabı Kazanımları ve Örnek Olay Analizleri</p>
+                        </div>
+                        <div class="score-badge">🏆 Puanınız: <span id="total-score-val">${getTotalScore()}</span> / 15</div>
+                    </header>
+
+                    <div class="tabs">
+                        <button class="tab-btn ${simState.currentTab === 1 ? 'active' : ''}" onclick="switchTab(1)">📊 1. Deney: Örneklem Güvenilirliği (Mert)</button>
+                        <button class="tab-btn ${simState.currentTab === 2 ? 'active' : ''}" onclick="switchTab(2)">📈 2. Deney: Aykırı Değerler (Zeytin Verimi)</button>
+                        <button class="tab-btn ${simState.currentTab === 3 ? 'active' : ''}" onclick="switchTab(3)">📉 3. Deney: Tahmin & Sıra Dışı Durumlar</button>
+                    </div>
+
+                    <div class="lab-grid">
+                        <div class="card sim-card">
+                            <div class="card-title">⚙️ Etkileşimli İnceleme Paneli</div>
+                            <div id="sim-visualization" class="visualizer"></div>
+                            <div id="sim-controls" class="control-panel"></div>
+                        </div>
+                        <div class="card qa-card" id="qa-panel"></div>
+                    </div>
+                </div>
+            `;
+            updateSimulation();
+            updateQA();
+        }
+
+        function switchTab(tabNum) {
+            simState.currentTab = tabNum;
+            playPopSound();
+            renderAppLayout();
+        }
+
+        function getTotalScore() {
+            return simState.scores.lab1 + simState.scores.lab2 + simState.scores.lab3;
+        }
+
+        // --- DERS KİTABI SEVİYESİNDE BASİT VE ŞEFFAF GRAFİK MOTORU ---
+        function updateSimulation() {
+            const visualizer = document.getElementById("sim-visualization");
+            const controls = document.getElementById("sim-controls");
+            if (!visualizer || !controls) return;
+
+            if (simState.currentTab === 1) {
+                // --- 1. DENEY: ÖRNEKLEM YANLILIĞI (MERT'İN SPOR KULÜBÜ ÇELİŞKİSİ) ---
+                const size = simState.sampleSize;
+                const interpolationRatio = (500 - size) / (500 - 15); 
+                const yesPercent = Math.round(52 + (34.6 * interpolationRatio));
+                const noPercent = 100 - yesPercent;
+
+                visualizer.innerHTML = `
+                    <div class="chart-wrapper">
+                        <svg viewBox="0 0 300 180" width="100%">
+                            <!-- Izgara ve Kılavuz Çizgileri -->
+                            <line x1="45" y1="30" x2="280" y2="30" class="grid-line" />
+                            <line x1="45" y1="85" x2="280" y2="85" class="grid-line" />
+                            
+                            <!-- Eksen Çizgileri ve Eksen Yön Okları (Textbook Tarzı) -->
+                            <!-- Dikey Eksen (Y) ve Oku -->
+                            <line x1="45" y1="140" x2="45" y2="15" class="axis-line" />
+                            <polygon points="45,10 41,20 49,20" fill="var(--text-primary)" />
+                            
+                            <!-- Yatay Eksen (X) ve Oku -->
+                            <line x1="45" y1="140" x2="275" y2="140" class="axis-line" />
+                            <polygon points="280,140 270,136 270,144" fill="var(--text-primary)" />
+                            
+                            <!-- Eksen Bölümlendirme İşaretleri (Ticks) -->
+                            <line x1="40" y1="30" x2="45" y2="30" class="axis-line" />
+                            <text x="35" y="33" class="axis-label" text-anchor="end">%100</text>
+                            
+                            <line x1="40" y1="85" x2="45" y2="85" class="axis-line" />
+                            <text x="35" y="88" class="axis-label" text-anchor="end">%50</text>
+                            
+                            <line x1="40" y1="140" x2="45" y2="140" class="axis-line" />
+                            <text x="35" y="143" class="axis-label" text-anchor="end">%0</text>
+                            
+                            <!-- Sütunlar (Barlar) -->
+                            <!-- Evet Sütunu -->
+                            <rect x="80" y="${140 - yesPercent * 1.1}" width="40" height="${yesPercent * 1.1}" fill="var(--accent-primary)" rx="4"/>
+                            <text x="100" y="${132 - yesPercent * 1.1}" class="axis-label" text-anchor="middle" font-weight="bold" fill="var(--text-primary)">%${yesPercent}</text>
+                            <text x="100" y="153" class="axis-label" text-anchor="middle" font-weight="bold" fill="var(--text-primary)">"Evet"</text>
+                            
+                            <!-- Hayır Sütunu -->
+                            <rect x="180" y="${140 - noPercent * 1.1}" width="40" height="${noPercent * 1.1}" fill="var(--text-secondary)" opacity="0.6" rx="4"/>
+                            <text x="200" y="${132 - noPercent * 1.1}" class="axis-label" text-anchor="middle" font-weight="bold" fill="var(--text-primary)">%${noPercent}</text>
+                            <text x="200" y="153" class="axis-label" text-anchor="middle" font-weight="bold" fill="var(--text-primary)">"Hayır"</text>
+                            
+                            <!-- Eksen Başlıkları (Doğru ve Profesyonel Konumlandırılmış) -->
+                            <text x="160" y="170" class="axis-title" text-anchor="middle" fill="var(--text-primary)">Verilen Cevap Kategorisi</text>
+                            <text x="15" y="75" class="axis-title" text-anchor="middle" transform="rotate(-90 15 75)" fill="var(--text-primary)">Cevap Oranı (%)</text>
+                        </svg>
+                    </div>
+                    <div class="stats-box">
+                        <span>Örneklem Türü: <strong>${size < 100 ? 'Yanlı / Homojen (Sadece Sporcular)' : 'Rastgele / Temsili (Tüm Okul)'}</strong></span>
+                    </div>
+                `;
+
+                controls.innerHTML = `
+                    <div class="control-group">
+                        <label for="sample-range"><strong>Görüşülen Öğrenci Sayısı (Örneklem):</strong> <span class="val-badge">${size} Öğrenci</span></label>
+                        <input type="range" id="sample-range" min="15" max="500" step="5" value="${size}" oninput="updateSampleSize(this.value)">
+                        <p class="help-text"><strong>Matematiksel Gerçek:</strong> Örneklem boyutunu küçük ve yanlı seçtiğimizde (15 kişi), sporcuların kendi lehindeki yanlılığı yüzünden oran aşırı yüksek çıkar. Örneklem tüm okula doğru rastgele genişletildiğinde ise oranın daha gerçekçi bir dengeye ulaştığını görün.</p>
+                    </div>
+                `;
+
+            } else if (simState.currentTab === 2) {
+                // --- 2. DENEY: SERPME DİYAGRAMI VE AYKIRI DEĞER (ZEYTİN VERİMİ) ---
+                const points = [
+                    { year: 2019, x: 30, y: 40, cx: 105, cy: 122.5 },
+                    { year: 2020, x: 50, y: 55, cx: 145, cy: 102.75 },
+                    { year: 2021, x: 40, y: 48, cx: 125, cy: 112.1 },
+                    { year: 2022, x: 70, y: 75, cx: 185, cy: 76.25 },
+                    { year: 2023, x: 85, y: 30, cx: 215, cy: 135.5, isOutlier: true }, 
+                    { year: 2024, x: 95, y: 92, cx: 235, cy: 53.9 }
+                ];
+
+                const exclude = simState.excludeOutlier;
+
+                visualizer.innerHTML = `
+                    <div class="chart-wrapper">
+                        <svg viewBox="0 0 300 190" width="100%">
+                            <!-- Izgara Çizgileri -->
+                            <line x1="45" y1="25" x2="280" y2="25" class="grid-line" />
+                            <line x1="45" y1="57.5" x2="280" y2="57.5" class="grid-line" />
+                            <line x1="45" y1="90" x2="280" y2="90" class="grid-line" />
+                            <line x1="45" y1="122.5" x2="280" y2="122.5" class="grid-line" />
+                            
+                            <!-- Eksen Çizgileri ve Eksen Yön Okları -->
+                            <!-- Dikey Eksen (Y) ve Oku -->
+                            <line x1="45" y1="155" x2="45" y2="15" class="axis-line" />
+                            <polygon points="45,10 41,20 49,20" fill="var(--text-primary)" />
+                            
+                            <!-- Yatay Eksen (X) ve Oku -->
+                            <line x1="45" y1="155" x2="275" y2="155" class="axis-line" />
+                            <polygon points="280,155 270,151 270,159" fill="var(--text-primary)" />
+                            
+                            <!-- Y Ekseni Bölümlendirmeleri (Ticks & Numbers) -->
+                            <line x1="40" y1="25" x2="45" y2="25" class="axis-line" />
+                            <text x="35" y="28" class="axis-label" text-anchor="end">100</text>
+                            
+                            <line x1="40" y1="57.5" x2="45" y2="57.5" class="axis-line" />
+                            <text x="35" y="60.5" class="axis-label" text-anchor="end">75</text>
+                            
+                            <line x1="40" y1="90" x2="45" y2="90" class="axis-line" />
+                            <text x="35" y="93" class="axis-label" text-anchor="end">50</text>
+                            
+                            <line x1="40" y1="122.5" x2="45" y2="122.5" class="axis-line" />
+                            <text x="35" y="125.5" class="axis-label" text-anchor="end">25</text>
+                            
+                            <line x1="40" y1="155" x2="45" y2="155" class="axis-line" />
+                            <text x="35" y="158" class="axis-label" text-anchor="end">0</text>
+                            
+                            <!-- X Ekseni Bölümlendirmeleri (Ticks & Numbers) -->
+                            <line x1="45" y1="155" x2="45" y2="160" class="axis-line" />
+                            <text x="45" y="168" class="axis-label" text-anchor="middle">0</text>
+                            
+                            <line x1="95" y1="155" x2="95" y2="160" class="axis-line" />
+                            <text x="95" y="168" class="axis-label" text-anchor="middle">25</text>
+                            
+                            <line x1="145" y1="155" x2="145" y2="160" class="axis-line" />
+                            <text x="145" y="168" class="axis-label" text-anchor="middle">50</text>
+                            
+                            <line x1="195" y1="155" x2="195" y2="160" class="axis-line" />
+                            <text x="195" y="168" class="axis-label" text-anchor="middle">75</text>
+                            
+                            <line x1="245" y1="155" x2="245" y2="160" class="axis-line" />
+                            <text x="245" y="168" class="axis-label" text-anchor="middle">100</text>
+                            
+                            <!-- Doğrusal Eğilim Çizgisi -->
+                            ${!exclude ? `
+                                <!-- Aykırı değer varken: İlişki zayıf ve yatay görünür -->
+                                <line x1="60" y1="110" x2="260" y2="95" stroke="var(--warning)" stroke-width="2" stroke-dasharray="4" />
+                            ` : `
+                                <!-- Aykırı değer hariç tutulduğunda: Güçlü pozitif yönlü ilişki -->
+                                <line x1="60" y1="145" x2="260" y2="40" stroke="var(--success)" stroke-width="2" stroke-dasharray="4" />
+                            `}
+                            
+                            <!-- Veri Noktaları (Doğru Etiketleri ile) -->
+                            ${points.map(p => {
+                                if (p.isOutlier) {
+                                    return `
+                                        <circle cx="${p.cx}" cy="${p.cy}" r="6" fill="var(--error)" opacity="${exclude ? '0.2' : '1'}" />
+                                        <text x="${p.cx}" y="${p.cy - 10}" class="axis-label" text-anchor="middle" fill="var(--error)" font-weight="bold" opacity="${exclude ? '0.3' : '1'}">${p.year}: (${p.x}, ${p.y})</text>
+                                    `;
+                                } else {
+                                    return `
+                                        <circle cx="${p.cx}" cy="${p.cy}" r="5.5" fill="var(--accent-primary)" />
+                                        <text x="${p.cx}" y="${p.cy - 10}" class="axis-label" text-anchor="middle" font-weight="bold" fill="var(--text-primary)">${p.year}: (${p.x}, ${p.y})</text>
+                                    `;
+                                }
+                            }).join('')}
+                            
+                            <!-- Eksen Başlıkları -->
+                            <text x="160" y="184" class="axis-title" text-anchor="middle" fill="var(--text-primary)">Zeytin Üretim Miktarı (Bin Ton)</text>
+                            <text x="12" y="85" class="axis-title" text-anchor="middle" transform="rotate(-90 12 85)" fill="var(--text-primary)">Ağaç Başı Ortalama Verim (kg)</text>
+                        </svg>
+                    </div>
+                    <div class="stats-box">
+                        <span>Eğilim Türü: <strong>${exclude ? 'Pozitif Yönlü Güçlü İlişki' : 'Aykırı Değer Etkisinde Zayıf İlişki'}</strong></span>
+                    </div>
+                `;
+
+                controls.innerHTML = `
+                    <div class="control-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="outlier-chk" ${exclude ? 'checked' : ''} onchange="toggleOutlier(this.checked)">
+                            <span>⚠️ 2023 Kuraklık Yılı Aykırı Değerini Çıkar</span>
+                        </label>
+                        <p class="help-text"><strong>Kitap Yorumu:</strong> Olağanüstü doğa durumları (kuraklık gibi) veride tekil sapmalar oluşturur. Grafikteki kırmızı noktayı (2023) çıkardığınızda, asıl genel ilişkinin ne kadar düzenli ve pozitif yönlü olduğunu kendiniz görün.</p>
+                    </div>
+                `;
+
+            } else if (simState.currentTab === 3) {
+                // --- 3. DENEY: SIRA DIŞI DURUMLAR VE TAHMİNLEME (KİTAPTA TURİZM GRAFİĞİ ANALOJİSİ) ---
+                const annualRevenues = [42, 48, 55, 18, 59, 65, 72, 78]; 
+                const includeCrisis = simState.includeCrisisYear;
+                const predictionVal = includeCrisis ? 47 : 63;
+
+                visualizer.innerHTML = `
+                    <div class="chart-wrapper">
+                        <svg viewBox="0 0 300 180" width="100%">
+                            <!-- Izgara Çizgileri -->
+                            <line x1="45" y1="30" x2="280" y2="30" class="grid-line" />
+                            <line x1="45" y1="85" x2="280" y2="85" class="grid-line" />
+                            
+                            <!-- Eksen Çizgileri ve Eksen Yön Okları -->
+                            <!-- Dikey Eksen (Y) ve Oku -->
+                            <line x1="45" y1="140" x2="45" y2="15" class="axis-line" />
+                            <polygon points="45,10 41,20 49,20" fill="var(--text-primary)" />
+                            
+                            <!-- Yatay Eksen (X) ve Oku -->
+                            <line x1="45" y1="140" x2="275" y2="140" class="axis-line" />
+                            <polygon points="280,140 270,136 270,144" fill="var(--text-primary)" />
+                            
+                            <!-- Y Ekseni Bölümlendirmeleri (Ticks & Numbers) -->
+                            <line x1="40" y1="30" x2="45" y2="30" class="axis-line" />
+                            <text x="35" y="33" class="axis-label" text-anchor="end">80</text>
+                            
+                            <line x1="40" y1="85" x2="45" y2="85" class="axis-line" />
+                            <text x="35" y="88" class="axis-label" text-anchor="end">40</text>
+                            
+                            <line x1="40" y1="140" x2="45" y2="140" class="axis-line" />
+                            <text x="35" y="143" class="axis-label" text-anchor="end">0</text>
+                            
+                            <!-- Geçmiş Yıllar Sütunları (Doğru ve Net Sütun Genişliği ile) -->
+                            ${annualRevenues.map((rev, idx) => {
+                                const isCrisis = (idx === 3); 
+                                const color = isCrisis ? 'var(--error)' : 'var(--accent-primary)';
+                                return `
+                                    <rect x="${55 + idx * 21}" y="${140 - rev * 1.3}" width="12" height="${rev * 1.3}" fill="${color}" rx="2" />
+                                    <text x="${61 + idx * 21}" y="152" class="axis-label" text-anchor="middle" fill="var(--text-primary)" font-weight="bold">'${(18 + idx)}</text>
+                                    <text x="${61 + idx * 21}" y="${132 - rev * 1.3}" class="axis-label" text-anchor="middle" fill="var(--text-primary)" font-size="7px">${rev}</text>
+                                `;
+                            }).join('')}
+                            
+                            <!-- 2026 Tahmin Sütunu -->
+                            <rect x="230" y="${140 - predictionVal * 1.3}" width="12" height="${predictionVal * 1.3}" fill="var(--warning)" rx="2" stroke="var(--warning)" stroke-dasharray="2"/>
+                            <text x="236" y="${130 - predictionVal * 1.3}" class="axis-label" text-anchor="middle" font-weight="bold" fill="var(--warning)">${predictionVal}</text>
+                            <text x="236" y="152" class="axis-label" text-anchor="middle" font-weight="bold" fill="var(--warning)">'26</text>
+                            
+                            <!-- Eksen Başlıkları -->
+                            <text x="160" y="170" class="axis-title" text-anchor="middle" fill="var(--text-primary)">Yıllar (2018 - 2026 Projeksiyonu)</text>
+                            <text x="15" y="75" class="axis-title" text-anchor="middle" transform="rotate(-90 15 75)" fill="var(--text-primary)">Yıllık İhracat Geliri (Milyon $)</text>
+                        </svg>
+                    </div>
+                    <div class="stats-box">
+                        <span>Gelecek Yıl Gelir Hedefi: <strong style="color:var(--warning);">${predictionVal} Milyon $</strong></span>
+                    </div>
+                `;
+
+                controls.innerHTML = `
+                    <div class="control-group">
+                        <label class="checkbox-container">
+                            <input type="checkbox" id="crisis-chk" ${includeCrisis ? 'checked' : ''} onchange="toggleCrisisYear(this.checked)">
+                            <span>📉 2021 Kriz Yılını Tahmin Modelinde Hesaba Kat</span>
+                        </label>
+                        <p class="help-text"><strong>Kitap Yorumu (Sayfa 61, Soru 4):</strong> Hedef veya gelecek projeksiyonu planlarken, olağanüstü kriz yıllarını hesaplamaya dahil etmek hedefi yapay olarak çok aşağıya çeker. Kriz yılını çıkardığınızda gelecek hedefin nasıl daha gerçekçi ve tutarlı olduğunu görün.</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Kontrolcü Fonksiyonları
+        function updateSampleSize(val) {
+            simState.sampleSize = parseInt(val);
+            updateSimulation();
+        }
+
+        function toggleOutlier(checked) {
+            simState.excludeOutlier = checked;
+            updateSimulation();
+        }
+
+        function toggleCrisisYear(checked) {
+            simState.includeCrisisYear = checked;
+            updateSimulation();
+        }
+
+        // --- MÜFREDATA UYUMLU DOĞRU CEVAP VERİTABANI ---
+        const qaDatabase = {
+            1: {
+                title: "Mert'in Spor ve Başarı Araştırması",
+                scenario: "<strong>Durum:</strong> Lise öğrencisi Mert, okul spor kulübündeki 15 yakın arkadaşına <em>'Spor yapmak ders başarısını artırır mı?'</em> diye sormuş ve %86 oranında 'Evet' yanıtını alarak <strong>'Spor tüm gençlerin okul başarısını kesinlikle artırır'</strong> çıkarımında bulunmuştur.",
+                question: "Mert'in bu veriden çıkardığı sonucun zayıf ve yanıltıcı olmasının asıl sebebi nedir?",
+                options: [
+                    "A) Spor yapmanın derslerle hiçbir ilişkisi olamaz, bu yüzden sonuç doğrudan yanlıştır.",
+                    "B) Örneklem büyüklüğü çok küçüktür ve sadece spor kulübü üyelerini (taraflı/homojen grup) kapsadığı için okulun genelini temsil edemez.",
+                    "C) Soruya verilen cevapların tamamı yanlış kaydedildiği için araştırma baştan hatalıdır."
+                ],
+                correctIndex: 1,
+                feedback: "<strong>Doğru İstatistiksel Temellendirme.</strong> Tıpkı ders kitabında Burak'ın sınıfındaki 20 kişiye sorarak ülkenin gelir durumu hakkında genelleme yapmaya çalışması gibi, Mert de küçük ve taraflı bir örneklem seçmiştir. Soldaki sürgüyü 500 kişiye (okul genelinde rastgele) getirdiğinizde oranın daha gerçekçi olan %52 düzeyine dengelendiğini gözlemleyebilirsiniz.",
+                points: 5
+            },
+            2: {
+                title: "Zeytin Üretim Miktarı ve Verim Analizi",
+                scenario: "<strong>Durum:</strong> Bir araştırmacı, zeytin üretim miktarı arttıkça ağaç başı verimin her yıl düzenli şekilde yükseldiğini iddia etmektedir. Ancak 2023 yılında aşırı kuraklık nedeniyle üretim yüksek olsa da ağaç başı verim ciddi ölçüde düşmüştür.",
+                question: "2023 yılına ait bu veri sapması (aykırı değer) araştırmacının çıkarımını nasıl etkiler?",
+                options: [
+                    "A) Araştırmacının 'her yıl mükemmel bir artış vardır' iddiasını tek başına çürütür; verilerdeki tekil aykırı değerler hesaba katılmalıdır.",
+                    "B) Genel ilişkiyi tamamen doğrular ve araştırmacının tezini daha güçlü hale getirir.",
+                    "C) Bu tek veri bütün grafiğin hatalı olduğunu ve zeytin verimi ile üretim arasında aslında hiçbir ilişki olmadığını kanıtlar."
+                ],
+                correctIndex: 0,
+                feedback: "<strong>Doğru İstatistiksel Temellendirme.</strong> İstatistikte sıra dışı doğa durumları tekil sapmalar (aykırı değerler) yaratır. Soldaki kontrol panelinden 2023 yılını çıkardığınızda, asıl verinin son derece güçlü ve pozitif yönlü bir eğilim izlediğini, tek bir aykırı değerin ise ilişki çizgisini ne kadar yanılttığını görebilirsiniz.",
+                points: 5
+            },
+            3: {
+                title: "Zaman Serisi Grafiklerinde Gelecek Tahmini",
+                scenario: "<strong>Durum:</strong> Bir teknoloji şirketi, gelecek yıl (2026) için ihracat geliri hedefi koymak istemektedir. Ancak 2021 yılında tüm dünyayı sarsan geçici bir kriz nedeniyle gelirlerde sıra dışı bir düşüş yaşanmıştır.",
+                question: "Şirketin 2026 yılı hedefini belirlerken 2021 yılındaki bu sıra dışı düşüşü nasıl değerlendirmesi gerekir?",
+                options: [
+                    "A) Kriz yıllarının tekrarlanma ihtimali daima yüksek olduğundan, hedef belirlerken kriz yılını mutlaka hesaba katmalıdır.",
+                    "B) Sadece son iki yıla (2024 ve 2025) bakarak hedefleri kriz dışındaki yıllardan tamamen bağımsız koymalıdır.",
+                    "C) 2021 yılındaki düşüş sıra dışı/geçici bir durumdur. Geleceğe dönük sağlıklı bir tahmin yapmak için bu olağan dışı yıl tahmine katılmamalıdir."
+                ],
+                correctIndex: 2,
+                feedback: "<strong>Doğru İstatistiksel Temellendirme.</strong> Tıpkı ders kitabında 2020 pandemi yılının turizm gelirlerine etkisi gibi, sıra dışı yıllar geleceğe dönük planlama hesaplarına katılırsa yeni hedeflerimizi yapay olarak çok aşağıya çeker. Soldaki kontrol panelinden kriz yılını tahminden çıkardığınızda, hedefin krizin gölgesinden kurtularak asıl gerçek büyüme trendine (63 Milyon $) ulaştığını gözlemlediniz.",
+                points: 5
+            }
+        };
+
+        function updateQA() {
+            const qaPanel = document.getElementById("qa-panel");
+            if (!qaPanel) return;
+
+            const data = qaDatabase[simState.currentTab];
+            const userAnswer = simState.answers[`lab${simState.currentTab}`];
+            const isAnswered = userAnswer !== null;
+
+            let optionsHtml = data.options.map((opt, idx) => {
+                let btnClass = "option-btn";
+                if (isAnswered) {
+                    if (idx === data.correctIndex) {
+                        btnClass += " correct-answer";
+                    } else if (idx === userAnswer) {
+                        btnClass += " wrong-answer";
+                    }
+                }
+                return `
+                    <button class="${btnClass}" onclick="submitAnswer(${idx})" ${isAnswered ? 'disabled' : ''}>
+                        ${opt}
+                    </button>
+                `;
+            }).join('');
+
+            qaPanel.innerHTML = `
+                <div class="card-title">🔍 Bilimsel Çürütme Masası</div>
+                <div class="lab-case">
+                    <h3>${data.title}</h3>
+                    <p class="case-text">${data.scenario}</p>
+                </div>
+                <div class="question-container">
+                    <p class="question-text">${data.question}</p>
+                    <div class="options-list">${optionsHtml}</div>
+                </div>
+                <div id="feedback-container">
+                    ${isAnswered ? `
+                        <div class="feedback-box ${userAnswer === data.correctIndex ? 'success' : 'error'}">
+                            <span class="feedback-icon">${userAnswer === data.correctIndex ? '✔️' : '❌'}</span>
+                            <p>${data.feedback}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        function submitAnswer(idx) {
+            const data = qaDatabase[simState.currentTab];
+            const currentLabKey = `lab${simState.currentTab}`;
+
+            simState.answers[currentLabKey] = idx;
+            if (idx === data.correctIndex) {
+                simState.scores[currentLabKey] = data.points;
+            } else {
+                simState.scores[currentLabKey] = 0;
+            }
+
+            playPopSound();
+
+            const totalScore = getTotalScore();
+            sendScoreToLMS(totalScore);
+
+            document.getElementById("total-score-val").innerText = totalScore;
+            updateQA();
+        }
+
+        // --- TEMA YÖNETİMİ ---
+        themeToggleButton.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            const isDarkMode = document.body.classList.contains('dark-mode');
+            themeToggleButton.innerText = isDarkMode ? '☀️' : '🌙';
+            updateSimulation();
+        });
+
+        document.addEventListener('DOMContentLoaded', showWelcomeScreen);
+    </script>
+</body>
+
+</html>

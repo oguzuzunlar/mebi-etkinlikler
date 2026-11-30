@@ -1,0 +1,361 @@
+/* Işık Rampası 3D — Gök Fotonu (Minimalist, Tam Ekran 3B Oyun Arayüzü) */
+
+:root {
+  --glass: rgba(255, 255, 255, 0.84);
+  --glass-strong: rgba(255, 255, 255, 0.94);
+  --border: rgba(30, 64, 115, 0.18);
+  --text: #0f233d;
+  --muted: #456080;
+  --accent: #1862d6;
+  --accent-2: #f59e0b;
+  --accent-text: #ffffff;
+  --chip-bg: rgba(241, 246, 253, 0.92);
+  --ok: #15803d;
+  --err: #be123c;
+  --shadow: 0 10px 32px rgba(15, 35, 61, 0.16);
+}
+
+html[data-theme="night"] {
+  --glass: rgba(14, 23, 44, 0.82);
+  --glass-strong: rgba(16, 26, 50, 0.94);
+  --border: rgba(120, 165, 235, 0.26);
+  --text: #f0f6ff;
+  --muted: #9eb6d9;
+  --accent: #f5b942;
+  --accent-2: #38bdf8;
+  --accent-text: #1b1202;
+  --chip-bg: rgba(26, 40, 72, 0.92);
+  --ok: #4ade80;
+  --err: #fb7185;
+  --shadow: 0 12px 38px rgba(0, 0, 0, 0.5);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  color: var(--text);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#sceneContainer {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+}
+
+#sceneContainer canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Üst Yüzen HUD */
+.hud-top {
+  position: fixed;
+  top: 12px;
+  left: 14px;
+  right: 14px;
+  z-index: 20;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.hud-brand, .lv-strip, .hud-tools {
+  pointer-events: auto;
+  background: var(--glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 6px 12px;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.orb-badge {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  background: var(--accent);
+  color: var(--accent-text);
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.hud-brand h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.hud-brand p {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.lv-strip {
+  padding: 5px 8px;
+  gap: 5px;
+}
+
+.lv-dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.14s ease, background 0.14s ease;
+}
+
+.lv-dot:hover { transform: translateY(-1px); }
+.lv-dot.active {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+.lv-dot.done:not(.active) {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.hud-tools {
+  padding: 5px 7px;
+  gap: 5px;
+}
+
+.icon-pill {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+
+/* Kısa Toast */
+.toast {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 18;
+  background: var(--glass-strong);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 7px 18px;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: var(--shadow);
+  max-width: calc(100vw - 28px);
+  text-align: center;
+  pointer-events: none;
+}
+
+.toast.ok { border-color: var(--ok); color: var(--ok); }
+.toast.err { border-color: var(--err); color: var(--err); }
+
+/* Alt Yüzen Oyun Konsolu */
+.dock {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  width: min(760px, calc(100vw - 24px));
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 10px 14px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.dock-row-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.formula-box {
+  font-size: 22px;
+  font-weight: 800;
+  padding: 4px 14px;
+  border-radius: 12px;
+  background: var(--chip-bg);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+}
+
+.dock-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-play {
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 14px;
+  border: none;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  box-shadow: 0 4px 16px rgba(24, 98, 214, 0.3);
+  transition: transform 0.12s ease;
+}
+
+.btn-play:hover { transform: scale(1.03); }
+.btn-play:active { transform: scale(0.97); }
+.btn-play.big { min-height: 50px; padding: 0 32px; font-size: 18px; }
+
+.btn-ghost {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.dock-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 14px;
+}
+
+.chip-grp {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.chip-lbl {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--muted);
+  margin-right: 2px;
+}
+
+.chip {
+  min-width: 44px;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1.5px solid var(--border);
+  background: var(--chip-bg);
+  color: var(--text);
+  font-size: 16px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, background 0.12s ease;
+}
+
+.chip:hover { transform: translateY(-1px); }
+.chip.on {
+  background: var(--accent);
+  color: var(--accent-text);
+  border-color: var(--accent);
+}
+.chip.bad { border-style: dashed; opacity: 0.85; }
+
+/* Kutlama & Başlangıç Katmanları */
+.splash, .win-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgba(8, 15, 32, 0.56);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+
+.splash-card, .win-card {
+  width: min(440px, 100%);
+  background: var(--glass-strong);
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  padding: 28px 24px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.splash-icon, .win-stars {
+  font-size: 38px;
+  color: var(--accent-2);
+  margin-bottom: 6px;
+}
+
+.splash-card h2, .win-card h2 {
+  margin: 0 0 10px;
+  font-size: 26px;
+  font-weight: 900;
+}
+
+.splash-card p, .win-card p {
+  margin: 0 0 20px;
+  font-size: 15px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.splash-btns, .win-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+@media (max-width: 640px) {
+  .hud-top { top: 8px; left: 8px; right: 8px; }
+  .hud-brand p { display: none; }
+  .lv-dot { width: 28px; height: 28px; font-size: 12px; }
+  .toast { top: 108px; font-size: 12.5px; padding: 5px 12px; }
+  .formula-box { font-size: 18px; }
+  .chip { min-width: 38px; height: 36px; font-size: 14px; padding: 0 9px; }
+}

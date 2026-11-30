@@ -1,0 +1,1127 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MAT.11.3.2 - İki Nicel Değişken İlişkisi Simülasyonu</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- MathJax for rendering perfect LaTeX expressions safely inside the canvas iframe -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        /* Zero Italics Override Guardrail */
+        * {
+            font-style: normal !important;
+        }
+        
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .step-transition {
+            transition: all 0.3s ease-in-out;
+        }
+
+        /* Premium Dark Mode Styles */
+        body {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        body.dark-mode {
+            background-color: #0f172a;
+            color: #f1f5f9;
+        }
+        body.dark-mode .bg-white {
+            background-color: #1e293b !important;
+            color: #f1f5f9 !important;
+            border-color: #334155 !important;
+        }
+        body.dark-mode .text-slate-800 {
+            color: #e2e8f0 !important;
+        }
+        body.dark-mode .text-slate-900 {
+            color: #f8fafc !important;
+        }
+        body.dark-mode .text-slate-600 {
+            color: #cbd5e1 !important;
+        }
+        body.dark-mode .text-slate-500 {
+            color: #94a3b8 !important;
+        }
+        body.dark-mode .bg-slate-50 {
+            background-color: #111827 !important;
+        }
+        body.dark-mode .bg-slate-100 {
+            background-color: #1e293b !important;
+        }
+        body.dark-mode .border-slate-200 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .border-slate-150, body.dark-mode .border-slate-100 {
+            border-color: #334155 !important;
+        }
+        body.dark-mode .sticky {
+            background-color: #1e293b !important;
+            border-bottom-color: #334155 !important;
+        }
+        body.dark-mode footer {
+            background-color: #0f172a !important;
+            border-top-color: #334155 !important;
+        }
+        body.dark-mode .bg-indigo-50 {
+            background-color: #1e1b4b !important;
+            color: #e0e7ff !important;
+        }
+        body.dark-mode .bg-indigo-50\/50 {
+            background-color: rgba(30, 27, 75, 0.5) !important;
+        }
+        body.dark-mode .text-indigo-900, body.dark-mode .text-indigo-950 {
+            color: #e0e7ff !important;
+        }
+        body.dark-mode .border-indigo-100 {
+            border-color: #312e81 !important;
+        }
+        body.dark-mode .bg-slate-50.p-4 {
+            background-color: #1e293b !important;
+            border-color: #334155 !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen font-sans flex flex-col justify-between">
+
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-indigo-950 via-slate-900 to-indigo-900 text-white shadow-md py-5 px-4 relative">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="bg-indigo-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">MAT.11.3.2 Kazanımı</span>
+                    <span class="text-xs text-slate-300">Görsel ve İstatistiksel Analiz Eleştiri Platformu</span>
+                </div>
+                <h1 class="text-xl md:text-2xl font-extrabold tracking-tight mt-1">Nicel Değişken İlişkilerini Eleştirel Değerlendirme</h1>
+                <p class="text-indigo-200 text-xs mt-0.5 font-medium">Başkaları Tarafından Üretilen Çıkarımları Kanıt Temelli Değerlendirme, Kabul Etme veya Çürütme</p>
+            </div>
+            
+            <div class="flex items-center gap-3 self-end md:self-auto">
+                <!-- Tema Değiştirici Buton -->
+                <button onclick="toggleTheme()" class="bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 p-2 rounded-lg text-xs font-bold transition flex items-center gap-2">
+                    <span id="theme-icon">🌙</span>
+                    <span id="theme-text">Gece Modu</span>
+                </button>
+                <div class="bg-slate-800/60 backdrop-blur-sm border border-slate-700/50 p-2.5 rounded-lg text-[11px] max-w-sm hidden sm:block">
+                    <span class="text-indigo-400 font-bold">Kazanım Hedefi:</span> İki değişkenli serpme diyagramını okuma, korelasyon katsayısını ($r$) yorumlama ve yanlılıkları çürütme.
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Adım Adım İlerleme Göstergesi -->
+    <div class="bg-white border-b border-slate-200 shadow-sm sticky top-0 z-50">
+        <div class="max-w-4xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between relative">
+                <!-- Arka plandaki kılavuz çizgi -->
+                <div class="absolute left-0 right-0 top-1/2 -translate-y-1/2 h-1 bg-slate-200 rounded -z-10"></div>
+                <div id="progress-line" class="absolute left-0 top-1/2 -translate-y-1/2 h-1 bg-indigo-600 rounded -z-10 step-transition" style="width: 0%;"></div>
+
+                <!-- Adım Butonları -->
+                <button onclick="goToStep(1)" id="step-btn-1" class="flex flex-col items-center gap-1 group focus:outline-none">
+                    <div id="step-circle-1" class="w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm shadow border-2 border-white group-hover:scale-105 transition">1</div>
+                    <span id="step-label-1" class="text-xs font-bold text-indigo-900 transition hidden sm:inline">1. Senaryo & Bağlam</span>
+                </button>
+
+                <button onclick="goToStep(2)" id="step-btn-2" class="flex flex-col items-center gap-1 group focus:outline-none">
+                    <div id="step-circle-2" class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm border-2 border-white group-hover:scale-105 transition">2</div>
+                    <span id="step-label-2" class="text-xs font-semibold text-slate-500 transition hidden sm:inline">2. İki Nicel Grafik</span>
+                </button>
+
+                <button onclick="goToStep(3)" id="step-btn-3" class="flex flex-col items-center gap-1 group focus:outline-none">
+                    <div id="step-circle-3" class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm border-2 border-white group-hover:scale-105 transition">3</div>
+                    <span id="step-label-3" class="text-xs font-semibold text-slate-500 transition hidden sm:inline">3. Muhakeme Testleri</span>
+                </button>
+
+                <button onclick="goToStep(4)" id="step-btn-4" class="flex flex-col items-center gap-1 group focus:outline-none">
+                    <div id="step-circle-4" class="w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm border-2 border-white group-hover:scale-105 transition">4</div>
+                    <span id="step-label-4" class="text-xs font-semibold text-slate-500 transition hidden sm:inline">4. Veri Laboratuvarı</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Area with Steps -->
+    <main class="max-w-7xl mx-auto px-4 py-6 flex-1 w-full">
+
+        <!-- ADIM 1: GİRİŞ VE SENARYO -->
+        <div id="step-panel-1" class="step-transition">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Sol: Senaryo Tanımı -->
+                <div class="lg:col-span-2 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center gap-2 mb-3">
+                            <span class="bg-amber-100 text-amber-800 text-[11px] font-bold px-2.5 py-0.5 rounded-full">Mobil Sektör Uygulaması</span>
+                            <span class="text-xs text-slate-400 font-bold">Veri Seti: n=20 Gözlem</span>
+                        </div>
+                        <h3 class="text-xl font-extrabold text-slate-900 mb-4">Piksel Oyun A.Ş. Kullanıcı Analizi</h3>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4 font-normal">
+                            Yeni kurulan bir mobil oyun firması olan <strong>Piksel Oyun A.Ş.</strong>, oyuncuların günlük ortalama oyunda kalma sürelerinin oyun içi harcama alışkanlıkları üzerindeki etkisini bilimsel olarak analiz etmek istemiştir.
+                        </p>
+                        <p class="text-slate-600 text-sm leading-relaxed mb-4 font-normal">
+                            Şirketin görevlendirdiği araştırma birimi, rastgele seçilmiş <strong>20 oyuncuyla</strong> görüşerek her bir kişinin "günlük ortalama oyun oynama sürelerini (dakika)" ve "aylık oyun içi harcama miktarlarını (TL)" içeren nicel verileri derlemiştir.
+                        </p>
+                        
+                        <!-- Görsel Kitap Referansı -->
+                        <div class="p-3 bg-indigo-50/50 rounded-lg border border-indigo-100/80 flex items-start gap-3 mt-4 text-xs text-indigo-950 leading-relaxed font-normal">
+                            <div class="p-2 bg-indigo-100 rounded-lg text-indigo-700 shrink-0 font-bold">BILGI</div>
+                            <div>
+                                Bu çalışma, MEB Matematik 11. Sınıf müfredatında yer alan "image_e32959.png" ve "istatistik2.pdf" dosyalarındaki 9. Örnek yapısına ve analiz mantığına dayanılarak hazırlanmış yeni ve özgün bir yapay veri senaryosudur. İtalik hiçbir ifade içermeyecek şekilde ders kitabı standartlarına uygun olarak tasarlanmıştır.
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-6 pt-4 border-t border-slate-100 flex flex-wrap gap-4 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded bg-amber-500"></span>
+                            <span class="text-slate-500 font-bold">Bağımsız Değişken (X): Günlük Oyun Süresi (Dakika)</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded bg-indigo-600"></span>
+                            <span class="text-slate-500 font-bold">Bağımlı Değişken (Y): Aylık Harcama Miktarı (TL)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sağ: Kazanım Kartı -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-bold text-slate-900 mb-3 flex items-center gap-2 text-sm uppercase tracking-wide text-indigo-800">
+                            🛡️ İstatistiksel Okuryazarlık
+                        </h4>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-4 font-normal">
+                            Bu simülasyon boyunca, başkaları (yöneticiler, pazarlamacılar) tarafından üretilen istatistiksel genellemeleri ve veri görselleştirmelerini eleştirel gözle inceleme yeteneğinizi ölçeceğiz.
+                        </p>
+                        <div class="space-y-3 font-normal">
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-150 text-xs">
+                                <span class="font-bold text-slate-800 block mb-0.5">a) Temellendirme Yapma</span>
+                                İlişkinin yönünü ve gücünü bilimsel ölçütlerle gerekçelendirin.
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-150 text-xs">
+                                <span class="font-bold text-slate-800 block mb-0.5">b) Yanlılıkları Tespit Etme</span>
+                                Münferit uç örneklere bakıp yapılan hatalı genellemeleri yakalayın.
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-150 text-xs">
+                                <span class="font-bold text-slate-800 block mb-0.5">c) Kabul Etme veya Çürütme</span>
+                                Söylenen tezleri matematiksel kanıtlarla savunun ya da reddedin.
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="goToStep(2)" class="w-full mt-6 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-3 px-4 rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+                        Verileri İncelemeye Başla
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADIM 2: GRAFİKLER VE CANLI VERİ GÖRSELLEŞTİRME -->
+        <div id="step-panel-2" class="step-transition hidden">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-6">
+                <!-- Grafik Başlığı ve Sekmeler -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 pb-4 mb-4 gap-4">
+                    <div>
+                        <h4 class="font-bold text-slate-900 text-lg">20 Kişilik Oyuncu Veri Dağılımları</h4>
+                        <p class="text-xs text-slate-500 font-normal">Aşağıdaki grafik türleri arasında geçiş yaparak değişkenler arasındaki örüntüyü keşfedin.</p>
+                    </div>
+                    <div class="flex bg-slate-100 p-1 rounded-lg self-start sm:self-auto">
+                        <button id="btn-bar" onclick="switchTab('bar')" class="px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-sm transition">
+                            İkili Sütun Grafiği
+                        </button>
+                        <button id="btn-scatter" onclick="switchTab('scatter')" class="px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-800 transition">
+                            Serpme Diyagramı (Scatter)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Grafik Alanı -->
+                <div class="relative h-[340px] w-full flex items-center justify-center">
+                    <!-- Grafik 1: İkili Sütun Grafiği -->
+                    <div id="chart-bar-container" class="w-full h-full flex flex-col justify-between">
+                        <div class="flex-1 w-full relative" id="bar-svg-wrapper"></div>
+                    </div>
+
+                    <!-- Grafik 2: Serpme Diyagramı -->
+                    <div id="chart-scatter-container" class="w-full h-full flex-col justify-between hidden">
+                        <div class="flex justify-between items-center bg-indigo-50 border border-indigo-100 p-2 rounded-lg text-xs text-indigo-900 mb-2 font-normal">
+                            <span class="flex items-center gap-1.5">
+                                <span class="text-indigo-600 font-bold">💡 Eğitsel Deney:</span>
+                                <span>Grafikteki kırmızı renkle işaretlenmiş aykırı noktalara tıklayarak veri kümesinden çıkarabilirsiniz; yeşil regresyon eğilim çizgisinin ve korelasyon katsayısının ($r$) nasıl değiştiğini izleyin.</span>
+                            </span>
+                        </div>
+                        <div class="flex-1 w-full relative" id="scatter-svg-wrapper"></div>
+                    </div>
+                </div>
+
+                <!-- Canlı İstatistiksel Göstergeler -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-4 border-t border-slate-150 bg-slate-50 p-4 rounded-xl">
+                    <div class="text-center">
+                        <div class="text-[10px] text-slate-500 uppercase font-bold">Aktif Örneklem Boyutu ($n$)</div>
+                        <div id="stats-n" class="text-lg font-extrabold text-indigo-950 mt-0.5">20</div>
+                    </div>
+                    <div class="text-center border-l border-slate-200">
+                        <div class="text-[10px] text-slate-500 uppercase font-bold">Korelasyon Katsayısı ($r$)</div>
+                        <div id="stats-r" class="text-lg font-extrabold text-indigo-600 mt-0.5">0.724</div>
+                    </div>
+                    <div class="text-center border-l border-slate-200 col-span-2">
+                        <div class="text-[10px] text-slate-500 uppercase font-bold">Doğrusal İlişki Türü ve Gücü</div>
+                        <div id="stats-desc" class="text-xs font-bold text-slate-700 mt-1">Pozitif Yönlü, Güçlü Doğrusal İlişki</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aykırı Değerler Hızlı Kontrol Paneli -->
+            <div class="bg-gradient-to-r from-slate-900 to-indigo-950 text-white rounded-xl p-5 shadow-sm flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="max-w-xl">
+                    <h5 class="font-bold text-sm text-amber-400 uppercase tracking-wider">Aykırı Değer Filtresi</h5>
+                    <p class="text-xs text-indigo-200 mt-1 leading-relaxed font-normal">
+                        Veri setindeki 19. Oyuncu (oyun süresi çok fazla ancak harcaması çok az) ve 20. Oyuncu (oyun süresi çok az ama harcaması anormal yüksek) verilerini tek hamlede devre dışı bırakıp doğrusal ilişkinin berraklaşmasını gözlemleyebilirsiniz.
+                    </p>
+                </div>
+                <div class="flex gap-2 shrink-0">
+                    <button id="toggle-outliers-btn" onclick="toggleOutliers()" class="bg-white text-indigo-950 hover:bg-slate-100 font-bold text-xs px-4 py-2.5 rounded-lg shadow transition">
+                        Aykırı Gözlemleri Çıkar
+                    </button>
+                    <button onclick="resetData()" class="bg-indigo-900/60 text-indigo-200 hover:bg-indigo-800/80 font-semibold text-xs px-3.5 py-2.5 rounded-lg border border-indigo-700/60 transition">
+                        Sıfırla
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADIM 3: MUHAKEME TESTLERİ VE KAZANIM GÖREVLERİ -->
+        <div id="step-panel-3" class="step-transition hidden">
+            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+                <!-- Soru Tipi Sekmeleri -->
+                <div class="flex border-b border-slate-200 mb-6 overflow-x-auto custom-scrollbar">
+                    <button id="tab-m1" onclick="switchMission(1)" class="px-4 py-2.5 text-xs font-bold border-b-2 border-indigo-600 text-indigo-600 shrink-0">
+                        Görev A: Bilimsel Temellendirme (a)
+                    </button>
+                    <button id="tab-m2" onclick="switchMission(2)" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 shrink-0">
+                        Görev B: Hata ve Yanlılık Keşfi (b)
+                    </button>
+                    <button id="tab-m3" onclick="switchMission(3)" class="px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 shrink-0">
+                        Görev C: İddiaları Çürütme / Kabul (c)
+                    </button>
+                </div>
+
+                <!-- GÖREV 1 (TEMELLENDİRME) -->
+                <div id="mission-1-content" class="space-y-4">
+                    <div class="bg-indigo-50/50 p-4 rounded-lg text-xs text-slate-700 border border-indigo-100 leading-relaxed font-normal">
+                        <strong class="text-indigo-950 block mb-1">🎯 Problem Durumu (Burak ve Buğra Örneği Esintisi):</strong>
+                        Şirketin pazarlama yöneticisi yönetim kuruluna şu iddiada bulunuyor: "Satış bütçemizi büyütmek istiyorsak, ne yapıp edip kullanıcıları oyunda tutma süresini artırmamız lazım. Bu yöndeki kararımız kesinlikle doğrudur." Yönetici bu iddiasını hangi istatistiksel gerekçelerle temellendirirse bilimsel ve objektif bir argüman sunmuş olur?
+                    </div>
+
+                    <div class="space-y-2 font-normal">
+                        <p class="font-bold text-xs text-slate-800">Soru: Yönetim kuruluna sunulacak en doğru "istatistiksel temellendirme" hangisidir?</p>
+                        
+                        <div class="grid grid-cols-1 gap-2.5 text-xs">
+                            <label class="border border-slate-200 rounded-lg p-3.5 flex items-start gap-3 cursor-pointer hover:bg-slate-50 transition" onclick="selectOption(1, 'A')">
+                                <input type="radio" name="m1-opt" value="A" class="mt-0.5">
+                                <div>
+                                    <span class="font-bold text-slate-900 block">Seçenek A:</span>
+                                    "8. ve 17. oyuncuların hem oyun süreleri çok yüksektir hem de harcamaları fazladır. Sadece bu iki oyuncunun verisine bakarak oyun süresinin harcamayı doğrudan artırdığı sonucuna ulaşabiliriz."
+                                </div>
+                            </label>
+                            <label class="border border-slate-200 rounded-lg p-3.5 flex items-start gap-3 cursor-pointer hover:bg-slate-50 transition" onclick="selectOption(1, 'B')">
+                                <input type="radio" name="m1-opt" value="B" class="mt-0.5">
+                                <div>
+                                    <span class="font-bold text-slate-900 block">Seçenek B:</span>
+                                    "Çizilen serpme diyagramındaki genel yükselme eğilimi (pozitif yön) ve hesaplanan $r \approx 0.72$ korelasyon katsayısı, iki nicel değişken arasında doğrusal ve güçlü düzeyde pozitif bir ilişki olduğunu gösterir. Bu durum, oyuncuların oyunda kalma süresini artırma kararının bilimsel bir temeli olduğunu doğrular."
+                                </div>
+                            </label>
+                            <label class="border border-slate-200 rounded-lg p-3.5 flex items-start gap-3 cursor-pointer hover:bg-slate-50 transition" onclick="selectOption(1, 'C')">
+                                <input type="radio" name="m1-opt" value="C" class="mt-0.5">
+                                <div>
+                                    <span class="font-bold text-slate-900 block">Seçenek C:</span>
+                                    "Oyunda kalma süresi arttıkça harcama her zaman artmak zorundadır, çünkü 20 kişilik veri grubunun tümünde oyun süresi ve harcama aynı doğrultuda artmıştır, istisnalar istatistiksel olarak yok sayılmalıdır."
+                                </div>
+                            </label>
+                        </div>
+                        <button onclick="checkAnswer(1)" class="mt-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 px-5 rounded-lg transition shadow-sm">
+                            Cevabı Gönder ve Değerlendir
+                        </button>
+                    </div>
+                    <div id="m1-feedback" class="hidden p-4 rounded-xl border text-xs font-normal"></div>
+                </div>
+
+                <!-- GÖREV 2 (HATA VE YANLILIK KEŞFİ) -->
+                <div id="mission-2-content" class="space-y-4 hidden">
+                    <div class="bg-rose-50/50 p-4 rounded-lg text-xs text-slate-700 border border-rose-100 leading-relaxed font-normal">
+                        <strong class="text-rose-950 block mb-1">⚠️ Yanlılık ve Hata Analizi (Ders Kitabı Örnek 9 Esintisi):</strong>
+                        Toplantıda muhalif bir yönetici ayağa kalkıp sert bir çıkış yapıyor: <br>
+                        <span class="font-bold text-slate-900 block mt-2 bg-rose-100/50 p-2 rounded">"19. Oyuncu tam 55 dakika oynamış ama sadece 40 TL harcamış! Bu tekil veri gösteriyor ki, insanları oyunda ne kadar uzun tutarsak harcama yapmaktan o kadar uzaklaşıyorlar. Süre uzatmak tamamen bir hatadır!"</span>
+                    </div>
+
+                    <div class="space-y-2 font-normal">
+                        <p class="font-bold text-xs text-slate-800">Soru: Bu yöneticinin yaptığı çıkarımdaki temel istatistiksel hata veya yanlılık nedir?</p>
+                        
+                        <div class="grid grid-cols-1 gap-2.5 text-xs">
+                            <label class="border border-slate-200 rounded-lg p-3.5 flex items-start gap-3 cursor-pointer hover:bg-slate-50 transition" onclick="selectOption(2, 'A')">
+                                <input type="radio" name="m2-opt" value="A" class="mt-0.5">
+                                <div>
+                                    <span class="font-bold text-slate-900 block">Seçenek A:</span>
+                                    "19. oyuncunun oyun süresini yanlış ölçmüştür; 55 dakika yerine daha kısa sürede oynadığı hesaba katılmalıydı."
+                                </div>
+                            </label>
+                            <label class="border border-slate-200 rounded-lg p-3.5 flex items-start gap-3 cursor-pointer hover:bg-slate-50 transition" onclick="selectOption(2, 'B')">
+                                <input type="radio" name="m2-opt" value="B" class="mt-0.5">
+                                <div>
+                                    <span class="font-bold text-slate-900 block">Seçenek B:</span>
+                                    "Korelasyon katsayısının doğrusal olmayan bir ilişkiyi gösterdiğini fark edememiştir."
+                                </div>
+                            </label>
+                            <label class="border border-slate-200 rounded-lg p-3.5 flex items-start gap-3 cursor-pointer hover:bg-slate-50 transition" onclick="selectOption(2, 'C')">
+                                <input type="radio" name="m2-opt" value="C" class="mt-0.5">
+                                <div>
+                                    <span class="font-bold text-slate-900 block">Seçenek C:</span>
+                                    "Sadece bir 'aykırı değere' (outlier) bakarak bütünden tamamen kopuk, tüm grubu yansıtmayan aceleci bir genelleme hatası yapmıştır. Serpme diyagramındaki genel eğilimi ve grubun istatistiksel bütünlüğünü göz ardı etmiştir."
+                                </div>
+                            </label>
+                        </div>
+                        <button onclick="checkAnswer(2)" class="mt-4 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2 px-5 rounded-lg transition shadow-sm">
+                            Cevabı Gönder ve Değerlendir
+                        </button>
+                    </div>
+                    <div id="m2-feedback" class="hidden p-4 rounded-xl border text-xs font-normal"></div>
+                </div>
+
+                <!-- GÖREV 3 (İDDİALARI ÇÜRÜTME VEYA KABUL ETME) -->
+                <div id="mission-3-content" class="space-y-4 hidden">
+                    <div class="bg-emerald-50/50 p-4 rounded-lg text-xs text-slate-700 border border-emerald-100 leading-relaxed font-normal">
+                        <strong class="text-emerald-950 block mb-1">🛡️ Tezlerin Çürütülmesi veya Kabul Edilmesi:</strong>
+                        Ortaya atılan fikirleri bilimsel temellere göre sınıflama sırası sizde. Aşağıdaki 3 iddiayı okuyarak "Doğrudur/Kabul Ediyorum" ya da "Yanlıştır/Çürütüyorum" şeklinde işaretleyin.
+                    </div>
+
+                    <div class="space-y-4 text-xs font-normal">
+                        <!-- İddia 1 -->
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                            <p class="font-semibold text-slate-800">İddia I: "Oyun süresi ile harcama arasında pozitif bir ilişki olduğundan, oyunda geçirilen sürenin artırılması harcama eğilimini genel ortalamada artıracaktır."</p>
+                            <div class="mt-2 flex gap-3">
+                                <button onclick="setClaimSelection(1, true)" id="btn-claim1-t" class="px-3 py-1.5 border rounded-md text-[10px] font-bold bg-white text-slate-700 hover:bg-emerald-50 hover:border-emerald-500 transition">KABUL ET</button>
+                                <button onclick="setClaimSelection(1, false)" id="btn-claim1-f" class="px-3 py-1.5 border rounded-md text-[10px] font-bold bg-white text-slate-700 hover:bg-rose-50 hover:border-rose-500 transition">ÇÜRÜT</button>
+                            </div>
+                        </div>
+
+                        <!-- İddia 2 -->
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                            <p class="font-semibold text-slate-800">İddia II: "Veriler arasındaki ilişki mükemmel doğrusal ($r = 1.0$) olduğundan, oyunu oynayan her bir tekil kişinin harcaması istisnasız bir şekilde bir önceki dakikasından daha fazla olacaktır."</p>
+                            <div class="mt-2 flex gap-3">
+                                <button onclick="setClaimSelection(2, true)" id="btn-claim2-t" class="px-3 py-1.5 border rounded-md text-[10px] font-bold bg-white text-slate-700 hover:bg-emerald-50 hover:border-emerald-500 transition">KABUL ET</button>
+                                <button onclick="setClaimSelection(2, false)" id="btn-claim2-f" class="px-3 py-1.5 border rounded-md text-[10px] font-bold bg-white text-slate-700 hover:bg-rose-50 hover:border-rose-500 transition">ÇÜRÜT</button>
+                            </div>
+                        </div>
+
+                        <!-- İddia 3 -->
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                            <p class="font-semibold text-slate-800">İddia III: "Veriden 19. ve 20. oyuncuların çıkarılması, geriye kalan verilerde pozitif yönlü ilişkiyi çok daha berraklaştırır ve korelasyon katsayısını $r \approx 0.90$ seviyesine taşır."</p>
+                            <div class="mt-2 flex gap-3">
+                                <button onclick="setClaimSelection(3, true)" id="btn-claim3-t" class="px-3 py-1.5 border rounded-md text-[10px] font-bold bg-white text-slate-700 hover:bg-emerald-50 hover:border-emerald-500 transition">KABUL ET</button>
+                                <button onclick="setClaimSelection(3, false)" id="btn-claim3-f" class="px-3 py-1.5 border rounded-md text-[10px] font-bold bg-white text-slate-700 hover:bg-rose-50 hover:border-rose-500 transition">ÇÜRÜT</button>
+                            </div>
+                        </div>
+
+                        <button onclick="checkAnswer(3)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold py-2.5 px-6 rounded-lg transition shadow-sm">
+                            Değerlendirmeyi Tamamla
+                        </button>
+                    </div>
+
+                    <div id="m3-feedback" class="hidden p-4 rounded-xl border text-xs font-normal"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ADIM 4: VERİ LABORATUVARI (SANDBOX - GÜNCEL İNTERAKTİF GRAFİKLE) -->
+        <div id="step-panel-4" class="step-transition hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Sol Panel: Veri Kontrolleri (5 Kolon) -->
+                <div class="lg:col-span-5 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <h4 class="font-bold text-lg text-slate-900 mb-2">Simülasyon Laboratuvarı</h4>
+                        <p class="text-xs text-slate-500 mb-6 font-normal">Veri kümesine kendi gözlemlerinizi ekleyerek istatistiksel genellemelerin ve regresyon doğrularının yeni veriler karşısında nasıl direnç gösterdiğini test edin.</p>
+                        
+                        <div class="space-y-6 text-xs font-normal bg-slate-50 p-4 rounded-xl border border-slate-200/60 mb-6">
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-2">Oyun Oynama Süresi (X Ekseni: 0 - 65 dk)</label>
+                                <input type="range" id="input-x" min="0" max="65" value="30" class="w-full accent-indigo-600" oninput="updateLabLabels()">
+                                <span id="label-x" class="text-xs text-slate-400 mt-1 block font-semibold">Seçilen: 30 Dakika</span>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-slate-600 uppercase mb-2">Aylık Harcama (Y Ekseni: 0 - 550 TL)</label>
+                                <input type="range" id="input-y" min="0" max="550" value="250" class="w-full accent-indigo-600" oninput="updateLabLabels()">
+                                <span id="label-y" class="text-xs text-slate-400 mt-1 block font-semibold">Seçilen: 250 TL</span>
+                            </div>
+                            <button onclick="addNewPoint()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs py-2.5 px-4 rounded-lg shadow-sm transition">
+                                Oyuncuyu Veri Kümesine Ekle
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="p-3.5 bg-indigo-50 border border-indigo-100 rounded-lg text-[11px] text-indigo-950 flex gap-2 items-start font-normal">
+                        <span>💡</span>
+                        <p class="leading-relaxed">
+                            <strong>Öneri:</strong> Oyun süresi çok düşük (örn. 5 dk) fakat harcaması çok yüksek (500 TL) olan bir oyuncu ekleyin. Grafikteki regresyon hattının nasıl aniden aşağıya doğru eğildiğini sağ tarafta anında gözlemleyin!
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Sağ Panel: Aynı Sekmede Canlı Grafik (7 Kolon) -->
+                <div class="lg:col-span-7 bg-white rounded-xl shadow-sm border border-slate-200 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-center border-b border-slate-100 pb-2 mb-4">
+                            <h5 class="font-bold text-sm text-slate-900 uppercase tracking-wider">Laboratuvar Canlı İzleme Grafiği</h5>
+                            <span class="bg-indigo-100 text-indigo-800 text-[10px] font-bold px-2 py-0.5 rounded">Eşzamanlı Güncelleme</span>
+                        </div>
+                        
+                        <!-- Mini Serpme Diyagramı -->
+                        <div class="relative h-[250px] w-full" id="scatter-svg-wrapper-lab">
+                            <!-- JS ile render edilir -->
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 pt-4 border-t border-slate-100 bg-slate-50 p-3 rounded-lg text-center mt-4">
+                        <div>
+                            <div class="text-[9px] text-slate-500 uppercase font-bold">Örneklem ($n$)</div>
+                            <div id="lab-stats-n" class="text-sm font-extrabold text-indigo-950 mt-0.5">20</div>
+                        </div>
+                        <div class="text-center border-l border-slate-200">
+                            <div class="text-[9px] text-slate-500 uppercase font-bold">Korelasyon ($r$)</div>
+                            <div id="lab-stats-r" class="text-sm font-extrabold text-indigo-600 mt-0.5">0.724</div>
+                        </div>
+                        <div class="text-center border-l border-slate-200">
+                            <div class="text-[9px] text-slate-500 uppercase font-bold">Yeni Durum</div>
+                            <div id="lab-stats-desc" class="text-[10px] font-bold text-slate-700 mt-1 truncate">Pozitif Doğrusal</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Alt Navigasyon Kontrolleri -->
+    <footer class="bg-white border-t border-slate-200 py-4 px-4 shadow-inner">
+        <div class="max-w-4xl mx-auto flex justify-between items-center">
+            <button id="prev-btn" onclick="prevStep()" class="px-4 py-2 text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition disabled:opacity-50" disabled>
+                ← Geri
+            </button>
+            <span id="step-indicator" class="text-xs font-semibold text-slate-500 font-normal">Aşama 1 / 4</span>
+            <button id="next-btn" onclick="nextStep()" class="px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition">
+                İleri →
+            </button>
+        </div>
+    </footer>
+
+    <!-- Simülasyon Motoru Scriptleri -->
+    <script>
+        // Orijinal Veri Seti (İkili Sütun ve Serpme Grafiği için kullanılacaktır)
+        const initialPlayers = [
+            { id: 1, name: "1. Kişi", x: 15, y: 50, active: true },
+            { id: 2, name: "2. Kişi", x: 30, y: 120, active: true },
+            { id: 3, name: "3. Kişi", x: 25, y: 80, active: true },
+            { id: 4, name: "4. Kişi", x: 40, y: 220, active: true },
+            { id: 5, name: "5. Kişi", x: 10, y: 30, active: true },
+            { id: 6, name: "6. Kişi", x: 55, y: 300, active: true },
+            { id: 7, name: "7. Kişi", x: 20, y: 70, active: true },
+            { id: 8, name: "8. Kişi", x: 60, y: 400, active: true },
+            { id: 9, name: "9. Kişi", x: 45, y: 250, active: true },
+            { id: 10, name: "10. Kişi", x: 5, y: 20, active: true },
+            { id: 11, name: "11. Kişi", x: 35, y: 150, active: true },
+            { id: 12, name: "12. Kişi", x: 30, y: 90, active: true },
+            { id: 13, name: "13. Kişi", x: 50, y: 350, active: true },
+            { id: 14, name: "14. Kişi", x: 15, y: 40, active: true },
+            { id: 15, name: "15. Kişi", x: 40, y: 180, active: true },
+            { id: 16, name: "16. Kişi", x: 45, y: 280, active: true },
+            { id: 17, name: "17. Kişi", x: 60, y: 450, active: true },
+            { id: 18, name: "18. Kişi", x: 50, y: 310, active: true },
+            { id: 19, name: "19. Kişi", x: 55, y: 40, active: true, outlier: true, desc: "19. Aykırı Oyuncu (Çok oynuyor, az harcıyor)" },
+            { id: 20, name: "20. Kişi", x: 8, y: 480, active: true, outlier: true, desc: "20. Aykırı Oyuncu (Çok az oynuyor, çok harcıyor)" }
+        ];
+
+        let players = JSON.parse(JSON.stringify(initialPlayers));
+        let activeTab = 'bar'; // 'bar' veya 'scatter'
+        let currentStep = 1;
+        let selectedAnswers = { m1: null, m2: null, m3: { c1: null, c2: null, c3: null } };
+        let showOutliers = true;
+        let activeTheme = 'light';
+
+        // Sayfa İlk Yüklendiğinde
+        window.onload = function() {
+            renderCharts();
+            updateLabLabels();
+            goToStep(1);
+        };
+
+        // Gece - Gündüz Modu Geçiş Tetikleyicisi
+        function toggleTheme() {
+            const body = document.body;
+            const themeIcon = document.getElementById('theme-icon');
+            const themeText = document.getElementById('theme-text');
+            
+            if (activeTheme === 'light') {
+                body.classList.add('dark-mode');
+                themeIcon.innerText = '☀️';
+                themeText.innerText = 'Gündüz Modu';
+                activeTheme = 'dark';
+            } else {
+                body.classList.remove('dark-mode');
+                themeIcon.innerText = '🌙';
+                themeText.innerText = 'Gece Modu';
+                activeTheme = 'light';
+            }
+            renderCharts();
+        }
+
+        // Pearson Korelasyon Katsayısı Hesaplama
+        function calculatePearson(data) {
+            let n = data.length;
+            if (n < 2) return 0;
+            
+            let sumX = 0, sumY = 0, sumXY = 0;
+            let sumX2 = 0, sumY2 = 0;
+            
+            for (let i = 0; i < n; i++) {
+                sumX += data[i].x;
+                sumY += data[i].y;
+                sumXY += (data[i].x * data[i].y);
+                sumX2 += (data[i].x * data[i].x);
+                sumY2 += (data[i].y * data[i].y);
+            }
+            
+            let num = (n * sumXY) - (sumX * sumY);
+            let den = Math.sqrt(((n * sumX2) - (sumX * sumX)) * ((n * sumY2) - (sumY * sumY)));
+            
+            if (den === 0) return 0;
+            return num / den;
+        }
+
+        // İkili Sütun Grafiği Render Etme (SVG Tabanlı, Eksen Okları İçerir)
+        function drawBarChart() {
+            const container = document.getElementById('bar-svg-wrapper');
+            if (!container) return;
+            const width = container.clientWidth || 700;
+            const height = 310;
+            
+            const padding = { top: 30, right: 40, bottom: 45, left: 50 };
+            const totalItems = players.length;
+            const chartWidth = width - padding.left - padding.right;
+            const chartHeight = height - padding.top - padding.bottom;
+            
+            const colWidth = chartWidth / totalItems;
+            
+            let svgHtml = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="w-full h-full">`;
+            
+            // SVG Defs for textbook-style arrowheads
+            svgHtml += `
+            <defs>
+                <marker id="arrow" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
+                </marker>
+            </defs>`;
+            
+            // Y-Aksı Gridleri ve Değerleri
+            for (let i = 0; i <= 5; i++) {
+                const ratio = i / 5;
+                const yPos = height - padding.bottom - ratio * chartHeight;
+                const leftVal = Math.round(ratio * 65);
+                const rightVal = Math.round(ratio * 550);
+                
+                svgHtml += `<line x1="${padding.left}" y1="${yPos}" x2="${width - padding.right}" y2="${yPos}" stroke="${activeTheme === 'dark' ? '#334155' : '#f1f5f9'}" stroke-width="1" />`;
+                svgHtml += `<text x="${padding.left - 8}" y="${yPos + 4}" fill="#d97706" font-size="10" font-weight="600" text-anchor="end">${leftVal}</text>`;
+                svgHtml += `<text x="${width - padding.right + 8}" y="${yPos + 4}" fill="#4f46e5" font-size="10" font-weight="600" text-anchor="start">${rightVal}</text>`;
+            }
+
+            // Eksenler (Yön Okları ile)
+            svgHtml += `<line x1="${padding.left}" y1="${height - padding.bottom}" x2="${padding.left}" y2="${padding.top - 12}" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />`;
+            svgHtml += `<line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right + 12}" y2="${height - padding.bottom}" stroke="#64748b" stroke-width="2" marker-end="url(#arrow)" />`;
+
+            // Sütunlar
+            players.forEach((p, idx) => {
+                const xBase = padding.left + idx * colWidth;
+                const barGroupWidth = colWidth * 0.8;
+                const singleBarWidth = barGroupWidth * 0.45;
+                const gap = barGroupWidth * 0.1;
+                
+                // Sol Sütun (Oyun Süresi)
+                const hLeft = (p.x / 65) * chartHeight;
+                const yLeft = height - padding.bottom - hLeft;
+                const opacity = p.active ? 1.0 : 0.15;
+                
+                svgHtml += `<rect x="${xBase + gap}" y="${yLeft}" width="${singleBarWidth}" height="${hLeft}" fill="#f59e0b" opacity="${opacity}" rx="1" />`;
+                
+                // Sağ Sütun (Harcama)
+                const hRight = (p.y / 550) * chartHeight;
+                const yRight = height - padding.bottom - hRight;
+                
+                svgHtml += `<rect x="${xBase + gap + singleBarWidth + gap}" y="${yRight}" width="${singleBarWidth}" height="${hRight}" fill="#4f46e5" opacity="${opacity}" rx="1" />`;
+                
+                // Etiketler
+                svgHtml += `<text x="${xBase + colWidth/2}" y="${height - padding.bottom + 15}" fill="${p.active ? (activeTheme === 'dark' ? '#cbd5e1' : '#475569') : '#cbd5e1'}" font-size="8.5" font-weight="600" text-anchor="middle" transform="rotate(25, ${xBase + colWidth/2}, ${height - padding.bottom + 15})">${p.name}</text>`;
+            });
+            
+            svgHtml += `<text x="${padding.left - 10}" y="${padding.top - 18}" fill="#d97706" font-size="9" font-weight="bold" text-anchor="middle">Süre (Dk)</text>`;
+            svgHtml += `<text x="${width - padding.right + 10}" y="${padding.top - 18}" fill="#4f46e5" font-size="9" font-weight="bold" text-anchor="middle">TL</text>`;
+
+            svgHtml += `</svg>`;
+            container.innerHTML = svgHtml;
+        }
+
+        // Genel Serpme Diyagramı Render Fonksiyonu (Ok işaretli eksenlerle, hem Step 2 hem de Step 4 için)
+        function drawScatterChart(containerId, heightVal) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+            const width = container.clientWidth || 700;
+            const height = heightVal;
+            
+            const padding = { top: 25, right: 30, bottom: 40, left: 50 };
+            const chartWidth = width - padding.left - padding.right;
+            const chartHeight = height - padding.top - padding.bottom;
+            
+            let svgHtml = `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" class="w-full h-full">`;
+            
+            // Eksen Okları Tanımı
+            svgHtml += `
+            <defs>
+                <marker id="arrow-scatter-${containerId}" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#64748b" />
+                </marker>
+            </defs>`;
+            
+            // X ve Y Eksen Kılavuzları
+            for (let i = 0; i <= 5; i++) {
+                const ratio = i / 5;
+                const yPos = height - padding.bottom - ratio * chartHeight;
+                const yVal = Math.round(ratio * 550);
+                svgHtml += `<line x1="${padding.left}" y1="${yPos}" x2="${width - padding.right}" y2="${yPos}" stroke="${activeTheme === 'dark' ? '#334155' : '#e2e8f0'}" stroke-width="1" stroke-dasharray="2 2" />`;
+                svgHtml += `<text x="${padding.left - 8}" y="${yPos + 4}" fill="${activeTheme === 'dark' ? '#cbd5e1' : '#475569'}" font-size="10" text-anchor="end">${yVal}</text>`;
+            }
+            
+            for (let i = 0; i <= 6; i++) {
+                const ratio = i / 6;
+                const xPos = padding.left + ratio * chartWidth;
+                const xVal = Math.round(ratio * 65);
+                svgHtml += `<line x1="${xPos}" y1="${padding.top}" x2="${xPos}" y2="${height - padding.bottom}" stroke="${activeTheme === 'dark' ? '#334155' : '#e2e8f0'}" stroke-width="1" stroke-dasharray="2 2" />`;
+                svgHtml += `<text x="${xPos}" y="${height - padding.bottom + 16}" fill="${activeTheme === 'dark' ? '#cbd5e1' : '#475569'}" font-size="10" text-anchor="middle">${xVal}</text>`;
+            }
+
+            // Eksenler (Müfredat Uygun Ok Başlıklı Eksenler)
+            svgHtml += `<line x1="${padding.left}" y1="${height - padding.bottom}" x2="${padding.left}" y2="${padding.top - 12}" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-scatter-${containerId})" />`;
+            svgHtml += `<line x1="${padding.left}" y1="${height - padding.bottom}" x2="${width - padding.right + 12}" y2="${height - padding.bottom}" stroke="#64748b" stroke-width="2" marker-end="url(#arrow-scatter-${containerId})" />`;
+
+            // Eksen Etiketleri
+            svgHtml += `<text x="${padding.left + chartWidth/2}" y="${height - 4}" fill="${activeTheme === 'dark' ? '#cbd5e1' : '#475569'}" font-size="10" font-weight="bold" text-anchor="middle">Günlük Ortalama Oyun Süresi (Dakika)</text>`;
+            svgHtml += `<text x="14" y="${height/2}" fill="${activeTheme === 'dark' ? '#cbd5e1' : '#475569'}" font-size="10" font-weight="bold" text-anchor="middle" transform="rotate(-90, 14, ${height/2})">Aylık Harcama (TL)</text>`;
+
+            // Aktif verilerle Regresyon Doğrusu Hesabı
+            const activeData = players.filter(p => p.active);
+            if (activeData.length >= 2) {
+                let sumX = 0, sumY = 0, sumXY = 0, sumX2 = 0;
+                let n = activeData.length;
+                activeData.forEach(p => {
+                    sumX += p.x;
+                    sumY += p.y;
+                    sumXY += (p.x * p.y);
+                    sumX2 += (p.x * p.x);
+                });
+                
+                let m = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+                let c = (sumY - m * sumX) / n;
+                
+                const xMin = 0;
+                const xMax = 65;
+                const yMinLine = m * xMin + c;
+                const yMaxLine = m * xMax + c;
+                
+                const svgX1 = padding.left + (xMin / 65) * chartWidth;
+                const svgY1 = height - padding.bottom - (yMinLine / 550) * chartHeight;
+                const svgX2 = padding.left + (xMax / 65) * chartWidth;
+                const svgY2 = height - padding.bottom - (yMaxLine / 550) * chartHeight;
+                
+                svgHtml += `<line x1="${svgX1}" y1="${svgY1}" x2="${svgX2}" y2="${svgY2}" stroke="#10b981" stroke-width="2.5" opacity="0.8" />`;
+            }
+
+            // Veri Noktaları
+            players.forEach((p) => {
+                const svgX = padding.left + (p.x / 65) * chartWidth;
+                const svgY = height - padding.bottom - (p.y / 550) * chartHeight;
+                
+                let fill = "#4f46e5";
+                let radius = 6;
+                let stroke = "none";
+                let strokeWidth = 0;
+                
+                if (p.outlier) {
+                    fill = "#ef4444";
+                    radius = 7;
+                }
+                
+                if (!p.active) {
+                    fill = "#cbd5e1";
+                    radius = 5;
+                } else {
+                    stroke = "#ffffff";
+                    strokeWidth = 1.5;
+                }
+
+                // Tıklanabilir Yapı
+                svgHtml += `<g class="cursor-pointer" onclick="togglePlayer(${p.id})">`;
+                svgHtml += `<circle cx="${svgX}" cy="${svgY}" r="${radius}" fill="${fill}" stroke="${stroke}" stroke-width="${strokeWidth}" />`;
+                svgHtml += `<text x="${svgX + 8}" y="${svgY - 4}" fill="${p.active ? (activeTheme === 'dark' ? '#f8fafc' : '#1e293b') : '#94a3b8'}" font-size="8.5" font-weight="${p.outlier ? 'bold' : 'normal'}">${p.name}</text>`;
+                svgHtml += `</g>`;
+            });
+
+            svgHtml += `</svg>`;
+            container.innerHTML = svgHtml;
+        }
+
+        // Adım Değişim Yönetimi (Sihirbaz Adımları)
+        function goToStep(stepNum) {
+            currentStep = stepNum;
+            
+            for (let i = 1; i <= 4; i++) {
+                const panel = document.getElementById(`step-panel-${i}`);
+                if (panel) {
+                    if (i === stepNum) {
+                        panel.classList.remove('hidden');
+                    } else {
+                        panel.classList.add('hidden');
+                    }
+                }
+            }
+
+            // İlerleme Hattı Genişliği
+            const progressPercent = ((stepNum - 1) / 3) * 100;
+            document.getElementById('progress-line').style.width = `${progressPercent}%`;
+
+            // Adım Yuvarlaklarının Renklerini Güncelle
+            for (let i = 1; i <= 4; i++) {
+                const circle = document.getElementById(`step-circle-${i}`);
+                const label = document.getElementById(`step-label-${i}`);
+                if (circle) {
+                    if (i < stepNum) {
+                        circle.className = "w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold text-sm border-2 border-white shadow";
+                        circle.innerHTML = "✓";
+                    } else if (i === stepNum) {
+                        circle.className = "w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center font-bold text-sm border-2 border-white shadow ring-2 ring-indigo-300";
+                        circle.innerHTML = i;
+                    } else {
+                        circle.className = "w-8 h-8 rounded-full bg-slate-200 text-slate-600 flex items-center justify-center font-bold text-sm border-2 border-white";
+                        circle.innerHTML = i;
+                    }
+                }
+                if (label) {
+                    if (i === stepNum) {
+                        label.className = "text-xs font-bold text-indigo-900 dark:text-indigo-400 hidden sm:inline";
+                    } else {
+                        label.className = "text-xs font-semibold text-slate-500 hidden sm:inline";
+                    }
+                }
+            }
+
+            // Alt Navigasyon Butonlarını Güncelle
+            document.getElementById('prev-btn').disabled = (stepNum === 1);
+            if (stepNum === 4) {
+                document.getElementById('next-btn').innerText = "Simülasyonu Bitir";
+                document.getElementById('next-btn').className = "px-4 py-2 text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition shadow-sm";
+            } else {
+                document.getElementById('next-btn').innerText = "İleri →";
+                document.getElementById('next-btn').className = "px-4 py-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg transition shadow-sm";
+            }
+
+            document.getElementById('step-indicator').innerText = `Aşama ${stepNum} / 4`;
+
+            // Grafik Sekmesiyse veya Laboratuvarsa Grafik Çizimini Tetikle
+            setTimeout(renderCharts, 50);
+
+            // MathJax Matematik Formüllerini Yenile
+            if (typeof MathJax !== 'undefined') {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < 4) {
+                goToStep(currentStep + 1);
+            } else {
+                // Son adımdaysa başa ya da test sayfasına yönlendir
+                goToStep(3);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                goToStep(currentStep - 1);
+            }
+        }
+
+        // Genel Render Yöneticisi
+        function renderCharts() {
+            if (currentStep === 2) {
+                if (activeTab === 'bar') {
+                    drawBarChart();
+                } else {
+                    drawScatterChart('scatter-svg-wrapper', 290);
+                }
+            } else if (currentStep === 4) {
+                drawScatterChart('scatter-svg-wrapper-lab', 230);
+            }
+            updateStatistics();
+        }
+
+        function switchTab(tab) {
+            activeTab = tab;
+            const btnBar = document.getElementById('btn-bar');
+            const btnScatter = document.getElementById('btn-scatter');
+            const containerBar = document.getElementById('chart-bar-container');
+            const containerScatter = document.getElementById('chart-scatter-container');
+            
+            if (tab === 'bar') {
+                btnBar.className = "px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-sm transition";
+                btnScatter.className = "px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-800 transition";
+                containerBar.classList.remove('hidden');
+                containerScatter.classList.add('hidden');
+            } else {
+                btnScatter.className = "px-3 py-1.5 text-xs font-semibold rounded-md bg-white text-slate-800 shadow-sm transition";
+                btnBar.className = "px-3 py-1.5 text-xs font-semibold rounded-md text-slate-600 hover:text-slate-800 transition";
+                containerScatter.classList.remove('hidden');
+                containerScatter.classList.add('flex');
+                containerBar.classList.add('hidden');
+            }
+            renderCharts();
+        }
+
+        function togglePlayer(id) {
+            const p = players.find(x => x.id === id);
+            if (p) {
+                p.active = !p.active;
+                renderCharts();
+            }
+        }
+
+        // İstatistik Alanını ve Değişken İlişki Sınıflamasını Güncelleme
+        function updateStatistics() {
+            const activeData = players.filter(p => p.active);
+            const n = activeData.length;
+            const r = calculatePearson(activeData);
+            
+            // Step 2 İstatistikleri
+            const statsN = document.getElementById('stats-n');
+            const statsR = document.getElementById('stats-r');
+            const statsDesc = document.getElementById('stats-desc');
+            
+            if (statsN) statsN.innerText = n;
+            if (statsR) statsR.innerText = r.toFixed(3);
+            
+            // Step 4 İstatistikleri (Veri Laboratuvarı)
+            const labN = document.getElementById('lab-stats-n');
+            const labR = document.getElementById('lab-stats-r');
+            const labDesc = document.getElementById('lab-stats-desc');
+            
+            if (labN) labN.innerText = n;
+            if (labR) labR.innerText = r.toFixed(3);
+            
+            let desc = "";
+            if (n < 2) {
+                desc = "Yetersiz Veri";
+            } else {
+                const absR = Math.abs(r);
+                let strength = "";
+                let direction = r > 0 ? "Pozitif Yönlü" : "Negatif Yönlü";
+                
+                if (absR >= 0.75) strength = "Güçlü Doğrusal İlişki";
+                else if (absR >= 0.4) strength = "Orta Düzey Doğrusal İlişki";
+                else if (absR >= 0.15) strength = "Zayıf Doğrusal İlişki";
+                else {
+                    strength = "İlişkisiz (Anlamsız)";
+                    direction = "";
+                }
+                
+                desc = `${direction} ${strength}`;
+            }
+            
+            if (statsDesc) statsDesc.innerText = desc;
+            if (labDesc) labDesc.innerText = desc;
+        }
+
+        function toggleOutliers() {
+            showOutliers = !showOutliers;
+            const btn = document.getElementById('toggle-outliers-btn');
+            
+            players.forEach(p => {
+                if (p.outlier) {
+                    p.active = showOutliers;
+                }
+            });
+            
+            if (showOutliers) {
+                btn.innerText = "Aykırı Gözlemleri Çıkar";
+                btn.className = "bg-white text-indigo-950 hover:bg-slate-100 font-bold text-xs px-4 py-2.5 rounded-lg shadow transition";
+            } else {
+                btn.innerText = "Aykırı Gözlemleri Geri Yükle";
+                btn.className = "bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs px-4 py-2.5 rounded-lg shadow transition";
+            }
+            renderCharts();
+        }
+
+        function resetData() {
+            players = JSON.parse(JSON.stringify(initialPlayers));
+            showOutliers = true;
+            const btn = document.getElementById('toggle-outliers-btn');
+            if (btn) {
+                btn.innerText = "Aykırı Gözlemleri Çıkar";
+                btn.className = "bg-white text-indigo-950 hover:bg-slate-100 font-bold text-xs px-4 py-2.5 rounded-lg shadow transition";
+            }
+            renderCharts();
+        }
+
+        // Soru/Görev Sekmeleri Geçişi
+        function switchMission(num) {
+            document.getElementById('mission-1-content').classList.add('hidden');
+            document.getElementById('mission-2-content').classList.add('hidden');
+            document.getElementById('mission-3-content').classList.add('hidden');
+            
+            document.getElementById('tab-m1').className = "px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 shrink-0";
+            document.getElementById('tab-m2').className = "px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 shrink-0";
+            document.getElementById('tab-m3').className = "px-4 py-2.5 text-xs font-semibold border-b-2 border-transparent text-slate-500 hover:text-slate-800 shrink-0";
+            
+            document.getElementById(`mission-${num}-content`).classList.remove('hidden');
+            document.getElementById(`tab-m${num}`).className = "px-4 py-2.5 text-xs font-bold border-b-2 border-indigo-600 text-indigo-600 shrink-0";
+        }
+
+        function selectOption(missionNum, option) {
+            selectedAnswers[`m${missionNum}`] = option;
+        }
+
+        // Kazanım Testi Cevap Kontrolcüsü
+        function checkAnswer(num) {
+            const fdb = document.getElementById(`m${num}-feedback`);
+            fdb.classList.remove('hidden');
+            
+            if (num === 1) {
+                const ans = selectedAnswers.m1;
+                if (!ans) {
+                    fdb.className = "p-3.5 rounded-xl border bg-amber-50 border-amber-200 text-amber-800 text-xs font-bold";
+                    fdb.innerHTML = "⚠️ Lütfen bir seçeneği işaretleyin.";
+                    return;
+                }
+                if (ans === 'B') {
+                    fdb.className = "p-3.5 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800 text-xs leading-relaxed";
+                    fdb.innerHTML = `<strong>🎉 Harika! Bilimsel Temellendirme Başarılı.</strong><br>
+                    İki nicel değişken arasındaki ilişkiye karar verirken tekil gözlemlere odaklanmak yerine serpme diyagramının genel formuna ve hesaplanan $r \\approx 0.72$ korelasyon katsayısına bakılır. Bu güçlü ve pozitif yönlü ilişki, kararın istatistiksel zeminini tam olarak doğrular.`;
+                } else {
+                    fdb.className = "p-3.5 rounded-xl border bg-rose-50 border-rose-200 text-rose-800 text-xs leading-relaxed";
+                    fdb.innerHTML = `<strong>❌ Yanlış Gerekçelendirme.</strong><br>
+                    A seçeneği tekil münferit gözlemlere dayanarak karar almaktadır (hatalıdır). C seçeneği ise veri setinde 19. oyuncu gibi aykırı değerler olmasına rağmen mükemmel bir ilişki olduğunu iddia eder, bu durum hatalıdır.`;
+                }
+            } else if (num === 2) {
+                const ans = selectedAnswers.m2;
+                if (!ans) {
+                    fdb.className = "p-3.5 rounded-xl border bg-amber-50 border-amber-200 text-amber-800 text-xs font-bold";
+                    fdb.innerHTML = "⚠️ Lütfen bir seçeneği işaretleyin.";
+                    return;
+                }
+                if (ans === 'C') {
+                    fdb.className = "p-3.5 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800 text-xs leading-relaxed";
+                    fdb.innerHTML = `<strong>🎉 Doğru Tespit! Hata ve Yanlılığı Yakaladınız.</strong><br>
+                    İstatistikte en çok yapılan hatalardan biri (tıpkı Burak'ın gelir-deneyim konuşmasındaki aceleci genellemesi gibi), tüm grubun eğilimini hiçe sayarak sadece gözümüze çarpan tek bir "aykırı değere" (münferit duruma) dayanarak tüm sistemi çürütmeye çalışmaktır. 19. oyuncu istisnai bir örnektir ancak 20 kişilik grubun genelinde oyun süresi ile harcama arasında net pozitif bir ilişki vardır.`;
+                } else {
+                    fdb.className = "p-3.5 rounded-xl border bg-rose-50 border-rose-200 text-rose-800 text-xs leading-relaxed";
+                    fdb.innerHTML = `<strong>❌ Tekrar Deneyin.</strong><br>
+                    Yöneticinin temel hatası nicel ölçümle veya doğrusal olmama durumlarıyla ilgili değildir; asıl hata, tekil bir istisnaya bakarak tüm grup hakkında aceleci genelleme (tümevarım hatası) yapmasıdır.`;
+                }
+            } else if (num === 3) {
+                const c1 = selectedAnswers.m3.c1;
+                const c2 = selectedAnswers.m3.c2;
+                const c3 = selectedAnswers.m3.c3;
+                
+                if (c1 === null || c2 === null || c3 === null) {
+                    fdb.className = "p-3.5 rounded-xl border bg-amber-50 border-amber-200 text-amber-800 text-xs font-bold";
+                    fdb.innerHTML = "⚠️ Lütfen tüm iddialar için 'Kabul Et' veya 'Çürüt' seçimlerini tamamlayın.";
+                    return;
+                }
+                
+                if (c1 === true && c2 === false && c3 === true) {
+                    fdb.className = "p-3.5 rounded-xl border bg-emerald-50 border-emerald-200 text-emerald-800 text-xs leading-relaxed";
+                    fdb.innerHTML = `<strong>🎉 Muazzam! Tüm tezleri başarıyla sınıflandırdınız.</strong><br><br>
+                    1. <strong>İddia I (KABUL):</strong> Pozitif yönlü ilişki genel ortalamada harcamaları artıracaktır.<br>
+                    2. <strong>İddia II (ÇÜRÜT):</strong> $r = 0.72$ mükemmel bir korelasyon ($r=1.0$) değildir, sapmalar mevcuttur. Korelasyon olasılıksal bir eğilim gösterir, deterministik kesinlik sunmaz.<br>
+                    3. <strong>İddia III (KABUL):</strong> Aykırı gözlemler çıktığında veri çok daha doğrusal hale gelir ve $r \\approx 0.90$ olur.`;
+                } else {
+                    fdb.className = "p-3.5 rounded-xl border bg-rose-50 border-rose-200 text-rose-800 text-xs leading-relaxed";
+                    fdb.innerHTML = `<strong>❌ Sınıflandırmada Hatalar Mevcut.</strong><br>
+                    Lütfen iddiaları yeniden gözden geçirin. Özellikle İddia II'de mükemmel bir doğrusal ilişkiden ($r = 1.0$) bahsedildiğine, İddia III'te ise aykırı değerlerin etkisine dikkat edin.`;
+                }
+            }
+            if (typeof MathJax !== 'undefined') {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function setClaimSelection(claimNum, choice) {
+            selectedAnswers.m3[`c${claimNum}`] = choice;
+            
+            const btnT = document.getElementById(`btn-claim${claimNum}-t`);
+            const btnF = document.getElementById(`btn-claim${claimNum}-f`);
+            
+            if (choice) {
+                btnT.className = "px-3 py-1.5 border rounded-md text-[10px] font-bold bg-emerald-600 text-white border-emerald-600 shadow-sm transition";
+                btnF.className = "px-3 py-1.5 border rounded-md text-[10px] font-bold bg-white text-slate-700 hover:bg-rose-50 hover:border-rose-500 transition";
+            } else {
+                btnF.className = "px-3 py-1.5 border rounded-md text-[10px] font-bold bg-rose-600 text-white border-rose-600 shadow-sm transition";
+                btnT.className = "px-3 py-1.5 border rounded-md text-[10px] font-bold bg-white text-slate-700 hover:bg-emerald-50 hover:border-emerald-500 transition";
+            }
+        }
+
+        function updateLabLabels() {
+            const x = document.getElementById('input-x').value;
+            const y = document.getElementById('input-y').value;
+            
+            document.getElementById('label-x').innerText = `Seçilen: ${x} Dakika`;
+            document.getElementById('label-y').innerText = `Seçilen: ${y} TL`;
+        }
+
+        // Yeni Gözlem Ekleyen ve Canlı Grafiği Aynı Anda Güncelleyen Fonksiyon
+        function addNewPoint() {
+            const xVal = parseInt(document.getElementById('input-x').value);
+            const yVal = parseInt(document.getElementById('input-y').value);
+            
+            const nextId = players.length + 1;
+            const newPlayer = {
+                id: nextId,
+                name: `${nextId}. Kişi`,
+                x: xVal,
+                y: yVal,
+                active: true,
+                outlier: (xVal > 50 && yVal < 100) || (xVal < 15 && yVal > 400)
+            };
+            
+            players.push(newPlayer);
+            renderCharts();
+        }
+    </script>
+</body>
+</html>

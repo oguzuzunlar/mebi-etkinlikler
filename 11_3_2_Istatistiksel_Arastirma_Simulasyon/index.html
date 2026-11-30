@@ -1,0 +1,1236 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>İstatistiksel Araştırma Süreci Simülasyonu</title>
+    <!-- Tailwind CSS ve Chart.js kütüphaneleri -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // Tailwind'in sınıf tabanlı karanlık modunu aktif etme
+        tailwind.config = {
+            darkMode: 'class'
+        }
+    </script>
+    <style>
+        /* İtalik karakterlerin ve yazı tiplerinin tamamen kaldırılması */
+        * {
+            font-style: normal !important;
+        }
+
+        /* ===== TEMA DEĞİŞKENLERİ ===== */
+        :root {
+            --bg-primary: #f8fafc; /* slate-50 */
+            --bg-secondary: #ffffff;
+            --bg-card: #f1f5f9; /* slate-100 */
+            --text-primary: #0f172a; /* slate-900 */
+            --text-secondary: #475569; /* slate-600 */
+            --accent: #4f46e5; /* indigo-600 */
+            --border: #cbd5e1; /* slate-300 */
+            --shadow: rgba(0, 0, 0, 0.05);
+        }
+
+        html.dark {
+            --bg-primary: #0f172a; /* slate-900 */
+            --bg-secondary: #1e293b; /* slate-800 */
+            --bg-card: #0f172a;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8; /* slate-400 */
+            --accent: #818cf8; /* indigo-400 */
+            --border: #334155; /* slate-700 */
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        /* Yardım penceresinin içindeki yazıların karanlık modda görünmesini garanti altına alma */
+        html.dark #helpContent, 
+        html.dark #helpContent * {
+            color: #f1f5f9 !important;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .custom-card {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px var(--shadow);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        /* DiyalogOverlay Stilleri */
+        .dialog-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(4px);
+        }
+
+        .dialog-box {
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            max-width: 650px;
+            width: 90%;
+            max-height: 80vh;
+            border-radius: 16px;
+            padding: 24px;
+            overflow-y: auto;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col" id="app-body">
+
+    <!-- Giriş Bilgilendirme Ekranı (Onboarding Dialog) -->
+    <div class="dialog-overlay" id="introDialog">
+        <div class="dialog-box">
+            <h2 class="text-xl font-bold text-indigo-600 mb-3">🎯 İstatistiksel Araştırma Süreci Simülasyonu İçin Bilgilendirme</h2>
+            <div class="text-sm space-y-4 text-slate-600 dark:text-slate-300">
+                <p>Bu simülasyon, başkalarının sunduğu iki nicel değişken arasındaki ilişkiyi ve bu ilişkiye dayalı tahminleri eleştirel bir gözle sorgulamanıza yardımcı olmak amacıyla tasarlanmıştır.</p>
+                
+                <div>
+                    <h3 class="font-bold text-slate-800 dark:text-white mb-2">🌍 Simülasyon Aşamaları ve Öğrenme Hedefleri</h3>
+                    <ul class="list-disc list-inside space-y-2">
+                        <li><strong>1. Aşama (Doğruluk ve Güvenilirlik):</strong> Kişi sayısının ve tarafsız örneklemin veri güvenirliği üzerindeki etkisini sürgü ile test etme.</li>
+                        <li><strong>2. Aşama (İlişki ve Korelasyon):</strong> E-ticaret verileri üzerinden oluşturulan serpme diyagramında, doğrusal ilişki gücünü gösteren <strong>korelasyon katsayısını</strong> ve ortalamalar ekseniyle hesaplanan <strong>Bölgelere Göre Sayım Oranı'nı (BSO)</strong> inceleme; uç değerlerin saptırıcı etkisini görme.</li>
+                        <li><strong>3. Aşama (Ani Düşüş ve Tahmin):</strong> Turizm geliri zaman serisinde 2020 yılı salgını gibi geçici kriz dönemlerini tahmine dahil edip etmeme tercihiyle geleceğe yönelik daha tutarlı hedef tahminleri oluşturma.</li>
+                        <li><strong>4. Aşama (DeğerlendirmeSoruları):</strong> Çoktan seçmeli anında dönüt veren test modülüyle kazanımları değerlendirme.</li>
+                    </ul>
+                </div>
+
+                <div class="bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 p-3 rounded-r-lg">
+                    <strong class="text-amber-800 dark:text-amber-400 block mb-1">⚠️ Önemli Eğitici Bilgi Notu</strong>
+                    <p class="text-xs text-amber-700 dark:text-amber-300 leading-relaxed">Bu simülasyonda kullanılan tüm sayısal veriler ve hesaplamalar, ilgili istatistiksel süreçleri ve yorumlama becerilerini denemeniz ve öğrenmeniz amacıyla matematiksel modellerle üretilmiştir. Gerçek saha sonuçları çok daha fazla değişkenlerden etkilenebilir.</p>
+                </div>
+            </div>
+            <div class="flex justify-end mt-6">
+                <button onclick="closeIntro()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-6 rounded-lg text-sm transition">
+                    Simülasyonu Başlat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ortak Sorgulama / Yardım Diyalog Kutusu -->
+    <div class="dialog-overlay hidden" id="helpDialog">
+        <div class="dialog-box">
+            <h2 class="text-lg font-bold text-indigo-600 mb-3" id="helpTitle">İstatistiksel Detay</h2>
+            <div class="text-xs md:text-sm text-slate-600 dark:text-slate-300 leading-relaxed space-y-3" id="helpContent">
+                <!-- İçerik dinamik olarak yüklenecektir -->
+            </div>
+            <div class="flex justify-end mt-6">
+                <button onclick="closeHelp()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 px-5 rounded-lg text-xs md:text-sm transition">
+                    Kapat
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Üst Başlık ve Tema Değiştirici -->
+    <header class="bg-indigo-900 text-white py-4 md:py-6 shadow-md">
+        <div class="container mx-auto px-4 flex justify-between items-center max-w-5xl">
+            <div class="text-left">
+                <h1 class="text-xl md:text-3xl font-bold tracking-tight">İstatistiksel Araştırma Süreci</h1>
+                <p class="text-indigo-200 mt-1 text-xs md:text-sm">Nicel Değişkenlerin İlişkililiğini ve Tahminleri Eleştirel Sorgulama</p>
+            </div>
+            <button onclick="toggleTheme()" id="theme-btn" class="bg-indigo-850 hover:bg-indigo-800 border border-indigo-750 px-3 py-1.5 rounded-lg text-xs md:text-sm font-semibold transition">
+                🌙 Gece Teması
+            </button>
+        </div>
+    </header>
+
+    <!-- Navigasyon Sekmeleri (Aşamalar) -->
+    <div class="bg-white border-b border-slate-200 sticky top-0 z-50 shadow-sm dark:bg-slate-800 dark:border-slate-700">
+        <div class="container mx-auto px-4 max-w-5xl">
+            <nav class="flex justify-between md:justify-center space-x-1 md:space-x-8 py-3 overflow-x-auto" id="tab-nav">
+                <button onclick="switchTab('tab1')" id="nav-tab1" class="tab-btn whitespace-nowrap px-3 py-2 text-xs md:text-sm font-semibold rounded-lg text-indigo-600 bg-indigo-50 border-b-2 border-indigo-600 dark:bg-indigo-900/30 transition-all">
+                    1. Aşama: Doğruluk ve Güvenilirlik
+                </button>
+                <button onclick="switchTab('tab2')" id="nav-tab2" class="tab-btn whitespace-nowrap px-3 py-2 text-xs md:text-sm font-semibold rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-50 dark:text-slate-300 transition-all">
+                    2. Aşama: İlişki ve Korelasyon
+                </button>
+                <button onclick="switchTab('tab3')" id="nav-tab3" class="tab-btn whitespace-nowrap px-3 py-2 text-xs md:text-sm font-semibold rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-50 dark:text-slate-300 transition-all">
+                    3. Aşama: Ani Düşüş ve Tahmin
+                </button>
+                <button onclick="switchTab('tab4')" id="nav-tab4" class="tab-btn whitespace-nowrap px-3 py-2 text-xs md:text-sm font-semibold rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-50 dark:text-slate-300 transition-all">
+                    4. Aşama: Değerlendirme Soruları
+                </button>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="container mx-auto px-4 py-6 flex-grow max-w-5xl">
+
+        <!-- Eğitici Amaçlı Üretilen Veri Kalıcı Bildirimi -->
+        <div class="bg-amber-50 dark:bg-amber-900/20 border-l-4 border-amber-500 p-3 rounded-r-lg mb-6 text-xs text-amber-700 dark:text-amber-300 flex justify-between items-center">
+            <span><strong>💡 Eğitici Bilgilendirme:</strong> Bu simülasyondaki veriler, ders içi eleştirel sorgulama becerilerini pekiştirmek için matematiksel modeller ile simüle edilmiştir.</span>
+        </div>
+
+        <!-- 1. AŞAMA -->
+        <section id="tab1" class="tab-content active custom-card p-4 md:p-6 rounded-2xl">
+            <div class="border-b border-slate-100 dark:border-slate-700 pb-4 mb-6">
+                <span class="bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-200 text-xs font-bold px-3 py-1 rounded-full uppercase">Örneklem ve Doğruluk</span>
+                <h2 class="text-xl md:text-2xl font-bold mt-2 text-slate-800 dark:text-white">1. Aşama: Verilerin Doğruluğunu ve Güvenilirliğini Sorgulama</h2>
+                
+                <!-- Genişletilmiş Araştırma Detayları Paneli -->
+                <div class="mt-4 p-4 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200 dark:border-slate-700 space-y-4">
+                    <div class="border-b border-slate-200 dark:border-slate-700 pb-3">
+                        <span class="inline-block bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 text-[10px] md:text-xs px-2.5 py-1 rounded font-bold mb-2">🔍 Ferdi'nin Araştırma Detayı</span>
+                        <p class="text-xs md:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                            Ferdi, teknolojinin gençlerin yaşam kalitesi üzerindeki etkilerini merak etmektedir. Özellikle uyku düzensizlikleri ve yorgunluk şikayetlerinin arkasında ekran sürelerinin yattığını varsaymaktadır. Bu doğrultuda, <strong>"Dijital ekran kullanım süresi ile günlük uyku süresi arasında nasıl bir ilişki vardır?"</strong> sorusunu araştırmak için bir sosyal medya platformunda anket başlatmıştır. Ancak ulaştığı katılımcıların sadece sosyal medyayı aktif kullanan belirli bir kitleyle sınırlı olmasının, araştırmayı ne derece taraflı hale getireceğini ve genel gençlik popülasyonunu temsil edip edemeyeceğini sorgulamaktadır.
+                        </p>
+                    </div>
+                    <div>
+                        <span class="inline-block bg-indigo-100 dark:bg-indigo-900/50 text-indigo-800 dark:text-indigo-200 text-[10px] md:text-xs px-2.5 py-1 rounded font-bold mb-2">🔍 Semih'in Araştırma Detayı</span>
+                        <p class="text-xs md:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+                            Semih, iş hayatında yüksek gelire ulaşmanın sırrını aramaktadır. Kendi teorisine göre, <strong>"Gelir seviyesinin yüksek olması için önemli olan hangi işte çalıştığın değil, aynı iş yerinde kaç yıl çalıştığındır."</strong> hipotezini savunmaktadır. Semih, bu hipotezini doğrulamak için kolayına gelen bir yöntemi seçmiş; sadece kendi apartman bloğunda yaşayan 20 komşusuna gidip çalışma yılları ve gelir düzeylerini sormuştur. Komşularından 18'inin teorisini doğrulaması üzerine iddiasını kanıtladığını düşünmektedir. Ancak Semih, apartmanındaki bu dar ve rastgele seçilmemiş örneklemin tüm ülke ekonomisindeki gelir dağılımını temsil etmekte ne kadar yetersiz olduğunu göz ardı etmektedir.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Giriş Parametreleri -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200 dark:border-slate-700">
+                    
+                    <!-- Sürgü/Kontrol Etkileşim Rehberi -->
+                    <div class="mb-4 p-3 bg-indigo-50/50 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-800 rounded-lg text-xs leading-relaxed text-indigo-950 dark:text-indigo-200">
+                        <strong class="block mb-1">💡 Nasıl Kullanılır ve Amaç Nedir?</strong>
+                        "Seçilen Yöntem" açılır menüsünü değiştirip "Katılımcı Sayısı" sürgüsünü sağa-sola kaydırarak; kişi sayısının ve seçim şeklinin, verilerin tahmini hata payını ve genel doğruluk seviyesini nasıl doğrudan etkilediğini keşfedin.
+                    </div>
+
+                    <h3 class="font-bold text-sm md:text-base mb-4 flex items-center gap-2">🔍 Veri Toplama Şekli</h3>
+                    
+                    <div class="mb-5">
+                        <label class="block text-xs md:text-sm font-medium mb-2">Seçilen Yöntem</label>
+                        <select id="sampling-method" class="w-full bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-xs md:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-850 dark:text-slate-100" onchange="updateStage1()">
+                            <option value="biased">Apartmanda ulaşılan 20 kişi ile konuşmak (Semih'in yöntemi)</option>
+                            <option value="random">Rastgele seçilmiş çok sayıda kişi ile görüşmek (Ferdi'nin yöntemi)</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-5">
+                        <div class="flex justify-between text-xs md:text-sm font-medium mb-2">
+                            <span>Katılımcı Sayısı</span>
+                            <span id="sample-size-val" class="text-indigo-600 dark:text-indigo-400 font-bold">20</span>
+                        </div>
+                        <input type="range" id="sample-size" min="10" max="1000" step="10" value="20" class="w-full accent-indigo-600" oninput="updateStage1()">
+                        <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                            <span>n = 10 (Az)</span>
+                            <span>n = 1000 (Çok)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bulgular -->
+                <div class="flex flex-col justify-between border border-slate-200 dark:border-slate-700 rounded-xl p-4 md:p-5">
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="font-bold text-sm md:text-base">📊 Raporun Güvenilirlik Çıktısı</h3>
+                            <button onclick="showHelp(1)" class="w-6 h-6 rounded-full bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/50 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-300 font-bold text-xs flex items-center justify-center transition" title="Hesaplama ve Güvenilirlik Açıklaması">?</button>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <div class="flex justify-between text-xs font-semibold mb-1">
+                                <span>Raporun Doğruluk Derecesi:</span>
+                                <span id="reliability-status" class="text-red-500 font-bold">Çok Düşük (%15)</span>
+                            </div>
+                            <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-3">
+                                <div id="reliability-bar" class="bg-red-500 h-3 rounded-full transition-all duration-300" style="width: 15%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4 flex justify-between items-center bg-slate-50 dark:bg-slate-800/40 p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <span class="text-xs md:text-sm font-medium text-slate-500 dark:text-slate-400">Yanıltıcılık Oranı:</span>
+                            <span id="margin-of-error" class="text-sm md:text-lg font-bold">Yüksek (± %22,4)</span>
+                        </div>
+
+                        <div class="bg-indigo-50 dark:bg-indigo-950/30 border-l-4 border-indigo-500 p-3.5 rounded-r-lg">
+                            <p id="stage1-comment" class="text-xs text-indigo-900 dark:text-indigo-200 leading-relaxed">
+                                Sadece apartmandaki 20 komşu ile konuşmak, tüm gruptaki bireyleri doğru temsil edemez. Bu verilerden yola çıkarak yapılan çıkarımlar yanıltıcı olabilir.
+                            </p>
+                        </div>
+                    </div>
+
+                    <button onclick="switchTab('tab2')" class="mt-6 bg-indigo-600 hover:bg-indigo-700 text-white text-xs md:text-sm font-semibold py-2.5 px-4 rounded-lg transition shadow-sm self-end">
+                        Sonraki Aşamaya Geç →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. AŞAMA (KORELASYON & BSO ENTEGRASYONU & OK SİMGELİ EKSENLER) -->
+        <section id="tab2" class="tab-content custom-card p-4 md:p-6 rounded-2xl">
+            <div class="border-b border-slate-100 dark:border-slate-700 pb-4 mb-6">
+                <span class="bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-200 text-xs font-bold px-3 py-1 rounded-full uppercase">Korelasyon ve Serpme Diyagramı</span>
+                <h2 class="text-xl md:text-2xl font-bold mt-2 text-slate-800 dark:text-white">2. Aşama: İki Değişken Arasındaki İlişkiyi Değerlendirme</h2>
+                
+                <!-- Grafik Oluşturulma Amacı Kartı -->
+                <div class="mt-4 p-4 bg-emerald-50 dark:bg-emerald-950/20 border-l-4 border-emerald-500 rounded-r-xl">
+                    <h3 class="text-xs md:text-sm font-bold text-emerald-800 dark:text-emerald-400 mb-1 flex items-center gap-1.5">
+                        📊 Grafiğin Oluşturulma Amacı:
+                    </h3>
+                    <p class="text-xs text-emerald-700 dark:text-emerald-300 leading-relaxed">
+                        Bu serpme diyagramı, bir e-ticaret platformunda rastgele seçilen müşterilerin <strong>reklam izleme süreleri (dakika)</strong> ile yaptıkları <strong>alışveriş miktarları (TL)</strong> arasındaki doğrusal ilişkinin varlığını, yönünü ve gücünü görselleştirmek amacıyla oluşturulmuştur. Grafik üzerindeki kesikli kırmızı hatlar değişkenlerin aritmetik ortalamalarını göstererek düzlemi 4 eşit bölgeye ayırır. Böylece hem <strong>korelasyon katsayısı</strong> hem de <strong>Bölgelere Göre Sayım Oranı (BSO)</strong> ile veri dağılımını analiz edebilir, uç değerlerin genel eğilimi nasıl saptırdığını gözlemleyebilirsiniz.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Parametreler, Korelasyon ve BSO Paneli -->
+                <div class="md:col-span-1 bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col justify-between space-y-4 text-slate-800 dark:text-slate-200">
+                    <div>
+                        <!-- Sürgü/Kontrol Etkileşim Rehberi -->
+                        <div class="mb-4 p-3 bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800 rounded-lg text-xs leading-relaxed text-emerald-950 dark:text-emerald-200">
+                            <strong class="block mb-1">💡 Nasıl Kullanılır ve Amaç Nedir?</strong>
+                            "19. Kişinin Verisini Dahil Et" onay kutusunu açıp kapatarak; genel doğrusal kurala uymayan tekil bir uç değerin, grafik üzerindeki kırmızı kesikli ortalama çizgilerini nasıl kaydırdığını, BSO bölge sayımlarını ve korelasyon katsayısını nasıl saptırdığını inceleyin.
+                        </div>
+
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="font-bold text-sm md:text-base">⚙️ Parametreler</h3>
+                            <button onclick="showHelp(2)" class="w-6 h-6 rounded-full bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/50 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-300 font-bold text-xs flex items-center justify-center transition" title="Korelasyon Katsayısı Hesaplama Bilgisi">?</button>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-3 leading-relaxed">Ortalama çizgileri grafikte kesikli kırmızı hatlar ile gösterilmiştir. 19. kişiyi ekleyip çıkararak bölgelerdeki ve katsayılardaki kaymayı izleyin.</p>
+                        
+                        <label class="relative flex items-center p-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-750 transition text-slate-800 dark:text-slate-200">
+                            <input type="checkbox" id="toggle-outlier" class="sr-only peer" onchange="updateStage2()">
+                            <div class="w-9 h-5 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[18px] after:left-[14px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-600"></div>
+                            <span class="ml-3 text-xs font-semibold">19. Kişinin Verisini Dahil Et</span>
+                        </label>
+                    </div>
+
+                    <!-- Korelasyon Çıktısı -->
+                    <div class="pt-3 border-t border-slate-200 dark:border-slate-700">
+                        <div class="text-xs text-slate-500 dark:text-slate-400">Korelasyon Katsayısı:</div>
+                        <div class="flex items-baseline space-x-2 mt-1 flex-wrap">
+                            <span id="corr-val" class="text-2xl md:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">0,694</span>
+                            <span id="corr-interpretation" class="text-[10px] md:text-xs font-semibold text-slate-500 dark:text-slate-400">(Pozitif İlişki)</span>
+                        </div>
+                    </div>
+
+                    <!-- BSO Çıktı Paneli -->
+                    <div class="pt-3 border-t border-slate-200 dark:border-slate-700">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-xs font-semibold text-slate-700 dark:text-slate-300">Bölgelere Göre Sayım Oranı (BSO):</span>
+                            <button onclick="showHelp(5)" class="w-5 h-5 rounded-full bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-300 font-bold text-[10px] flex items-center justify-center transition" title="BSO Detay Bilgisi">?</button>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-[10px] mb-3">
+                            <div class="bg-white dark:bg-slate-800 p-1.5 rounded border border-slate-200 dark:border-slate-700 flex justify-between text-slate-700 dark:text-slate-300">
+                                <span>1. Bölge (Sağ Üst):</span>
+                                <span id="bso-n1" class="font-bold text-slate-900 dark:text-white">0</span>
+                            </div>
+                            <div class="bg-white dark:bg-slate-800 p-1.5 rounded border border-slate-200 dark:border-slate-700 flex justify-between text-slate-700 dark:text-slate-300">
+                                <span>2. Bölge (Sol Üst):</span>
+                                <span id="bso-n2" class="font-bold text-slate-900 dark:text-white">0</span>
+                            </div>
+                            <div class="bg-white dark:bg-slate-800 p-1.5 rounded border border-slate-200 dark:border-slate-700 flex justify-between text-slate-700 dark:text-slate-300">
+                                <span>3. Bölge (Sol Alt):</span>
+                                <span id="bso-n3" class="font-bold text-slate-900 dark:text-white">0</span>
+                            </div>
+                            <div class="bg-white dark:bg-slate-800 p-1.5 rounded border border-slate-200 dark:border-slate-700 flex justify-between text-slate-700 dark:text-slate-300">
+                                <span>4. Bölge (Sağ Alt):</span>
+                                <span id="bso-n4" class="font-bold text-slate-900 dark:text-white">0</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between items-center bg-white dark:bg-slate-800 p-2 rounded border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200">
+                            <span class="font-medium">Hesaplanan BSO Değeri:</span>
+                            <span id="bso-val" class="font-extrabold text-indigo-600 dark:text-indigo-400 text-sm">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grafik Alanı -->
+                <div class="md:col-span-2 border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex flex-col">
+                    <h3 class="font-bold text-sm md:text-base mb-3 text-slate-800 dark:text-white">📈 Serpme Diyagramı</h3>
+                    <div class="flex-grow min-h-[250px] md:min-h-[300px] relative">
+                        <canvas id="scatterChart"></canvas>
+                    </div>
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mt-4 text-[10px] text-slate-400">
+                        <span>Yatay Eksen (x): Alışveriş Miktarı (TL) | Dikey Eksen (y): Reklam İzleme Süresi (Dakika)</span>
+                        <button onclick="switchTab('tab3')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-4 rounded-lg transition shadow-sm self-stretch sm:self-auto text-center">
+                            Sonraki Aşama →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. AŞAMA -->
+        <section id="tab3" class="tab-content custom-card p-4 md:p-6 rounded-2xl">
+            <div class="border-b border-slate-100 dark:border-slate-700 pb-4 mb-6">
+                <span class="bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-200 text-xs font-bold px-3 py-1 rounded-full uppercase">Ziyaretçi Sayısı ve Turizm Geliri</span>
+                <h2 class="text-xl md:text-2xl font-bold mt-2 text-slate-800 dark:text-white">3. Aşama: 2020 Yılındaki Ani Düşüşün Gelecek Tahminine Etkisi</h2>
+                
+                <!-- Grafik Oluşturulma Amacı Kartı -->
+                <div class="mt-4 p-4 bg-amber-50 dark:bg-amber-950/20 border-l-4 border-amber-500 rounded-r-xl">
+                    <h3 class="text-xs md:text-sm font-bold text-amber-800 dark:text-amber-400 mb-1 flex items-center gap-1.5">
+                        📊 Grafiğin Oluşturulma Amacı:
+                    </h3>
+                    <p class="text-xs text-amber-700 dark:text-amber-300 leading-relaxed">
+                        Bu sütun grafiği, bir ülkenin 2012-2024 yılları arasındaki yıllık turizm gelirlerini göstermek ve bu geçmiş verilere dayanarak <strong>2025 yılı için gerçekçi bir hedef tahmini</strong> oluşturmak amacıyla hazırlanmıştır. Grafik yardımıyla, 2020 yılındaki küresel salgın gibi geçici ve olağanüstü bir kriz döneminin yarattığı ani düşüşün, geleceğe yönelik yapılan istatistiksel tahminleri nasıl yapay bir şekilde aşağı çekip saptırdığını karşılaştırmalı olarak analiz edebilirsiniz.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Kontroller -->
+                <div class="md:col-span-1 bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200 dark:border-slate-700 flex flex-col justify-between">
+                    <div>
+                        <!-- Sürgü/Kontrol Etkileşim Rehberi -->
+                        <div class="mb-4 p-3 bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 rounded-lg text-xs leading-relaxed text-amber-950 dark:text-amber-200">
+                            <strong class="block mb-1">💡 Nasıl Kullanılır ve Amaç Nedir?</strong>
+                            Aşağıdaki radyo butonlarını kullanarak 2020 yılındaki ani ve geçici düşüş değerini tahmine dahil edip etmemeyi seçin. Bu seçimin, 2025 yılı gelecek hedef tahminininasıl yapay bir şekilde kötümserleştirdiğini veya tutarlı kıldığını keşfedin.
+                        </div>
+
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="font-bold text-sm md:text-base">📉 Tahmin Tercihi</h3>
+                            <button onclick="showHelp(3)" class="w-6 h-6 rounded-full bg-indigo-100 hover:bg-indigo-200 dark:bg-indigo-900/50 dark:hover:bg-indigo-900 text-indigo-600 dark:text-indigo-300 font-bold text-xs flex items-center justify-center transition" title="Zaman Serisi ve Tahmin Açıklaması">?</button>
+                        </div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4 leading-relaxed">2020 yılında yaşanan küresel salgın, verilerde ani ve geçici bir düşüşe sebep olmuştur. Gelecek tahminini yaparken bu yılı analize dahil etmeli miyiz?</p>
+                        
+                        <div class="space-y-3">
+                            <label class="flex items-center p-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-750 transition text-xs font-medium text-slate-800 dark:text-slate-200">
+                                <input type="radio" name="forecast-option" value="with-anomaly" checked class="accent-indigo-600 mr-2" onchange="updateStage3()">
+                                2020 Yılı Değerlerini Tahmine Dahil Et
+                            </label>
+                            <label class="flex items-center p-3 rounded-lg bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-750 transition text-xs font-medium text-slate-800 dark:text-slate-200">
+                                <input type="radio" name="forecast-option" value="without-anomaly" class="accent-indigo-600 mr-2" onchange="updateStage3()">
+                                2020 Yılı Değerlerini Hariç Tut 
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 pt-4 border-t border-slate-200 dark:border-slate-700">
+                        <div class="text-xs text-slate-500 dark:text-slate-400">2025 Yılı Hedef Tahmini:</div>
+                        <div id="forecast-output" class="text-2xl md:text-3xl font-extrabold text-amber-600 dark:text-amber-400 mt-1">54,2 Milyar TL</div>
+                        <p id="stage3-insight" class="text-[10px] text-slate-400 mt-1 leading-relaxed">Geçici ani düşüş verisi hesaba katıldığı için 2025 hedef tahminini doğal eğilime aykırı şekilde düşük kalmıştır.</p>
+                    </div>
+                </div>
+
+                <!-- Grafik -->
+                <div class="md:col-span-2 border border-slate-200 dark:border-slate-700 rounded-xl p-4 flex flex-col">
+                    <h3 class="font-bold text-sm md:text-base mb-3 text-slate-800 dark:text-white">📊 Turizm Geliri ve Tahminleri (Milyar TL)</h3>
+                    <div class="flex-grow min-h-[250px] md:min-h-[300px] relative">
+                        <canvas id="forecastChart"></canvas>
+                    </div>
+                    <div class="flex justify-end mt-4">
+                        <button onclick="switchTab('tab4')" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold py-2 px-4 rounded-lg transition shadow-sm self-stretch sm:self-auto text-center">
+                            Değerlendirme Sorularına Geç →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. AŞAMA (YANSITMA SORULARI) -->
+        <section id="tab4" class="tab-content custom-card p-4 md:p-6 rounded-2xl">
+            <div class="border-b border-slate-100 dark:border-slate-700 pb-4 mb-6">
+                <span class="bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-200 text-xs font-bold px-3 py-1 rounded-full uppercase">Eleştirel Değerlendirme</span>
+                <h2 class="text-xl md:text-2xl font-bold mt-2 text-slate-800 dark:text-white">4. Aşama: Değerlendirme</h2>
+                <p class="text-slate-500 dark:text-slate-400 text-xs md:text-sm mt-1">Aşağıdaki çoktan seçmeli yansıtma sorularını yanıtlayarak elde ettiğiniz çıkarımları test edin.</p>
+            </div>
+
+            <div class="space-y-6">
+                <!-- Soru 1 -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200 dark:border-slate-700" id="q1-container">
+                    <h3 class="text-xs md:text-sm font-semibold mb-3">1. Güvenilirlik ve Örneklem: Semih'in yaptığı gibi sadece apartmanındaki 20 komşusunun görüşünü alarak tüm toplum hakkında genel bir çıkarım veya gelecek tahmini yapılması neden hatalıdır?</h3>
+                    <div class="space-y-2">
+                        <button onclick="checkAnswer(1, 'A', true)" class="option-btn-1 w-full text-left bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs transition leading-relaxed text-slate-700 dark:text-slate-300">
+                            A) Kişi sayısı çok azdır ve tüm toplumu temsil etmediği için hata payı yüksektir, çıkarımlar yanlılık barındırır.
+                        </button>
+                        <button onclick="checkAnswer(1, 'B', false)" class="option-btn-1 w-full text-left bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs transition leading-relaxed text-slate-700 dark:text-slate-300">
+                            B) Katılımcıların tamamı aynı gruptan olduğunda ulaşılan tüm veriler kesin olarak doğrulanmış sayılır.
+                        </button>
+                        <button onclick="checkAnswer(1, 'C', false)" class="option-btn-1 w-full text-left bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs transition leading-relaxed text-slate-700 dark:text-slate-300">
+                            C) Görüşülen kişi sayısının ve seçim şeklinin verilerin güvenirliği üzerinde hiçbir etkisi bulunmamaktadır.
+                        </button>
+                    </div>
+                    <div id="feedback-1" class="hidden mt-4 p-4 rounded-lg text-xs leading-relaxed"></div>
+                </div>
+
+                <!-- Soru 2 -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200 dark:border-slate-700" id="q2-container">
+                    <h3 class="text-xs md:text-sm font-semibold mb-3">2. Korelasyon ve İlişki: Reklam izleme süresi ile alışveriş miktarı arasında güçlü pozitif bir ilişki bulunması neyi gösterir?</h3>
+                    <div class="space-y-2">
+                        <button onclick="checkAnswer(2, 'A', false)" class="option-btn-2 w-full text-left bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs transition leading-relaxed text-slate-700 dark:text-slate-300">
+                            A) Alışveriş miktarındaki artışın tek ve kesin sebebinin reklam izlemek olduğunu bilimsel olarak ispatlar.
+                        </button>
+                        <button onclick="checkAnswer(2, 'B', true)" class="option-btn-2 w-full text-left bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs transition leading-relaxed text-slate-700 dark:text-slate-300">
+                            B) İki değişkenin birlikte değişme eğiliminde olduğunu gösterir, ancak bu doğrudan bir neden-sonuç ilişkisi anlamına gelmez.
+                        </button>
+                        <button onclick="checkAnswer(2, 'C', false)" class="option-btn-2 w-full text-left bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs transition leading-relaxed text-slate-700 dark:text-slate-300">
+                            C) Bu iki sayısal değişken arasında grafiksel ve matematiksel olarak hiçbir ilişki olmadığını gösterir.
+                        </button>
+                    </div>
+                    <div id="feedback-2" class="hidden mt-4 p-4 rounded-lg text-xs leading-relaxed"></div>
+                </div>
+
+                <!-- Soru 3 -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200 dark:border-slate-700" id="q3-container">
+                    <h3 class="text-xs md:text-sm font-semibold mb-3">3. Uç Değerler: Reklam izleme süresi yüksek olmasına rağmen alışveriş yapmayan 19. kişi gibi tekil verilere dayanarak karar vermenin sakıncası nedir?</h3>
+                    <div class="space-y-2">
+                        <button onclick="checkAnswer(3, 'A', false)" class="option-btn-3 w-full text-left bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs transition leading-relaxed text-slate-700 dark:text-slate-300">
+                            A) Tek bir kişinin verisi, tüm gruba ait doğrusal ilişki katsayısını her zaman artırarak doğruluğu yükseltir.
+                        </button>
+                        <button onclick="checkAnswer(3, 'B', true)" class="option-btn-3 w-full text-left bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs transition leading-relaxed text-slate-700 dark:text-slate-300">
+                            B) İki nicel değişken arasındaki ilişkiye sadece bir kişinin verisine bakılarak karar verilemez; bu durum katsayıları saptırır ve yanıltır.
+                        </button>
+                        <button onclick="checkAnswer(3, 'C', false)" class="option-btn-3 w-full text-left bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs transition leading-relaxed text-slate-700 dark:text-slate-300">
+                            C) Uçtaki tekil veriler, genel araştırmanın gidişatını veya hesaplanan korelasyon düzeyini kesinlikle etkilemez.
+                        </button>
+                    </div>
+                    <div id="feedback-3" class="hidden mt-4 p-4 rounded-lg text-xs leading-relaxed"></div>
+                </div>
+
+                <!-- Soru 4 -->
+                <div class="bg-slate-50 dark:bg-slate-800/40 p-4 rounded-xl border border-slate-200 dark:border-slate-700" id="q4-container">
+                    <h3 class="text-xs md:text-sm font-semibold mb-3">4. Tahmin ve Karar Verme: 2025 turizm geliri gibi gelecek hedef tahminleri yapılırken, 2020 pandemi yılı gibi geçici kriz dönemleri neden modele <u>katılmamalıdır</u>?</h3>
+                    <div class="space-y-2">
+                        <button onclick="checkAnswer(4, 'A', true)" class="option-btn-4 w-full text-left bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs transition leading-relaxed text-slate-700 dark:text-slate-300">
+                            A) Bu yıllar geçici krizleri içerir, modele eklenmeleri durumunda gelecek projeksiyonunun yapay şekilde kötümser ve yanıltıcı çıkmasına sebep olurlar.
+                        </button>
+                        <button onclick="checkAnswer(4, 'B', false)" class="option-btn-4 w-full text-left bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs transition leading-relaxed text-slate-700 dark:text-slate-300">
+                            B) Olağanüstü yıllar geleceğe yönelik en doğru, tutarlı ve hatasız hedeflerin belirlenmesini sağlar.
+                        </button>
+                        <button onclick="checkAnswer(4, 'C', false)" class="option-btn-4 w-full text-left bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 border border-slate-200 dark:border-slate-700 rounded-lg p-3 text-xs transition leading-relaxed text-slate-700 dark:text-slate-300">
+                            C) Olağanüstü her yıl, gelecekteki yılların da kesin olarak aynı ekonomik krizlerle geçeceğinin matematiksel kanıtıdır.
+                        </button>
+                    </div>
+                    <div id="feedback-4" class="hidden mt-4 p-4 rounded-lg text-xs leading-relaxed"></div>
+                </div>
+
+
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="bg-slate-800 text-slate-400 py-4 text-center text-xs mt-8">
+
+    </footer>
+
+    <!-- JavaScript Kodları -->
+    <script>
+        // ==========================================
+        // SCORM LMS BAĞLANTI ALTYAPISI
+        // ==========================================
+        let scormAPI = null;
+        let answeredQuestions = { 1: null, 2: null, 3: null, 4: null };
+
+        // LMS API'sini pencere hiyerarşisinde bulma fonksiyonu
+        function findAPI(win) {
+            let findAttempts = 0;
+            while ((win.API == null) && (win.parent != null) && (win.parent != win)) {
+                findAttempts++;
+                if (findAttempts > 500) return null;
+                win = win.parent;
+            }
+            return win.API;
+        }
+
+        function getAPI() {
+            let theAPI = findAPI(window);
+            if ((theAPI == null) && (window.opener != null) && (typeof(window.opener) != "undefined")) {
+                theAPI = findAPI(window.opener);
+            }
+            if (theAPI == null) {
+                console.log("SCORM API tespit edilemedi. Simülasyon yerel modda çalışıyor.");
+            }
+            return theAPI;
+        }
+
+        function scormInit() {
+            scormAPI = getAPI();
+            if (scormAPI) {
+                let initResult = scormAPI.LMSInitialize("");
+                if (initResult === "true") {
+                    console.log("LMS bağlantısı başarıyla kuruldu.");
+                    scormAPI.LMSSetValue("cmi.core.lesson_status", "incomplete");
+                    scormAPI.LMSCommit("");
+                }
+            }
+        }
+
+        function scormSetScore(score) {
+            if (scormAPI) {
+                scormAPI.LMSSetValue("cmi.core.score.raw", Math.round(score).toString());
+                scormAPI.LMSSetValue("cmi.core.score.min", "0");
+                scormAPI.LMSSetValue("cmi.core.score.max", "100");
+                scormAPI.LMSCommit("");
+            }
+        }
+
+        function scormSetCompleted(status) {
+            if (scormAPI) {
+                scormAPI.LMSSetValue("cmi.core.lesson_status", status);
+                scormAPI.LMSCommit("");
+            }
+        }
+
+        function scormTerminate() {
+            if (scormAPI) {
+                scormAPI.LMSFinish("");
+                console.log("LMS oturumu sonlandırıldı.");
+            }
+        }
+
+        // Kullanıcı testi tamamladıkça puanı anlık güncelleme
+        function updateScormProgress() {
+            let answeredCount = 0;
+            let correctCount = 0;
+            
+            for (let key in answeredQuestions) {
+                if (answeredQuestions[key] !== null) {
+                    answeredCount++;
+                    if (answeredQuestions[key] === true) {
+                        correctCount++;
+                    }
+                }
+            }
+            
+            // Puan hesaplama (4 soruda her biri %25 puan)
+            let currentScore = (correctCount / 4) * 100;
+            scormSetScore(currentScore);
+            
+            // Tüm sorular yanıtlandıysa başarı durumuna göre statüyü güncelle
+            if (answeredCount === 4) {
+                let passScoreThreshold = 50; // Geçme eşiği %50 (2 soru)
+                if (currentScore >= passScoreThreshold) {
+                    scormSetCompleted("passed");
+                } else {
+                    scormSetCompleted("failed");
+                }
+            }
+        }
+
+        window.onunload = window.onbeforeunload = function() {
+            scormTerminate();
+        };
+
+        // Türkçe sayı biçimlendirici (Virgül ayracı, anlamsız sıfırların temizlenmesi)
+        function formatTR(num) {
+            if (num === null || num === undefined || isNaN(num)) return '';
+            let parsed = parseFloat(Number(num).toFixed(3)); 
+            return parsed.toString().replace('.', ',');
+        }
+
+        // ==========================================
+        // TEMA YÖNETİMİ
+        // ==========================================
+        function toggleTheme() {
+            const html = document.documentElement;
+            html.classList.toggle('dark');
+            
+            const themeBtn = document.getElementById('theme-btn');
+            const isDark = html.classList.contains('dark');
+            if (isDark) {
+                themeBtn.innerText = "☀️ Gündüz Teması";
+                updateChartThemes(true);
+            } else {
+                themeBtn.innerText = "🌙 Gece Teması";
+                updateChartThemes(false);
+            }
+        }
+
+        function updateChartThemes(isDark) {
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+            const gridColor = isDark ? '#334155' : '#f1f5f9';
+            
+            if (scatterChart) {
+                scatterChart.options.scales.x.grid.color = gridColor;
+                scatterChart.options.scales.x.ticks.color = textColor;
+                scatterChart.options.scales.y.grid.color = gridColor;
+                scatterChart.options.scales.y.ticks.color = textColor;
+                scatterChart.options.plugins.legend.labels.color = textColor;
+                scatterChart.update();
+            }
+            if (forecastChart) {
+                forecastChart.options.scales.x.grid.color = gridColor;
+                forecastChart.options.scales.x.ticks.color = textColor;
+                forecastChart.options.scales.y.grid.color = gridColor;
+                forecastChart.options.scales.y.ticks.color = textColor;
+                forecastChart.options.plugins.legend.labels.color = textColor;
+                forecastChart.update();
+            }
+        }
+
+        // Sekme Değiştirme
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn whitespace-nowrap px-3 py-2 text-xs md:text-sm font-semibold rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-50 dark:text-slate-300 transition-all";
+            });
+
+            document.getElementById(tabId).classList.add('active');
+            const activeBtn = document.getElementById('nav-' + tabId);
+            activeBtn.className = "tab-btn whitespace-nowrap px-3 py-2 text-xs md:text-sm font-semibold rounded-lg text-indigo-600 bg-indigo-50 border-b-2 border-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-200 transition-all";
+
+            if(tabId === 'tab2' && scatterChart) {
+                scatterChart.resize();
+            }
+            if(tabId === 'tab3' && forecastChart) {
+                forecastChart.resize();
+            }
+        }
+
+        // ==========================================
+        // GİRİŞ & SORGULAMA DİYALOGLARI
+        // ==========================================
+        function closeIntro() {
+            document.getElementById('introDialog').classList.add('hidden');
+        }
+
+        function showHelp(stageNum) {
+            const helpDialog = document.getElementById('helpDialog');
+            const helpTitle = document.getElementById('helpTitle');
+            const helpContent = document.getElementById('helpContent');
+
+            if (stageNum === 1) {
+                helpTitle.innerText = "Doğruluk ve Güvenilirlik Detayı";
+                helpContent.innerHTML = `
+                    <p><strong>Yöntemsel Sorgulama:</strong></p>
+                    <p>Semih'in kendi apartmanındaki komşularından ulaştığı 20 kişilik dar ve yanlı bir gruptan veri toplandığında, gruptaki benzerlik yüksek olduğundan popülasyonun çeşitliliğini temsil edemez. Bu durum istatistikte yüksek yanlılık oluşturur.</p>
+                    <p>Veri güvenirliğini artırmak için:</p>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>Görüşülen kişi sayısının artırılması gerekir.</li>
+                        <li>Verinin ulaşılan tanıdık komşulardan değil, her kesimden rastgele seçilmiş bağımsız bireylerden elde edilmesi gerekir.</li>
+                    </ul>
+                    <p>Kişi sayısı arttıkça tahmini hata seviyesi düşer ve genelleme gücü bilimsel standarta ulaşır.</p>
+                `;
+            } else if (stageNum === 2) {
+                helpTitle.innerText = "Korelasyon Katsayısı Sorgulama";
+                helpContent.innerHTML = `
+                    <p><strong>Matematiksel ve Grafiksel Mantık:</strong></p>
+                    <p>İki nicel değişken arasındaki doğrusal ilişkiyi ölçen değere <strong>korelasyon katsayısı</strong> denir. Bu değer 20 kişi ile hesaplandığında normalde 0,85 civarı güçlü bir seviyedeyken, araya 19. kişi gibi genel kurala uymayan "uç değerler" eklendiğinde <strong>0,694</strong> seviyesine kadar geriler.</p>
+                    <p><strong>Sorgulanacak Ders:</strong> İki nicel değişken arasındaki ilişkiye karar verilirken sadece tek bir kişinin verisine bakılamayacağı, tüm verilerin serpme diyagramındaki dağılımına bakılması gerektiğidir.</p>
+                `;
+            } else if (stageNum === 3) {
+                helpTitle.innerText = "Sıra Dışı Değerler ve Tahmin Mantığı";
+                helpContent.innerHTML = `
+                    <p><strong>Tahmin ve Kriz Analizi:</strong></p>
+                    <p>Gelecek hedef tahminleri, geçmiş verilerin genel artış/azalış eğilimine dayalıdır. Ancak 2020 yılındaki küresel salgın gibi olağanüstü dönemler, verilere normal gidişatın dışında "ani ve geçici bir düşüş" ekler.</p>
+                    <p>Eğer bu kriz yılının verilerini tahmine doğrudan dahil edersek, matematiksel artış eğrisi doğal eğilimi yansıtmayacak şekilde aşağı çekilir. Bu sebeple tutarlı gelecek tahminleri elde etmek için bu tür tekil kriz dönemleri veri analizinden arındırılmalıdır.</p>
+                `;
+            } else if (stageNum === 5) {
+                helpTitle.innerText = "Bölgelere Göre Sayım Oranı (BSO)";
+                helpContent.innerHTML = `
+                    <p><strong>BSO Hesaplama Metodu:</strong></p>
+                    <p>Bölgelere Göre Sayım Oranı (BSO), iki nicel değişken arasındaki doğrusal ilişki düzeyini karmaşık korelasyon formüllerine girmeden, serpme diyagramı üzerinde görsel olarak anlamamızı sağlayan sade bir yöntemdir.</p>
+                    <p><strong>Süreç Nasıl İşler?</strong></p>
+                    <ul class="list-disc list-inside space-y-1">
+                        <li>Değişkenlerin aritmetik ortalama değerleri (X̄ ve Ȳ) hesaplanır.</li>
+                        <li>Grafik üzerinde bu ortalama değerlerden geçen dik ve kesikli çizgiler çizilerek düzlem 4 bölgeye ayrılır.</li>
+                        <li>Her bir bölgeye düşen nokta sayısı hesaplanır. Ortalamanın tam üzerinde kalan noktalar hesaplamaya katılmaz.</li>
+                        <li>Formül uygulanır: <strong>BSO = ((1. Bölge + 3. Bölge) - (2. Bölge + 4. Bölge)) / Toplam Nokta Sayısı</strong></li>
+                    </ul>
+                    <p>Çıkan BSO değeri -1 ile +1 arasında değer alır. 1'e yakın değerler güçlü pozitif ilişkiyi, -1'e yakın değerler güçlü negatif ilişkiyi, 0'a yakın değerler ise ilişkinin olmadığını belirtir.</p>
+                `;
+            }
+
+            helpDialog.classList.remove('hidden');
+        }
+
+        function closeHelp() {
+            document.getElementById('helpDialog').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 1. AŞAMA HESAPLAMALARI
+        // ==========================================
+        function updateStage1() {
+            const sizeInput = document.getElementById('sample-size');
+            const method = document.getElementById('sampling-method').value;
+            
+            let size;
+            if (method === 'biased') {
+                size = 20;
+                sizeInput.value = 20;
+                sizeInput.disabled = true;
+                sizeInput.classList.add('opacity-50', 'cursor-not-allowed');
+            } else {
+                sizeInput.disabled = false;
+                sizeInput.classList.remove('opacity-50', 'cursor-not-allowed');
+                size = parseInt(sizeInput.value);
+            }
+
+            document.getElementById('sample-size-val').innerText = size;
+
+            let reliability = 0;
+            let errorMargin = 0;
+            let comment = "";
+
+            if (method === 'biased') {
+                reliability = 15; 
+                errorMargin = 22.4; 
+                comment = "Ulaşılması en kolay insanları seçtiniz. Katılımcı sayısı sadece 20 kişi ile sınırlıdır ve bu grup benzer sosyo-ekonomik özellikler taşır; tüm toplumu temsil edemez. Dolayısıyla veri yanlılığı yüksek, doğruluğu ve güvenirliği düşüktür.";
+            } else {
+                reliability = Math.round(15 + (size * 0.082));
+                if (reliability > 98) reliability = 98;
+                errorMargin = parseFloat((98 / Math.sqrt(size)).toFixed(1));
+                comment = "Tebrikler! Rastgele ve tarafsız bir örneklem yapısı kullandınız. Katılımcı sayısını (n) sürgü ile artırdıkça tahmini hata payınız düştü ve araştırmanızın genellenebilirliği/güvenirliği en üst düzeye ulaştı.";
+            }
+
+            document.getElementById('margin-of-error').innerText = `Hata Seviyesi: %${formatTR(errorMargin)}`;
+            document.getElementById('reliability-status').innerText = `${getReliabilityText(reliability)} (%${formatTR(reliability)})`;
+            
+            const bar = document.getElementById('reliability-bar');
+            bar.style.width = `${reliability}%`;
+            bar.className = getReliabilityBarColor(reliability);
+
+            document.getElementById('stage1-comment').innerText = comment;
+        }
+
+        function getReliabilityText(r) {
+            if (r < 30) return "Çok Düşük";
+            if (r < 60) return "Kabul Edilebilir";
+            if (r < 85) return "Yüksek";
+            return "Çok Yüksek / Bilimsel Güvenilir";
+        }
+
+        function getReliabilityBarColor(r) {
+            const base = "h-3 rounded-full transition-all duration-300 ";
+            if (r < 30) return base + "bg-red-500";
+            if (r < 60) return base + "bg-amber-500";
+            return base + "bg-emerald-500";
+        }
+
+        // ==========================================
+        // 2. AŞAMA (KORELASYON & SERPME DİYAGRAMI & BSO)
+        // ==========================================
+        let scatterChart;
+        // X: Alışveriş Miktarı (TL), Y: Reklam İzleme Süresi (Dakika)
+        const baseData = [
+            { x: 100, y: 5 }, { x: 125, y: 5 }, { x: 150, y: 10 }, { x: 200, y: 15 },
+            { x: 250, y: 20 }, { x: 300, y: 15 }, { x: 300, y: 25 }, { x: 350, y: 25 },
+            { x: 350, y: 30 }, { x: 400, y: 25 }, { x: 400, y: 35 }, { x: 400, y: 40 },
+            { x: 450, y: 35 }, { x: 450, y: 40 }, { x: 500, y: 45 }, { x: 500, y: 50 },
+            { x: 260, y: 25 }, { x: 330, y: 33 }
+        ];
+        const outlierPoint = { x: 50, y: 45 }; // 19. kişi: 50 TL Alışveriş, 45 Dakika Reklam izleme
+
+        // Dynamic Arithmetic Mean Lines plugin for Chart.js
+        const meanLinesPlugin = {
+            id: 'meanLinesPlugin',
+            afterDraw: (chart) => {
+                const { ctx, chartArea: { top, bottom, left, right }, scales: { x, y } } = chart;
+                const dataset = chart.data.datasets[0].data;
+                if (!dataset || dataset.length === 0) return;
+
+                const sumX = dataset.reduce((a, b) => a + b.x, 0);
+                const sumY = dataset.reduce((a, b) => a + b.y, 0);
+                const meanX = sumX / dataset.length;
+                const meanY = sumY / dataset.length;
+
+                const pixelX = x.getPixelForValue(meanX);
+                const pixelY = y.getPixelForValue(meanY);
+
+                ctx.save();
+                ctx.strokeStyle = 'rgba(239, 68, 68, 0.7)'; // Kırmızı dinamik kesikli hat
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([5, 5]);
+
+                // Dikey Ortalama Çizgisi (X Ortalaması)
+                ctx.beginPath();
+                ctx.moveTo(pixelX, top);
+                ctx.lineTo(pixelX, bottom);
+                ctx.stroke();
+
+                // Yatay Ortalama Çizgisi (Y Ortalaması)
+                ctx.beginPath();
+                ctx.moveTo(left, pixelY);
+                ctx.lineTo(right, pixelY);
+                ctx.stroke();
+
+                // Etiketler
+                ctx.fillStyle = 'rgba(239, 68, 68, 0.9)';
+                ctx.font = '10px sans-serif';
+                ctx.fillText(`X̄ = ${formatTR(meanX)}`, pixelX + 6, top + 15);
+                ctx.fillText(`Ȳ = ${formatTR(meanY)}`, right - 55, pixelY - 6);
+
+                ctx.restore();
+            }
+        };
+
+        // Eksen uçlarına ok simgeleri ekleme eklentisi (Ok Plugin)
+        const arrowPlugin = {
+            id: 'arrowPlugin',
+            afterDraw: (chart) => {
+                const { ctx, chartArea: { top, bottom, left, right } } = chart;
+                ctx.save();
+                
+                const isDark = document.documentElement.classList.contains('dark');
+                ctx.fillStyle = isDark ? '#94a3b8' : '#475569';
+                
+                const arrowSize = 10;
+
+                // X Ekseni Yön Oku (Sağ uca)
+                ctx.beginPath();
+                ctx.moveTo(right, bottom);
+                ctx.lineTo(right - arrowSize, bottom - arrowSize / 2);
+                ctx.lineTo(right - arrowSize, bottom + arrowSize / 2);
+                ctx.closePath();
+                ctx.fill();
+
+                // Y Ekseni Yön Oku (Üst uca)
+                ctx.beginPath();
+                ctx.moveTo(left, top);
+                ctx.lineTo(left - arrowSize / 2, top + arrowSize);
+                ctx.lineTo(left + arrowSize / 2, top + arrowSize);
+                ctx.closePath();
+                ctx.fill();
+
+                ctx.restore();
+            }
+        };
+
+        function initScatterChart() {
+            const ctx = document.getElementById('scatterChart').getContext('2d');
+            
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? '#334155' : '#cbd5e1';
+
+            scatterChart = new Chart(ctx, {
+                type: 'scatter',
+                data: {
+                    datasets: [{
+                        label: 'Kişi Verileri',
+                        data: [...baseData],
+                        backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                        borderColor: 'rgb(16, 185, 129)',
+                        pointRadius: 4,
+                        pointHoverRadius: 6,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                usePointStyle: true,  // Dikdörtgen yerine nokta stilini kullan
+                                pointStyle: 'circle', // Nokta stilini daire yap
+                                color: document.documentElement.classList.contains('dark') ? '#94a3b8' : '#64748b' // Tema uyumlu yazı rengi
+                            }
+                        },
+                        
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Alışveriş: ${formatTR(context.parsed.x)} TL, Reklam İzleme: ${formatTR(context.parsed.y)} dk`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { 
+                            title: { display: true, text: 'Alışveriş Miktarı (TL)' }, 
+                            min: 0, 
+                            max: 600,
+                            ticks: { callback: function(value) { return formatTR(value); } },
+                            grid: {
+                                drawBorder: true,
+                                borderColor: gridColor,
+                                borderWidth: 1.5
+                            }
+                        },
+                        y: { 
+                            title: { display: true, text: 'Reklam İzleme Süresi (Dakika)' }, 
+                            min: 0, 
+                            max: 60,
+                            ticks: { callback: function(value) { return formatTR(value); } },
+                            grid: {
+                                drawBorder: true,
+                                borderColor: gridColor,
+                                borderWidth: 1.5
+                            }
+                        }
+                    }
+                },
+                plugins: [meanLinesPlugin, arrowPlugin]
+            });
+        }
+
+        function updateStage2() {
+            const isOutlierIncluded = document.getElementById('toggle-outlier').checked;
+            let currentData = [...baseData];
+
+            if (isOutlierIncluded) {
+                currentData.push(outlierPoint);
+            }
+
+            scatterChart.data.datasets[0].data = currentData;
+            
+            // Dinamik kılavuz eksen sınır renklerini güncelleme
+            const isDark = document.documentElement.classList.contains('dark');
+            const gridColor = isDark ? '#334155' : '#cbd5e1';
+            scatterChart.options.scales.x.grid.borderColor = gridColor;
+            scatterChart.options.scales.y.grid.borderColor = gridColor;
+            
+            scatterChart.update();
+
+            // Calculate Arithmetic Means for BSO
+            const sumX = currentData.reduce((a, b) => a + b.x, 0);
+            const sumY = currentData.reduce((a, b) => a + b.y, 0);
+            const meanX = sumX / currentData.length;
+            const meanY = sumY / currentData.length;
+
+            // Region counts based on mean coordinate cuts
+            let n1 = 0, n2 = 0, n3 = 0, n4 = 0;
+            currentData.forEach(p => {
+                if (p.x > meanX && p.y > meanY) n1++;
+                else if (p.x < meanX && p.y > meanY) n2++;
+                else if (p.x < meanX && p.y < meanY) n3++;
+                else if (p.x > meanX && p.y < meanY) n4++;
+            });
+
+            const bsoValue = ((n1 + n3) - (n2 + n4)) / currentData.length;
+
+            document.getElementById('bso-n1').innerText = n1;
+            document.getElementById('bso-n2').innerText = n2;
+            document.getElementById('bso-n3').innerText = n3;
+            document.getElementById('bso-n4').innerText = n4;
+            document.getElementById('bso-val').innerText = formatTR(bsoValue);
+
+            // Korelasyon katsayısı değerleri
+            const r = isOutlierIncluded ? 0.694 : 0.854;
+            document.getElementById('corr-val').innerText = formatTR(r);
+
+            let interpretation = "";
+            let textClass = "text-emerald-600";
+            
+            // Kitaptaki sınıflandırma kriterlerine göre güncellenmiş mantık:
+            if (r >= 0.70 && r < 1) {
+                interpretation = "(Güçlü Pozitif İlişki)";
+                textClass = "text-emerald-600";
+            } else if (r >= 0.30 && r < 0.70) {
+                interpretation = "(Orta Pozitif İlişki - Sayfa 62)";
+                textClass = "text-amber-500";
+            } else if (r > 0 && r < 0.30) {
+                interpretation = "(Zayıf Pozitif İlişki)";
+                textClass = "text-red-400";
+            } else if (r === 1) {
+                interpretation = "(Pozitif Mükemmel İlişki)";
+                textClass = "text-emerald-600";
+            } else {
+                interpretation = "(İlişki Yok)";
+                textClass = "text-red-500";
+            }
+            
+            const corrSpan = document.getElementById('corr-val');
+            corrSpan.className = `text-2xl md:text-3xl font-extrabold ${textClass}`;
+            document.getElementById('corr-interpretation').innerText = interpretation;
+        }
+
+        // ==========================================
+        // 3. AŞAMA (Tahmin ve Kriz Dönemi)
+        // ==========================================
+        let forecastChart;
+        const years = [2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024];
+        const revenues = [35.7, 40.1, 41.3, 37.7, 26.5, 31.2, 35.9, 42.8, 15.1, 30.3, 49.8, 55.8, 60.4];
+
+        function calculateLinearRegression(x, y, targetX, excludeIndex = null) {
+            let cleanX = [];
+            let cleanY = [];
+            for (let i = 0; i < x.length; i++) {
+                if (excludeIndex !== null && i === excludeIndex) continue;
+                cleanX.push(x[i]);
+                cleanY.push(y[i]);
+            }
+
+            const n = cleanX.length;
+            const sumX = cleanX.reduce((a, b) => a + b, 0);
+            const sumY = cleanY.reduce((a, b) => a + b, 0);
+            const sumXY = cleanX.reduce((sum, xi, i) => sum + xi * cleanY[i], 0);
+            const sumXX = cleanX.reduce((sum, xi) => sum + xi * xi, 0);
+
+            // Matematiksel hata düzeltmesi: sumX * x (Dizi) yerine sumX * sumX (Aritmetik kare) kullanıldı.
+            const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+            const intercept = (sumY - slope * sumX) / n;
+
+            return parseFloat((slope * targetX + intercept).toFixed(1));
+        }
+
+        function initForecastChart() {
+            const ctx = document.getElementById('forecastChart').getContext('2d');
+            const pred2025 = calculateLinearRegression(years, revenues, 2025);
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#94a3b8' : '#64748b';
+            const gridColor = isDark ? '#334155' : '#cbd5e1';
+
+            forecastChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: [...years.map(String), '2025 (Tahmin)'],
+                    datasets: [
+                        {
+                            label: 'Gerçekleşen Turizm Geliri',
+                            data: [...revenues, null], 
+                            backgroundColor: 'rgba(59, 130, 246, 0.7)',
+                            borderColor: 'rgb(59, 130, 246)',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Hedef Tahmini',
+                            data: [...Array(years.length).fill(null), pred2025],
+                            backgroundColor: 'rgba(217, 119, 6, 0.8)',
+                            borderColor: 'rgb(217, 119, 6)',
+                            borderWidth: 1,
+                            type: 'bar'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return `Gelir: ${formatTR(context.parsed.y)} Milyar TL`;
+                                }
+                            }
+                        },
+                        legend: {
+                            labels: {
+                                color: textColor
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: {
+                                drawBorder: true,
+                                borderColor: gridColor,
+                                borderWidth: 1.5,
+                                display: false
+                            },
+                            ticks: {
+                                color: textColor
+                            }
+                        },
+                        y: { 
+                            title: { display: true, text: 'Gelir (Milyar TL)', color: textColor }, 
+                            min: 0,
+                            ticks: { 
+                                callback: function(value) { return formatTR(value); },
+                                color: textColor
+                            },
+                            grid: {
+                                drawBorder: true,
+                                borderColor: gridColor,
+                                borderWidth: 1.5,
+                                display: false
+                            }
+                        }
+                    }
+                },
+                plugins: [arrowPlugin]
+            });
+        }
+
+        function updateStage3() {
+            const method = document.querySelector('input[name="forecast-option"]:checked').value;
+            let prediction = 0;
+            let insight = "";
+
+            if (method === 'with-anomaly') {
+                prediction = calculateLinearRegression(years, revenues, 2025);
+                insight = "Salgının yarattığı olağanüstü düşüş tahmine katıldığı için hedef beklentisi doğal eğilime aykırı şekilde kötümser bir değer olarak hesaplanmıştır.";
+                document.getElementById('forecast-output').className = "text-2xl md:text-3xl font-extrabold text-amber-600";
+            } else {
+                prediction = calculateLinearRegression(years, revenues, 2025, 8);
+                insight = "Sıra dışı salgın dönemi tahmine katılmadığı için normal gidişat baz alınmış ve daha tutarlı bir hedef tahmini elde edilmiştir.";
+                document.getElementById('forecast-output').className = "text-2xl md:text-3xl font-extrabold text-emerald-600";
+            }
+
+            document.getElementById('forecast-output').innerText = `${formatTR(prediction)} Milyar TL`;
+            document.getElementById('stage3-insight').innerText = insight;
+
+            forecastChart.data.datasets[1].data = [...Array(years.length).fill(null), prediction];
+            forecastChart.update();
+        }
+
+        // ==========================================
+        // 4. AŞAMA DÖNÜT SİSTEMİ
+        // ==========================================
+        const feedbacks = {
+            1: {
+                correct: "Doğru cevap. Küçük ve taraflı gruplardan elde edilen verilerin tüm toplumu doğru yansıtma gücü düşüktür.",
+                incorrect: "Yeniden değerlendirin. Sınıf arkadaşlarımız benzer özellikler gösterdiğinden toplumsal çeşitliliği yansıtamaz. Doğru cevap A seçeneğidir."
+            },
+            2: {
+                correct: "Doğru cevap. İki nicel değişken arasındaki ilişki sadece doğrusal bir yönü gösterir, kesin bir neden-sonuç olduğunu kanıtlamaz.",
+                incorrect: "Yeniden düşünün. Değişkenlerin birlikte değişmesi tek sebebin o olduğunu kanıtlamaz. Doğru cevap B seçeneğidir."
+            },
+            3: {
+                correct: "Doğru cevap. 19. kişi gibi genel eğilimin dışındaki uç veriler tüm modelin doğruluğunu bozar, dolayısıyla tek bir veriye bakarak karar verilemez.",
+                incorrect: "Gözden geçirin. Uç değerlerin doğrusal ilişki seviyesi üzerinde saptırıcı bir etkisi bulunur. Doğru cevap B seçeneğidir."
+            },
+            4: {
+                correct: "Doğru cevap. Geçici ve ani düşüşler içeren olağanüstü dönemlerin verileri temizlenmeden yapılan tahminler geleceğe dair saptırılmış hedefler üretir.",
+                incorrect: "Yeniden değerlendirin. Salgın yılları gibi geçici krizler gelecek tahminini kötümser bir şekilde saptırır. Bu sebeple arındırılmalıdır. Doğru cevap A seçeneğidir."
+            }
+        };
+
+        function checkAnswer(questionNum, selectedOption, isCorrect) {
+            const buttons = document.querySelectorAll(`.option-btn-${questionNum}`);
+            buttons.forEach(btn => {
+                btn.disabled = true; 
+                btn.classList.add('opacity-60');
+            });
+
+            const eventTarget = window.event.target;
+            if (isCorrect) {
+                eventTarget.classList.remove('opacity-60');
+                eventTarget.classList.add('bg-emerald-100', 'border-emerald-500', 'text-emerald-900', 'font-semibold');
+            } else {
+                eventTarget.classList.remove('opacity-60');
+                eventTarget.classList.add('bg-red-100', 'border-red-500', 'text-red-900', 'font-semibold');
+            }
+
+            const feedbackDiv = document.getElementById(`feedback-${questionNum}`);
+            feedbackDiv.classList.remove('hidden');
+            
+            if (isCorrect) {
+                feedbackDiv.className = "mt-4 p-4 rounded-lg text-xs leading-relaxed bg-emerald-50 dark:bg-emerald-900/20 border-l-4 border-emerald-500 text-emerald-900 dark:text-emerald-300";
+                feedbackDiv.innerText = feedbacks[questionNum].correct;
+            } else {
+                feedbackDiv.className = "mt-4 p-4 rounded-lg text-xs leading-relaxed bg-red-50 dark:bg-red-900/20 border-l-4 border-red-500 text-red-900 dark:text-red-300";
+                feedbackDiv.innerText = feedbacks[questionNum].incorrect;
+            }
+
+            // SCORM İlerleme Durumu Güncelleme
+            answeredQuestions[questionNum] = isCorrect;
+            updateScormProgress();
+        }
+
+        // Sayfa Yükleme Tetikleyicileri
+        window.onload = function() {
+            scormInit(); // LMS Bağlantısını Başlat
+            updateStage1();
+            initScatterChart();
+            updateStage2(); // Initial BSO & Correlation run
+            initForecastChart();
+        };
+    </script>
+</body>
+</html>
