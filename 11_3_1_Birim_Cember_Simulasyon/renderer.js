@@ -29,21 +29,13 @@
    if(!math||plainLabels)return `<text${id?' data-label="'+id+'"':''} x="${x}" y="${y}" fill="${color}" text-anchor="${anchor}" dominant-baseline="middle" font-size="${font}" font-family="Cambria,Georgia,serif">${esc(text)}</text>`;
    return `<foreignObject${id?' data-label="'+id+'"':''} x="${left}" y="${y-height/2}" width="${w}" height="${height}" overflow="visible"><div xmlns="http://www.w3.org/1999/xhtml" class="svg-math" style="font-size:${font}px;color:${color};height:100%;display:flex;align-items:center;justify-content:${anchor==='start'?'flex-start':anchor==='end'?'flex-end':'center'}">${V.math(text)}</div></foreignObject>`;
   }
-  function externalPointLabel(angle, text, point, obstacles){
+  function externalPointLabel(angle, text){
    const {cx,cy,r}=circle;
    const halfW=px((text.length*pointSize*.58+12)/2),halfH=px(12);
-   let best=null,bestScore=Infinity;
-   for(const clearance of [18,26,37,48,62])for(const shift of [0,1,-1,2,-2,3,-3,4,-4,5,-5,6,-6]){
-    const direction=angle+shift*PI/18,distance=r+px(clearance);
-    const x=cx+distance*Math.cos(direction),y=cy-distance*Math.sin(direction);
-    const left=x-halfW,right=x+halfW,top=y-halfH,bottom=y+halfH;
-    if(left<0||right>W||top<0||bottom>H)continue;
-    if(Math.hypot(Math.max(left-cx,cx-right,0),Math.max(top-cy,cy-bottom,0))<r+px(3))continue;
-    const collisions=obstacles.filter(b=>right+px(2)>b.x&&left-px(2)<b.x+b.width&&bottom+px(2)>b.y&&top-px(2)<b.y+b.height).length;
-    const score=Math.hypot(x-point.x,y-point.y)+collisions*px(140);
-    if(score<bestScore){best={x,y};bestScore=score;}
-   }
-   return best;
+   const distance=r+px(22);
+   const x=clamp(cx+distance*Math.cos(angle),halfW+px(4),W-halfW-px(4));
+   const y=clamp(cy-distance*Math.sin(angle),halfH+px(4),H-halfH-px(4));
+   return {x,y};
   }
   const circleGradient=S.observation?'<linearGradient id="unit-circle-gradient" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" class="circle-start"/><stop offset="100%" class="circle-end"/></linearGradient>':'';
   let out=`<defs>${circleGradient}<clipPath id="plot-clip"><rect x="${g.left}" y="${g.up}" width="${g.right-g.left}" height="${g.down-g.up}"/></clipPath><marker id="axis-arrow" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1L7 4L0 7" fill="none" stroke="var(--muted)"/></marker><marker id="obs-angle-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="15" markerHeight="15" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="var(--orange)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`;

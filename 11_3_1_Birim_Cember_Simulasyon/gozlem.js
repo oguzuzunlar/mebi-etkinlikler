@@ -311,7 +311,8 @@
   byId('show-origin').addEventListener('click',()=>{pan(-state.center);revealGraph();});
   byId('reset').addEventListener('click',()=>{
     stopPlayback();
-    Object.assign(state,defaults);
+    const currentFn=state.fn;
+    Object.assign(state,defaults,{fn:currentFn});
     byId('period-count').value=String(state.repeatCount);
     for(const mode of modes) mode.checked=mode.value===state.mode;
     updateField(true); err(); render();

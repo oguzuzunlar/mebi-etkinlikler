@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Yönlü Açılar ve Esas Ölçü Simülasyonu</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="tema.css">
+  <script src="math.js" defer></script>
+  <script src="drawing.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="math-display.js" defer></script>
+  <script src="vendor/mathjax/tex-svg-full.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <h1>Yönlü Açılar ve Esas Ölçü Simülasyonu</h1>
+    <div class="tools">
+      <button id="theme" class="icon" aria-label="Gece temasına geçiniz">☾</button>
+      <button id="help" class="icon" aria-label="Simülasyon rehberi">ⓘ</button>
+      <button id="reset" class="icon" aria-label="Simülasyonu sıfırlayınız">↻</button>
+    </div>
+  </header>
+  <main>
+    <section id="comparison" class="scene card" aria-labelledby="sceneTitle">
+      <div class="scene-head"><h2 id="sceneTitle">İki dönüşü karşılaştırınız</h2></div>
+      <div class="angle-comparison">
+        <figure class="angle-panel directed">
+          <figcaption><h3>Yönlü açı θ</h3><p id="direction">Saat yönünün tersi</p></figcaption>
+          <svg id="diagram" class="comparison-diagram" viewBox="0 0 360 332" role="img" aria-label="Yönlü açı"></svg>
+          <p id="actualLabel" class="angle-value">θ = 405°</p>
+        </figure>
+        <figure class="angle-panel principal">
+          <figcaption><h3>Esas ölçü α</h3><p id="principal-direction">Saat yönünün tersi</p></figcaption>
+          <svg id="principal-diagram" class="comparison-diagram" viewBox="0 0 360 332" role="img" aria-label="Esas ölçü"></svg>
+          <p id="principalValue" class="angle-value">α = 45°</p>
+        </figure>
+      </div>
+      <div class="detail">
+        <p id="comparison-status">İki dönüşün ulaştığı konum aynıdır.</p>
+        <h3>Yönlü açı ile esas ölçüsü arasındaki ilişki</h3>
+        <div class="identity-row">
+          <p id="equation" class="identity">405° = 45° + 1 × 360°</p>
+          <p id="interval">0° ≤ α &lt; 360°</p>
+        </div>
+      </div>
+    </section>
+    <aside class="controls card" aria-label="Simülasyon kontrolleri">
+      <label class="speed">Gösterim
+        <select id="unit"><option value="degree">Derece (°)</option><option value="radian">Radyan (π)</option></select>
+      </label>
+      <div id="degreeInput" class="amount">
+        <label for="degree">Yönlü açı</label>
+        <div><input id="degree" type="number" min="-3600" max="3600" step="any" value="405" aria-label="Derece cinsinden yönlü açı"><span>°</span></div>
+      </div>
+      <div id="radianInput" hidden>
+        <div class="fraction">
+          <div class="editable-fraction" role="group" aria-label="Pi katsayısı">
+            <div class="numerator-row"><input id="numerator" type="number" step="1" value="9" aria-label="Pi katsayısının payı"></div>
+            <input id="denominator" type="number" min="1" max="3600" step="1" value="4" aria-label="Pi katsayısının paydası">
+          </div>
+          <span class="pi-factor">π</span><span>rad</span>
+        </div>
+      </div>
+      <label class="sr-only" for="angle">Yönlü açı sürgüsü</label>
+      <input id="angle" type="range" min="-3600" max="3600" step="1" value="405">
+      <div class="range-labels"><span id="rangeMin">−3600°</span><span>0</span><span id="rangeMax">3600°</span></div>
+      <div class="transport">
+        <button id="play" class="primary">▶ İki dönüşü göster</button>
+        <button id="rewind" class="icon" aria-label="Sıfır açıya dönünüz">↶</button>
+      </div>
+      <div class="direction-picker">
+        <span id="direction-label">Dönüş yönü</span>
+        <div class="step" role="group" aria-labelledby="direction-label">
+          <button id="positive-direction" type="button" aria-pressed="true" aria-label="Pozitif yön, saat yönünün tersi">↺ Pozitif</button>
+          <button id="negative-direction" type="button" aria-pressed="false" aria-label="Negatif yön, saat yönü">↻ Negatif</button>
+        </div>
+      </div>
+      <div class="step" role="group" aria-label="Yönlü açıya tam dönüş ekleyiniz veya çıkarınız">
+        <button id="subtract">− 360°</button><button id="add">+ 360°</button>
+      </div>
+      <div class="example-picker">
+        <span id="example-label">Aynı konuma ulaşan açılar</span>
+        <div class="step" role="group" aria-labelledby="example-label">
+          <button id="example-positive" type="button">+405°</button>
+          <button id="example-negative" type="button">−315°</button>
+        </div>
+      </div>
+    </aside>
+    <p id="live" class="sr-only" aria-live="polite"></p>
+  </main>
+  <dialog id="welcome" aria-labelledby="welcomeTitle">
+    <div class="welcome-head"><h2 id="welcomeTitle" tabindex="-1">Simülasyona Başlarken</h2><button id="introTheme" class="icon" type="button" aria-label="Gece temasına geçiniz">☾</button></div>
+    <p>Bu simülasyon, pozitif ve negatif yönlü açılar ile bu açıların <strong>esas ölçüleri</strong> arasındaki ilişkiyi görsel olarak incelemek için hazırlanmıştır. Farklı dönüş yönlerinin ve tam dönüşlerin, birim çember üzerinde aynı konuma nasıl karşılık geldiği derece ve radyan cinsinden karşılaştırılır.</p>
+    <button id="start" type="button" class="primary">Başla</button>
+  </dialog>
+  <dialog id="usage" aria-labelledby="usageTitle">
+    <div class="dialog-top"><h2 id="usageTitle" tabindex="-1">Simülasyon Rehberi</h2></div>
+    <p><strong>Yönlü açıyı seçiniz.</strong> Kutuya bir açı yazınız, sürgüyü kullanınız veya yönlü açı çemberindeki B noktasını sürükleyiniz. Pozitif ve Negatif düğmeleri açının büyüklüğünü koruyarak yönünü değiştirir. Açı ölçüsünü derece veya radyan olarak girebilirsiniz.</p>
+    <p><strong>İki dönüşü izleyiniz.</strong> Yönlü açı çemberindeki mavi sarmal seçili açının dönüş yönünü ve tam turlarını gösterir. Esas ölçü çemberindeki turuncu yay ise esas ölçüyü pozitif yönde gösterir. İki dönüş de pozitif x ekseninden başlar ve aynı konumda durur. Esas ölçü 0 olduğunda esas ölçü çemberindeki ışın başlangıç konumunda kalır.</p>
+    <p><strong>Aynı konuma ulaşan açıları karşılaştırınız.</strong> +405° ve −315° örneklerini sırayla oynatınız. Her iki açının esas ölçüsü 45° olur. Seçili açıya 360° veya 2π ekleyip çıkararak farkı gözlemleyiniz.</p>
+    <button id="done" class="primary">Simülasyona Dön</button>
+  </dialog>
+  <noscript><p>Simülasyonu kullanmak için JavaScript etkin olmalıdır.</p></noscript>
+</body>
+</html>
