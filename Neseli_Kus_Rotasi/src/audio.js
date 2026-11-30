@@ -126,25 +126,44 @@ function noise(dur, vol = 0.22, freq = 900, q = 1, delay = 0) {
   s.start(t); s.stop(t + dur + 0.05);
 }
 
+// Gerçekçi ve sevimli kuş cıvıltısı ("cik-cik!") — 2400-4600 Hz hızlı frekans kayması
+function birdChirp(delay = 0, double = true, vol = 0.34) {
+  if (muted) return;
+  if (!ensureCtx() || !master) return;
+  const playSyllable = (d, fStart, fPeak, fEnd, dur) => {
+    const t = ac.currentTime + d;
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(fStart, t);
+    o.frequency.exponentialRampToValueAtTime(fPeak, t + dur * 0.55);
+    o.frequency.exponentialRampToValueAtTime(fEnd, t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.03);
+  };
+  playSyllable(delay, 2300, 4100, 3100, 0.085);
+  if (double) playSyllable(delay + 0.11, 2700, 4600, 3500, 0.095);
+}
+
 export const sfx = {
   click: () => tone(660, 920, 0.09, 'triangle', 0.22),
-  chirp: () => { tone(1047, 1568, 0.09, 'sine', 0.24, 0); tone(1319, 1976, 0.11, 'sine', 0.24, 0.08); },
-  step: () => tone(587, 740, 0.055, 'triangle', 0.16),
+  chirp: () => birdChirp(0, true, 0.34),
+  step: () => { tone(587, 740, 0.055, 'triangle', 0.14); birdChirp(0.02, false, 0.18); },
   stretch: p => tone(200 + p * 280, 0, 0.07, 'triangle', 0.12),
-  launch: () => { tone(380, 880, 0.26, 'sine', 0.24); noise(0.28, 0.18, 1800, 0.7); },
+  launch: () => { tone(380, 880, 0.24, 'sine', 0.2); birdChirp(0.05, true, 0.3); noise(0.24, 0.14, 1800, 0.7); },
   wood: () => { noise(0.12, 0.18, 1400, 2); tone(660, 990, 0.12, 'triangle', 0.16); },
   ice: () => { noise(0.12, 0.15, 3600, 2); tone(1400, 2100, 0.14, 'sine', 0.16); },
   stone: () => { noise(0.14, 0.3, 220, 1); tone(110, 60, 0.16, 'square', 0.2); },
   pig: () => {
-    // Sevimli baloncuk "bloop-pop" + neşeli kuş cıvıltısı + parıltılı zil arpeji
-    tone(360, 1020, 0.09, 'sine', 0.32, 0);
-    tone(1047, 1568, 0.095, 'triangle', 0.26, 0.055);
-    tone(1319, 1976, 0.12, 'sine', 0.26, 0.13);
-    [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(f, f * 1.02, 0.2, 'sine', 0.18, 0.1 + i * 0.055));
+    // 1) Sevimli baloncuk "bloop-pop"  2) Belirgin "cik-cik!" kuş cıvıltısı
+    tone(360, 1020, 0.08, 'sine', 0.28, 0);
+    birdChirp(0.07, true, 0.38);
   },
-  pop: () => { noise(0.06, 0.2, 2600, 1); tone(420, 1240, 0.085, 'sine', 0.26); },
-  exact: () => [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(f, 0, 0.22, 'triangle', 0.22, i * 0.06)),
-  win: () => [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 0, 0.3, 'triangle', 0.24, i * 0.11)),
+  pop: () => { noise(0.06, 0.18, 2600, 1); tone(420, 1240, 0.085, 'sine', 0.24); },
+  exact: () => [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(f, 0, 0.18, 'triangle', 0.13, 0.26 + i * 0.055)),
+  win: () => { birdChirp(0, true, 0.36); [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 0, 0.28, 'triangle', 0.22, 0.18 + i * 0.1)); },
   lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0, 0.3, 'triangle', 0.2, i * 0.16)),
   error: () => tone(160, 120, 0.18, 'square', 0.14)
 };
