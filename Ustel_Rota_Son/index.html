@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14204a">
+  <title>Üstel Rota | 11. Sınıf Matematik Oyunu</title>
+  <link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="ui-improvements.css?v=2.1">
+</head>
+<body class="noPanel">
+  <div id="app">
+    <div id="stage">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <canvas id="ov" role="img" aria-labelledby="stageDescription" aria-describedby="targetCoordinates"></canvas>
+      <p id="stageDescription" class="sr-only"></p><ul id="targetCoordinates" class="sr-only"></ul>
+      <div id="hud" hidden>
+        <div class="hud-left">
+          <button id="btn-map" class="chunk small" type="button" aria-label="Yolculuk haritası">☰</button>
+          <div class="lvl"><small id="hud-world"></small><b id="hud-title"></b></div>
+        </div>
+        <div class="score-pill"><small>YEŞİL PUAN</small><b id="hud-score">0</b></div>
+        <div class="hud-right">
+          <button id="btn-help" class="chunk small" type="button" aria-label="Nasıl oynanır?">?</button>
+          <button id="btn-hint" class="chunk small" type="button" aria-label="İpucu">💡</button>
+          <button id="btn-theme" class="chunk small theme-toggle" type="button" aria-label="Gece temasına geç">🌙</button>
+          <button id="btn-sound" class="chunk small" type="button" aria-label="Ses aç/kapat">🔊</button>
+          <button id="btn-motion" class="chunk small" type="button" aria-label="Süsleme hareketlerini azalt" aria-pressed="false">◌</button>
+          <button id="btn-restart" class="chunk small" type="button" aria-label="Bölümü yeniden başlat">↻</button>
+        </div>
+      </div>
+      <div id="birds-left" aria-label="Kalan uçuş hakkı"></div>
+      <div id="pigs-left"></div>
+      <div id="toast" role="status" aria-live="polite"></div>
+    </div>
+
+    <aside id="panel" aria-label="Fonksiyon laboratuvarı">
+      <div class="panel-head"><span>FONKSİYON LABORATUVARI</span><span id="p-shots"></span></div>
+      <div id="formula" class="formula"></div>
+      <div id="controls"></div>
+      <button id="fire" class="chunk fire" type="button">UÇUR! <span>Boşluk</span></button>
+    </aside>
+  </div>
+
+  <section id="screen-title" class="screen title">
+    <button id="btn-title-theme" class="chunk small theme-toggle title-theme-btn" type="button" aria-label="Gece temasına geç">🌙</button>
+    <div class="title-card">
+      <h1>ÜSTEL<br>ROTA</h1>
+      <p>Fonksiyonunuzu kurunuz, leylek gökyüzündeki su damlalarını toplasın ve bahçe yeşersin. Leyleğin uçuş yolu oluşturduğunuz <b>üstel fonksiyonun grafiğidir</b>.</p>
+      <div class="title-actions">
+        <button id="btn-play" class="chunk big" type="button">OYNA ▶</button>
+        <button id="btn-how" class="chunk ghost" type="button">Nasıl oynanır?</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-map" class="screen" hidden>
+    <div class="map-card">
+      <div class="map-head"><div><span class="kicker">BÖLÜM SEÇİNİZ</span><h2>Yolculuk Haritası</h2></div><div class="map-total">★ <b id="map-stars">0</b> / 18</div></div>
+      <div id="map-grid"></div>
+      <div class="map-foot"><button id="map-back" class="chunk ghost" type="button">◀ Başlangıç</button></div>
+    </div>
+  </section>
+
+  <section id="modal" class="screen" hidden role="dialog" aria-modal="true"><div id="modal-card" class="card"></div></section>
+
+  <script src="ui-improvements.js?v=2"></script>
+  <script src="game.js?v=2"></script>
+</body>
+</html>
