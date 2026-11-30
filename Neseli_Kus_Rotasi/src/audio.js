@@ -108,9 +108,15 @@ export const sfx = {
   wood: () => { noise(0.12, 0.1, 1400, 2); tone(660, 990, 0.12, 'triangle', 0.07); },
   ice: () => { noise(0.12, 0.08, 3600, 2); tone(1400, 2100, 0.14, 'sine', 0.07); },
   stone: () => { noise(0.14, 0.25, 220, 1); tone(110, 60, 0.15, 'square', 0.1); },
-  pig: () => { [784, 988, 1319].forEach((f, i) => tone(f, 0, 0.32, 'sine', 0.12, i * 0.09)); tone(1200, 500, 0.15, 'sine', 0.05); },
-  pop: () => { noise(0.08, 0.2, 2400, 1); tone(900, 200, 0.07, 'square', 0.05); },
-  exact: () => [880, 1175, 1568].forEach((f, i) => tone(f, 0, 0.16, 'triangle', 0.1, i * 0.07)),
+  pig: () => {
+    // Sevimli baloncuk "bloop-pop" + neşeli cıvıltı + parıltılı zil arpeji
+    tone(360, 960, 0.085, 'sine', 0.16, 0);
+    tone(1047, 1568, 0.09, 'triangle', 0.13, 0.06);
+    tone(1319, 1976, 0.11, 'sine', 0.13, 0.14);
+    [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(f, f * 1.02, 0.18, 'sine', 0.085, 0.1 + i * 0.055));
+  },
+  pop: () => { noise(0.06, 0.14, 2600, 1); tone(420, 1180, 0.08, 'sine', 0.14); },
+  exact: () => [1046.5, 1318.5, 1568, 2093].forEach((f, i) => tone(f, 0, 0.2, 'triangle', 0.11, i * 0.06)),
   win: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0, 0.28, 'triangle', 0.13, i * 0.12)),
   lose: () => [392, 330, 262, 196].forEach((f, i) => tone(f, 0, 0.3, 'triangle', 0.11, i * 0.16)),
   error: () => tone(160, 120, 0.18, 'square', 0.07)

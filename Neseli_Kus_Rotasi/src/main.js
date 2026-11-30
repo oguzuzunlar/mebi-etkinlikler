@@ -431,7 +431,6 @@ function killPig(e, by) {
   S.birdHappyUntil = S.time + 1.3;
   popup(x - 0.5, y + 1.2, '♪', '#ffd24a', 24);
   sfx.pig();
-  sfx.chirp();
   S.shake = Math.max(S.shake, 0.3);
   updateHud(); updatePanel();
 }
@@ -826,9 +825,16 @@ function showHow(isInitial = false) {
       <li><b>Uçuşu başlatınız:</b> Leyleği sola sürükleyip bırakınız ya da <b>UÇUR</b> / Boşluk tuşuna basınız. Tahta ve buz engelleri aşılabilir, kayalar yolu keser.</li>
       <li><b>Tam hedef:</b> Grafik su damlalarının tam koordinatından geçerse ek puan ve 3 yıldız kazanırsınız. Oyun sırasında üst çubuktaki <b>?</b> düğmesinden bu yönergeye her zaman ulaşabilirsiniz.</li>
     </ol>
-    <div class="card-actions"><button id="m-ok" class="chunk big green" type="button">${isInitial ? 'Başlat' : 'Devam Et'}</button></div>`);
+    <div class="card-actions"><button id="m-ok" class="chunk big green" type="button">${isInitial ? 'Başlat ▶' : 'Devam Et'}</button></div>`);
   $('m-theme').onclick = () => applyTheme(uiTheme === 'dark' ? 'light' : 'dark');
-  $('m-ok').onclick = closeModal;
+  $('m-ok').onclick = () => {
+    closeModal();
+    if (isInitial) {
+      initAudio();
+      sfx.click();
+      startLevel(0, false);
+    }
+  };
 }
 
 // ---------- Kaplama (overlay) çizimi ----------
