@@ -251,7 +251,8 @@
     if(turnStatus.textContent!==summary)turnStatus.textContent=summary;
     const output = M.value(state.fn,angle);
     const circleValue=byId('circle-value');
-    const valueLabel=output===null?'Bu açıda tanımsız':`${state.fn} α = ${M.coordinate(output,true)}`;
+    const isApprox=output!==null&&M.exact(output).startsWith('≈ ')&&Math.abs(output-Math.round(output*100)/100)>1e-10;
+    const valueLabel=output===null?'Bu açıda tanımsız':`${state.fn} α ${isApprox?'≈':'='} ${M.coordinate(output,true)}`;
     if(circleValue.dataset.value!==valueLabel){
       circleValue.dataset.value=valueLabel;
       circleValue.innerHTML=output===null?valueLabel:V.math(valueLabel);
