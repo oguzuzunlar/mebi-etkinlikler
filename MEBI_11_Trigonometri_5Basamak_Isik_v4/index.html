@@ -1,0 +1,2019 @@
+<!doctype html>
+
+<html lang="tr" data-theme="light">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>5. Basamak Değerlendirme · Trigonometrik Fonksiyonlarla İfade Edilebilen Denklemler İçeren Problemler</title>
+
+  <style>
+
+:root {
+
+  color-scheme: light;
+
+  --bg: #e9f7ff;
+
+  --bg-accent: #d8f0ff;
+
+  --surface: #ffffff;
+
+  --surface-soft: #f3fbff;
+
+  --text: #15243b;
+
+  --muted: #5a6b82;
+
+  --primary: #095da9;
+
+  --primary-strong: #1e42c8;
+
+  --accent: #6131c7;
+
+  --sin-color: #c92a42;
+
+  --cos-color: #086788;
+
+  --line: #8bcbe8;
+
+  --line-strong: #1689c5;
+
+  --success: #087b57;
+
+  --success-bg: #e6f8f1;
+
+  --danger: #b43743;
+
+  --danger-bg: #fff0f2;
+
+  --focus: #ffb21c;
+
+  --shadow: 0 16px 42px rgba(20, 88, 133, .14);
+
+  --radius: 22px;
+
+}
+
+
+
+html[data-theme="dark"] {
+
+  color-scheme: dark;
+
+  --bg: #071522;
+
+  --bg-accent: #0b2133;
+
+  --surface: #10273a;
+
+  --surface-soft: #0c1e2d;
+
+  --text: #f1f7ff;
+
+  --muted: #b6c8da;
+
+  --primary: #53b8ff;
+
+  --primary-strong: #7d94ff;
+
+  --accent: #b18bff;
+
+  --sin-color: #ff758f;
+
+  --cos-color: #4ea8de;
+
+  --line: #2e6786;
+
+  --line-strong: #58bdea;
+
+  --success: #73e6bb;
+
+  --success-bg: #123b32;
+
+  --danger: #ff9ca5;
+
+  --danger-bg: #43242b;
+
+  --focus: #ffd166;
+
+  --shadow: 0 18px 46px rgba(0, 0, 0, .34);
+
+}
+
+
+
+* { box-sizing: border-box; }
+
+html { min-width: 320px; background: var(--bg); }
+
+body {
+
+  margin: 0;
+
+  min-height: 100vh;
+
+  color: var(--text);
+
+  background:
+
+    radial-gradient(circle at 12% 8%, rgba(27, 173, 229, .12), transparent 28rem),
+
+    linear-gradient(145deg, var(--bg), var(--bg-accent));
+
+  font-family: Inter, Aptos, "Segoe UI", Arial, sans-serif;
+
+  font-size: 1rem;
+
+  line-height: 1.65;
+
+}
+
+button, input { font: inherit; }
+
+button { color: inherit; }
+
+button:focus-visible,
+
+input:focus-visible {
+
+  outline: 3px solid var(--focus);
+
+  outline-offset: 2px;
+
+}
+
+.sr-only {
+
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+
+}
+
+.shell { width: calc(100% - 24px); max-width: 1380px; margin: 0 auto; padding: 24px 0 48px; }
+
+.icon-button {
+
+  width: 46px; height: 46px; border: 1.5px solid var(--line); border-radius: 14px;
+
+  background: var(--surface-soft); box-shadow: 0 4px 14px rgba(23, 92, 137, .08);
+
+  display: grid; place-items: center; cursor: pointer; font-size: 1.15rem; font-weight: 800;
+
+  color: var(--primary); transition: transform .14s ease, border-color .14s ease, background .14s ease;
+
+}
+
+.icon-button:hover { transform: translateY(-1px); border-color: var(--primary); }
+
+.hero {
+
+  position: relative; overflow: hidden; background: var(--surface); border: 1.5px solid var(--line);
+
+  border-radius: 22px; padding: 16px 124px; text-align: center; box-shadow: var(--shadow); margin-bottom: 24px;
+
+}
+
+.eyebrow-title {
+
+  position: relative; margin: 0 0 3px; color: var(--text);
+
+  font-size: clamp(1.35rem, 2.6vw, 1.7rem); font-weight: 850; letter-spacing: -.01em; line-height: 1.22;
+
+}
+
+.eyebrow-title:focus, [tabindex]:focus { outline: none; }
+
+.level { margin: 0; color: var(--muted); font-size: .98rem; font-weight: 600; line-height: 1.35; }
+
+.hero-actions {
+
+  position: absolute; top: 50%; right: 18px; transform: translateY(-50%);
+
+  display: flex; align-items: center; gap: 10px;
+
+}
+
+.guide-button { border-color: #d97706; color: #d97706; background: var(--surface-soft); }
+
+.guide-button:hover { border-color: #b45309; color: #b45309; }
+
+.guide-icon-circle {
+
+  width: 22px; height: 22px; border-radius: 50%; border: 2px solid currentColor;
+
+  display: grid; place-items: center; font-size: .85rem; font-weight: 850; line-height: 1;
+
+}
+
+.theme { color: #29b6f6; border-color: color-mix(in srgb, var(--line) 65%, transparent); }
+
+html[data-theme="dark"] .guide-button { border-color: #fbbf24; color: #fbbf24; }
+
+html[data-theme="dark"] .theme { color: #ffd166; }
+
+
+
+.exam-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.05fr); gap: 24px; align-items: start; }
+
+.exam-grid[hidden] { display: none; }
+
+.context-card, .question-card, .result-screen {
+
+  background: var(--surface); border: 2px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow);
+
+}
+
+.context-card { position: sticky; top: 20px; overflow: hidden; }
+
+.context-copy { padding: 20px 22px; }
+
+.context-copy h2 { margin: 0 0 10px; color: var(--primary); font-size: 1.36rem; line-height: 1.25; }
+
+.context-copy p { margin: 0 0 12px; color: var(--text); font-size: 1.02rem; line-height: 1.56; }
+
+
+
+.workshop-board {
+
+  width: 100%; aspect-ratio: 728 / 460; height: auto; display: block;
+
+  border-radius: 16px; border: 1.5px solid var(--line); background: #082038;
+
+}
+
+.harbor-simulation { margin: 0 0 10px; }
+
+.wheel-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; margin-top: 8px; align-items: center; }
+
+.wheel-controls input, .wheel-actions { grid-column: 1 / -1; }
+
+.wheel-controls input { width: 100%; min-height: 28px; margin: 0; accent-color: var(--primary); }
+
+.wheel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+
+.wheel-actions .button { min-height: 44px; padding: 6px 14px; }
+
+
+
+.right-column { min-width: 0; }
+
+.question-card { overflow: hidden; }
+
+.question-panel[hidden] { display: none; }
+
+.question-body { padding: 20px 24px 24px; }
+
+.question-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: var(--muted); font-size: 1.02rem; font-weight: 700; }
+
+.question-number {
+
+  padding: 4px 12px; border-radius: 8px; color: #fff;
+
+  background: linear-gradient(100deg, #095da9, #6131c7); font-weight: 750;
+
+}
+
+.question-body > p { margin: 0 0 12px; font-size: 1.04rem; line-height: 1.6; }
+
+.question-stem {
+
+  display: block; margin: 12px 0 14px; padding: 11px 14px;
+
+  border-inline-start: 4px solid var(--primary); background: var(--surface-soft);
+
+  border-radius: 10px; color: var(--text); font-size: 1.08rem; font-weight: 800; line-height: 1.56;
+
+}
+
+
+
+.open-answer-box {
+
+  margin-top: 16px; padding: 16px 18px; border-radius: 14px;
+
+  border: 2px solid color-mix(in srgb, var(--line-strong) 75%, transparent);
+
+  background: var(--surface-soft);
+
+}
+
+.open-answer-label {
+
+  display: block; margin-bottom: 8px; font-weight: 800; font-size: .98rem; color: var(--primary);
+
+}
+
+.open-answer-row { display: flex; align-items: center; gap: 10px; }
+
+.answer-input {
+
+  width: 100%; min-width: 0; max-width: 320px; min-height: 48px; padding: 10px 14px;
+
+  border-radius: 12px; border: 2px solid var(--line-strong);
+
+  background: var(--surface); color: var(--text); font-size: 1.08rem; font-weight: 800;
+
+  transition: border-color .15s ease, box-shadow .15s ease;
+
+}
+
+.answer-input::placeholder { font-size: .98rem; font-weight: 600; }
+
+.answer-input:focus {
+
+  outline: none; border-color: var(--primary-strong);
+
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+
+}
+
+.answer-input:disabled { opacity: .85; cursor: not-allowed; }
+
+.answer-input[aria-invalid="true"] { border-color: var(--danger); }
+
+.answer-unit { font-weight: 800; font-size: 1.05rem; color: var(--muted); }
+
+.open-review-badge {
+
+  display: inline-block; margin-top: 10px; padding: 5px 12px; border-radius: 8px;
+
+  font-size: .92rem; font-weight: 800;
+
+}
+
+.open-review-badge.ok { background: var(--success-bg); color: var(--success); border: 1.5px solid var(--success); }
+
+.open-review-badge.err { background: var(--danger-bg); color: var(--danger); border: 1.5px solid var(--danger); }
+
+.open-review-badge.blank { background: var(--surface); color: var(--muted); border: 1.5px solid var(--line); }
+
+
+
+.button {
+
+  min-height: 46px; border-radius: 13px; padding: 8px 18px;
+
+  border: 2px solid var(--primary); cursor: pointer; font-weight: 800;
+
+}
+
+.button.secondary { background: var(--surface); color: var(--primary); }
+
+.button.primary {
+
+  color: #fff; background: linear-gradient(100deg, #095da9, #6131c7);
+
+  border-color: transparent; box-shadow: 0 6px 16px rgba(74, 67, 223, .22);
+
+}
+
+.button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+#inputFeedback { margin: 0 24px 8px; color: var(--danger); font-weight: 700; }
+
+#inputFeedback:empty { display: none; }
+
+
+
+
+.question-nav {
+
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+
+  align-items: center; gap: 6px; padding: 12px clamp(12px, 2vw, 24px) 18px;
+
+  border-top: 1px solid var(--line);
+
+}
+
+.question-nav .button { width: auto; min-height: 44px; padding: 8px 14px; font-size: 1.02rem; }
+
+.question-nav .button[hidden] { display: none; }
+
+#previousQuestion { justify-self: start; }
+
+#previousQuestion:disabled { visibility: hidden; }
+
+#nextQuestion, #finishButton, #returnToResultsBtn { justify-self: end; }
+
+.question-dots { display: flex; gap: 4px; }
+
+.question-dot {
+
+  display: grid; place-items: center; width: 38px; height: 44px;
+
+  padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+
+}
+
+.question-dot::before { content: ""; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--muted); }
+
+.question-dot.answered::before { background: var(--muted); }
+
+.question-dot[aria-current="step"]::before {
+
+  border-color: var(--primary); background: var(--primary);
+
+  outline: 2px solid var(--primary); outline-offset: 2px;
+
+}
+
+
+
+.result-screen { display: none; width: min(880px, 100%); margin: 0 auto; padding: 26px 28px; }
+
+.result-screen.show { display: flex; flex-direction: column; gap: 20px; }
+
+.result-heading { margin: 0; text-align: center; color: var(--primary-strong); font-size: clamp(1.35rem, 3.5vw, 1.9rem); }
+
+.result-score { white-space: nowrap; color: var(--accent); }
+
+.result-top-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+
+.result-breakdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+
+.result-item {
+
+  padding: 20px 22px; border: 1.5px solid var(--line-strong);
+
+  border-radius: 18px; background: var(--surface-soft);
+
+}
+
+.result-item-head {
+
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+
+  gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line);
+
+}
+
+.result-item-head h3 { margin: 0; color: var(--primary); font-size: 1.22rem; font-weight: 850; }
+
+.result-score-pill {
+
+  padding: 4px 12px; border-radius: 999px; font-size: .95rem; font-weight: 800;
+
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface)); color: var(--primary);
+
+}
+
+.stmt-card {
+
+  padding: 12px 14px; border-radius: 13px; background: var(--surface);
+
+  border: 1.5px solid var(--line); border-inline-start-width: 5px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px;
+
+}
+
+.stmt-card.is-ok { border-inline-start-color: var(--success); }
+
+.stmt-card.is-err { border-inline-start-color: var(--danger); }
+
+.stmt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+.stmt-title { overflow-wrap: anywhere; font-weight: 800; font-size: .98rem; color: var(--text); }
+
+.stmt-badges { display: flex; flex-wrap: wrap; gap: 6px; font-size: .84rem; font-weight: 750; }
+
+.badge-pill { padding: 2px 9px; border-radius: 6px; }
+
+.badge-true { background: var(--success-bg); color: var(--success); }
+
+.badge-user-ok { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
+
+.badge-user-err { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+
+.solution-steps { margin: 10px 0 0; padding-left: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+
+.solution-steps li { overflow: visible; overflow-wrap: anywhere; color: var(--text); font-size: .98rem; line-height: 1.62; }
+
+
+
+dialog.modal {
+
+  position: relative; width: min(640px, calc(100% - 24px)); max-height: 88dvh; overflow: auto;
+
+  color: var(--text); background: var(--surface); border: 1px solid var(--line);
+
+  border-radius: 26px; padding: 30px 32px 28px; box-shadow: 0 28px 80px rgba(4, 27, 54, .38);
+
+}
+
+dialog.modal::backdrop { background: rgba(15, 29, 48, 0.62); }
+
+.intro-modal-header { position: relative; text-align: center; padding: 0 44px; margin-bottom: 18px; }
+
+.intro-modal-header h2 {
+
+  margin: 0 0 6px; color: var(--text); font-size: clamp(1.45rem, 3vw, 1.85rem); font-weight: 850; letter-spacing: -.01em;
+
+}
+
+.intro-subtitle { margin: 0; color: var(--muted); font-size: 1.05rem; font-weight: 600; }
+
+.intro-modal-header .theme {
+
+  position: absolute; top: -4px; right: 0; width: 42px; height: 42px;
+
+  border-radius: 50%; background: var(--surface-soft); border: 1px solid var(--line);
+
+  color: #2daae1; font-size: 1.2rem; box-shadow: 0 4px 14px rgba(45, 170, 225, .18);
+
+}
+
+.intro-lead { margin: 0 0 14px; font-size: 1.06rem; color: var(--text); font-weight: 500; }
+
+.intro-list {
+
+  margin: 0 0 24px; padding-inline-start: 22px; display: grid; gap: 12px;
+
+  font-size: 1.04rem; line-height: 1.55; color: var(--text);
+
+}
+
+.start-primary-btn, .show-answers-btn {
+
+  display: block; width: 100%; min-height: 52px; border: 0; border-radius: 14px;
+
+  color: #ffffff; background: linear-gradient(100deg, #095da9, #6131c7);
+
+  font-size: 1.15rem; font-weight: 850; letter-spacing: .01em;
+
+  cursor: pointer; box-shadow: 0 8px 22px rgba(74, 67, 223, .26);
+
+  transition: transform .14s ease, filter .14s ease;
+
+}
+
+.start-primary-btn:hover, .show-answers-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
+
+
+dialog.result-summary-modal {
+
+  width: min(560px, calc(100% - 24px)); padding: 36px 28px 26px;
+
+  border: 2px solid var(--line-strong); border-radius: 26px; background: var(--surface);
+
+  box-shadow: 0 28px 80px rgba(4, 27, 54, .42);
+
+}
+
+.result-modal-close {
+
+  position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 10px;
+
+  border: 1.5px solid var(--line); background: var(--surface-soft); color: var(--muted);
+
+  font-size: 1.25rem; font-weight: 800; display: grid; place-items: center; cursor: pointer;
+
+}
+
+.result-modal-close:hover { border-color: var(--primary); color: var(--primary); }
+
+.result-score-banner {
+
+  margin: 10px 0 20px; padding: 14px 18px; border: 2px solid var(--line-strong);
+
+  border-radius: 16px; background: var(--surface-soft); text-align: center;
+
+}
+
+.result-score-banner h2 {
+
+  margin: 0; color: var(--text); font-size: clamp(1.35rem, 2.8vw, 1.75rem); font-weight: 850; line-height: 1.3;
+
+}
+
+.result-stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+
+.stat-box {
+
+  padding: 16px 10px; border-radius: 16px; text-align: center;
+
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+
+}
+
+.stat-box .stat-num { font-size: 2rem; font-weight: 900; line-height: 1.1; }
+
+.stat-box .stat-label { font-size: .92rem; font-weight: 800; letter-spacing: .03em; }
+
+.stat-box.stat-correct { background: var(--success-bg); border: 1.5px solid var(--success); color: var(--success); }
+
+.stat-box.stat-wrong { background: var(--danger-bg); border: 1.5px solid var(--danger); color: var(--danger); }
+
+.stat-box.stat-partial { background: var(--surface-soft); border: 1.5px solid var(--line-strong); color: var(--primary); }
+
+.stat-box.stat-blank { background: var(--surface-soft); border: 1.5px solid var(--line); color: var(--muted); }
+
+.result-modal-divider { height: 1px; background: var(--line); border: 0; margin: 0 0 18px; opacity: .55; }
+
+
+
+math { font-weight: 400; font-style: normal !important; font-synthesis: none; white-space: nowrap; }
+
+math * { font-weight: 400; font-style: normal !important; font-synthesis: none; }
+math mn, math mi, math mtext { font-family: Inter, Aptos, "Segoe UI", Arial, sans-serif; }
+
+.question-stem math, .question-stem math * { font-weight: 800; }
+
+em, i, cite, dfn, var, address { font-style: normal !important; }
+
+
+
+@media (max-width: 900px) {
+
+  .exam-grid { grid-template-columns: 1fr; }
+
+  .context-card { position: static; }
+
+}
+
+@media (max-width: 640px) {
+
+  .shell { width: calc(100% - 16px); padding-top: 10px; }
+
+  .hero { padding: 16px 14px 66px; }
+
+  .hero-actions { top: auto; bottom: 12px; right: 50%; transform: translateX(50%); }
+
+  .question-body { padding: 16px 14px 18px; }
+
+  dialog.modal { padding: 22px 18px 20px; }
+
+}
+
+@media (max-width: 520px) {
+
+  .result-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .result-screen { padding: 18px 10px; }
+
+  .result-item { padding: 14px 12px; }
+
+  .question-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .question-dots { grid-row: 1; grid-column: 1 / -1; justify-content: center; }
+
+  .question-nav .button { font-size: .95rem; white-space: normal; }
+
+  #nextQuestion, #finishButton, #returnToResultsBtn { grid-column: 2; }
+
+  #previousQuestion { grid-column: 1; grid-row: 2; }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+
+}
+
+  
+.context-copy > p:not(.context-instruction),.question-body > p { font-weight:400; }
+.question-stem math,.question-stem math * { font-weight:400; }
+.mcq-list { display: grid; gap: 10px; margin-top: 14px; }
+.mcq-option { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 13px; border: 2px solid var(--line); background: var(--surface-soft); cursor: pointer; font-size: .98rem; line-height: 1.5; transition: border-color .14s ease, background .14s ease; }
+.mcq-option:hover { border-color: var(--primary); }
+.mcq-option input[type="radio"] { margin-top: 4px; accent-color: var(--primary); flex-shrink: 0; width: 18px; height: 18px; }
+.mcq-option:has(input:checked) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+.mcq-option:has(input:disabled) { cursor: not-allowed; opacity: .88; }
+.mcq-letter { font-weight: 850; color: var(--primary); min-width: 22px; }
+</style>
+
+<link rel="stylesheet" href="spotlight-simulation.css?v=20261129-4">
+<link rel="stylesheet" href="mini-keyboard.css?v=20261129-2">
+<link rel="stylesheet" href="show-background.css?v=20261129-1">
+</head>
+
+<body>
+<div class="show-background" aria-hidden="true">
+  <div class="show-haze"></div>
+  <div class="show-light"><span class="show-beam"></span><span class="show-beam show-beam--secondary"></span></div>
+  <div class="show-light show-light--right"><span class="show-beam"></span><span class="show-beam show-beam--secondary"></span></div>
+</div>
+
+<main class="shell">
+
+  <header class="hero">
+
+    <h1 class="eyebrow-title">5. Basamak Değerlendirme</h1>
+
+    <p class="level">Trigonometrik Fonksiyonlarla İfade Edilebilen Denklemler İçeren Problemler</p>
+
+    <div class="hero-actions">
+
+      <button class="icon-button guide-button" id="openGuide" type="button" aria-haspopup="dialog" aria-label="Yönergeyi aç">
+
+        <span class="guide-icon-circle" aria-hidden="true">?</span>
+
+      </button>
+
+      <button class="icon-button theme" type="button" aria-label="Gece temasına geç">🌙</button>
+
+    </div>
+
+  </header>
+
+
+
+  <div id="examGrid" class="exam-grid">
+
+    <section class="context-card" aria-labelledby="contextTitle">
+
+      <div class="context-copy"><h2 id="contextTitle">Işık Gösterisi Provası</h2>
+<p>Bir ışık gösterisi için iki ışının duvarda oluşturduğu izlerin aynı noktada buluşması ve duvarın orta noktası K’ye göre simetrik konumlara gelmesi planlanmaktadır. Simülasyonda iki spot başlığının merkezi aynı F noktasında modellenmiştir. F noktasından duvara inilen dikmenin ayağı olan K, aynı zamanda <math><mn>24</mn></math> metre uzunluğundaki duvarın orta noktasıdır ve F’nin duvara uzaklığı <math><mn>6</mn></math> metredir.</p>
+<p>İki ışın aynı anda harekete başlar ve eşit sürelerde eşit açılar tarar. Mavi renkli birinci ışın başlangıçta duvara dik yönelen FK ışınıyla çakışır, duvarda A izini oluşturur ve pozitif yönde bir tam turunu <math><mn>24</mn></math> saniyede tamamlar. Pembe kesikli çizgiyle gösterilen ikinci ışın başlangıçta FK ışınıyla pozitif yönde <math><mn>120</mn><mo>°</mo></math> açı yapar, duvarda B izini oluşturur ve negatif yönde bir tam turunu <math><mn>8</mn></math> saniyede tamamlar.</p>
+<canvas id="spotCanvas" width="640" height="400" role="img" aria-label="Işık gösterisinin üstten görünümü. F spotun merkezi, K duvarın orta noktası ve FK duvara dik referans ışınıdır. Duvar 24 metre uzunluğunda, FK uzaklığı 6 metredir."></canvas>
+<p class="spot-caption">Üstten görünüm, kısa başlangıç önizlemesi, F: spotların merkezi, K: duvarın orta noktası, FK: duvara dik referans ışını, A: birinci ışının izi, B: ikinci ışının izi.</p>
+<div class="spot-legend"><span>Birinci ışın, mavi — iz: A</span><span id="spotSecondLegend">İkinci ışın, pembe — iz: B</span></div>
+<p id="spotStatus" class="spot-status"></p>
+<div class="wheel-actions"><button type="button" class="button primary" id="spotPlay">Kısa önizlemeyi oynat</button><button type="button" class="button secondary" id="spotReset">Başa dön</button></div>
+<p class="context-instruction"><strong>Buna göre soruları cevaplayınız.</strong></p></div>
+    </section>
+
+
+
+    <div class="right-column">
+
+      <form class="question-card" id="examForm" novalidate>
+
+        
+
+
+
+        <section class="question-panel question-body" id="question1" hidden aria-labelledby="stem1">
+
+          <div class="question-meta">
+
+            <span class="question-number">Soru 1</span>
+
+            <span>10 puan</span>
+
+          </div>
+
+          <h2 class="question-stem" tabindex="-1" id="stem1">İlk <math><mn>48</mn></math> saniyede iki ışının izleri, duvar üzerinde aynı noktada kaç farklı anda buluşur?</h2>
+
+
+
+          <div class="open-answer-box">
+
+            <label class="open-answer-label" for="input_q1">Cevabınız (kez)</label>
+
+            <div class="open-answer-row">
+
+              <input class="answer-input" id="input_q1" name="q1" type="text" inputmode="decimal" autocomplete="off" placeholder="Sayısal değer giriniz">
+
+              
+
+            </div>
+
+            <div id="review_q1"></div>
+
+          </div>
+
+        </section>
+
+
+
+        <section class="question-panel question-body" id="question2" hidden aria-labelledby="stem2">
+
+          <div class="question-meta">
+
+            <span class="question-number">Soru 2</span>
+
+            <span>12 puan</span>
+
+          </div>
+
+          <h2 class="question-stem" tabindex="-1" id="stem2">İlk <math><mn>48</mn></math> saniyede iki ışık izinin K’ye uzaklıklarının eşit ve konumlarının birbirinden farklı olduğu anları yazınız. Bu koşulun sağlandığı ilk ve son an arasında kaç saniye geçer?</h2>
+
+
+
+          <div class="open-answer-box">
+
+            <label class="open-answer-label" for="input_q2_times">Geçerli anlar (saniye) — 9 puan</label>
+
+            <div class="open-answer-row">
+
+              <input class="answer-input" id="input_q2_times" name="q2_times" type="text" autocomplete="off" placeholder="Noktalı virgülle ayırınız">
+
+              
+
+            </div>
+
+            <label class="open-answer-label" for="input_q2">İlk ve son an arasındaki süre (saniye) — 3 puan</label>
+
+            <div class="open-answer-row">
+
+              <input class="answer-input" id="input_q2" name="q2" type="text" inputmode="decimal" autocomplete="off" placeholder="Sayısal değer giriniz">
+
+              
+
+            </div>
+
+            <div id="review_q2"></div>
+
+          </div>
+
+        </section>
+
+        <section class="question-panel question-body" id="question3" hidden aria-labelledby="stem3">
+          <div class="question-meta">
+            <span class="question-number">Soru 3</span>
+            <span>8 puan</span>
+          </div>
+          <p>Aynı ışık gösterisi provasında duvarın uzunluğu <math><mn>24</mn></math> metreden <math><mn>12</mn></math> metreye düşürülüyor ve K yine duvarın orta noktası olarak kalıyor.</p>
+          <h2 class="question-stem" tabindex="-1" id="stem3">Buna göre ilk <math><mn>48</mn></math> saniyede iki ışık izinin duvar üzerinde aynı noktada buluşması ve K’ye eşit uzaklıktaki farklı konumlara gelmesi hakkında aşağıdaki çıkarımlardan hangisi doğrudur?</h2>
+          <div class="mcq-list" role="radiogroup" aria-labelledby="stem3">
+            <label class="mcq-option"><input type="radio" name="q3" value="A"><span class="mcq-letter">A)</span><span>Aynı noktada buluşma sayısı <math><mn>2</mn></math>’ye düşer; K’ye eşit uzaklıktaki farklı konumlar hiç gerçekleşmez.</span></label>
+            <label class="mcq-option"><input type="radio" name="q3" value="B"><span class="mcq-letter">B)</span><span>Aynı noktada buluşma sayısı <math><mn>2</mn></math>’ye düşer; K’ye eşit uzaklıktaki farklı konumlar yine <math><mn>2</mn></math> kez gerçekleşir.</span></label>
+            <label class="mcq-option"><input type="radio" name="q3" value="C"><span class="mcq-letter">C)</span><span>Aynı noktada buluşma hiç gerçekleşmez; K’ye eşit uzaklıktaki farklı konumlar <math><mn>2</mn></math> kez gerçekleşir.</span></label>
+            <label class="mcq-option"><input type="radio" name="q3" value="D"><span class="mcq-letter">D)</span><span>Hem aynı noktada buluşma hem de K’ye eşit uzaklıktaki farklı konumlar <math><mn>4</mn></math> kez gerçekleşmeye devam eder.</span></label>
+            <label class="mcq-option"><input type="radio" name="q3" value="E"><span class="mcq-letter">E)</span><span>Aynı noktada buluşma sayısı <math><mn>4</mn></math> kez gerçekleşmeye devam eder; K’ye eşit uzaklıktaki farklı konumlar hiç gerçekleşmez.</span></label>
+          </div>
+          <div id="review_q3"></div>
+        </section>
+
+
+
+        <p id="inputFeedback" role="status"></p>
+
+
+
+        <nav class="question-nav" aria-label="Soru geçişleri">
+
+          <button id="previousQuestion" class="button secondary" type="button" disabled><span aria-hidden="true">‹</span> Geri</button>
+
+          <div class="question-dots">
+
+            
+
+            <button class="question-dot" type="button" aria-controls="question1" aria-label="Soru 1"></button>
+
+            <button class="question-dot" type="button" aria-controls="question2" aria-label="Soru 2"></button>
+
+            <button class="question-dot" type="button" aria-controls="question3" aria-label="Soru 3"></button>
+
+          </div>
+
+          <button id="nextQuestion" class="button secondary" type="button">İleri <span aria-hidden="true">›</span></button>
+
+          <button id="finishButton" class="button primary" type="submit" hidden>Bitir</button>
+
+          <button id="returnToResultsBtn" class="button primary" type="button" hidden>Cevap Sayfasına Dön</button>
+
+        </nav>
+
+      </form>
+
+    </div>
+
+  </div>
+
+
+
+  <section id="resultScreen" class="result-screen" aria-labelledby="resultHeading">
+
+    <h2 class="result-heading" id="resultHeading" tabindex="-1">Değerlendirme tamamlandı · <span class="result-score" id="scoreText"></span></h2>
+
+    <div class="result-top-actions">
+
+      <button id="backToQuestionsBtn" class="button secondary" type="button">Sorulara Dön</button>
+
+    </div>
+
+    <div id="resultBreakdown" class="result-breakdown"></div>
+
+  </section>
+
+</main>
+
+
+
+<dialog id="intro" class="modal" aria-labelledby="introTitle">
+
+  <div class="intro-modal-header">
+
+    <h2 id="introTitle" tabindex="-1">5. Basamak Değerlendirme</h2>
+
+    <p class="intro-subtitle">Trigonometrik Fonksiyonlarla İfade Edilebilen Denklemler İçeren Problemler</p>
+
+    <button class="icon-button theme" type="button" aria-label="Gece temasına geç">🌙</button>
+
+  </div>
+
+  <p class="intro-lead">Soruları cevaplamadan önce aşağıdaki yönergeleri dikkatlice okuyunuz.</p>
+
+  <ul class="intro-list">
+
+    <li>Değerlendirmede toplam <strong>30 puan</strong> değerinde <strong>3 soru</strong> (2 açık uçlu, 1 çıkarım değerlendirme) vardır.</li>
+
+    <li>Açık uçlu yanıtlarınızı ilgili kutulara sayısal olarak yazınız; simülasyon yalnız kısa başlangıç önizlemesi sunar.</li>
+
+    
+
+    <li>Boş yanıtlar 0 puan alır; Bitir düğmesi yanıtlarınızı ve puanınızı kilitler.</li>
+
+    <li><strong>?</strong> simgesine tıklayarak bu yönergeyi istediğiniz zaman tekrar açabilirsiniz.</li>
+
+    <li>🌙 simgesiyle gündüz ve gece modu arasında geçiş yapabilirsiniz.</li>
+
+  </ul>
+
+  <button id="start" class="start-primary-btn" type="button">Başlat</button>
+
+</dialog>
+
+
+
+<dialog id="resultSummaryModal" class="modal result-summary-modal" aria-labelledby="summaryModalTitle">
+
+  <button id="closeResultModal" class="result-modal-close" type="button" aria-label="Kapat">×</button>
+
+  <div class="result-score-banner">
+
+    <h2 id="summaryModalTitle" tabindex="-1">5. Basamak Değerlendirme<br>Sonucunuz: <span id="modalScoreValue">0</span> Puan</h2>
+
+  </div>
+
+  <div class="result-stats-grid">
+
+    <div class="stat-box stat-correct">
+
+      <span class="stat-num" id="statCorrectCount">0</span>
+
+      <span class="stat-label">DOĞRU</span>
+
+    </div>
+
+    <div class="stat-box stat-partial">
+
+      <span class="stat-num" id="statPartialCount">0</span>
+
+      <span class="stat-label">KISMİ</span>
+
+    </div>
+
+    <div class="stat-box stat-wrong">
+
+      <span class="stat-num" id="statWrongCount">0</span>
+
+      <span class="stat-label">YANLIŞ</span>
+
+    </div>
+
+    <div class="stat-box stat-blank">
+
+      <span class="stat-num" id="statBlankCount">0</span>
+
+      <span class="stat-label">BOŞ</span>
+
+    </div>
+
+  </div>
+
+  <hr class="result-modal-divider">
+
+  <button id="showAnswersBtn" class="show-answers-btn" type="button">Cevapları Göster</button>
+
+</dialog>
+
+
+
+<script>
+
+const exam = [
+  {
+    "name": "q1",
+    "id": 1,
+    "points": 10,
+    "answer": 4,
+    "unit": "kez",
+    "exp": [
+      "Birinci ışın pozitif yönde bir tam turunu <math><mn>24</mn></math> saniyede tamamladığından <math><mi mathvariant='normal'>t</mi></math> saniyedeki yönlü açısı <math><mi mathvariant='normal'>α</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi mathvariant='normal'>π</mi></mrow><mn>24</mn></mfrac><mi mathvariant='normal'>t</mi><mo>=</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>12</mn></mfrac></math> radyan olur.",
+      "İkinci ışın <math><mn>120</mn><mo>°</mo></math>, yani <math><mfrac><mrow><mn>2</mn><mi mathvariant='normal'>π</mi></mrow><mn>3</mn></mfrac></math> radyan konumundan başlayıp negatif yönde bir tam turunu <math><mn>8</mn></math> saniyede tamamladığından yönlü açısı <math><mi mathvariant='normal'>β</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi mathvariant='normal'>π</mi></mrow><mn>3</mn></mfrac><mo>−</mo><mfrac><mrow><mn>2</mn><mi mathvariant='normal'>π</mi></mrow><mn>8</mn></mfrac><mi mathvariant='normal'>t</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi mathvariant='normal'>π</mi></mrow><mn>3</mn></mfrac><mo>−</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>4</mn></mfrac></math> radyan olur.",
+      "<math><mi mathvariant='normal'>F</mi></math> noktasının duvara uzaklığı <math><mn>6</mn><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> olduğundan duvara yönelen ışınların <math><mi mathvariant='normal'>K</mi></math> noktasına göre yönlü konumları dik üçgende tanjant oranıyla <math><msub><mi mathvariant='normal'>x</mi><mn>1</mn></msub><mo>=</mo><mn>6</mn><mi mathvariant='normal'>tan</mi><mo>&#x2061;</mo><mi mathvariant='normal'>α</mi></math> ve <math><msub><mi mathvariant='normal'>x</mi><mn>2</mn></msub><mo>=</mo><mn>6</mn><mi mathvariant='normal'>tan</mi><mo>&#x2061;</mo><mi mathvariant='normal'>β</mi></math> olarak yazılır.",
+      "İki izin aynı noktada buluşması için <math><mn>6</mn><mi mathvariant='normal'>tan</mi><mo>&#x2061;</mo><mi mathvariant='normal'>α</mi><mo>=</mo><mn>6</mn><mi mathvariant='normal'>tan</mi><mo>&#x2061;</mo><mi mathvariant='normal'>β</mi></math>, yani <math><mi mathvariant='normal'>tan</mi><mo>&#x2061;</mo><mi mathvariant='normal'>α</mi><mo>=</mo><mi mathvariant='normal'>tan</mi><mo>&#x2061;</mo><mi mathvariant='normal'>β</mi></math> denklemi sağlanmalıdır.",
+      "Tanjant denkleminin genel çözümüne göre <math><mi mathvariant='normal'>α</mi><mo>=</mo><mi mathvariant='normal'>β</mi><mo>+</mo><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi></math> ve <math><mi mathvariant='normal'>k</mi><mo>∈</mo><mi mathvariant='normal'>ℤ</mi></math> olur.<br>Açılar yerine yazıldığında <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>12</mn></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi mathvariant='normal'>π</mi></mrow><mn>3</mn></mfrac><mo>−</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>4</mn></mfrac><mo>+</mo><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi></math>, buradan <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>3</mn></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi mathvariant='normal'>π</mi></mrow><mn>3</mn></mfrac><mo>+</mo><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi></math> ve <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>2</mn><mo>+</mo><mn>3</mn><mi mathvariant='normal'>k</mi></math> bulunur.",
+      "<math><mn>0</mn><mo>≤</mo><mi mathvariant='normal'>t</mi><mo>≤</mo><mn>48</mn></math> aralığında <math><mi mathvariant='normal'>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mspace width='0.22em'/><mn>1</mn><mo>,</mo><mspace width='0.22em'/><mo>…</mo><mo>,</mo><mspace width='0.22em'/><mn>15</mn></math> için aday anlar:<br><math><mn>2</mn><mo>,</mo><mspace width='0.22em'/><mn>5</mn><mo>,</mo><mspace width='0.22em'/><mn>8</mn><mo>,</mo><mspace width='0.22em'/><mn>11</mn><mo>,</mo><mspace width='0.22em'/><mn>14</mn><mo>,</mo><mspace width='0.22em'/><mn>17</mn><mo>,</mo><mspace width='0.22em'/><mn>20</mn><mo>,</mo><mspace width='0.22em'/><mn>23</mn><mo>,</mo><mspace width='0.22em'/><mn>26</mn><mo>,</mo><mspace width='0.22em'/><mn>29</mn><mo>,</mo><mspace width='0.22em'/><mn>32</mn><mo>,</mo><mspace width='0.22em'/><mn>35</mn><mo>,</mo><mspace width='0.22em'/><mn>38</mn><mo>,</mo><mspace width='0.22em'/><mn>41</mn><mo>,</mo><mspace width='0.22em'/><mn>44</mn></math> ve <math><mn>47</mn></math> saniyeleridir.",
+      "İki ışının aynı anda duvara yönelmesi için <math><mi mathvariant='normal'>cos</mi><mo>&#x2061;</mo><mi mathvariant='normal'>α</mi><mo>&gt;</mo><mn>0</mn></math> ve <math><mi mathvariant='normal'>cos</mi><mo>&#x2061;</mo><mi mathvariant='normal'>β</mi><mo>&gt;</mo><mn>0</mn></math> koşulları birlikte sağlanmalıdır.",
+      "<math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>2</mn></math> ve <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>26</mn></math> anlarında <math><mi mathvariant='normal'>α</mi></math> ile <math><mi mathvariant='normal'>β</mi></math> açılarının esas ölçüleri <math><mfrac><mi mathvariant='normal'>π</mi><mn>6</mn></mfrac></math> radyandır; her iki ışın da duvara yönelir.<br>Buluşma konumu <math><mn>6</mn><mi mathvariant='normal'>tan</mi><mo>&#x2061;</mo><mfrac><mi mathvariant='normal'>π</mi><mn>6</mn></mfrac><mo>=</mo><mn>6</mn><mo>&#x22C5;</mo><mfrac><msqrt><mn>3</mn></msqrt><mn>3</mn></mfrac><mo>=</mo><mn>2</mn><msqrt><mn>3</mn></msqrt><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> olur.",
+      "<math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>20</mn></math> ve <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>44</mn></math> anlarında açılar <math><mo>−</mo><mfrac><mi mathvariant='normal'>π</mi><mn>3</mn></mfrac></math> radyanlık yönü gösterir; her iki ışın da duvara yönelir.<br>Buluşma konumu <math><mn>6</mn><mi mathvariant='normal'>tan</mi><mo>(</mo><mo>−</mo><mfrac><mi mathvariant='normal'>π</mi><mn>3</mn></mfrac><mo>)</mo><mo>=</mo><mo>−</mo><mn>6</mn><msqrt><mn>3</mn></msqrt><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> olur.",
+      "Diğer aday anlarda ışınlardan en az biri duvardan ters tarafa yöneldiğinden duvarda iz oluşmaz.<br><math><mn>2</mn><msqrt><mn>3</mn></msqrt><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> ve <math><mo>−</mo><mn>6</mn><msqrt><mn>3</mn></msqrt><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> konumları <math><mo>−</mo><mn>12</mn></math> ile <math><mn>12</mn></math> arasında kaldığından iki ışık izi duvar üzerinde toplam <math><mn>4</mn></math> farklı anda buluşur."
+    ]
+  },
+  {
+    "name": "q2",
+    "id": 2,
+    "points": 12,
+    "answer": 24,
+    "unit": "sn",
+    "times": {
+      "name": "q2_times",
+      "answer": [
+        4,
+        28
+      ],
+      "points": 9
+    },
+    "exp": [
+      "İki ışık izinin <math><mi mathvariant='normal'>K</mi></math> noktasına uzaklıklarının eşit ve konumlarının farklı olması için duvar üzerindeki konumları birbirinin zıt işaretlisi olmalıdır.<br>Buna göre <math><mn>6</mn><mi mathvariant='normal'>tan</mi><mo>&#x2061;</mo><mi mathvariant='normal'>α</mi><mo>=</mo><mo>−</mo><mn>6</mn><mi mathvariant='normal'>tan</mi><mo>&#x2061;</mo><mi mathvariant='normal'>β</mi></math>, yani <math><mi mathvariant='normal'>tan</mi><mo>&#x2061;</mo><mi mathvariant='normal'>α</mi><mo>=</mo><mo>−</mo><mi mathvariant='normal'>tan</mi><mo>&#x2061;</mo><mi mathvariant='normal'>β</mi><mo>=</mo><mi mathvariant='normal'>tan</mi><mo>(</mo><mo>−</mo><mi mathvariant='normal'>β</mi><mo>)</mo></math> denklemi kurulur.",
+      "Tanjant denkleminin genel çözümüne göre <math><mi mathvariant='normal'>α</mi><mo>=</mo><mo>−</mo><mi mathvariant='normal'>β</mi><mo>+</mo><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi></math> ve <math><mi mathvariant='normal'>k</mi><mo>∈</mo><mi mathvariant='normal'>ℤ</mi></math> yazılır; buradan <math><mi mathvariant='normal'>α</mi><mo>+</mo><mi mathvariant='normal'>β</mi><mo>=</mo><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi></math> elde edilir.",
+      "Açılar yerine konulduğunda <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>12</mn></mfrac><mo>+</mo><mfrac><mrow><mn>2</mn><mi mathvariant='normal'>π</mi></mrow><mn>3</mn></mfrac><mo>−</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>4</mn></mfrac><mo>=</mo><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi></math> olur.<br>Denklem düzenlendiğinde <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><mi mathvariant='normal'>π</mi></mrow><mn>3</mn></mfrac><mo>−</mo><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi></math> ve her iki taraf <math><mfrac><mi mathvariant='normal'>π</mi><mn>6</mn></mfrac></math> ile bölündüğünde <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>4</mn><mo>−</mo><mn>6</mn><mi mathvariant='normal'>k</mi></math> bulunur.",
+      "<math><mn>0</mn><mo>≤</mo><mi mathvariant='normal'>t</mi><mo>≤</mo><mn>48</mn></math> aralığında <math><mi mathvariant='normal'>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mspace width='0.22em'/><mo>−</mo><mn>1</mn><mo>,</mo><mspace width='0.22em'/><mo>…</mo><mo>,</mo><mspace width='0.22em'/><mo>−</mo><mn>7</mn></math> için aday anlar <math><mn>4</mn><mo>,</mo><mspace width='0.22em'/><mn>10</mn><mo>,</mo><mspace width='0.22em'/><mn>16</mn><mo>,</mo><mspace width='0.22em'/><mn>22</mn><mo>,</mo><mspace width='0.22em'/><mn>28</mn><mo>,</mo><mspace width='0.22em'/><mn>34</mn><mo>,</mo><mspace width='0.22em'/><mn>40</mn></math> ve <math><mn>46</mn></math> saniyeleridir.<br>Her iki ışının aynı anda duvara ulaşması için <math><mi mathvariant='normal'>cos</mi><mo>&#x2061;</mo><mi mathvariant='normal'>α</mi><mo>&gt;</mo><mn>0</mn></math> ve <math><mi mathvariant='normal'>cos</mi><mo>&#x2061;</mo><mi mathvariant='normal'>β</mi><mo>&gt;</mo><mn>0</mn></math> koşulları kontrol edilir.",
+      "<math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>4</mn></math> ve <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>28</mn></math> anlarında <math><mi mathvariant='normal'>α</mi></math> açısı <math><mfrac><mi mathvariant='normal'>π</mi><mn>3</mn></mfrac></math> radyan, <math><mi mathvariant='normal'>β</mi></math> açısı <math><mo>−</mo><mfrac><mi mathvariant='normal'>π</mi><mn>3</mn></mfrac></math> radyan yönündedir; her iki ışın da duvara yönelir.<br>İzlerin konumları <math><mn>6</mn><mi mathvariant='normal'>tan</mi><mo>&#x2061;</mo><mfrac><mi mathvariant='normal'>π</mi><mn>3</mn></mfrac><mo>=</mo><mn>6</mn><msqrt><mn>3</mn></msqrt><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> ve <math><mn>6</mn><mi mathvariant='normal'>tan</mi><mo>(</mo><mo>−</mo><mfrac><mi mathvariant='normal'>π</mi><mn>3</mn></mfrac><mo>)</mo><mo>=</mo><mo>−</mo><mn>6</mn><msqrt><mn>3</mn></msqrt><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> olup <math><mo>−</mo><mn>12</mn></math> ile <math><mn>12</mn></math> arasındadır.",
+      "Diğer aday anlarda ışınlardan en az biri duvara yönelmediği için koşul sağlanmaz.<br>Geçerli anlar <math><mn>4</mn></math> ve <math><mn>28</mn></math> saniyeleri olup ilk ve son an arasındaki süre <math><mn>28</mn><mo>−</mo><mn>4</mn><mo>=</mo><mn>24</mn></math> saniyedir."
+    ]
+  },
+  {
+    "name": "q3",
+    "id": 3,
+    "type": "mcq",
+    "points": 8,
+    "answer": "A",
+    "unit": "",
+    "exp": [
+      "Duvar uzunluğu <math><mn>12</mn></math> metreye düşürüldüğünde ve <math><mi mathvariant='normal'>K</mi></math> yine orta nokta kaldığında duvarın iki ucu <math><mi mathvariant='normal'>K</mi></math> noktasından <math><mo>−</mo><mn>6</mn><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> ve <math><mn>6</mn><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> uzaklıkta olur.<br>Bu durumda duvar üzerinde iz oluşması için <math><mo>|</mo><mi mathvariant='normal'>x</mi><mo>|</mo><mo>≤</mo><mn>6</mn></math> koşulu sağlanmalıdır.",
+      "Birinci sorudaki buluşma konumlarından <math><mn>2</mn><msqrt><mn>3</mn></msqrt><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> değeri <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>2</mn></math> ve <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>26</mn></math> saniyelerinde gerçekleşir.<br><math><msup><mrow><mo>(</mo><mn>2</mn><msqrt><mn>3</mn></msqrt><mo>)</mo></mrow><mn>2</mn></msup><mo>=</mo><mn>12</mn><mo>&lt;</mo><mn>36</mn><mo>=</mo><msup><mn>6</mn><mn>2</mn></msup></math> olduğundan <math><mn>2</mn><msqrt><mn>3</mn></msqrt><mo>&lt;</mo><mn>6</mn></math> sağlanır ve bu iki buluşma duvar sınırları içinde kalır.",
+      "Birinci sorudaki diğer buluşma konumu olan <math><mo>−</mo><mn>6</mn><msqrt><mn>3</mn></msqrt><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> değeri <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>20</mn></math> ve <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>44</mn></math> saniyelerinde gerçekleşir.<br><math><mn>6</mn><msqrt><mn>3</mn></msqrt><mo>&gt;</mo><mn>6</mn></math> olduğundan bu iki buluşma duvarın dışına taşar; aynı noktada buluşma sayısı <math><mn>4</mn></math>'ten <math><mn>2</mn></math>'ye düşer.",
+      "İkinci soruda <math><mi mathvariant='normal'>K</mi></math> noktasına eşit uzaklıktaki farklı konumlar <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>4</mn></math> ve <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>28</mn></math> saniyelerinde <math><mn>6</mn><msqrt><mn>3</mn></msqrt><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> ve <math><mo>−</mo><mn>6</mn><msqrt><mn>3</mn></msqrt><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> olarak bulunmuştur.<br>Bu konumların <math><mi mathvariant='normal'>K</mi></math> noktasına uzaklığı <math><mn>6</mn><msqrt><mn>3</mn></msqrt><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> olup <math><mn>6</mn><mspace width='0.22em'/><mi mathvariant='normal'>m</mi></math> sınırını aştığından yeni duvarda hiç gerçekleşmez.",
+      "Dolayısıyla aynı noktada buluşma sayısı <math><mn>2</mn></math>'ye düşer, <math><mi mathvariant='normal'>K</mi></math> noktasına eşit uzaklıktaki farklı konumlar ise hiç gerçekleşmez. Doğru çıkarım A seçeneğidir."
+    ]
+  }
+];
+
+(function () {
+
+  'use strict';
+
+  const byId = id => document.getElementById(id);
+
+  const form = byId('examForm');
+
+  const dots = [...document.querySelectorAll('.question-dot')];
+
+  const previousQuestion = byId('previousQuestion');
+
+  const nextQuestion = byId('nextQuestion');
+
+  const finishButton = byId('finishButton');
+
+
+
+  const panels = [...document.querySelectorAll('.question-panel')];
+
+  const inputs = [...form.querySelectorAll('.answer-input')];
+
+  const radios = [...form.querySelectorAll('input[type="radio"]')];
+
+  const intro = byId('intro');
+
+  const guide = byId('openGuide');
+
+  const storageKey = 'mebi11-isik-prova-3soru-30p-v3';
+
+  const total = exam.reduce((sum, item) => sum + item.points, 0);
+
+  const maxScore = total;
+
+  const activityStart = Date.now();
+
+  let lmsSent = false;
+
+  const returnToResultsBtn = byId('returnToResultsBtn');
+
+  const backToQuestionsBtn = byId('backToQuestionsBtn');
+
+
+
+  function getDurationISO() {
+
+    const seconds = Math.max(1, Math.round((Date.now() - activityStart) / 1000));
+
+    return 'PT' + seconds + 'S';
+
+  }
+
+
+
+  let scormApi = null;
+
+  let scormInitialized = false;
+
+  let scormFinished = false;
+
+
+
+  function findScorm12API(win) {
+
+    let current = win;
+
+    let guard = 0;
+
+    while (current && guard < 12) {
+
+      try {
+
+        if (current.API) return current.API;
+
+      } catch (_) {
+
+        break;
+
+      }
+
+      if (!current.parent || current.parent === current) break;
+
+      current = current.parent;
+
+      guard += 1;
+
+    }
+
+    try {
+
+      if (win.opener && win.opener.API) return win.opener.API;
+
+    } catch (_) {}
+
+    return null;
+
+  }
+
+
+
+  function toScorm12Time(ms) {
+
+    const centiseconds = Math.max(0, Math.round(ms / 10));
+
+    const cs = centiseconds % 100;
+
+    const totalSeconds = Math.floor(centiseconds / 100);
+
+    const seconds = totalSeconds % 60;
+
+    const totalMinutes = Math.floor(totalSeconds / 60);
+
+    const minutes = totalMinutes % 60;
+
+    const hours = Math.floor(totalMinutes / 60);
+
+    const pad = (value, width) => String(value).padStart(width, '0');
+
+    return pad(hours, 4) + ':' + pad(minutes, 2) + ':' + pad(seconds, 2) + '.' + pad(cs, 2);
+
+  }
+
+
+
+  function initScorm() {
+
+    if (scormInitialized || scormFinished) return;
+
+    scormApi = findScorm12API(window);
+
+    if (!scormApi || typeof scormApi.LMSInitialize !== 'function') return;
+
+    const started = scormApi.LMSInitialize('');
+
+    if (String(started) !== 'true') return;
+
+    scormInitialized = true;
+
+    scormApi.LMSSetValue('cmi.core.lesson_status', 'incomplete');
+
+    scormApi.LMSCommit('');
+
+  }
+
+
+
+  function finishScorm(hamPuan) {
+
+    if (scormFinished) return;
+
+    if (!scormInitialized) initScorm();
+
+    if (!scormInitialized || !scormApi) return;
+
+    scormApi.LMSSetValue('cmi.core.score.min', '0');
+
+    scormApi.LMSSetValue('cmi.core.score.max', String(maxScore));
+
+    scormApi.LMSSetValue('cmi.core.score.raw', String(hamPuan));
+
+    scormApi.LMSSetValue('cmi.core.lesson_status', 'completed');
+
+    scormApi.LMSSetValue('cmi.core.session_time', toScorm12Time(Date.now() - activityStart));
+
+    scormApi.LMSSetValue('cmi.core.exit', '');
+
+    scormApi.LMSCommit('');
+
+    scormApi.LMSFinish('');
+
+    scormFinished = true;
+
+  }
+
+
+
+  let state = {
+
+    answers: { q1: '', q2: '', q2_times: '', q3: '' },
+
+    startedAt: null,
+
+    finished: false
+
+  };
+
+
+
+  try {
+
+    const saved = JSON.parse(sessionStorage.getItem(storageKey));
+
+    if (saved?.answers && typeof saved.answers === 'object') {
+
+      state = Object.assign(state, saved);
+
+    }
+
+  } catch (_) {}
+
+
+
+  function save() {
+
+    try { sessionStorage.setItem(storageKey, JSON.stringify(state)); } catch (_) {}
+
+  }
+
+
+
+  function stripAnswerUnit(raw, unit) {
+
+    const value = String(raw || '').trim();
+
+    if (unit === 'kez') return value.replace(/\s*(?:kez|defa|kere)$/i, '');
+    if (unit === 'sn') return value.replace(/\s*(?:saniye|sn\.?|s)$/i, '');
+
+    if (unit === 'm') return value.replace(/\s*(?:metre|m\.?)$/i, '');
+
+    return value;
+
+  }
+
+
+
+  function parseNumeric(raw, unit) {
+
+    const value = stripAnswerUnit(raw, unit);
+
+    if (!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(value)) return null;
+
+    const val = Number(value.replace(',', '.'));
+
+    return Number.isFinite(val) ? val : null;
+
+  }
+
+
+
+  function parseTimes(raw, unit) {
+
+    const value = raw.trim().replace(/^\{(.*)\}$/, '$1').trim();
+
+    if (value.includes(';')) {
+      const nums = value.split(';').map(entry => parseNumeric(entry, unit));
+      return nums.includes(null) ? null : nums;
+    }
+
+    if (value.includes(',')) {
+      const commaParts = value.split(',');
+      if (commaParts.length >= 2) {
+        const commaNums = commaParts.map(entry => parseNumeric(entry, unit));
+        if (!commaNums.includes(null)) return commaNums;
+      }
+    }
+
+    const entries = value.split(/\s+/);
+    const numbers = entries.map(entry => parseNumeric(entry, unit));
+    return numbers.includes(null) ? null : numbers;
+
+  }
+
+
+
+  function fieldIsValid(input) {
+
+    const raw = String(input.value || '').trim();
+
+    if (!raw) return true;
+
+    const q = exam.find(item => item.name === input.name || item.times?.name === input.name);
+
+    return q?.times?.name === input.name
+
+      ? parseTimes(raw, q.unit) !== null
+
+      : parseNumeric(raw, q?.unit) !== null;
+
+  }
+
+
+
+  function setFieldValidity(input) {
+
+    const valid = fieldIsValid(input);
+
+    if (valid) {
+
+      input.removeAttribute('aria-invalid');
+
+      input.removeAttribute('aria-describedby');
+
+    } else {
+
+      input.setAttribute('aria-invalid', 'true');
+
+      input.setAttribute('aria-describedby', 'inputFeedback');
+
+    }
+
+    return valid;
+
+  }
+
+
+
+  let currentQuestion = 0;
+
+
+
+  function showQuestion(index, focus = true) {
+
+    currentQuestion = index;
+
+    const lastQuestion = index === panels.length - 1;
+
+    previousQuestion.disabled = index === 0;
+
+    nextQuestion.hidden = lastQuestion;
+
+
+
+    if (state.finished) {
+
+      finishButton.hidden = true;
+
+      finishButton.disabled = true;
+
+      if (returnToResultsBtn) {
+
+        returnToResultsBtn.hidden = false;
+
+        returnToResultsBtn.disabled = false;
+
+      }
+
+    } else {
+
+      finishButton.hidden = !lastQuestion;
+
+      finishButton.disabled = !lastQuestion;
+
+      if (returnToResultsBtn) returnToResultsBtn.hidden = true;
+
+    }
+
+    panels.forEach((panel, i) => { panel.hidden = i !== index; });
+
+    dots.forEach((dot, i) => {
+
+      if (i === index) dot.setAttribute('aria-current', 'step');
+
+      else dot.removeAttribute('aria-current');
+
+    });
+
+    if (focus) {
+
+      byId('inputFeedback').textContent = '';
+
+      panels[index].querySelector('h2').focus();
+
+    }
+
+  }
+
+
+
+  function updateProgress() {
+
+    dots.forEach((dot, index) => {
+
+      const q = exam[index];
+
+      if (q.type === 'mcq') {
+        const chosen = Boolean(state.answers[q.name]);
+        dot.classList.toggle('answered', chosen);
+        dot.setAttribute('aria-label', 'Soru ' + (index + 1) + ', ' + (chosen ? 'cevaplandı' : 'boş'));
+        return;
+      }
+
+      const parts = [byId('input_' + q.name)];
+
+      if (q.times) parts.push(byId('input_' + q.times.name));
+
+      const entered = parts.filter(input => input.value.trim());
+
+      const valid = entered.every(fieldIsValid);
+
+      const complete = valid && entered.length === parts.length;
+
+      dot.classList.toggle('answered', complete);
+
+      const status = !valid ? 'geçersiz biçim' : complete ? 'cevaplandı' : entered.length ? 'kısmen cevaplandı' : 'boş';
+
+      dot.setAttribute('aria-label', 'Soru ' + (index + 1) + ', ' + status);
+
+    });
+
+  }
+
+
+
+  function element(tag, text, className) {
+
+    const node = document.createElement(tag);
+
+    if (text) node.textContent = text;
+
+    if (className) node.className = className;
+
+    return node;
+
+  }
+
+
+
+  function formatAns(val, unit) {
+
+    const cleaned = stripAnswerUnit(val, unit);
+
+    return unit ? cleaned + ' ' + unit : String(cleaned);
+
+  }
+
+
+
+  function gradeQuestion(q) {
+
+    if (q.type === 'mcq') {
+      const chosen = String(state.answers[q.name] || '').trim();
+      const isBlank = !chosen;
+      const earned = chosen === q.answer ? q.points : 0;
+      const status = isBlank ? 'Boş' : earned === q.points ? 'Doğru' : 'Yanlış';
+      return { earned, expected: q.answer + ' seçeneği', submitted: chosen ? chosen + ' seçeneği' : 'Boş', status };
+    }
+
+    const raw = String(state.answers[q.name] || '').trim();
+
+    const parsed = parseNumeric(raw, q.unit);
+
+    const correctTotal = parsed !== null && Math.abs(parsed - q.answer) < 1e-6;
+
+    let earned = correctTotal ? q.points - (q.times?.points || 0) : 0;
+
+    let expected = formatAns(q.answer, q.unit);
+
+    let submitted = raw ? formatAns(raw, q.unit) : 'Boş';
+
+    let isBlank = !raw;
+
+
+
+    if (q.times) {
+
+      const rawTimes = String(state.answers[q.times.name] || '').trim();
+
+      const parsedTimes = rawTimes ? parseTimes(rawTimes, q.unit) : null;
+
+      const correctTimes = parsedTimes !== null
+
+        && parsedTimes.length === q.times.answer.length
+
+        && q.times.answer.every(time => parsedTimes.includes(time));
+
+      if (correctTimes) earned += q.times.points;
+
+      isBlank = isBlank && !rawTimes;
+
+      expected = 'Anlar ' + q.times.answer.join(', ') + ' ' + q.unit + ' · İlk ve son an arasındaki süre ' + expected;
+
+      submitted = 'Anlar ' + (rawTimes || 'boş') + ' · İlk ve son an arasındaki süre ' + submitted;
+
+    }
+
+
+
+    const status = isBlank ? 'Boş' : earned === q.points ? 'Doğru' : earned > 0 ? 'Kısmen doğru' : 'Yanlış';
+
+    return { earned, expected, submitted, status };
+
+  }
+
+
+
+  function applyQuestionReviewMarks(grades) {
+
+    form.classList.add('review-mode');
+
+    inputs.forEach(inp => { inp.disabled = true; });
+    radios.forEach(rad => { rad.disabled = true; });
+
+    exam.forEach((q, index) => {
+
+      const grade = grades[index];
+
+      const box = byId('review_' + q.name);
+
+      if (!box) return;
+
+      box.replaceChildren();
+
+      const badge = element(
+
+        'span',
+
+        grade.status + ' · ' + grade.earned + ' / ' + q.points + ' Puan · Doğru cevap: ' + grade.expected,
+
+        'open-review-badge ' + (grade.status === 'Boş' ? 'blank' : grade.earned > 0 ? 'ok' : 'err')
+
+      );
+
+      box.append(badge);
+
+    });
+
+  }
+
+
+
+  function showResults(openModal = true) {
+
+    let score = 0;
+
+    const counts = { 'Doğru': 0, 'Kısmen doğru': 0, 'Yanlış': 0, 'Boş': 0 };
+
+    const list = byId('resultBreakdown');
+
+    list.replaceChildren();
+
+    const grades = exam.map(gradeQuestion);
+
+
+
+    exam.forEach((q, index) => {
+
+      const { earned, expected, submitted, status } = grades[index];
+
+      score += earned;
+
+      counts[status] += 1;
+
+
+
+      const article = element('article', '', 'result-item');
+
+      const head = element('div', '', 'result-item-head');
+
+      head.append(
+
+        element('h3', 'Soru ' + q.id),
+
+        element('span', earned + ' / ' + q.points + ' Puan', 'result-score-pill')
+
+      );
+
+
+
+      const card = element('div', '', 'stmt-card ' + (earned > 0 ? 'is-ok' : 'is-err'));
+
+      const top = element('div', '', 'stmt-top');
+
+      top.append(element('span', 'Sizin Cevabınız: ' + (status === 'Boş' ? 'Boş' : submitted), 'stmt-title'));
+
+      const badges = element('div', '', 'stmt-badges');
+
+      badges.append(
+
+        element('span', 'Doğru Cevap: ' + expected, 'badge-pill badge-true'),
+
+        element('span', status + ' · ' + earned + ' Puan', 'badge-pill ' + (earned > 0 ? 'badge-user-ok' : 'badge-user-err'))
+
+      );
+
+      top.append(badges);
+
+
+
+      const stepsUl = element('ul', '', 'solution-steps');
+
+      q.exp.forEach(stepHtml => {
+
+        const li = document.createElement('li');
+
+        li.innerHTML = stepHtml;
+
+        stepsUl.append(li);
+
+      });
+
+
+
+      card.append(top, stepsUl);
+
+      article.append(head, card);
+
+      list.append(article);
+
+    });
+
+
+
+    applyQuestionReviewMarks(grades);
+
+    byId('scoreText').textContent = score + ' / ' + total + ' Puan';
+
+    byId('modalScoreValue').textContent = score;
+
+    byId('statCorrectCount').textContent = counts['Doğru'];
+
+    byId('statPartialCount').textContent = counts['Kısmen doğru'];
+
+    byId('statWrongCount').textContent = counts['Yanlış'];
+
+    byId('statBlankCount').textContent = counts['Boş'];
+
+
+
+    const summaryModal = byId('resultSummaryModal');
+
+    if (openModal && summaryModal) {
+
+      summaryModal.showModal();
+
+      byId('summaryModalTitle').focus();
+
+    } else {
+
+      byId('examGrid').hidden = true;
+
+      byId('resultScreen').classList.add('show');
+
+      byId('resultHeading').focus();
+
+    }
+
+    return score;
+
+  }
+
+
+
+  function revealDetailedAnswers() {
+
+    const summaryModal = byId('resultSummaryModal');
+
+    if (summaryModal && summaryModal.open) summaryModal.close();
+
+    byId('examGrid').hidden = true;
+
+    byId('resultScreen').classList.add('show');
+
+    byId('resultHeading').focus();
+
+  }
+
+
+
+  function backToQuestionsReview() {
+
+    byId('resultScreen').classList.remove('show');
+
+    byId('examGrid').hidden = false;
+
+    showQuestion(currentQuestion, true);
+
+  }
+
+
+
+  function notifyCompleted(target, result) {
+
+    try {
+
+      if (typeof target?.onCompleted === 'function') {
+
+        target.onCompleted(result);
+
+        return true;
+
+      }
+
+    } catch (_) {}
+
+    return false;
+
+  }
+
+
+
+  function sendScoreToLMS(ogrenciPuani) {
+
+    if (lmsSent) return;
+
+    lmsSent = true;
+
+    const hamPuan = Number((Number(ogrenciPuani) || 0).toFixed(2));
+
+    const result = {
+
+      score: {
+
+        max: maxScore,
+
+        min: 0,
+
+        raw: hamPuan,
+
+        scaled: Number((hamPuan / maxScore).toFixed(4))
+
+      },
+
+      completion: true,
+
+      success: true,
+
+      duration: getDurationISO(),
+
+      response: [hamPuan]
+
+    };
+
+    try { finishScorm(hamPuan); } catch (_) {}
+
+    if (notifyCompleted(window, result)) return;
+
+    const parentWindow = window.parent;
+
+    if (parentWindow === window) return;
+
+    let frameWindow;
+
+    try {
+
+      frameWindow = parentWindow.document.getElementById('frmApp-0')?.contentWindow;
+
+    } catch (_) {}
+
+    if (frameWindow !== window && notifyCompleted(frameWindow, result)) return;
+
+    if (notifyCompleted(parentWindow, result)) return;
+
+    try {
+
+      parentWindow.postMessage({
+
+        type: 'onCompleted',
+
+        event: 'onCompleted',
+
+        result,
+
+        score: result.score,
+
+        completion: result.completion,
+
+        success: result.success,
+
+        duration: result.duration,
+
+        response: result.response
+
+      }, '*');
+
+    } catch (_) {}
+
+  }
+
+
+
+  function finishExam() {
+
+    if (state.finished) return;
+
+    state.finished = true;
+
+    save();
+
+    const score = showResults();
+
+    try { sendScoreToLMS(score); } catch (_) {}
+
+  }
+
+
+
+  if (backToQuestionsBtn) backToQuestionsBtn.addEventListener('click', backToQuestionsReview);
+
+  if (returnToResultsBtn) returnToResultsBtn.addEventListener('click', revealDetailedAnswers);
+
+  initScorm();
+
+
+
+  const themeButtons = document.querySelectorAll('.theme');
+
+  themeButtons.forEach(button => button.addEventListener('click', () => {
+
+    const dark = document.documentElement.dataset.theme !== 'dark';
+
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+
+    themeButtons.forEach(control => {
+
+      control.textContent = dark ? '☀' : '🌙';
+
+      control.setAttribute('aria-label', dark ? 'Gündüz temasına geç' : 'Gece temasına geç');
+
+    });
+
+    if (typeof window.__redrawHarborMap === 'function') {
+
+      window.__redrawHarborMap();
+
+    }
+
+  }));
+
+
+
+  dots.forEach((dot, index) => dot.addEventListener('click', () => showQuestion(index)));
+
+  previousQuestion.addEventListener('click', () => showQuestion(currentQuestion - 1));
+
+  nextQuestion.addEventListener('click', () => showQuestion(currentQuestion + 1));
+
+
+
+  inputs.forEach(inp => {
+
+    const qName = inp.name;
+
+    inp.value = state.answers[qName] || '';
+
+    inp.addEventListener('input', () => {
+
+      if (state.finished) return;
+
+      state.answers[qName] = inp.value;
+
+      if (inp.hasAttribute('aria-invalid') && setFieldValidity(inp)) {
+
+        byId('inputFeedback').textContent = '';
+
+      }
+
+      save();
+
+      updateProgress();
+
+    });
+
+  });
+
+  radios.forEach(rad => {
+    rad.checked = state.answers[rad.name] === rad.value;
+    rad.addEventListener('change', () => {
+      if (state.finished) return;
+      state.answers[rad.name] = rad.value;
+      save();
+      updateProgress();
+    });
+  });
+
+
+
+  form.addEventListener('submit', event => {
+
+    event.preventDefault();
+
+    if (state.finished || currentQuestion !== panels.length - 1) return;
+
+    const invalid = inputs.filter(input => !setFieldValidity(input));
+
+    if (invalid.length) {
+
+      const firstInput = invalid[0];
+
+      const questionIndex = panels.indexOf(firstInput.closest('.question-panel'));
+
+      showQuestion(questionIndex, false);
+
+      byId('inputFeedback').textContent = firstInput.name === 'q2_times'
+
+        ? 'Anlara karşılık gelen sayıları noktalı virgülle ayırınız.'
+
+        : 'Yanıtınızı sayısal biçimde yazınız ve kullandıysanız birimini kontrol ediniz.';
+
+      firstInput.focus();
+
+      return;
+
+    }
+
+    finishExam();
+
+  });
+
+
+
+  byId('showAnswersBtn').addEventListener('click', revealDetailedAnswers);
+
+  byId('closeResultModal').addEventListener('click', revealDetailedAnswers);
+
+
+
+  guide.addEventListener('click', () => {
+
+    byId('start').textContent = state.startedAt ? 'Devam Et' : 'Başlat';
+
+    intro.showModal();
+
+    byId('introTitle').focus();
+
+  });
+
+
+
+  byId('start').addEventListener('click', () => intro.close());
+
+
+
+  intro.addEventListener('close', () => {
+
+    if (state.startedAt) {
+
+      guide.focus();
+
+      return;
+
+    }
+
+    state.startedAt = Date.now();
+
+    save();
+
+    showQuestion(0);
+
+  });
+
+
+
+  updateProgress();
+
+  showQuestion(0, false);
+
+  if (state.finished) showResults(false);
+
+  else if (!state.startedAt) {
+
+    intro.showModal();
+
+    byId('introTitle').focus();
+
+  }
+
+})();
+
+</script>
+
+<script src="spotlight-simulation.js?v=20261129-7" defer></script>
+
+<script src="mini-keyboard.js?v=20261129-2" defer></script>
+</body>
+
+</html>
+
