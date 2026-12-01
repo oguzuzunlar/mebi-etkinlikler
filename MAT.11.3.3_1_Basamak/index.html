@@ -1,0 +1,2144 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1. Basamak Değerlendirme · Üstel Fonksiyonlar ve Nitel Özellikleri</title>
+  <style>
+    :root {
+      --bg: #eef7f2;
+      --bg-grad-1: #ecfdf5;
+      --bg-grad-2: #e6f4ec;
+      --surface: #ffffff;
+      --surface-soft: #f6fbf8;
+      --surface-hover: #ecfdf5;
+      --border: #d1e7db;
+      --border-strong: #a7d7be;
+      --text: #0f291e;
+      --text-muted: #4b6b5c;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-light: #d1fae5;
+      --primary-text: #065f46;
+      --accent: #10b981;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --shadow: 0 8px 24px rgba(6, 78, 59, 0.08);
+      --shadow-sm: 0 2px 8px rgba(6, 78, 59, 0.06);
+      --radius: 16px;
+      --radius-sm: 10px;
+      --grid-line: #dcebe3;
+      --axis-color: #1e293b;
+      --curve-color: #059669;
+      --curve-g-color: #0284c7;
+      --proj-color: #64748b;
+    }
+
+    body.dark {
+      --bg: #0a1511;
+      --bg-grad-1: #0b1914;
+      --bg-grad-2: #08120e;
+      --surface: #12241d;
+      --surface-soft: #172e25;
+      --surface-hover: #1c3a2e;
+      --border: #234638;
+      --border-strong: #2f5e4b;
+      --text: #ecfdf5;
+      --text-muted: #9bc0b0;
+      --primary: #10b981;
+      --primary-hover: #34d399;
+      --primary-light: #133b2e;
+      --primary-text: #6ee7b7;
+      --accent: #34d399;
+      --success: #22c55e;
+      --success-bg: #143624;
+      --danger: #f87171;
+      --danger-bg: #3b1719;
+      --warn: #fbbf24;
+      --warn-bg: #3a2b10;
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
+      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --grid-line: #1e3b30;
+      --axis-color: #cbd5e1;
+      --curve-color: #34d399;
+      --curve-g-color: #38bdf8;
+      --proj-color: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(160deg, var(--bg-grad-1), var(--bg-grad-2));
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      padding: 18px;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header Card */
+    .header-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 16px 22px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      letter-spacing: 0.01em;
+    }
+
+    .level-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+    }
+
+    .header-center {
+      text-align: center;
+    }
+
+    .header-center h1 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .header-center p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      font-weight: 500;
+    }
+
+    .header-right {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    /* Main Split Layout */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(340px, 41%) 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px;
+    }
+
+    /* Left Panel: Interactive Graph & Textbook Figure */
+    .visual-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      position: sticky;
+      top: 18px;
+    }
+
+    .visual-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .visual-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .tab-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+    }
+
+    .graph-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      position: relative;
+    }
+
+    .graph-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .graph-caption {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 6px;
+    }
+
+    /* Explorer Controls */
+    .controls-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .control-val {
+      color: var(--primary);
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      flex: 1 1 auto;
+      min-width: 58px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--primary);
+      background: var(--surface-hover);
+    }
+
+    .preset-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.79rem;
+      gap: 6px;
+    }
+
+    .stat-pill.full {
+      grid-column: 1 / -1;
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-weight: 800;
+      color: var(--primary-text);
+    }
+
+    /* Right Panel: Question Area */
+    .quiz-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 540px;
+    }
+
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .q-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .q-badge {
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.84rem;
+      padding: 5px 13px;
+      border-radius: 999px;
+      letter-spacing: 0.01em;
+    }
+
+    .q-points {
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .step-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-dot {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .step-dot:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .step-dot.current {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .step-dot.answered:not(.current) {
+      background: var(--primary-light);
+      color: var(--primary-text);
+      border-color: var(--primary);
+    }
+
+    .step-dot.graded-ok {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: var(--success);
+    }
+
+    .step-dot.graded-bad {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .quiz-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .q-stem {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    .q-subnote {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border-left: 3px solid var(--primary);
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    /* Math Typography */
+    .math {
+      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
+      font-size: 1.08em;
+      white-space: nowrap;
+    }
+
+    .math i {
+      font-style: italic;
+    }
+
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      font-size: 0.88em;
+      line-height: 1.08;
+    }
+
+    .frac-num {
+      border-bottom: 1.4px solid currentColor;
+      padding: 0 3px 1px;
+    }
+
+    .frac-den {
+      padding: 1px 3px 0;
+    }
+
+    .paren-tall {
+      font-size: 1.45em;
+      font-weight: 300;
+      vertical-align: middle;
+      line-height: 1;
+    }
+
+    /* Multiple Choice Options */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-card {
+      width: 100%;
+      text-align: left;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 15px;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 600;
+      transition: all 0.16s ease;
+    }
+
+    .option-card:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-hover);
+      transform: translateX(2px);
+    }
+
+    .option-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary-text);
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.14);
+    }
+
+    .option-card.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--text);
+    }
+
+    .option-card.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+      color: var(--text);
+    }
+
+    .option-card:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-card.selected .opt-letter {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .option-card.correct .opt-letter {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    .option-card.wrong .opt-letter {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    /* Soru 2 Function Cards & Matching */
+    .func-box {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.95rem;
+    }
+
+    .func-item {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .roman-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .prop-bank {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .prop-row {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 0.9rem;
+      padding: 4px 6px;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .prop-row.used {
+      background: var(--primary-light);
+      color: var(--primary-text);
+    }
+
+    .prop-key {
+      font-weight: 800;
+      color: var(--primary);
+      min-width: 22px;
+    }
+
+    .match-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .match-slot {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .match-slot.correct {
+      border-color: var(--success);
+      background: var(--success-bg);
+    }
+
+    .match-slot.wrong {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .match-slot-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .match-select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .match-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    /* Sub-question blocks for 2c */
+    .sub-block {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sub-block-title {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chip-group {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .choice-chip {
+      flex: 1 1 110px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+
+    .choice-chip:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-hover);
+    }
+
+    .choice-chip.selected {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .choice-chip.correct {
+      background: var(--success);
+      color: #ffffff;
+      border-color: var(--success);
+    }
+
+    .choice-chip.wrong {
+      background: var(--danger);
+      color: #ffffff;
+      border-color: var(--danger);
+    }
+
+    .choice-chip:disabled {
+      cursor: default;
+    }
+
+    /* Inline Solution Box after Finish */
+    .solution-box {
+      margin-top: 4px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
+    .solution-box h4 {
+      color: var(--primary-text);
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+
+    /* Result Summary Banner */
+    .result-banner {
+      background: linear-gradient(135deg, var(--primary), #047857);
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .result-score-big {
+      font-size: 2rem;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+
+    .result-breakdown {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .rb-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .rb-card:hover {
+      border-color: var(--primary);
+    }
+
+    .rb-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .rb-pts {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .rb-pts.ok { color: var(--success); }
+    .rb-pts.part { color: var(--warn); }
+    .rb-pts.zero { color: var(--danger); }
+
+    /* Footer */
+    .quiz-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .footer-meta {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
+    }
+
+    .btn-finish {
+      background: #047857;
+      color: #ffffff;
+      border-color: #047857;
+    }
+
+    .btn-finish:hover:not(:disabled) {
+      background: #065f46;
+      border-color: #065f46;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 30, 22, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      max-width: 520px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-head h3 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary-text);
+    }
+
+    .modal-list {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-bottom: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #064e3b;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 1100;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .header-card {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .header-left, .header-right {
+        justify-content: center;
+      }
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+      .visual-panel {
+        position: static;
+      }
+      .match-grid {
+        grid-template-columns: 1fr;
+      }
+      .result-breakdown {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header-card">
+      <div class="header-left">
+        <span class="level-badge"><span class="level-dot"></span>1. Basamak · Başlangıç</span>
+        <span class="level-badge">Toplam 10 Puan</span>
+      </div>
+      <div class="header-center">
+        <h1>1. Basamak Değerlendirme</h1>
+        <p>MAT.11.3.3 · Üstel Fonksiyonlar ve Nitel Özellikleri</p>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="helpBtn" title="Yönerge" aria-label="Yönerge">?</button>
+        <button class="icon-btn" id="themeBtn" title="Gece / Gündüz Modu" aria-label="Tema Değiştir">🌙</button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-grid">
+      <!-- Left Column: Textbook-Standard Graph Panel -->
+      <section class="panel visual-panel" aria-label="Grafik ve Etkileşimli Keşif Alanı">
+        <div class="visual-header">
+          <div class="visual-title" id="visualTitle">Üstel Fonksiyon Keşif Grafiği</div>
+          <div class="tab-switch" role="tablist">
+            <button class="tab-btn active" id="tabExplorer" role="tab" aria-selected="true">Keşif Grafiği</button>
+            <button class="tab-btn" id="tabSoru2" role="tab" aria-selected="false">Soru 2: y = g(x)</button>
+          </div>
+        </div>
+
+        <!-- View 1: Interactive Explorer -->
+        <div id="viewExplorer">
+          <div class="graph-box">
+            <svg id="explorerSvg" class="graph-svg" viewBox="0 0 420 330" role="img" aria-label="Üstel fonksiyon etkileşimli grafiği"></svg>
+            <div class="graph-caption" id="explorerCaption">
+              Gerçek sayılarda <span class="math"><i>f</i>(<i>x</i>) = <i>k</i> &middot; <i>a</i><sup><i>x</i></sup></span> üstel fonksiyonunun grafiği
+            </div>
+          </div>
+
+          <div class="controls-card" style="margin-top:12px;">
+            <div class="control-row">
+              <span>Taban (<span class="math"><i>a</i></span>) Seçimi</span>
+              <span class="control-val" id="baseReadout">a = 2</span>
+            </div>
+            <input type="range" id="baseSlider" min="0.2" max="4" step="0.1" value="2" aria-label="Taban değeri a" />
+            <div class="preset-row" aria-label="Hızlı taban seçimleri">
+              <button class="preset-btn" data-base="0.3333" data-label="1/3">a = 1/3</button>
+              <button class="preset-btn" data-base="0.5" data-label="1/2">a = 1/2</button>
+              <button class="preset-btn active" data-base="2" data-label="2">a = 2</button>
+              <button class="preset-btn" data-base="3" data-label="3">a = 3</button>
+            </div>
+
+            <div class="control-row" style="margin-top:2px;">
+              <span>İşaret Katsayısı (<span class="math"><i>k</i></span>)</span>
+              <div class="tab-switch">
+                <button class="tab-btn active" id="kPosBtn">k = +1</button>
+                <button class="tab-btn" id="kNegBtn">k = −1</button>
+              </div>
+            </div>
+
+            <div class="stats-grid">
+              <div class="stat-pill">
+                <span class="stat-label">Kural:</span>
+                <span class="stat-value" id="statRule">f(x) = 2ˣ</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">Değişim:</span>
+                <span class="stat-value" id="statMono">Artan</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">y-kesişimi:</span>
+                <span class="stat-value" id="statYint">(0, 1)</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">Görüntü Kümesi:</span>
+                <span class="stat-value" id="statRange">(0, ∞)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- View 2: Soru 2 Exact Textbook-Standard Graph y = g(x) -->
+        <div id="viewSoru2" style="display:none;">
+          <div class="graph-box">
+            <svg id="soru2Svg" class="graph-svg" viewBox="0 0 420 330" role="img" aria-label="Soru 2 için y = g(x) fonksiyonunun grafiği"></svg>
+            <div class="graph-caption">
+              Soru 2 · <span class="math"><i>g</i> : &#8477; &rarr; &#8477;</span> fonksiyonunun grafiği (<span class="math"><i>y</i> = <i>g</i>(<i>x</i>)</span>)
+            </div>
+          </div>
+
+          <div class="controls-card" style="margin-top:12px;">
+            <div class="control-row">
+              <span>Grafik Üzerindeki Belirli Noktalar</span>
+              <span class="control-val">y = g(x)</span>
+            </div>
+            <div class="stats-grid">
+              <div class="stat-pill">
+                <span class="stat-label">x = −1 için:</span>
+                <span class="stat-value">g(−1) = 2</span>
+              </div>
+              <div class="stat-pill">
+                <span class="stat-label">x = 0 için:</span>
+                <span class="stat-value">g(0) = 1</span>
+              </div>
+              <div class="stat-pill full">
+                <span class="stat-label">x = 1 için:</span>
+                <span class="stat-value">g(1) = 0,5</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Quiz Card -->
+      <section class="panel quiz-panel" aria-label="Soru Alanı">
+        <div class="quiz-topbar">
+          <div class="q-badge-group">
+            <span class="q-badge" id="qBadge">Soru 1</span>
+            <span class="q-points" id="qPoints">2 Puan</span>
+          </div>
+          <div class="step-dots" id="stepDots" aria-label="Soru adımları"></div>
+        </div>
+
+        <div class="quiz-body" id="quizBody"></div>
+
+        <div class="quiz-footer">
+          <div class="footer-meta" id="footerMeta">Adım 1 / 4</div>
+          <div class="nav-actions">
+            <button class="btn" id="prevBtn">⬅ Geri</button>
+            <button class="btn btn-primary" id="nextBtn">İleri ➔</button>
+            <button class="btn btn-finish" id="finishBtn">Bitir</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="helpTitle">Yönerge · 1. Basamak Değerlendirme</h3>
+        <button class="icon-btn" id="closeHelpBtn" aria-label="Kapat">✕</button>
+      </div>
+      <ul class="modal-list">
+        <li>Bu değerlendirme <strong>MAT.11.3.3 Üstel Fonksiyonlar ve Nitel Özellikleri</strong> kazanımına ait <strong>1. Basamak (Başlangıç)</strong> sorularını içerir ve toplam <strong>10 puan</strong> değerindedir.</li>
+        <li><strong>Soru 1 (2 puan):</strong> Üstel referans fonksiyon tanımına yönelik çoktan seçmeli sorudur.</li>
+        <li><strong>Soru 2 (8 puan):</strong> <em>2a</em> (3 puan), <em>2b</em> (2 puan) ve <em>2c</em> (3 puan) olmak üzere üç bölümden oluşur.</li>
+        <li>Her madde <strong>tek denemeyle</strong> yanıtlanır; yanlış yanıt puan eksiltmez, yalnızca puan almaz.</li>
+        <li>Sol paneldeki <strong>Keşif Grafiği</strong> ile taban (<span class="math"><i>a</i></span>) değişiminin grafiğe etkisini gözlemleyebilir, <strong>Soru 2: y = g(x)</strong> sekmesinden verilen grafiği inceleyebilirsiniz.</li>
+      </ul>
+      <div style="text-align:right;">
+        <button class="btn btn-primary" id="okHelpBtn">Anladım</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      // State
+      const state = {
+        step: 0, // 0: Q1, 1: Q2a, 2: Q2b, 3: Q2c, 4: Summary (after submit)
+        submitted: false,
+        dark: false,
+        activeTab: "explorer", // "explorer" | "soru2"
+        explorer: {
+          a: 2,
+          aLabel: "2",
+          k: 1
+        },
+        answers: {
+          q1: null, // "A".."E"
+          q2a: { I: "", II: "", III: "" }, // "A".."E"
+          q2b: null, // "A".."D"
+          q2c1: null, // "Evet" | "Hayır"
+          q2c2: null, // "A".."D"
+          q2c3: null // "Tek" | "Çift" | "Ne tek ne çift"
+        }
+      };
+
+      const ANSWER_KEY = {
+        q1: "D",
+        q2a: { I: "B", II: "D", III: "E" },
+        q2b: "A",
+        q2c1: "Evet",
+        q2c2: "A",
+        q2c3: "Ne tek ne çift"
+      };
+
+      const STEPS = [
+        { id: "q1", label: "Soru 1", shortLabel: "S1", points: 2 },
+        { id: "q2a", label: "Soru 2 · a)", shortLabel: "S2a", points: 3 },
+        { id: "q2b", label: "Soru 2 · b)", shortLabel: "S2b", points: 2 },
+        { id: "q2c", label: "Soru 2 · c)", shortLabel: "S2c", points: 3 }
+      ];
+
+      const Q2A_PROPS = [
+        { key: "A", text: "Pozitif değerlidir, azalandır ve örtendir." },
+        { key: "B", text: "Pozitif değerlidir, artandır ve örtendir." },
+        { key: "C", text: "Negatif değerlidir, artandır ve örtendir." },
+        { key: "D", text: "Pozitif değerlidir, azalandır ve örten değildir." },
+        { key: "E", text: "Negatif değerlidir, azalandır ve örtendir." }
+      ];
+
+      // DOM refs
+      const quizBody = document.getElementById("quizBody");
+      const qBadge = document.getElementById("qBadge");
+      const qPoints = document.getElementById("qPoints");
+      const stepDots = document.getElementById("stepDots");
+      const footerMeta = document.getElementById("footerMeta");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const finishBtn = document.getElementById("finishBtn");
+
+      const tabExplorer = document.getElementById("tabExplorer");
+      const tabSoru2 = document.getElementById("tabSoru2");
+      const viewExplorer = document.getElementById("viewExplorer");
+      const viewSoru2 = document.getElementById("viewSoru2");
+      const visualTitle = document.getElementById("visualTitle");
+
+      const baseSlider = document.getElementById("baseSlider");
+      const baseReadout = document.getElementById("baseReadout");
+      const kPosBtn = document.getElementById("kPosBtn");
+      const kNegBtn = document.getElementById("kNegBtn");
+      const statRule = document.getElementById("statRule");
+      const statMono = document.getElementById("statMono");
+      const statYint = document.getElementById("statYint");
+      const statRange = document.getElementById("statRange");
+
+      const helpModal = document.getElementById("helpModal");
+      const toastEl = document.getElementById("toast");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      // Format Turkish decimal
+      function fmtTR(num, maxDec = 1) {
+        if (Math.abs(num - Math.round(num)) < 1e-6) {
+          return String(Math.round(num)).replace("-", "−");
+        }
+        return num.toFixed(maxDec).replace(".", ",").replace("-", "−");
+      }
+
+      // Helper to create SVG elements
+      function svgEl(tag, attrs = {}, text = null) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, v);
+        }
+        if (text !== null) el.textContent = text;
+        return el;
+      }
+
+      // Textbook-Standard Coordinate System Drawer (MEB 11. Sınıf Standard)
+      // - Double-headed x and y axes (filled triangular arrowheads on both ends)
+      // - Origin labeled 'O' in bottom-left of intersection
+      // - Turkish decimal comma, true minus sign '−'
+      // - Dotted projection lines to axes
+      // - Smooth exponential curve with filled arrowheads on both ends
+      function drawTextbookGraph(svgId, config) {
+        const svg = document.getElementById(svgId);
+        svg.innerHTML = "";
+
+        const W = 420;
+        const H = 330;
+        const pad = { left: 38, right: 32, top: 28, bottom: 28 };
+        const plotW = W - pad.left - pad.right;
+        const plotH = H - pad.top - pad.bottom;
+
+        const { xMin, xMax, yMin, yMax, xTicks, yTicks, fn, curveColor, curveLabel, points, labelPos } = config;
+
+        const mapX = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
+        const mapY = (y) => pad.top + ((yMax - y) / (yMax - yMin)) * plotH;
+
+        const styles = getComputedStyle(document.body);
+        const gridColor = styles.getPropertyValue("--grid-line").trim() || "#dcebe3";
+        const axisColor = styles.getPropertyValue("--axis-color").trim() || "#1e293b";
+        const projColor = styles.getPropertyValue("--proj-color").trim() || "#64748b";
+        const cColor = styles.getPropertyValue(curveColor).trim() || "#059669";
+
+        // Defs for arrowheads
+        const defs = svgEl("defs");
+
+        const makeArrow = (id, color, orient = "auto") => {
+          const m = svgEl("marker", {
+            id,
+            viewBox: "0 0 10 10",
+            refX: "8",
+            refY: "5",
+            markerWidth: "7",
+            markerHeight: "7",
+            orient
+          });
+          m.appendChild(svgEl("path", { d: "M 0 1.2 L 9.5 5 L 0 8.8 z", fill: color }));
+          return m;
+        };
+
+        const makeArrowStart = (id, color) => {
+          const m = svgEl("marker", {
+            id,
+            viewBox: "0 0 10 10",
+            refX: "2",
+            refY: "5",
+            markerWidth: "7",
+            markerHeight: "7",
+            orient: "auto"
+          });
+          m.appendChild(svgEl("path", { d: "M 10 1.2 L 0.5 5 L 10 8.8 z", fill: color }));
+          return m;
+        };
+
+        defs.appendChild(makeArrow(`${svgId}-ax-end`, axisColor));
+        defs.appendChild(makeArrowStart(`${svgId}-ax-start`, axisColor));
+        defs.appendChild(makeArrow(`${svgId}-cv-end`, cColor));
+        defs.appendChild(makeArrowStart(`${svgId}-cv-start`, cColor));
+
+        const clip = svgEl("clipPath", { id: `${svgId}-clip` });
+        clip.appendChild(svgEl("rect", { x: pad.left + 2, y: pad.top + 2, width: plotW - 4, height: plotH - 4 }));
+        defs.appendChild(clip);
+        svg.appendChild(defs);
+
+        // Subtle gridlines
+        const gridG = svgEl("g", { stroke: gridColor, "stroke-width": "1" });
+        for (let gx = Math.ceil(xMin); gx <= Math.floor(xMax); gx++) {
+          const px = mapX(gx);
+          gridG.appendChild(svgEl("line", { x1: px, y1: pad.top, x2: px, y2: H - pad.bottom }));
+        }
+        for (let gy = Math.ceil(yMin); gy <= Math.floor(yMax); gy++) {
+          const py = mapY(gy);
+          gridG.appendChild(svgEl("line", { x1: pad.left, y1: py, x2: W - pad.right, y2: py }));
+        }
+        svg.appendChild(gridG);
+
+        // Axes (double-headed per MEB textbook standard)
+        const ox = mapX(0);
+        const oy = mapY(0);
+
+        svg.appendChild(svgEl("line", {
+          x1: pad.left - 8, y1: oy, x2: W - pad.right + 10, y2: oy,
+          stroke: axisColor, "stroke-width": "1.6",
+          "marker-start": `url(#${svgId}-ax-start)`,
+          "marker-end": `url(#${svgId}-ax-end)`
+        }));
+
+        svg.appendChild(svgEl("line", {
+          x1: ox, y1: H - pad.bottom + 8, x2: ox, y2: pad.top - 10,
+          stroke: axisColor, "stroke-width": "1.6",
+          "marker-start": `url(#${svgId}-ax-start)`,
+          "marker-end": `url(#${svgId}-ax-end)`
+        }));
+
+        // Axis labels x, y and Origin O
+        svg.appendChild(svgEl("text", {
+          x: W - pad.right + 16, y: oy + 4,
+          fill: axisColor, "font-size": "13", "font-weight": "700",
+          "font-style": "italic", "font-family": "Cambria Math, Georgia, serif"
+        }, "x"));
+
+        svg.appendChild(svgEl("text", {
+          x: ox - 4, y: pad.top - 15,
+          fill: axisColor, "font-size": "13", "font-weight": "700",
+          "font-style": "italic", "font-family": "Cambria Math, Georgia, serif"
+        }, "y"));
+
+        svg.appendChild(svgEl("text", {
+          x: ox - 14, y: oy + 16,
+          fill: axisColor, "font-size": "12", "font-weight": "700"
+        }, "O"));
+
+        // Ticks on X axis
+        xTicks.forEach((tx) => {
+          if (tx === 0) return;
+          const px = mapX(tx);
+          svg.appendChild(svgEl("line", {
+            x1: px, y1: oy - 4, x2: px, y2: oy + 4,
+            stroke: axisColor, "stroke-width": "1.3"
+          }));
+          svg.appendChild(svgEl("text", {
+            x: px, y: oy + 17,
+            fill: axisColor, "font-size": "11.5", "font-weight": "600",
+            "text-anchor": "middle"
+          }, fmtTR(tx)));
+        });
+
+        // Ticks on Y axis
+        yTicks.forEach((ty) => {
+          if (ty === 0) return;
+          const py = mapY(ty);
+          svg.appendChild(svgEl("line", {
+            x1: ox - 4, y1: py, x2: ox + 4, y2: py,
+            stroke: axisColor, "stroke-width": "1.3"
+          }));
+          svg.appendChild(svgEl("text", {
+            x: ox - 11, y: py + 4,
+            fill: axisColor, "font-size": "11.5", "font-weight": "600",
+            "text-anchor": "end"
+          }, fmtTR(ty)));
+        });
+
+        // Exponential Curve (clipped inside plot with arrowheads at visible endpoints)
+        const samplePts = [];
+        const N = 220;
+        const marginY = 0.08;
+        for (let i = 0; i <= N; i++) {
+          const x = xMin + 0.15 + ((xMax - xMin - 0.3) * i) / N;
+          const y = fn(x);
+          if (Number.isFinite(y) && y >= yMin + marginY && y <= yMax - marginY) {
+            samplePts.push([mapX(x), mapY(y)]);
+          }
+        }
+
+        if (samplePts.length > 2) {
+          const d = samplePts.map((p, idx) => `${idx === 0 ? "M" : "L"} ${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" ");
+          svg.appendChild(svgEl("path", {
+            d,
+            fill: "none",
+            stroke: cColor,
+            "stroke-width": "2.4",
+            "stroke-linecap": "round",
+            "stroke-linejoin": "round",
+            "marker-start": `url(#${svgId}-cv-start)`,
+            "marker-end": `url(#${svgId}-cv-end)`
+          }));
+        }
+
+        // Dotted projection lines & marked points
+        points.forEach((pt) => {
+          const px = mapX(pt.x);
+          const py = mapY(pt.y);
+          if (pt.x !== 0) {
+            svg.appendChild(svgEl("line", {
+              x1: px, y1: oy, x2: px, y2: py,
+              stroke: projColor, "stroke-width": "1.2", "stroke-dasharray": "3.5 3"
+            }));
+            svg.appendChild(svgEl("line", {
+              x1: ox, y1: py, x2: px, y2: py,
+              stroke: projColor, "stroke-width": "1.2", "stroke-dasharray": "3.5 3"
+            }));
+          }
+          const circle = svgEl("circle", {
+            cx: px, cy: py, r: "4.2",
+            fill: cColor, stroke: "#ffffff", "stroke-width": "1.5"
+          });
+          const title = svgEl("title", {}, `(${fmtTR(pt.x)}, ${fmtTR(pt.y)})`);
+          circle.appendChild(title);
+          svg.appendChild(circle);
+        });
+
+        // Curve label
+        if (curveLabel && labelPos) {
+          svg.appendChild(svgEl("text", {
+            x: mapX(labelPos.x),
+            y: mapY(labelPos.y),
+            fill: cColor,
+            "font-size": "13.5",
+            "font-weight": "800",
+            "font-style": "italic",
+            "font-family": "Cambria Math, Georgia, serif"
+          }, curveLabel));
+        }
+      }
+
+      function renderExplorerGraph() {
+        let a = state.explorer.a;
+        const k = state.explorer.k;
+        // Guard a === 1 visually (since exponential reference requires a != 1)
+        const isInvalidBase = Math.abs(a - 1) < 0.04;
+
+        const fn = (x) => k * Math.pow(a, x);
+        const yMin = k > 0 ? -1.2 : -4.5;
+        const yMax = k > 0 ? 4.5 : 1.2;
+        const yTicks = k > 0 ? [1, 2, 3, 4] : [-4, -3, -2, -1];
+
+        const pts = [{ x: 0, y: k }];
+        const y1 = fn(1);
+        const ym1 = fn(-1);
+        if (y1 > yMin + 0.25 && y1 < yMax - 0.25) pts.push({ x: 1, y: y1 });
+        if (ym1 > yMin + 0.25 && ym1 < yMax - 0.25) pts.push({ x: -1, y: ym1 });
+
+        const labelPos = k > 0
+          ? (a >= 1 ? { x: 1.15, y: Math.min(3.7, fn(1.45) + 0.55) } : { x: -1.35, y: Math.min(3.7, fn(-1.45) + 0.55) })
+          : (a >= 1 ? { x: 1.15, y: Math.max(-3.7, fn(1.45) - 0.55) } : { x: -1.35, y: Math.max(-3.7, fn(-1.45) - 0.55) });
+
+        drawTextbookGraph("explorerSvg", {
+          xMin: -3.2,
+          xMax: 3.2,
+          yMin,
+          yMax,
+          xTicks: [-2, -1, 1, 2],
+          yTicks,
+          fn,
+          curveColor: "--curve-color",
+          curveLabel: "f",
+          points: pts,
+          labelPos
+        });
+
+        const aTxt = state.explorer.aLabel || fmtTR(a, 1);
+        baseReadout.textContent = isInvalidBase ? "a = 1 (Sabit!)" : `a = ${aTxt}`;
+
+        const signPrefix = k < 0 ? "−" : "";
+        const baseWrap = aTxt.includes("/") ? `(${aTxt})` : aTxt;
+        statRule.textContent = `f(x) = ${signPrefix}${baseWrap}ˣ`;
+
+        if (isInvalidBase) {
+          statMono.textContent = "Sabit (üstel değil)";
+          statRange.textContent = `{${k > 0 ? "1" : "−1"}}`;
+        } else {
+          const increasing = (k > 0 && a > 1) || (k < 0 && a < 1);
+          statMono.textContent = increasing ? "Artan" : "Azalan";
+          statRange.textContent = k > 0 ? "(0, ∞)" : "(−∞, 0)";
+        }
+        statYint.textContent = k > 0 ? "(0, 1)" : "(0, −1)";
+      }
+
+      function renderSoru2Graph() {
+        drawTextbookGraph("soru2Svg", {
+          xMin: -1.7,
+          xMax: 2.4,
+          yMin: -0.7,
+          yMax: 3.5,
+          xTicks: [-1, 1, 2],
+          yTicks: [0.5, 1, 2, 3],
+          fn: (x) => Math.pow(0.5, x),
+          curveColor: "--curve-g-color",
+          curveLabel: "y = g(x)",
+          points: [
+            { x: -1, y: 2 },
+            { x: 0, y: 1 },
+            { x: 1, y: 0.5 }
+          ],
+          labelPos: { x: 0.85, y: 2.35 }
+        });
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        const isExp = tab === "explorer";
+        tabExplorer.classList.toggle("active", isExp);
+        tabSoru2.classList.toggle("active", !isExp);
+        tabExplorer.setAttribute("aria-selected", String(isExp));
+        tabSoru2.setAttribute("aria-selected", String(!isExp));
+        viewExplorer.style.display = isExp ? "block" : "none";
+        viewSoru2.style.display = isExp ? "none" : "block";
+        visualTitle.textContent = isExp ? "Üstel Fonksiyon Keşif Grafiği" : "Soru 2 · Verilen Grafik";
+        if (isExp) renderExplorerGraph();
+        else renderSoru2Graph();
+      }
+
+      // Scoring helpers
+      function computeScores() {
+        const s1 = state.answers.q1 === ANSWER_KEY.q1 ? 2 : 0;
+        let s2a = 0;
+        if (state.answers.q2a.I === ANSWER_KEY.q2a.I) s2a++;
+        if (state.answers.q2a.II === ANSWER_KEY.q2a.II) s2a++;
+        if (state.answers.q2a.III === ANSWER_KEY.q2a.III) s2a++;
+        const s2b = state.answers.q2b === ANSWER_KEY.q2b ? 2 : 0;
+        let s2c = 0;
+        if (state.answers.q2c1 === ANSWER_KEY.q2c1) s2c++;
+        if (state.answers.q2c2 === ANSWER_KEY.q2c2) s2c++;
+        if (state.answers.q2c3 === ANSWER_KEY.q2c3) s2c++;
+        return { s1, s2a, s2b, s2c, total: s1 + s2a + s2b + s2c };
+      }
+
+      function isStepAnswered(idx) {
+        if (idx === 0) return state.answers.q1 !== null;
+        if (idx === 1) return Boolean(state.answers.q2a.I && state.answers.q2a.II && state.answers.q2a.III);
+        if (idx === 2) return state.answers.q2b !== null;
+        if (idx === 3) return Boolean(state.answers.q2c1 && state.answers.q2c2 && state.answers.q2c3);
+        return false;
+      }
+
+      function renderStepDots() {
+        stepDots.innerHTML = "";
+        const scores = state.submitted ? computeScores() : null;
+        const stepScores = scores ? [scores.s1, scores.s2a, scores.s2b, scores.s2c] : null;
+
+        STEPS.forEach((st, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "step-dot";
+          btn.textContent = st.shortLabel;
+          if (state.step === idx) btn.classList.add("current");
+          else if (state.submitted) {
+            btn.classList.add(stepScores[idx] === st.points ? "graded-ok" : "graded-bad");
+          } else if (isStepAnswered(idx)) {
+            btn.classList.add("answered");
+          }
+          btn.addEventListener("click", () => goToStep(idx));
+          stepDots.appendChild(btn);
+        });
+
+        if (state.submitted) {
+          const sumBtn = document.createElement("button");
+          sumBtn.className = "step-dot" + (state.step === 4 ? " current" : "");
+          sumBtn.textContent = "Sonuç";
+          sumBtn.addEventListener("click", () => goToStep(4));
+          stepDots.appendChild(sumBtn);
+        }
+      }
+
+      function goToStep(idx) {
+        state.step = idx;
+        if (idx === 1) {
+          switchTab("soru2");
+        } else if (idx === 0 && !state.submitted) {
+          switchTab("explorer");
+        }
+        renderQuiz();
+      }
+
+      // Render Question 1
+      function renderQ1() {
+        const opts = [
+          { key: "A", html: `<span class="math"><i>x</i><sup>2</sup></span>` },
+          { key: "B", html: `<span class="math">1<sup><i>x</i></sup></span>` },
+          { key: "C", html: `<span class="math">(&minus;2)<sup><i>x</i></sup></span>` },
+          {
+            key: "D",
+            html: `<span class="math"><span class="paren-tall">(</span><span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span><span class="paren-tall">)</span><sup><i>x</i></sup></span>`
+          },
+          { key: "E", html: `<span class="math">2<i>x</i></span>` }
+        ];
+
+        let html = `
+          <div class="q-stem">Aşağıdaki ifadelerden hangisi, gerçek sayılarda tanımlı bir üstel referans fonksiyonun kuralı olabilir?</div>
+          <div class="options-list">
+        `;
+
+        opts.forEach((o) => {
+          let cls = "option-card";
+          if (state.submitted) {
+            if (o.key === ANSWER_KEY.q1) cls += " correct";
+            else if (state.answers.q1 === o.key) cls += " wrong";
+          } else if (state.answers.q1 === o.key) {
+            cls += " selected";
+          }
+          html += `
+            <button class="${cls}" data-q1="${o.key}" ${state.submitted ? "disabled" : ""}>
+              <span class="opt-letter">${o.key}</span>
+              <span>${o.html}</span>
+            </button>
+          `;
+        });
+
+        html += `</div>`;
+
+        if (state.submitted) {
+          const ok = state.answers.q1 === ANSWER_KEY.q1;
+          html += `
+            <div class="solution-box">
+              <h4>${ok ? "✓ Doğru (2 / 2 Puan)" : "✕ Yanlış (0 / 2 Puan)"} · Çözüm (Üstel Referans Fonksiyonun Tanımı)</h4>
+              <p>Üstel referans fonksiyonun kuralı <span class="math"><i>f</i>(<i>x</i>) = <i>a</i><sup><i>x</i></sup></span> biçimindedir; burada <span class="math"><i>a</i> &gt; 0</span> ve <span class="math"><i>a</i> &ne; 1</span> olmalıdır.</p>
+              <p style="margin-top:6px;">
+                <strong>A)</strong> Değişken tabandadır (kuvvet fonksiyonu). <strong>B)</strong> Taban <span class="math">1</span> olamaz (<span class="math"><i>a</i> &ne; 1</span>). <strong>C)</strong> Taban negatiftir; örneğin <span class="math"><i>x</i> = 0,5</span> için gerçek sayı belirtmez. <strong>E)</strong> Doğrusal fonksiyondur. <strong>D)</strong> Taban <span class="math">1/3</span> pozitif ve 1'den farklı olduğundan üstel referans fonksiyon kuralıdır.
+              </p>
+            </div>
+          `;
+        }
+
+        quizBody.innerHTML = html;
+        quizBody.querySelectorAll("[data-q1]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (state.submitted) return;
+            state.answers.q1 = btn.dataset.q1;
+            renderQuiz();
+          });
+        });
+      }
+
+      // Render Question 2a
+      function renderQ2a() {
+        const usedVals = Object.values(state.answers.q2a).filter(Boolean);
+
+        let html = `
+          <div class="func-box">
+            <div class="func-item"><span class="roman-tag">I.</span><span><span class="math"><i>f</i> : &#8477; &rarr; (0, &infin;), &nbsp;<i>f</i>(<i>x</i>) = 2<sup><i>x</i></sup></span></span></div>
+            <div class="func-item"><span class="roman-tag">II.</span><span><span class="math"><i>g</i> : &#8477; &rarr; &#8477;</span>, grafiği sol panelde (<span class="math"><i>y</i> = <i>g</i>(<i>x</i>)</span>) verilmiştir.</span></div>
+            <div class="func-item"><span class="roman-tag">III.</span><span><span class="math"><i>h</i> : &#8477; &rarr; (&minus;&infin;, 0), &nbsp;<i>h</i>(<i>x</i>) = &minus;(2<sup><i>x</i></sup>)</span></span></div>
+          </div>
+
+          <div class="q-stem">a) Fonksiyonları özelliklerle eşleştiriniz.</div>
+          <div class="q-subnote">Her harf en çok bir kez kullanılabilir. Seçim yaptığınızda aynı harf başka bir kutudaysa otomatik olarak boşaltılır.</div>
+
+          <div class="prop-bank">
+            ${Q2A_PROPS.map((p) => `
+              <div class="prop-row ${usedVals.includes(p.key) ? "used" : ""}">
+                <span class="prop-key">${p.key}.</span>
+                <span>${p.text}</span>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="match-grid">
+            ${["I", "II", "III"].map((r) => {
+              const val = state.answers.q2a[r];
+              const fnLabel = r === "I" ? "f(x) = 2ˣ" : r === "II" ? "y = g(x)" : "h(x) = −(2ˣ)";
+              let slotCls = "match-slot";
+              if (state.submitted) {
+                slotCls += val === ANSWER_KEY.q2a[r] ? " correct" : " wrong";
+              }
+              return `
+                <div class="${slotCls}">
+                  <div class="match-slot-head">
+                    <span class="roman-tag">${r}</span>
+                    <span style="font-size:0.8rem;color:var(--text-muted);">${fnLabel}</span>
+                  </div>
+                  <select class="match-select" id="match-${r}" name="match-${r}" data-match="${r}" ${state.submitted ? "disabled" : ""} aria-label="${r} eşleştirmesi">
+                    <option value="">Seçiniz...</option>
+                    ${Q2A_PROPS.map((p) => `<option value="${p.key}" ${val === p.key ? "selected" : ""}>${p.key}</option>`).join("")}
+                  </select>
+                  ${state.submitted ? `<div style="font-size:0.78rem;font-weight:700;color:${val === ANSWER_KEY.q2a[r] ? "var(--success)" : "var(--danger)"};">${val === ANSWER_KEY.q2a[r] ? "✓ Doğru (+1)" : `✕ Doğru: ${ANSWER_KEY.q2a[r]}`}</div>` : ""}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        `;
+
+        if (state.submitted) {
+          const s2a = computeScores().s2a;
+          html += `
+            <div class="solution-box">
+              <h4>Bölüm a) Puanı: ${s2a} / 3 · Çözüm (Görüntü Kümesi ve Örtenlik)</h4>
+              <p><strong>I–B:</strong> <span class="math"><i>f</i>(<i>x</i>) = 2<sup><i>x</i></sup></span> tabanı 1'den büyük olduğundan artan ve pozitif değerlidir; görüntü kümesi <span class="math">(0, &infin;)</span> değer kümesine eşit olduğundan örtendir.</p>
+              <p style="margin-top:5px;"><strong>II–D:</strong> Grafikteki <span class="math"><i>g</i></span> pozitif değerli ve azalandır; ancak görüntü kümesi <span class="math">(0, &infin;)</span> iken değer kümesi <span class="math">&#8477;</span> olduğundan örten değildir.</p>
+              <p style="margin-top:5px;"><strong>III–E:</strong> <span class="math"><i>h</i>(<i>x</i>) = &minus;(2<sup><i>x</i></sup>)</span> değerleri negatif yapar ve sıralamayı tersine çevirir; azalandır ve görüntü kümesi <span class="math">(&minus;&infin;, 0)</span> değer kümesine eşit olduğundan örtendir.</p>
+            </div>
+          `;
+        }
+
+        quizBody.innerHTML = html;
+        quizBody.querySelectorAll("[data-match]").forEach((sel) => {
+          sel.addEventListener("change", () => {
+            if (state.submitted) return;
+            const slot = sel.dataset.match;
+            const chosen = sel.value;
+            if (chosen) {
+              // Enforce "her harf en çok bir kez kullanılabilir"
+              ["I", "II", "III"].forEach((other) => {
+                if (other !== slot && state.answers.q2a[other] === chosen) {
+                  state.answers.q2a[other] = "";
+                  showToast(`${chosen} harfi ${other} kutusundan alınarak ${slot} kutusuna taşındı.`);
+                }
+              });
+            }
+            state.answers.q2a[slot] = chosen;
+            renderQuiz();
+          });
+        });
+      }
+
+      // Render Question 2b
+      function renderQ2b() {
+        const opts = [
+          { key: "A", text: "Sıfırı yoktur; maksimum ve minimum değeri yoktur." },
+          { key: "B", text: "Sıfırı yoktur; minimum değeri 0'dır." },
+          { key: "C", text: "Sıfırı x = 0'dır; maksimum değeri yoktur." },
+          { key: "D", text: "Sıfırı yoktur; minimum değeri 1'dir." }
+        ];
+
+        let html = `
+          <div class="func-box">
+            <div class="func-item"><span class="roman-tag">Hatırlatma</span><span><span class="math"><i>f</i> : &#8477; &rarr; (0, &infin;), &nbsp;<i>f</i>(<i>x</i>) = 2<sup><i>x</i></sup></span></span></div>
+          </div>
+          <div class="q-stem">b) <span class="math"><i>f</i></span> fonksiyonunun sıfırı, maksimum ve minimum değeri ile ilgili doğru ifadeyi seçiniz.</div>
+          <div class="options-list">
+        `;
+
+        opts.forEach((o) => {
+          let cls = "option-card";
+          if (state.submitted) {
+            if (o.key === ANSWER_KEY.q2b) cls += " correct";
+            else if (state.answers.q2b === o.key) cls += " wrong";
+          } else if (state.answers.q2b === o.key) {
+            cls += " selected";
+          }
+          html += `
+            <button class="${cls}" data-q2b="${o.key}" ${state.submitted ? "disabled" : ""}>
+              <span class="opt-letter">${o.key}</span>
+              <span>${o.text}</span>
+            </button>
+          `;
+        });
+
+        html += `</div>`;
+
+        if (state.submitted) {
+          const ok = state.answers.q2b === ANSWER_KEY.q2b;
+          html += `
+            <div class="solution-box">
+              <h4>${ok ? "✓ Doğru (2 / 2 Puan)" : "✕ Yanlış (0 / 2 Puan)"} · Çözüm</h4>
+              <p><span class="math"><i>f</i></span> fonksiyonunun görüntü kümesi <span class="math">(0, &infin;)</span> olduğundan <span class="math">0</span> bir görüntü değildir; bu yüzden sıfırı yoktur. Açık aralığın en küçük ve en büyük elemanı bulunmadığından minimum ve maksimum değeri de yoktur.</p>
+            </div>
+          `;
+        }
+
+        quizBody.innerHTML = html;
+        quizBody.querySelectorAll("[data-q2b]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (state.submitted) return;
+            state.answers.q2b = btn.dataset.q2b;
+            renderQuiz();
+          });
+        });
+      }
+
+      // Render Question 2c
+      function renderQ2c() {
+        const c2Opts = [
+          { key: "A", text: "f artandır; farklı girdilere farklı çıktılar karşılık gelir." },
+          { key: "B", text: "f(0) = 1'dir." },
+          { key: "C", text: "f'nin görüntü kümesi (0, ∞)'dur." },
+          { key: "D", text: "f'nin grafiği y eksenini keser." }
+        ];
+
+        const chipCls = (selectedVal, optionVal, correctVal) => {
+          let c = "choice-chip";
+          if (state.submitted) {
+            if (optionVal === correctVal) c += " correct";
+            else if (selectedVal === optionVal) c += " wrong";
+          } else if (selectedVal === optionVal) {
+            c += " selected";
+          }
+          return c;
+        };
+
+        let html = `
+          <div class="q-stem">c) <span class="math"><i>f</i>(<i>x</i>) = 2<sup><i>x</i></sup></span> bire bir midir? Kararınızı ve gerekçesini seçiniz. <span class="math"><i>f</i></span> nin tek, çift ya da ne tek ne çift olduğunu seçiniz.</div>
+
+          <div class="sub-block">
+            <div class="sub-block-title">
+              <span>1. Karar: <span class="math"><i>f</i></span> bire bir midir?</span>
+              <span class="q-points">1 Puan</span>
+            </div>
+            <div class="chip-group">
+              ${["Evet", "Hayır"].map((v) => `
+                <button class="${chipCls(state.answers.q2c1, v, ANSWER_KEY.q2c1)}" data-c1="${v}" ${state.submitted ? "disabled" : ""}>${v}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-block-title">
+              <span>2. Gerekçe: Kararınızı en doğru açıklayan ifadeyi seçiniz.</span>
+              <span class="q-points">1 Puan</span>
+            </div>
+            <div class="options-list">
+              ${c2Opts.map((o) => {
+                let cls = "option-card";
+                if (state.submitted) {
+                  if (o.key === ANSWER_KEY.q2c2) cls += " correct";
+                  else if (state.answers.q2c2 === o.key) cls += " wrong";
+                } else if (state.answers.q2c2 === o.key) {
+                  cls += " selected";
+                }
+                return `
+                  <button class="${cls}" data-c2="${o.key}" ${state.submitted ? "disabled" : ""}>
+                    <span class="opt-letter">${o.key}</span>
+                    <span>${o.text}</span>
+                  </button>
+                `;
+              }).join("")}
+            </div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-block-title">
+              <span>3. Teklik – Çiftlik: <span class="math"><i>f</i></span> fonksiyonu için hangisi doğrudur?</span>
+              <span class="q-points">1 Puan</span>
+            </div>
+            <div class="chip-group">
+              ${["Tek", "Çift", "Ne tek ne çift"].map((v) => `
+                <button class="${chipCls(state.answers.q2c3, v, ANSWER_KEY.q2c3)}" data-c3="${v}" ${state.submitted ? "disabled" : ""}>${v}</button>
+              `).join("")}
+            </div>
+          </div>
+        `;
+
+        if (state.submitted) {
+          const s2c = computeScores().s2c;
+          html += `
+            <div class="solution-box">
+              <h4>Bölüm c) Puanı: ${s2c} / 3 · Çözüm</h4>
+              <p><span class="math"><i>f</i></span> artan olduğundan <span class="math"><i>x</i><sub>1</sub> &lt; <i>x</i><sub>2</sub></span> için <span class="math"><i>f</i>(<i>x</i><sub>1</sub>) &lt; <i>f</i>(<i>x</i><sub>2</sub>)</span> olur; farklı girdilere farklı çıktılar karşılık gelir ve <strong>bire birdir</strong>.</p>
+              <p style="margin-top:5px;"><span class="math"><i>f</i>(1) = 2</span> ve <span class="math"><i>f</i>(&minus;1) = 0,5</span> olduğundan <span class="math"><i>f</i>(&minus;1) &ne; <i>f</i>(1)</span> (çift değil) ve <span class="math"><i>f</i>(&minus;1) &ne; &minus;<i>f</i>(1)</span> (tek değil) olur. Dolayısıyla <strong>ne tek ne çift</strong>tir.</p>
+            </div>
+          `;
+        }
+
+        quizBody.innerHTML = html;
+        quizBody.querySelectorAll("[data-c1]").forEach((b) => {
+          b.addEventListener("click", () => { state.answers.q2c1 = b.dataset.c1; renderQuiz(); });
+        });
+        quizBody.querySelectorAll("[data-c2]").forEach((b) => {
+          b.addEventListener("click", () => { state.answers.q2c2 = b.dataset.c2; renderQuiz(); });
+        });
+        quizBody.querySelectorAll("[data-c3]").forEach((b) => {
+          b.addEventListener("click", () => { state.answers.q2c3 = b.dataset.c3; renderQuiz(); });
+        });
+      }
+
+      // Render Summary Screen
+      function renderSummary() {
+        const sc = computeScores();
+        const pct = Math.round((sc.total / 10) * 100);
+        const msg = sc.total >= 9
+          ? "Harika! Üstel referans fonksiyonların temel nitel özelliklerine tam hakimsin."
+          : sc.total >= 6
+          ? "İyi gidiyorsun! Aşağıdaki kartlara tıklayarak kaçırdığın maddelerin çözümlerini inceleyebilirsin."
+          : "Temel kavramları pekiştirmek için çözümleri inceleyip tekrar deneyebilirsin.";
+
+        const clsFor = (got, max) => (got === max ? "ok" : got > 0 ? "part" : "zero");
+
+        quizBody.innerHTML = `
+          <div class="result-banner">
+            <div>
+              <div style="font-size:0.85rem;font-weight:700;opacity:0.9;">1. BASAMAK DEĞERLENDİRME SONUCU</div>
+              <div class="result-score-big">${sc.total} / 10 Puan</div>
+              <div style="font-size:0.9rem;margin-top:4px;opacity:0.95;">${msg}</div>
+            </div>
+            <div style="font-size:1.7rem;font-weight:900;background:rgba(255,255,255,0.16);padding:12px 18px;border-radius:12px;">
+              %${pct}
+            </div>
+          </div>
+
+          <div class="result-breakdown">
+            <div class="rb-card" data-jump="0">
+              <div class="rb-label">Soru 1</div>
+              <div class="rb-pts ${clsFor(sc.s1, 2)}">${sc.s1} / 2</div>
+            </div>
+            <div class="rb-card" data-jump="1">
+              <div class="rb-label">Soru 2a</div>
+              <div class="rb-pts ${clsFor(sc.s2a, 3)}">${sc.s2a} / 3</div>
+            </div>
+            <div class="rb-card" data-jump="2">
+              <div class="rb-label">Soru 2b</div>
+              <div class="rb-pts ${clsFor(sc.s2b, 2)}">${sc.s2b} / 2</div>
+            </div>
+            <div class="rb-card" data-jump="3">
+              <div class="rb-label">Soru 2c</div>
+              <div class="rb-pts ${clsFor(sc.s2c, 3)}">${sc.s2c} / 3</div>
+            </div>
+          </div>
+
+          <div class="q-subnote">
+            Yukarıdaki puan kartlarına veya üstteki <strong>S1 – S2c</strong> adımlarına tıklayarak her sorunun ayrıntılı çözümünü inceleyebilirsin.
+          </div>
+
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="reviewFirstBtn">Çözümleri İncele</button>
+            <button class="btn" id="retryBtn">↻ Tekrar Çöz</button>
+          </div>
+        `;
+
+        quizBody.querySelectorAll("[data-jump]").forEach((card) => {
+          card.addEventListener("click", () => goToStep(Number(card.dataset.jump)));
+        });
+        document.getElementById("reviewFirstBtn").addEventListener("click", () => goToStep(0));
+        document.getElementById("retryBtn").addEventListener("click", resetQuiz);
+      }
+
+      function resetQuiz() {
+        state.submitted = false;
+        state.step = 0;
+        state.answers = {
+          q1: null,
+          q2a: { I: "", II: "", III: "" },
+          q2b: null,
+          q2c1: null,
+          q2c2: null,
+          q2c3: null
+        };
+        switchTab("explorer");
+        renderQuiz();
+        showToast("Değerlendirme sıfırlandı.");
+      }
+
+      function finishQuiz() {
+        if (state.submitted) {
+          goToStep(4);
+          return;
+        }
+        const unanswered = STEPS.filter((_, idx) => !isStepAnswered(idx)).map((s) => s.label);
+        if (unanswered.length > 0) {
+          const ok = window.confirm(`Henüz tamamlanmamış bölümler var (${unanswered.join(", ")}). Yine de değerlendirmeyi bitirmek istiyor musunuz?`);
+          if (!ok) return;
+        }
+        state.submitted = true;
+        state.step = 4;
+        renderQuiz();
+
+        // Notify parent LMS / MEBİ host if embedded
+        const sc = computeScores();
+        try {
+          window.parent.postMessage({
+            type: "MEBI_QUIZ_RESULT",
+            code: "MAT.11.3.3",
+            level: 1,
+            score: sc.total,
+            maxScore: 10,
+            breakdown: sc
+          }, "*");
+        } catch (_) {}
+      }
+
+      function renderQuiz() {
+        renderStepDots();
+
+        if (state.step === 4) {
+          qBadge.textContent = "Sonuç Özeti";
+          qPoints.textContent = `${computeScores().total} / 10 Puan`;
+          footerMeta.textContent = "Değerlendirme Tamamlandı";
+          prevBtn.disabled = false;
+          nextBtn.disabled = true;
+          finishBtn.style.display = "none";
+          renderSummary();
+          return;
+        }
+
+        const cur = STEPS[state.step];
+        qBadge.textContent = cur.label;
+        qPoints.textContent = `${cur.points} Puan`;
+        footerMeta.textContent = `Adım ${state.step + 1} / ${STEPS.length}`;
+
+        prevBtn.disabled = state.step === 0;
+        nextBtn.disabled = state.step === STEPS.length - 1 && !state.submitted;
+        finishBtn.style.display = "inline-flex";
+        finishBtn.textContent = state.submitted ? "Sonuç Özeti" : "Bitir";
+
+        if (state.step === 0) renderQ1();
+        else if (state.step === 1) renderQ2a();
+        else if (state.step === 2) renderQ2b();
+        else if (state.step === 3) renderQ2c();
+      }
+
+      // Event listeners
+      prevBtn.addEventListener("click", () => {
+        if (state.step > 0) goToStep(state.step - 1);
+      });
+
+      nextBtn.addEventListener("click", () => {
+        if (state.step < STEPS.length - 1) goToStep(state.step + 1);
+        else if (state.submitted && state.step === STEPS.length - 1) goToStep(4);
+      });
+
+      finishBtn.addEventListener("click", finishQuiz);
+
+      tabExplorer.addEventListener("click", () => switchTab("explorer"));
+      tabSoru2.addEventListener("click", () => switchTab("soru2"));
+
+      // Explorer controls
+      baseSlider.addEventListener("input", () => {
+        const v = parseFloat(baseSlider.value);
+        state.explorer.a = v;
+        state.explorer.aLabel = fmtTR(v, 1);
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+        renderExplorerGraph();
+      });
+
+      document.querySelectorAll(".preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = parseFloat(btn.dataset.base);
+          state.explorer.a = val;
+          state.explorer.aLabel = btn.dataset.label;
+          baseSlider.value = String(Math.round(val * 10) / 10);
+          document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          renderExplorerGraph();
+        });
+      });
+
+      kPosBtn.addEventListener("click", () => {
+        state.explorer.k = 1;
+        kPosBtn.classList.add("active");
+        kNegBtn.classList.remove("active");
+        renderExplorerGraph();
+      });
+
+      kNegBtn.addEventListener("click", () => {
+        state.explorer.k = -1;
+        kNegBtn.classList.add("active");
+        kPosBtn.classList.remove("active");
+        renderExplorerGraph();
+      });
+
+      // Theme toggle
+      document.getElementById("themeBtn").addEventListener("click", (e) => {
+        state.dark = !state.dark;
+        document.body.classList.toggle("dark", state.dark);
+        e.currentTarget.textContent = state.dark ? "☀️" : "🌙";
+        renderExplorerGraph();
+        renderSoru2Graph();
+      });
+
+      // Help modal
+      document.getElementById("helpBtn").addEventListener("click", () => helpModal.classList.add("open"));
+      document.getElementById("closeHelpBtn").addEventListener("click", () => helpModal.classList.remove("open"));
+      document.getElementById("okHelpBtn").addEventListener("click", () => helpModal.classList.remove("open"));
+      helpModal.addEventListener("click", (e) => {
+        if (e.target === helpModal) helpModal.classList.remove("open");
+      });
+
+      // Initial render
+      renderExplorerGraph();
+      renderSoru2Graph();
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
