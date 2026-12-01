@@ -809,15 +809,16 @@
       border-color: #065f46;
     }
 
-    /* Modal */
+    /* Intro / Help Modal (Matches MEBİ 1. Basamak Welcome Module) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(6, 30, 22, 0.55);
+      background: rgba(6, 30, 22, 0.52);
+      backdrop-filter: blur(5px);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 18px;
       z-index: 1000;
     }
 
@@ -828,34 +829,86 @@
     .modal-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      max-width: 520px;
+      border-radius: 20px;
+      max-width: 560px;
       width: 100%;
-      padding: 22px;
-      box-shadow: var(--shadow);
+      padding: 26px 28px 24px;
+      box-shadow: 0 20px 50px rgba(6, 40, 28, 0.25);
     }
 
     .modal-head {
-      display: flex;
+      display: grid;
+      grid-template-columns: 38px 1fr 38px;
       align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
+      gap: 10px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 18px;
     }
 
-    .modal-head h3 {
-      font-size: 1.06rem;
+    .modal-title-wrap {
+      text-align: center;
+    }
+
+    .modal-title-wrap h3 {
+      font-size: 1.38rem;
       font-weight: 800;
-      color: var(--primary-text);
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .modal-title-wrap p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    .modal-lead {
+      font-size: 0.98rem;
+      color: var(--text);
+      margin-bottom: 14px;
+      font-weight: 500;
     }
 
     .modal-list {
-      padding-left: 18px;
+      padding-left: 20px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      font-size: 0.92rem;
+      gap: 11px;
+      font-size: 0.95rem;
       color: var(--text);
-      margin-bottom: 16px;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .modal-list li::marker {
+      color: var(--primary);
+    }
+
+    .modal-footer {
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-start {
+      width: 100%;
+      justify-content: center;
+      padding: 13px 20px;
+      font-size: 1.02rem;
+      font-weight: 800;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 6px 18px rgba(5, 150, 105, 0.28);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-start:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+      transform: translateY(-1px);
     }
 
     .toast {
@@ -945,27 +998,34 @@
     </main>
   </div>
 
-  <!-- Help Modal -->
-  <div class="modal-backdrop" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <!-- Intro / Help Modal (Auto-opens on start, re-openable via ?) -->
+  <div class="modal-backdrop open" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
     <div class="modal-card">
       <div class="modal-head">
-        <h3 id="helpTitle">Yönerge · 1. Basamak Değerlendirme</h3>
-        <button class="icon-btn" id="closeHelpBtn" aria-label="Kapat">✕</button>
+        <div></div>
+        <div class="modal-title-wrap">
+          <h3 id="helpTitle">1. Basamak Değerlendirme</h3>
+          <p>Üstel Fonksiyonlar ve Nitel Özellikleri</p>
+        </div>
+        <button class="icon-btn" id="modalThemeBtn" title="Gece / Gündüz Modu" aria-label="Tema Değiştir">🌙</button>
       </div>
+      <p class="modal-lead">Soruları cevaplamadan önce aşağıdaki yönergeleri dikkatlice okuyunuz.</p>
       <ul class="modal-list">
-        <li>Bu değerlendirme <strong>MAT.11.3.3 Üstel Fonksiyonlar ve Nitel Özellikleri</strong> kazanımına ait <strong>1. Basamak (Başlangıç)</strong> sınavıdır ve toplam <strong>10 puan</strong> değerindedir.</li>
-        <li><strong>Sayfa 1 — Soru 1 (2 puan):</strong> Üstel referans fonksiyonun tanımına yönelik çoktan seçmeli sorudur.</li>
-        <li><strong>Sayfa 2 — Soru 2 (8 puan):</strong> a) eşleştirme (3 puan), b) çoktan seçmeli (2 puan) ve c) bire birlik, gerekçe ile teklik–çiftlik (3 puan) bölümlerinden oluşur.</li>
-        <li>Her madde <strong>tek denemeyle</strong> yanıtlanır; yanlış yanıt puan eksiltmez, yalnızca puan almaz.</li>
+        <li>2 puan değerinde 1 çoktan seçmeli soru (Soru 1) ve a, b, c bölümlerinden oluşan 8 puan değerinde 1 yapılandırılmış soru (Soru 2) olmak üzere toplam 10 puan üzerinden değerlendirileceksiniz.</li>
+        <li>Her madde tek denemeyle yanıtlanır; yanlış yanıt puan eksiltmez, yalnızca puan almaz.</li>
+        <li>Soruları bitirmeden önce tüm cevaplarınızı tamamladığınızdan emin olunuz.</li>
+        <li><strong>?</strong> simgesine tıklayarak bu yönergeyi istediğiniz zaman tekrar açabilirsiniz.</li>
+        <li>🌙 simgesiyle gündüz ve gece modu arasında geçiş yapabilirsiniz.</li>
       </ul>
-      <div style="text-align:right;">
-        <button class="btn btn-primary" id="okHelpBtn">Anladım</button>
+      <div class="modal-footer">
+        <button class="btn-start" id="okHelpBtn">Başlayınız</button>
       </div>
     </div>
   </div>
 
   <div class="toast" id="toast"></div>
 
+  <script src="scorm.js"></script>
   <script>
     (function () {
       const SVG_NS = "http://www.w3.org/2000/svg";
@@ -1619,16 +1679,9 @@
         goToPage(2);
 
         const sc = computeScores();
-        try {
-          window.parent.postMessage({
-            type: "MEBI_QUIZ_RESULT",
-            code: "MAT.11.3.3",
-            level: 1,
-            score: sc.total,
-            maxScore: 10,
-            breakdown: sc
-          }, "*");
-        } catch (_) {}
+        if (window.MEBI_SCORM && typeof window.MEBI_SCORM.sendFinalResultOnce === "function") {
+          window.MEBI_SCORM.sendFinalResultOnce(sc.total, sc);
+        }
       }
 
       function render() {
@@ -1678,18 +1731,35 @@
 
       finishBtn.addEventListener("click", finishQuiz);
 
-      document.getElementById("themeBtn").addEventListener("click", (e) => {
+      const themeBtn = document.getElementById("themeBtn");
+      const modalThemeBtn = document.getElementById("modalThemeBtn");
+      const okHelpBtn = document.getElementById("okHelpBtn");
+      let hasStarted = false;
+
+      function toggleTheme() {
         state.dark = !state.dark;
         document.body.classList.toggle("dark", state.dark);
-        e.currentTarget.textContent = state.dark ? "☀️" : "🌙";
+        const icon = state.dark ? "☀️" : "🌙";
+        themeBtn.textContent = icon;
+        if (modalThemeBtn) modalThemeBtn.textContent = icon;
         if (state.page === 1) drawSoru2Graph(document.getElementById("soru2Svg"));
+      }
+
+      themeBtn.addEventListener("click", toggleTheme);
+      if (modalThemeBtn) modalThemeBtn.addEventListener("click", toggleTheme);
+
+      document.getElementById("helpBtn").addEventListener("click", () => {
+        okHelpBtn.textContent = hasStarted ? "Devam Et" : "Başlayınız";
+        helpModal.classList.add("open");
       });
 
-      document.getElementById("helpBtn").addEventListener("click", () => helpModal.classList.add("open"));
-      document.getElementById("closeHelpBtn").addEventListener("click", () => helpModal.classList.remove("open"));
-      document.getElementById("okHelpBtn").addEventListener("click", () => helpModal.classList.remove("open"));
+      okHelpBtn.addEventListener("click", () => {
+        hasStarted = true;
+        helpModal.classList.remove("open");
+      });
+
       helpModal.addEventListener("click", (e) => {
-        if (e.target === helpModal) helpModal.classList.remove("open");
+        if (e.target === helpModal && hasStarted) helpModal.classList.remove("open");
       });
 
       render();
