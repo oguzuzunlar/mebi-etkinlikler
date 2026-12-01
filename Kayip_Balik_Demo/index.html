@@ -21,7 +21,7 @@
         </div>
         <div class="hud-right">
           <div class="timer-pill" id="timerDisplay" aria-label="Kalan süre">05:00</div>
-          <button type="button" class="hud-icon" id="soundBtn" aria-pressed="false" aria-label="Sesi aç veya kapat" title="Ses">🔇</button>
+          <button type="button" class="hud-icon" id="soundBtn" aria-pressed="true" aria-label="Sesi ve müziği aç veya kapat" title="Ses / Müzik">🔊</button>
           <button type="button" class="hud-icon" id="themeBtn" aria-pressed="false" aria-label="Gündüz ve gece teması" title="Gündüz / Gece">🌙</button>
           <button type="button" class="hud-icon" id="fsBtn" aria-pressed="false" aria-label="Tam ekran" title="Tam Ekran">⛶</button>
           <button type="button" class="hud-icon" id="helpBtn" aria-label="Oyun kuralları ve yardım" title="Yardım">?</button>
@@ -35,26 +35,27 @@
       <!-- Başlangıç / Hikaye ve Kurallar Penceresi (Tek Ekrana Sığar, Kaydırmasız) -->
       <div class="overlay" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
         <div class="modal-card">
-          <div class="modal-badge">🐠 KAYIP BALIK DEMO</div>
-          <h1 id="introTitle" tabindex="-1">Kayıp Balık Demo</h1>
+          <div class="modal-head-row">
+            <h1 id="introTitle" class="modal-title-hero" tabindex="-1">🐠 KAYIP BALIK DEMO</h1>
+            <div class="modal-head-tools" role="group" aria-label="Görünüm ayarları">
+              <div class="seg-group" role="group" aria-label="Tema seçimi">
+                <button type="button" class="seg-btn icon-only active" id="mDayBtn" aria-pressed="true" aria-label="Gündüz teması" title="Gündüz">☀</button>
+                <button type="button" class="seg-btn icon-only" id="mNightBtn" aria-pressed="false" aria-label="Gece teması" title="Gece">🌙</button>
+              </div>
+              <button type="button" class="btn-sec icon-only" id="mFsBtn" aria-label="Tam ekran" title="Tam Ekran">⛶</button>
+            </div>
+          </div>
           <p class="modal-lead">
             Küçük palyaço balığı <strong>Demo</strong> okyanusta yolunu kaybetti ve ailesini arıyor! Alttaki üstel fonksiyon sorusunu sağlayan tüm baloncukları yakalayınız; her seviyeyi tamamladığında Demo ailesinin sürüsüne karışıp sonraki resife yol alsın.
           </p>
           <ul class="rules-list">
-            <li><strong>Yönlendirme:</strong> Ok tuşları / WASD veya fare/parmak hareketi ile Demo'yu yüzdürünüz.</li>
+            <li><strong>Yönlendirme:</strong> Ok tuşları, fare veya dokunma hareketi ile Demo'yu yüzdürünüz.</li>
             <li><strong>Baloncuk Gönderme:</strong> <code>Boşluk (Space)</code> tuşuna basınız, sahneye tıklayınız veya doğru ifadeye yüzünüz.</li>
             <li><strong>Aileye Karışma:</strong> Her seviyedeki tüm doğru hedefler bulununca aile sürüsü gelir ve Demo ile sonraki seviyeye geçer.</li>
-            <li><strong>Can &amp; Puan:</strong> Her seviye <strong>+100 puan</strong> kazandırır; yanlış baloncuk <strong>1 kalp</strong> eksiltir. Zor sorularda akış yavaşlar.</li>
+            <li><strong>Can ve Puan:</strong> Her seviye <strong>+100 puan</strong> kazandırır; yanlış baloncuk <strong>1 kalp</strong> eksiltir. Zor sorularda akış yavaşlar.</li>
           </ul>
-          <div class="modal-prefs">
-            <div class="seg-group" role="group" aria-label="Tema seçimi">
-              <button type="button" class="seg-btn active" id="mDayBtn" aria-pressed="true">☀ Gündüz</button>
-              <button type="button" class="seg-btn" id="mNightBtn" aria-pressed="false">🌙 Gece</button>
-            </div>
-            <button type="button" class="btn-sec" id="mFsBtn">⛶ Tam Ekran</button>
-          </div>
           <div class="modal-actions">
-            <button type="button" class="btn-primary" id="startBtn">Yolculuğa Başla</button>
+            <button type="button" class="btn-primary" id="startBtn">Yolculuğa Başlayınız</button>
           </div>
         </div>
       </div>

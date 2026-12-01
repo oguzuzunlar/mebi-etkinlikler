@@ -8,28 +8,126 @@
   var MISSIONS = window.MISSIONS || [];
   var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // WebAudio sualtı baloncuk & buluşma efektleri (başlangıçta kapalı)
+  // WebAudio sualtı arkade arka plan müziği, sıcak kavuşma müziği & efektler
   var audioCtx = null;
-  var soundOn = false;
-  function tone(f1, f2, dur, type, vol, delay) {
-    if (!soundOn) return;
+  var soundOn = true;
+  var bgmTimer = null;
+  var bgmStep = 0;
+
+  function ensureAudio() {
+    if (!soundOn) return null;
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
-      var t = audioCtx.currentTime + (delay || 0);
-      var o = audioCtx.createOscillator();
-      var g = audioCtx.createGain();
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function tone(f1, f2, dur, type, vol, delay) {
+    var ac = ensureAudio();
+    if (!ac) return;
+    try {
+      var t = ac.currentTime + (delay || 0);
+      var o = ac.createOscillator();
+      var gNode = ac.createGain();
       o.type = type || "sine";
       o.frequency.setValueAtTime(f1, t);
       if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur);
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(vol || 0.08, t + 0.015);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g);
-      g.connect(audioCtx.destination);
+      gNode.gain.setValueAtTime(0.0001, t);
+      gNode.gain.exponentialRampToValueAtTime(vol || 0.08, t + 0.015);
+      gNode.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(gNode);
+      gNode.connect(ac.destination);
       o.start(t);
-      o.stop(t + dur + 0.02);
+      o.stop(t + dur + 0.03);
     } catch (e) {}
+  }
+
+  // Sualtı temalı neşeli arkade arka plan müziği (3/4 okyanus valsi / marimba hissi)
+  var OCEAN_MELODY = [
+    523.25, 659.25, 783.99, 659.25, 587.33, 659.25,
+    523.25, 0,      440.00, 523.25, 659.25, 523.25,
+    587.33, 659.25, 783.99, 880.00, 783.99, 659.25,
+    587.33, 523.25, 493.88, 587.33, 659.25, 0
+  ];
+  var OCEAN_BASS = [
+    130.81, 0, 196.00, 130.81, 0, 196.00,
+    174.61, 0, 220.00, 174.61, 0, 220.00,
+    146.83, 0, 220.00, 196.00, 0, 246.94,
+    196.00, 0, 246.94, 130.81, 0, 196.00
+  ];
+
+  function playBgmTick() {
+    if (!soundOn || g.phase !== "playing") return;
+    var ac = ensureAudio();
+    if (!ac) return;
+    var idx = bgmStep % OCEAN_MELODY.length;
+    var mel = OCEAN_MELODY[idx];
+    var bas = OCEAN_BASS[idx];
+    if (mel > 0) {
+      tone(mel, mel * 1.002, 0.24, "triangle", 0.034, 0);
+    }
+    if (bas > 0) {
+      tone(bas, bas, 0.34, "sine", 0.038, 0);
+    }
+    // Her 6 vuruşta hafif sualtı baloncuk parıltısı
+    if (idx % 6 === 0 && mel > 0) {
+      tone(mel * 2, mel * 2.01, 0.16, "sine", 0.014, 0.03);
+    }
+    bgmStep++;
+  }
+
+  function startBgm() {
+    if (bgmTimer || !soundOn) return;
+    ensureAudio();
+    playBgmTick();
+    bgmTimer = setInterval(playBgmTick, 275);
+  }
+
+  function stopBgm() {
+    if (bgmTimer) {
+      clearInterval(bgmTimer);
+      bgmTimer = null;
+    }
+  }
+
+  // Aileye kavuşmaya özgü sıcak, duygusal okyanus arpı / müzik kutusu melodisi
+  function playWarmReunionMusic(isFinal) {
+    stopBgm();
+    if (!soundOn) return;
+    var ac = ensureAudio();
+    if (!ac) return;
+
+    // Sıcak akorlar (Cmaj7 -> Am7 -> Fmaj7 -> G9 -> Cmaj9)
+    var chords = [
+      { t: 0.05, notes: [261.63, 329.63, 392.00, 493.88], dur: 1.05 },
+      { t: 0.95, notes: [220.00, 329.63, 392.00, 523.25], dur: 1.05 },
+      { t: 1.85, notes: [174.61, 261.63, 349.23, 440.00], dur: 1.05 },
+      { t: 2.75, notes: [261.63, 329.63, 392.00, 587.33, 659.25], dur: isFinal ? 1.75 : 1.15 }
+    ];
+    chords.forEach(function (ch) {
+      ch.notes.forEach(function (freq, ni) {
+        tone(freq, freq, ch.dur, "sine", 0.032, ch.t + ni * 0.045);
+      });
+    });
+
+    // Üstte sıcak kavuşma ezgisi
+    var lead = isFinal
+      ? [
+          [523.25, 0.15, 0.42], [659.25, 0.55, 0.42], [783.99, 0.95, 0.55],
+          [880.00, 1.50, 0.48], [783.99, 1.98, 0.48], [659.25, 2.46, 0.52],
+          [783.99, 2.98, 0.52], [1046.5, 3.50, 1.15]
+        ]
+      : [
+          [523.25, 0.15, 0.38], [659.25, 0.52, 0.38], [783.99, 0.92, 0.50],
+          [659.25, 1.48, 0.42], [783.99, 1.92, 0.45], [880.00, 2.38, 0.48],
+          [1046.5, 2.88, 0.85]
+        ];
+    lead.forEach(function (n) {
+      tone(n[0], n[0] * 1.003, n[2], "triangle", 0.052, n[1]);
+    });
   }
 
   // DOM referansları
@@ -218,7 +316,7 @@
     g.capsules = [];
     g.reunion.active = true;
     g.reunion.elapsed = 0;
-    g.reunion.duration = reducedMotion ? 0.9 : (isFinal ? 2.8 : 2.2);
+    g.reunion.duration = reducedMotion ? 1.2 : (isFinal ? 4.8 : 3.8);
     g.reunion.isFinal = isFinal;
     g.reunion.demoStartX = g.demo.x;
     g.reunion.demoStartY = g.demo.y;
@@ -248,18 +346,16 @@
     }
     g.reunion.school = school;
 
-    // Neşeli buluşma melodisi
-    tone(523.25, 659.25, 0.14, "triangle", 0.08, 0.02);
-    tone(659.25, 783.99, 0.14, "triangle", 0.08, 0.14);
-    tone(783.99, 1046.5, 0.24, "triangle", 0.09, 0.28);
+    // Sıcak aileye kavuşma müziği
+    playWarmReunionMusic(isFinal);
 
     if (isFinal) {
-      showFeedback("ok", "🎉 Demo tüm ailesiyle Aile Resifi'nde buluştu! (+100 puan)", 2.8);
+      showFeedback("ok", "🎉 Demo tüm ailesiyle Aile Resifi'nde buluştu! (+100 puan)", 4.6);
     } else {
       var nextReef = MISSIONS[g.missionIdx + 1] && MISSIONS[g.missionIdx + 1].reef
         ? MISSIONS[g.missionIdx + 1].reef
         : "Sonraki Resif";
-      showFeedback("ok", "🐠 Demo ailesinin sürüsüne karıştı! Sıradaki durak: " + nextReef + " (+100 puan)", 2.4);
+      showFeedback("ok", "🐠 Demo ailesinin sürüsüne karıştı! Sıradaki durak: " + nextReef + " (+100 puan)", 3.6);
     }
   }
 
@@ -322,6 +418,7 @@
     if (g.phase === "ended") return;
     g.phase = "ended";
     g.reunion.active = false;
+    stopBgm();
     el.pauseModal.hidden = true;
     el.introModal.hidden = true;
 
@@ -371,6 +468,8 @@
     el.reportModal.hidden = true;
     el.feedbackPill.hidden = true;
     loadMission(0);
+    bgmStep = 0;
+    startBgm();
     el.cv.focus();
   }
 
@@ -772,51 +871,63 @@
         }
       });
     } else if (g.phase === "reunion") {
-      // Seviye sonu aile sürüsü buluşması! (Sayaç duraklatılır)
+      // Seviye sonu sıcak aile sürüsü buluşması! (Daha yavaş, 3 aşamalı; sayaç duraklatılır)
       var re = g.reunion;
       re.elapsed += dt;
-      g.scroll += 115 * dt;
-      g.demo.tailPhase += 18 * dt;
+      g.scroll += 82 * dt;
+      g.demo.tailPhase += 14 * dt;
 
       var prog = Math.min(1, re.elapsed / re.duration);
       var meetX = Math.max(W * 0.44, g.demo.homeX + 180);
       var meetY = Math.max(130, Math.min(H - 130, re.demoStartY));
 
-      if (prog < 0.52) {
-        // 1. Bölüm: Aile sürüsü sağdan Demo'ya doğru yüzer, Demo da onlara kavuşur
-        var p1 = prog / 0.52;
+      if (prog < 0.42) {
+        // 1. Bölüm: Aile sürüsü sağdan usulca Demo'ya doğru yüzer, Demo da onlara kavuşur
+        var p1 = prog / 0.42;
         var ease1 = 1 - Math.pow(1 - p1, 3);
         g.demo.x = re.demoStartX + (meetX - re.demoStartX) * ease1;
-        g.demo.y = re.demoStartY + (meetY - re.demoStartY) * ease1 + Math.sin(p1 * Math.PI * 3) * 8;
+        g.demo.y = re.demoStartY + (meetY - re.demoStartY) * ease1 + Math.sin(p1 * Math.PI * 2) * 7;
         re.school.forEach(function (f) {
-          f.phase += 15 * dt;
+          f.phase += 12 * dt;
           f.facing = -1;
           f.x = f.startX + (meetX + f.offX - f.startX) * ease1;
-          f.y = f.startY + (meetY + f.offY - f.startY) * ease1 + Math.sin(tSec * 5 + f.phase) * 4;
+          f.y = f.startY + (meetY + f.offY - f.startY) * ease1 + Math.sin(tSec * 4 + f.phase) * 4;
+        });
+      } else if (prog < 0.68) {
+        // 2. Bölüm: Sıcak kucaklaşma ve sürünün etrafında neşeli süzülme
+        var pMid = (prog - 0.42) / 0.26;
+        g.demo.x = meetX + Math.sin(pMid * Math.PI * 2) * 14;
+        g.demo.y = meetY + Math.cos(pMid * Math.PI * 2) * 9;
+        re.school.forEach(function (f, fi) {
+          f.phase += 14 * dt;
+          f.facing = pMid > 0.55 ? 1 : -1;
+          var swirl = Math.sin(pMid * Math.PI * 2 + fi * 0.45) * 10;
+          f.x = meetX + f.offX * 0.9 + swirl;
+          f.y = meetY + f.offY * 0.9 + Math.cos(tSec * 4.5 + f.phase) * 6;
         });
       } else {
-        // 2. Bölüm: Demo kalabalık aile sürüsüne karışır ve hep birlikte sonraki resife yüzerler!
-        var p2 = (prog - 0.52) / 0.48;
+        // 3. Bölüm: Demo kalabalık aile sürüsüne karışır ve hep birlikte sonraki resife yüzerler!
+        var p2 = (prog - 0.68) / 0.32;
         var ease2 = p2 * p2 * (3 - 2 * p2);
-        var exitX = W + 190;
+        var exitX = W + 200;
         var curCenterX = meetX + (exitX - meetX) * ease2;
         g.demo.x = curCenterX;
-        g.demo.y = meetY + Math.sin(p2 * Math.PI * 3) * 10;
+        g.demo.y = meetY + Math.sin(p2 * Math.PI * 2.5) * 9;
         re.school.forEach(function (f) {
-          f.phase += 16 * dt;
+          f.phase += 14 * dt;
           f.facing = 1;
           f.x = curCenterX + f.offX * 0.85;
-          f.y = meetY + f.offY * 0.85 + Math.sin(tSec * 6 + f.phase) * 5;
+          f.y = meetY + f.offY * 0.85 + Math.sin(tSec * 5 + f.phase) * 5;
         });
       }
 
       re.heartTimer -= dt;
-      if (re.heartTimer <= 0 && prog > 0.25 && prog < 0.82) {
-        re.heartTimer = 0.22;
+      if (re.heartTimer <= 0 && prog > 0.22 && prog < 0.85) {
+        re.heartTimer = 0.26;
         spawnPop(
-          g.demo.x + (Math.random() - 0.5) * 90,
-          g.demo.y - 24 + (Math.random() - 0.5) * 40,
-          Math.random() > 0.4 ? "💛" : "✨",
+          g.demo.x + (Math.random() - 0.5) * 100,
+          g.demo.y - 24 + (Math.random() - 0.5) * 44,
+          Math.random() > 0.35 ? "💛" : "✨",
           "#fde047"
         );
       }
@@ -828,6 +939,7 @@
         } else {
           g.phase = "playing";
           loadMission(g.missionIdx + 1);
+          startBgm();
         }
       }
     }
@@ -876,10 +988,12 @@
     } else if (ev.code === "Escape") {
       if (g.phase === "playing") {
         g.phase = "paused";
+        stopBgm();
         openOverlay(el.pauseModal, el.pauseTitle);
       } else if (g.phase === "paused") {
         el.pauseModal.hidden = true;
         g.phase = "playing";
+        startBgm();
       }
     }
   });
@@ -902,6 +1016,7 @@
     if (g.phase === "paused") {
       el.introModal.hidden = true;
       g.phase = "playing";
+      startBgm();
       el.cv.focus();
     } else {
       startNewGame();
@@ -910,6 +1025,7 @@
   el.resumeBtn.addEventListener("click", function () {
     el.pauseModal.hidden = true;
     g.phase = "playing";
+    startBgm();
     el.cv.focus();
   });
   el.restartBtn.addEventListener("click", startNewGame);
@@ -919,15 +1035,17 @@
   el.menuBtn.addEventListener("click", function () {
     if (g.phase === "playing") {
       g.phase = "paused";
+      stopBgm();
       openOverlay(el.pauseModal, el.pauseTitle);
     }
   });
   el.helpBtn.addEventListener("click", function () {
     if (g.phase === "playing") {
       g.phase = "paused";
+      stopBgm();
       el.startBtn.textContent = "Devam Et";
     } else {
-      el.startBtn.textContent = "Yolculuğa Başla";
+      el.startBtn.textContent = "Yolculuğa Başlayınız";
     }
     openOverlay(el.introModal, el.introTitle);
   });
@@ -935,7 +1053,12 @@
     soundOn = !soundOn;
     el.soundBtn.textContent = soundOn ? "🔊" : "🔇";
     el.soundBtn.setAttribute("aria-pressed", String(soundOn));
-    if (soundOn) tone(520, 720, 0.1, "triangle", 0.07);
+    if (soundOn) {
+      tone(520, 720, 0.1, "triangle", 0.07);
+      if (g.phase === "playing") startBgm();
+    } else {
+      stopBgm();
+    }
   });
   el.themeBtn.addEventListener("click", function () { setTheme(isNight() ? "day" : "night"); });
   el.mDayBtn.addEventListener("click", function () { setTheme("day"); });
