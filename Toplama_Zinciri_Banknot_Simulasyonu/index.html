@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="tr" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toplama Zinciri — Banknot ve Kapasite Görsel Simülatörü</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark" aria-hidden="true">₺</div>
+        <h1>Toplama Zinciri: Banknot ve Kapasite Simülatörü</h1>
+      </div>
+      <div class="top-tools">
+        <button type="button" class="tool-btn" id="btnSound" aria-label="Sesi aç veya kapat" title="Ses">🔊</button>
+        <button type="button" class="tool-btn" id="btnTheme" aria-label="Temayı değiştir" title="Tema">🌙</button>
+        <button type="button" class="tool-btn" id="btnFs" aria-label="Tam ekran" title="Tam Ekran">⛶</button>
+      </div>
+    </header>
+
+    <section class="preset-bar" aria-label="Hazır anlatım örnekleri">
+      <span class="preset-title">Hazır Örnekler:</span>
+      <button type="button" class="preset-btn active" data-p="23">23 TL (Menzil yetiyor, parça yetmiyor)</button>
+      <button type="button" class="preset-btn" data-p="24">24 TL (3 banknot sığıyor)</button>
+      <button type="button" class="preset-btn" data-p="16">16 TL (Son hamle katlama zorunlu)</button>
+      <button type="button" class="preset-btn" data-p="27">27 TL (Tek sayı + Fibonacci elemesi)</button>
+      <button type="button" class="preset-btn" data-p="31">31 TL (En az 1 katlama zorunlu)</button>
+    </section>
+
+    <main class="workspace">
+      <section class="visual-card" aria-label="Canlı banknot ve kapasite sahnesi">
+        <div class="summary-strip">
+          <div class="sum-box">
+            <div class="sum-k">1. Menzil (Değer Tavanı)</div>
+            <div class="sum-v" id="valMenzil">—</div>
+            <div class="sum-tag" id="tagMenzil">—</div>
+          </div>
+          <div class="sum-box">
+            <div class="sum-k">2. Torba Kapasitesi</div>
+            <div class="sum-v" id="valCap">—</div>
+            <div class="sum-tag" id="tagCap">—</div>
+          </div>
+          <div class="sum-box">
+            <div class="sum-k">3. Gereken Banknot</div>
+            <div class="sum-v" id="valNeed">—</div>
+            <div class="sum-tag" id="tagNeed">—</div>
+          </div>
+        </div>
+
+        <!-- 1. Menzil Barı -->
+        <div class="block-box">
+          <div class="block-head">
+            <span>Menzil Karşılaştırması — Değer olarak ulaşılabilir mi?</span>
+            <strong id="menzilRatio"></strong>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill" id="menzilBar"></div>
+          </div>
+        </div>
+
+        <!-- 2. Banknot Yuvaları -->
+        <div class="block-box">
+          <div class="block-head">
+            <span>Torba Yuvaları — Kalan hamlelerin birleştirebildiği banknot sayısı</span>
+            <strong id="slotSummary"></strong>
+          </div>
+          <div class="slot-grid" id="slotGrid"></div>
+          <div class="overflow-wrap" id="overflowWrap" hidden>
+            <span class="overflow-label">Torbaya sığmayan fazla banknotlar:</span>
+            <div class="overflow-row" id="overflowRow"></div>
+          </div>
+        </div>
+
+        <!-- 3. Final Karar Bandı -->
+        <div class="verdict-card" id="verdictCard"></div>
+      </section>
+
+      <aside class="panel-card" aria-label="Etkileşimli kontrol paneli">
+        <h2 class="panel-title">Kendi Senaryonu Kur</h2>
+
+        <div class="ctrl-block">
+          <label class="ctrl-label" for="inpTarget">Hedef Tutar (n):</label>
+          <div class="ctrl-row">
+            <input type="range" id="rngTarget" min="5" max="60" step="1" value="23">
+            <input type="number" id="inpTarget" class="num-box" min="2" max="120" value="23">
+          </div>
+        </div>
+
+        <div class="ctrl-block">
+          <label class="ctrl-label" for="rngMoves">Kalan Hamle Sayısı (r): <strong id="lblMoves">2</strong></label>
+          <input type="range" id="rngMoves" min="1" max="4" step="1" value="2">
+        </div>
+
+        <div class="ctrl-block">
+          <label class="ctrl-label" for="rngDouble">İlk hamleden sonra izin verilen katlama (d): <strong id="lblDouble">1</strong></label>
+          <input type="range" id="rngDouble" min="0" max="1" step="1" value="1">
+          <div class="mini-note" id="fibFormulaNote"></div>
+        </div>
+
+        <div class="ctrl-block">
+          <span class="ctrl-label">Elindeki Banknotlar (Mevcut Zincir C):</span>
+          <div class="coin-picker" id="coinPicker"></div>
+        </div>
+
+        <div class="cheat-box">
+          <div class="cheat-title">30 Saniyelik Anlatım Cümlesi</div>
+          <p id="scriptText"></p>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
