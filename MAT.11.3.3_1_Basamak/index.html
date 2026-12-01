@@ -6,13 +6,16 @@
   <title>1. Basamak Değerlendirme · Üstel Fonksiyonlar ve Nitel Özellikleri</title>
   <style>
     :root {
-      --bg-grad-1: #ecfdf5;
-      --bg-grad-2: #e6f4ec;
-      --surface: #ffffff;
-      --surface-soft: #f6fbf8;
-      --surface-hover: #ecfdf5;
-      --border: #d1e7db;
-      --border-strong: #a7d7be;
+      --bg-page:
+        radial-gradient(circle at 12% 14%, rgba(16, 185, 129, 0.22) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(20, 184, 166, 0.2) 0%, transparent 44%),
+        radial-gradient(circle at 75% 86%, rgba(52, 211, 153, 0.24) 0%, transparent 46%),
+        linear-gradient(135deg, #d1fae5 0%, #ecfdf5 36%, #e0f7ef 68%, #bbf7d0 100%);
+      --surface: rgba(255, 255, 255, 0.94);
+      --surface-soft: #f3fbf7;
+      --surface-hover: #e6f9f0;
+      --border: #c5e6d6;
+      --border-strong: #94d2b6;
       --text: #0f291e;
       --text-muted: #4b6b5c;
       --primary: #059669;
@@ -24,8 +27,8 @@
       --danger: #dc2626;
       --danger-bg: #fee2e2;
       --warn: #d97706;
-      --shadow: 0 8px 24px rgba(6, 78, 59, 0.08);
-      --shadow-sm: 0 2px 8px rgba(6, 78, 59, 0.06);
+      --shadow: 0 12px 32px rgba(6, 78, 59, 0.11);
+      --shadow-sm: 0 4px 14px rgba(6, 78, 59, 0.08);
       --radius: 16px;
       --grid-line: #dcebe3;
       --axis-color: #1e293b;
@@ -34,9 +37,12 @@
     }
 
     body.dark {
-      --bg-grad-1: #0b1914;
-      --bg-grad-2: #08120e;
-      --surface: #12241d;
+      --bg-page:
+        radial-gradient(circle at 14% 16%, rgba(16, 185, 129, 0.2) 0%, transparent 42%),
+        radial-gradient(circle at 86% 20%, rgba(13, 148, 136, 0.18) 0%, transparent 44%),
+        radial-gradient(circle at 72% 88%, rgba(5, 150, 105, 0.2) 0%, transparent 48%),
+        linear-gradient(135deg, #05251c 0%, #091915 45%, #07191a 75%, #0b2b23 100%);
+      --surface: rgba(18, 36, 29, 0.92);
       --surface-soft: #172e25;
       --surface-hover: #1c3a2e;
       --border: #234638;
@@ -52,8 +58,8 @@
       --danger: #f87171;
       --danger-bg: #3b1719;
       --warn: #fbbf24;
-      --shadow: 0 10px 28px rgba(0, 0, 0, 0.42);
-      --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.34);
       --grid-line: #1e3b30;
       --axis-color: #cbd5e1;
       --curve-g-color: #34d399;
@@ -68,7 +74,8 @@
 
     body {
       font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-      background: linear-gradient(160deg, var(--bg-grad-1), var(--bg-grad-2));
+      background: var(--bg-page);
+      background-attachment: fixed;
       color: var(--text);
       min-height: 100vh;
       line-height: 1.55;
@@ -87,7 +94,9 @@
     /* Header Card */
     .header-card {
       background: var(--surface);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
       border-radius: var(--radius);
       box-shadow: var(--shadow-sm);
       padding: 16px 22px;
@@ -174,6 +183,7 @@
     /* Single-Column Quiz Card */
     .quiz-panel {
       background: var(--surface);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
