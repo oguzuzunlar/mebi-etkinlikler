@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Üçgenlerin Benzerlik Koşullarının Keşfi — Keşif</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-card">
+      <div class="header-copy">
+        <h1>Üçgenlerin Benzerlik Koşullarının Keşfi</h1>
+      </div>
+      <div class="aux-tools" role="toolbar" aria-label="Uygulama araçları">
+        <button type="button" class="aux-btn" data-theme-toggle aria-label="Gece temasına geç" title="Gece temasına geç">☾</button>
+        <button type="button" class="aux-btn" id="sound-toggle" aria-pressed="true" aria-label="Sesi kapat" title="Sesi kapat">🔊</button>
+        <button type="button" class="aux-btn" id="help" aria-label="Kullanım Kılavuzu" title="Kullanım Kılavuzu" aria-haspopup="dialog" aria-controls="guide">ⓘ</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="card drawing-card" aria-label="Keşif alanı">
+        <div class="drawing-head">
+          <ol id="scene-switch" class="pill-group" aria-label="İlerleme durumu"></ol>
+        </div>
+
+        <p id="diagram-result" class="diagram-result" role="status" aria-live="polite" hidden></p>
+        <div class="svg-stage">
+          <svg id="diagram" viewBox="0 12 720 320" role="group" aria-label="Üçgenlerde benzerlik ve dönüşüm keşif alanı"></svg>
+        </div>
+
+        <div id="canvas-controls" class="canvas-controls"></div>
+      </section>
+
+      <section id="step-panel" class="card panel-card" aria-label="Benzerlik soruları">
+        <div class="panel-scroll">
+<p id="directive" class="directive"></p>
+          <p id="question-stem" class="question-stem"></p>
+
+          <div id="answers" class="answers" role="group" aria-labelledby="question-stem"></div>
+
+          <button type="button" id="action-btn" class="primary check-btn">Dönüşümleri Uygula</button>
+
+          <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+
+          <div id="summary-box" class="summary-box" hidden></div>
+        </div>
+
+        <div class="navigation">
+          <button type="button" id="back" class="nav-btn">← Geri</button>
+          <button type="button" id="next" class="nav-btn primary">Genellemeye Geç →</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Kullanım Kılavuzu</h2>
+    <ol class="guide-steps">
+      <li><strong>İlerlemeyi takip ediniz.</strong> <strong>Durum 1</strong>–<strong>Durum 5</strong> göstergeleri bulunduğunuz ve tamamladığınız aşamaları gösterir; aşamalar arasında <strong>Genellemeye Geç</strong>, sonraki durum düğmesi ve <strong>Geri</strong> düğmesiyle ilerleyebilirsiniz.</li>
+      <li><strong>Dönüşümleri tahmin edip deneyiniz.</strong> Ekrandaki iki üçgenin üst üste gelmesi için gereken adımları (<strong>Öteleme</strong>, <strong>Dönme</strong>, <strong>Yansıma</strong>, <strong>Kenar uzunluklarını aynı oranda büyütme veya küçültme</strong>) çoklu olarak işaretleyiniz; üçgenlerin benzer olmadığını düşünüyorsanız <strong>Üçgenler benzer olmadığından tamamen örtüşmez</strong> seçeneğini seçiniz ve <strong>Dönüşümleri Uygula</strong> düğmesine basarak animasyonu izleyiniz. Seçilen işlemler; kenar uzunluklarını aynı oranda büyütme veya küçültme, yansıma, dönme ve öteleme sırasıyla uygulanır. Doğru seçimler yeşil, yanlış seçimler kırmızı ile vurgulanır. Kontrolden sonra seçenekleri doğrudan değiştirerek yeniden deneyebilirsiniz. Yanıt değiştiğinde önceki değerlendirme temizlenir; yeni yanıtınızı yeniden kontrol ediniz.</li>
+      <li><strong>Genelleme yapınız.</strong> <strong>Genellemeye Geç</strong> düğmesiyle ilerleyip verilen ölçülerle çizilebilen bütün üçgen çiftlerinin benzer olup olmadığını seçiniz ve <strong>Kontrol Ediniz</strong> düğmesine basınız; çizim alanındaki <strong>Konumu Sıfırla</strong> ve <strong>Dönüşümü Tekrar İzle</strong> düğmeleriyle şekilleri yeniden gözlemleyebilirsiniz.</li>
+      <li><strong>Yeniden başlatınız.</strong> Etkinlik tamamlandığında görünen <strong>Yeniden Başlat</strong> düğmesi tüm seçimleri, animasyonları ve yanıtları ilk durumuna döndürür; seçtiğiniz tema korunur.</li>
+    </ol>
+    <div class="dialog-actions">
+      <button type="button" id="closeGuide" class="primary">Etkinliğe Dön</button>
+    </div>
+  </dialog>
+
+  <dialog id="intro" aria-labelledby="intro-title">
+    <div class="intro-tools">
+      <h2 id="intro-title">Üçgenlerin Benzerlik Koşullarının Keşfi</h2>
+      <button type="button" class="aux-btn" data-theme-toggle aria-label="Gece temasına geç" title="Gece temasına geç">☾</button>
+    </div>
+    <p>Bu etkinlikte üçgenlerin benzer olup olmadığını inceleyecek, incelemelerinizden hareketle hangi koşullarda iki üçgenin birbirine benzer olduğunu keşfedeceksiniz.</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" id="startSim" class="primary" autofocus>Başla</button>
+    </form>
+  </dialog>
+
+  <script type="application/json" id="educational-metadata">
+  {
+    "title": "Üçgenlerin Benzerlik Koşullarının Keşfi — Dönüşüm ve Genelleme Keşfi",
+    "grade": "9. Sınıf Matematik",
+    "theme": "4. Tema: Eşlik ve Benzerlik",
+    "topic": "Üçgenlerin Benzer Olma Koşulları (K.K.K., K.A.K., A.A.)",
+    "teacherNotes": [
+      "Her durumda iki aşamalı Tahmin Et - İzle - Genelle döngüsü uygulanır.",
+      "Önce yalnızca ekrandaki belirli iki üçgen için gereken orantılı büyütme/küçültme ile öteleme, dönme ve yansıma adımlarının çoklu seçimi ve sıralı animasyonu yaptırılır.",
+      "Ardından karşı örneklerin (orantısız kenarlara sahip K.A.K. durumu ve tek kenar ile tek açı ölçüsü sürgüsü) yardımıyla verilen ölçülerle çizilebilen tüm üçgenler için benzerlik yeterliliği sorgulanır."
+    ]
+  }
+  </script>
+</body>
+</html>
