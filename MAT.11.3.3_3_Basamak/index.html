@@ -294,28 +294,117 @@
       white-space: nowrap;
     }
 
-    /* Problem Stimulus Cards */
-    .story-box {
+    /* Problem Stimulus Cards + Animated Context Visuals */
+    .q1-stimulus {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 16px;
+      align-items: center;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-left: 4px solid var(--primary);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 16px 18px;
+    }
+
+    .story-text {
       font-size: 0.98rem;
       font-weight: 600;
       line-height: 1.6;
       color: var(--text);
     }
 
+    .context-visual {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .context-visual svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .context-caption {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 5px;
+    }
+
     .pcr-stimulus {
       display: grid;
       grid-template-columns: 1fr 330px;
       gap: 18px;
-      align-items: center;
+      align-items: stretch;
       background: var(--surface-soft);
       border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
       border-radius: 14px;
       padding: 16px 18px;
+    }
+
+    .pcr-right {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Smooth SVG Context Animations */
+    @keyframes pulseRing {
+      0% { transform: scale(0.85); opacity: 0.85; }
+      70% { transform: scale(1.75); opacity: 0; }
+      100% { transform: scale(1.75); opacity: 0; }
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -28; }
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes bubbleRise {
+      0% { transform: translateY(10px); opacity: 0; }
+      30% { opacity: 0.9; }
+      100% { transform: translateY(-22px); opacity: 0; }
+    }
+
+    @keyframes dnaGlow {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+
+    .anim-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.2s ease-out infinite;
+    }
+
+    .anim-dash {
+      animation: dashFlow 2.6s linear infinite;
+    }
+
+    .anim-float {
+      animation: floatSoft 3.4s ease-in-out infinite;
+    }
+
+    .anim-bubble-1 { animation: bubbleRise 2.4s ease-in infinite; }
+    .anim-bubble-2 { animation: bubbleRise 2.9s ease-in 0.8s infinite; }
+    .anim-bubble-3 { animation: bubbleRise 2.6s ease-in 1.4s infinite; }
+    .anim-dna { animation: dnaGlow 2.4s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .anim-pulse, .anim-dash, .anim-float,
+      .anim-bubble-1, .anim-bubble-2, .anim-bubble-3, .anim-dna {
+        animation: none;
+      }
     }
 
     .pcr-text {
@@ -897,7 +986,7 @@
 
     /* Responsive */
     @media (max-width: 820px) {
-      .pcr-stimulus, .two-col-parts, .sol-grid {
+      .q1-stimulus, .pcr-stimulus, .two-col-parts, .sol-grid {
         grid-template-columns: 1fr;
       }
       .options-grid-2 {
@@ -1393,8 +1482,61 @@
         const inCls = (ok) => (state.submitted ? (ok ? "correct" : "wrong") : "");
 
         quizBody.innerHTML = `
-          <div class="story-box">
-            m, n &isin; &#8477; ve f: &#8477; &rarr; &#8477;, g: &#8477; &rarr; &#8477;<sup>+</sup> tanımlı <span class="math">f(x) = mx + n</span> doğrusal fonksiyonu ile <span class="math">g(x) = m<sup>x</sup></span> üstel referans fonksiyonu veriliyor. Dik koordinat düzleminde f ve g fonksiyonlarının grafikleri <span class="math">C(&minus;2, 4)</span> noktasında kesişmektedir. O noktası orijin olmak üzere f fonksiyonunun grafiği x eksenini A noktasında, g fonksiyonunun grafiği y eksenini B noktasında kesmektedir.
+          <div class="q1-stimulus">
+            <div class="story-text">
+              m, n &isin; &#8477; ve f: &#8477; &rarr; &#8477;, g: &#8477; &rarr; &#8477;<sup>+</sup> tanımlı <span class="math">f(x) = mx + n</span> doğrusal fonksiyonu ile <span class="math">g(x) = m<sup>x</sup></span> üstel referans fonksiyonu veriliyor. Dik koordinat düzleminde f ve g fonksiyonlarının grafikleri <span class="math">C(&minus;2, 4)</span> noktasında kesişmektedir. O noktası orijin olmak üzere f fonksiyonunun grafiği x eksenini A noktasında, g fonksiyonunun grafiği y eksenini B noktasında kesmektedir.
+            </div>
+            <div class="context-visual">
+              <svg viewBox="0 0 280 185" role="img" aria-label="f ve g grafiklerinin C(-2, 4) noktasında kesişiminin şematik gösterimi">
+                <defs>
+                  <linearGradient id="q1AreaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/>
+                    <stop offset="100%" stop-color="#0284c7" stop-opacity="0.14"/>
+                  </linearGradient>
+                  <marker id="q1AxEnd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                    <path d="M 0 1 L 9.5 5 L 0 9 z" fill="currentColor"/>
+                  </marker>
+                </defs>
+                <!-- Subtle grid -->
+                <g stroke="var(--grid-line)" stroke-width="0.9">
+                  <line x1="20" y1="45" x2="265" y2="45"/>
+                  <line x1="20" y1="90" x2="265" y2="90"/>
+                  <line x1="20" y1="135" x2="265" y2="135"/>
+                  <line x1="70" y1="15" x2="70" y2="170"/>
+                  <line x1="130" y1="15" x2="130" y2="170"/>
+                  <line x1="190" y1="15" x2="190" y2="170"/>
+                </g>
+                <!-- Schematic AOBC shaded region -->
+                <polygon points="48,148 214,148 214,120 156,56" fill="url(#q1AreaGrad)"/>
+                <!-- Axes -->
+                <g color="var(--axis-color)" stroke="var(--axis-color)" stroke-width="1.5">
+                  <line x1="18" y1="148" x2="264" y2="148" marker-end="url(#q1AxEnd)"/>
+                  <line x1="214" y1="172" x2="214" y2="16" marker-end="url(#q1AxEnd)"/>
+                </g>
+                <text x="268" y="152" fill="var(--axis-color)" font-size="11.5" font-weight="700">x</text>
+                <text x="210" y="11" fill="var(--axis-color)" font-size="11.5" font-weight="700">y</text>
+                <text x="219" y="162" fill="var(--axis-color)" font-size="11" font-weight="700">O</text>
+                <!-- Schematic line f(x) = mx + n -->
+                <line x1="30" y1="163" x2="236" y2="25" stroke="var(--curve-f)" stroke-width="2.2" stroke-linecap="round"/>
+                <line x1="48" y1="148" x2="156" y2="56" stroke="var(--curve-f)" stroke-width="2.2" stroke-dasharray="6 4" class="anim-dash" opacity="0.65"/>
+                <text x="58" y="114" fill="var(--curve-f)" font-size="11.5" font-weight="700">f(x)</text>
+                <!-- Schematic exponential curve g(x) = m^x -->
+                <path d="M 134 22 Q 168 88 214 120 T 262 140" fill="none" stroke="var(--curve-g)" stroke-width="2.4" stroke-linecap="round"/>
+                <text x="230" y="112" fill="var(--curve-g)" font-size="11.5" font-weight="700">g(x)</text>
+                <!-- Animated pulse at C(-2, 4) -->
+                <circle cx="156" cy="56" r="8" fill="none" stroke="var(--curve-g)" stroke-width="2" class="anim-pulse"/>
+                <circle cx="156" cy="56" r="4.5" fill="var(--curve-g)" stroke="#ffffff" stroke-width="1.5"/>
+                <text x="92" y="47" fill="var(--text)" font-size="11.5" font-weight="800">C(−2, 4)</text>
+                <!-- Schematic points A and B (no values spoiled) -->
+                <circle cx="48" cy="148" r="4" fill="var(--curve-f)" stroke="#ffffff" stroke-width="1.4"/>
+                <text x="41" y="166" fill="var(--text)" font-size="11.5" font-weight="800">A</text>
+                <circle cx="214" cy="120" r="4" fill="var(--curve-g)" stroke="#ffffff" stroke-width="1.4"/>
+                <text x="222" y="124" fill="var(--text)" font-size="11.5" font-weight="800">B</text>
+                <!-- Region tag -->
+                <text x="132" y="132" fill="var(--primary-text)" font-size="11" font-weight="800">AOBC</text>
+              </svg>
+              <div class="context-caption">Şematik Görünüm (Ölçeksiz)</div>
+            </div>
           </div>
 
           <!-- a) -->
@@ -1560,8 +1702,80 @@
             <div class="pcr-text">
               <p>Bir laboratuvarda polimeraz zincir reaksiyonu (PCR) yöntemiyle, kopyalanması istenen DNA bölümlerinin miktarı artırılmaktadır. İki örnekteki miktarlar aynı bağıl birimle ölçülmektedir. n döngü tamamlandığındaki miktarlar P(n) ve Q(n) ile gösterilmektedir. n = 0 başlangıç anıdır.</p>
               <p>İlk altı döngü boyunca her örnekteki miktarın bir önceki döngüdeki miktarın sabit bir katı olduğu ve bu katsayının iki örnekte de aynı olduğu varsayılmaktadır.</p>
+
+              <!-- Animated PCR DNA Lab Context Illustration -->
+              <div class="context-visual" style="margin-top:4px;">
+                <svg viewBox="0 0 460 132" role="img" aria-label="PCR laboratuvarında DNA zincirinin ve P, Q örneklerinin çoğalma animasyonu">
+                  <defs>
+                    <linearGradient id="pcrBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#fef3c7" stop-opacity="0.55"/>
+                      <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.45"/>
+                    </linearGradient>
+                    <linearGradient id="tubeP" x1="0%" y1="100%" x2="0%" y2="0%">
+                      <stop offset="0%" stop-color="#0284c7"/>
+                      <stop offset="100%" stop-color="#38bdf8"/>
+                    </linearGradient>
+                    <linearGradient id="tubeQ" x1="0%" y1="100%" x2="0%" y2="0%">
+                      <stop offset="0%" stop-color="#d97706"/>
+                      <stop offset="100%" stop-color="#fbbf24"/>
+                    </linearGradient>
+                  </defs>
+                  <rect x="2" y="2" width="456" height="128" rx="10" fill="url(#pcrBg)" stroke="var(--border)" stroke-width="1"/>
+
+                  <!-- Left: Animated DNA Double Helix -->
+                  <g class="anim-float">
+                    <text x="16" y="22" fill="var(--primary-text)" font-size="11" font-weight="800">PCR DNA Çoğaltma</text>
+                    <!-- Helix strand 1 & 2 -->
+                    <path d="M 22 52 Q 48 26 74 52 T 126 52 T 178 52" fill="none" stroke="#d97706" stroke-width="3" stroke-linecap="round"/>
+                    <path d="M 22 86 Q 48 112 74 86 T 126 86 T 178 86" fill="none" stroke="#0284c7" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Base pair rungs -->
+                    <g stroke="#64748b" stroke-width="2" stroke-linecap="round" class="anim-dna">
+                      <line x1="36" y1="42" x2="36" y2="96"/>
+                      <line x1="54" y1="38" x2="54" y2="100"/>
+                      <line x1="88" y1="62" x2="88" y2="76"/>
+                      <line x1="106" y1="66" x2="106" y2="72"/>
+                      <line x1="140" y1="42" x2="140" y2="96"/>
+                      <line x1="158" y1="38" x2="158" y2="100"/>
+                    </g>
+                    <!-- Nucleotide dots -->
+                    <circle cx="48" cy="39" r="3.5" fill="#f59e0b"/>
+                    <circle cx="48" cy="99" r="3.5" fill="#0ea5e9"/>
+                    <circle cx="152" cy="39" r="3.5" fill="#f59e0b"/>
+                    <circle cx="152" cy="99" r="3.5" fill="#0ea5e9"/>
+                    <text x="20" y="118" fill="var(--text-muted)" font-size="10.5" font-weight="700">Her döngüde sabit katlı artış</text>
+                  </g>
+
+                  <!-- Divider arrow -->
+                  <g stroke="var(--primary)" stroke-width="2" stroke-dasharray="5 4" class="anim-dash">
+                    <line x1="194" y1="68" x2="238" y2="68"/>
+                  </g>
+                  <polygon points="238,63 248,68 238,73" fill="var(--primary)"/>
+
+                  <!-- Right: Two Animated PCR Micro-Tubes (Sample P & Sample Q) -->
+                  <!-- Tube P -->
+                  <g transform="translate(268, 16)">
+                    <rect x="8" y="4" width="38" height="7" rx="3" fill="#94a3b8"/>
+                    <path d="M 12 11 L 12 68 Q 12 88 27 88 Q 42 88 42 68 L 42 11 Z" fill="var(--surface)" stroke="#0284c7" stroke-width="2.2"/>
+                    <path d="M 14 54 L 40 54 L 40 68 Q 40 85 27 85 Q 14 85 14 68 Z" fill="url(#tubeP)" opacity="0.88"/>
+                    <circle cx="22" cy="70" r="2.3" fill="#ffffff" class="anim-bubble-1"/>
+                    <circle cx="31" cy="74" r="1.9" fill="#ffffff" class="anim-bubble-2"/>
+                    <text x="27" y="106" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="800">Örnek P</text>
+                  </g>
+
+                  <!-- Tube Q (2x higher liquid level) -->
+                  <g transform="translate(362, 16)">
+                    <rect x="8" y="4" width="38" height="7" rx="3" fill="#94a3b8"/>
+                    <path d="M 12 11 L 12 68 Q 12 88 27 88 Q 42 88 42 68 L 42 11 Z" fill="var(--surface)" stroke="#d97706" stroke-width="2.2"/>
+                    <path d="M 14 30 L 40 30 L 40 68 Q 40 85 27 85 Q 14 85 14 68 Z" fill="url(#tubeQ)" opacity="0.9"/>
+                    <circle cx="21" cy="58" r="2.5" fill="#ffffff" class="anim-bubble-2"/>
+                    <circle cx="32" cy="64" r="2.1" fill="#ffffff" class="anim-bubble-3"/>
+                    <circle cx="26" cy="48" r="1.8" fill="#ffffff" class="anim-bubble-1"/>
+                    <text x="27" y="106" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="800">Örnek Q</text>
+                  </g>
+                </svg>
+              </div>
             </div>
-            <div>
+            <div class="pcr-right">
               <table class="data-table" aria-label="PCR ölçüm tablosu">
                 <thead>
                   <tr><th>n</th><th>P(n)</th><th>Q(n)</th></tr>
@@ -1572,6 +1786,9 @@
                   <tr><td>2</td><td>1805</td><td>3610</td></tr>
                 </tbody>
               </table>
+              <div class="q-subnote" style="font-size:0.82rem;">
+                Tabloda n = 0 başlangıç anını, n = 1 ve n = 2 ise ilk iki PCR döngüsü sonundaki DNA miktarlarını göstermektedir.
+              </div>
             </div>
           </div>
 
