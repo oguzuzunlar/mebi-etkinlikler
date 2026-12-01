@@ -477,8 +477,7 @@
     el.pauseModal.hidden = true;
     el.introModal.hidden = true;
 
-    var medal = reason === "completed" ? "🐠" : g.completedMissions >= 6 ? "🥈" : "🥉";
-    el.reportMedal.textContent = medal;
+    if (el.reportMedal) el.reportMedal.hidden = true;
     el.reportTitle.textContent = reason === "completed"
       ? "Demo Ailesine Kavuştu!"
       : reason === "time"
@@ -865,6 +864,7 @@
   var lastTime = performance.now();
 
   function tick(now) {
+    requestAnimationFrame(tick);
     var dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
     var tSec = now / 1000;
@@ -901,37 +901,45 @@
       g.demo.x = Math.max(64, Math.min(W * 0.34, g.demo.x));
       g.demo.y = Math.max(76, Math.min(H - 54, g.demo.y));
 
-      // Baloncuk halkaları
+      // Baloncuk halkaları (seviye geçişinde dizi temizlenirse döngüden güvenli çıkış)
       for (var pi = g.pulses.length - 1; pi >= 0; pi--) {
+        if (g.phase !== "playing") break;
         var pl = g.pulses[pi];
+        if (!pl) continue;
         pl.x += pl.vx * dt;
         pl.r = Math.min(18, pl.r + 14 * dt);
         if (pl.x > W + 40) { g.pulses.splice(pi, 1); continue; }
 
         for (var ci = 0; ci < g.capsules.length; ci++) {
           var cap = g.capsules[ci];
-          if (!cap.alive) continue;
+          if (!cap || !cap.alive) continue;
           if (Math.abs(pl.x - cap.x) < cap.w / 2 + 12 && Math.abs(pl.y - cap.y) < cap.h / 2 + 14) {
             g.pulses.splice(pi, 1);
             handleCapsuleHit(cap, false);
             break;
           }
         }
+        if (g.phase !== "playing") break;
       }
 
       // Baloncuk hedefleri ve çarpışma kontrolü
-      g.capsules.forEach(function (c) {
-        if (!c.alive) return;
-        c.x += c.vx * dt;
-        if (c.x < -c.w) {
-          c.x = W + c.w * 0.6;
-        }
-        if (g.graceTimer <= 0 && g.invulnTimer <= 0) {
-          if (Math.abs(g.demo.x - c.x) < c.w / 2 + 22 && Math.abs(g.demo.y - c.y) < c.h / 2 + 16) {
-            handleCapsuleHit(c, true);
+      if (g.phase === "playing") {
+        for (var kci = 0; kci < g.capsules.length; kci++) {
+          if (g.phase !== "playing") break;
+          var c = g.capsules[kci];
+          if (!c || !c.alive) continue;
+          c.x += c.vx * dt;
+          if (c.x < -c.w) {
+            c.x = W + c.w * 0.6;
+          }
+          if (g.graceTimer <= 0 && g.invulnTimer <= 0) {
+            if (Math.abs(g.demo.x - c.x) < c.w / 2 + 22 && Math.abs(g.demo.y - c.y) < c.h / 2 + 16) {
+              handleCapsuleHit(c, true);
+              if (g.phase !== "playing") break;
+            }
           }
         }
-      });
+      }
     } else if (g.phase === "reunion") {
       // Seviye sonu sıcak aile sürüsü buluşması! (Daha yavaş, 3 aşamalı; sayaç duraklatılır)
       var re = g.reunion;
@@ -1012,8 +1020,6 @@
     drawFamilySchool();
     drawDemo();
     drawPops(dt);
-
-    requestAnimationFrame(tick);
   }
 
   // Tema, Tam Ekran ve Modal Odak Yönetimi

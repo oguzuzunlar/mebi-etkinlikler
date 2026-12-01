@@ -10,7 +10,7 @@ window.MISSIONS = [
     reef: "Mercan Koyu",
     speed: 62,
     grace: 1.8,
-    question: "Gerçek sayılardan gerçek sayılara (\\(\\mathbb{R} \\to \\mathbb{R}\\)) tanımlı fonksiyonlardan hangileri üstel referans fonksiyondur?",
+    question: "\\(\\mathbb{R} \\to \\mathbb{R}\\) şeklinde tanımlı fonksiyonlardan hangileri üstel referans fonksiyondur?",
     sub: "Üstel referans fonksiyon tanımına uygun baloncukları yakalayınız.",
     targets: [
       {
@@ -44,7 +44,7 @@ window.MISSIONS = [
     reef: "Yosun Bahçesi",
     speed: 60,
     grace: 1.8,
-    question: "Gerçek sayılardan pozitif gerçek sayılara (\\(\\mathbb{R} \\to \\mathbb{R}^{+}\\)) tanımlı üstel referans fonksiyonlardan hangileri artandır?",
+    question: "\\(\\mathbb{R} \\to \\mathbb{R}^{+}\\) şeklinde tanımlı üstel referans fonksiyonlardan hangileri artandır?",
     sub: "Artan özellik gösteren üstel referans fonksiyon baloncuklarını yakalayınız.",
     targets: [
       {
@@ -78,7 +78,7 @@ window.MISSIONS = [
     reef: "Güneşli Sığlık",
     speed: 48,
     grace: 2.2,
-    question: "Gerçek sayılardan gerçek sayılara (\\(\\mathbb{R} \\to \\mathbb{R}\\)) tanımlı fonksiyonlardan hangilerinin sıfırı yoktur ve değerleri daima pozitiftir?",
+    question: "\\(\\mathbb{R} \\to \\mathbb{R}\\) şeklinde tanımlı fonksiyonlardan hangilerinin sıfırı yoktur ve değerleri daima pozitiftir?",
     sub: "Tanımlı olduğu aralıkta daima pozitif değer alan baloncukları yakalayınız.",
     targets: [
       {
@@ -112,7 +112,7 @@ window.MISSIONS = [
     reef: "İnci Mağarası",
     speed: 38,
     grace: 2.8,
-    question: "Gerçek sayılardan gerçek sayılara (\\(\\mathbb{R} \\to \\mathbb{R}\\)) tanımlı fonksiyonlardan hangilerinin grafiği \\(\\mathrm{x}\\) eksenini keser (sıfırı vardır)?",
+    question: "\\(\\mathbb{R} \\to \\mathbb{R}\\) şeklinde tanımlı fonksiyonlardan hangilerinin sıfırı vardır ve grafiği \\(\\mathrm{x}\\) eksenini keser?",
     sub: "Sıfırı bulunan üstel fonksiyon baloncuklarını belirleyip yakalayınız.",
     targets: [
       {
@@ -146,7 +146,7 @@ window.MISSIONS = [
     reef: "Turkuaz Akıntı",
     speed: 46,
     grace: 2.3,
-    question: "Gerçek sayılardan gerçek sayılara (\\(\\mathbb{R} \\to \\mathbb{R}\\)) tanımlı fonksiyonlardan hangilerinin görüntü kümesi \\((1, \\infty)\\) aralığıdır?",
+    question: "\\(\\mathbb{R} \\to \\mathbb{R}\\) şeklinde tanımlı fonksiyonlardan hangilerinin görüntü kümesi \\((1, \\infty)\\) aralığıdır?",
     sub: "Görüntü kümesi \\((1, \\infty)\\) olan üstel fonksiyon baloncuklarını yakalayınız.",
     targets: [
       {
@@ -180,7 +180,7 @@ window.MISSIONS = [
     reef: "Denizyıldızı Geçidi",
     speed: 46,
     grace: 2.3,
-    question: "Gerçek sayılardan gerçek sayılara (\\(\\mathbb{R} \\to \\mathbb{R}\\)) tanımlı fonksiyonlardan hangilerinin görüntü kümesi \\((-\\infty, 4)\\) aralığıdır?",
+    question: "\\(\\mathbb{R} \\to \\mathbb{R}\\) şeklinde tanımlı fonksiyonlardan hangilerinin görüntü kümesi \\((-\\infty, 4)\\) aralığıdır?",
     sub: "Görüntü kümesi \\((-\\infty, 4)\\) olan üstel fonksiyon baloncuklarını yakalayınız.",
     targets: [
       {
@@ -214,7 +214,7 @@ window.MISSIONS = [
     reef: "Derin Kanyon",
     speed: 36,
     grace: 2.8,
-    question: "Gerçek sayılardan gerçek sayılara (\\(\\mathbb{R} \\to \\mathbb{R}\\)) tanımlı türetilmiş üstel fonksiyonlardan hangileri tüm \\(\\mathbb{R}\\) için artandır?",
+    question: "\\(\\mathbb{R} \\to \\mathbb{R}\\) şeklinde tanımlı türetilmiş üstel fonksiyonlardan hangileri tüm \\(\\mathbb{R}\\) için artandır?",
     sub: "Verilen türetilmiş üstel fonksiyonların artanlık ve azalanlık durumunu inceleyiniz.",
     targets: [
       {
@@ -316,7 +316,7 @@ window.MISSIONS = [
     reef: "Aile Resifi",
     speed: 58,
     grace: 2.0,
-    question: "Zamana (\\(\\mathrm{t} \\ge 0\\)) bağlı verilen üstel modellerden hangileri artan bir değişimi ifade eder?",
+    question: "\\(\\mathrm{t} \\ge 0\\) zamanına bağlı verilen üstel modellerden hangileri artan bir değişimi ifade eder?",
     sub: "Zamanla artan üstel modelleri belirleyip baloncukları yakalayınız.",
     targets: [
       {
