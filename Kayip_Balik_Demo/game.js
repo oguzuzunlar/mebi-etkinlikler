@@ -1137,6 +1137,9 @@
   el.fsBtn.addEventListener("click", toggleFs);
   el.mFsBtn.addEventListener("click", toggleFs);
   window.addEventListener("resize", resize);
+  document.addEventListener("fullscreenchange", function () {
+    setTimeout(resize, 60);
+  });
 
   // Başlangıç
   setTheme("day");
