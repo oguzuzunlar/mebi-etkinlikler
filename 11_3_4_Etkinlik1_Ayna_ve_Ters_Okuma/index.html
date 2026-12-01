@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="tr" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ayna Doğrusu ve Tersine Okuma</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]] }, svg: { fontCache: "none" }, startup: { typeset: false } };
+  </script>
+  <script src="vendor/mathjax/tex-svg-full.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark" aria-hidden="true">⇄</div>
+        <h1>Ayna Doğrusu ve Tersine Okuma</h1>
+      </div>
+      <div class="top-tools">
+        <button type="button" class="tool-btn" id="btnSound" aria-label="Ses">🔊</button>
+        <button type="button" class="tool-btn" id="btnTheme" aria-label="Tema">🌙</button>
+        <button type="button" class="tool-btn" id="btnFs" aria-label="Tam Ekran">⛶</button>
+      </div>
+    </header>
+
+    <nav class="stepper" aria-label="Adımlar">
+      <button type="button" class="step-pill active" data-step="0">1. Aynada Yansıt ve Oku</button>
+      <button type="button" class="step-pill" data-step="1">2. Tanım ve Görüntü Eşle</button>
+    </nav>
+
+    <main class="workspace">
+      <section class="visual-card">
+        <div class="visual-head">
+          <span class="badge-pill" id="badge">Adım 1 / 2</span>
+          <span class="formula-live" id="formulaLive"></span>
+        </div>
+        <div class="canvas-wrap">
+          <svg id="svg" viewBox="0 0 640 420" role="img" aria-label="Üstel ve logaritmik simetri grafiği"></svg>
+        </div>
+        <div class="control-strip" id="ctrlStrip"></div>
+      </section>
+
+      <aside class="panel-card">
+        <div class="panel-scroll" id="taskHost"></div>
+        <div class="panel-footer">
+          <button type="button" class="btn-secondary" id="btnPrev">← Önceki</button>
+          <button type="button" class="btn-primary" id="btnNext">Sonraki Adım →</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <h2 id="doneTitle" tabindex="-1">Etkinlik Tamamlandı</h2>
+      <p id="doneText"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
