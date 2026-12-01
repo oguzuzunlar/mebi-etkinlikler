@@ -287,15 +287,20 @@
       border-radius: 0 8px 8px 0;
     }
 
-    /* Math Typography */
+    /* Math Typography (Strictly Upright / Regular) */
+    i, em {
+      font-style: normal;
+    }
+
     .math {
-      font-family: "Cambria Math", "Times New Roman", Georgia, serif;
-      font-size: 1.08em;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+      font-style: normal;
+      font-size: 1.02em;
       white-space: nowrap;
     }
 
     .math i {
-      font-style: italic;
+      font-style: normal;
     }
 
     .frac {
@@ -940,7 +945,7 @@
       <ul class="modal-list">
         <li>Bu değerlendirme <strong>MAT.11.3.3 Üstel Fonksiyonlar ve Nitel Özellikleri</strong> kazanımına ait <strong>1. Basamak (Başlangıç)</strong> sınavıdır ve toplam <strong>10 puan</strong> değerindedir.</li>
         <li><strong>Sayfa 1 — Soru 1 (2 puan):</strong> Üstel referans fonksiyonun tanımına yönelik çoktan seçmeli sorudur.</li>
-        <li><strong>Sayfa 2 — Soru 2 (8 puan):</strong> <em>a)</em> eşleştirme (3 puan), <em>b)</em> çoktan seçmeli (2 puan) ve <em>c)</em> bire birlik, gerekçe ile teklik–çiftlik (3 puan) bölümlerinden oluşur.</li>
+        <li><strong>Sayfa 2 — Soru 2 (8 puan):</strong> a) eşleştirme (3 puan), b) çoktan seçmeli (2 puan) ve c) bire birlik, gerekçe ile teklik–çiftlik (3 puan) bölümlerinden oluşur.</li>
         <li>Her madde <strong>tek denemeyle</strong> yanıtlanır; yanlış yanıt puan eksiltmez, yalnızca puan almaz.</li>
       </ul>
       <div style="text-align:right;">
@@ -1089,19 +1094,17 @@
           "marker-start": "url(#g-ax-start)", "marker-end": "url(#g-ax-end)"
         }));
 
-        // Labels x, y, O
+        // Labels x, y, O (upright)
         svg.appendChild(svgEl("text", {
           x: W - pad.right + 15, y: oy + 4, fill: axisColor,
-          "font-size": "12.5", "font-weight": "700", "font-style": "italic",
-          "font-family": "Cambria Math, Georgia, serif"
+          "font-size": "12.5", "font-weight": "700", "font-style": "normal"
         }, "x"));
         svg.appendChild(svgEl("text", {
           x: ox - 4, y: pad.top - 14, fill: axisColor,
-          "font-size": "12.5", "font-weight": "700", "font-style": "italic",
-          "font-family": "Cambria Math, Georgia, serif"
+          "font-size": "12.5", "font-weight": "700", "font-style": "normal"
         }, "y"));
         svg.appendChild(svgEl("text", {
-          x: ox - 13, y: oy + 15, fill: axisColor, "font-size": "11.5", "font-weight": "700"
+          x: ox - 13, y: oy + 15, fill: axisColor, "font-size": "11.5", "font-weight": "700", "font-style": "normal"
         }, "O"));
 
         // X ticks: -1, 1, 2
@@ -1149,11 +1152,10 @@
           svg.appendChild(c);
         });
 
-        // Curve label y = g(x)
+        // Curve label y = g(x) (upright)
         svg.appendChild(svgEl("text", {
           x: mapX(0.82), y: mapY(2.35), fill: cColor,
-          "font-size": "13", "font-weight": "800", "font-style": "italic",
-          "font-family": "Cambria Math, Georgia, serif"
+          "font-size": "13", "font-weight": "700", "font-style": "normal"
         }, "y = g(x)"));
       }
 
