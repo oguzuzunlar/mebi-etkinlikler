@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="tr" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logaritmik Dönüşüm ve Doğrulama Stüdyosu — Simülasyon</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [["\\(", "\\)"]] },
+      svg: { fontCache: "none" },
+      startup: { typeset: false }
+    };
+  </script>
+  <script src="vendor/mathjax/tex-svg-full.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <span class="brand-mark" aria-hidden="true">∫</span>
+        <h1>Logaritmik Dönüşüm ve Doğrulama Stüdyosu</h1>
+      </div>
+      <div class="top-tools" role="toolbar" aria-label="Simülasyon araçları">
+        <button type="button" class="tool-btn" id="soundBtn" aria-pressed="true" aria-label="Ses efektlerini aç veya kapat" title="Ses Efektleri">🔊</button>
+        <button type="button" class="tool-btn" id="themeBtn" aria-pressed="false" aria-label="Gece temasına geç" title="Gündüz / Gece">🌙</button>
+        <button type="button" class="tool-btn" id="fsBtn" aria-pressed="false" aria-label="Tam ekran" title="Tam Ekran">⛶</button>
+        <button type="button" class="tool-btn" id="helpBtn" aria-label="Kullanım kılavuzu" title="Yardım">?</button>
+      </div>
+    </header>
+
+    <nav class="mode-tabs" id="modeTabs" role="tablist" aria-label="Simülasyon modları">
+      <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-mode="transform">1. Dönüşüm ve Nitel Özellikler</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="verify">2. Grafiksel Doğrulama</button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-mode="model">3. Gerçek Yaşam Modeli</button>
+    </nav>
+
+    <main class="workspace" id="workspace">
+      <section class="card controls-pane" id="controlsPane" aria-label="Parametre kontrolleri"></section>
+      <section class="card stage-pane" id="stagePane" aria-label="Grafik ve model sahnesi"></section>
+      <section class="card inspect-pane" id="inspectPane" aria-label="Nitel özellikler ve inceleme"></section>
+    </main>
+
+    <footer class="bottom-bar">
+      <div class="status-msg" id="statusMsg" role="status" aria-live="polite">Parametreleri değiştirerek grafik ve nitel özelliklerdeki değişimi gözlemleyiniz.</div>
+      <button type="button" class="action-btn" id="completeBtn">Gözlemi Tamamla</button>
+    </footer>
+  </div>
+
+  <!-- Giriş ve Yardım Penceresi -->
+  <div class="modal-backdrop" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="introTitle" tabindex="-1">LOGARİTMİK DÖNÜŞÜM VE DOĞRULAMA STÜDYOSU</h2>
+        <div class="modal-head-tools">
+          <button type="button" class="tool-btn" id="mThemeBtn" aria-label="Tema değiştir" title="Gündüz / Gece">🌙</button>
+          <button type="button" class="tool-btn" id="mFsBtn" aria-label="Tam ekran" title="Tam Ekran">⛶</button>
+        </div>
+      </div>
+      <p class="modal-lead">
+        Bu simülasyon, logaritmik referans fonksiyonların ve bu fonksiyonlardan türetilen \(\mathrm{g}(\mathrm{x}) = \mathrm{k} \cdot \log_{\mathrm{a}}(\mathrm{m}\mathrm{x} + \mathrm{r}) + \mathrm{s}\) fonksiyonlarının grafiklerini, tanım sınırlarını, nitel özelliklerini ve işlem özdeşliklerini dinamik olarak incelemek için hazırlanmıştır.
+      </p>
+      <ul class="guide-list">
+        <li><strong>Dönüşüm ve Nitel Özellikler:</strong> Sürgüleri veya hazır örnekleri kullanarak tanım kümesi sınırını, sıfırı, işaret aralıklarını ve artanlık-azalanlık değişimini gözlemleyiniz.</li>
+        <li><strong>Grafiksel Doğrulama:</strong> Logaritma işlem özelliklerinin ve ters simetrinin tüm sürgü değerleri için çakıştığını inceleyiniz.</li>
+        <li><strong>Gerçek Yaşam Modeli:</strong> Sıvıya bırakılan kürenin yüksekliğine bağlı derinlik değişimini \(\mathrm{k}(\mathrm{h}) = \log_{2}(\mathrm{h} + 1)\) modeliyle gözlemleyiniz.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="action-btn" id="startBtn">Simülasyona Başlayınız</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

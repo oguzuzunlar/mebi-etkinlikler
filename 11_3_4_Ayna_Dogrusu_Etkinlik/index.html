@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="tr" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ayna Doğrusu — Üstelden Logaritmaya Keşif Atölyesi</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [["\\(", "\\)"]] },
+      svg: { fontCache: "none" },
+      startup: { typeset: false }
+    };
+  </script>
+  <script src="vendor/mathjax/tex-svg-full.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <span class="brand-mark" aria-hidden="true">⇄</span>
+        <div>
+          <h1>Ayna Doğrusu: Üstelden Logaritmaya Keşif Atölyesi</h1>
+        </div>
+      </div>
+      <div class="top-tools" role="toolbar" aria-label="Uygulama araçları">
+        <button type="button" class="tool-btn" id="soundBtn" aria-pressed="true" aria-label="Ses efektlerini aç veya kapat" title="Ses Efektleri">🔊</button>
+        <button type="button" class="tool-btn" id="themeBtn" aria-pressed="false" aria-label="Gece temasına geç" title="Gündüz / Gece">🌙</button>
+        <button type="button" class="tool-btn" id="fsBtn" aria-pressed="false" aria-label="Tam ekran" title="Tam Ekran">⛶</button>
+        <button type="button" class="tool-btn" id="helpBtn" aria-label="Kullanım kılavuzu" title="Yardım">?</button>
+      </div>
+    </header>
+
+    <nav class="stepper" id="stepper" aria-label="Etkinlik aşamaları">
+      <button type="button" class="step-pill active" data-step="0" aria-current="step">1. Nokta Aynalama</button>
+      <button type="button" class="step-pill" data-step="1">2. Tersi Fonksiyon mu?</button>
+      <button type="button" class="step-pill" data-step="2">3. Ters Kural Eşleştirme</button>
+      <button type="button" class="step-pill" data-step="3">4. Önerme Doğrulama</button>
+      <button type="button" class="step-pill" data-step="4">5. Gerçek Yaşam ve Kapanış</button>
+    </nav>
+
+    <main class="workspace" id="workspace">
+      <section class="card visual-pane" id="visualPane" aria-label="Etkileşimli görsel alan"></section>
+      <section class="card task-pane" id="taskPane" aria-label="Keşif görevi ve kontrol"></section>
+    </main>
+
+    <footer class="bottom-nav">
+      <button type="button" class="nav-btn secondary" id="prevBtn">← Önceki Aşama</button>
+      <div class="progress-text" id="progressText" role="status" aria-live="polite">Aşama 1 / 5</div>
+      <button type="button" class="nav-btn primary" id="nextBtn">Sonraki Aşama →</button>
+    </footer>
+  </div>
+
+  <!-- Giriş ve Yardım Penceresi -->
+  <div class="modal-backdrop" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="introTitle" tabindex="-1">⇄ AYNA DOĞRUSU: ÜSTELDEN LOGARİTMAYA</h2>
+        <div class="modal-head-tools">
+          <button type="button" class="tool-btn" id="mThemeBtn" aria-label="Tema değiştir" title="Gündüz / Gece">🌙</button>
+          <button type="button" class="tool-btn" id="mFsBtn" aria-label="Tam ekran" title="Tam Ekran">⛶</button>
+        </div>
+      </div>
+      <p class="modal-lead">
+        Bu etkinlikte üstel fonksiyonların bağımlı ve bağımsız değişkenlerini yer değiştirerek ters ilişkilerini inceleyecek, hangi koşullarda tersinin logaritmik fonksiyon olduğunu keşfedecek ve gerçek yaşam modellerinde kullanışlılığını değerlendireceksiniz.
+      </p>
+      <ul class="guide-list">
+        <li><strong>Nokta Aynalama:</strong> Üstel eğri üzerindeki noktaları seçip \(\mathrm{y} = \mathrm{x}\) doğrusuna göre yansıtarak ters grafiği oluşturunuz.</li>
+        <li><strong>Koşul ve Örüntü:</strong> Hangi tanım ve değer kümesinde tersin fonksiyon olduğunu inceleyip ters kuralları eşleştiriniz.</li>
+        <li><strong>Doğrulama ve Gerçek Yaşam:</strong> Hatalı önermeleri ayıklayıp Karbon-14 ve pH modellerinde logaritmanın işlevini değerlendiriniz.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="nav-btn primary" id="startBtn">Etkinliğe Başlayınız</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
