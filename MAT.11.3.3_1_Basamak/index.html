@@ -32,8 +32,8 @@
       --radius: 16px;
       --grid-line: #dcebe3;
       --axis-color: #1e293b;
-      --curve-g-color: #059669;
-      --proj-color: #64748b;
+      --curve-g-color: #047857;
+      --proj-color: #475569;
     }
 
     body.dark {
@@ -85,8 +85,7 @@
 
     body {
       font-family: Arial, "Helvetica Neue", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg-page);
-      background-attachment: fixed;
+      background: #0d3b2e;
       color: var(--text);
       min-height: 100vh;
       min-height: 100dvh;
@@ -94,11 +93,29 @@
       padding: 20px 16px calc(32px + env(safe-area-inset-bottom, 0px));
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
-      transition: background 0.25s ease, color 0.25s ease;
+      transition: color 0.25s ease;
+    }
+
+    /* Metallic Green Low-Poly Triangular Background */
+    .poly-bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      pointer-events: none;
+      display: block;
+      transition: filter 0.3s ease;
+    }
+
+    body.dark .poly-bg {
+      filter: brightness(0.48) contrast(1.18) saturate(0.9);
     }
 
     .app-shell {
-      max-width: 880px;
+      position: relative;
+      z-index: 1;
+      max-width: 980px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
@@ -441,15 +458,15 @@
       border-color: var(--danger);
     }
 
-    /* Soru 2 Stimulus Block (Functions + Textbook Graph) */
+    /* Soru 2 Stimulus Block (Functions + Larger Vivid Textbook Graph) */
     .stimulus-box {
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
+      padding: 18px;
       display: grid;
-      grid-template-columns: 1fr 310px;
-      gap: 16px;
+      grid-template-columns: 1fr 430px;
+      gap: 20px;
       align-items: center;
     }
 
@@ -1017,7 +1034,7 @@
         gap: 12px;
       }
       .graph-card {
-        max-width: 340px;
+        max-width: 400px;
         width: 100%;
         margin: 0 auto;
       }
@@ -1144,6 +1161,7 @@
   </style>
 </head>
 <body>
+  <svg class="poly-bg" id="polyBg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
   <div class="app-shell">
     <!-- Header -->
     <header class="header-card">
@@ -1283,14 +1301,114 @@
         return el;
       }
 
+      // Low-Poly Metallic Green Triangular Background Generator (100% Offline SVG)
+      function buildMetallicPolyBg() {
+        const bg = document.getElementById("polyBg");
+        if (!bg) return;
+        bg.innerHTML = "";
+
+        const W = 1440, H = 900;
+        const cols = 8, rows = 5;
+        const cellW = W / cols, cellH = H / rows;
+
+        // Deterministic pseudo-random jitter so mesh is always balanced & art-directed
+        const seedVal = (c, r, k) => {
+          const x = Math.sin(c * 127.1 + r * 311.7 + k * 74.7) * 43758.5453;
+          return x - Math.floor(x);
+        };
+
+        const pts = [];
+        for (let r = 0; r <= rows; r++) {
+          const rowPts = [];
+          for (let c = 0; c <= cols; c++) {
+            let x = c * cellW;
+            let y = r * cellH;
+            if (c > 0 && c < cols) x += (seedVal(c, r, 1) - 0.5) * cellW * 0.68;
+            if (r > 0 && r < rows) y += (seedVal(c, r, 2) - 0.5) * cellH * 0.68;
+            rowPts.push([Number(x.toFixed(1)), Number(y.toFixed(1))]);
+          }
+          pts.push(rowPts);
+        }
+
+        // Rich metallic green palette: [darkShadow, midMetallic, specularSheen]
+        const palette = [
+          ["#064e3b", "#059669", "#34d399"],
+          ["#047857", "#10b981", "#6ee7b7"],
+          ["#065f46", "#0d9488", "#5eead4"],
+          ["#0b3d2e", "#15803d", "#4ade80"],
+          ["#115e59", "#14b8a6", "#99f6e4"],
+          ["#064e3b", "#047857", "#10b981"],
+          ["#14532d", "#16a34a", "#86efac"],
+          ["#0f766e", "#2dd4bf", "#ccfbf1"],
+          ["#052e16", "#065f46", "#34d399"],
+          ["#047857", "#34d399", "#a7f3d0"]
+        ];
+
+        const defs = svgEl("defs");
+        const g = svgEl("g");
+        let triIdx = 0;
+
+        const addTriangle = (p1, p2, p3, c, r, flip) => {
+          const gid = `mp-${triIdx++}`;
+          const pal = palette[(c * 3 + r * 5 + (flip ? 2 : 0)) % palette.length];
+          const angle = seedVal(c, r, flip ? 9 : 4);
+          const x1 = angle > 0.5 ? "0%" : "100%";
+          const y1 = "0%";
+          const x2 = angle > 0.5 ? "100%" : "0%";
+          const y2 = "100%";
+
+          const grad = svgEl("linearGradient", { id: gid, x1, y1, x2, y2 });
+          grad.appendChild(svgEl("stop", { offset: "0%", "stop-color": pal[2] }));
+          grad.appendChild(svgEl("stop", { offset: "48%", "stop-color": pal[1] }));
+          grad.appendChild(svgEl("stop", { offset: "100%", "stop-color": pal[0] }));
+          defs.appendChild(grad);
+
+          g.appendChild(svgEl("polygon", {
+            points: `${p1[0]},${p1[1]} ${p2[0]},${p2[1]} ${p3[0]},${p3[1]}`,
+            fill: `url(#${gid})`,
+            stroke: "rgba(255,255,255,0.12)",
+            "stroke-width": "0.9",
+            "stroke-linejoin": "round"
+          }));
+        };
+
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const tl = pts[r][c];
+            const tr = pts[r][c + 1];
+            const bl = pts[r + 1][c];
+            const br = pts[r + 1][c + 1];
+            if ((c + r) % 2 === 0) {
+              addTriangle(tl, tr, br, c, r, false);
+              addTriangle(tl, br, bl, c, r, true);
+            } else {
+              addTriangle(tl, tr, bl, c, r, false);
+              addTriangle(tr, br, bl, c, r, true);
+            }
+          }
+        }
+
+        // Subtle metallic light sheen overlay across the whole canvas
+        const sheenGrad = svgEl("linearGradient", { id: "mp-sheen", x1: "0%", y1: "0%", x2: "100%", y2: "100%" });
+        sheenGrad.appendChild(svgEl("stop", { offset: "0%", "stop-color": "#ffffff", "stop-opacity": "0.14" }));
+        sheenGrad.appendChild(svgEl("stop", { offset: "45%", "stop-color": "#ffffff", "stop-opacity": "0.02" }));
+        sheenGrad.appendChild(svgEl("stop", { offset: "72%", "stop-color": "#022c22", "stop-opacity": "0.16" }));
+        sheenGrad.appendChild(svgEl("stop", { offset: "100%", "stop-color": "#a7f3d0", "stop-opacity": "0.12" }));
+        defs.appendChild(sheenGrad);
+
+        bg.appendChild(defs);
+        bg.appendChild(g);
+        bg.appendChild(svgEl("rect", { x: 0, y: 0, width: W, height: H, fill: "url(#mp-sheen)" }));
+      }
+
       // MEB 11. Sınıf Textbook Standard Graph for Soru 2: y = g(x) = (1/2)^x
       function drawSoru2Graph(svg) {
         if (!svg) return;
         svg.innerHTML = "";
 
-        const W = 340;
-        const H = 265;
-        const pad = { left: 36, right: 28, top: 24, bottom: 24 };
+        const W = 440;
+        const H = 340;
+        const pad = { left: 46, right: 34, top: 30, bottom: 30 };
         const plotW = W - pad.left - pad.right;
         const plotH = H - pad.top - pad.bottom;
 
@@ -1302,18 +1420,18 @@
         const styles = getComputedStyle(document.body);
         const gridColor = styles.getPropertyValue("--grid-line").trim() || "#dcebe3";
         const axisColor = styles.getPropertyValue("--axis-color").trim() || "#1e293b";
-        const projColor = styles.getPropertyValue("--proj-color").trim() || "#64748b";
-        const cColor = styles.getPropertyValue("--curve-g-color").trim() || "#059669";
+        const projColor = styles.getPropertyValue("--proj-color").trim() || "#475569";
+        const cColor = styles.getPropertyValue("--curve-g-color").trim() || "#047857";
 
         const defs = svgEl("defs");
         const makeArrow = (id, color) => {
-          const m = svgEl("marker", { id, viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "6.5", markerHeight: "6.5", orient: "auto" });
-          m.appendChild(svgEl("path", { d: "M 0 1.2 L 9.5 5 L 0 8.8 z", fill: color }));
+          const m = svgEl("marker", { id, viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "7.5", markerHeight: "7.5", orient: "auto" });
+          m.appendChild(svgEl("path", { d: "M 0 1 L 9.6 5 L 0 9 z", fill: color }));
           return m;
         };
         const makeArrowStart = (id, color) => {
-          const m = svgEl("marker", { id, viewBox: "0 0 10 10", refX: "2", refY: "5", markerWidth: "6.5", markerHeight: "6.5", orient: "auto" });
-          m.appendChild(svgEl("path", { d: "M 10 1.2 L 0.5 5 L 10 8.8 z", fill: color }));
+          const m = svgEl("marker", { id, viewBox: "0 0 10 10", refX: "2", refY: "5", markerWidth: "7.5", markerHeight: "7.5", orient: "auto" });
+          m.appendChild(svgEl("path", { d: "M 10 1 L 0.4 5 L 10 9 z", fill: color }));
           return m;
         };
 
@@ -1323,8 +1441,8 @@
         defs.appendChild(makeArrowStart("g-cv-start", cColor));
         svg.appendChild(defs);
 
-        // Subtle grid
-        const gridG = svgEl("g", { stroke: gridColor, "stroke-width": "0.9" });
+        // Crisp gridlines
+        const gridG = svgEl("g", { stroke: gridColor, "stroke-width": "1.1" });
         for (let gx = -1; gx <= 2; gx++) {
           const px = mapX(gx);
           gridG.appendChild(svgEl("line", { x1: px, y1: pad.top, x2: px, y2: H - pad.bottom }));
@@ -1340,58 +1458,59 @@
         const oy = mapY(0);
 
         svg.appendChild(svgEl("line", {
-          x1: pad.left - 8, y1: oy, x2: W - pad.right + 10, y2: oy,
-          stroke: axisColor, "stroke-width": "1.5",
+          x1: pad.left - 10, y1: oy, x2: W - pad.right + 12, y2: oy,
+          stroke: axisColor, "stroke-width": "1.9",
           "marker-start": "url(#g-ax-start)", "marker-end": "url(#g-ax-end)"
         }));
         svg.appendChild(svgEl("line", {
-          x1: ox, y1: H - pad.bottom + 8, x2: ox, y2: pad.top - 10,
-          stroke: axisColor, "stroke-width": "1.5",
+          x1: ox, y1: H - pad.bottom + 10, x2: ox, y2: pad.top - 12,
+          stroke: axisColor, "stroke-width": "1.9",
           "marker-start": "url(#g-ax-start)", "marker-end": "url(#g-ax-end)"
         }));
 
-        // Labels x, y, O (upright)
+        // Labels x, y, O (upright, bold & crisp)
         svg.appendChild(svgEl("text", {
-          x: W - pad.right + 15, y: oy + 4, fill: axisColor,
-          "font-size": "12.5", "font-weight": "700", "font-style": "normal"
+          x: W - pad.right + 18, y: oy + 5, fill: axisColor,
+          "font-size": "15", "font-weight": "700", "font-style": "normal"
         }, "x"));
         svg.appendChild(svgEl("text", {
-          x: ox - 4, y: pad.top - 14, fill: axisColor,
-          "font-size": "12.5", "font-weight": "700", "font-style": "normal"
+          x: ox - 5, y: pad.top - 16, fill: axisColor,
+          "font-size": "15", "font-weight": "700", "font-style": "normal"
         }, "y"));
         svg.appendChild(svgEl("text", {
-          x: ox - 13, y: oy + 15, fill: axisColor, "font-size": "11.5", "font-weight": "700", "font-style": "normal"
+          x: ox - 17, y: oy + 19, fill: axisColor,
+          "font-size": "13.5", "font-weight": "700", "font-style": "normal"
         }, "O"));
 
         // X ticks: -1, 1, 2
         [-1, 1, 2].forEach((tx) => {
           const px = mapX(tx);
-          svg.appendChild(svgEl("line", { x1: px, y1: oy - 3.5, x2: px, y2: oy + 3.5, stroke: axisColor, "stroke-width": "1.2" }));
-          svg.appendChild(svgEl("text", { x: px, y: oy + 16, fill: axisColor, "font-size": "11", "font-weight": "600", "text-anchor": "middle" }, fmtTR(tx)));
+          svg.appendChild(svgEl("line", { x1: px, y1: oy - 4.5, x2: px, y2: oy + 4.5, stroke: axisColor, "stroke-width": "1.5" }));
+          svg.appendChild(svgEl("text", { x: px, y: oy + 20, fill: axisColor, "font-size": "13", "font-weight": "700", "text-anchor": "middle" }, fmtTR(tx)));
         });
 
         // Y ticks: 0,5, 1, 2, 3
         [0.5, 1, 2, 3].forEach((ty) => {
           const py = mapY(ty);
-          svg.appendChild(svgEl("line", { x1: ox - 3.5, y1: py, x2: ox + 3.5, y2: py, stroke: axisColor, "stroke-width": "1.2" }));
-          svg.appendChild(svgEl("text", { x: ox - 10, y: py + 3.8, fill: axisColor, "font-size": "11", "font-weight": "600", "text-anchor": "end" }, fmtTR(ty)));
+          svg.appendChild(svgEl("line", { x1: ox - 4.5, y1: py, x2: ox + 4.5, y2: py, stroke: axisColor, "stroke-width": "1.5" }));
+          svg.appendChild(svgEl("text", { x: ox - 12, y: py + 4.5, fill: axisColor, "font-size": "13", "font-weight": "700", "text-anchor": "end" }, fmtTR(ty)));
         });
 
-        // Smooth exponential curve y = (1/2)^x with arrowheads on both ends
+        // Smooth vivid exponential curve y = (1/2)^x with arrowheads on both ends
         const pts = [];
-        for (let i = 0; i <= 180; i++) {
-          const x = -1.52 + (3.65 * i) / 180;
+        for (let i = 0; i <= 200; i++) {
+          const x = -1.52 + (3.65 * i) / 200;
           const y = Math.pow(0.5, x);
           if (y <= 3.15 && y >= 0.08) pts.push([mapX(x), mapY(y)]);
         }
         const d = pts.map((p, idx) => `${idx === 0 ? "M" : "L"} ${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(" ");
         svg.appendChild(svgEl("path", {
-          d, fill: "none", stroke: cColor, "stroke-width": "2.3",
+          d, fill: "none", stroke: cColor, "stroke-width": "3.1",
           "stroke-linecap": "round", "stroke-linejoin": "round",
           "marker-start": "url(#g-cv-start)", "marker-end": "url(#g-cv-end)"
         }));
 
-        // Marked points & dotted projection lines
+        // Marked points & crisp dotted projection lines
         [
           { x: -1, y: 2 },
           { x: 0, y: 1 },
@@ -1400,18 +1519,18 @@
           const px = mapX(pt.x);
           const py = mapY(pt.y);
           if (pt.x !== 0) {
-            svg.appendChild(svgEl("line", { x1: px, y1: oy, x2: px, y2: py, stroke: projColor, "stroke-width": "1.1", "stroke-dasharray": "3 2.5" }));
-            svg.appendChild(svgEl("line", { x1: ox, y1: py, x2: px, y2: py, stroke: projColor, "stroke-width": "1.1", "stroke-dasharray": "3 2.5" }));
+            svg.appendChild(svgEl("line", { x1: px, y1: oy, x2: px, y2: py, stroke: projColor, "stroke-width": "1.5", "stroke-dasharray": "4 3" }));
+            svg.appendChild(svgEl("line", { x1: ox, y1: py, x2: px, y2: py, stroke: projColor, "stroke-width": "1.5", "stroke-dasharray": "4 3" }));
           }
-          const c = svgEl("circle", { cx: px, cy: py, r: "3.8", fill: cColor, stroke: "#ffffff", "stroke-width": "1.4" });
+          const c = svgEl("circle", { cx: px, cy: py, r: "5", fill: cColor, stroke: "#ffffff", "stroke-width": "1.8" });
           c.appendChild(svgEl("title", {}, `(${fmtTR(pt.x)}, ${fmtTR(pt.y)})`));
           svg.appendChild(c);
         });
 
-        // Curve label y = g(x) (upright)
+        // Curve label y = g(x) (upright, bold & prominent)
         svg.appendChild(svgEl("text", {
-          x: mapX(0.82), y: mapY(2.35), fill: cColor,
-          "font-size": "13", "font-weight": "700", "font-style": "normal"
+          x: mapX(0.75), y: mapY(2.38), fill: cColor,
+          "font-size": "16", "font-weight": "700", "font-style": "normal"
         }, "y = g(x)"));
       }
 
@@ -1585,8 +1704,8 @@
               </div>
             </div>
             <div class="graph-card">
-              <svg id="soru2Svg" class="graph-svg" viewBox="0 0 340 265" role="img" aria-label="y = g(x) fonksiyonunun grafiği"></svg>
-              <div class="graph-caption">Grafik: <span class="math"><i>y</i> = <i>g</i>(<i>x</i>)</span></div>
+              <svg id="soru2Svg" class="graph-svg" viewBox="0 0 440 340" role="img" aria-label="y = g(x) fonksiyonunun grafiği"></svg>
+              <div class="graph-caption">Grafik: <span class="math">y = g(x)</span></div>
             </div>
           </div>
 
@@ -1948,6 +2067,7 @@
         if (e.target === helpModal && hasStarted) helpModal.classList.remove("open");
       });
 
+      buildMetallicPolyBg();
       render();
     })();
   </script>
