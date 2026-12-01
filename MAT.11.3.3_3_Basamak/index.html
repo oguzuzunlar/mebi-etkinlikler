@@ -1487,53 +1487,47 @@
               m, n &isin; &#8477; ve f: &#8477; &rarr; &#8477;, g: &#8477; &rarr; &#8477;<sup>+</sup> tanımlı <span class="math">f(x) = mx + n</span> doğrusal fonksiyonu ile <span class="math">g(x) = m<sup>x</sup></span> üstel referans fonksiyonu veriliyor. Dik koordinat düzleminde f ve g fonksiyonlarının grafikleri <span class="math">C(&minus;2, 4)</span> noktasında kesişmektedir. O noktası orijin olmak üzere f fonksiyonunun grafiği x eksenini A noktasında, g fonksiyonunun grafiği y eksenini B noktasında kesmektedir.
             </div>
             <div class="context-visual">
-              <svg viewBox="0 0 280 185" role="img" aria-label="f ve g grafiklerinin C(-2, 4) noktasında kesişiminin şematik gösterimi">
+              <svg viewBox="0 0 284 190" role="img" aria-label="f ve g grafiklerinin C(-2, 4) noktasında kesişiminin şematik gösterimi">
                 <defs>
                   <linearGradient id="q1AreaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.28"/>
+                    <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.26"/>
                     <stop offset="100%" stop-color="#0284c7" stop-opacity="0.14"/>
                   </linearGradient>
-                  <marker id="q1AxEnd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                  <marker id="q1AxEnd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
                     <path d="M 0 1 L 9.5 5 L 0 9 z" fill="currentColor"/>
                   </marker>
+                  <marker id="q1AxStart" viewBox="0 0 10 10" refX="2" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+                    <path d="M 10 1 L 0.5 5 L 10 9 z" fill="currentColor"/>
+                  </marker>
                 </defs>
-                <!-- Subtle grid -->
-                <g stroke="var(--grid-line)" stroke-width="0.9">
-                  <line x1="20" y1="45" x2="265" y2="45"/>
-                  <line x1="20" y1="90" x2="265" y2="90"/>
-                  <line x1="20" y1="135" x2="265" y2="135"/>
-                  <line x1="70" y1="15" x2="70" y2="170"/>
-                  <line x1="130" y1="15" x2="130" y2="170"/>
-                  <line x1="190" y1="15" x2="190" y2="170"/>
-                </g>
                 <!-- Schematic AOBC shaded region -->
                 <polygon points="48,148 214,148 214,120 156,56" fill="url(#q1AreaGrad)"/>
-                <!-- Axes -->
-                <g color="var(--axis-color)" stroke="var(--axis-color)" stroke-width="1.5">
-                  <line x1="18" y1="148" x2="264" y2="148" marker-end="url(#q1AxEnd)"/>
-                  <line x1="214" y1="172" x2="214" y2="16" marker-end="url(#q1AxEnd)"/>
+                <!-- Double-headed axes (arrowheads on all 4 ends, no grid) -->
+                <g color="var(--axis-color)" stroke="var(--axis-color)" stroke-width="1.6">
+                  <line x1="14" y1="148" x2="266" y2="148" marker-start="url(#q1AxStart)" marker-end="url(#q1AxEnd)"/>
+                  <line x1="214" y1="178" x2="214" y2="16" marker-start="url(#q1AxStart)" marker-end="url(#q1AxEnd)"/>
                 </g>
-                <text x="268" y="152" fill="var(--axis-color)" font-size="11.5" font-weight="700">x</text>
-                <text x="210" y="11" fill="var(--axis-color)" font-size="11.5" font-weight="700">y</text>
-                <text x="219" y="162" fill="var(--axis-color)" font-size="11" font-weight="700">O</text>
-                <!-- Schematic line f(x) = mx + n -->
-                <line x1="30" y1="163" x2="236" y2="25" stroke="var(--curve-f)" stroke-width="2.2" stroke-linecap="round"/>
-                <line x1="48" y1="148" x2="156" y2="56" stroke="var(--curve-f)" stroke-width="2.2" stroke-dasharray="6 4" class="anim-dash" opacity="0.65"/>
-                <text x="58" y="114" fill="var(--curve-f)" font-size="11.5" font-weight="700">f(x)</text>
-                <!-- Schematic exponential curve g(x) = m^x -->
-                <path d="M 134 22 Q 168 88 214 120 T 262 140" fill="none" stroke="var(--curve-g)" stroke-width="2.4" stroke-linecap="round"/>
-                <text x="230" y="112" fill="var(--curve-g)" font-size="11.5" font-weight="700">g(x)</text>
+                <text x="271" y="152" fill="var(--axis-color)" font-size="12" font-weight="700">x</text>
+                <text x="210" y="11" fill="var(--axis-color)" font-size="12" font-weight="700">y</text>
+                <text x="220" y="162" fill="var(--axis-color)" font-size="11.5" font-weight="700">O</text>
+                <!-- Schematic line f(x) passing cleanly through A(48,148) and C(156,56) -->
+                <line x1="28" y1="165" x2="198" y2="20" stroke="var(--curve-f)" stroke-width="2.3" stroke-linecap="round"/>
+                <line x1="48" y1="148" x2="156" y2="56" stroke="#ffffff" stroke-width="1.3" stroke-dasharray="5 5" class="anim-dash" opacity="0.65"/>
+                <text x="64" y="106" fill="var(--curve-f)" font-size="12" font-weight="700">f(x)</text>
+                <!-- Schematic exponential curve g(x) passing cleanly through C(156,56) and B(214,120) -->
+                <path d="M 136 22 Q 168 82 214 120 Q 238 137 262 142" fill="none" stroke="var(--curve-g)" stroke-width="2.4" stroke-linecap="round"/>
+                <text x="232" y="114" fill="var(--curve-g)" font-size="12" font-weight="700">g(x)</text>
                 <!-- Animated pulse at C(-2, 4) -->
                 <circle cx="156" cy="56" r="8" fill="none" stroke="var(--curve-g)" stroke-width="2" class="anim-pulse"/>
                 <circle cx="156" cy="56" r="4.5" fill="var(--curve-g)" stroke="#ffffff" stroke-width="1.5"/>
-                <text x="92" y="47" fill="var(--text)" font-size="11.5" font-weight="800">C(−2, 4)</text>
+                <text x="86" y="48" fill="var(--text)" font-size="11.5" font-weight="800">C(−2, 4)</text>
                 <!-- Schematic points A and B (no values spoiled) -->
-                <circle cx="48" cy="148" r="4" fill="var(--curve-f)" stroke="#ffffff" stroke-width="1.4"/>
-                <text x="41" y="166" fill="var(--text)" font-size="11.5" font-weight="800">A</text>
-                <circle cx="214" cy="120" r="4" fill="var(--curve-g)" stroke="#ffffff" stroke-width="1.4"/>
-                <text x="222" y="124" fill="var(--text)" font-size="11.5" font-weight="800">B</text>
+                <circle cx="48" cy="148" r="4.2" fill="var(--curve-f)" stroke="#ffffff" stroke-width="1.4"/>
+                <text x="43" y="167" fill="var(--text)" font-size="11.5" font-weight="800">A</text>
+                <circle cx="214" cy="120" r="4.2" fill="var(--curve-g)" stroke="#ffffff" stroke-width="1.4"/>
+                <text x="223" y="124" fill="var(--text)" font-size="11.5" font-weight="800">B</text>
                 <!-- Region tag -->
-                <text x="132" y="132" fill="var(--primary-text)" font-size="11" font-weight="800">AOBC</text>
+                <text x="136" y="132" fill="var(--primary-text)" font-size="11.5" font-weight="800">AOBC</text>
               </svg>
               <div class="context-caption">Şematik Görünüm (Ölçeksiz)</div>
             </div>
