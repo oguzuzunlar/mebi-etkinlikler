@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="tr" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Toplama Zinciri ve Fibonacci — Öğrenci Araştırma Kaynakları</title>
+  <style>
+    :root {
+      --bg-grad: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 52%, #fffbeb 100%);
+      --card: #ffffff;
+      --card-soft: #f5faf8;
+      --border: #c7dfd6;
+      --ink: #0f2620;
+      --muted: #425e56;
+      --primary-grad: linear-gradient(115deg, #059669 0%, #0284c7 52%, #d97706 100%);
+      --accent: #059669;
+      --accent-2: #0284c7;
+      --accent-3: #d97706;
+      --shadow: 0 10px 26px rgba(15, 38, 32, 0.1);
+    }
+    html[data-theme="night"] {
+      --bg-grad: linear-gradient(135deg, #061816 0%, #091729 52%, #1d1507 100%);
+      --card: #102325;
+      --card-soft: #163033;
+      --border: #2a5358;
+      --ink: #ebfff9;
+      --muted: #a1d1c8;
+      --primary-grad: linear-gradient(115deg, #34d399 0%, #38bdf8 52%, #fbbf24 100%);
+      --accent: #34d399;
+      --accent-2: #38bdf8;
+      --accent-3: #fbbf24;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+    }
+    *, *::before, *::after { box-sizing: border-box; font-style: normal; }
+    html, body {
+      margin: 0; min-height: 100%;
+      background: var(--bg-grad); color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.5;
+    }
+    .shell {
+      max-width: 1160px; margin: 0 auto; padding: 16px;
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .topbar {
+      background: var(--primary-grad); color: #fff; border-radius: 18px;
+      padding: 16px 20px; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; box-shadow: var(--shadow);
+    }
+    html[data-theme="night"] .topbar { color: #051c18; }
+    .topbar h1 { margin: 0; font-size: clamp(1.1rem, 2.2vw, 1.55rem); font-weight: 900; }
+    .topbar p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.92; font-weight: 600; }
+    .tool-btn {
+      min-width: 40px; min-height: 40px; border-radius: 11px;
+      border: 1.5px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.2);
+      color: inherit; font-size: 1.1rem; font-weight: 800; cursor: pointer;
+    }
+    .filter-bar {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 10px 12px; box-shadow: var(--shadow);
+    }
+    .f-btn {
+      padding: 7px 13px; border-radius: 10px;
+      border: 1.5px solid var(--border); background: var(--card-soft);
+      color: var(--ink); font-size: 0.86rem; font-weight: 800; cursor: pointer;
+    }
+    .f-btn.active { background: var(--primary-grad); color: #fff; border-color: transparent; }
+    html[data-theme="night"] .f-btn.active { color: #051c18; }
+    .section-card {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 18px; padding: 16px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .section-card[hidden] { display: none; }
+    .sec-title { margin: 0; font-size: 1.12rem; font-weight: 900; color: var(--accent); }
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 10px;
+    }
+    .link-card {
+      display: flex; flex-direction: column; gap: 6px;
+      padding: 13px 14px; border-radius: 14px;
+      background: var(--card-soft); border: 1.5px solid var(--border);
+      text-decoration: none; color: var(--ink);
+      transition: transform 0.14s ease, border-color 0.14s ease;
+    }
+    .link-card:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .link-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .link-name { font-size: 0.96rem; font-weight: 900; color: var(--ink); }
+    .tag {
+      font-size: 0.72rem; font-weight: 800; padding: 2px 8px;
+      border-radius: 999px; background: var(--card); border: 1px solid var(--border);
+      color: var(--accent-2); white-space: nowrap;
+    }
+    .link-desc { font-size: 0.86rem; color: var(--muted); font-weight: 600; }
+    .link-url { font-size: 0.76rem; color: var(--accent); font-weight: 800; word-break: break-all; margin-top: auto; }
+    .plan-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px;
+    }
+    .plan-box {
+      padding: 12px; border-radius: 13px; background: var(--card-soft);
+      border-left: 4px solid var(--accent-3);
+    }
+    .plan-box strong { display: block; color: var(--accent-3); margin-bottom: 4px; font-size: 0.92rem; }
+    .plan-box span { font-size: 0.85rem; color: var(--ink); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div>
+        <h1>Toplama Zinciri ve Fibonacci — Öğrenci Araştırma Portalı</h1>
+        <p>TÜBİTAK 2204-A ve Uluslararası Yarışmalar İçin Seçilmiş Yerli & Yabancı Kaynaklar</p>
+      </div>
+      <button type="button" class="tool-btn" id="btnTheme" aria-label="Temayı değiştir" title="Tema">🌙</button>
+    </header>
+
+    <nav class="filter-bar" aria-label="Kaynak kategorileri">
+      <button type="button" class="f-btn active" data-f="all">Tümü</button>
+      <button type="button" class="f-btn" data-f="apps">Etkileşimli Simülasyonlarımız</button>
+      <button type="button" class="f-btn" data-f="chain">Toplama Zincirleri (Yabancı)</button>
+      <button type="button" class="f-btn" data-f="fib">Fibonacci Sayıları (Yabancı)</button>
+      <button type="button" class="f-btn" data-f="tr">Yerli (Türkçe) Kaynaklar</button>
+      <button type="button" class="f-btn" data-f="comp">Yarışma ve Dergiler</button>
+    </nav>
+
+    <section class="section-card" data-cat="apps">
+      <h2 class="sec-title">Etkileşimli Simülasyonlarımız</h2>
+      <div class="grid">
+        <a class="link-card" href="https://oguzuzunlar.github.io/mebi-etkinlikler/Toplama_Zinciri_Para_Atolyesi/" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">Para Birleştirme Atölyesi</span><span class="tag">Etkileşimli</span></div>
+          <span class="link-desc">Bozuk para masası (23 TL 4 yuvaya sığar mı?) ve paraları elle birleştirip katlama atölyesi.</span>
+          <span class="link-url">oguzuzunlar.github.io/mebi-etkinlikler/Toplama_Zinciri_Para_Atolyesi/</span>
+        </a>
+        <a class="link-card" href="https://oguzuzunlar.github.io/mebi-etkinlikler/Toplama_Zinciri_Banknot_Simulasyonu/" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">Banknot ve Kapasite Simülatörü</span><span class="tag">Görsel Model</span></div>
+          <span class="link-desc">Menzil, torba kapasitesi, kilitlenen Fibonacci yuvaları ve 30 saniyelik anlatım cümlesi.</span>
+          <span class="link-url">oguzuzunlar.github.io/mebi-etkinlikler/Toplama_Zinciri_Banknot_Simulasyonu/</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-card" data-cat="chain">
+      <h2 class="sec-title">Toplama Zincirleri (Addition Chains) — Yabancı Kaynaklar</h2>
+      <div class="grid">
+        <a class="link-card" href="https://oeis.org/A003313" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">OEIS A003313 — En Kısa Uzunluklar l(n)</span><span class="tag">Veri Tabanı</span></div>
+          <span class="link-desc">En kısa toplama zinciri uzunluklarının resmî ansiklopedisi, formüller ve kaynakça.</span>
+          <span class="link-url">oeis.org/A003313</span>
+        </a>
+        <a class="link-card" href="https://en.wikipedia.org/wiki/Addition_chain" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">Wikipedia — Addition Chain</span><span class="tag">Başlangıç</span></div>
+          <span class="link-desc">Temel tanım, ikili yöntem, Brauer zincirleri ve ünlü Scholz–Brauer sanısına net giriş.</span>
+          <span class="link-url">en.wikipedia.org/wiki/Addition_chain</span>
+        </a>
+        <a class="link-card" href="https://mathworld.wolfram.com/AdditionChain.html" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">Wolfram MathWorld — Addition Chain</span><span class="tag">Teori</span></div>
+          <span class="link-desc">Matematiksel tanım, güç ağaçları, sınırlar ve klasik akademik kaynak bağlantıları.</span>
+          <span class="link-url">mathworld.wolfram.com/AdditionChain.html</span>
+        </a>
+        <a class="link-card" href="https://www.additionchains.com/" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">AdditionChains.com (Neill Clift)</span><span class="tag">İleri Düzey</span></div>
+          <span class="link-desc">Güncel Crouton algoritması, büyük sayı rekorları ve modern toplama zinciri araştırmaları.</span>
+          <span class="link-url">additionchains.com</span>
+        </a>
+        <a class="link-card" href="https://rosettacode.org/wiki/Addition_chains" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">Rosetta Code — Addition Chains</span><span class="tag">Kod Örneği</span></div>
+          <span class="link-desc">Python ve diğer programlama dillerinde toplama zinciri arama kodları.</span>
+          <span class="link-url">rosettacode.org/wiki/Addition_chains</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-card" data-cat="fib">
+      <h2 class="sec-title">Fibonacci Sayıları ve İspatlar — Yabancı Kaynaklar</h2>
+      <div class="grid">
+        <a class="link-card" href="https://r-knott.surrey.ac.uk/Fibonacci/fib.html" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">Ron Knott — Fibonacci Sayıları</span><span class="tag">Öğrenci Dostu</span></div>
+          <span class="link-desc">Lise öğrencileri için hazırlanmış en kapsamlı, görsel ve anlaşılır Fibonacci kaynağı.</span>
+          <span class="link-url">r-knott.surrey.ac.uk/Fibonacci/fib.html</span>
+        </a>
+        <a class="link-card" href="https://oeis.org/A000045" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">OEIS A000045 — Fibonacci Dizisi</span><span class="tag">Veri Tabanı</span></div>
+          <span class="link-desc">Fibonacci dizisiyle ilgili bilinen tüm formüller, ilişkili diziler ve referanslar.</span>
+          <span class="link-url">oeis.org/A000045</span>
+        </a>
+        <a class="link-card" href="https://mathworld.wolfram.com/FibonacciNumber.html" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">Wolfram MathWorld — Fibonacci Number</span><span class="tag">Özdeşlikler</span></div>
+          <span class="link-desc">Binet formülü, tümevarım ispatları, matris yöntemleri ve ileri bağıntılar.</span>
+          <span class="link-url">mathworld.wolfram.com/FibonacciNumber.html</span>
+        </a>
+        <a class="link-card" href="https://www.fq.math.ca/" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">The Fibonacci Quarterly</span><span class="tag">Akademik Arşiv</span></div>
+          <span class="link-desc">Fibonacci sayıları üzerine açık erişimli hakemli araştırma makaleleri arşivi.</span>
+          <span class="link-url">fq.math.ca</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-card" data-cat="tr">
+      <h2 class="sec-title">Yerli (Türkçe) Kaynaklar</h2>
+      <div class="grid">
+        <a class="link-card" href="https://www.matematikdunyasi.org/" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">Matematik Dünyası Dergisi</span><span class="tag">Türkçe</span></div>
+          <span class="link-desc">Türk Matematik Derneği dergisi: Fibonacci, özyinelemeli diziler, tümevarım ve ispat yazıları.</span>
+          <span class="link-url">matematikdunyasi.org</span>
+        </a>
+        <a class="link-card" href="https://bilimgenc.tubitak.gov.tr/" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">TÜBİTAK Bilim Genç</span><span class="tag">Popüler Bilim</span></div>
+          <span class="link-desc">Fibonacci sayıları, altın oran ve algoritmalar üzerine lise düzeyinde Türkçe yazılar.</span>
+          <span class="link-url">bilimgenc.tubitak.gov.tr</span>
+        </a>
+        <a class="link-card" href="https://dergipark.org.tr/" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">DergiPark Akademik Arama</span><span class="tag">Akademik</span></div>
+          <span class="link-desc">Fibonacci sayıları, dinamik programlama ve para bozma problemi üzerine yerli hakemli makaleler.</span>
+          <span class="link-url">dergipark.org.tr</span>
+        </a>
+        <a class="link-card" href="https://tr.wikipedia.org/wiki/Fibonacci_dizisi" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">Vikipedi — Fibonacci Dizisi</span><span class="tag">Giriş</span></div>
+          <span class="link-desc">Fibonacci dizisinin temel özellikleri ve özdeşliklerine hızlı Türkçe genel bakış.</span>
+          <span class="link-url">tr.wikipedia.org/wiki/Fibonacci_dizisi</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-card" data-cat="comp">
+      <h2 class="sec-title">Öğretmen + Öğrenci Başvurusuna Açık Yarışma ve Dergiler</h2>
+      <div class="grid">
+        <a class="link-card" href="https://emerginginvestigators.org/" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">Journal of Emerging Investigators (JEI)</span><span class="tag">Yabancı Dergi</span></div>
+          <span class="link-desc">Lise öğrencileri ve danışman öğretmenlerin ortak yazarlığı için kurulmuş ücretsiz hakemli dergi.</span>
+          <span class="link-url">emerginginvestigators.org</span>
+        </a>
+        <a class="link-card" href="https://dergipark.org.tr/en/pub/tjmcs" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">TJMCS (Scopus + TR Dizin)</span><span class="tag">Yerli Dergi</span></div>
+          <span class="link-desc">Sayı teorisi, ayrık matematik ve algoritmalarda kısa araştırma makalesi kabul eden ücretsiz dergi.</span>
+          <span class="link-url">dergipark.org.tr/en/pub/tjmcs</span>
+        </a>
+        <a class="link-card" href="https://dergipark.org.tr/en/pub/jnt" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">Journal of New Theory (TR Dizin)</span><span class="tag">Yerli Dergi</span></div>
+          <span class="link-desc">Sayı teorisi ve ayrık matematik odaklı, unvan şartı aramayan ücretsiz hakemli dergi.</span>
+          <span class="link-url">dergipark.org.tr/en/pub/jnt</span>
+        </a>
+        <a class="link-card" href="https://www.yau-science-awards.org/" target="_blank" rel="noopener noreferrer">
+          <div class="link-head"><span class="link-name">S.-T. Yau High School Science Award</span><span class="tag">Uluslararası Yarışma</span></div>
+          <span class="link-desc">Lise öğrencileri ve danışman öğretmenlerin araştırma makalesiyle doğrudan katılabildiği prestijli yarışma.</span>
+          <span class="link-url">yau-science-awards.org</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="section-card">
+      <h2 class="sec-title">Önerilen 3 Haftalık Öğrenci Okuma Planı</h2>
+      <div class="plan-grid">
+        <div class="plan-box">
+          <strong>1. Hafta — Temel Kavramlar</strong>
+          <span>Ron Knott Fibonacci + Wikipedia Addition Chain + Para Birleştirme Atölyesi ile sezgisel temel.</span>
+        </div>
+        <div class="plan-box">
+          <strong>2. Hafta — İspat ve Doğrulama</strong>
+          <span>OEIS A003313 + Wolfram MathWorld ile el hesaplarını ve Python çıktılarını karşılaştırma.</span>
+        </div>
+        <div class="plan-box">
+          <strong>3. Hafta — Literatür ve Rapor</strong>
+          <span>AdditionChains.com + DergiPark / TJMCS örnekleriyle proje raporunun kaynakça ve yöntem bölümünü yazma.</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const btns = document.querySelectorAll(".f-btn");
+      const secs = document.querySelectorAll("[data-cat]");
+      btns.forEach(b => {
+        b.onclick = () => {
+          btns.forEach(x => x.classList.remove("active"));
+          b.classList.add("active");
+          const f = b.dataset.f;
+          secs.forEach(s => { s.hidden = f !== "all" && s.dataset.cat !== f; });
+        };
+      });
+      document.getElementById("btnTheme").onclick = e => {
+        const cur = document.documentElement.getAttribute("data-theme");
+        const nxt = cur === "day" ? "night" : "day";
+        document.documentElement.setAttribute("data-theme", nxt);
+        e.target.textContent = nxt === "day" ? "🌙" : "☀";
+      };
+    })();
+  </script>
+</body>
+</html>
