@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="tr" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tersine Ölçüm Laboratuvarı — Üstelden Logaritmaya Gerçek Yaşam Keşfi</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [["\\(", "\\)"]],
+        displayMath: [["\\[", "\\]"]]
+      },
+      svg: {
+        fontCache: "none"
+      },
+      startup: {
+        typeset: false
+      }
+    };
+  </script>
+  <script src="vendor/mathjax/tex-svg-full.js"></script>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark" aria-hidden="true">⚗</div>
+        <h1>Tersine Ölçüm Laboratuvarı</h1>
+      </div>
+      <div class="top-tools">
+        <button type="button" class="tool-btn" id="btnSound" aria-label="Sesi aç veya kapat" title="Ses">🔊</button>
+        <button type="button" class="tool-btn" id="btnTheme" aria-label="Gündüz veya gece temasını değiştir" title="Tema">🌙</button>
+        <button type="button" class="tool-btn" id="btnFullscreen" aria-label="Tam ekran" title="Tam Ekran">⛶</button>
+        <button type="button" class="tool-btn" id="btnHelp" aria-label="Etkinlik rehberi" title="Rehber">?</button>
+      </div>
+    </header>
+
+    <nav class="stepper" id="stepper" aria-label="Etkinlik aşamaları">
+      <button type="button" class="step-pill active" data-step="0">1. Tersine Okuma</button>
+      <button type="button" class="step-pill" data-step="1">2. Dört Bilimsel Ölçek</button>
+      <button type="button" class="step-pill" data-step="2">3. Hata Ayıklama</button>
+      <button type="button" class="step-pill" data-step="3">4. Önerme Eşleştirme</button>
+      <button type="button" class="step-pill" data-step="4">5. Kullanışlılık Kararı</button>
+    </nav>
+
+    <main class="workspace">
+      <section class="visual-card" aria-label="Etkileşimli ölçüm ve grafik sahnesi">
+        <div class="visual-head">
+          <span class="badge-pill" id="stageBadge">Aşama 1 / 5</span>
+          <span class="formula-live" id="formulaLive"></span>
+        </div>
+
+        <div class="stage-canvas-wrap" id="visualHost">
+          <svg id="mainSvg" viewBox="0 0 640 420" role="img" aria-label="Etkileşimli üstel ve logaritmik ölçüm grafiği"></svg>
+        </div>
+
+        <div class="control-strip" id="controlStrip"></div>
+      </section>
+
+      <aside class="panel-card" aria-label="Görev ve keşif paneli">
+        <div class="panel-scroll" id="taskHost"></div>
+
+        <div class="trace-box" id="traceBox" aria-live="polite">
+          <div class="trace-title">Öğrenme İzi</div>
+          <div class="trace-chips" id="traceChips"></div>
+        </div>
+
+        <div class="panel-footer">
+          <button type="button" class="btn-secondary" id="btnPrev">← Önceki</button>
+          <button type="button" class="btn-primary" id="btnNext">Sonraki Aşama →</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <h2 id="helpTitle" tabindex="-1">Tersine Ölçüm Laboratuvarı Rehberi</h2>
+      <p>Bu laboratuvarda üstel modellerin tersine giderek logaritmik fonksiyonu gerçek bilimsel ölçümler üzerinden keşfedeceksiniz.</p>
+      <ul>
+        <li>Üstel büyüme ve bozunma grafiklerinde hedef miktarı seçerek geçen süreyi tersine okuyunuz.</li>
+        <li>pH, ses şiddeti, deprem büyüklüğü ve ilaç yarılanma ölçeklerinde çarpımsal değişimin logaritmada toplamsal adıma dönüştüğünü gözlemleyiniz.</li>
+        <li>Hatalı iddiaları karşı-örneklerle ayıklayınız, üstel ve logaritmik ters önermeleri eşleştiriniz.</li>
+        <li>Doğrusal cetvel ile logaritmik cetveli karşılaştırarak gerçek yaşam kullanışlılığına karar veriniz.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnCloseHelp">Keşfe Başlayınız</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="summaryModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="summaryTitle">
+      <h2 id="summaryTitle" tabindex="-1">Keşif Özeti Tamamlandı</h2>
+      <p id="summaryLead"></p>
+      <div class="summary-list" id="summaryList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="btnRestart">Baştan İncele</button>
+        <button type="button" class="btn-primary" id="btnCloseSummary">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

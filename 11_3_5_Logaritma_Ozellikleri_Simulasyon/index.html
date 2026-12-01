@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logaritma Özellikleri ve Grafiksel Doğrulama Laboratuvarı</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [["\\(", "\\)"]],
+        displayMath: [["\\[", "\\]"]]
+      },
+      svg: {
+        fontCache: "none"
+      },
+      startup: {
+        typeset: false
+      }
+    };
+  </script>
+  <script src="vendor/mathjax/tex-svg-full.js"></script>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-mark" aria-hidden="true">∫</div>
+        <h1>Logaritma Özellikleri ve Doğrulama Laboratuvarı</h1>
+      </div>
+      <div class="top-tools">
+        <button type="button" class="tool-btn" id="btnSound" aria-label="Sesi aç veya kapat" title="Ses">🔊</button>
+        <button type="button" class="tool-btn" id="btnTheme" aria-label="Gündüz veya gece temasını değiştir" title="Tema">🌙</button>
+        <button type="button" class="tool-btn" id="btnFullscreen" aria-label="Tam ekran" title="Tam Ekran">⛶</button>
+        <button type="button" class="tool-btn" id="btnHelp" aria-label="Simülasyon rehberi" title="Rehber">?</button>
+      </div>
+    </header>
+
+    <nav class="mode-bar" aria-label="Simülasyon modları">
+      <button type="button" class="mode-btn active" data-mode="0">1. Çarpım, Bölüm ve Kuvvet</button>
+      <button type="button" class="mode-btn" data-mode="1">2. Taban Değiştirme ve Simetri</button>
+      <button type="button" class="mode-btn" data-mode="2">3. Hata Ayıklama ve Akustik Karar</button>
+    </nav>
+
+    <main class="workspace">
+      <section class="visual-card" aria-label="Koordinat düzlemi ve canlı simülasyon sahnesi">
+        <div class="visual-head">
+          <span class="badge-pill" id="modeBadge">Mod 1 / 3</span>
+          <span class="formula-live" id="formulaLive"></span>
+        </div>
+
+        <div class="stage-canvas-wrap">
+          <svg id="simSvg" viewBox="0 0 640 420" role="img" aria-label="Logaritma özellikleri etkileşimli grafiği"></svg>
+        </div>
+
+        <div class="control-strip" id="controlStrip"></div>
+      </section>
+
+      <aside class="panel-card" aria-label="Doğrulama ve analiz paneli">
+        <div class="panel-scroll" id="panelHost"></div>
+
+        <div class="panel-footer">
+          <button type="button" class="btn-secondary" id="btnResetMode">Varsayılana Dön</button>
+          <button type="button" class="btn-primary" id="btnComplete">Simülasyonu Tamamla ✓</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <h2 id="helpTitle" tabindex="-1">Simülasyon Rehberi</h2>
+      <p>Bu laboratuvarda logaritmik fonksiyonların işlem özelliklerini, taban değiştirme yapısını ve gerçek yaşam modellerini grafik üzerinde doğrulayacaksınız.</p>
+      <ul>
+        <li><strong>Mod 1:</strong> Çarpım, bölüm ve kuvvet kurallarının grafikte düşey öteleme ve ölçeklemeye nasıl karşılık geldiğini sürgülerle gözlemleyiniz.</li>
+        <li><strong>Mod 2:</strong> Farklı tabanlardaki eğrileri karşılaştırınız; taban değiştirme katsayısını ve simetri eksenini inceleyiniz.</li>
+        <li><strong>Mod 3:</strong> Çözüm adımlarındaki matematiksel hataları ayıklayınız ve akustik ses düzeyi simülatöründe kararınızı doğrulayınız.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnCloseHelp">Simülasyona Başlayınız</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <h2 id="doneTitle" tabindex="-1">Simülasyon Özeti</h2>
+      <p id="doneLead"></p>
+      <div class="summary-list" id="doneList"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
