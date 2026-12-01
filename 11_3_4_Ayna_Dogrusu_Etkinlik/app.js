@@ -107,7 +107,8 @@
     var mirrorCol = night ? "#fbbf24" : "#d97706";
 
     var out = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="' + (opts.aria || "Koordinat düzlemi") + '">';
-    out += '<defs><linearGradient id="expGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient>';
+    out += '<defs><marker id="axisArrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M1 1.5 L8.5 5 L1 8.5 Z" fill="' + axisCol + '"/></marker>';
+    out += '<linearGradient id="expGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#3b82f6"/><stop offset="100%" stop-color="#8b5cf6"/></linearGradient>';
     out += '<linearGradient id="logGrad" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#10b981"/><stop offset="100%" stop-color="#06b6d4"/></linearGradient></defs>';
 
     // Izgara
@@ -118,20 +119,22 @@
       out += '<line x1="' + pad + '" y1="' + sy(gy).toFixed(1) + '" x2="' + (W - pad) + '" y2="' + sy(gy).toFixed(1) + '" stroke="' + gridCol + '" stroke-width="1"/>';
     }
 
-    // Eksenler
-    out += '<line x1="' + pad + '" y1="' + sy(0).toFixed(1) + '" x2="' + (W - pad) + '" y2="' + sy(0).toFixed(1) + '" stroke="' + axisCol + '" stroke-width="1.8"/>';
-    out += '<line x1="' + sx(0).toFixed(1) + '" y1="' + pad + '" x2="' + sx(0).toFixed(1) + '" y2="' + (H - pad) + '" stroke="' + axisCol + '" stroke-width="1.8"/>';
-    out += '<text x="' + (W - pad + 10) + '" y="' + (sy(0) + 4).toFixed(1) + '" fill="' + axisCol + '" font-size="13" font-weight="800">x</text>';
-    out += '<text x="' + (sx(0) + 6).toFixed(1) + '" y="' + (pad - 8) + '" fill="' + axisCol + '" font-size="13" font-weight="800">y</text>';
-    out += '<text x="' + (sx(0) - 14).toFixed(1) + '" y="' + (sy(0) + 15).toFixed(1) + '" fill="' + axisCol + '" font-size="11" font-weight="700">O</text>';
+    // Eksenler (her iki uçta MEB standart okları + orijinde O etiketi)
+    out += '<line x1="' + (pad - 8) + '" y1="' + sy(0).toFixed(1) + '" x2="' + (W - pad + 8) + '" y2="' + sy(0).toFixed(1) + '" stroke="' + axisCol + '" stroke-width="1.8" marker-start="url(#axisArrow)" marker-end="url(#axisArrow)"/>';
+    out += '<line x1="' + sx(0).toFixed(1) + '" y1="' + (H - pad + 8) + '" x2="' + sx(0).toFixed(1) + '" y2="' + (pad - 8) + '" stroke="' + axisCol + '" stroke-width="1.8" marker-start="url(#axisArrow)" marker-end="url(#axisArrow)"/>';
+    out += '<text x="' + (W - pad + 15) + '" y="' + (sy(0) + 4).toFixed(1) + '" fill="' + axisCol + '" font-size="13" font-weight="800">x</text>';
+    out += '<text x="' + (sx(0) + 9).toFixed(1) + '" y="' + (pad - 10) + '" fill="' + axisCol + '" font-size="13" font-weight="800">y</text>';
+    out += '<text x="' + (sx(0) - 13).toFixed(1) + '" y="' + (sy(0) + 15).toFixed(1) + '" fill="' + axisCol + '" font-size="12" font-weight="800">O</text>';
 
     for (var tx = Math.ceil(xMin); tx <= Math.floor(xMax); tx += 2) {
       if (tx === 0) continue;
-      out += '<text x="' + sx(tx).toFixed(1) + '" y="' + (sy(0) + 15).toFixed(1) + '" fill="' + axisCol + '" font-size="10" text-anchor="middle">' + tx + "</text>";
+      var txLbl = tx < 0 ? "−" + Math.abs(tx) : String(tx);
+      out += '<text x="' + sx(tx).toFixed(1) + '" y="' + (sy(0) + 15).toFixed(1) + '" fill="' + axisCol + '" font-size="10.5" text-anchor="middle">' + txLbl + "</text>";
     }
     for (var ty = Math.ceil(yMin); ty <= Math.floor(yMax); ty += 2) {
       if (ty === 0) continue;
-      out += '<text x="' + (sx(0) - 12).toFixed(1) + '" y="' + (sy(ty) + 3).toFixed(1) + '" fill="' + axisCol + '" font-size="10" text-anchor="end">' + ty + "</text>";
+      var tyLbl = ty < 0 ? "−" + Math.abs(ty) : String(ty);
+      out += '<text x="' + (sx(0) - 11).toFixed(1) + '" y="' + (sy(ty) + 3.5).toFixed(1) + '" fill="' + axisCol + '" font-size="10.5" text-anchor="end">' + tyLbl + "</text>";
     }
 
     // y = x ayna doğrusu
