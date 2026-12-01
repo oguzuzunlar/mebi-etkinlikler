@@ -1,0 +1,2 @@
+'use strict';
+window.TrigMath=Object.freeze({clean:n=>Math.abs(n)<1e-10?0:Math.abs(n-1)<1e-10?1:Math.abs(n+1)<1e-10?-1:n,values(a){const r=a*Math.PI/180;return {x:this.clean(Math.cos(r)),y:this.clean(Math.sin(r))};},format:n=>Math.abs(n)<.0005?'0':n.toLocaleString('tr-TR',{maximumFractionDigits:3,useGrouping:false}).replace('-','−'),radians(a){const p=Math.round(a),gcd=(x,y)=>y?gcd(y,x%y):x;if(Math.abs(p-a)<1e-8){if(!p)return '0';const g=gcd(p,180),n=p/g,d=180/g;return (n===1?'':n)+'π'+(d===1?'':'/'+d);}return null;}});
