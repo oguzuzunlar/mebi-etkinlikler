@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Üçgenlerin Eşlik Koşullarının Keşfi — Keşif</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-card">
+      <div class="header-copy">
+        <h1>Üçgenlerin Eşlik Koşullarının Keşfi</h1>
+      </div>
+      <div class="aux-tools" role="toolbar" aria-label="Uygulama araçları">
+        <button type="button" class="aux-btn" data-theme-toggle aria-label="Gece temasına geç" title="Gece temasına geç">☾</button>
+        <button type="button" class="aux-btn" id="sound-toggle" aria-pressed="true" aria-label="Sesi kapat" title="Sesi kapat">🔊</button>
+        <button type="button" class="aux-btn" id="help" aria-label="Kullanım Kılavuzu" title="Kullanım Kılavuzu" aria-haspopup="dialog" aria-controls="guide">ⓘ</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="card drawing-card" aria-label="Keşif alanı">
+        <div class="drawing-head">
+          <ol id="scene-switch" class="pill-group" aria-label="İlerleme durumu"></ol>
+        </div>
+
+        <p id="diagram-result" class="diagram-result" role="status" aria-live="polite" hidden></p>
+        <div class="svg-stage">
+          <svg id="diagram" viewBox="0 12 720 320" role="group" aria-label="Üçgenlerde dönüşüm ve eşlik keşif alanı"></svg>
+        </div>
+
+        <div id="canvas-controls" class="canvas-controls"></div>
+      </section>
+
+      <section id="step-panel" class="card panel-card" aria-label="Eşlik soruları">
+        <div class="panel-scroll">
+
+          <p id="directive" class="directive"></p>
+          <p id="question-stem" class="question-stem"></p>
+
+          <div id="answers" class="answers" role="group" aria-labelledby="question-stem"></div>
+
+          <button type="button" id="action-btn" class="primary check-btn">Dönüşümleri Uygula</button>
+
+          <p id="feedback" class="feedback" role="status" aria-live="polite"></p>
+
+          <div id="summary-box" class="summary-box" hidden></div>
+        </div>
+
+        <div class="navigation">
+          <button type="button" id="back" class="nav-btn">← Geri</button>
+          <button type="button" id="next" class="nav-btn primary">Genellemeye Geç →</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="guide" aria-labelledby="guide-title">
+    <h2 id="guide-title">Kullanım Kılavuzu</h2>
+    <ol class="guide-steps">
+      <li><strong>İlerlemenizi takip ediniz.</strong> Durum 1–5 göstergelerinden bulunduğunuz ve tamamladığınız durumları takip edebilirsiniz.</li>
+      <li><strong>Dönüşümleri belirleyiniz.</strong> Üçgenlerin tamamen örtüşmesi için gerekli geometrik dönüşümleri seçiniz. Üçgenlerin eş olmadığını düşünüyorsanız ilgili seçeneği işaretleyiniz. Dönüşümleri Uygula düğmesine basarak animasyonu izleyiniz. Seçimlerinizi doğrudan değiştirerek yeniden deneyebilirsiniz; değişiklikte önceki değerlendirme temizlenir.</li>
+      <li><strong>Genelleme yapınız.</strong> Genellemeye Geç düğmesine basınız. Verilen bilgilerin eşliği garanti etmek için yeterli olup olmadığına karar veriniz ve cevabınızı kontrol ediniz.</li>
+      <li><strong>Yeniden inceleyiniz.</strong> Konumu Sıfırla ve Dönüşümü Tekrar İzle düğmeleriyle üçgenleri yeniden inceleyebilirsiniz. Konumu Sıfırla yanıtlarınızı silmez.</li>
+      <li><strong>Yeniden başlatınız.</strong> Bütün durumlar tamamlandığında görünen Etkinliği Yeniden Başlat düğmesiyle tüm seçimleri ve yanıtları temizleyerek başa dönebilirsiniz; seçtiğiniz tema korunur.</li>
+    </ol>
+    <div class="dialog-actions">
+      <button type="button" id="closeGuide" class="primary">Etkinliğe Dön</button>
+    </div>
+  </dialog>
+
+  <dialog id="intro" aria-labelledby="intro-title">
+    <div class="intro-tools">
+      <h2 id="intro-title">Üçgenlerin Eşlik Koşullarının Keşfi</h2>
+      <button type="button" class="aux-btn" data-theme-toggle aria-label="Gece temasına geç" title="Gece temasına geç">☾</button>
+    </div>
+    <p>Bu etkinlikte geometrik dönüşümlerden yararlanarak üçgenlerin eş olup olmadığını inceleyecek, incelemelerinizden hareketle üçgenlerin eşlik koşullarını keşfedeceksiniz.</p>
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" id="startSim" class="primary" autofocus>Başla</button>
+    </form>
+  </dialog>
+
+  <script type="application/json" id="educational-metadata">
+  {
+    "title": "Üçgenlerin Eşlik Koşullarının Keşfi — Dönüşüm ve Genelleme Keşfi",
+    "grade": "9. Sınıf Matematik",
+    "theme": "4. Tema: Eşlik ve Benzerlik",
+    "topic": "Üçgenlerin Eş Olma Koşulları (K.K.K., K.A.K., A.K.A.)",
+    "teacherNotes": [
+      "Her durumda iki aşamalı Tahmin Et - İzle - Genelle döngüsü uygulanır.",
+      "Önce yalnızca ekrandaki belirli iki üçgen için gereken öteleme, dönme ve yansıma dönüşümlerinin çoklu seçimi ve sıralı animasyonu yaptırılır.",
+      "Ardından karşı örneklerin (arada olmayan açı iki olasılığı ve yalnız açı eşitliğinde kenar sürgüsü) yardımıyla verilen ölçülerle çizilebilen tüm üçgenler için yeterlilik sorgulanır."
+    ]
+  }
+  </script>
+</body>
+</html>
