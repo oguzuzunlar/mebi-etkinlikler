@@ -241,11 +241,57 @@
     }
   }
 
+  // Yerel MathJax yardımcıları (dik dizgi + Canvas SVG sprite önbelleği)
+  var mathSpriteCache = {};
+
+  function typesetEl(node) {
+    if (!node || !window.MathJax || typeof window.MathJax.typesetPromise !== "function") return;
+    try {
+      if (typeof window.MathJax.typesetClear === "function") {
+        window.MathJax.typesetClear([node]);
+      }
+      window.MathJax.typesetPromise([node]).catch(function () {});
+    } catch (e) {}
+  }
+
+  function getMathSprite(tex, color) {
+    var key = color + "::" + tex;
+    if (mathSpriteCache[key]) return mathSpriteCache[key];
+    if (!window.MathJax || typeof window.MathJax.tex2svg !== "function") return null;
+    try {
+      var wrapper = window.MathJax.tex2svg(tex, { display: false });
+      var svgEl = wrapper && wrapper.querySelector("svg");
+      if (!svgEl) return null;
+      var vb = (svgEl.getAttribute("viewBox") || "0 0 1000 500").trim().split(/\s+/).map(Number);
+      var vbW = vb[2] || 1000;
+      var vbH = vb[3] || 500;
+      // MathJax 1em ≈ 1000 SVG birim; hedef gövde yüksekliğini net ve orantılı ölçekle
+      var scalePx = 19 / 1000;
+      var pxW = Math.max(24, Math.ceil(vbW * scalePx));
+      var pxH = Math.max(18, Math.ceil(vbH * scalePx));
+      svgEl.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+      svgEl.setAttribute("width", String(pxW * 2));
+      svgEl.setAttribute("height", String(pxH * 2));
+      svgEl.setAttribute("style", "color:" + color + ";");
+      var serialized = new XMLSerializer().serializeToString(svgEl)
+        .replace(/currentColor/g, color);
+      var img = new Image();
+      var entry = { img: img, ready: false, w: pxW, h: pxH };
+      img.onload = function () { entry.ready = true; };
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(serialized);
+      mathSpriteCache[key] = entry;
+      return entry;
+    } catch (e) {
+      return null;
+    }
+  }
+
   function showFeedback(kind, msg, duration) {
     el.feedbackPill.className = "feedback-pill " + kind;
-    el.feedbackPill.textContent = msg;
+    el.feedbackPill.innerHTML = msg;
     el.feedbackPill.hidden = false;
     g.fbTimer = duration || 2.8;
+    typesetEl(el.feedbackPill);
   }
 
   function updateHUD() {
@@ -282,27 +328,36 @@
     g.demo.y = H * 0.52;
 
     el.missionTag.textContent = "Seviye " + (idx + 1) + " / " + MISSIONS.length + (m.reef ? " · " + m.reef : "");
-    el.missionQuestion.textContent = m.question;
-    el.missionSub.textContent = m.sub;
+    el.missionQuestion.innerHTML = m.question;
+    el.missionSub.innerHTML = m.sub;
+    typesetEl(el.missionQuestion);
+    typesetEl(el.missionSub);
 
     var baseSpeed = typeof m.speed === "number" ? m.speed : 52;
     var shuffled = shuffle(m.targets);
-    var laneTop = 92;
-    var laneBot = Math.max(240, H - 64);
+    var laneTop = 94;
+    var laneBot = Math.max(248, H - 64);
     var stepY = (laneBot - laneTop) / 3;
 
     g.capsules = shuffled.map(function (t, i) {
+      var tex = t.tex || t.label;
+      var daySp = getMathSprite(tex, "#0c2336");
+      getMathSprite(tex, "#f0f9ff");
+      var hasFrac = tex.indexOf("\\dfrac") !== -1 || tex.indexOf("\\frac") !== -1;
+      var sprW = daySp ? daySp.w : t.label.length * 9.6;
+      var sprH = daySp ? daySp.h : 22;
       return {
         label: t.label,
+        tex: tex,
         correct: t.correct,
         why: t.why,
-        x: W + 95 + i * 130,
+        x: W + 100 + i * 140,
         y: laneTop + i * stepY,
         baseY: laneTop + i * stepY,
         vx: -(baseSpeed + (i % 2) * 8),
         phase: i * 1.4,
-        w: Math.max(142, t.label.length * 9.6 + 38),
-        h: 46,
+        w: Math.max(150, Math.ceil(sprW + 44)),
+        h: Math.max(hasFrac ? 60 : 48, Math.ceil(sprH + 22)),
         alive: true
       };
     });
@@ -405,8 +460,8 @@
       g.invulnTimer = 1.25;
       tone(210, 130, 0.2, "sawtooth", 0.08);
       spawnPop(cap.x, cap.y, "✕", "#f43f5e");
-      g.mistakes.push(cap.label + ": " + cap.why);
-      showFeedback("err", "Dikkat (−50): " + cap.why, 3.6);
+      g.mistakes.push("\\(" + cap.tex + "\\): " + cap.why);
+      showFeedback("err", "Dikkat (−50): " + cap.why, 3.8);
       updateHUD();
       if (g.shields <= 0) {
         setTimeout(function () { finishGame("shields"); }, 650);
@@ -439,6 +494,7 @@
     if (g.mistakes.length) {
       el.reviewBox.hidden = false;
       el.reviewBox.innerHTML = "<strong>Kısa Hatırlatmalar:</strong><br>" + g.mistakes.slice(0, 4).join("<br>");
+      typesetEl(el.reviewBox);
     } else {
       el.reviewBox.hidden = true;
     }
@@ -752,12 +808,18 @@
       ctx.roundRect(c.x - c.w / 2 + 8, cy - c.h / 2 + 5, c.w - 16, 10, 5);
       ctx.fill();
 
-      // Matematiksel ifade etiketi
-      ctx.fillStyle = night ? "#f0f9ff" : "#0c2336";
-      ctx.font = "800 17px system-ui, -apple-system, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(c.label, c.x, cy + 1);
+      // Matematiksel ifade etiketi (Yerel MathJax SVG sprite — dik yazım ve net üs/kesir)
+      var spriteCol = night ? "#f0f9ff" : "#0c2336";
+      var sp = getMathSprite(c.tex, spriteCol);
+      if (sp && sp.ready) {
+        ctx.drawImage(sp.img, Math.round(c.x - sp.w / 2), Math.round(cy - sp.h / 2), sp.w, sp.h);
+      } else {
+        ctx.fillStyle = spriteCol;
+        ctx.font = "800 17px system-ui, -apple-system, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(c.label, c.x, cy + 1);
+      }
       ctx.restore();
     });
   }
@@ -1029,7 +1091,10 @@
     el.cv.focus();
   });
   el.restartBtn.addEventListener("click", startNewGame);
-  el.endNowBtn.addEventListener("click", function () { finishGame("manual"); });
+  el.endNowBtn.addEventListener("click", function () {
+    finishGame("manual");
+    sinyalYolla();
+  });
   el.playAgainBtn.addEventListener("click", startNewGame);
 
   el.menuBtn.addEventListener("click", function () {
