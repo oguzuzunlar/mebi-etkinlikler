@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeoKeşif Projesi — Tüm Yazışmalar ve Proje Dosyası</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --surface-soft: #f8fafc;
+    --text: #0f172a;
+    --muted: #475569;
+    --border: #e2e8f0;
+    --accent: #2563eb;
+    --accent-soft: #dbeafe;
+    --user-bg: #eff6ff;
+    --user-border: #bfdbfe;
+    --ai-bg: #ffffff;
+    --code-bg: #f1f5f9;
+    --shadow: 0 4px 18px rgba(15, 23, 42, 0.06);
+  }
+  body.dark {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-soft: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --border: #263248;
+    --accent: #60a5fa;
+    --accent-soft: #1e3a8a;
+    --user-bg: #172554;
+    --user-border: #1d4ed8;
+    --ai-bg: #111827;
+    --code-bg: #1e293b;
+    --shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.65;
+  }
+  .hero {
+    background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 60%, #0ea5e9 100%);
+    color: #fff;
+    padding: 28px 24px 24px;
+    border-bottom: 1px solid rgba(255,255,255,0.15);
+  }
+  .hero-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .hero h1 {
+    margin: 0 0 6px;
+    font-size: 1.65rem;
+    letter-spacing: -0.02em;
+  }
+  .hero p {
+    margin: 0;
+    opacity: 0.92;
+    font-size: 0.95rem;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  .chip {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    font-size: 0.86rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+  }
+  .btn:hover { background: rgba(255,255,255,0.24); }
+  .btn.primary {
+    background: #ffffff;
+    color: #1e3a8a;
+    border-color: #ffffff;
+  }
+  .btn.primary:hover { background: #eff6ff; }
+
+  .layout {
+    max-width: 1180px;
+    margin: 24px auto 48px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .sidebar {
+    position: sticky;
+    top: 18px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .sidebar h3 {
+    margin: 0 0 10px;
+    font-size: 0.88rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+  .search-box {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--text);
+    font-size: 0.88rem;
+    margin-bottom: 14px;
+  }
+  .toc-link {
+    display: block;
+    padding: 7px 10px;
+    border-radius: 8px;
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.85rem;
+    margin-bottom: 4px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .toc-link:hover {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .main {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    min-width: 0;
+  }
+  .topic-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .section-header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+  .section-header h2 {
+    margin: 0;
+    font-size: 1.15rem;
+    color: var(--accent);
+  }
+  .msg {
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .msg:last-child { margin-bottom: 0; }
+  .user-msg {
+    background: var(--user-bg);
+    border: 1px solid var(--user-border);
+  }
+  .ai-msg {
+    background: var(--ai-bg);
+    border: 1px solid var(--border);
+  }
+  .msg-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 999px;
+  }
+  .user-badge { background: #2563eb; color: #fff; }
+  .ai-badge { background: #0f766e; color: #fff; }
+  .msg-body p { margin: 0 0 10px; }
+  .msg-body p:last-child { margin-bottom: 0; }
+  .msg-body h3, .msg-body h4 {
+    margin: 16px 0 8px;
+    font-size: 1rem;
+    color: var(--text);
+  }
+  .msg-body ul, .msg-body ol {
+    margin: 6px 0 12px;
+    padding-left: 22px;
+  }
+  .msg-body li { margin-bottom: 5px; }
+  .msg-body code {
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 5px;
+    font-family: Consolas, "Cascadia Code", monospace;
+    font-size: 0.88em;
+  }
+  .msg-body blockquote {
+    margin: 10px 0;
+    padding: 10px 14px;
+    border-left: 4px solid var(--accent);
+    background: var(--surface-soft);
+    border-radius: 0 8px 8px 0;
+  }
+  .msg-body hr {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 16px 0;
+  }
+  .msg-body a {
+    color: var(--accent);
+    word-break: break-word;
+  }
+  .local-ref {
+    font-family: Consolas, monospace;
+    font-size: 0.86em;
+    background: var(--code-bg);
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+  .math {
+    font-family: "Cambria Math", "Times New Roman", serif;
+    font-style: italic;
+    padding: 0 2px;
+  }
+  .table-wrap {
+    overflow-x: auto;
+    margin: 12px 0;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  th, td {
+    border: 1px solid var(--border);
+    padding: 9px 11px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: var(--surface-soft);
+    font-weight: 700;
+  }
+  .hidden { display: none !important; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.84rem;
+    padding: 0 20px 32px;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    .sidebar { position: static; }
+  }
+  @media print {
+    body { background: #fff; color: #000; }
+    .sidebar, .hero-actions { display: none !important; }
+    .layout { display: block; max-width: 100%; margin: 0; padding: 0; }
+    .topic-section { box-shadow: none; break-inside: avoid; margin-bottom: 16px; }
+    .hero { background: #1e3a8a !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-inner">
+      <div>
+        <h1>GeoKeşif Projesi — Tüm Yazışmalar ve Yol Haritası</h1>
+        <p>Dönüşüm Tabanlı Otomatik Eşlik &amp; Benzerlik Keşif Motoru • Fikirden Prototipe Tam Arşiv</p>
+        <div class="chips">
+          <span class="chip">TÜBİTAK 2242 (Eğitim / BİT)</span>
+          <span class="chip">TEKNOFEST 2027</span>
+          <span class="chip">2024 TYMM (MAT.9.4.1–9.4.5)</span>
+          <span class="chip">7 Bölüm • 15 Mesaj</span>
+        </div>
+      </div>
+      <div class="hero-actions">
+        <a class="btn primary" href="https://oguzuzunlar.github.io/mebi-etkinlikler/GeoKesif_Donusum_Kesif_Motoru/" target="_blank" rel="noopener">🚀 Canlı Prototipi Aç</a>
+        <button class="btn" onclick="window.print()">🖨️ PDF / Yazdır</button>
+        <button class="btn" id="themeBtn" onclick="toggleTheme()">🌙 Koyu Tema</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h3>Arama &amp; İçindekiler</h3>
+      <input type="search" id="searchInput" class="search-box" placeholder="Yazışmalarda ara... (örn. 2242, ödül, GeoGebra)">
+      <nav id="tocNav">
+        <a class='toc-link' href='#bolum-1'>1. Fikrin Doğuşu &amp; Matematiksel Temel</a>
+<a class='toc-link' href='#bolum-2'>2. Lisans Öğrencisi Olarak Proje Başvurusu</a>
+<a class='toc-link' href='#bolum-3'>3. Danışmansız Katılım Koşulları</a>
+<a class='toc-link' href='#bolum-4'>4. Başvuru Takvimi, Değerlendirme &amp; Ödüller</a>
+<a class='toc-link' href='#bolum-5'>5. Başvuru Alanları &amp; Kategoriler</a>
+<a class='toc-link' href='#bolum-6'>6. Yazılım Mimarisi &amp; Kullanım Senaryosu</a>
+<a class='toc-link' href='#bolum-7'>7. Canlı Prototip &amp; Özgünlük Araştırması</a>
+      </nav>
+    </aside>
+
+    <main class="main" id="contentMain">
+      
+    <section class="topic-section" id="bolum-1">
+      <div class="section-header">
+        <h2>1. Fikrin Doğuşu &amp; Matematiksel Temel</h2>
+      </div>
+      <div class='msg user-msg'><div class='msg-meta'><span class='badge user-badge'>Oğuz (Proje Sahibi)</span></div><div class='msg-body'><p>şimdiaklımdaki başka bir fikri paylaşacağım.Düzlemde birbirine eş çemberler yada benzer çemberler belli dönüşümler ile birbirine dönüşebiliyor ise belli kurallar ile oluşturulmuş karışık şekillerdeki oluşan üçgenlerin eşlik yada benzerlik durumu teorik hesaplar yapmadan bu dönüşümleri seçili üçgenlere uygulayarak bulunamaz mı</p></div></div>
+<div class='msg user-msg'><div class='msg-meta'><span class='badge user-badge'>Oğuz (Proje Sahibi)</span></div><div class='msg-body'><p>üçgen diyecektim</p></div></div>
+      <div class="msg ai-msg">
+        <div class="msg-meta">
+          <span class="badge ai-badge">Antigravity (Danışman &amp; Geliştirici)</span>
+        </div>
+        <div class="msg-body">
+          <p><strong>Evet — hem matematiksel olarak çok sağlam hem de 2024 TYMM müfredatıyla (<code>MAT.9.4.1–MAT.9.4.5</code>) birebir örtüşen harika bir fikir!</strong></p>
+<hr>
+<h4>1. Matematiksel Temeli (Neden Çalışır?)</h4>
+<ul><li><strong>Eşlik (Chasles Teoremi):</strong> Düzlemde eş olan herhangi iki üçgenden (<span class='math'>△ ABC ≅ △ A&#x27;B&#x27;C&#x27;</span>) birini diğerine tam çakıştıran <strong>tek bir katı hareket</strong> (öteleme, dönme, yansıma veya ötelemeli yansıma) vardır.</li><li><strong>Benzerlik (Spiral Benzerlik):</strong> Benzer olan herhangi iki üçgenden (<span class='math'>△ ABC ~ △ A&#x27;B&#x27;C&#x27;</span>) birini diğerine tam çakıştıran <strong>tek bir benzerlik dönüşümü</strong> (bir merkez etrafında dönme + ölçekleme veya yansımalı benzerlik) vardır.</li><li>Karmaşık bir geometri sorusunda (örneğin kare/eşkenar üçgen kenarlarına kurulan üçgenler, Napoleon Teoremi, iç içe dönen çokgenler) uzun açı-kenar hesabı yapmak yerine, iki üçgenin köşelerinden <strong>o tek dönüşümü doğrudan bulup uygulamak</strong> eşlik/benzerliği anında görünür kılar!</li></ul>
+<hr>
+<h4>2. Tek Kritik Bilimsel Ayrım (Jürinin Soracağı Soru)</h4>
+<ul><li><strong>Sabit tek bir çizimde çakıştırma yapmak</strong> tek başına genel ispat değildir; çünkü özel bir çizimde iki üçgen <em>tesadüfen</em> eş/benzer çıkabilir.</li><li><strong>Çözüm (Dinamik Doğrulama):</strong> Şeklin serbest köşeleri rastgele birkaç farklı konuma taşındığında, algoritma her konumda 6 köşe eşleştirmesini (<span class='math'>3! = 6</span>) tarayıp:</li></ul>
+<ol><li>İki üçgenin hâlâ eş/benzer kalıp kalmadığını kontrol eder,</li><li>Birini diğerine götüren <strong>dönüşümün türünü, merkezini, açısını ve ölçek oranını</strong> otomatik bulur ve animasyonla üst üste bindirir,</li><li>Böylece <em>&quot;tesadüfi eşitlik&quot;</em> ile <em>&quot;genel geometrik eşlik/benzerlik&quot;</em> arasındaki farkı anında ayırır!</li></ol>
+<hr>
+<h4>3. Proje ve Makale Potansiyeli</h4>
+<ul><li><strong>Çok yüksek ve çok özgün bir TÜBİTAK 2204-A / Yazılım-Matematik projesi olur:</strong></li><li>Özellikle <strong>Matematik (Algoritma Tasarımı)</strong> veya <strong>Matematik Eğitimi (TYMM 9. Sınıf Dönüşüm Tabanlı Eşlik–Benzerlik)</strong> alanında çok dikkat çeker; çünkü 2024 TYMM programı eşlik ve benzerliği tam olarak <strong>geometrik dönüşümlerle</strong> öğretmeyi hedefliyor ama elimizde bunu karmaşık şekillerde otomatik keşfeden bir etkileşimli araç yok!</li><li><strong>Dikkat edilecek tek nokta:</strong> Raporda <em>&quot;teorik ispatı tamamen ortadan kaldırdık&quot;</em> yerine <em><strong>&quot;dönüşüm tabanlı otomatik eşlik–benzerlik keşif ve doğrulama sistemi&quot;</strong></em> olarak konumlandırmak bilimsel olarak %100 doğru olur.</li></ul>
+<p>İsterseniz bu fikrin 1 sayfalık çalışma mantığını veya karmaşık bir şekil üzerinde iki üçgen seçildiğinde dönme/yansıma/spiral benzerliği otomatik bulup canlandıran küçük bir <strong>prototip simülasyonu</strong> deneyebiliriz.</p>
+        </div>
+      </div>
+    </section>
+    
+    <section class="topic-section" id="bolum-2">
+      <div class="section-header">
+        <h2>2. Lisans Öğrencisi Olarak Proje Başvurusu</h2>
+      </div>
+      <div class='msg user-msg'><div class='msg-meta'><span class='badge user-badge'>Oğuz (Proje Sahibi)</span></div><div class='msg-body'><p>ben şu anda bilgisayar mühendisliği lisans öğrencisiyim.Birinci sınıf. ben bu fikirler ile bir projeya başvuramaz mıyım</p></div></div>
+      <div class="msg ai-msg">
+        <div class="msg-meta">
+          <span class="badge ai-badge">Antigravity (Danışman &amp; Geliştirici)</span>
+        </div>
+        <div class="msg-body">
+          <p><strong>Kesinlikle başvurabilirsiniz — hem de matematik öğretmeni deneyiminiz + Bilgisayar Mühendisliği 1. sınıf öğrencisi olmanız bu konuda çok nadir ve çok güçlü bir avantaj!</strong></p>
+<p>Lisans 1. sınıf öğrencisi olarak doğrudan başvurabileceğiniz en uygun 3 resmî program:</p>
+<hr>
+<h4>1. TÜBİTAK 2209-A <em>(Üniversite Öğrencileri Araştırma Projeleri Destekleme Programı)</em> — <strong>En Güçlü Hedef</strong></h4>
+<ul><li><strong>Şart:</strong> Lisans öğrencisi olmanız (1. sınıftan itibaren başvurabilirsiniz) ve üniversitenizden bir öğretim üyesinin/elemanının danışman olması yeterli.</li><li><strong>Neden bu fikir 2209-A&#x27;ya tam oturur?</strong></li><li><em>&quot;Karmaşık Geometrik Çizimlerde Dönüşüm Tabanlı Otomatik Üçgen Eşlik–Benzerlik Keşif ve Doğrulama Motoru&quot;</em> başlığı hem <strong>Bilgisayar Mühendisliği</strong> (hesaplamalı geometri, 2B dönüşüm matrisleri, dinamik doğrulama algoritması, web/masaüstü yazılım) hem de <strong>Matematik / Eğitim Teknolojileri</strong> açısından jürinin çok sevdiği bir konu.</li><li>Bölümünüzdeki Algoritma, Bilgisayar Grafikleri veya Yapay Zekâ çalışan bir hocaya bu fikri götürdüğünüzde danışman bulmanız çok kolay olur.</li></ul>
+<h4>2. TÜBİTAK 2242 <em>(Üniversite Öğrencileri Araştırma Proje Yarışmaları)</em></h4>
+<ul><li><strong>Eğitim</strong> veya <strong>Bilgi ve İletişim Teknolojileri</strong> kategorisinde yarışabilirsiniz.</li><li>2024 TYMM 9. sınıf müfredatında eşlik ve benzerlik artık doğrudan <strong>geometrik dönüşümlerle</strong> işlendiği için <em>&quot;TYMM uyumlu, karmaşık şekillerde dönüşümle eşlik–benzerlik keşfeden akıllı geometri aracı&quot;</em> tam yarışmalık bir çıktı olur.</li></ul>
+<h4>3. TEKNOFEST — <em>Eğitim Teknolojileri (Üniversite Kategorisi)</em></h4>
+<ul><li>Çalışan etkileşimli bir yazılım + gerçek sınıf/öğretmen ihtiyacına doğrudan çözüm sunduğu için TEKNOFEST’te de çok yüksek şansı vardır.</li></ul>
+<hr>
+<h4>Önemli Strateji (Etik Ayrım)</h4>
+<p>Aynı projeyi hem lise (2204-A) hem üniversite (2209-A/2242) programına göndermemek gerekir; en temiz iş bölümü şöyle olur:</p>
+<ul><li><strong>Lise öğrencileriniz (TÜBİTAK 2204-A):</strong> <em>Toplama Zinciri</em> veya <em>Dış Teğet Yarıçaplarından Çokgeni Geri Kurma</em></li><li><strong>Sizin kendi lisans projeniz (TÜBİTAK 2209-A + 2242 / TEKNOFEST):</strong> <strong>Dönüşüm Tabanlı Otomatik Üçgen Eşlik–Benzerlik Keşif ve Canlandırma Motoru</strong> <em>(veya isterseniz Toplama Zinciri&#x27;nin C++/paralel kriptografik üs alma çözücüsü versiyonu — ama lisede kullanılmayacaksa!).</em></li></ul>
+<p>İsterseniz bölümünüzdeki bir hocaya gösterebileceğiniz <strong>1 sayfalık TÜBİTAK 2209-A Proje Öneri Özeti</strong> hazırlayabilirim; hocanın kapısını somut bir taslakla çalmanız çok etkileyici olur.</p>
+        </div>
+      </div>
+    </section>
+    
+    <section class="topic-section" id="bolum-3">
+      <div class="section-header">
+        <h2>3. Danışmansız Katılım Koşulları</h2>
+      </div>
+      <div class='msg user-msg'><div class='msg-meta'><span class='badge user-badge'>Oğuz (Proje Sahibi)</span></div><div class='msg-body'><p>danışmansız katılamıyor muyuz onlara</p></div></div>
+      <div class="msg ai-msg">
+        <div class="msg-meta">
+          <span class="badge ai-badge">Antigravity (Danışman &amp; Geliştirici)</span>
+        </div>
+        <div class="msg-body">
+          <p><strong>İkisine danışmansız, tamamen kendi adınızla katılabilirsiniz!</strong> Resmî şartnamelere göre net durum:</p>
+<div class='table-wrap'><table><thead><tr><th>Program / Yarışma</th><th>Danışman Şartı</th><th>Bireysel Başvuru</th><th>Not</th></tr></thead><tbody><tr><td><strong>TÜBİTAK 2242</strong> <em>(Üniversite Öğrencileri Araştırma Proje Yarışmaları)</em></td><td><strong>Zorunlu değil</strong> <em>(İsteğe bağlı)</em></td><td>Evet</td><td>Danışman hanesini boş bırakarak doğrudan tek başınıza başvurabilirsiniz.</td></tr><tr><td><strong>TEKNOFEST — Eğitim Teknolojileri</strong> <em>(Üniversite Kategorisi)</em></td><td><strong>Zorunlu değil</strong> <em>(İsteğe bağlı)</em></td><td>Evet</td><td>Üniversite seviyesinde danışman şartı aranmaz (ilgili yılın şartnamesini son kez kontrol etmek yeterlidir).</td></tr><tr><td><strong>TÜBİTAK 2209-A</strong> <em>(Araştırma Destek Programı)</em></td><td><strong>Zorunlu</strong></td><td>Evet</td><td>YÖK kaydı olan bir öğretim üyesi, öğretim görevlisi veya araştırma görevlisi danışman olarak onay vermelidir <em>(örgün lisans şartı vardır; açık öğretim kabul edilmez).</em></td></tr></tbody></table></div>
+<p>Yani <strong>kimseye bağlı kalmadan, tamamen kendi isminizle</strong> ilerlemek istiyorsanız <strong>TÜBİTAK 2242</strong> ve <strong>TEKNOFEST Eğitim Teknolojileri</strong> sizin için kapı gibi açık!</p>
+        </div>
+      </div>
+    </section>
+    
+    <section class="topic-section" id="bolum-4">
+      <div class="section-header">
+        <h2>4. Başvuru Takvimi, Değerlendirme &amp; Ödüller</h2>
+      </div>
+      <div class='msg user-msg'><div class='msg-meta'><span class='badge user-badge'>Oğuz (Proje Sahibi)</span></div><div class='msg-body'><p>bunlara başvuru zamanları bu yıl geçti mi? Ya da değerlendirme ve ödül sistemleri nasıl</p></div></div>
+      <div class="msg ai-msg">
+        <div class="msg-meta">
+          <span class="badge ai-badge">Antigravity (Danışman &amp; Geliştirici)</span>
+        </div>
+        <div class="msg-body">
+          <p>Şu an <strong>Aralık 2026</strong>&#x27;dayız; yani <strong>2026 dönemi tamamlandı</strong>, ama <strong>2027 dönemi başvurularına tam 1–3 ay var</strong> — hazırlanmak için en ideal zamandasınız!</p>
+<hr>
+<h4>1. Başvuru Takvimi (2026 Örneği ve 2027 Beklentisi)</h4>
+<div class='table-wrap'><table><thead><tr><th>Yarışma</th><th>Tipik Başvuru Dönemi</th><th>2027 İçin Durum</th></tr></thead><tbody><tr><td><strong>TEKNOFEST — Eğitim Teknolojileri</strong> <em>(Üniversite)</em></td><td><strong>Ocak – Şubat sonu</strong> <em>(2026&#x27;da 28 Şubat&#x27;tı)</em></td><td><strong>Çok yakında açılıyor!</strong> (1–2 ayınız var)</td></tr><tr><td><strong>TÜBİTAK 2242</strong> <em>(Üniversite Proje Yarışmaları)</em></td><td><strong>Şubat – Nisan</strong> <em>(2026&#x27;da fikir: 6 Nisan, rapor: 24 Nisan&#x27;dı)</em></td><td><strong>Önümüzdeki bahar!</strong> (3–4 ayınız var)</td></tr></tbody></table></div>
+<hr>
+<h4>2. Değerlendirme Sistemi (3 Aşama)</h4>
+<p>Her iki yarışma da benzer şekilde ilerler:</p>
+<ol><li><strong>Ön İnceleme (Biçim/Şartname Kontrolü):</strong> Başvurunun formata ve kategori kurallarına uygunluğu.</li><li><strong>Ön Değerlendirme (Rapor Puanlama):</strong> Uzman jüriler proje raporunu <strong>özgünlük, problem tanımı, yöntem/algoritma, uygulanabilirlik ve yaygın etki</strong> üzerinden puanlar <em>(TEKNOFEST&#x27;te Ön Değerlendirme + Proje Detay Raporu aşamaları olur)</em>.</li><li><strong>Final Sergisi ve Sunum:</strong> Ön değerlendirmeyi geçen projeler TEKNOFEST alanında (veya çevrim içi/fiziki finalde) canlı demo + jüri mülakatıyla nihai sıralamaya girer.</li></ol>
+<hr>
+<h4>3. Ödül Sistemi (2026 Referans Rakamları)</h4>
+<ul><li><strong>TÜBİTAK 2242 (2026 kategorileri):</strong></li><li><strong>1.&#x27;lik:</strong> 100.000 ₺</li><li><strong>2.&#x27;lik:</strong> 90.000 ₺</li><li><strong>3.&#x27;lük:</strong> 80.000 ₺</li><li>Ayrıca başarı belgesi, TÜBİTAK enstitülerinde staj ve BİGG girişimcilik desteklerinde avantaj.</li><li><strong>TEKNOFEST Eğitim Teknolojileri (Üniversite):</strong></li><li>Dereceye göre kademeli nakdi ödüller <em>(geçmiş dönemlerde 40.000 ₺ – 80.000 ₺+ bandında; 2027 rakamları yeni şartnameyle <code>teknofest.org</code> üzerinden ilan edilir)</em> + finale kalan takımlara ulaşım/konaklama desteği.</li></ul>
+<p><strong>Özet:</strong> Şu an Aralık ayındayken <strong>Ocak–Şubat</strong> içinde <em>&quot;Dönüşüm Tabanlı Otomatik Üçgen Eşlik–Benzerlik Keşif Motoru&quot;</em>nun çalışan prototipini ve raporunu hazırlarsanız, <strong>TEKNOFEST 2027</strong> ve <strong>TÜBİTAK 2242 (2027)</strong> başvurularına tam vaktinde yetişirsiniz. İsterseniz bir sonraki adımda bu fikrin <strong>teknik mimarisini ve ilk çalışan prototipini</strong> çıkarabiliriz.</p>
+        </div>
+      </div>
+    </section>
+    
+    <section class="topic-section" id="bolum-5">
+      <div class="section-header">
+        <h2>5. Başvuru Alanları &amp; Kategoriler</h2>
+      </div>
+      <div class='msg user-msg'><div class='msg-meta'><span class='badge user-badge'>Oğuz (Proje Sahibi)</span></div><div class='msg-body'><p>hangi alanlarda başvurabiliyorum</p></div></div>
+      <div class="msg ai-msg">
+        <div class="msg-meta">
+          <span class="badge ai-badge">Antigravity (Danışman &amp; Geliştirici)</span>
+        </div>
+        <div class="msg-body">
+          <p><strong>Bölüm kısıtı yoktur</strong> — Bilgisayar Mühendisliği 1. sınıf öğrencisi olarak projenizin içeriğine uygun <strong>herhangi bir alana</strong> başvurabilirsiniz.</p>
+<h4>1. TÜBİTAK 2242 <em>(9 Ana Kategori)</em></h4>
+<ol><li><strong>Eğitim</strong> ⭐ <em>(Dönüşüm Tabanlı Otomatik Eşlik–Benzerlik Keşif ve Canlandırma Aracı için en güçlü kategori)</em></li><li><strong>Bilgi ve İletişim Teknolojileri</strong> ⭐ <em>(Algoritma, hesaplamalı geometri veya kriptografik üs alma/yazılım odaklı proje için en güçlü kategori)</em></li><li>Akıllı Şehirler ve Ulaşım</li><li>Enerji ve Çevre</li><li>Gıda ve Tarım</li><li>Makine İmalatı ve Otomotiv</li><li>Sağlık</li><li>Savunma, Uzay ve Havacılık</li><li>Sosyal Yenilikçilik ve Girişimcilik</li></ol>
+<h4>2. TEKNOFEST <em>(Üniversite Seviyesi — Sizin Fikirlerinize En Uygun Alanlar)</em></h4>
+<ul><li><strong>Eğitim Teknolojileri</strong> ⭐ <em>(TYMM uyumlu etkileşimli geometri keşif yazılımı için birebir)</em></li><li><strong>İnsanlık Yararına Teknoloji</strong> <em>(Eğitim / erişilebilir öğrenme odaklı kurgulanırsa)</em></li></ul>
+<blockquote><strong>Stratejik İpucu:</strong> <strong>TÜBİTAK 2242 — Eğitim</strong> ve <strong>TEKNOFEST — Eğitim Teknolojileri</strong> kategorilerinde hem <strong>aktif matematik öğretmeni</strong> olmanız hem de <strong>Bilgisayar Mühendisliği</strong> okumanız, diğer tüm üniversite takımlarına karşı çok büyük bir fark yaratır (sahadaki gerçek eğitim ihtiyacını bilip yazılımını bizzat geliştiren profil!).</blockquote>
+        </div>
+      </div>
+    </section>
+    
+    <section class="topic-section" id="bolum-6">
+      <div class="section-header">
+        <h2>6. Yazılım Mimarisi &amp; Kullanım Senaryosu</h2>
+      </div>
+      <div class='msg user-msg'><div class='msg-meta'><span class='badge user-badge'>Oğuz (Proje Sahibi)</span></div><div class='msg-body'><p>şimdi bu fikir ile nasıl bir yazılım yapabilirim ve ne işe yarayabilir.ben şöyle düşünmüştüm.Bilgisayar olası eşlik ve benzerlikleri bulur.Daha sonra biz bu eşlik ve benzerliğin nereden geldiğine dair teorem ortaya koyarak ispatlayabiliriz</p></div></div>
+      <div class="msg ai-msg">
+        <div class="msg-meta">
+          <span class="badge ai-badge">Antigravity (Danışman &amp; Geliştirici)</span>
+        </div>
+        <div class="msg-body">
+          <p>Aklınızdaki fikir aslında bilgisayar biliminde <strong>&quot;Otomatik Geometrik Hipotez / Teorem Keşif Motoru&quot;</strong> (<em>Automated Conjecture Generator</em>) denen çok değerli bir alana giriyor — hem <strong>TÜBİTAK 2242 (Eğitim / BİT)</strong> hem de <strong>TEKNOFEST Eğitim Teknolojileri</strong> için harika bir yazılım projesi olur.</p>
+<hr>
+<h4>1. Yazılım Nasıl Çalışır? (4 Adımlı Mimari — <em>GeoKeşif</em>)</h4>
+<p>Bilgisayar Mühendisliği 1. sınıf bilgisiyle (HTML5 Canvas + JavaScript veya Python) baştan sona kendinizin yazabileceği 4 katmanlı yapı:</p>
+<ol><li><strong>Parametrik Çizim Katmanı:</strong></li></ol>
+<ul><li>Kullanıcı serbest noktalardan (<code>A, B, C...</code>) başlayarak kurallı bir şekil kurar <em>(ör. kenarlara kare/eşkenar üçgen ekleme, orta nokta, dikme, kesişim)</em>.</li></ul>
+<ol><li><strong>Çoklu-Konum Tarama (Tesadüfü Eleme Motoru):</strong></li></ol>
+<ul><li>Yazılım şekildeki tüm nokta üçlülerinden oluşan üçgen çiftlerini tarar, ama <strong>tek bir çizime bakıp aldanmaz</strong>: serbest noktaları arka planda <strong>20 farklı rastgele konuma</strong> taşır.</li><li>Bir üçgen çifti <span class='math'>(△ PQR,  △ XYZ)</span> <strong>20 konumun 20&#x27;sinde de</strong> eş veya benzer kalıyorsa bunu <strong>&quot;Teorem Adayı (Hipotez)&quot;</strong> olarak listeler; tek konumda tutuyorsa <em>&quot;tesadüf&quot;</em> deyip eler.</li></ul>
+<ol><li><strong>Dönüşüm Çözücü (İspatın Anahtarını Veren Katman):</strong></li></ol>
+<ul><li>Yazılım her teorem adayı için <span class='math'>△ PQR → △ XYZ</span> dönüşümünü kompleks sayılarla (<span class='math'>z&#x27; = az + b</span> veya <span class='math'>z&#x27; = az̄ + b</span>) çözer ve şu 3 soruyu otomatik yanıtlar:</li><li><strong>Dönme açısı <span class='math'>θ</span> her konumda sabit mi?</strong> <em>(Örn. hep <span class='math'>90°</span> veya <span class='math'>60°</span>)</em></li><li><strong>Ölçek oranı <span class='math'>k</span> sabit mi?</strong> <em>(Örn. hep <span class='math'>k = 1 \implies</span> eşlik, veya <span class='math'>k = √2</span>)</em></li><li><strong>Dönüşüm merkezi <span class='math'>O</span>, şekildeki bilinen bir nokta mı?</strong> <em>(Örn. <span class='math'>B</span> köşesi veya karenin merkezi)</em></li><li>Böylece bilgisayar size sadece <em>&quot;bu iki üçgen eş&quot;</em> demekle kalmaz, <strong>&quot;Bu iki üçgen <span class='math'>B</span> etrafında <span class='math'>90°</span> dönmeyle üst üste biniyor!&quot;</strong> diyerek <strong>teoremi nasıl ispatlayacağınızın ipucunu</strong> doğrudan verir.</li></ul>
+<ol><li><strong>Canlandırma + Teorem Kartı:</strong></li></ol>
+<ul><li>Listeden bir hipoteze tıklandığında ilk üçgen ekranda dönerek/ölçeklenerek ikinci üçgenin tam üstüne oturur ve <strong>Hipotez Raporu</strong> çıkar.</li></ul>
+<hr>
+<h4>2. Bu Yazılım Ne İşe Yarar? (Jüride Çok Güçlü 3 Değer Önerisi)</h4>
+<ol><li><strong>Geometrik Keşif ve Araştırma Aracı:</strong> Karmaşık şekillerde insan gözünün kaçırdığı gizli eşlik, benzerlik ve sabit oranlı spiral benzerlikleri saniyeler içinde bulup araştırmacıya/öğrenciye <strong>ispatlanacak yeni teorem adayları</strong> sunar.</li><li><strong>2024 TYMM Uyumlu Geometri Öğretimi (<code>MAT.9.4.1–MAT.9.4.5</code>):</strong> Yeni müfredatta eşlik–benzerlik dönüşümler üzerinden öğretiliyor; öğrenciler karmaşık bir şekilde hangi iki üçgenin neden eş/benzer olduğunu animasyonla görerek kavrar.</li><li><strong>Öğretmenler İçin Soru ve Etkinlik Üretici:</strong> Öğretmenler kendi çizdikleri şekillerdeki gizli benzerlikleri otomatik yakalayıp özgün geometri soruları üretebilir.</li></ol>
+<p>İsterseniz bu fikrin <strong>çalışan ilk mini prototipini</strong> (örneğin bir üçgenin iki kenarına dıştan kareler kurulan klasik şekli otomatik tarayıp <span class='math'>90°</span> dönen eş üçgenleri + <span class='math'>√2</span> oranlı spiral benzer üçgenleri kendiliğinden bulan web uygulaması) hemen birlikte kurabiliriz!</p>
+        </div>
+      </div>
+    </section>
+    
+    <section class="topic-section" id="bolum-7">
+      <div class="section-header">
+        <h2>7. Canlı Prototip &amp; Özgünlük Araştırması</h2>
+      </div>
+      <div class='msg user-msg'><div class='msg-meta'><span class='badge user-badge'>Oğuz (Proje Sahibi)</span></div><div class='msg-body'><p>evet üretebilirsin.Bu arada fikrin özgünlüğünü araştırabilir misin</p></div></div>
+      <div class="msg ai-msg">
+        <div class="msg-meta">
+          <span class="badge ai-badge">Antigravity (Danışman &amp; Geliştirici)</span>
+        </div>
+        <div class="msg-body">
+          <p><strong>GeoKeşif — Dönüşüm Tabanlı Otomatik Eşlik &amp; Benzerlik Keşif Motoru</strong> prototipi üretildi, JavaScript sözdizimi ve keşif motoru doğrulandı ve GitHub Pages&#x27;e yüklendi.</p>
+<h4>1. Canlı Prototip Bağlantıları</h4>
+<ul><li><strong>Canlı Web Uygulaması (GitHub Pages):</strong> <a href='https://oguzuzunlar.github.io/mebi-etkinlikler/GeoKesif_Donusum_Kesif_Motoru/' target='_blank' rel='noopener'>https://oguzuzunlar.github.io/mebi-etkinlikler/GeoKesif_Donusum_Kesif_Motoru/</a></li><li><strong>Yerel Dosya:</strong> <span class='local-ref'>index.html</span></li></ul>
+<h4>2. Motor Gerçekten Ne Keşfediyor? (Sıfır Sabit Kodlama)</h4>
+<p>Motor hiçbir teoremi önceden bilmiyor; 3 parametrik şeklin her birinde serbest noktaları (<span class='math'>A, B, C</span>) <strong>20 farklı rastgele konfigürasyonda</strong> üretiyor, tüm üçgen çiftlerinin <span class='math'>3! = 6</span> köşe eşlemesini karmaşık düzlemde (<span class='math'>z&#x27; = az + b</span> ve <span class='math'>z&#x27; = az̄ + b</span>) çözüyor ve yalnızca 20/20 konfigürasyonda bozulmayan <strong>gerçek değişmezleri</strong> çıkarıp canlı animasyonla gösteriyor:</p>
+<ul><li><strong>İki Dış Kareli Üçgen</strong> (<em>3.160 üçgen çifti taranır → 12 değişmez bulunur</em>):</li><li><code>△ABF ≅ △EBC</code> → <strong><span class='math'>B</span> merkezi etrafında <span class='math'>270°</span> (<span class='math'>-90°</span>) saf dönme</strong> (<span class='math'>k = 1</span>)</li><li><code>△ABG ~ △O₁BC</code> → <strong><span class='math'>B</span> merkezi etrafında <span class='math'>315°</span> (<span class='math'>-45°</span>) ve <span class='math'>k = 1/√2 ≈ 0.707</span> sarmal benzerlik!</strong> <em>(Sadece eşlik değil, gizli sarmal benzerlik teoremini bile kendisi yakalıyor.)</em></li><li><strong>İki Dış Eşkenar Üçgen</strong> (<em>528 üçgen çifti taranır → 8 değişmez bulunur</em>):</li><li><code>△ABE ≅ △DBC</code> → <strong><span class='math'>B</span> merkezi etrafında <span class='math'>300°</span> (<span class='math'>-60°</span>) saf dönme</strong> (<span class='math'>k = 1</span>, Fermat–Torricelli dönme lemması)</li><li><strong>Dik Üçgen ve Yükseklik Ayağı</strong> (<em>406 üçgen çifti taranır → 12 değişmez bulunur</em>):</li><li><code>△ABC ~ △AMO</code>, <code>△ABC ~ △MBN</code>, <code>△ABC ~ △ONC</code> → <strong><span class='math'>k = 0.500</span> homothety (merkezi benzerlik)</strong> ve öteleme eşlikleri.</li></ul>
+<p><em>(Ekranda mavi serbest noktaları sürükleyip, sağdaki keşfedilen teoremlerden birine tıklayınca dönüşüm merkezini ve kayan/dönen üçgen animasyonunu canlı izleyebilirsin.)</em></p>
+<hr>
+<h4>3. Fikrin Özgünlük ve Literatür Araştırması (Dürüst Değerlendirme)</h4>
+<p>Bu alan uluslararası literatürde <strong>Otomatik Geometri Keşfi (Automated Geometry Discovery)</strong> olarak bilinir. Mevcut güçlü yazılımlarla senin fikrinin kesişim ve ayrışma noktaları şöyledir:</p>
+<div class='table-wrap'><table><thead><tr><th>Mevcut Yazılım</th><th>Ne Yapar?</th><th>Eksik / Farklı Kaldığı Yer</th></tr></thead><tbody><tr><td><strong>GeoGebra Discovery</strong> <em>(Kovács vd.)</em></td><td>Gröbner bazları / cebirsel geometri ile paralellik, doğrusallık, eşlik ve benzerlik ilişkilerini sembolik olarak keşfeder.</td><td>Çıktıyı kuru cebirsel metin olarak verir (<em>&quot;<span class='math'>△ ABF ≅ △ EBC</span>&quot;</em>); bu eşliği doğuran <strong>dönüşüm merkezini, açısını ve canlı geometrik animasyonunu</strong> üretmez.</td></tr><tr><td><strong>JGEX (Java Geometry Expert)</strong> &amp; <strong>Cinderella</strong></td><td>Rastgele sürükleme (randomized checking) ile olası özellikleri tarar ve sembolik ispat arar.</td><td>Arayüzleri akademik/eskidir; dönüşüm geometrisi odaklı pedagojik bir keşif ve görsel ispat asistanı değildir.</td></tr><tr><td><strong>AlphaGeometry</strong> <em>(Google DeepMind)</em></td><td>Yapay zekâ ile yardımcı nokta önerir, sembolik motorla olimpiyat sorusu ispatlar.</td><td>Ağır derin öğrenme altyapısı gerektirir; sınıf içi veya bireysel keşif aracı değil, yüksek hesaplama gücü isteyen bir araştırma sistemidir.</td></tr></tbody></table></div>
+<h4>Senin Fikrin Nerede Gerçekten Özgün?</h4>
+<ol><li><strong>Dönüşüm-Öncelikli (Transformational-First) Keşif ve İspat Anahtarı:</strong> Mevcut araçlar <em>&quot;Bu iki üçgen benzerdir&quot;</em> deyip bırakır. Senin yaklaşımın ise <em>&quot;Bu iki üçgen, <strong><span class='math'>B</span> noktası etrafında <span class='math'>-45°</span> dönme + <span class='math'>1/√2</span> ölçekleme</strong> ile birbirine dönüşür&quot;</em> diyerek kullanıcıya doğrudan <strong>sentetik (trigonometrisiz) ispatın anahtarını</strong> verir ve bunu canlı olarak oynatır.</li><li><strong>Türkiye&#x27;deki 2024 TYMM Müfredatıyla Birebir Örtüşme:</strong> Yeni 9. sınıf matematik müfredatı (<code>MAT.9.4.1–MAT.9.4.5</code>) eşlik ve benzerliği doğrudan <strong>geometrik dönüşümler</strong> (öteleme, dönme, yansıma, ölçekleme) üzerinden öğretir. Türkçe, tarayıcı tabanlı, kurulum gerektirmeyen ve rastgele çoklu konfigürasyonla gizli dönüşümleri keşfeden bir yerli eğitim/keşif yazılımı bulunmamaktadır.</li></ol>
+<h4>Yarışma Stratejisi (TÜBİTAK 2242 &amp; TEKNOFEST 2027)</h4>
+<ul><li>Jürinin karşısında <em>&quot;Otomatik geometri keşfini ilk ben icat ettim&quot;</em> demek yerine, <strong>GeoGebra Discovery</strong> ve <strong>JGEX</strong>&#x27;i literatürde dürüstçe referans verip projeyi <strong>&quot;Dönüşüm Odaklı Otomatik Eşlik–Benzerlik Keşif ve Görsel İspat Asistanı&quot;</strong> olarak konumlandırırsan, hem <strong>TÜBİTAK 2242 (Eğitim / BİT)</strong> hem de <strong>TEKNOFEST 2027 (Eğitim Teknolojileri)</strong> jürilerinden <strong>yüksek özgünlük ve bilimsel olgunluk</strong> puanı alırsın.</li></ul>
+<p>İstersen bir sonraki adımda bu prototipe <strong>&quot;Kullanıcının Kendi Şeklini Çizebilmesi&quot;</strong> (serbest nokta, çember, dikme, eşkenar/kare ekleme) özelliğini ekleyip doğrudan yarışma demo sürümüne dönüştürebiliriz.</p>
+        </div>
+      </div>
+    </section>
+    
+    </main>
+  </div>
+
+  <footer>
+    GeoKeşif Proje Yazışmaları Tek Sayfa Arşivi • Çevrimdışı ve yazdırma uyumlu olarak oluşturuldu.
+  </footer>
+
+<script>
+  function toggleTheme() {
+    document.body.classList.toggle('dark');
+    const isDark = document.body.classList.contains('dark');
+    document.getElementById('themeBtn').textContent = isDark ? '☀️ Açık Tema' : '🌙 Koyu Tema';
+  }
+
+  const searchInput = document.getElementById('searchInput');
+  const sections = Array.from(document.querySelectorAll('.topic-section'));
+  searchInput.addEventListener('input', () => {
+    const q = searchInput.value.trim().toLocaleLowerCase('tr');
+    sections.forEach(sec => {
+      const match = !q || sec.textContent.toLocaleLowerCase('tr').includes(q);
+      sec.classList.toggle('hidden', !match);
+    });
+  });
+</script>
+</body>
+</html>
