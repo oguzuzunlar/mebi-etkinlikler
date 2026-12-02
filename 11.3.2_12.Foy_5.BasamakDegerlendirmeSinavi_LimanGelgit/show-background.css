@@ -1,0 +1,101 @@
+/* Decorative light-show layer, independent of the assessed simulation. */
+.show-background {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  --show-opacity: .52;
+}
+.shell { position: relative; z-index: 1; }
+.show-light {
+  position: absolute;
+  bottom: 3%;
+  left: 3.5%;
+  width: 26px;
+  height: 20px;
+  --light-color: 26, 127, 217;
+}
+.show-light--right { left: auto; right: 3.5%; --light-color: 181, 66, 179; }
+.show-beam {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  width: clamp(200px, 35vw, 560px);
+  height: 125vh;
+  opacity: var(--show-opacity);
+  clip-path: polygon(49% 100%, 0 0, 100% 0, 51% 100%);
+  background: linear-gradient(to top,
+    rgba(var(--light-color), .34),
+    rgba(var(--light-color), .10) 68%,
+    rgba(var(--light-color), 0));
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) rotate(16deg);
+  animation: show-sweep-left 29s ease-in-out infinite alternate;
+}
+.show-beam--secondary {
+  width: clamp(150px, 24vw, 380px);
+  --light-color: 40, 172, 189;
+  animation-duration: 37s;
+  animation-delay: -11s;
+  opacity: .30;
+}
+.show-light--right .show-beam { animation-name: show-sweep-right; animation-duration: 33s; animation-delay: -8s; }
+.show-light--right .show-beam--secondary { --light-color: 126, 80, 211; animation-duration: 41s; animation-delay: -21s; }
+.show-light::before {
+  content: '';
+  position: absolute;
+  width: 90px;
+  height: 65px;
+  left: -32px;
+  bottom: 0;
+  background: radial-gradient(ellipse, rgba(var(--light-color), .22), transparent 68%);
+}
+.show-light::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(var(--light-color), .30);
+  border-top: 3px solid rgba(var(--light-color), .50);
+  border-radius: 5px 5px 8px 8px;
+  background: linear-gradient(#879bb333, #48678722);
+  box-shadow: 0 6px 9px #223b5310;
+}
+.show-haze {
+  position: absolute;
+  width: min(55vw, 760px);
+  height: min(55vw, 760px);
+  right: -20vw;
+  top: 2%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #b57cde17, transparent 67%);
+  animation: show-haze-drift 43s ease-in-out infinite alternate;
+}
+html[data-theme="dark"] .show-background { --show-opacity: .68; }
+html[data-theme="dark"] .show-light { --light-color: 83, 174, 244; }
+html[data-theme="dark"] .show-light--right { --light-color: 216, 104, 196; }
+html[data-theme="dark"] .show-beam--secondary { opacity: .43; }
+@keyframes show-sweep-left {
+  from { transform: translateX(-50%) rotate(-13deg); }
+  to { transform: translateX(-50%) rotate(28deg); }
+}
+@keyframes show-sweep-right {
+  from { transform: translateX(-50%) rotate(16deg); }
+  to { transform: translateX(-50%) rotate(-29deg); }
+}
+@keyframes show-haze-drift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-5vw, 6vh); }
+}
+@media (max-width: 640px) {
+  .show-background { --show-opacity: .38; }
+  .show-beam--secondary { display: none; }
+  .show-light { left: -6px; }
+  .show-light--right { left: auto; right: -6px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .show-background *, .show-background *::before, .show-background *::after { animation: none !important; }
+  .show-light--right .show-beam { transform: translateX(-50%) rotate(-17deg); }
+}
+@media print { .show-background { display: none; } }
