@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toplama Zinciri — En Az Para Sayısı ve Budama İlişkisi (Sınıf Anlatım Rehberi)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --err: #b91c1c;
+    --err-soft: #fee2e2;
+    --warn: #b45309;
+    --warn-soft: #fef3c7;
+  }
+  body.dark {
+    --bg: #0b1220;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #60a5fa;
+    --primary-soft: #172554;
+    --ok: #4ade80;
+    --ok-soft: #052e16;
+    --err: #f87171;
+    --err-soft: #450a0a;
+    --warn: #fbbf24;
+    --warn-soft: #451a03;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.62;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 24px 18px 48px 18px;
+  }
+  header {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 14px;
+    flex-wrap: wrap;
+    box-shadow: 0 8px 24px rgba(30, 58, 138, 0.18);
+  }
+  header .tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.18);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    margin-bottom: 8px;
+  }
+  header h1 { margin: 0 0 6px 0; font-size: 21px; line-height: 1.3; }
+  header p { margin: 0; font-size: 13.5px; opacity: 0.92; }
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid rgba(255,255,255,0.35);
+    background: rgba(255,255,255,0.14);
+    color: #fff;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover { background: rgba(255,255,255,0.25); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .question-bubble {
+    background: var(--warn-soft);
+    border-left: 5px solid var(--warn);
+    border-radius: 0 12px 12px 0;
+    padding: 13px 16px;
+    margin-bottom: 16px;
+    font-weight: 700;
+    color: var(--text);
+    font-size: 14.5px;
+  }
+  .question-bubble .who {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--warn);
+    margin-bottom: 3px;
+  }
+  h2 {
+    margin: 0 0 10px 0;
+    font-size: 17px;
+    color: var(--primary);
+    border-bottom: 2px solid var(--border);
+    padding-bottom: 6px;
+  }
+  h3 {
+    margin: 14px 0 6px 0;
+    font-size: 15px;
+    color: var(--text);
+  }
+  p { margin: 0 0 10px 0; }
+  ul, ol { margin: 6px 0 12px 0; padding-left: 22px; }
+  li { margin-bottom: 5px; }
+  code {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-family: Consolas, monospace;
+    font-size: 0.92em;
+    font-weight: 700;
+  }
+
+  .step-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin: 10px 0 14px 0;
+  }
+  .diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 14px;
+    background: var(--surface);
+    border: 1px dashed var(--primary);
+    border-radius: 10px;
+    margin: 12px 0;
+    text-align: center;
+  }
+  .diag-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .box-pill {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 13.5px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1.5px solid var(--primary);
+  }
+  .box-pill.err {
+    background: var(--err-soft);
+    color: var(--err);
+    border-color: var(--err);
+  }
+  .box-pill.ok {
+    background: var(--ok-soft);
+    color: var(--ok);
+    border-color: var(--ok);
+  }
+
+  .cases-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .case-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .case-card .c-head {
+    font-weight: 800;
+    color: var(--primary);
+    font-size: 13.5px;
+    margin-bottom: 4px;
+  }
+
+  .callout-ok {
+    background: var(--ok-soft);
+    border-left: 5px solid var(--ok);
+    border-radius: 0 10px 10px 0;
+    padding: 13px 16px;
+    margin: 12px 0;
+  }
+  .callout-err {
+    background: var(--err-soft);
+    border-left: 5px solid var(--err);
+    border-radius: 0 10px 10px 0;
+    padding: 13px 16px;
+    margin: 12px 0;
+  }
+  .callout-primary {
+    background: var(--primary-soft);
+    border-left: 5px solid var(--primary);
+    border-radius: 0 10px 10px 0;
+    padding: 14px 16px;
+    margin: 14px 0;
+    font-size: 14.5px;
+  }
+
+  /* Interactive mini proof tester */
+  .try-box {
+    background: var(--surface-2);
+    border: 1.5px solid var(--primary);
+    border-radius: 12px;
+    padding: 15px 16px;
+    margin-top: 14px;
+  }
+  .x-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 10px 0;
+  }
+  .x-btn {
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .x-btn:hover, .x-btn.active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+  }
+  .try-result {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 13px;
+    font-size: 13.5px;
+  }
+
+  @media print {
+    .toolbar, .try-box { display: none; }
+    body { background: #fff; color: #000; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div>
+      <div class="tag">TÜBİTAK 2204-A • SINIF ANLATIM REHBERİ</div>
+      <h1>En Az Para Sayısı ile Budama Arasındaki İlişki</h1>
+      <p>Öğrencilerin zorlandığı köprüyü 3 dakikada kuran "Geriye Açma" ve "X Deneme" anlatımı</p>
+    </div>
+    <div class="toolbar">
+      <button class="btn" id="btnTheme">☾ Gece Modu</button>
+      <button class="btn" onclick="window.print()">🖨 Yazdır / PDF</button>
+    </div>
+  </header>
+
+  <!-- ==================== BÖLÜM 1 ==================== -->
+  <div class="card">
+    <div class="question-bubble">
+      <span class="who">Sınıf Deneyimi / Sorun</span>
+      "Öğrencilere anlattım. En az para sayısı ile budama arasındaki ilişkiyi anlamadılar."
+    </div>
+
+    <h2>1. Kopukluk Nerede ve Nasıl Çözülür? (Geriye Doğru Açma Oyunu)</h2>
+    <p>
+      Öğrenciler <em>"15 TL için en az 4 banknot gerekir"</em> kısmını kolayca anlıyor; ancak <strong>"toplama hamlesi yapmanın banknot sayısıyla ne ilgisi var?"</strong> köprüsünü kurmakta zorlanıyor. Bu köprüyü kurmanın en net yolu <strong>ileriye değil, geriye doğru (Makas / Kutu Oyunu)</strong> anlatmaktır.
+    </p>
+
+    <div class="step-box">
+      <h3>Adım 1: "İddia Et ve Geriye Aç" (2 Hamle = En Fazla 4 Banknot)</h3>
+      <p><strong>Kasamızda şu an sadece şu banknotlar var:</strong> <code>1 TL, 2 TL, 4 TL, 8 TL</code></p>
+      <p><strong>Soru:</strong> <em>"Sadece 2 toplama hamlesi yaparak 23 TL'ye ulaşabilir miyiz?"</em></p>
+      <p>Diyelim ki bir arkadaşınız <em>"Ben 2 hamlede 23 TL'yi buldum!"</em> dedi. Gelin onun yaptığı hamleleri geriye doğru açalım:</p>
+
+      <div class="diagram">
+        <div class="diag-row">
+          <span class="box-pill">23 TL (Hedef)</span>
+        </div>
+        <div style="font-size:12.5px; color:var(--muted); font-weight:700;">↓ 2. hamleyi geri aç (iki sayının toplamı)</div>
+        <div class="diag-row">
+          <span class="box-pill">[ 1. Kutu ]</span>
+          <strong>+</strong>
+          <span class="box-pill">[ 2. Kutu ]</span>
+        </div>
+        <div style="font-size:12.5px; color:var(--muted); font-weight:700;">↓ 1. hamleyi geri aç (her kutu en fazla 2 eski banknot)</div>
+        <div class="diag-row">
+          <span class="box-pill ok">(Eski + Eski)</span>
+          <strong>+</strong>
+          <span class="box-pill ok">(Eski + Eski)</span>
+          <strong>=</strong>
+          <span class="box-pill">En Fazla 4 Eski Banknot!</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-box">
+      <h3>Adım 2: "İhtiyaç mı Büyük, Kapasite mi?" (İşte Budama!)</h3>
+      <ul>
+        <li>23 TL'yi kasamızdaki <code>(1, 2, 4, 8)</code> banknotlarıyla <strong>en az kaç banknot</strong> kullanarak oluşturabiliriz?</li>
+        <li><code>8 + 8 + 4 + 2 + 1 = 23</code> → <strong>En az 5 banknot!</strong></li>
+      </ul>
+      <div class="callout-err">
+        <strong>4 kutuluk kapasitemiz var ama 23 TL en az 5 banknot istiyor → ASLA SIĞMAZ!</strong><br>
+        Bilgisayar <em>"Bu yoldan 100 farklı toplama denesem de hiçbiri 4 banknota sığmayacak"</em> deyip o dalı <strong>anında kesip atar (BUDAMA)</strong>!
+      </div>
+    </div>
+
+    <div class="step-box">
+      <h3>Adım 3: Tek Sayıda Neden 4 Değil 3 Banknot? (15 TL Örneği)</h3>
+      <ul>
+        <li>2 hamlede <strong>4 banknota</strong> ulaşmanın tek yolu, son hamlede aynı yeni sayıyı kendisiyle toplamaktır: <code>(2 banknot) + (aynı 2 banknot) = ÇİFT SAYI</code>.</li>
+        <li>Ama <strong>15 TEK SAYI!</strong> Son hamlede aynı sayıyı iki kez toplayamayız; biri yeni sayı (<code>2 banknot</code>), diğeri eski kasadan (<code>1 banknot</code>) olmak zorundadır: <strong><code>2 + 1 = En fazla 3 banknot!</code></strong></li>
+      </ul>
+      <div class="callout-err">
+        <strong>Kasa <code>[1, 2, 4, 8]</code> ise:</strong> <code>15 = 8 + 4 + 2 + 1</code> → <strong>4 banknot gerekir &gt; 3 yer → BUDANDI!</strong>
+      </div>
+      <div class="callout-ok">
+        <strong>Kasa <code>[1, 2, 4, 5]</code> ise:</strong> <code>15 = 5 + 5 + 5</code> → <strong>3 banknot ≤ 3 yer → GEÇTİ!</strong><br>
+        <em>(Gerçekten de 2 hamlede çıkar: 1. hamle <code>5 + 5 = 10</code>, 2. hamle <code>10 + 5 = 15</code>!)</em>
+      </div>
+    </div>
+
+    <div class="callout-primary">
+      <strong>Tahtada Kalacak Tek Cümlelik Özet:</strong><br>
+      <strong>Kalan hamle sayısı</strong> bize <em>"kasadan en fazla kaç banknot birleştirebileceğimizi"</em> (<strong>kapasiteyi</strong>), <strong>en az para sayısı</strong> ise <em>"hedefin kasadan en az kaç banknot istediğini"</em> (<strong>ihtiyacı</strong>) söyler. <strong>İhtiyaç &gt; Kapasite</strong> olduğu an çözüm imkânsızdır → <strong>Dal budanır!</strong>
+    </div>
+  </div>
+
+  <!-- ==================== BÖLÜM 2 ==================== -->
+  <div class="card">
+    <div class="question-bubble">
+      <span class="who">Öğretmen / Öğrenci Kritik Sorusu</span>
+      "<code>8 + 8 + 4 + 2 + 1 = 23</code> → Bu 23 için parçalanıştı ama bizim elimizde zaten 1-2-4-8 vardı, daha sonra bunlar ile yapacağımız 2 hamle kaldı. Neden 23'ün toplamlarına bakıyoruz?"
+    </div>
+
+    <h2>2. Kalan 2 Hamleyi Somut Yazalım: Neden 23'ün Toplamlarına Bakıyoruz?</h2>
+    <p>
+      Elimizde şu an sadece <code>{1, 2, 4, 8}</code> var ve <strong>2 hamle</strong> sonra <strong>23</strong>'e ulaşmak istiyoruz.
+    </p>
+
+    <h3>1. Hamlede Ne Yapabiliriz?</h3>
+    <p>
+      Elimizdeki <code>{1, 2, 4, 8}</code>'den ikisini toplayıp yeni bir <strong><code>X</code></strong> sayısı üretiriz (örneğin <code>X = 8 + 8 = 16</code>, <code>X = 8 + 4 = 12</code> veya <code>X = 8 + 2 = 10</code>). Hangi ikisini seçersek seçelim, <strong><code>X</code> sayısı aslında <code>{1, 2, 4, 8}</code> içinden 2 sayının toplamıdır.</strong>
+    </p>
+
+    <h3>2. Hamlede (Son Hamle) Ne Yapabiliriz?</h3>
+    <p>Şimdi elimizde <code>{1, 2, 4, 8, X}</code> var. Bunlardan ikisini toplayıp <strong>23</strong>'ü elde etmemiz gerekir. Sadece <strong>3 ihtimal</strong> vardır:</p>
+
+    <div class="cases-grid">
+      <div class="case-card">
+        <div class="c-head">1. İhtimal: (eski) + (eski) = 23</div>
+        <div><code>{1, 2, 4, 8}</code>'den <strong>2 sayının toplamı</strong></div>
+      </div>
+      <div class="case-card">
+        <div class="c-head">2. İhtimal: X + (eski) = 23</div>
+        <div><code>(eski + eski) + (eski)</code> → <strong>3 sayının toplamı</strong></div>
+      </div>
+      <div class="case-card">
+        <div class="c-head">3. İhtimal: X + X = 23</div>
+        <div><code>(eski + eski) + (eski + eski)</code> → <strong>4 sayının toplamı</strong></div>
+      </div>
+    </div>
+
+    <div class="callout-primary">
+      <strong>İşte Bu Yüzden 23'ün Toplamlarına Bakıyoruz:</strong><br>
+      Kalan 2 hamlede <strong><code>X</code> yerine ne seçerseniz seçin</strong>, 2. hamlede 23'e ulaşabilmenin <strong>zorunlu şartı</strong> şudur: <strong>23 sayısı, <code>{1, 2, 4, 8}</code> kümesinden en fazla 4 sayının toplamı olarak yazılabilmelidir!</strong>
+    </div>
+
+    <p>
+      Test edelim: <code>8 + 8 + 4 + 2 = 22</code> <em>(yetmedi)</em>, <code>8 + 8 + 8 = 24</code> <em>(geçti)</em>. <code>{1, 2, 4, 8}</code> ile 23'ü yazmanın <strong>en az terimli</strong> yolu <code>8 + 8 + 4 + 2 + 1 = 23</code> yani <strong>5 terimdir</strong>. 4 terimle 23 yazılamadığına göre, 1. hamlede <code>X</code>'i ne seçerseniz seçin 2. hamlede 23'ün çıkmayacağı <strong>hiç denemeden matematiksel olarak garantidir!</strong>
+    </p>
+
+    <!-- İnteraktif Sınıf Deneme Kutusu -->
+    <div class="try-box">
+      <h3 style="margin-top:0;">🧪 Sınıfta Canlı Deneyin: 1. Hamlede Hangi <code>X</code>'i Seçerseniz Seçin 23 Çıkar mı?</h3>
+      <p style="font-size:13px; color:var(--muted); margin-bottom:6px;">
+        Kasamız <code>{1, 2, 4, 8}</code>. 1. hamlede üretebileceğiniz herhangi bir <code>X</code> değerine tıklayın ve 2. hamlede 23'e ulaşılıp ulaşılamadığını görün:
+      </p>
+      <div class="x-btns" id="xButtons"></div>
+      <div class="try-result" id="tryResult">Yukarıdan bir 1. hamle (<code>X</code>) seçin.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const base = [1, 2, 4, 8];
+const choices = [
+  { x: 16, expr: '8 + 8' },
+  { x: 12, expr: '8 + 4' },
+  { x: 10, expr: '8 + 2' },
+  { x: 9,  expr: '8 + 1' },
+  { x: 6,  expr: '4 + 2' },
+  { x: 5,  expr: '4 + 1' },
+  { x: 3,  expr: '2 + 1' }
+];
+
+const xButtons = document.getElementById('xButtons');
+const tryResult = document.getElementById('tryResult');
+
+function testX(ch, btnEl) {
+  document.querySelectorAll('.x-btn').forEach(b => b.classList.remove('active'));
+  btnEl.classList.add('active');
+  const set = [...base, ch.x];
+  const need = 23 - ch.x;
+  const closestPairs = [];
+  for (let i = 0; i < set.length; i++) {
+    for (let j = i; j < set.length; j++) {
+      const s = set[i] + set[j];
+      if (Math.abs(s - 23) <= 3) {
+        closestPairs.push(`${set[i]} + ${set[j]} = ${s}`);
+      }
+    }
+  }
+  tryResult.innerHTML =
+    `<strong>1. Hamle:</strong> <code>X = ${ch.expr} = ${ch.x}</code> → Yeni kasa: <code>{1, 2, 4, 8, ${ch.x}}</code><br>` +
+    `<strong>2. Hamle kontrolü:</strong> <code>${ch.x}</code> ile 23'ü bulmak için kasada <code>23 − ${ch.x} = ${need}</code> olması gerekir — <strong>YOK!</strong><br>` +
+    `<strong>En yakın 2. hamle toplamları:</strong> ${closestPairs.length ? closestPairs.join(', ') : '23\'e yakın bile değil!'}<br>` +
+    `<span style="color:var(--err); font-weight:700;">✗ 23 bulunamadı!</span> İşte parça sınırı (5 &gt; 4), bu 7 ihtimalin hiçbirini tek tek denemeden hepsini tek seferde eler.`;
+}
+
+choices.forEach((ch, idx) => {
+  const b = document.createElement('button');
+  b.className = 'x-btn';
+  b.textContent = `X = ${ch.x} (${ch.expr})`;
+  b.onclick = () => testX(ch, b);
+  xButtons.appendChild(b);
+  if (idx === 0) testX(ch, b);
+});
+
+document.getElementById('btnTheme').onclick = () => {
+  const dark = document.body.classList.toggle('dark');
+  document.getElementById('btnTheme').textContent = dark ? '☀ Gündüz Modu' : '☾ Gece Modu';
+};
+</script>
+</body>
+</html>
