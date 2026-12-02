@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GeoKeşif — Dönüşüm Tabanlı Otomatik Eşlik & Benzerlik Keşif Motoru</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #1d4ed8;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --purple: #7c3aed;
+    --purple-bg: #ede9fe;
+  }
+  body.dark {
+    --bg: #0b1220;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #60a5fa;
+    --ok: #4ade80;
+    --ok-bg: #052e16;
+    --purple: #a78bfa;
+    --purple-bg: #2e1065;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+    color: #fff;
+    font-weight: 900;
+    font-size: 13px;
+    padding: 5px 10px;
+    border-radius: 8px;
+  }
+  header h1 { margin: 0; font-size: 15.5px; font-weight: 800; }
+  header p { margin: 0; font-size: 11.5px; color: var(--muted); }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn.active, .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .workspace {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    flex: 1;
+    min-height: 0;
+  }
+  aside {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 11px;
+  }
+  .card-h {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    color: var(--primary);
+    margin: 0 0 7px 0;
+  }
+  .preset-grid { display: grid; grid-template-columns: 1fr; gap: 5px; }
+  .hyp-list { display: flex; flex-direction: column; gap: 7px; }
+  .hyp-item {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: 0.15s;
+    text-align: left;
+  }
+  .hyp-item:hover { border-color: var(--primary); }
+  .hyp-item.active {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.18);
+  }
+  .hyp-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-weight: 800;
+    font-size: 13px;
+    margin-bottom: 3px;
+  }
+  .pill {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .pill-eq { background: var(--ok-bg); color: var(--ok); }
+  .pill-sim { background: var(--purple-bg); color: var(--purple); }
+  .hyp-meta { font-size: 11.5px; color: var(--muted); line-height: 1.38; }
+
+  .canvas-wrap { position: relative; width: 100%; height: 100%; background: var(--bg); }
+  canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+  canvas:active { cursor: grabbing; }
+  .hud {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    pointer-events: none;
+  }
+  .hud-chip {
+    background: rgba(15, 23, 42, 0.82);
+    color: #f8fafc;
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 11.8px;
+    font-weight: 600;
+  }
+  @media (max-width: 920px) {
+    body { height: auto; overflow: auto; }
+    .workspace { grid-template-columns: 1fr; }
+    .canvas-wrap { height: 56vh; min-height: 360px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo">GeoKeşif</div>
+    <div>
+      <h1>Dönüşüm Tabanlı Otomatik Eşlik &amp; Benzerlik Keşif Motoru (Prototip)</h1>
+      <p>20 rastgele konumda şekli tarar → tesadüfleri eler → sabit dönüşümlü teorem adaylarını otomatik bulur ve canlandırır</p>
+    </div>
+  </div>
+  <div style="display:flex; gap:7px;">
+    <button class="btn btn-primary" id="btnReplay">▶ Dönüşümü Canlandır</button>
+    <button class="btn" id="btnTheme">☾ Gece Modu</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside>
+    <div class="card">
+      <div class="card-h">1. Parametrik Geometrik Kurgu Seç</div>
+      <div class="preset-grid">
+        <button class="btn active" id="pSquares">İki Dış Kareli Üçgen (ABDE ve BCFG + Merkezler)</button>
+        <button class="btn" id="pEquil">İki Dış Eşkenar Üçgen (Napoleon Tipi: ABD ve BCE)</button>
+        <button class="btn" id="pRight">Dik Üçgen ve Yükseklik Ayağı (ABC + H + Orta Noktalar)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">2. Otomatik Keşif Motoru (Sıfır Ön Bilgi!)</div>
+      <button class="btn btn-primary" style="width:100%; margin-bottom:7px;" id="btnDiscover">🔍 20 Rastgele Konumda Tara ve Teorem Adaylarını Bul</button>
+      <div id="scanStats" style="font-size:11.5px; color:var(--muted); line-height:1.4;"></div>
+    </div>
+
+    <div class="card" style="flex:1;">
+      <div class="card-h">3. Keşfedilen Teorem Adayları (20/20 Doğrulananlar)</div>
+      <div class="hyp-list" id="hypList"></div>
+    </div>
+  </aside>
+
+  <div class="canvas-wrap">
+    <canvas id="cv"></canvas>
+    <div class="hud">
+      <div class="hud-chip" id="hudLeft">🖱 Mavi serbest köşeleri (A, B, C) sürükleyebilirsiniz!</div>
+      <div class="hud-chip" id="hudRight">Bir hipotez seçin → Dönüşüm canlı oynatılır</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ---------- COMPLEX NUMBER & 2D SIMILARITY MATH ----------
+const cAdd = (a, b) => ({ x: a.x + b.x, y: a.y + b.y });
+const cSub = (a, b) => ({ x: a.x - b.x, y: a.y - b.y });
+const cMul = (a, b) => ({ x: a.x * b.x - a.y * b.y, y: a.x * b.y + a.y * b.x });
+const cConj = (a) => ({ x: a.x, y: -a.y });
+const cAbs = (a) => Math.hypot(a.x, a.y);
+const cDiv = (a, b) => {
+  const d = b.x * b.x + b.y * b.y;
+  return { x: (a.x * b.x + a.y * b.y) / d, y: (a.y * b.x - a.x * b.y) / d };
+};
+const rotPt = (p, o, rad) => {
+  const dx = p.x - o.x, dy = p.y - o.y;
+  const c = Math.cos(rad), s = Math.sin(rad);
+  return { x: o.x + dx * c - dy * s, y: o.y + dx * s + dy * c };
+};
+const midPt = (a, b) => ({ x: 0.5 * (a.x + b.x), y: 0.5 * (a.y + b.y) });
+const triArea = (a, b, c) => Math.abs((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)) * 0.5;
+
+// Compute exact similarity mapping (p0,p1,p2) -> (q0,q1,q2) if it exists!
+function matchTriangles(P, Q) {
+  const dP = [cAbs(cSub(P[0], P[1])), cAbs(cSub(P[1], P[2])), cAbs(cSub(P[2], P[0]))];
+  const dQ = [cAbs(cSub(Q[0], Q[1])), cAbs(cSub(Q[1], Q[2])), cAbs(cSub(Q[2], Q[0]))];
+  if (Math.min(...dP) < 1e-3 || Math.min(...dQ) < 1e-3) return null;
+
+  const r0 = dQ[0] / dP[0], r1 = dQ[1] / dP[1], r2 = dQ[2] / dP[2];
+  const tol = 1e-3;
+  if (Math.abs(r0 - r1) > tol * Math.max(1, r0) || Math.abs(r1 - r2) > tol * Math.max(1, r1)) return null;
+
+  const k = (r0 + r1 + r2) / 3;
+  // Determine direct (orientation-preserving) vs indirect (reflection)
+  const crossP = (P[1].x - P[0].x) * (P[2].y - P[0].y) - (P[1].y - P[0].y) * (P[2].x - P[0].x);
+  const crossQ = (Q[1].x - Q[0].x) * (Q[2].y - Q[0].y) - (Q[1].y - Q[0].y) * (Q[2].x - Q[0].x);
+  const direct = (crossP * crossQ) > 0;
+
+  if (direct) {
+    // q = a * p + b
+    const a = cDiv(cSub(Q[1], Q[0]), cSub(P[1], P[0]));
+    const b = cSub(Q[0], cMul(a, P[0]));
+    const angleDeg = ((Math.atan2(a.y, a.x) * 180 / Math.PI) % 360 + 360) % 360;
+    // Fixed point (center) O = b / (1 - a) if a != 1
+    const oneMinusA = { x: 1 - a.x, y: -a.y };
+    const center = cAbs(oneMinusA) > 1e-4 ? cDiv(b, oneMinusA) : null;
+    return { direct: true, k, angleDeg, a, b, center };
+  } else {
+    // q = a * conj(p) + b
+    const a = cDiv(cSub(Q[1], Q[0]), cConj(cSub(P[1], P[0])));
+    const b = cSub(Q[0], cMul(a, cConj(P[0])));
+    return { direct: false, k, angleDeg: null, a, b, center: null };
+  }
+}
+
+// ---------- PARAMETRIC CONSTRUCTIONS ----------
+const CONSTRUCTIONS = {
+  squares: {
+    name: 'İki Dış Kareli Üçgen',
+    freeInit: { A: { x: -2.2, y: -0.6 }, B: { x: -0.2, y: 1.5 }, C: { x: 2.5, y: -0.8 } },
+    build(free) {
+      const { A, B, C } = free;
+      // Square ABDE outward on AB (rotate B-A by +90 around A/B)
+      const D = rotPt(B, A, Math.PI / 2);
+      const E = rotPt(A, B, -Math.PI / 2);
+      // Square BCFG outward on BC
+      const F = rotPt(C, B, Math.PI / 2);
+      const G = rotPt(B, C, -Math.PI / 2);
+      const O1 = midPt(A, E);
+      const O2 = midPt(B, G);
+      const pts = { A, B, C, D, E, F, G, O1, O2 };
+      const segs = [
+        ['A','B'], ['B','C'], ['C','A'],
+        ['A','D'], ['D','E'], ['E','B'],
+        ['B','F'], ['F','G'], ['G','C'],
+        ['A','F'], ['D','C'], ['O1','O2']
+      ];
+      return { pts, segs };
+    }
+  },
+  equil: {
+    name: 'İki Dış Eşkenar Üçgen',
+    freeInit: { A: { x: -2.3, y: -0.7 }, B: { x: -0.1, y: 1.4 }, C: { x: 2.6, y: -0.9 } },
+    build(free) {
+      const { A, B, C } = free;
+      const D = rotPt(B, A, Math.PI / 3);
+      const E = rotPt(C, B, Math.PI / 3);
+      const M1 = midPt(A, D), M2 = midPt(B, E);
+      const pts = { A, B, C, D, E, M1, M2 };
+      const segs = [
+        ['A','B'], ['B','C'], ['C','A'],
+        ['A','D'], ['D','B'], ['B','E'], ['E','C'],
+        ['A','E'], ['D','C']
+      ];
+      return { pts, segs };
+    }
+  },
+  right: {
+    name: 'Dik Üçgen ve Yükseklik Ayağı',
+    freeInit: { A: { x: -3.2, y: -1.1 }, C: { x: 3.2, y: -1.1 }, B: { x: -1.1, y: 1.9 } },
+    build(free) {
+      const { A, C } = free;
+      // Project B onto circle with diameter AC so angle ABC = 90°!
+      const O = midPt(A, C);
+      const R = cAbs(cSub(A, C)) / 2;
+      const dir = cSub(free.B, O);
+      const len = cAbs(dir) || 1;
+      const B = { x: O.x + (dir.x / len) * R, y: O.y + (dir.y / len) * R };
+      // Foot H of altitude from B to AC
+      const ac = cSub(C, A);
+      const t = ((B.x - A.x) * ac.x + (B.y - A.y) * ac.y) / (ac.x * ac.x + ac.y * ac.y);
+      const H = { x: A.x + t * ac.x, y: A.y + t * ac.y };
+      const M = midPt(A, B), N = midPt(B, C);
+      const pts = { A, B, C, H, M, N, O };
+      const segs = [
+        ['A','B'], ['B','C'], ['C','A'], ['B','H'], ['M','N'], ['M','H'], ['N','H']
+      ];
+      return { pts, segs };
+    }
+  }
+};
+
+const PERMS = [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
+
+// ---------- MULTI-CONFIGURATION AUTOMATIC DISCOVERY ENGINE ----------
+function runDiscovery(presetKey) {
+  const cfg = CONSTRUCTIONS[presetKey];
+  const N_TRIALS = 20;
+  const samples = [];
+  // Deterministic pseudo-random generator for reproducible 20 configs
+  let seed = 1337;
+  const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+  for (let t = 0; t < N_TRIALS; t++) {
+    const f = {};
+    for (const k of Object.keys(cfg.freeInit)) {
+      f[k] = { x: -3 + rand() * 6, y: -2.2 + rand() * 4.4 };
+    }
+    samples.push(cfg.build(f).pts);
+  }
+
+  const names = Object.keys(samples[0]);
+  // Generate all non-degenerate triangles in sample 0
+  const tris = [];
+  for (let i = 0; i < names.length; i++) {
+    for (let j = i + 1; j < names.length; j++) {
+      for (let k = j + 1; k < names.length; k++) {
+        const a = names[i], b = names[j], c = names[k];
+        if (triArea(samples[0][a], samples[0][b], samples[0][c]) > 0.08) {
+          tris.push([a, b, c]);
+        }
+      }
+    }
+  }
+
+  const discovered = [];
+  let testedPairs = 0;
+
+  for (let i = 0; i < tris.length; i++) {
+    for (let j = i + 1; j < tris.length; j++) {
+      const T1 = tris[i], T2 = tris[j];
+      testedPairs++;
+
+      for (const perm of PERMS) {
+        const Qnames = [T2[perm[0]], T2[perm[1]], T2[perm[2]]];
+        // Quick filter on sample 0
+        const m0 = matchTriangles(T1.map(n => samples[0][n]), Qnames.map(n => samples[0][n]));
+        if (!m0) continue;
+
+        // Verify across ALL 20 random configurations!
+        let okAll = true;
+        let sameK = true, sameAng = true;
+        let centerName = null;
+        if (m0.center) {
+          for (const nm of names) {
+            if (cAbs(cSub(m0.center, samples[0][nm])) < 1e-2) { centerName = nm; break; }
+          }
+        }
+
+        for (let s = 1; s < N_TRIALS; s++) {
+          const ms = matchTriangles(T1.map(n => samples[s][n]), Qnames.map(n => samples[s][n]));
+          if (!ms || ms.direct !== m0.direct) { okAll = false; break; }
+          if (Math.abs(ms.k - m0.k) > 2e-3) sameK = false;
+          if (m0.direct) {
+            let da = Math.abs(ms.angleDeg - m0.angleDeg);
+            da = Math.min(da, 360 - da);
+            if (da > 0.3) sameAng = false;
+            if (centerName && (!ms.center || cAbs(cSub(ms.center, samples[s][centerName])) > 2e-2)) {
+              centerName = null;
+            }
+          }
+        }
+
+        if (okAll) {
+          const isCongruent = sameK && Math.abs(m0.k - 1) < 2e-3;
+          // Prioritize interesting non-trivial theorems (not just sub-triangles of same square)
+          let score = 0;
+          if (isCongruent) score += 30;
+          if (sameK && !isCongruent) score += 22;
+          if (m0.direct && sameAng) score += 15;
+          if (centerName) score += 15;
+          // Prefer triangles using free vertices A, B, C
+          const freeCount = [...new Set([...T1, ...Qnames])].filter(x => ['A','B','C'].includes(x)).length;
+          score += freeCount * 6;
+
+          discovered.push({
+            T1, T2: Qnames,
+            isCongruent,
+            direct: m0.direct,
+            sameK, k: m0.k,
+            sameAng, angleDeg: m0.angleDeg,
+            centerName,
+            score
+          });
+          break; // found valid permutation for (T1, T2)
+        }
+      }
+    }
+  }
+
+  discovered.sort((a, b) => b.score - a.score);
+  return { discovered: discovered.slice(0, 12), totalFound: discovered.length, testedPairs, triCount: tris.length };
+}
+
+// ---------- INTERACTIVE CANVAS & ANIMATION ----------
+let currentPreset = 'squares';
+let freePts = JSON.parse(JSON.stringify(CONSTRUCTIONS.squares.freeInit));
+let hypotheses = [];
+let activeHyp = null;
+let animT = 0;
+let animRunning = false;
+let draggingKey = null;
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+function getTransform() {
+  const rect = cv.parentElement.getBoundingClientRect();
+  const W = rect.width, H = rect.height;
+  const scale = Math.min(W, H) / 11.5;
+  return { W, H, scale, cx: W / 2, cy: H / 2 };
+}
+
+function toScreen(p, tr) { return [tr.cx + p.x * tr.scale, tr.cy - p.y * tr.scale]; }
+function toWorld(sx, sy, tr) { return { x: (sx - tr.cx) / tr.scale, y: (tr.cy - sy) / tr.scale }; }
+
+function draw() {
+  const rect = cv.parentElement.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.max(300, rect.width * dpr);
+  cv.height = Math.max(300, rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const tr = getTransform();
+  const dark = document.body.classList.contains('dark');
+
+  ctx.fillStyle = dark ? '#0b1220' : '#f8fafc';
+  ctx.fillRect(0, 0, tr.W, tr.H);
+
+  // Grid
+  ctx.strokeStyle = dark ? '#1e293b' : '#e2e8f0';
+  ctx.lineWidth = 1;
+  for (let gx = -8; gx <= 8; gx++) {
+    const [sx] = toScreen({ x: gx, y: 0 }, tr);
+    ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, tr.H); ctx.stroke();
+  }
+  for (let gy = -6; gy <= 6; gy++) {
+    const [, sy] = toScreen({ x: 0, y: gy }, tr);
+    ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(tr.W, sy); ctx.stroke();
+  }
+
+  const { pts, segs } = CONSTRUCTIONS[currentPreset].build(freePts);
+
+  // Segments
+  ctx.strokeStyle = dark ? '#64748b' : '#94a3b8';
+  ctx.lineWidth = 1.8;
+  for (const [a, b] of segs) {
+    const [x1, y1] = toScreen(pts[a], tr);
+    const [x2, y2] = toScreen(pts[b], tr);
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+  }
+
+  // Highlight active hypothesis triangles + live animated interpolation!
+  if (activeHyp) {
+    const P = activeHyp.T1.map(nm => pts[nm]);
+    const Q = activeHyp.T2.map(nm => pts[nm]);
+
+    // Source triangle (blue)
+    drawTri(P, 'rgba(37,99,235,0.22)', '#2563eb', 2.6, tr);
+    // Target triangle (green)
+    drawTri(Q, 'rgba(22,163,74,0.22)', '#16a34a', 2.6, tr);
+
+    // Animated morphing triangle (amber)
+    const m = matchTriangles(P, Q);
+    if (m) {
+      const t = 0.5 - 0.5 * Math.cos(Math.min(1, animT) * Math.PI); // smooth easeInOut
+      let M;
+      if (m.direct && m.center) {
+        // Pure spiral similarity around center O!
+        let ang = m.angleDeg;
+        if (ang > 180) ang -= 360;
+        const rad = (ang * Math.PI / 180) * t;
+        const sc = Math.pow(m.k, t);
+        M = P.map(p => {
+          const v = cSub(p, m.center);
+          const vr = rotPt(v, { x: 0, y: 0 }, rad);
+          return { x: m.center.x + vr.x * sc, y: m.center.y + vr.y * sc };
+        });
+        // Draw transformation center ring
+        const [ox, oy] = toScreen(m.center, tr);
+        ctx.beginPath(); ctx.arc(ox, oy, 10, 0, Math.PI * 2);
+        ctx.strokeStyle = '#d97706'; ctx.lineWidth = 2.5; ctx.stroke();
+      } else {
+        M = P.map((p, idx) => ({ x: p.x + (Q[idx].x - p.x) * t, y: p.y + (Q[idx].y - p.y) * t }));
+      }
+      drawTri(M, 'rgba(245,158,11,0.34)', '#d97706', 2.8, tr);
+    }
+  }
+
+  // Points & labels
+  const freeKeys = Object.keys(CONSTRUCTIONS[currentPreset].freeInit);
+  for (const [nm, p] of Object.entries(pts)) {
+    const [sx, sy] = toScreen(p, tr);
+    const isFree = freeKeys.includes(nm);
+    ctx.beginPath();
+    ctx.arc(sx, sy, isFree ? 6.5 : 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = isFree ? '#2563eb' : (dark ? '#e2e8f0' : '#0f172a');
+    ctx.fill();
+    if (isFree) {
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    ctx.font = 'bold 12.5px Segoe UI, sans-serif';
+    ctx.fillStyle = dark ? '#f8fafc' : '#0f172a';
+    ctx.fillText(nm, sx + 8, sy - 7);
+  }
+}
+
+function drawTri(verts, fill, stroke, lw, tr) {
+  ctx.beginPath();
+  verts.forEach((p, idx) => {
+    const [x, y] = toScreen(p, tr);
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.stroke();
+}
+
+function renderHypList() {
+  const list = document.getElementById('hypList');
+  list.innerHTML = '';
+  hypotheses.forEach((h, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'hyp-item' + (activeHyp === h ? ' active' : '');
+    const sym = h.isCongruent ? '≅' : '∼';
+    const badge = h.isCongruent ? '<span class="pill pill-eq">EŞLİK (k=1)</span>' : `<span class="pill pill-sim">BENZERLİK</span>`;
+    let desc = '';
+    if (h.direct) {
+      const angTxt = h.sameAng ? `${Math.round(h.angleDeg)}° sabit dönme` : 'değişken açı';
+      const kTxt = h.sameK ? `k = ${h.k.toFixed(3)} sabit` : 'değişken oran';
+      const cTxt = h.centerName ? `Merkez: <strong>${h.centerName}</strong>` : 'Dinamik merkez';
+      desc = `Doğrudan dönüşüm • ${angTxt} • ${kTxt} • ${cTxt}`;
+    } else {
+      const kTxt = h.sameK ? `k = ${h.k.toFixed(3)} sabit` : 'değişken oran';
+      desc = `Yansımalı dönüşüm • ${kTxt}`;
+    }
+    btn.innerHTML = `<div class="hyp-top"><span>△${h.T1.join('')} ${sym} △${h.T2.join('')}</span>${badge}</div>
+      <div class="hyp-meta">${desc} <span style="color:var(--ok); font-weight:700;">(20/20 doğrulandı)</span></div>`;
+    btn.onclick = () => {
+      activeHyp = h;
+      animT = 0;
+      animRunning = true;
+      document.getElementById('hudRight').textContent = `Canlandırma: △${h.T1.join('')} ${sym} △${h.T2.join('')}`;
+      renderHypList();
+    };
+    list.appendChild(btn);
+  });
+}
+
+function triggerDiscovery() {
+  const res = runDiscovery(currentPreset);
+  hypotheses = res.discovered;
+  document.getElementById('scanStats').innerHTML =
+    `<strong>${res.triCount}</strong> üçgen, <strong>${res.testedPairs}</strong> çift × 6 eşleştirme 20 rastgele konumda tarandı → <strong>${res.totalFound}</strong> genel teorem adayı keşfedildi (en öne çıkan ${hypotheses.length} tanesi listelendi).`;
+  activeHyp = hypotheses[0] || null;
+  animT = 0;
+  animRunning = !!activeHyp;
+  renderHypList();
+  draw();
+}
+
+function selectPreset(key, btnId) {
+  currentPreset = key;
+  freePts = JSON.parse(JSON.stringify(CONSTRUCTIONS[key].freeInit));
+  ['pSquares', 'pEquil', 'pRight'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(btnId).classList.add('active');
+  triggerDiscovery();
+}
+
+// Dragging free vertices
+cv.addEventListener('pointerdown', (e) => {
+  const rect = cv.getBoundingClientRect();
+  const tr = getTransform();
+  const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+  for (const [nm, p] of Object.entries(freePts)) {
+    const [sx, sy] = toScreen(p, tr);
+    if (Math.hypot(mx - sx, my - sy) < 16) { draggingKey = nm; break; }
+  }
+});
+window.addEventListener('pointermove', (e) => {
+  if (!draggingKey) return;
+  const rect = cv.getBoundingClientRect();
+  const tr = getTransform();
+  freePts[draggingKey] = toWorld(e.clientX - rect.left, e.clientY - rect.top, tr);
+  draw();
+});
+window.addEventListener('pointerup', () => { draggingKey = null; });
+
+document.getElementById('pSquares').onclick = () => selectPreset('squares', 'pSquares');
+document.getElementById('pEquil').onclick = () => selectPreset('equil', 'pEquil');
+document.getElementById('pRight').onclick = () => selectPreset('right', 'pRight');
+document.getElementById('btnDiscover').onclick = triggerDiscovery;
+document.getElementById('btnReplay').onclick = () => { animT = 0; animRunning = true; };
+document.getElementById('btnTheme').onclick = () => {
+  const dark = document.body.classList.toggle('dark');
+  document.getElementById('btnTheme').textContent = dark ? '☀ Gündüz Modu' : '☾ Gece Modu';
+  draw();
+};
+
+function loop() {
+  if (animRunning) {
+    animT += 0.015;
+    if (animT >= 1) { animT = 1; animRunning = false; }
+    draw();
+  }
+  requestAnimationFrame(loop);
+}
+window.addEventListener('resize', draw);
+triggerDiscovery();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
