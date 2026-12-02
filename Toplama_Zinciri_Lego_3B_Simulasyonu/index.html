@@ -53,16 +53,12 @@
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 18px;
+    padding: 9px 16px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
+  .brand { display: flex; align-items: center; gap: 10px; }
   .lego-badge {
     background: #dc2626;
     color: #fff;
@@ -73,84 +69,68 @@
     letter-spacing: 0.6px;
     box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22);
   }
-  header h1 {
-    margin: 0;
-    font-size: 16px;
-    font-weight: 800;
-    color: var(--text);
-  }
-  header p {
-    margin: 0;
-    font-size: 12px;
-    color: var(--muted);
-  }
-  .header-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
+  header h1 { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--text); }
+  header p { margin: 0; font-size: 11.5px; color: var(--muted); }
+  .header-actions { display: flex; gap: 7px; flex-wrap: wrap; }
   .btn {
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text);
-    padding: 6px 11px;
+    padding: 6px 10px;
     border-radius: 8px;
-    font-size: 12.5px;
+    font-size: 12px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s ease;
   }
-  .btn:hover { border-color: var(--primary); color: var(--primary); }
-  .btn-primary {
-    background: var(--primary);
-    color: #fff;
-    border-color: var(--primary);
-  }
-  .btn-primary:hover { filter: brightness(1.08); color: #fff; }
+  .btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); color: #fff; }
+  .btn-ok { background: #16a34a; color: #fff; border-color: #15803d; }
+  .btn-ok:hover:not(:disabled) { filter: brightness(1.08); color: #fff; }
+  .btn-warn { background: #d97706; color: #fff; border-color: #b45309; }
+  .btn-warn:hover:not(:disabled) { filter: brightness(1.08); color: #fff; }
 
   .workspace {
     display: grid;
-    grid-template-columns: 350px 1fr;
+    grid-template-columns: 365px 1fr;
     flex: 1;
     min-height: 0;
   }
   aside {
     background: var(--surface);
     border-right: 1px solid var(--border);
-    padding: 14px;
+    padding: 12px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
   .panel-card {
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 11px 12px;
+    padding: 10px 11px;
   }
   .panel-title {
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 800;
     text-transform: uppercase;
     letter-spacing: 0.5px;
     color: var(--primary-dark);
-    margin: 0 0 8px 0;
+    margin: 0 0 7px 0;
   }
-  .scenario-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
+  .scenario-grid { display: grid; grid-template-columns: 1fr; gap: 5px; }
   .scenario-btn {
     text-align: left;
-    padding: 8px 10px;
+    padding: 7px 9px;
     border-radius: 8px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
     cursor: pointer;
-    font-size: 12px;
+    font-size: 11.8px;
     transition: 0.15s;
     display: flex;
     justify-content: space-between;
@@ -163,7 +143,7 @@
     box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.18);
   }
   .pill {
-    font-size: 10.5px;
+    font-size: 10px;
     font-weight: 800;
     padding: 2px 7px;
     border-radius: 999px;
@@ -172,109 +152,124 @@
   .pill-err { background: var(--err-bg); color: var(--err); }
   .pill-ok { background: var(--ok-bg); color: var(--ok); }
 
-  .form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  label {
-    display: block;
-    font-size: 11.5px;
-    font-weight: 700;
-    color: var(--muted);
-    margin-bottom: 3px;
-  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 7px; }
+  label { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-bottom: 3px; }
   input[type="number"], input[type="text"], select {
     width: 100%;
-    padding: 6px 8px;
+    padding: 5px 8px;
     border-radius: 7px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 600;
   }
-  .metrics {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
   .metric {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 8px 9px;
+    padding: 7px 8px;
   }
-  .metric .k { font-size: 11px; color: var(--muted); font-weight: 600; }
-  .metric .v { font-size: 16px; font-weight: 800; margin-top: 2px; }
+  .metric .k { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+  .metric .v { font-size: 15px; font-weight: 800; margin-top: 2px; }
   .verdict-box {
     border-radius: 10px;
-    padding: 10px 12px;
-    font-size: 12.5px;
-    line-height: 1.45;
+    padding: 9px 11px;
+    font-size: 12px;
+    line-height: 1.42;
     font-weight: 600;
     border: 1.5px solid transparent;
   }
-  .verdict-ok {
-    background: var(--ok-bg);
-    color: var(--ok);
-    border-color: var(--ok);
+  .verdict-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .verdict-err { background: var(--err-bg); color: var(--err); border-color: var(--err); }
+
+  /* Interactive Split/Merge Workbench */
+  .brick-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 8px;
+    max-height: 86px;
+    overflow-y: auto;
   }
-  .verdict-err {
-    background: var(--err-bg);
-    color: var(--err);
-    border-color: var(--err);
-  }
-  .bricks-list {
+  .bchip {
+    border: 2px solid transparent;
+    border-radius: 7px;
+    padding: 4px 8px;
     font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: inset 0 -2px 0 rgba(0,0,0,0.22);
+    transition: transform 0.1s, border-color 0.12s;
+  }
+  .bchip:hover { transform: translateY(-1px); }
+  .bchip.selected {
+    border-color: #0f172a;
+    box-shadow: 0 0 0 2px #38bdf8, inset 0 -2px 0 rgba(0,0,0,0.22);
+    transform: scale(1.06);
+  }
+  body.dark .bchip.selected { border-color: #ffffff; }
+  .bchip.overflow { outline: 2px dashed #ef4444; outline-offset: 1px; }
+
+  .action-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .action-row .btn { flex: 1 1 auto; font-size: 11.5px; padding: 6px 8px; }
+  .hint-msg {
+    font-size: 11.5px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+    line-height: 1.38;
+  }
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
     color: var(--muted);
     margin-top: 6px;
-    line-height: 1.4;
+    cursor: pointer;
   }
-  .stage-wrap {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-  }
-  #canvas-container {
-    width: 100%;
-    height: 100%;
-  }
+
+  .stage-wrap { position: relative; width: 100%; height: 100%; overflow: hidden; }
+  #canvas-container { width: 100%; height: 100%; cursor: grab; }
+  #canvas-container:active { cursor: grabbing; }
   .hud-top {
     position: absolute;
-    top: 12px;
-    left: 14px;
-    right: 14px;
+    top: 10px;
+    left: 12px;
+    right: 12px;
     display: flex;
     justify-content: space-between;
     pointer-events: none;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
   }
   .hud-chip {
-    background: rgba(15, 23, 42, 0.78);
+    background: rgba(15, 23, 42, 0.80);
     color: #f8fafc;
     backdrop-filter: blur(6px);
-    padding: 7px 12px;
+    padding: 6px 11px;
     border-radius: 9px;
-    font-size: 12px;
+    font-size: 11.8px;
     font-weight: 600;
     box-shadow: 0 4px 12px rgba(0,0,0,0.18);
   }
   .legend-bottom {
     position: absolute;
-    bottom: 12px;
-    left: 14px;
-    background: rgba(15, 23, 42, 0.78);
+    bottom: 10px;
+    left: 12px;
+    background: rgba(15, 23, 42, 0.80);
     color: #f8fafc;
     backdrop-filter: blur(6px);
-    padding: 8px 12px;
+    padding: 7px 11px;
     border-radius: 9px;
-    font-size: 11.5px;
+    font-size: 11px;
     display: flex;
-    gap: 14px;
+    gap: 12px;
     flex-wrap: wrap;
     pointer-events: none;
   }
@@ -283,13 +278,13 @@
     width: 10px;
     height: 10px;
     border-radius: 3px;
-    margin-right: 5px;
+    margin-right: 4px;
     vertical-align: middle;
   }
-  @media (max-width: 900px) {
+  @media (max-width: 920px) {
     body { height: auto; overflow: auto; }
     .workspace { grid-template-columns: 1fr; }
-    .stage-wrap { height: 56vh; min-height: 360px; }
+    .stage-wrap { height: 55vh; min-height: 360px; }
   }
 </style>
 </head>
@@ -299,8 +294,8 @@
   <div class="brand">
     <div class="lego-badge">3B LEGO</div>
     <div>
-      <h1>Toplama Zinciri: Parça – Menzil – Yuva 3B Modellemesi</h1>
-      <p>Klasik menzil sınırı (aₘ·2ʳ) ile LEGO parça-yuva kapasitesinin (2ʳ ve 3·2ʳ⁻²) 3B karşılaştırması</p>
+      <h1>Toplama Zinciri: Ayır &amp; Birleştir 3B LEGO Modellemesi</h1>
+      <p>Her LEGO parçası ikiye/zincire veya 1’lik temel birimlere ayrılabilir; seçilen iki parça yeniden birleştirilebilir</p>
     </div>
   </div>
   <div class="header-actions">
@@ -314,36 +309,29 @@
 <div class="workspace">
   <aside>
     <div class="panel-card">
-      <div class="panel-title">Hazır TÜBİTAK Senaryoları</div>
-      <div class="scenario-grid" id="scenarioList"></div>
+      <div class="panel-title">🧱 Canlı LEGO Ayır / Birleştir Atölyesi</div>
+      <div class="brick-chips" id="brickChips"></div>
+      <div class="action-row">
+        <button class="btn btn-warn" id="btnSplitHalf" disabled>✂️ İkiye / Zincire Ayır</button>
+        <button class="btn btn-warn" id="btnSplitUnits" disabled>💥 1'liklere Ayır</button>
+      </div>
+      <div class="action-row">
+        <button class="btn btn-ok" id="btnMerge" disabled>🔗 Seçili 2 Parçayı Birleştir</button>
+      </div>
+      <div class="action-row">
+        <button class="btn" id="btnAllUnits">🧱 Hepsini 1'lik Yap</button>
+        <button class="btn btn-primary" id="btnOptimal">⚡ En Az Parça (p_C)</button>
+      </div>
+      <div class="hint-msg" id="actionHint">
+        Sahnede bir LEGO parçasına (veya yukarıdaki kutucuğa) tıklayarak ayırabilir; <strong>2 parça</strong> seçerek birleştirebilirsiniz.
+      </div>
+      <label class="toggle-row">
+        <input type="checkbox" id="chkFreeMerge">
+        <span>Serbest birleştirme (C zinciri dışındaki toplamları da birleştir)</span>
+      </label>
     </div>
 
-    <div class="panel-card">
-      <div class="panel-title">Parametreler (Serbest Keşif)</div>
-      <div class="form-row">
-        <div>
-          <label for="inpN">Hedef Sayı (n)</label>
-          <input type="number" id="inpN" min="2" max="200" value="15">
-        </div>
-        <div>
-          <label for="inpR">Kalan Hamle (r)</label>
-          <input type="number" id="inpR" min="1" max="5" value="2">
-        </div>
-      </div>
-      <div style="margin-bottom:8px;">
-        <label for="inpChain">Kısmi Zincir C (LEGO Tuğlaları)</label>
-        <input type="text" id="inpChain" value="1, 2, 4, 8">
-      </div>
-      <div style="margin-bottom:8px;">
-        <label for="selRule">Yuva Kapasite Kuralı</label>
-        <select id="selRule">
-          <option value="fib">Teorem 2: Fibonacci–Katlama (Tek: 3·2ʳ⁻²)</option>
-          <option value="basic">Teorem 1: Temel Parça Sınırı (2ʳ)</option>
-          <option value="nodouble">Katlamasız Fibonacci (d=0: Fᵣ₊₂)</option>
-        </select>
-      </div>
-      <button class="btn btn-primary" style="width:100%;" id="btnApply">Sahneyi Güncelle</button>
-    </div>
+    <div id="verdictBox" class="verdict-box verdict-err"></div>
 
     <div class="panel-card">
       <div class="panel-title">Matematiksel Karşılaştırma</div>
@@ -357,31 +345,62 @@
           <div class="v" id="valCap">3 / 4</div>
         </div>
         <div class="metric">
-          <div class="k">Gereken En Az LEGO</div>
-          <div class="v" id="valParts">4 parça</div>
+          <div class="k">Mevcut / En Az LEGO</div>
+          <div class="v" id="valParts">4 / 4</div>
         </div>
         <div class="metric">
-          <div class="k">Kapasite Durumu</div>
+          <div class="k">Yuva Durumu</div>
           <div class="v" id="valDiff">+1 TAŞTI</div>
         </div>
       </div>
-      <div class="bricks-list" id="txtDecomp"></div>
+      <div style="font-size:11.5px; color:var(--muted); margin-top:6px; line-height:1.38;" id="txtDecomp"></div>
     </div>
 
-    <div id="verdictBox" class="verdict-box verdict-err"></div>
+    <div class="panel-card">
+      <div class="panel-title">Hazır TÜBİTAK Senaryoları</div>
+      <div class="scenario-grid" id="scenarioList"></div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-title">Parametreler</div>
+      <div class="form-row">
+        <div>
+          <label for="inpN">Hedef Sayı (n)</label>
+          <input type="number" id="inpN" min="2" max="80" value="15">
+        </div>
+        <div>
+          <label for="inpR">Kalan Hamle (r)</label>
+          <input type="number" id="inpR" min="1" max="5" value="2">
+        </div>
+      </div>
+      <div style="margin-bottom:7px;">
+        <label for="inpChain">Kısmi Zincir C (İzinli LEGO Tipleri)</label>
+        <input type="text" id="inpChain" value="1, 2, 4, 8">
+      </div>
+      <div style="margin-bottom:7px;">
+        <label for="selRule">Yuva Kapasite Kuralı</label>
+        <select id="selRule">
+          <option value="fib">Teorem 2: Fibonacci–Katlama (Tek: 3·2ʳ⁻²)</option>
+          <option value="basic">Teorem 1: Temel Parça Sınırı (2ʳ)</option>
+          <option value="nodouble">Katlamasız Fibonacci (d=0: Fᵣ₊₂)</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" style="width:100%;" id="btnApply">Sahneyi Güncelle</button>
+    </div>
   </aside>
 
   <div class="stage-wrap">
     <div id="canvas-container"></div>
     <div class="hud-top">
       <div class="hud-chip" id="hudFormula">n = 15 | C = [1, 2, 4, 8] | r = 2</div>
-      <div class="hud-chip">🖱 Sürükle: 360° Döndür &nbsp;•&nbsp; Tekerlek: Yakınlaştır</div>
+      <div class="hud-chip">🖱 LEGO’ya Tıkla: Seç (Ayır/Birleştir) &nbsp;•&nbsp; Sürükle: Döndür</div>
     </div>
     <div class="legend-bottom">
-      <span><i class="dot" style="background:#38bdf8;"></i>Klasik Menzil Rayı (aₘ·2ʳ)</span>
-      <span><i class="dot" style="background:#22c55e;"></i>Açık LEGO Yuvası</span>
-      <span><i class="dot" style="background:#f59e0b;"></i>Kilitli Yuva (Tek Sayı / Katlama Kısıtı)</span>
-      <span><i class="dot" style="background:#ef4444;"></i>Taşan Parça (DAL ELENDİ!)</span>
+      <span><i class="dot" style="background:#38bdf8;"></i>Klasik Menzil (aₘ·2ʳ)</span>
+      <span><i class="dot" style="background:#22c55e;"></i>Açık Yuva</span>
+      <span><i class="dot" style="background:#f59e0b;"></i>Kilitli Yuva</span>
+      <span><i class="dot" style="background:#ef4444;"></i>Taşan Parça (BUDANDI)</span>
+      <span><i class="dot" style="background:#38bdf8; border:1px solid #fff;"></i>Seçili LEGO</span>
     </div>
   </div>
 </div>
@@ -400,26 +419,31 @@ const SCENARIOS = [
   { id: 'n23_ok',   label: 'n=23 | [1,2,4,5,9] | r=2', n: 23, r: 2, chain: [1,2,4,5,9], rule: 'fib', tag: 'AÇIK', ok: true }
 ];
 
-const LEGO_COLORS = {
-  1: 0xef4444,   // kırmızı
-  2: 0x3b82f6,   // mavi
-  3: 0x10b981,   // zümrüt
-  4: 0xfacc15,   // sarı
-  5: 0x22c55e,   // parlak yeşil
-  6: 0xf97316,   // turuncu
-  8: 0x8b5cf6,   // mor
-  9: 0x06b6d4,   // camgöbeği
-  10: 0xec4899,  // pembe
-  16: 0x14b8a6   // turkuaz
+const LEGO_HEX = {
+  1: '#ef4444', 2: '#3b82f6', 3: '#10b981', 4: '#eab308',
+  5: '#22c55e', 6: '#f97316', 8: '#8b5cf6', 9: '#06b6d4',
+  10: '#ec4899', 16: '#14b8a6'
 };
-
-function getLegoColor(v) {
-  if (LEGO_COLORS[v]) return LEGO_COLORS[v];
-  const palette = [0xef4444, 0x3b82f6, 0x22c55e, 0xfacc15, 0xf97316, 0x8b5cf6, 0x06b6d4, 0xec4899];
-  return palette[v % palette.length];
+function getLegoHex(v) {
+  if (LEGO_HEX[v]) return LEGO_HEX[v];
+  const pal = ['#ef4444', '#3b82f6', '#22c55e', '#eab308', '#f97316', '#8b5cf6', '#06b6d4', '#ec4899'];
+  return pal[v % pal.length];
+}
+function getLegoIntColor(v) {
+  return parseInt(getLegoHex(v).slice(1), 16);
 }
 
-// Minimum parça sayısı ve gerçek parçalar (DP coin change)
+// App State
+let state = {
+  n: 15,
+  r: 2,
+  chain: [1, 2, 4, 8],
+  rule: 'fib',
+  bricks: [8, 4, 2, 1],    // Current interactive LEGO bricks (sum always == n!)
+  optimalCount: 4,
+  selectedIndices: []      // Up to 2 selected brick indices
+};
+
 function minPartsDecomposition(chain, target) {
   const INF = 1e9;
   const dp = new Array(target + 1).fill(INF);
@@ -444,6 +468,24 @@ function minPartsDecomposition(chain, target) {
   return parts;
 }
 
+function findBestBinarySplit(val, chain) {
+  if (val <= 1) return null;
+  // Prefer exact halving if val/2 is in chain (e.g., 8 -> 4+4, 4 -> 2+2, 2 -> 1+1)
+  if (val % 2 === 0 && chain.includes(val / 2)) {
+    return [val / 2, val / 2];
+  }
+  // Next prefer a pair (a, b) both in chain with a + b = val, largest a < val
+  for (let i = chain.length - 1; i >= 0; i--) {
+    const a = chain[i];
+    if (a < val) {
+      const b = val - a;
+      if (chain.includes(b)) return [Math.max(a, b), Math.min(a, b)];
+    }
+  }
+  // Fallback: split into ceil(val/2) and floor(val/2)
+  return [Math.ceil(val / 2), Math.floor(val / 2)];
+}
+
 function computeCapacity(n, r, rule) {
   const fullCap = 1 << r;
   if (rule === 'basic') {
@@ -453,7 +495,6 @@ function computeCapacity(n, r, rule) {
     const f = FIB[r + 2] || fullCap;
     return { fullCap, effCap: f, reason: `Katlamasız Fibonacci (F_${r+2} = ${f})` };
   }
-  // Fibonacci-Katlama (Teorem 2: Sonuç 2a & 2b)
   if ((n & 1) === 1 && r >= 2) {
     const cap = 3 * (1 << (r - 2));
     return { fullCap, effCap: cap, reason: `Tek sayı kısıtı (Sonuç 2a: 3·2^${r-2} = ${cap})` };
@@ -465,12 +506,12 @@ function computeCapacity(n, r, rule) {
   return { fullCap, effCap: fullCap, reason: `Çift/4'ün katı hedef (2^${r} = ${fullCap})` };
 }
 
-// ---------- THREE.JS SCENE SETUP ----------
+// ---------- THREE.JS SCENE ----------
 const container = document.getElementById('canvas-container');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xe2e8f0);
 
-const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 250);
 camera.position.set(0, 14.5, 19.5);
 
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -487,29 +528,28 @@ controls.dampingFactor = 0.07;
 controls.maxPolarAngle = Math.PI / 2 - 0.05;
 controls.target.set(0, 0.8, 0);
 
-// Lighting
 const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.85);
 scene.add(hemiLight);
 
 const dirLight = new THREE.DirectionalLight(0xffffff, 0.95);
-dirLight.position.set(12, 22, 14);
+dirLight.position.set(12, 24, 14);
 dirLight.castShadow = true;
 dirLight.shadow.mapSize.set(2048, 2048);
-dirLight.shadow.camera.left = -22;
-dirLight.shadow.camera.right = 22;
-dirLight.shadow.camera.top = 18;
-dirLight.shadow.camera.bottom = -18;
+dirLight.shadow.camera.left = -28;
+dirLight.shadow.camera.right = 28;
+dirLight.shadow.camera.top = 22;
+dirLight.shadow.camera.bottom = -22;
 scene.add(dirLight);
 
 const fillLight = new THREE.DirectionalLight(0xbfdbfe, 0.35);
 fillLight.position.set(-12, 10, -10);
 scene.add(fillLight);
 
-// Dynamic scene group
 let worldGroup = new THREE.Group();
 scene.add(worldGroup);
 
 let animatedBricks = [];
+let clickableBrickMeshes = [];
 let overflowPulseMeshes = [];
 let animStartTime = 0;
 
@@ -535,12 +575,11 @@ function makeLabelSprite(text, bgColor = '#0f172a', textColor = '#ffffff', scale
   tex.needsUpdate = true;
   const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
   const sprite = new THREE.Sprite(mat);
-  sprite.scale.set(2.1 * scale, 0.78 * scale, 1);
+  sprite.scale.set(2.05 * scale, 0.76 * scale, 1);
   return sprite;
 }
 
 function getBrickGrid(val) {
-  // Compact realistic LEGO stud grid (rows x cols) with exact val studs
   if (val === 1) return { rows: 1, cols: 1 };
   if (val === 2) return { rows: 1, cols: 2 };
   if (val === 3) return { rows: 1, cols: 3 };
@@ -557,111 +596,119 @@ function getBrickGrid(val) {
   return { rows, cols };
 }
 
-function createLegoBrick(val, isOverflow = false) {
+function createLegoBrick(val, brickIndex, isOverflow, isSelected) {
   const group = new THREE.Group();
   const { rows, cols } = getBrickGrid(val);
-  const unit = 0.46;
-  const w = Math.max(0.85, cols * unit + 0.16);
-  const d = Math.max(0.85, rows * unit + 0.16);
-  const h = 0.72;
+  const unit = 0.44;
+  const w = Math.max(0.82, cols * unit + 0.14);
+  const d = Math.max(0.82, rows * unit + 0.14);
+  const h = 0.70;
 
-  const color = isOverflow ? 0xdc2626 : getLegoColor(val);
+  const color = isOverflow ? 0xdc2626 : getLegoIntColor(val);
   const mat = new THREE.MeshStandardMaterial({
     color,
     roughness: 0.24,
     metalness: 0.06,
-    emissive: isOverflow ? 0x7f1d1d : 0x000000,
-    emissiveIntensity: isOverflow ? 0.35 : 0
+    emissive: isSelected ? 0x0284c7 : (isOverflow ? 0x7f1d1d : 0x000000),
+    emissiveIntensity: isSelected ? 0.48 : (isOverflow ? 0.30 : 0)
   });
 
   const body = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
   body.position.y = h / 2;
   body.castShadow = true;
   body.receiveShadow = true;
+  body.userData.brickIndex = brickIndex;
   group.add(body);
+  clickableBrickMeshes.push(body);
 
-  // Exact number of LEGO studs = val!
-  const studGeo = new THREE.CylinderGeometry(0.145, 0.145, 0.17, 16);
+  // Exact studs = val!
+  const studGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.16, 14);
   let placed = 0;
   for (let r = 0; r < rows && placed < val; r++) {
     for (let c = 0; c < cols && placed < val; c++) {
       const stud = new THREE.Mesh(studGeo, mat);
       stud.position.set(
         (c - (cols - 1) / 2) * unit,
-        h + 0.085,
+        h + 0.08,
         (r - (rows - 1) / 2) * unit
       );
       stud.castShadow = true;
+      stud.userData.brickIndex = brickIndex;
       group.add(stud);
+      clickableBrickMeshes.push(stud);
       placed++;
     }
   }
 
-  // Value label floating slightly above brick
-  const lbl = makeLabelSprite(`${val}`, isOverflow ? '#991b1b' : '#0f172a', '#ffffff', 0.68);
+  // Glowing cyan selection ring around selected brick
+  if (isSelected) {
+    const ringGeo = new THREE.BoxGeometry(w + 0.22, 0.12, d + 0.22);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.position.y = 0.07;
+    group.add(ring);
+  }
+
+  const lbl = makeLabelSprite(`${val}`, isSelected ? '#0284c7' : (isOverflow ? '#991b1b' : '#0f172a'), '#ffffff', 0.64);
   lbl.position.set(0, h + 0.72, 0);
   group.add(lbl);
 
-  return { group, width: w, depth: d };
+  return { group };
 }
 
-function rebuildScene(n, r, chain, rule) {
+function renderAll(animateDrop = true) {
+  const { n, r, chain, rule, bricks, optimalCount, selectedIndices } = state;
+
   scene.remove(worldGroup);
   worldGroup = new THREE.Group();
   scene.add(worldGroup);
   animatedBricks = [];
+  clickableBrickMeshes = [];
   overflowPulseMeshes = [];
 
   const a_m = chain[chain.length - 1];
   const menzil = a_m * (1 << r);
   const menzilOk = menzil >= n;
   const { fullCap, effCap, reason } = computeCapacity(n, r, rule);
-  const parts = minPartsDecomposition(chain, n);
-  const pCount = parts.length;
+  const pCount = bricks.length;
   const fitsSlots = pCount <= effCap;
   const overflowCount = Math.max(0, pCount - effCap);
 
-  // Total visual slots to render on tray
-  const displaySlots = Math.max(fullCap, pCount);
-  const slotStep = 2.85;
-  const trayWidth = Math.max(13, displaySlots * slotStep + 2.4);
+  // Multi-row layout if there are many bricks (e.g., exploded into 15 unit 1s!)
+  const maxPerRow = 8;
+  const totalSlots = Math.max(fullCap, pCount);
+  const numRows = Math.ceil(totalSlots / maxPerRow);
+  const colsInRow = Math.min(totalSlots, maxPerRow);
+  const slotStepX = 2.65;
+  const slotStepZ = 3.25;
+  const trayWidth = Math.max(13, colsInRow * slotStepX + 2.2);
+  const trayDepth = 9.2 + (numRows - 1) * slotStepZ;
 
-  // 1) Main LEGO Baseplate
-  const baseGeo = new THREE.BoxGeometry(trayWidth + 3.2, 0.45, 11.5);
-  const baseMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 });
-  const base = new THREE.Mesh(baseGeo, baseMat);
-  base.position.set(0, -0.225, 0);
+  // 1) Baseplate
+  const base = new THREE.Mesh(
+    new THREE.BoxGeometry(trayWidth + 3.0, 0.45, trayDepth + 2.4),
+    new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.75 })
+  );
+  base.position.set(0, -0.225, (numRows - 1) * slotStepZ * 0.42);
   base.receiveShadow = true;
   worldGroup.add(base);
 
-  // Subtle decorative baseplate studs along back/front border
-  const dotGeo = new THREE.CylinderGeometry(0.12, 0.12, 0.08, 10);
-  const dotMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 });
-  for (let x = -trayWidth / 2; x <= trayWidth / 2; x += 1.2) {
-    const s1 = new THREE.Mesh(dotGeo, dotMat);
-    s1.position.set(x, 0.04, 5.1);
-    worldGroup.add(s1);
-    const s2 = new THREE.Mesh(dotGeo, dotMat);
-    s2.position.set(x, 0.04, -5.1);
-    worldGroup.add(s2);
-  }
-
-  // 2) BACK ROW: Classical Range Bar (Menzil = a_m * 2^r vs Target n)
+  // 2) BACK ROW: Classical Range Bar
   const barMaxWidth = trayWidth - 0.8;
   const scaleMax = Math.max(menzil, n) * 1.05;
   const menzilBarW = Math.max(1.2, (menzil / scaleMax) * barMaxWidth);
   const targetX = -barMaxWidth / 2 + (n / scaleMax) * barMaxWidth;
 
   const railBg = new THREE.Mesh(
-    new THREE.BoxGeometry(barMaxWidth, 0.25, 1.8),
+    new THREE.BoxGeometry(barMaxWidth, 0.25, 1.75),
     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 })
   );
-  railBg.position.set(0, 0.125, -3.2);
+  railBg.position.set(0, 0.125, -3.1);
   railBg.receiveShadow = true;
   worldGroup.add(railBg);
 
   const menzilBar = new THREE.Mesh(
-    new THREE.BoxGeometry(menzilBarW, 0.55, 1.3),
+    new THREE.BoxGeometry(menzilBarW, 0.55, 1.25),
     new THREE.MeshStandardMaterial({
       color: menzilOk ? 0x0ea5e9 : 0xef4444,
       transparent: true,
@@ -669,32 +716,35 @@ function rebuildScene(n, r, chain, rule) {
       roughness: 0.25
     })
   );
-  menzilBar.position.set(-barMaxWidth / 2 + menzilBarW / 2, 0.52, -3.2);
+  menzilBar.position.set(-barMaxWidth / 2 + menzilBarW / 2, 0.52, -3.1);
   menzilBar.castShadow = true;
   worldGroup.add(menzilBar);
 
-  // Target flag post at n
   const pole = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.07, 0.07, 2.2, 12),
+    new THREE.CylinderGeometry(0.07, 0.07, 2.1, 12),
     new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.4, roughness: 0.3 })
   );
-  pole.position.set(targetX, 1.2, -3.2);
+  pole.position.set(targetX, 1.15, -3.1);
   worldGroup.add(pole);
 
-  const flagLbl = makeLabelSprite(`Hedef n=${n}`, menzilOk ? '#0369a1' : '#b91c1c', '#ffffff', 0.92);
-  flagLbl.position.set(targetX, 2.65, -3.2);
+  const flagLbl = makeLabelSprite(`Hedef n=${n}`, menzilOk ? '#0369a1' : '#b91c1c', '#ffffff', 0.88);
+  flagLbl.position.set(targetX, 2.55, -3.1);
   worldGroup.add(flagLbl);
 
-  const menzilLbl = makeLabelSprite(`Menzil = ${menzil}`, '#0f172a', '#38bdf8', 0.9);
-  menzilLbl.position.set(-barMaxWidth / 2 + menzilBarW - 1.1, 1.45, -4.3);
+  const menzilLbl = makeLabelSprite(`Menzil = ${menzil}`, '#0f172a', '#38bdf8', 0.86);
+  menzilLbl.position.set(-barMaxWidth / 2 + menzilBarW - 1.0, 1.4, -4.15);
   worldGroup.add(menzilLbl);
 
-  // 3) FRONT ROW: LEGO Capacity Slots (Open / Locked / Overflow)
-  const startX = -((displaySlots - 1) * slotStep) / 2;
-  for (let i = 0; i < displaySlots; i++) {
-    const sx = startX + i * slotStep;
+  // 3) FRONT ROWS: LEGO Slots + Interactive Bricks
+  for (let i = 0; i < totalSlots; i++) {
+    const rowIdx = Math.floor(i / maxPerRow);
+    const colIdx = i % maxPerRow;
+    const rowCount = Math.min(maxPerRow, totalSlots - rowIdx * maxPerRow);
+    const sx = (colIdx - (rowCount - 1) / 2) * slotStepX;
+    const sz = 1.65 + rowIdx * slotStepZ;
+
     const slotNum = i + 1;
-    let slotColor = 0x22c55e; // open
+    let slotColor = 0x22c55e;
     let slotLabel = `Yuva ${slotNum}`;
     let isLocked = false;
     let isOverflowSlot = false;
@@ -710,93 +760,256 @@ function rebuildScene(n, r, chain, rule) {
     }
 
     const pad = new THREE.Mesh(
-      new THREE.BoxGeometry(2.35, 0.22, 2.55),
+      new THREE.BoxGeometry(2.2, 0.22, 2.35),
       new THREE.MeshStandardMaterial({ color: slotColor, roughness: 0.45 })
     );
-    pad.position.set(sx, 0.11, 1.85);
+    pad.position.set(sx, 0.11, sz);
     pad.receiveShadow = true;
     worldGroup.add(pad);
 
-    // Inner dark recess for open slots
     if (!isLocked && !isOverflowSlot) {
       const recess = new THREE.Mesh(
-        new THREE.BoxGeometry(2.05, 0.24, 2.25),
+        new THREE.BoxGeometry(1.92, 0.24, 2.05),
         new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
       );
-      recess.position.set(sx, 0.12, 1.85);
+      recess.position.set(sx, 0.12, sz);
       worldGroup.add(recess);
     }
 
-    // Visual lock barrier for locked slots (between effCap and fullCap)
     if (isLocked) {
-      const lockMat = new THREE.MeshStandardMaterial({
-        color: 0xf59e0b,
-        transparent: true,
-        opacity: 0.42,
-        roughness: 0.3
-      });
-      const barrier = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.95, 2.2), lockMat);
-      barrier.position.set(sx, 0.7, 1.85);
+      const barrier = new THREE.Mesh(
+        new THREE.BoxGeometry(1.95, 0.85, 2.05),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.42 })
+      );
+      barrier.position.set(sx, 0.65, sz);
       worldGroup.add(barrier);
     }
 
-    const sLbl = makeLabelSprite(slotLabel, isOverflowSlot ? '#991b1b' : (isLocked ? '#92400e' : '#14532d'), '#ffffff', 0.65);
-    sLbl.position.set(sx, 0.42, 3.65);
-    worldGroup.add(sLbl);
-  }
+    if (rowIdx === 0 || isOverflowSlot) {
+      const sLbl = makeLabelSprite(slotLabel, isOverflowSlot ? '#991b1b' : (isLocked ? '#92400e' : '#14532d'), '#ffffff', 0.56);
+      sLbl.position.set(sx, 0.36, sz + 1.48);
+      worldGroup.add(sLbl);
+    }
 
-  // 4) Place LEGO Bricks into Slots (animated drop!)
-  for (let i = 0; i < pCount; i++) {
-    const val = parts[i];
-    const isOver = (i + 1) > effCap;
-    const { group } = createLegoBrick(val, isOver);
-    const tx = startX + i * slotStep;
-    const ty = isOver ? 0.26 : 0.24;
-    group.position.set(tx, 9.5 + i * 1.4, 1.85);
-    worldGroup.add(group);
+    // Place brick if exists
+    if (i < pCount) {
+      const val = bricks[i];
+      const isOver = (i + 1) > effCap;
+      const isSel = selectedIndices.includes(i);
+      const { group } = createLegoBrick(val, i, isOver, isSel);
+      const ty = isOver ? 0.26 : 0.24;
+      group.position.set(sx, animateDrop ? (7.5 + (i % 6) * 1.0) : ty, sz);
+      worldGroup.add(group);
 
-    animatedBricks.push({
-      mesh: group,
-      targetY: ty,
-      delay: i * 140,
-      duration: 560
-    });
-    if (isOver) overflowPulseMeshes.push(group);
+      if (animateDrop) {
+        animatedBricks.push({ mesh: group, targetY: ty, delay: Math.min(i * 70, 500), duration: 420 });
+      }
+      if (isOver && !isSel) overflowPulseMeshes.push(group);
+    }
   }
 
   animStartTime = performance.now();
 
-  // Adjust camera slightly for wider trays
-  const camDist = Math.max(18.5, trayWidth * 0.95);
-  camera.position.set(0, camDist * 0.72, camDist * 0.96);
-  controls.target.set(0, 0.8, 0.2);
-  controls.update();
+  if (animateDrop) {
+    const camDist = Math.max(18.5, trayWidth * 0.95 + (numRows - 1) * 3.8);
+    camera.position.set(0, camDist * 0.72, camDist * 0.96);
+    controls.target.set(0, 0.6, (numRows - 1) * 1.2);
+    controls.update();
+  }
 
-  // 5) Update UI Metrics & Verdict
-  document.getElementById('hudFormula').textContent = `n = ${n}  |  C = [${chain.join(', ')}]  |  r = ${r}`;
+  updateUI(menzil, menzilOk, fullCap, effCap, reason, fitsSlots, overflowCount);
+}
+
+function updateUI(menzil, menzilOk, fullCap, effCap, reason, fitsSlots, overflowCount) {
+  const { n, r, chain, bricks, optimalCount, selectedIndices } = state;
+  const pCount = bricks.length;
+
+  document.getElementById('hudFormula').textContent = `n = ${n}  |  C = [${chain.join(', ')}]  |  r = ${r}  |  Toplam = ${bricks.reduce((a,b)=>a+b, 0)}`;
   document.getElementById('valMenzil').textContent = `${menzil} (${menzilOk ? 'Yetiyor' : 'Yetmiyor'})`;
   document.getElementById('valMenzil').style.color = menzilOk ? 'var(--ok)' : 'var(--err)';
   document.getElementById('valCap').textContent = `${effCap} / ${fullCap} yuva`;
-  document.getElementById('valParts').textContent = `${pCount} LEGO`;
+  document.getElementById('valParts').textContent = `${pCount} / ${optimalCount} min`;
   document.getElementById('valDiff').textContent = fitsSlots ? `Sığdı (≤ ${effCap})` : `+${overflowCount} TAŞTI!`;
   document.getElementById('valDiff').style.color = fitsSlots ? 'var(--ok)' : 'var(--err)';
 
+  const sumStr = bricks.length <= 16 ? bricks.join(' + ') : `${bricks.slice(0, 10).join(' + ')} + … (${bricks.length} parça)`;
   document.getElementById('txtDecomp').innerHTML =
-    `<strong>En Az Parça Ayrışımı:</strong> ${parts.join(' + ')} = <strong>${n}</strong> (${pCount} tuğla)<br>` +
+    `<strong>Mevcut LEGO Dizilimi:</strong> ${sumStr} = <strong>${n}</strong><br>` +
     `<strong>Aktif Kural:</strong> ${reason}`;
 
+  // Render interactive brick chips
+  const chipsEl = document.getElementById('brickChips');
+  chipsEl.innerHTML = '';
+  bricks.forEach((v, idx) => {
+    const btn = document.createElement('button');
+    const isSel = selectedIndices.includes(idx);
+    const isOver = (idx + 1) > effCap;
+    btn.className = 'bchip' + (isSel ? ' selected' : '') + (isOver ? ' overflow' : '');
+    btn.style.backgroundColor = isOver ? '#dc2626' : getLegoHex(v);
+    btn.textContent = `[${v}]`;
+    btn.title = `Parça #${idx+1} (değer: ${v}) — seçmek için tıkla`;
+    btn.onclick = () => toggleSelectBrick(idx);
+    chipsEl.appendChild(btn);
+  });
+
+  // Update split / merge buttons & hint
+  const btnSplitHalf = document.getElementById('btnSplitHalf');
+  const btnSplitUnits = document.getElementById('btnSplitUnits');
+  const btnMerge = document.getElementById('btnMerge');
+  const hint = document.getElementById('actionHint');
+  const freeMerge = document.getElementById('chkFreeMerge').checked;
+
+  btnSplitHalf.disabled = true;
+  btnSplitUnits.disabled = true;
+  btnMerge.disabled = true;
+  btnSplitHalf.textContent = '✂️ İkiye / Zincire Ayır';
+  btnSplitUnits.textContent = "💥 1'liklere Ayır";
+  btnMerge.textContent = '🔗 Seçili 2 Parçayı Birleştir';
+
+  if (selectedIndices.length === 0) {
+    hint.innerHTML = `Sahnede bir LEGO parçasına (veya yukarıdaki kutucuğa) tıklayarak <strong>ayırabilir</strong>; <strong>2 parça</strong> seçerek <strong>birleştirebilirsiniz</strong>.`;
+  } else if (selectedIndices.length === 1) {
+    const v = bricks[selectedIndices[0]];
+    if (v > 1) {
+      const sp = findBestBinarySplit(v, chain);
+      btnSplitHalf.disabled = false;
+      btnSplitUnits.disabled = false;
+      btnSplitHalf.textContent = `✂️ Ayır: ${v} → ${sp[0]} + ${sp[1]}`;
+      btnSplitUnits.textContent = `💥 ${v} → ${v} tane [1]`;
+      hint.innerHTML = `<strong>[${v}]</strong> seçildi. İkiye/zincire bölebilir, <strong>${v} adet 1'lik</strong> birim LEGO'ya ayırabilir veya birleştirmek için <strong>2. bir parça</strong> daha seçebilirsiniz.`;
+    } else {
+      hint.innerHTML = `<strong>[1]</strong> temel birim LEGO'dur (daha fazla ayrılmaz). Birleştirmek için <strong>2. bir parça</strong> daha seçin!`;
+    }
+  } else if (selectedIndices.length === 2) {
+    const a = bricks[selectedIndices[0]];
+    const b = bricks[selectedIndices[1]];
+    const s = a + b;
+    const inChain = chain.includes(s);
+    if (inChain || freeMerge) {
+      btnMerge.disabled = false;
+      btnMerge.textContent = `🔗 Birleştir: ${a} + ${b} = ${s}`;
+      hint.innerHTML = inChain
+        ? `✅ <strong>${a} + ${b} = ${s}</strong> kısmi zincir <strong>C</strong> içinde mevcut! Birleştirerek yuva tasarrufu yapabilirsiniz.`
+        : `🔓 Serbest mod: <strong>${a} + ${b} = ${s}</strong> birleştirilebilir (not: ${s} normalde C içinde yok).`;
+    } else {
+      btnMerge.disabled = true;
+      btnMerge.textContent = `🔒 ${a} + ${b} = ${s} (C'de yok)`;
+      hint.innerHTML = `⛔ <strong>${a} + ${b} = ${s}</strong>, kısmi zincir <strong>C = [${chain.join(', ')}]</strong> içinde olmadığı için birleştirilemez! (İsterseniz alttan "Serbest birleştirme"yi açabilirsiniz.)`;
+    }
+  }
+
+  // Verdict box
   const vbox = document.getElementById('verdictBox');
   if (!menzilOk) {
     vbox.className = 'verdict-box verdict-err';
-    vbox.innerHTML = `⛔ <strong>KLASİK MENZİL ELENDİ:</strong> aₘ·2ʳ = ${menzil} < ${n} olduğu için daha yuva kontrolüne gerek kalmadan dal elendi.`;
+    vbox.innerHTML = `⛔ <strong>KLASİK MENZİL ELENDİ:</strong> aₘ·2ʳ = ${menzil} &lt; ${n}.`;
   } else if (!fitsSlots) {
+    const extraNote = pCount > optimalCount
+      ? ` (Parçaları birleştirerek en fazla <strong>${optimalCount} LEGO</strong>'ya inebilirsiniz${optimalCount <= effCap ? ' — yani aslında sığabilir!' : ' — yine de sığmaz!'})`
+      : ` (Daha fazla birleştirilemez: en az <strong>${optimalCount} LEGO</strong> zorunlu!)`;
     vbox.className = 'verdict-box verdict-err';
-    vbox.innerHTML = `✂️ <strong>LEGO YUVA BUDAMASI ELENDİ!</strong><br>Klasik menzil (${menzil} ≥ ${n}) bu dalı <u>eleyemedi</u>; ancak ${n} için en az <strong>${pCount} LEGO</strong> gerekiyor ve yalnızca <strong>${effCap} açık yuva</strong> var (+${overflowCount} parça taştı)!`;
+    vbox.innerHTML = `✂️ <strong>YUVA TAŞTI (${pCount} LEGO &gt; ${effCap} yuva):</strong> Klasik menzil (${menzil} ≥ ${n}) yetse de parçalar yuvalara sığmıyor!${extraNote}`;
   } else {
     vbox.className = 'verdict-box verdict-ok';
-    vbox.innerHTML = `✅ <strong>DAL AÇIK (GEÇERLİ):</strong> Hem klasik menzil (${menzil} ≥ ${n}) hem de LEGO yuva kapasitesi (${pCount} ≤ ${effCap}) sağlandı. Alt dallara inilebilir!`;
+    vbox.innerHTML = `✅ <strong>YUVALARA SIĞDI (${pCount} LEGO ≤ ${effCap} yuva):</strong> Hem klasik menzil (${menzil} ≥ ${n}) hem LEGO yuva kapasitesi sağlandı. Dal açık!`;
   }
 }
+
+function toggleSelectBrick(idx) {
+  const pos = state.selectedIndices.indexOf(idx);
+  if (pos !== -1) {
+    state.selectedIndices.splice(pos, 1);
+  } else {
+    if (state.selectedIndices.length >= 2) {
+      state.selectedIndices.shift();
+    }
+    state.selectedIndices.push(idx);
+  }
+  renderAll(false);
+}
+
+// 3D Raycasting click on LEGO bricks
+const raycaster = new THREE.Raycaster();
+const pointer = new THREE.Vector2();
+let downPos = { x: 0, y: 0 };
+
+renderer.domElement.addEventListener('pointerdown', (e) => {
+  downPos = { x: e.clientX, y: e.clientY };
+});
+renderer.domElement.addEventListener('pointerup', (e) => {
+  const dx = e.clientX - downPos.x;
+  const dy = e.clientY - downPos.y;
+  if (Math.hypot(dx, dy) > 6) return; // was orbit drag
+
+  const rect = renderer.domElement.getBoundingClientRect();
+  pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+  pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+  raycaster.setFromCamera(pointer, camera);
+  const hits = raycaster.intersectObjects(clickableBrickMeshes, false);
+  if (hits.length > 0) {
+    const bIdx = hits[0].object.userData.brickIndex;
+    if (typeof bIdx === 'number') {
+      toggleSelectBrick(bIdx);
+    }
+  }
+});
+
+// Split / Merge Actions
+document.getElementById('btnSplitHalf').onclick = () => {
+  if (state.selectedIndices.length !== 1) return;
+  const idx = state.selectedIndices[0];
+  const v = state.bricks[idx];
+  const sp = findBestBinarySplit(v, state.chain);
+  if (!sp) return;
+  state.bricks.splice(idx, 1, sp[0], sp[1]);
+  state.bricks.sort((a, b) => b - a);
+  state.selectedIndices = [];
+  renderAll(true);
+};
+
+document.getElementById('btnSplitUnits').onclick = () => {
+  if (state.selectedIndices.length !== 1) return;
+  const idx = state.selectedIndices[0];
+  const v = state.bricks[idx];
+  if (v <= 1) return;
+  const ones = new Array(v).fill(1);
+  state.bricks.splice(idx, 1, ...ones);
+  state.bricks.sort((a, b) => b - a);
+  state.selectedIndices = [];
+  renderAll(true);
+};
+
+document.getElementById('btnMerge').onclick = () => {
+  if (state.selectedIndices.length !== 2) return;
+  const [i1, i2] = [...state.selectedIndices].sort((a, b) => b - a);
+  const sum = state.bricks[i1] + state.bricks[i2];
+  const freeMerge = document.getElementById('chkFreeMerge').checked;
+  if (!state.chain.includes(sum) && !freeMerge) return;
+  state.bricks.splice(i1, 1);
+  state.bricks.splice(i2, 1);
+  state.bricks.push(sum);
+  state.bricks.sort((a, b) => b - a);
+  state.selectedIndices = [];
+  renderAll(true);
+};
+
+document.getElementById('btnAllUnits').onclick = () => {
+  state.bricks = new Array(state.n).fill(1);
+  state.selectedIndices = [];
+  renderAll(true);
+};
+
+document.getElementById('btnOptimal').onclick = () => {
+  state.bricks = minPartsDecomposition(state.chain, state.n);
+  state.optimalCount = state.bricks.length;
+  state.selectedIndices = [];
+  renderAll(true);
+};
+
+document.getElementById('chkFreeMerge').onchange = () => {
+  renderAll(false);
+};
 
 function easeOutBounce(t) {
   if (t < 1 / 2.75) return 7.5625 * t * t;
@@ -813,18 +1026,16 @@ function animate(now) {
   for (const b of animatedBricks) {
     const localT = (elapsed - b.delay) / b.duration;
     if (localT <= 0) {
-      b.mesh.position.y = 10.5;
+      b.mesh.position.y = 8.5;
     } else if (localT < 1) {
-      const e = easeOutBounce(localT);
-      b.mesh.position.y = 10.5 + (b.targetY - 10.5) * e;
+      b.mesh.position.y = 8.5 + (b.targetY - 8.5) * easeOutBounce(localT);
     } else {
       b.mesh.position.y = b.targetY;
     }
   }
 
-  // Gentle hover pulse on overflow bricks after landing
-  if (elapsed > 1400) {
-    const pulse = Math.sin(now * 0.006) * 0.09;
+  if (elapsed > 1100) {
+    const pulse = Math.sin(now * 0.006) * 0.08;
     for (const m of overflowPulseMeshes) {
       m.position.y = 0.26 + Math.max(0, pulse);
     }
@@ -835,7 +1046,7 @@ function animate(now) {
 }
 requestAnimationFrame(animate);
 
-// ---------- UI WIRING ----------
+// Scenarios & Controls
 const scenarioList = document.getElementById('scenarioList');
 let activeScenarioId = SCENARIOS[0].id;
 
@@ -859,14 +1070,17 @@ function renderScenarioButtons() {
 }
 
 function applyCurrentInputs() {
-  const n = Math.max(2, Math.min(200, parseInt(document.getElementById('inpN').value, 10) || 15));
+  const n = Math.max(2, Math.min(80, parseInt(document.getElementById('inpN').value, 10) || 15));
   const r = Math.max(1, Math.min(5, parseInt(document.getElementById('inpR').value, 10) || 2));
   const raw = document.getElementById('inpChain').value;
   let chain = raw.split(/[,\s]+/).map(x => parseInt(x, 10)).filter(x => Number.isFinite(x) && x >= 1);
   if (!chain.includes(1)) chain.unshift(1);
   chain = [...new Set(chain)].sort((a, b) => a - b);
   const rule = document.getElementById('selRule').value;
-  rebuildScene(n, r, chain, rule);
+
+  const opt = minPartsDecomposition(chain, n);
+  state = { n, r, chain, rule, bricks: opt, optimalCount: opt.length, selectedIndices: [] };
+  renderAll(true);
 }
 
 document.getElementById('btnApply').onclick = () => {
@@ -874,7 +1088,7 @@ document.getElementById('btnApply').onclick = () => {
   renderScenarioButtons();
   applyCurrentInputs();
 };
-document.getElementById('btnReplay').onclick = () => { animStartTime = performance.now(); };
+document.getElementById('btnReplay').onclick = () => { renderAll(true); };
 document.getElementById('btnCamReset').onclick = () => {
   camera.position.set(0, 14.5, 19.5);
   controls.target.set(0, 0.8, 0.2);
@@ -882,7 +1096,7 @@ document.getElementById('btnCamReset').onclick = () => {
 };
 document.getElementById('btnCamTop').onclick = () => {
   camera.position.set(0, 24, 1.5);
-  controls.target.set(0, 0, 0);
+  controls.target.set(0, 0, 0.5);
   controls.update();
 };
 document.getElementById('btnTheme').onclick = () => {
