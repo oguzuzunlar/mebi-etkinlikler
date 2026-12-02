@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dış Teğet Yarıçaplarından Çokgeni Geri Kurma — Tek/Çift Sınıflandırma Simülatörü</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --primary: #1d4ed8;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --err: #b91c1c;
+    --err-bg: #fee2e2;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+  }
+  body.dark {
+    --bg: #0b1220;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #60a5fa;
+    --ok: #4ade80;
+    --ok-bg: #052e16;
+    --err: #f87171;
+    --err-bg: #450a0a;
+    --warn: #fbbf24;
+    --warn-bg: #451a03;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 16px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  header h1 { margin: 0; font-size: 15.5px; font-weight: 800; }
+  header p { margin: 0; font-size: 11.5px; color: var(--muted); }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:hover { border-color: var(--primary); color: var(--primary); }
+  .btn.active, .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .workspace {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    flex: 1;
+    min-height: 0;
+  }
+  aside {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 12px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .card-h {
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.45px;
+    color: var(--primary);
+    margin: 0 0 8px 0;
+  }
+  .mode-tabs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+  .r-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .r-item label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  input[type="number"] {
+    width: 100%;
+    padding: 5px 7px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  input[type="range"] { width: 100%; cursor: pointer; }
+  .status-box {
+    border-radius: 9px;
+    padding: 9px 11px;
+    font-size: 12px;
+    line-height: 1.44;
+    font-weight: 600;
+    border: 1.5px solid transparent;
+  }
+  .status-ok { background: var(--ok-bg); color: var(--ok); border-color: var(--ok); }
+  .status-err { background: var(--err-bg); color: var(--err); border-color: var(--err); }
+  .status-warn { background: var(--warn-bg); color: var(--warn); border-color: var(--warn); }
+
+  .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .metric {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 6px 8px;
+  }
+  .metric .k { font-size: 10.5px; color: var(--muted); font-weight: 600; }
+  .metric .v { font-size: 14px; font-weight: 800; margin-top: 2px; }
+
+  .canvas-wrap {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg);
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .hud {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    background: rgba(15, 23, 42, 0.80);
+    color: #f8fafc;
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .chk-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+    cursor: pointer;
+  }
+  @media (max-width: 900px) {
+    body { height: auto; overflow: auto; }
+    .workspace { grid-template-columns: 1fr; }
+    .canvas-wrap { height: 56vh; min-height: 360px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>Dış Teğet Yarıçaplarından Çokgeni Geri Kurma (Ters Problem)</h1>
+    <p>Tek kenarlı (n = 5): Tek ve rijit çözüm • Çift kenarlı (n = 4, 6): Çarpım eşitse 1-parametreli sonsuz aile!</p>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <button class="btn" id="btnAutoAnim">▶ Esnetme Animasyonu</button>
+    <button class="btn" id="btnTheme">☾ Gece Modu</button>
+  </div>
+</header>
+
+<div class="workspace">
+  <aside>
+    <div class="card">
+      <div class="card-h">Kenar Sayısı Seçimi</div>
+      <div class="mode-tabs">
+        <button class="btn active" id="tab4">n = 4 (Dörtgen)</button>
+        <button class="btn" id="tab5">n = 5 (Beşgen)</button>
+        <button class="btn" id="tab6">n = 6 (Altıgen)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">Verilen Sıralı Dış Teğet Yarıçapları (Rᵢ)</div>
+      <div class="r-grid" id="radiiInputs"></div>
+      <div style="display:flex; gap:6px; margin-top:8px;">
+        <button class="btn" id="btnFixProd" style="flex:1;">✨ Çarpımı Eşitle</button>
+        <button class="btn" id="btnReset" style="flex:1;">↺ Varsayılan</button>
+      </div>
+    </div>
+
+    <div class="card" id="u1Card">
+      <div class="card-h">Serbest Parametre (u₁) — Sadece Çift Kenarda!</div>
+      <label style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:4px;">
+        <span>u₁ değeri (şekli esnetir, Rᵢ sabit kalır!)</span>
+        <span id="lblU1">1,00</span>
+      </label>
+      <input type="range" id="sldU1" min="0.45" max="2.40" step="0.01" value="1.00">
+      <p style="font-size:11.3px; color:var(--muted); margin:5px 0 0 0;">
+        Sürgüyü hareket ettirin: <strong>r</strong> ve köşe açıları değişir, ancak tüm <strong>Rᵢ</strong> yarıçapları birebir sabit kalır!
+      </p>
+    </div>
+
+    <div id="statusBox" class="status-box status-ok"></div>
+
+    <div class="card">
+      <div class="card-h">Geri Kurulan Çokgen Ölçüleri</div>
+      <div class="metrics">
+        <div class="metric"><div class="k">İç Teğet Yarıçapı (r)</div><div class="v" id="valR">—</div></div>
+        <div class="metric"><div class="k">Tek / Çift Çarpım</div><div class="v" id="valProd">—</div></div>
+      </div>
+      <div id="txtAngles" style="font-size:11.5px; color:var(--muted); margin-top:7px; line-height:1.45;"></div>
+      <label class="chk-row">
+        <input type="checkbox" id="chkShowLines" checked>
+        <span>Kenar uzantılarını ve merkezleri göster</span>
+      </label>
+    </div>
+  </aside>
+
+  <div class="canvas-wrap">
+    <canvas id="cv"></canvas>
+    <div class="hud" id="hudText">n = 4 (Çift) — u₁ değiştikçe dörtgen esner, R₁..R₄ sabit kalır!</div>
+  </div>
+</div>
+
+<script>
+const DEFAULTS = {
+  4: [1.2, 1.5, 2.0, 1.6],        // 1.2*2.0 = 2.40 == 1.5*1.6
+  5: [0.8, 1.1, 0.9, 1.3, 1.0],   // Any positive 5-tuple works uniquely!
+  6: [0.6, 0.9, 0.8, 0.6, 0.9, 0.8] // 0.6*0.8*0.9 = 0.432 == 0.9*0.6*0.8
+};
+const COLORS = ['#dc2626', '#2563eb', '#d97706', '#7c3aed', '#0d9488', '#db2777'];
+
+let n = 4;
+let R = [...DEFAULTS[4]];
+let u1 = 1.00;
+let autoAnim = false;
+let animDir = 1;
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+
+function solveS(u) {
+  // Solve sum_i atan(u_i / s) = pi for s > 0 by bisection
+  let lo = 1e-6, hi = 1e4;
+  for (let it = 0; it < 90; it++) {
+    const mid = 0.5 * (lo + hi);
+    let sum = 0;
+    for (let i = 0; i < u.length; i++) sum += Math.atan(u[i] / mid);
+    if (sum > Math.PI) lo = mid;
+    else hi = mid;
+  }
+  return 0.5 * (lo + hi);
+}
+
+function reconstructPolygon(Rlist, u1Val) {
+  const m = Rlist.length;
+  let prodOdd = 1, prodEven = 1;
+  for (let i = 0; i < m; i++) {
+    if (i % 2 === 0) prodOdd *= Rlist[i];
+    else prodEven *= Rlist[i];
+  }
+
+  let u = new Array(m);
+  if (m % 2 === 1) {
+    u[0] = Math.sqrt(prodOdd / prodEven);
+  } else {
+    if (Math.abs(prodOdd - prodEven) / Math.max(prodOdd, prodEven, 1e-9) > 1e-3) {
+      return { ok: false, prodOdd, prodEven };
+    }
+    u[0] = u1Val;
+  }
+  for (let i = 0; i < m - 1; i++) {
+    u[i + 1] = Rlist[i] / u[i];
+  }
+
+  const s = solveS(u);
+  const r = s * s;
+
+  // Exterior angles delta_i = 2 * atan(u_i / s), interior A_i = pi - delta_i
+  const delta = u.map(ui => 2 * Math.atan(ui / s));
+  const A = delta.map(d => Math.PI - d);
+
+  // Tangent angles theta_i on incircle (edge i tangent at theta_i)
+  const theta = [0];
+  for (let i = 1; i < m; i++) theta.push(theta[i - 1] + delta[i]);
+
+  // Vertices V_i = intersection of edge i-1 and edge i
+  const verts = [];
+  for (let i = 0; i < m; i++) {
+    const t1 = theta[(i - 1 + m) % m];
+    const t2 = theta[i];
+    const det = Math.cos(t1) * Math.sin(t2) - Math.sin(t1) * Math.cos(t2);
+    const x = r * (Math.sin(t2) - Math.sin(t1)) / det;
+    const y = r * (Math.cos(t1) - Math.cos(t2)) / det;
+    verts.push({ x, y });
+  }
+
+  // Excircle centers E_i: solve 2x2 after substituting r_i = Rlist[i]
+  // x cos(t_{i-1}) + y sin(t_{i-1}) = r - R_i
+  // x cos(t_i)     + y sin(t_i)     = r + R_i
+  const exCenters = [];
+  for (let i = 0; i < m; i++) {
+    const tp = theta[(i - 1 + m) % m];
+    const tc = theta[i];
+    const ri = Rlist[i];
+    const b1 = r - ri;
+    const b2 = r + ri;
+    const det = Math.cos(tp) * Math.sin(tc) - Math.sin(tp) * Math.cos(tc);
+    const ex = (b1 * Math.sin(tc) - Math.sin(tp) * b2) / det;
+    const ey = (Math.cos(tp) * b2 - b1 * Math.cos(tc)) / det;
+    exCenters.push({ x: ex, y: ey, r: ri });
+  }
+
+  return { ok: true, r, u, A, verts, exCenters, prodOdd, prodEven };
+}
+
+function buildInputs() {
+  const wrap = document.getElementById('radiiInputs');
+  wrap.innerHTML = '';
+  for (let i = 0; i < n; i++) {
+    const div = document.createElement('div');
+    div.className = 'r-item';
+    div.innerHTML = `<label><span style="color:${COLORS[i]};">R${i+1}</span></label>
+      <input type="number" step="0.1" min="0.2" max="5.0" value="${R[i].toFixed(2)}" data-idx="${i}">`;
+    div.querySelector('input').addEventListener('input', (e) => {
+      const val = parseFloat(e.target.value);
+      if (Number.isFinite(val) && val > 0.05) {
+        R[i] = val;
+        draw();
+      }
+    });
+    wrap.appendChild(div);
+  }
+  const isEven = (n % 2 === 0);
+  document.getElementById('u1Card').style.display = isEven ? 'block' : 'none';
+  document.getElementById('btnFixProd').style.display = isEven ? 'block' : 'none';
+  document.getElementById('btnAutoAnim').style.display = isEven ? 'inline-block' : 'none';
+  if (!isEven) autoAnim = false;
+}
+
+function draw() {
+  const rect = cv.parentElement.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.max(300, rect.width * dpr);
+  cv.height = Math.max(300, rect.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const W = rect.width, H = rect.height;
+  const dark = document.body.classList.contains('dark');
+
+  ctx.fillStyle = dark ? '#0b1220' : '#f8fafc';
+  ctx.fillRect(0, 0, W, H);
+
+  const res = reconstructPolygon(R, u1);
+  const statusBox = document.getElementById('statusBox');
+  const valR = document.getElementById('valR');
+  const valProd = document.getElementById('valProd');
+  const txtAngles = document.getElementById('txtAngles');
+  const hud = document.getElementById('hudText');
+
+  valProd.textContent = `${res.prodOdd.toFixed(2)} / ${res.prodEven.toFixed(2)}`;
+
+  if (!res.ok) {
+    valR.textContent = 'YOK';
+    statusBox.className = 'status-box status-err';
+    statusBox.innerHTML = `⛔ <strong>ÇÖZÜM YOK!</strong> Çift kenarlı (n=${n}) çokgende tek ve çift sıradaki yarıçap çarpımları eşit olmalıdır (${res.prodOdd.toFixed(3)} ≠ ${res.prodEven.toFixed(3)}). "Çarpımı Eşitle" düğmesine basabilirsiniz.`;
+    txtAngles.textContent = '';
+    hud.textContent = `n = ${n} — Çarpım şartı bozuldu, teğetler çokgeni kurulamaz!`;
+
+    ctx.fillStyle = dark ? '#f87171' : '#b91c1c';
+    ctx.font = 'bold 18px Segoe UI, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Çarpım Şartı Sağlanmıyor — Çözüm Yok!', W / 2, H / 2);
+    return;
+  }
+
+  valR.textContent = res.r.toFixed(3);
+  if (n % 2 === 1) {
+    statusBox.className = 'status-box status-ok';
+    statusBox.innerHTML = `🔒 <strong>TEK ÇÖZÜM (RİJİT):</strong> Tek kenarlı (n=${n}) olduğu için bu 5 yarıçap listesi <strong>daima tek bir</strong> dışbükey teğetler çokgeni belirler (u₁ = ${res.u[0].toFixed(3)} kilitlidir).`;
+    hud.textContent = `n = ${n} (Tek) — Verilen (R₁..R₅) tek bir çokgeni kilitler (r = ${res.r.toFixed(3)})`;
+  } else {
+    statusBox.className = 'status-box status-warn';
+    statusBox.innerHTML = `♾️ <strong>SONSUZ ÇÖZÜM AİLESİ:</strong> Çarpım eşitliği sağlandı! <strong>u₁ = ${u1.toFixed(2)}</strong> sürgüsünü oynattıkça şekil ve r değişir, ama tüm Rᵢ yarıçapları sabit kalır!`;
+    hud.textContent = `n = ${n} (Çift) — u₁ = ${u1.toFixed(2)} | r = ${res.r.toFixed(3)} | Rᵢ değerleri SABİT!`;
+  }
+
+  txtAngles.innerHTML = '<strong>Köşe Açıları:</strong> ' + res.A.map((a, i) => `A${i+1}=${(a*180/Math.PI).toFixed(1)}°`).join(', ');
+
+  // Compute bounding box for clean auto-zoom
+  let minX = -res.r, maxX = res.r, minY = -res.r, maxY = res.r;
+  for (const v of res.verts) {
+    minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
+    minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+  }
+  for (const e of res.exCenters) {
+    minX = Math.min(minX, e.x - e.r); maxX = Math.max(maxX, e.x + e.r);
+    minY = Math.min(minY, e.y - e.r); maxY = Math.max(maxY, e.y + e.r);
+  }
+  const spanX = Math.max(2, maxX - minX);
+  const spanY = Math.max(2, maxY - minY);
+  const scale = Math.min((W - 80) / spanX, (H - 80) / spanY);
+  const cx = W / 2 - ((minX + maxX) / 2) * scale;
+  const cy = H / 2 + ((minY + maxY) / 2) * scale;
+
+  const toScreen = (x, y) => [cx + x * scale, cy - y * scale];
+
+  // Subtle grid
+  ctx.strokeStyle = dark ? '#1e293b' : '#e2e8f0';
+  ctx.lineWidth = 1;
+  for (let gx = Math.floor(minX) - 1; gx <= Math.ceil(maxX) + 1; gx++) {
+    const [sx] = toScreen(gx, 0);
+    ctx.beginPath(); ctx.moveTo(sx, 0); ctx.lineTo(sx, H); ctx.stroke();
+  }
+  for (let gy = Math.floor(minY) - 1; gy <= Math.ceil(maxY) + 1; gy++) {
+    const [, sy] = toScreen(0, gy);
+    ctx.beginPath(); ctx.moveTo(0, sy); ctx.lineTo(W, sy); ctx.stroke();
+  }
+
+  const showLines = document.getElementById('chkShowLines').checked;
+
+  // Side extensions
+  if (showLines) {
+    ctx.save();
+    ctx.setLineDash([5, 5]);
+    ctx.strokeStyle = dark ? '#475569' : '#94a3b8';
+    ctx.lineWidth = 1.1;
+    for (let i = 0; i < n; i++) {
+      const p1 = res.verts[i], p2 = res.verts[(i + 1) % n];
+      const dx = p2.x - p1.x, dy = p2.y - p1.y;
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      const [x1, y1] = toScreen(p1.x - ux * 10, p1.y - uy * 10);
+      const [x2, y2] = toScreen(p2.x + ux * 10, p2.y + uy * 10);
+      ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // Excircles
+  res.exCenters.forEach((e, i) => {
+    const [ex, ey] = toScreen(e.x, e.y);
+    const sr = e.r * scale;
+    ctx.beginPath();
+    ctx.arc(ex, ey, sr, 0, Math.PI * 2);
+    ctx.fillStyle = COLORS[i] + '1c';
+    ctx.fill();
+    ctx.strokeStyle = COLORS[i];
+    ctx.lineWidth = 2.0;
+    ctx.stroke();
+
+    if (showLines) {
+      ctx.beginPath();
+      ctx.arc(ex, ey, 3.5, 0, Math.PI * 2);
+      ctx.fillStyle = COLORS[i];
+      ctx.fill();
+      ctx.font = 'bold 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`R${i+1}=${e.r.toFixed(2)}`, ex, ey - 7);
+    }
+  });
+
+  // Polygon
+  ctx.beginPath();
+  res.verts.forEach((v, i) => {
+    const [vx, vy] = toScreen(v.x, v.y);
+    if (i === 0) ctx.moveTo(vx, vy);
+    else ctx.lineTo(vx, vy);
+  });
+  ctx.closePath();
+  ctx.fillStyle = dark ? 'rgba(59,130,246,0.22)' : 'rgba(29,78,216,0.14)';
+  ctx.fill();
+  ctx.strokeStyle = dark ? '#60a5fa' : '#1e3a8a';
+  ctx.lineWidth = 2.6;
+  ctx.stroke();
+
+  // Incircle
+  const [ix, iy] = toScreen(0, 0);
+  ctx.beginPath();
+  ctx.arc(ix, iy, res.r * scale, 0, Math.PI * 2);
+  ctx.strokeStyle = '#16a34a';
+  ctx.lineWidth = 2.4;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(ix, iy, 4, 0, Math.PI * 2);
+  ctx.fillStyle = '#16a34a';
+  ctx.fill();
+  ctx.font = 'bold 12px Segoe UI, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`I (r=${res.r.toFixed(2)})`, ix, iy + 16);
+}
+
+function setMode(newN) {
+  n = newN;
+  R = [...DEFAULTS[n]];
+  u1 = 1.00;
+  document.getElementById('sldU1').value = u1;
+  document.getElementById('lblU1').textContent = u1.toFixed(2).replace('.', ',');
+  ['tab4', 'tab5', 'tab6'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById('tab' + n).classList.add('active');
+  buildInputs();
+  draw();
+}
+
+document.getElementById('tab4').onclick = () => setMode(4);
+document.getElementById('tab5').onclick = () => setMode(5);
+document.getElementById('tab6').onclick = () => setMode(6);
+
+document.getElementById('sldU1').oninput = (e) => {
+  u1 = parseFloat(e.target.value);
+  document.getElementById('lblU1').textContent = u1.toFixed(2).replace('.', ',');
+  draw();
+};
+document.getElementById('btnFixProd').onclick = () => {
+  if (n % 2 !== 0) return;
+  let po = 1, pe = 1;
+  for (let i = 0; i < n; i++) {
+    if (i % 2 === 0) po *= R[i];
+    else if (i < n - 1) pe *= R[i];
+  }
+  R[n - 1] = Math.max(0.15, +(po / pe).toFixed(3));
+  buildInputs();
+  draw();
+};
+document.getElementById('btnReset').onclick = () => setMode(n);
+document.getElementById('chkShowLines').onchange = () => draw();
+document.getElementById('btnTheme').onclick = () => {
+  const dark = document.body.classList.toggle('dark');
+  document.getElementById('btnTheme').textContent = dark ? '☀ Gündüz Modu' : '☾ Gece Modu';
+  draw();
+};
+document.getElementById('btnAutoAnim').onclick = () => {
+  autoAnim = !autoAnim;
+  document.getElementById('btnAutoAnim').textContent = autoAnim ? '⏸ Durdur' : '▶ Esnetme Animasyonu';
+};
+
+function tick() {
+  if (autoAnim && n % 2 === 0) {
+    u1 += animDir * 0.008;
+    if (u1 >= 2.15) animDir = -1;
+    if (u1 <= 0.55) animDir = 1;
+    document.getElementById('sldU1').value = u1;
+    document.getElementById('lblU1').textContent = u1.toFixed(2).replace('.', ',');
+    draw();
+  }
+  requestAnimationFrame(tick);
+}
+window.addEventListener('resize', draw);
+buildInputs();
+draw();
+requestAnimationFrame(tick);
+</script>
+</body>
+</html>
