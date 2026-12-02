@@ -16,13 +16,16 @@ def get_title(index_path, fallback):
     return fallback.replace("_", " ").replace("-", " ")
 
 items = []
+latest_ts = 0.0
 for name in sorted(os.listdir(ROOT)):
     full = os.path.join(ROOT, name)
     if name.startswith(".") or not os.path.isdir(full):
         continue
     idx = os.path.join(full, "index.html")
     if os.path.isfile(idx):
-        mtime = datetime.fromtimestamp(os.path.getmtime(idx)).strftime("%d.%m.%Y %H:%M")
+        ts = os.path.getmtime(idx)
+        latest_ts = max(latest_ts, ts)
+        mtime = datetime.fromtimestamp(ts).strftime("%d.%m.%Y %H:%M")
         items.append((name, get_title(idx, name), mtime))
 
 cards = []
@@ -33,7 +36,7 @@ for folder, title, mtime in items:
         <div class="card-meta"><span>{html.escape(folder)}</span><span>{mtime}</span></div>
       </a>""")
 
-now = datetime.now().strftime("%d.%m.%Y %H:%M")
+now = datetime.fromtimestamp(latest_ts).strftime("%d.%m.%Y %H:%M") if latest_ts else "—"
 page = f"""<!doctype html>
 <html lang="tr">
 <head>
