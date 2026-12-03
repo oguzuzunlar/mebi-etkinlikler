@@ -1,0 +1,55 @@
+/* Decorative radio signal waves ambient layer, independent of the assessed simulation. */
+.show-background {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  --wave-rgb: 9, 93, 169;
+  --wave-accent: 217, 119, 6;
+}
+.shell { position: relative; z-index: 1; }
+
+.radio-ring {
+  position: absolute;
+  top: -120px;
+  right: -120px;
+  width: min(56vw, 540px);
+  height: min(56vw, 540px);
+  border-radius: 50%;
+  border: 2px solid rgba(var(--wave-rgb), .18);
+  animation: radio-pulse 9s ease-out infinite;
+}
+.radio-ring--two {
+  border-color: rgba(var(--wave-accent), .18);
+  animation-delay: -3s;
+}
+.radio-ring--three {
+  border-color: rgba(var(--wave-rgb), .14);
+  animation-delay: -6s;
+}
+.radio-ring--left {
+  top: auto;
+  right: auto;
+  bottom: -140px;
+  left: -140px;
+  width: min(46vw, 420px);
+  height: min(46vw, 420px);
+  border-color: rgba(var(--wave-accent), .15);
+  animation-duration: 12s;
+}
+
+html[data-theme="dark"] .show-background {
+  --wave-rgb: 83, 184, 255;
+  --wave-accent: 251, 191, 36;
+}
+
+@keyframes radio-pulse {
+  0% { transform: scale(.35); opacity: .75; }
+  100% { transform: scale(1.25); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .show-background *, .show-background *::before, .show-background *::after { animation: none !important; }
+}
+@media print { .show-background { display: none; } }
