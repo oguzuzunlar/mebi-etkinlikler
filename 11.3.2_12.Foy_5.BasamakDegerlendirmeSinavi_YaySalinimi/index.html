@@ -493,10 +493,6 @@ html[data-theme="dark"] .theme { color: #ffd166; }
 
 .solution-steps li { overflow: visible; overflow-wrap: anywhere; color: var(--text); font-size: .98rem; line-height: 1.62; }
 
-.solution-diagram { margin-top: 12px; padding: 10px; border-radius: 12px; background: var(--surface-soft); border: 1px solid var(--line); overflow-x: auto; }
-
-.solution-diagram svg { display: block; width: 100%; max-width: 540px; height: auto; margin: 0 auto; }
-
 
 
 dialog.modal {
@@ -734,13 +730,13 @@ em, i, cite, dfn, var, address { font-style: normal !important; }
 
       <div class="context-copy"><h2 id="contextTitle">Düşey Yay–Kütle Salınım Deneyi</h2>
 <p>Sürtünmesiz düşey bir düzlemde tavana asılı yayın ucundaki <math><mi mathvariant="normal">m</mi></math> kütlesi, <math><mi mathvariant="normal">t</mi><mo>=</mo><mn>0</mn></math> anında denge konumundan yukarı doğru harekete geçmektedir.</p>
-<p>Geçen süre <math><mi mathvariant="normal">t</mi></math> (saniye) olmak üzere kütlenin yerden yüksekliği (cm) <math><mi mathvariant="normal">h</mi><mo lspace="0" rspace="0">(</mo><mi mathvariant="normal">t</mi><mo lspace="0" rspace="0">)</mo><mo>=</mo><mn>60</mn><mo>+</mo><mn>20</mn><mi mathvariant="normal">sin</mi><mo lspace="0" rspace="0">(</mo><mfrac><mrow><mi mathvariant="normal">π</mi><mi mathvariant="normal">t</mi></mrow><mn>6</mn></mfrac><mo lspace="0" rspace="0">)</mo></math> fonksiyonu ile modellenmiştir.</p>
+<p>Geçen süre <math><mi mathvariant="normal">t</mi></math> saniye olmak üzere kütlenin yerden yüksekliği santimetre cinsinden <math><mi mathvariant="normal">f</mi><mo lspace="0" rspace="0">(</mo><mi mathvariant="normal">t</mi><mo lspace="0" rspace="0">)</mo><mo>=</mo><mn>60</mn><mo>+</mo><mn>20</mn><mi mathvariant="normal">sin</mi><mo lspace="0" rspace="0">(</mo><mfrac><mrow><mi mathvariant="normal">π</mi><mi mathvariant="normal">t</mi></mrow><mn>6</mn></mfrac><mo lspace="0" rspace="0">)</mo></math> fonksiyonu ile modellenmiştir.</p>
 <canvas id="spotCanvas" width="640" height="400" role="img" aria-label="Düşey yay-kütle düzeneği. Temsili hızda sürekli salınan yay-kütle sistemi."></canvas>
-<p class="spot-caption">Düşey yay-kütle düzeneği; m: salınan kütle, h(t): kütlenin yerden yüksekliği.</p>
-<div class="spot-legend"><span>Model: h(t) = 60 + 20 sin(πt / 6)</span></div>
+<div class="spot-caption"><div>Düşey yay–kütle düzeneği</div><div><math><mi mathvariant="normal">m</mi></math>: salınan kütle</div><div><math><mi mathvariant="normal">f</mi><mo lspace="0" rspace="0">(</mo><mi mathvariant="normal">t</mi><mo lspace="0" rspace="0">)</mo></math>: kütlenin yerden yüksekliği</div></div>
+<div class="spot-legend"><span>Model: <math><mi mathvariant="normal">f</mi><mo lspace="0" rspace="0">(</mo><mi mathvariant="normal">t</mi><mo lspace="0" rspace="0">)</mo><mo>=</mo><mn>60</mn><mo>+</mo><mn>20</mn><mi mathvariant="normal">sin</mi><mo lspace="0" rspace="0">(</mo><mfrac><mrow><mi mathvariant="normal">π</mi><mi mathvariant="normal">t</mi></mrow><mn>6</mn></mfrac><mo lspace="0" rspace="0">)</mo></math></span></div>
 <p id="spotStatus" class="spot-status">Simülasyon temsili hızda oynatılmaktadır.</p>
 <div class="wheel-actions"><button type="button" class="button primary" id="spotPlay">Duraklat</button><button type="button" class="button secondary" id="spotReset">Başa dön</button></div>
-<p class="context-instruction"><strong>Buna göre soruları cevaplayınız.</strong></p></div>
+</div>
     </section>
 
 
@@ -770,7 +766,7 @@ em, i, cite, dfn, var, address { font-style: normal !important; }
 
           <div class="open-answer-box">
 
-            <label class="open-answer-label" for="input_q1">Cevabınız (sn)</label>
+            <label class="open-answer-label" for="input_q1">Cevabınız, saniye cinsinden</label>
 
             <div class="open-answer-row">
 
@@ -805,7 +801,7 @@ em, i, cite, dfn, var, address { font-style: normal !important; }
 
           <div class="open-answer-box">
 
-            <label class="open-answer-label" for="input_q2_times">Giriş ve çıkış anları (saniye) — 9 puan</label>
+            <label class="open-answer-label" for="input_q2_times">Giriş ve çıkış anları, saniye cinsinden — 9 puan</label>
 
             <div class="open-answer-row">
 
@@ -815,7 +811,7 @@ em, i, cite, dfn, var, address { font-style: normal !important; }
 
             </div>
 
-            <label class="open-answer-label" for="input_q2">Bölgede kalınan toplam süre (saniye) — 3 puan</label>
+            <label class="open-answer-label" for="input_q2">Bölgede kalınan toplam süre, saniye cinsinden — 3 puan</label>
 
             <div class="open-answer-row">
 
@@ -836,8 +832,8 @@ em, i, cite, dfn, var, address { font-style: normal !important; }
             <span class="question-number">Soru 3</span>
             <span>8 puan</span>
           </div>
-          <p>Aynı deneyde daha sert bir yay kullanılarak kütlenin salınım periyodu ve genliği yarıya düşürülüyor; denge konumu ise değişmiyor.</p>
-          <h2 class="question-stem" tabindex="-1" id="stem3">Buna göre yeni hareketin modeli <math><msub><mi mathvariant="normal">h</mi><mtext>yeni</mtext></msub><mo lspace="0" rspace="0">(</mo><mi mathvariant="normal">t</mi><mo lspace="0" rspace="0">)</mo></math> ve kütlenin ilk <math><mn>12</mn></math> saniyede yerden <math><mn>65</mn></math> cm yüksekliğinden geçme sayısı hakkında aşağıdaki çıkarımlardan hangisi doğrudur?</h2>
+          <p>Aynı deneyde daha sert bir yay kullanılarak kütlenin periyodu ve denge konumundan uzaklaşabileceği en büyük mesafe yarıya düşürülüyor; denge konumu ise değişmiyor.</p>
+          <h2 class="question-stem" tabindex="-1" id="stem3">Buna göre yeni hareketi modelleyen <math><mi mathvariant="normal">g</mi><mo lspace="0" rspace="0">(</mo><mi mathvariant="normal">t</mi><mo lspace="0" rspace="0">)</mo></math> fonksiyonu ve kütlenin ilk <math><mn>12</mn></math> saniyede yerden <math><mn>65</mn></math> cm yüksekliğinden geçme sayısı hakkında aşağıdaki çıkarımlardan hangisi doğrudur?</h2>
           <div class="mcq-list" role="radiogroup" aria-labelledby="stem3">
             <label class="mcq-option"><input type="radio" name="q3" value="A"><span class="mcq-letter">A)</span><span>Yeni model <math><mn>60</mn><mo>+</mo><mn>10</mn><mi mathvariant="normal">sin</mi><mo lspace="0" rspace="0">(</mo><mfrac><mrow><mi mathvariant="normal">π</mi><mi mathvariant="normal">t</mi></mrow><mn>6</mn></mfrac><mo lspace="0" rspace="0">)</mo></math> olur ve kütle <math><mn>65</mn></math> cm’den <math><mn>2</mn></math> kez geçer.</span></label>
             <label class="mcq-option"><input type="radio" name="q3" value="B"><span class="mcq-letter">B)</span><span>Yeni model <math><mn>60</mn><mo>+</mo><mn>10</mn><mi mathvariant="normal">sin</mi><mo lspace="0" rspace="0">(</mo><mfrac><mrow><mi mathvariant="normal">π</mi><mi mathvariant="normal">t</mi></mrow><mn>3</mn></mfrac><mo lspace="0" rspace="0">)</mo></math> olur ve kütle <math><mn>65</mn></math> cm’den <math><mn>2</mn></math> kez geçer.</span></label>
@@ -920,7 +916,7 @@ em, i, cite, dfn, var, address { font-style: normal !important; }
 
   <ul class="intro-list">
 
-    <li>Değerlendirmede toplam <strong>30 puan</strong> değerinde <strong>3 soru</strong> (2 açık uçlu, 1 çıkarım değerlendirme) vardır.</li>
+    <li>Değerlendirmede toplam <strong>30 puan</strong> değerinde 2 açık uçlu ve 1 çoktan seçmeli olmak üzere <strong>3 soru</strong> vardır.</li>
 
     <li>Açık uçlu yanıtlarınızı ilgili kutulara sayısal olarak yazınız; simülasyon temsili hızda oynatılmaktadır.</li>
 
@@ -1005,11 +1001,10 @@ const exam = [
     "unit": "sn",
     "exp": [
       "Fonksiyonun periyodu <math><mi mathvariant='normal'>T</mi><mo>=</mo><mfrac><mrow><mn>2</mn><mi mathvariant='normal'>π</mi></mrow><mrow><mi mathvariant='normal'>π</mi><mo>/</mo><mn>6</mn></mrow></mfrac><mo>=</mo><mn>12</mn></math> saniye olduğundan ilk tam salınım <math><mn>0</mn><mo>≤</mo><mi mathvariant='normal'>t</mi><mo>≤</mo><mn>12</mn></math> aralığındadır.",
-      "Kütlenin yerden <math><mn>70</mn></math> cm yükseklikte olması için <math><mn>60</mn><mo>+</mo><mn>20</mn><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mn>70</mn><mo>⇒</mo><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>=</mo><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mi mathvariant='normal'>π</mi><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo></math> elde edilir.",
-      "Genel çözümden <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo>=</mo><mfrac><mi mathvariant='normal'>π</mi><mn>6</mn></mfrac><mo>+</mo><mn>2</mn><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi></math> veya <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo>=</mo><mfrac><mrow><mn>5</mn><mi mathvariant='normal'>π</mi></mrow><mn>6</mn></mfrac><mo>+</mo><mn>2</mn><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi></math> bulunur.",
-      "Buradan <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>12</mn><mi mathvariant='normal'>k</mi></math> ve <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>5</mn><mo>+</mo><mn>12</mn><mi mathvariant='normal'>k</mi></math> elde edilir. İlk tam salınımda kütle sensörden ilk kez <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>1</mn></math> sn’de, ikinci kez <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>5</mn></math> sn’de geçer."
-    ],
-    "svg": "<svg viewBox='0 0 520 200' role='img' aria-label='Soru 1 çözüm grafiği: h(t)=70 kesişimleri t=1 ve t=5 sn'><rect x='0' y='0' width='520' height='200' rx='10' fill='#0f2342'/><line x1='52' y1='168' x2='492' y2='168' stroke='#94a3b8' stroke-width='1.5'/><line x1='52' y1='22' x2='52' y2='168' stroke='#94a3b8' stroke-width='1.5'/><line x1='52' y1='96' x2='492' y2='96' stroke='#fde68a' stroke-dasharray='4 4' stroke-width='1'/><line x1='52' y1='64' x2='492' y2='64' stroke='#38bdf8' stroke-dasharray='5 4' stroke-width='1.4'/><path d='M 52 96 C 95 96, 118 32, 160 32 C 202 32, 225 96, 268 96 C 311 96, 334 160, 376 160 C 418 160, 441 96, 484 96' fill='none' stroke='#fbbf24' stroke-width='2.6'/><circle cx='88' cy='64' r='5' fill='#38bdf8' stroke='#fff' stroke-width='1.5'/><circle cx='232' cy='64' r='6' fill='#ef4444' stroke='#fff' stroke-width='1.8'/><line x1='88' y1='64' x2='88' y2='168' stroke='#38bdf8' stroke-dasharray='3 3' stroke-width='1.1'/><line x1='232' y1='64' x2='232' y2='168' stroke='#ef4444' stroke-dasharray='3 3' stroke-width='1.3'/><text x='46' y='36' fill='#cbd5e1' font-size='11' text-anchor='end'>80</text><text x='46' y='68' fill='#38bdf8' font-size='11' font-weight='700' text-anchor='end'>70</text><text x='46' y='100' fill='#fde68a' font-size='11' text-anchor='end'>60</text><text x='46' y='164' fill='#cbd5e1' font-size='11' text-anchor='end'>40</text><text x='52' y='185' fill='#cbd5e1' font-size='11' text-anchor='middle'>0</text><text x='88' y='185' fill='#38bdf8' font-size='11' font-weight='700' text-anchor='middle'>1</text><text x='232' y='185' fill='#fca5a5' font-size='12' font-weight='700' text-anchor='middle'>5 sn (2. geçiş)</text><text x='268' y='185' fill='#cbd5e1' font-size='11' text-anchor='middle'>6</text><text x='484' y='185' fill='#cbd5e1' font-size='11' text-anchor='middle'>12 sn</text><text x='486' y='57' fill='#38bdf8' font-size='11' font-weight='700' text-anchor='end'>h(t) = 70 cm</text></svg>"
+      "Kütlenin yerden <math><mn>70</mn></math> cm yükseklikte olması için <math><mn>60</mn><mo>+</mo><mn>20</mn><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mn>70</mn><mo>⇒</mo><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>=</mo><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mi mathvariant='normal'>π</mi><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo></math> denklemi elde edilir.",
+      "Sinüs denkleminin genel çözümüne göre <math><mi mathvariant='normal'>k</mi><mo>∈</mo><mi mathvariant='normal'>ℤ</mi></math> olmak üzere <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo>=</mo><mfrac><mi mathvariant='normal'>π</mi><mn>6</mn></mfrac><mo>+</mo><mn>2</mn><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi></math> veya <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo>=</mo><mfrac><mrow><mn>5</mn><mi mathvariant='normal'>π</mi></mrow><mn>6</mn></mfrac><mo>+</mo><mn>2</mn><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi></math> bulunur.",
+      "Buradan <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>1</mn><mo>+</mo><mn>12</mn><mi mathvariant='normal'>k</mi></math> ve <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>5</mn><mo>+</mo><mn>12</mn><mi mathvariant='normal'>k</mi></math> elde edilir. İlk tam salınımda kütle sensörden ilk kez <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>1</mn></math> saniyede, ikinci kez <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>5</mn></math> saniyede geçer."
+    ]
   },
   {
     "name": "q2",
@@ -1026,12 +1021,11 @@ const exam = [
       "points": 9
     },
     "exp": [
-      "İlk tam salınım <math><mn>0</mn><mo>≤</mo><mi mathvariant='normal'>t</mi><mo>≤</mo><mn>12</mn></math> aralığındadır. Alt güvenlik bölgesi için <math><mi mathvariant='normal'>h</mi><mo lspace='0' rspace='0'>(</mo><mi mathvariant='normal'>t</mi><mo lspace='0' rspace='0'>)</mo><mo>≤</mo><mn>50</mn></math>, yani <math><mn>60</mn><mo>+</mo><mn>20</mn><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo>≤</mo><mn>50</mn></math> eşitsizliği kurulur.",
-      "Buradan <math><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo>≤</mo><mo lspace='0' rspace='0'>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math> elde edilir.",
-      "Sınır denklemi <math><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mo lspace='0' rspace='0'>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math> çözüldüğünde <math><mn>0</mn><mo>≤</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo>≤</mo><mn>2</mn><mi mathvariant='normal'>π</mi></math> aralığında <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo>=</mo><mfrac><mrow><mn>7</mn><mi mathvariant='normal'>π</mi></mrow><mn>6</mn></mfrac></math> ve <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo>=</mo><mfrac><mrow><mn>11</mn><mi mathvariant='normal'>π</mi></mrow><mn>6</mn></mfrac></math> bulunur.",
-      "Buna göre kütle bölgeye <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>7</mn></math> sn’de girer ve <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>11</mn></math> sn’de çıkar. Bölgede kalınan toplam süre <math><mn>11</mn><mo>−</mo><mn>7</mn><mo>=</mo><mn>4</mn></math> saniyedir."
-    ],
-    "svg": "<svg viewBox='0 0 520 200' role='img' aria-label='Soru 2 çözüm grafiği: h(t) ≤ 50 bölgesi [7, 11] aralığı, toplam 4 sn'><rect x='0' y='0' width='520' height='200' rx='10' fill='#0f2342'/><rect x='304' y='128' width='144' height='40' fill='rgba(248,113,113,0.22)'/><line x1='52' y1='168' x2='492' y2='168' stroke='#94a3b8' stroke-width='1.5'/><line x1='52' y1='22' x2='52' y2='168' stroke='#94a3b8' stroke-width='1.5'/><line x1='52' y1='96' x2='492' y2='96' stroke='#fde68a' stroke-dasharray='4 4' stroke-width='1'/><line x1='52' y1='128' x2='492' y2='128' stroke='#fca5a5' stroke-dasharray='5 4' stroke-width='1.4'/><path d='M 52 96 C 95 96, 118 32, 160 32 C 202 32, 225 96, 268 96 C 311 96, 334 160, 376 160 C 418 160, 441 96, 484 96' fill='none' stroke='#fbbf24' stroke-width='2.6'/><circle cx='304' cy='128' r='5.5' fill='#f87171' stroke='#fff' stroke-width='1.5'/><circle cx='448' cy='128' r='5.5' fill='#f87171' stroke='#fff' stroke-width='1.5'/><line x1='304' y1='128' x2='304' y2='168' stroke='#f87171' stroke-dasharray='3 3' stroke-width='1.2'/><line x1='448' y1='128' x2='448' y2='168' stroke='#f87171' stroke-dasharray='3 3' stroke-width='1.2'/><text x='46' y='36' fill='#cbd5e1' font-size='11' text-anchor='end'>80</text><text x='46' y='100' fill='#fde68a' font-size='11' text-anchor='end'>60</text><text x='46' y='132' fill='#fca5a5' font-size='11' font-weight='700' text-anchor='end'>50</text><text x='46' y='164' fill='#cbd5e1' font-size='11' text-anchor='end'>40</text><text x='52' y='185' fill='#cbd5e1' font-size='11' text-anchor='middle'>0</text><text x='268' y='185' fill='#cbd5e1' font-size='11' text-anchor='middle'>6</text><text x='304' y='185' fill='#fca5a5' font-size='11.5' font-weight='700' text-anchor='middle'>7</text><text x='448' y='185' fill='#fca5a5' font-size='11.5' font-weight='700' text-anchor='middle'>11</text><text x='484' y='185' fill='#cbd5e1' font-size='11' text-anchor='middle'>12 sn</text><text x='376' y='148' fill='#fecaca' font-size='11.5' font-weight='700' text-anchor='middle'>11 − 7 = 4 sn</text></svg>"
+      "İlk tam salınım <math><mn>0</mn><mo>≤</mo><mi mathvariant='normal'>t</mi><mo>≤</mo><mn>12</mn></math> aralığındadır. Kütlenin alt güvenlik bölgesine giriş ve çıkış anları <math><mi mathvariant='normal'>f</mi><mo lspace='0' rspace='0'>(</mo><mi mathvariant='normal'>t</mi><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mn>50</mn></math>, yani <math><mn>60</mn><mo>+</mo><mn>20</mn><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mn>50</mn></math> denkleminin kökleridir.",
+      "Denklem düzenlendiğinde <math><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mo lspace='0' rspace='0'>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math> elde edilir.",
+      "Bu denklem <math><mn>0</mn><mo>≤</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo>≤</mo><mn>2</mn><mi mathvariant='normal'>π</mi></math> aralığında çözüldüğünde <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo>=</mo><mfrac><mrow><mn>7</mn><mi mathvariant='normal'>π</mi></mrow><mn>6</mn></mfrac></math> ve <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo>=</mo><mfrac><mrow><mn>11</mn><mi mathvariant='normal'>π</mi></mrow><mn>6</mn></mfrac></math> bulunur.",
+      "Buna göre kütle bölgeye <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>7</mn></math> saniyede girer, <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>9</mn></math> saniyede en alt konum olan <math><mn>40</mn></math> cm yüksekliğe iner ve <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>11</mn></math> saniyede bölgeden çıkar. Bölgede kalınan toplam süre <math><mn>11</mn><mo>−</mo><mn>7</mn><mo>=</mo><mn>4</mn></math> saniyedir."
+    ]
   },
   {
     "name": "q3",
@@ -1041,12 +1035,11 @@ const exam = [
     "answer": "D",
     "unit": "",
     "exp": [
-      "İlk modelde periyot <math><mi mathvariant='normal'>T</mi><mo>=</mo><mn>12</mn></math> sn, genlik <math><mn>20</mn></math> cm ve denge konumu <math><mn>60</mn></math> cm’dir. Periyot ve genlik yarıya düşürüldüğünde yeni periyot <math><mn>6</mn></math> sn (açısal katsayı <math><mfrac><mrow><mn>2</mn><mi mathvariant='normal'>π</mi></mrow><mn>6</mn></mfrac><mo>=</mo><mfrac><mi mathvariant='normal'>π</mi><mn>3</mn></mfrac></math>) ve yeni genlik <math><mn>10</mn></math> cm olur.",
-      "Denge konumu <math><mn>60</mn></math> cm kaldığından <math><msub><mi mathvariant='normal'>h</mi><mtext>yeni</mtext></msub><mo lspace='0' rspace='0'>(</mo><mi mathvariant='normal'>t</mi><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mn>60</mn><mo>+</mo><mn>10</mn><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>3</mn></mfrac><mo lspace='0' rspace='0'>)</mo></math> yazılır.",
-      "<math><mn>65</mn></math> cm yüksekliği için <math><mn>60</mn><mo>+</mo><mn>10</mn><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>3</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mn>65</mn><mo>⇒</mo><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>3</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math> elde edilir.",
-      "Bir tam salınımda (<math><mn>6</mn></math> sn) bu eşitlik <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>0,5</mn></math> sn ve <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>2,5</mn></math> sn olmak üzere <math><mn>2</mn></math> kez sağlanır. İlk <math><mn>12</mn></math> saniye tam <math><mn>2</mn></math> periyot içerdiğinden kütle <math><mn>65</mn></math> cm’den toplam <math><mn>2</mn><mo>·</mo><mn>2</mn><mo>=</mo><mn>4</mn></math> kez (0,5; 2,5; 6,5; 8,5 sn) geçer. Doğru seçenek D’dir."
-    ],
-    "svg": "<svg viewBox='0 0 520 200' role='img' aria-label='Soru 3 çözüm grafiği: yeni modelin 0-12 sn aralığında 65 cm doğrusuyla 4 kesişimi'><rect x='0' y='0' width='520' height='200' rx='10' fill='#0f2342'/><line x1='52' y1='168' x2='492' y2='168' stroke='#94a3b8' stroke-width='1.5'/><line x1='52' y1='22' x2='52' y2='168' stroke='#94a3b8' stroke-width='1.5'/><line x1='52' y1='96' x2='492' y2='96' stroke='#fde68a' stroke-dasharray='4 4' stroke-width='1'/><line x1='52' y1='76' x2='492' y2='76' stroke='#38bdf8' stroke-dasharray='5 4' stroke-width='1.4'/><path d='M 52 96 C 74 96, 85 56, 106 56 C 127 56, 138 96, 160 96 C 182 96, 193 136, 214 136 C 235 136, 246 96, 268 96 C 290 96, 301 56, 322 56 C 343 56, 354 96, 376 96 C 398 96, 409 136, 430 136 C 451 136, 462 96, 484 96' fill='none' stroke='#34d399' stroke-width='2.6'/><circle cx='70' cy='76' r='5' fill='#fbbf24' stroke='#fff' stroke-width='1.5'/><circle cx='142' cy='76' r='5' fill='#fbbf24' stroke='#fff' stroke-width='1.5'/><circle cx='286' cy='76' r='5' fill='#fbbf24' stroke='#fff' stroke-width='1.5'/><circle cx='358' cy='76' r='5' fill='#fbbf24' stroke='#fff' stroke-width='1.5'/><text x='46' y='60' fill='#cbd5e1' font-size='11' text-anchor='end'>70</text><text x='46' y='80' fill='#38bdf8' font-size='11' font-weight='700' text-anchor='end'>65</text><text x='46' y='100' fill='#fde68a' font-size='11' text-anchor='end'>60</text><text x='46' y='140' fill='#cbd5e1' font-size='11' text-anchor='end'>50</text><text x='52' y='185' fill='#cbd5e1' font-size='11' text-anchor='middle'>0</text><text x='160' y='185' fill='#cbd5e1' font-size='11' text-anchor='middle'>3</text><text x='268' y='185' fill='#cbd5e1' font-size='11' text-anchor='middle'>6</text><text x='376' y='185' fill='#cbd5e1' font-size='11' text-anchor='middle'>9</text><text x='484' y='185' fill='#cbd5e1' font-size='11' text-anchor='middle'>12 sn</text><text x='486' y='68' fill='#38bdf8' font-size='11' font-weight='700' text-anchor='end'>h_yeni(t) = 65 cm (4 geçiş)</text></svg>"
+      "İlk modelde periyot <math><mi mathvariant='normal'>T</mi><mo>=</mo><mn>12</mn></math> saniye, denge konumundan uzaklaşabileceği en büyük mesafe <math><mn>20</mn></math> cm ve denge konumu <math><mn>60</mn></math> cm’dir. Periyot ve en büyük uzaklaşma mesafesi yarıya düşürüldüğünde yeni periyot <math><mn>6</mn></math> saniye, yeni en büyük uzaklaşma mesafesi ise <math><mn>10</mn></math> cm olur.",
+      "Periyodun <math><mn>6</mn></math> saniye olması için <math><mfrac><mrow><mn>2</mn><mi mathvariant='normal'>π</mi></mrow><mi mathvariant='normal'>b</mi></mfrac><mo>=</mo><mn>6</mn><mo>⇒</mo><mi mathvariant='normal'>b</mi><mo>=</mo><mfrac><mi mathvariant='normal'>π</mi><mn>3</mn></mfrac></math> bulunur. Denge konumu <math><mn>60</mn></math> cm kaldığından yeni fonksiyon <math><mi mathvariant='normal'>g</mi><mo lspace='0' rspace='0'>(</mo><mi mathvariant='normal'>t</mi><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mn>60</mn><mo>+</mo><mn>10</mn><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>3</mn></mfrac><mo lspace='0' rspace='0'>)</mo></math> olur.",
+      "Kütlenin yerden <math><mn>65</mn></math> cm yüksekliğinde olması için <math><mn>60</mn><mo>+</mo><mn>10</mn><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>3</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mn>65</mn><mo>⇒</mo><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>3</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math> elde edilir.",
+      "Her <math><mn>6</mn></math> saniyelik tam salınımda bu eşitlik <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>0,5</mn></math> saniye ve <math><mi mathvariant='normal'>t</mi><mo>=</mo><mn>2,5</mn></math> saniye olmak üzere <math><mn>2</mn></math> kez sağlanır. İlk <math><mn>12</mn></math> saniye tam <math><mn>2</mn></math> periyot içerdiğinden kütle <math><mn>65</mn></math> cm yüksekliğinden <math><mn>0,5</mn></math>, <math><mn>2,5</mn></math>, <math><mn>6,5</mn></math> ve <math><mn>8,5</mn></math> saniyelerde olmak üzere toplam <math><mn>2</mn><mo>·</mo><mn>2</mn><mo>=</mo><mn>4</mn></math> kez geçer. Doğru seçenek D’dir."
+    ]
   }
 ];
 
@@ -1078,7 +1071,7 @@ const exam = [
 
   const guide = byId('openGuide');
 
-  const storageKey = 'mebi11-yay-salinimi-3soru-30p-v2';
+  const storageKey = 'mebi11-yay-salinimi-3soru-30p-v3';
 
   const total = exam.reduce((sum, item) => sum + item.points, 0);
 
@@ -1643,12 +1636,6 @@ const exam = [
 
 
       card.append(top, stepsUl);
-
-      if (q.svg) {
-        const diag = element('div', '', 'solution-diagram');
-        diag.innerHTML = q.svg;
-        card.append(diag);
-      }
 
       article.append(head, card);
 
