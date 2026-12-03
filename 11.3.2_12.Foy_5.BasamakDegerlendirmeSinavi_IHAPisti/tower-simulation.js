@@ -6,18 +6,18 @@
   const reset = document.getElementById('spotReset');
   const status = document.getElementById('spotStatus');
 
-  const TOWER_H = 12;          // Kule yüksekliği (m)
-  const RUNWAY_HALF = 24;      // Pist [-24, 24] m (toplam 48 m)
-  const PERIOD = 24;           // Tarama periyodu (sn)
-  const PREVIEW_START_T = 0.6; // Kısa önizleme başlangıç anı (sn)
-  const PREVIEW_MAX_T = 5.2;   // Kısa önizleme bitiş anı (sn) — Q1(44), Q2(8;16), Q3(6;18) anlarını ifşa etmez
+  const TOWER_H = 12;          // K(0,0) -> y = -12
+  const RUNWAY_HALF = 24;      // A(-24,-12) -> B(24,-12)
+  const PERIOD = 24;           // 24 sn periyot
+  const PREVIEW_START_T = 0.6; // Kısa önizleme başlangıcı (sn)
+  const PREVIEW_MAX_T = 5.2;   // Kısa önizleme bitişi (sn) — kritik soru anlarını ifşa etmez
 
   let t = PREVIEW_START_T;
   let frame = null;
   const tau = Math.PI * 2;
 
   function model(time) {
-    const theta = (Math.PI * time) / PERIOD; // doğu yatayından aşağı alçalma açısı
+    const theta = (Math.PI * time) / PERIOD; // +x ekseninden negatif (saat) yönde açı
     const sinT = Math.sin(theta);
     const cosT = Math.cos(theta);
     const x = sinT > 1e-6 ? TOWER_H * (cosT / sinT) : null;
@@ -50,57 +50,33 @@
     ctx.closePath();
   }
 
-  function glow(x, y, r, color) {
-    const g = ctx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, color);
-    g.addColorStop(1, 'transparent');
-    ctx.fillStyle = g;
-    ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
-  }
-
-  function badge(text, x, y, color, w) {
-    ctx.font = '700 12.5px Inter, Arial, sans-serif';
-    const bw = Math.max(30, ctx.measureText(text).width + 20);
-    const bh = 25;
-    const cx = Math.max(bw / 2 + 8, Math.min(w - bw / 2 - 8, x));
+  function pill(text, x, y, borderColor, bgColor, textColor, w) {
+    ctx.font = '700 12px Inter, Arial, sans-serif';
+    const bw = Math.max(28, ctx.measureText(text).width + 16);
+    const bh = 23;
+    const cx = Math.max(bw / 2 + 6, Math.min(w - bw / 2 - 6, x));
     ctx.save();
-    ctx.shadowColor = '#0008';
-    ctx.shadowBlur = 10;
-    ctx.shadowOffsetY = 2;
-    const g = ctx.createLinearGradient(0, y - bh / 2, 0, y + bh / 2);
-    g.addColorStop(0, '#223a5c');
-    g.addColorStop(1, '#0f2038');
-    rounded(cx - bw / 2, y - bh / 2, bw, bh, 8);
-    ctx.fillStyle = g;
+    rounded(cx - bw / 2, y - bh / 2, bw, bh, 7);
+    ctx.fillStyle = bgColor;
     ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.shadowOffsetY = 0;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.25;
+    ctx.strokeStyle = borderColor;
+    ctx.lineWidth = 1.3;
     ctx.stroke();
-    ctx.fillStyle = '#f5faff';
+    ctx.fillStyle = textColor;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, cx, y + 0.5);
     ctx.restore();
   }
 
-  function drawDrone(cx, cy, dark) {
-    ctx.save();
-    const bodyColor = dark ? '#cbd5e1' : '#e2e8f0';
-    // İHA silüeti (dekoratif, ölçeğe bağlam katar)
-    line(cx - 22, cy, cx + 22, cy, '#94a3b8', 2.2);
-    ctx.fillStyle = bodyColor;
-    rounded(cx - 10, cy - 4, 20, 8, 4);
-    ctx.fill();
-    // Rotorlar
-    line(cx - 28, cy - 5, cx - 14, cy - 5, '#58d7ff', 2);
-    line(cx + 14, cy - 5, cx + 28, cy - 5, '#58d7ff', 2);
-    ctx.fillStyle = '#38bdf8';
+  function drawArrowHead(x, y, ux, uy, size, color) {
+    ctx.fillStyle = color;
     ctx.beginPath();
-    ctx.arc(cx, cy + 4.5, 2.2, 0, tau);
+    ctx.moveTo(x + size * ux, y + size * uy);
+    ctx.lineTo(x - size * 0.7 * ux - size * 0.55 * uy, y - size * 0.7 * uy + size * 0.55 * ux);
+    ctx.lineTo(x - size * 0.7 * ux + size * 0.55 * uy, y - size * 0.7 * uy - size * 0.55 * ux);
+    ctx.closePath();
     ctx.fill();
-    ctx.restore();
   }
 
   function render(time) {
@@ -110,14 +86,14 @@
     if (t >= PREVIEW_MAX_T) {
       status.textContent = 'Kısa başlangıç önizlemesi tamamlandı. Tarama döngüsünün tamamını matematiksel modelle inceleyiniz.';
     } else if (state.hit) {
-      status.textContent = 'Optik tarama ışını pistin doğu (pozitif) bölümü üzerinde ilerliyor (iz: P).';
+      status.textContent = 'Optik tarama ışını y = −12 doğrusu üzerindeki pistte ilerliyor (iz: P).';
     } else {
-      status.textContent = 'Optik tarama ışını doğu yönünden aşağıya doğru taranarak pist sınırına yaklaşıyor.';
+      status.textContent = 'Optik tarama ışını +x ekseninden negatif yönde dönerek pistin B(24, −12) ucuna yaklaşıyor.';
     }
 
     canvas.setAttribute(
       'aria-label',
-      'İHA pisti ve 12 metre yüksekliğindeki optik izleme kulesinin yandan görünümü. ' + status.textContent
+      'Dik koordinat düzleminde K(0, 0) orijinindeki kamera başlığı ve y = −12 doğrusundaki A(−24, −12) ile B(24, −12) arası pist modeli. ' + status.textContent
     );
     if (!ctx) return;
 
@@ -131,223 +107,260 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const dark = document.documentElement.dataset.theme === 'dark';
-    const scaleX = (w - 56) / (RUNWAY_HALF * 2);
-    const scaleY = Math.min(scaleX * 1.15, (h * 0.44) / TOWER_H);
+
+    // Ders kitabı standardı renk paleti (Gündüz: beyaz/açık grid, Gece: koyu teknik plan)
+    const pal = dark ? {
+      bg: '#091829',
+      gridMinor: 'rgba(148, 197, 235, 0.08)',
+      gridMajor: 'rgba(148, 197, 235, 0.19)',
+      axis: '#cbd5e1',
+      axisLabel: '#f1f5f9',
+      tickText: '#94a3b8',
+      tower: '#60a5fa',
+      towerFill: 'rgba(56, 189, 248, 0.14)',
+      runwayLine: '#94a3b8',
+      runwayBody: '#1e3a5f',
+      runwayBorder: '#38bdf8',
+      runwayDash: 'rgba(226, 232, 240, 0.5)',
+      beam: '#38e8ff',
+      beamGlow: 'rgba(56, 232, 255, 0.22)',
+      arc: '#fbbf24',
+      pointP: '#38e8ff',
+      pointEnd: '#34d399',
+      pillBg: '#0f2740',
+      pillText: '#f1f7ff',
+      projLine: 'rgba(56, 232, 255, 0.45)'
+    } : {
+      bg: '#fafdff',
+      gridMinor: 'rgba(9, 93, 169, 0.07)',
+      gridMajor: 'rgba(9, 93, 169, 0.16)',
+      axis: '#1e293b',
+      axisLabel: '#0f172a',
+      tickText: '#475569',
+      tower: '#1d4ed8',
+      towerFill: 'rgba(37, 99, 235, 0.08)',
+      runwayLine: '#94a3b8',
+      runwayBody: '#dbeafe',
+      runwayBorder: '#095da9',
+      runwayDash: 'rgba(9, 93, 169, 0.45)',
+      beam: '#d9264b',
+      beamGlow: 'rgba(217, 38, 75, 0.16)',
+      arc: '#d97706',
+      pointP: '#d9264b',
+      pointEnd: '#087b57',
+      pillBg: '#ffffff',
+      pillText: '#0f172a',
+      projLine: 'rgba(217, 38, 75, 0.45)'
+    };
+
+    // Arka plan
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, w, h);
+
+    // 1:1 gerçek geometrik ölçek (açılar bozulmaz)
+    const scale = Math.min((w - 56) / 56, (h - 72) / 30);
     const ox = w / 2;
-    const groundY = h * 0.72;
-    const ky = groundY - TOWER_H * scaleY;
-    const leftX = ox - RUNWAY_HALF * scaleX;
-    const rightX = ox + RUNWAY_HALF * scaleX;
+    const oy = h * 0.30; // K(0, 0) orijin konumu
+    const toX = x => ox + x * scale;
+    const toY = y => oy - y * scale;
 
-    // Gökyüzü arka planı
-    const sky = ctx.createLinearGradient(0, 0, 0, groundY);
-    if (dark) {
-      sky.addColorStop(0, '#061124');
-      sky.addColorStop(0.65, '#0c213d');
-      sky.addColorStop(1, '#132f50');
-    } else {
-      sky.addColorStop(0, '#0f2847');
-      sky.addColorStop(0.65, '#193b63');
-      sky.addColorStop(1, '#26527f');
+    // Koordinat ızgarası (4 birim aralık, 12 birim ana çizgi)
+    const minX = Math.floor(-ox / scale / 4) * 4;
+    const maxX = Math.ceil((w - ox) / scale / 4) * 4;
+    const minY = Math.floor(-(h - oy) / scale / 4) * 4;
+    const maxY = Math.ceil(oy / scale / 4) * 4;
+
+    for (let gx = minX; gx <= maxX; gx += 4) {
+      const px = toX(gx);
+      const major = gx % 12 === 0;
+      line(px, 12, px, h - 12, major ? pal.gridMajor : pal.gridMinor, major ? 1.1 : 0.8);
     }
-    ctx.fillStyle = sky;
-    ctx.fillRect(0, 0, w, groundY);
-
-    // Zemin arka planı
-    const ground = ctx.createLinearGradient(0, groundY, 0, h);
-    ground.addColorStop(0, dark ? '#0b1826' : '#12263c');
-    ground.addColorStop(1, dark ? '#060d16' : '#0b1929');
-    ctx.fillStyle = ground;
-    ctx.fillRect(0, groundY, w, h - groundY);
-
-    // Arka plan yıldız/atmosfer noktaları
-    ctx.fillStyle = '#cfe6ff';
-    for (let i = 0; i < 24; i++) {
-      ctx.globalAlpha = 0.08 + (i % 4) * 0.04;
-      ctx.beginPath();
-      ctx.arc(18 + ((i * 149) % Math.max(1, w - 36)), 20 + ((i * 47) % Math.max(1, groundY - 60)), i % 5 === 0 ? 1.5 : 0.8, 0, tau);
-      ctx.fill();
-    }
-    ctx.globalAlpha = 1;
-
-    // Dekoratif İHA (batı üstte sabit süzülür)
-    drawDrone(leftX + (ox - leftX) * 0.34, ky - 14, dark);
-
-    // Pist yüzeyi [-24, 24]
-    glow(ox, groundY + 6, (rightX - leftX) * 0.52, '#38bdf822');
-    const runwayGrad = ctx.createLinearGradient(0, groundY, 0, groundY + 22);
-    runwayGrad.addColorStop(0, '#475f7d');
-    runwayGrad.addColorStop(0.25, '#2b3e57');
-    runwayGrad.addColorStop(1, '#162436');
-    rounded(leftX, groundY, rightX - leftX, 22, 4);
-    ctx.fillStyle = runwayGrad;
-    ctx.fill();
-    line(leftX, groundY, rightX, groundY, '#b8d7ff', 2.4);
-
-    // Pist merkez çizgileri
-    for (let i = 1; i < 12; i++) {
-      const mx = leftX + (i * (rightX - leftX)) / 12;
-      line(mx - 6, groundY + 11, mx + 6, groundY + 11, '#e2f1ff55', 1.6);
+    for (let gy = minY; gy <= maxY; gy += 4) {
+      const py = toY(gy);
+      const major = gy % 12 === 0;
+      line(14, py, w - 14, py, major ? pal.gridMajor : pal.gridMinor, major ? 1.1 : 0.8);
     }
 
-    // Pist sınır direkleri (-24 m ve +24 m)
-    for (const sx of [leftX, rightX]) {
-      glow(sx, groundY, 12, '#34d39955');
-      line(sx, groundY - 7, sx, groundY + 6, '#a7f3d0', 3);
-    }
+    // x ve y eksenleri
+    line(16, oy, w - 16, oy, pal.axis, 1.8);
+    drawArrowHead(w - 18, oy, 1, 0, 6.5, pal.axis);
+    line(ox, h - 14, ox, 16, pal.axis, 1.8);
+    drawArrowHead(ox, 18, 0, -1, 6.5, pal.axis);
 
-    // Yön etiketleri (Batı - / Doğu +)
+    // Eksen isimleri (x, y)
     ctx.save();
-    ctx.font = '700 11.5px Inter, Arial, sans-serif';
-    ctx.fillStyle = '#bae6fd';
-    ctx.textAlign = 'left';
-    ctx.fillText('← Batı (−)', leftX, groundY - 13);
+    ctx.font = '700 14px Inter, Arial, sans-serif';
+    ctx.fillStyle = pal.axisLabel;
     ctx.textAlign = 'right';
-    ctx.fillText('Doğu (+) →', rightX, groundY - 13);
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('x', w - 14, oy - 7);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    ctx.fillText('y', ox + 8, 12);
     ctx.restore();
 
-    // Optik izleme kulesi (O'dan K'ye, 12 m kafes yapı)
-    const halfBase = 10;
-    const halfTop = 5;
-    line(ox - halfBase, groundY, ox - halfTop, ky, '#93c5fd', 2);
-    line(ox + halfBase, groundY, ox + halfTop, ky, '#93c5fd', 2);
-    const levels = 4;
-    for (let i = 0; i < levels; i++) {
-      const y1 = groundY - (i * (groundY - ky)) / levels;
-      const y2 = groundY - ((i + 1) * (groundY - ky)) / levels;
-      const w1 = halfBase + ((halfTop - halfBase) * i) / levels;
-      const w2 = halfBase + ((halfTop - halfBase) * (i + 1)) / levels;
-      line(ox - w1, y1, ox + w2, y2, '#60a5fa66', 1.1);
-      line(ox + w1, y1, ox - w2, y2, '#60a5fa66', 1.1);
-      line(ox - w2, y2, ox + w2, y2, '#93c5fd88', 1.1);
-    }
-    // Diklik işareti (KO ⊥ pist)
-    const rSize = 13;
-    ctx.fillStyle = '#d8f7ff1e';
-    ctx.fillRect(ox + halfBase, groundY - rSize, rSize, rSize);
-    line(ox + halfBase + rSize, groundY - rSize, ox + halfBase + rSize, groundY, '#dbe9ffcc', 1.3);
-    line(ox + halfBase, groundY - rSize, ox + halfBase + rSize, groundY - rSize, '#dbe9ffcc', 1.3);
-    ctx.fillStyle = '#e7f7ff';
-    ctx.beginPath();
-    ctx.arc(ox + halfBase + rSize / 2, groundY - rSize / 2, 1.6, 0, tau);
-    ctx.fill();
-
-    // Yükseklik ölçü çizgisi (12 m)
-    const dimX = ox - 36;
-    line(dimX, ky, dimX, groundY, '#b3c8e788', 1.1, [3, 4]);
-    line(dimX - 5, ky, dimX + 5, ky, '#b3c8e7', 1.2);
-    line(dimX - 5, groundY, dimX + 5, groundY, '#b3c8e7', 1.2);
-    badge('12 m', dimX - 30, (ky + groundY) / 2, '#7597cb', w);
-
-    // Doğu yatay referans ışını (θ = 0 yönü)
-    const refLen = Math.min(115, rightX - ox - 10);
-    line(ox, ky, ox + refLen, ky, '#fde68acc', 1.8, [6, 4]);
-    ctx.fillStyle = '#fde68a';
-    ctx.beginPath();
-    ctx.moveTo(ox + refLen + 6, ky);
-    ctx.lineTo(ox + refLen - 3, ky - 4);
-    ctx.lineTo(ox + refLen - 3, ky + 4);
-    ctx.closePath();
-    ctx.fill();
-
-    // Açı yayı (θ)
-    const arcR = 38;
+    // Eksen ölçek işaretleri (-24, -12, 12, 24 ve -12)
     ctx.save();
-    ctx.strokeStyle = '#fde68a';
-    ctx.lineWidth = 2;
+    ctx.font = '600 11.5px Inter, Arial, sans-serif';
+    ctx.fillStyle = pal.tickText;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    for (const tx of [-24, -12, 12, 24]) {
+      const px = toX(tx);
+      line(px, oy - 4, px, oy + 4, pal.axis, 1.3);
+      ctx.fillText(tx < 0 ? '−' + Math.abs(tx) : String(tx), px, oy - 7);
+    }
+    const y12 = toY(-TOWER_H);
+    line(ox - 4, y12, ox + 4, y12, pal.axis, 1.3);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('−12', ox - 8, y12 - 10);
+    ctx.restore();
+
+    // y = -12 doğrusunun uzantısı (kesikli)
+    line(18, y12, w - 18, y12, pal.runwayLine, 1.2, [5, 5]);
+    ctx.save();
+    ctx.font = '700 11.5px Inter, Arial, sans-serif';
+    ctx.fillStyle = pal.tickText;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText('y = −12', 18, y12 - 5);
+    ctx.restore();
+
+    // Kule çizimi: O(0, -12) ile K(0, 0) arası (hafif kafes yapı)
+    const halfBase = 8;
+    const halfTop = 4;
+    ctx.save();
     ctx.beginPath();
-    ctx.arc(ox, ky, arcR, 0, state.theta, false);
+    ctx.moveTo(ox - halfBase, y12);
+    ctx.lineTo(ox - halfTop, oy);
+    ctx.lineTo(ox + halfTop, oy);
+    ctx.lineTo(ox + halfBase, y12);
+    ctx.closePath();
+    ctx.fillStyle = pal.towerFill;
+    ctx.fill();
+    line(ox - halfBase, y12, ox - halfTop, oy, pal.tower, 1.6);
+    line(ox + halfBase, y12, ox + halfTop, oy, pal.tower, 1.6);
+    for (let i = 1; i <= 3; i++) {
+      const yy = y12 - (i * (y12 - oy)) / 4;
+      const hw = halfBase + ((halfTop - halfBase) * i) / 4;
+      line(ox - hw, yy, ox + hw, yy, pal.tower, 1);
+    }
+    ctx.restore();
+
+    // Diklik işareti O(0, -12) köşesinde
+    const rSize = 11;
+    line(ox + rSize, y12 - rSize, ox + rSize, y12, pal.axis, 1.2);
+    line(ox, y12 - rSize, ox + rSize, y12 - rSize, pal.axis, 1.2);
+    ctx.fillStyle = pal.axis;
+    ctx.beginPath();
+    ctx.arc(ox + rSize / 2, y12 - rSize / 2, 1.4, 0, tau);
+    ctx.fill();
+
+    // Pist şeridi: A(-24, -12) ile B(24, -12) arası
+    const leftX = toX(-RUNWAY_HALF);
+    const rightX = toX(RUNWAY_HALF);
+    rounded(leftX, y12 - 5, rightX - leftX, 10, 4);
+    ctx.fillStyle = pal.runwayBody;
+    ctx.fill();
+    ctx.strokeStyle = pal.runwayBorder;
+    ctx.lineWidth = 2;
     ctx.stroke();
-    ctx.fillStyle = '#fef3c7';
-    ctx.font = '700 13px Inter, Arial, sans-serif';
+    line(leftX + 10, y12, rightX - 10, y12, pal.runwayDash, 1.4, [8, 6]);
+
+    // A(-24, -12), O(0, -12) ve B(24, -12) noktaları
+    for (const pt of [
+      { x: leftX, color: pal.pointEnd },
+      { x: ox, color: pal.tower },
+      { x: rightX, color: pal.pointEnd }
+    ]) {
+      ctx.fillStyle = pt.color;
+      ctx.strokeStyle = pal.bg;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.arc(pt.x, y12, 4.6, 0, tau);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    // Negatif yönlü açı yayı θ (orijinde +x ekseninden saat yönünde)
+    const arcR = Math.max(28, Math.min(46, 3.6 * scale));
+    ctx.save();
+    ctx.strokeStyle = pal.arc;
+    ctx.lineWidth = 2.1;
+    ctx.beginPath();
+    ctx.arc(ox, oy, arcR, 0, state.theta, false);
+    ctx.stroke();
+    // Yay ucuna yön oku
+    if (state.theta > 0.12) {
+      const tipX = ox + arcR * Math.cos(state.theta);
+      const tipY = oy + arcR * Math.sin(state.theta);
+      drawArrowHead(tipX, tipY, -Math.sin(state.theta), Math.cos(state.theta), 5, pal.arc);
+    }
+    ctx.fillStyle = pal.arc;
+    ctx.font = '700 13.5px Inter, Arial, sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     const midA = Math.max(0.14, state.theta / 2);
-    ctx.fillText('θ', ox + (arcR + 12) * Math.cos(midA), ky + (arcR + 12) * Math.sin(midA));
+    ctx.fillText('θ', ox + (arcR + 10) * Math.cos(midA), oy + (arcR + 10) * Math.sin(midA));
     ctx.restore();
 
-    // Optik tarama ışını (K'den piste)
-    const beamColor = '#38e8ff';
+    // Optik tarama ışını K(0,0) -> P(x, -12)
     let endX, endY;
     if (state.hit) {
-      endX = ox + state.x * scaleX;
-      endY = groundY;
+      endX = toX(state.x);
+      endY = y12;
     } else {
-      // Kule tepesinden pist yüzeyine veya sağ kenara kadar çiz
-      const tRight = state.dx > 1e-6 ? (w - 10 - ox) / state.dx : Infinity;
-      const tGround = state.dy > 1e-6 ? (groundY - ky) / state.dy : Infinity;
+      const tRight = state.dx > 1e-6 ? (w - 14 - ox) / state.dx : Infinity;
+      const tGround = state.dy > 1e-6 ? (y12 - oy) / state.dy : Infinity;
       const dist = Math.min(tRight, tGround);
       endX = ox + dist * state.dx;
-      endY = ky + dist * state.dy;
+      endY = oy + dist * state.dy;
     }
 
-    ctx.save();
-    ctx.shadowColor = beamColor;
-    ctx.shadowBlur = 16;
-    ctx.globalAlpha = 0.2;
-    line(ox, ky, endX, endY, beamColor, 10);
-    ctx.globalAlpha = 1;
-    line(ox, ky, endX, endY, beamColor, 2.5);
-    ctx.restore();
+    line(ox, oy, endX, endY, pal.beamGlow, 9);
+    line(ox, oy, endX, endY, pal.beam, 2.4);
 
-    // Işın üzerindeki yön oku
-    const segLen = Math.hypot(endX - ox, endY - ky);
-    if (segLen > 45) {
+    const segLen = Math.hypot(endX - ox, endY - oy);
+    if (segLen > 48) {
       const ux = (endX - ox) / segLen;
-      const uy = (endY - ky) / segLen;
-      const ax = ox + segLen * 0.58 * ux;
-      const ay = ky + segLen * 0.58 * uy;
-      ctx.fillStyle = beamColor;
-      ctx.beginPath();
-      ctx.moveTo(ax + 7 * ux, ay + 7 * uy);
-      ctx.lineTo(ax - 5 * ux - 4 * uy, ay - 5 * uy + 4 * ux);
-      ctx.lineTo(ax - 5 * ux + 4 * uy, ay - 5 * uy - 4 * ux);
-      ctx.closePath();
-      ctx.fill();
+      const uy = (endY - oy) / segLen;
+      drawArrowHead(ox + segLen * 0.56 * ux, oy + segLen * 0.56 * uy, ux, uy, 6, pal.beam);
     }
 
-    // Pist üzerindeki optik iz P
+    // Pist üzerindeki optik iz P(x, -12) ve x-eksenine dik izdüşümü
     if (state.hit) {
-      glow(endX, groundY, 24, '#38e8ff66');
-      ctx.fillStyle = beamColor;
-      ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.6;
+      line(endX, oy, endX, y12, pal.projLine, 1.3, [4, 4]);
+      ctx.fillStyle = pal.pointP;
+      ctx.strokeStyle = pal.bg;
+      ctx.lineWidth = 1.8;
       ctx.beginPath();
-      ctx.arc(endX, groundY, 6, 0, tau);
+      ctx.arc(endX, y12, 5.8, 0, tau);
       ctx.fill();
       ctx.stroke();
 
-      const pLabelX = Math.max(26, Math.min(w - 26, endX));
-      const pLabelY = groundY + 48;
-      line(endX, groundY + 8, pLabelX, pLabelY - 14, '#38e8ffb0', 1.2);
-      badge('P', pLabelX, pLabelY, beamColor, w);
+      const pLabelY = y12 + 34;
+      line(endX, y12 + 6, endX, pLabelY - 12, pal.beam, 1.2);
+      pill('P(x, −12)', endX, pLabelY, pal.beam, pal.pillBg, pal.pillText, w);
     }
 
-    // K kamera başlığı
-    glow(ox, ky, 26, '#58d7ff44');
+    // Orijin noktası K(0, 0)
+    ctx.fillStyle = pal.tower;
+    ctx.strokeStyle = pal.bg;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(ox, ky, 11, 0, tau);
-    ctx.fillStyle = '#102542';
+    ctx.arc(ox, oy, 5.5, 0, tau);
     ctx.fill();
-    ctx.strokeStyle = '#93c5fd';
-    ctx.lineWidth = 1.8;
     ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(ox, ky, 4.5, 0, tau);
-    ctx.fillStyle = '#e0f2fe';
-    ctx.fill();
+    pill('K(0, 0)', ox - 44, oy - 24, pal.tower, pal.pillBg, pal.pillText, w);
 
-    // K ve O etiketleri
-    line(ox - 10, ky - 8, ox - 24, ky - 22, '#a1bcdd99', 1);
-    badge('K', ox - 36, ky - 28, '#93c5fd', w);
+    // A, O, B etiketleri (çakışmayı önleyen temiz yerleşim)
+    pill('A(−24, −12)', leftX + 34, y12 + 34, pal.pointEnd, pal.pillBg, pal.pillText, w);
+    pill('O(0, −12)', ox, y12 + 34, pal.tower, pal.pillBg, pal.pillText, w);
+    pill('B(24, −12)', rightX - 34, y12 + 66, pal.pointEnd, pal.pillBg, pal.pillText, w);
 
-    line(ox, groundY + 22, ox, groundY + 35, '#a1bcdd99', 1);
-    badge('O', ox, groundY + 48, '#93c5fd', w);
-
-    // Pist uzunluk ve sınır rozetleri
-    badge('−24 m', leftX + 24, groundY + 48, '#34d399', w);
-    badge('+24 m', rightX - 24, groundY + 48, '#34d399', w);
-    badge('Pist uzunluğu: 48 m', ox, groundY + 82, '#60a5fa', w);
+    // Alt uzunluk bilgisi
+    pill('Pist: [−24, 24] (48 m)', leftX + 92, y12 + 66, pal.runwayBorder, pal.pillBg, pal.pillText, w);
   }
 
   function pause() {
