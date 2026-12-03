@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Yansıma Dönüşümü Materyali · MEBİ Renk Teması</title>
+<title>Yansıma Dönüşümü Materyali</title>
 <script src="vendor/jquery-3.6.0.min.js"></script>
 <script>
 window.addEventListener('DOMContentLoaded',function(){
@@ -24,13 +24,13 @@ window.addEventListener('DOMContentLoaded',function(){
 --scrollbar-track:#101E39;--scrollbar-thumb:#7183A6;
 --instruction-bg:#18284C;--instruction-border:#7183A6;
 --input-bg:#151C28;--input-border:#7183A6;
---success-bg:#00689d;--success-text:#72e6c1;--error-bg:#ff8a8a;--error-text:#ff9aa8;--error-soft:rgba(239,68,68,.16);
+--success-bg:#173B36;--success-text:#85E3C2;--error-bg:#381F30;--error-text:#FFA8B1;--error-soft:#381F30;
 --toolbar-bg:rgba(16,30,57,.96);
 --grid-color:rgba(182,197,233,.14);--grid-major:rgba(182,197,233,.3);
 --axis-color:#EDF3FF;--axis-label:#ACBBD7;
 --mirror-color:#A2BDFF;--mirror-glow:rgba(162,189,255,.42);
 --mirror-active-text:#142448;
---shape-orig:#6f9dff;--shape-ref:#fd9843;--shape-helper:rgba(245,245,245,.25);
+--shape-orig:#6f9dff;--shape-ref:#fd9843;--shape-helper:rgba(237,243,255,.42);
 --secondary-text:#ffb56f;--secondary-soft:rgba(253,152,67,.14);
 }
 :root[data-theme="light"]{
@@ -44,19 +44,19 @@ window.addEventListener('DOMContentLoaded',function(){
 --scrollbar-track:#DCE4F4;--scrollbar-thumb:#7182A4;
 --instruction-bg:#EDF2FF;--instruction-border:#7182A4;
 --input-bg:#FFFFFF;--input-border:#7182A4;
---success-bg:#00689d;--success-text:#006044;--error-bg:#c93434;--error-text:#a61b1b;--error-soft:rgba(239,68,68,.12);
+--success-bg:#E8F6F2;--success-text:#096D60;--error-bg:#FFF0F2;--error-text:#B42332;--error-soft:#FFF0F2;
 --toolbar-bg:rgba(255,255,255,.97);
 --grid-color:rgba(0,51,179,.1);--grid-major:rgba(0,51,179,.24);
 --axis-color:#142448;--axis-label:#596786;
 --mirror-color:#2C5ECB;--mirror-glow:rgba(44,94,203,.36);
 --mirror-active-text:#FFFFFF;
---shape-orig:#0033b3;--shape-ref:#fd9843;--shape-helper:rgba(4,3,8,.18);
+--shape-orig:#0033b3;--shape-ref:#fd9843;--shape-helper:rgba(20,36,72,.38);
 --secondary-text:#8a4100;--secondary-soft:rgba(253,152,67,.13);
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 body{font-family:'Segoe UI',sans-serif;background:var(--bg-primary);color:var(--text-primary);overflow-x:hidden;transition:background .3s,color .3s;}
 button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--focus);outline-offset:3px;box-shadow:0 0 0 5px color-mix(in srgb,var(--focus) 24%,transparent);}
-.load-error{max-width:680px;margin:10vh auto;padding:24px;border:2px solid #b91c1c;border-radius:12px;background:#fff;color:#3b1f0a;font:16px/1.6 'Segoe UI',sans-serif;}
+.load-error{max-width:680px;margin:10vh auto;padding:24px;border:2px solid #B42332;border-radius:12px;background:#FFFFFF;color:#142448;font:16px/1.6 'Segoe UI',sans-serif;}
 ::-webkit-scrollbar{width:6px;height:6px;}
 ::-webkit-scrollbar-track{background:var(--scrollbar-track);border-radius:10px;}
 ::-webkit-scrollbar-thumb{background:var(--scrollbar-thumb);border-radius:10px;}
@@ -67,8 +67,8 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .bg-shape:nth-child(2){top:55%;right:12%;animation-delay:7s;}
 .bg-shape:nth-child(3){bottom:18%;left:18%;animation-delay:14s;}
 @keyframes bgFloat{0%,100%{transform:translateY(0)rotate(0deg)}50%{transform:translateY(-28px)rotate(12deg)}}
-.floating-controls{position:fixed;top:14px;right:14px;display:flex;gap:8px;z-index:600;}
-.icon-button{width:42px;height:42px;border-radius:50%;background:var(--button-bg);border:2px solid var(--border-color);color:var(--button-text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;transition:all .3s;box-shadow:0 0 12px var(--border-glow);}
+.floating-controls{position:fixed;top:12px;right:12px;display:flex;gap:8px;z-index:2200;}
+.icon-button{min-width:44px;min-height:44px;width:44px;height:44px;border-radius:50%;background:var(--button-bg);border:2px solid var(--border-color);color:var(--button-text);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;transition:all .2s;box-shadow:0 2px 10px var(--border-glow);}
 .icon-button:hover{background:var(--button-hover);transform:scale(1.1);box-shadow:0 0 20px var(--border-glow);}
 .app-container{width:100%;height:100vh;display:flex;flex-direction:column;padding:10px;gap:10px;overflow:hidden;}
 .app-header{text-align:center;padding:8px 0 4px;font-size:1.1em;font-weight:700;color:var(--text-accent);letter-spacing:.5px;flex-shrink:0;}
@@ -77,7 +77,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .right-panel{flex:1;display:flex;flex-direction:column;border-radius:14px;border:2px solid var(--panel-border);box-shadow:0 0 18px var(--border-glow);background:var(--bg-secondary);overflow:hidden;position:relative;}
 /* Tabs */
 .tab-container{display:flex;gap:6px;flex-wrap:wrap;}
-.tab-button{flex:1;min-width:80px;padding:8px 10px;background:var(--bg-tertiary);border:2px solid var(--border-color);border-radius:9px;color:var(--text-primary);cursor:pointer;font-size:12px;font-weight:600;transition:all .3s;text-align:center;}
+.tab-button{flex:1;min-width:80px;min-height:44px;padding:8px 10px;background:var(--bg-tertiary);border:2px solid var(--border-color);border-radius:9px;color:var(--text-primary);cursor:pointer;font-size:12px;font-weight:600;transition:all .2s;text-align:center;}
 .tab-button:hover:not(:disabled){background:var(--button-hover);color:#fff;transform:translateY(-2px);}
 .tab-button.active{background:var(--button-bg);color:#fff;box-shadow:0 0 14px var(--border-glow);}
 .tab-button:disabled{opacity:.35;cursor:not-allowed;}
@@ -104,12 +104,14 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 .action-button.secondary-action:hover:not(:disabled){background:var(--button-hover);color:#fff;}
 .option-button{width:100%;padding:10px;background:var(--bg-tertiary);border:2px solid var(--border-color);border-radius:7px;color:var(--text-primary);font-size:13px;cursor:pointer;transition:all .3s;margin-bottom:7px;text-align:left;}
 .option-button:hover{background:var(--button-hover);color:#fff;transform:translateX(4px);}
-.option-button.correct{background:var(--success-bg)!important;color:#fff!important;animation:pulse .5s ease;}
+.option-button.correct{background:var(--success-bg)!important;color:var(--success-text)!important;border-color:var(--success-text)!important;animation:pulse .5s ease;}
 .option-button.incorrect{background:var(--error-soft);color:var(--error-text);animation:shake .5s ease;}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
 @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
-.success-message{background:#047857;color:#fff;padding:10px 14px;border-radius:9px;text-align:center;margin:6px 0;font-size:.9em;}
+.success-message{background:var(--success-bg);border:1.5px solid var(--success-text);color:var(--success-text);padding:10px 14px;border-radius:9px;text-align:center;margin:6px 0;font-size:.9em;font-weight:700;}
 .error-message{background:var(--error-soft);border:1.5px solid var(--error-text);color:var(--error-text);padding:10px 14px;border-radius:9px;text-align:center;margin:6px 0;font-size:.9em;animation:shake .5s ease;}
+.feedback.warning{background:#FFF5DF;border:1.5px solid #855000;color:#855000;padding:8px 12px;border-radius:8px;font-size:.85em;font-weight:600;margin:6px 0;}
+:root[data-theme="dark"] .feedback.warning{background:#352918;border-color:#FFD38A;color:#FFD38A;}
 .info-message{background:var(--instruction-bg);border:1.5px solid var(--instruction-border);color:var(--text-primary);padding:8px 12px;border-radius:7px;font-size:.88em;margin-top:6px;display:none;}
 .info-message.visible{display:block;animation:slideIn .3s ease;}
 /* Input */
@@ -125,7 +127,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 /* Side toolbar */
 .side-toolbar{position:fixed;top:50%;right:8px;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--toolbar-bg);border:2px solid var(--border-color);border-radius:18px;padding:8px 5px;box-shadow:0 4px 24px var(--border-glow);z-index:500;backdrop-filter:blur(12px);min-width:46px;}
 .side-toolbar .tb-divider{width:28px;height:2px;background:var(--border-color);border-radius:2px;opacity:.4;margin:2px 0;}
-.tb-btn{width:36px;height:36px;border-radius:9px;background:transparent;border:1.5px solid transparent;color:var(--text-primary);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative;flex-shrink:0;}
+.tb-btn{min-width:44px;min-height:44px;width:44px;height:44px;border-radius:9px;background:transparent;border:1.5px solid transparent;color:var(--text-primary);cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;transition:all .2s;position:relative;flex-shrink:0;}
 .tb-btn:hover{background:var(--button-bg);border-color:var(--border-color);color:#fff;box-shadow:0 0 10px var(--border-glow);transform:scale(1.1);}
 .tb-btn.active{background:var(--button-hover);border-color:var(--border-color);color:#fff;box-shadow:0 0 12px var(--border-glow);}
 .tb-btn::after{content:attr(data-tip);position:absolute;right:46px;top:50%;transform:translateY(-50%);background:var(--bg-tertiary);border:1px solid var(--border-color);color:var(--text-primary);font-size:10px;white-space:nowrap;padding:3px 7px;border-radius:5px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:600;}
@@ -152,7 +154,7 @@ body.preview-mode>.background-animation,body.preview-mode>.floating-controls,bod
 :root[data-theme="light"] #coordHoverLabel{background:#285CD1;border-color:#7182A4;color:#fff;}
 :root[data-theme="dark"] #coordHoverLabel{background:#A2BDFF;border-color:#7183A6;color:#142448;}
 #mirrorSelector{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);display:flex;gap:6px;background:var(--toolbar-bg);border:1.5px solid var(--border-color);border-radius:14px;padding:6px 10px;z-index:30;backdrop-filter:blur(8px);flex-wrap:wrap;justify-content:center;max-width:90%;}
-.mirror-btn{padding:5px 11px;border:1.5px solid var(--border-color);border-radius:8px;background:transparent;color:var(--text-primary);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
+.mirror-btn{min-height:44px;padding:6px 11px;border:1.5px solid var(--border-color);border-radius:8px;background:transparent;color:var(--text-primary);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;}
 .mirror-btn:hover{background:var(--button-bg);color:#fff;}
 .mirror-btn.active{background:var(--mirror-color)!important;color:var(--mirror-active-text)!important;border-color:var(--mirror-color)!important;box-shadow:0 0 10px var(--mirror-glow);}
 .mirror-btn:disabled,#mirrorParamInput:disabled{opacity:.58;cursor:not-allowed;filter:saturate(.65);}
@@ -198,9 +200,9 @@ body.preview-mode>.background-animation,body.preview-mode>.floating-controls,bod
 .side-toolbar{top:auto;bottom:74px;right:4px;flex-direction:column;flex-wrap:nowrap;border-radius:14px;padding:4px 3px;gap:3px;transform:none;min-width:48px;}
 .tb-btn{width:44px;height:44px;font-size:15px;border-radius:8px;}
 .side-toolbar .tb-divider{width:26px;height:2px;margin:2px 0;}
-/* Mirror selector — compact single row on mobile */
-#mirrorSelector{gap:4px;padding:5px 7px;max-width:96%;flex-wrap:nowrap;overflow-x:auto;bottom:8px;}
-#mirrorSelector .mirror-btn{min-height:44px;padding:8px 9px;font-size:12px;border-radius:7px;white-space:nowrap;flex-shrink:0;}
+/* Mirror selector — wraps cleanly on mobile without clipping */
+#mirrorSelector{gap:4px;padding:5px 6px;max-width:96%;flex-wrap:wrap;justify-content:center;bottom:6px;}
+#mirrorSelector .mirror-btn{min-height:44px;padding:6px 8px;font-size:11.5px;border-radius:7px;white-space:nowrap;}
 #contentArea .action-button{min-height:44px;font-size:13px;}
 #keyboardPointControls input,#keyboardPointControls button{min-height:44px;font-size:13px;}
 #mirrorParamRow{bottom:48px;}
@@ -328,7 +330,7 @@ mjx-container{color:var(--text-primary)!important;}
   .icon-button{width:44px;height:44px;font-size:17px;}
 }
 </style>
-<script type="application/json" id="material-manifest">{"format": "matbis-materyal", "surum": "1.6.0-mebi", "kimlik": {"id": "yansima-donusumu-materyali-mebi-tema", "baslik": "Yansıma Dönüşümü Materyali · MEBİ Renk Teması", "uretici": "OGM", "materyal_surumu": "1.6.0-mebi", "tarih": "2026-10-12"}, "matematik": {"durum": "Dik koordinat sistemindeki nokta ve çokgenlerin eksenlere, y=x ve y=-x doğrularına ve eksenlere paralel doğrulara göre yansıma görüntülerinin koordinat değişimleri incelenir.", "degiskenler": ["nokta ve çokgen köşe koordinatları", "yansıma doğrusu", "x=a ve y=b doğrularının parametreleri"], "cikti": "yansıyan noktaların koordinatları ve yansıyan geometrik şekil"}, "teknik": {"giris": "index.html", "onizleme_tipi": "temsili_durum", "onizleme_kipi": "?onizleme=1", "onizleme_odagi": "Bir üçgenin y=x doğrusuna göre yansımasında koordinatların yer değiştirmesi", "dis_baglanti": [], "tema": "mebi-gunduz-varsayilan_gece-kullanici-secimi", "klavye": true, "hareket_azaltma": true, "responsive": true, "paket_ayrismasi": true, "kullanim_rehberi": true}, "program": {"program_surumu": "Türkiye Yüzyılı Maarif Modeli Ortaöğretim Matematik Dersi Öğretim Programı (2024)", "sinif_duzeyi": [9], "ogrenme_ciktisi": ["MAT.9.4.1"], "beceri_etiketleri": ["MAB1", "MAB3", "MAB5", "KB2.10", "OB2", "OB4"], "surec_bilesenleri": ["MAT.9.4.1.a", "MAT.9.4.1.b", "MAT.9.4.1.c", "MAT.9.4.1.ç", "MAT.9.4.1.d"]}, "referans": {"tur": "TYMM Matematik Öğretim Programı", "not": "Kaynak HTML ile birlikte ayrı bir MMS/kılavuz referansı sağlanmamıştır; eşleşme güncel TYMM 9. sınıf 4. Tema Eşlik ve Benzerlik kapsamındaki geometrik dönüşümler çıktısına göre yapılmıştır."}, "revizyon_notu": "v1.6.0-mebi: 7 Ekim 2026 ortak açık/koyu paleti uygulandı; tema mesajlaşmasına aynı-origin doğrulaması ve güvenli hedef eklendi; otomatik dekoratif hareket görünmez sekmede durduruldu; mobil dokunma hedefleri en az 44 piksele çıkarıldı; Uygulama 3 dörtgeni tüm kartlarda görünür dönüşüm üretecek biçimde yenilendi; dil ve düğme tutarlılığı iyileştirildi. v1.5.4-mebi: 2 Ekim 2026 Tema ve Önizleme Eki entegre edildi: matbis-theme postMessage protokolü ve --ms-bg / --ms-surface / --ms-surface-alt / --ms-text / --ms-preview-bg CSS değişkenleri eklendi; 333x333 ve 240x240 kare önizleme yerleşimi sıfır taşma ile optimize edildi; HTML içine gömülü manifest scripti senkronize edildi. v1.5.3-mebi: Uygulama 3 değerlendirmesi köşe seçme ve etiketleme sırasından bağımsız hâle getirildi. Aynı dört doğru köşeyi içeren simetrik şekil, noktalar hangi sırada seçilirse seçilsin doğru kabul edilir. Çizim sırasında yalnız koordinatlar gösterilir; A′–B′–C′–D′ etiketleri doğru şekil doğrulandıktan sonra matematiksel karşılıklarına yerleştirilir. Seçim sırasından kaynaklanan çapraz çizimleri önlemek için köşeler görsel çizimde merkez çevresinde sıralanır. v1.5.2-mebi: Uygulama 3'te beyaz ve zor seçilen sistem imleci yerine açık/koyu zeminde görünür turuncu bir hedef göstergesi eklendi. Hedef en yakın tam sayı kafes kesişimine manyetik olarak oturur ve tıklama tam olarak gösterilen noktayı ekler. Koordinat balonu kenarlarda dinamik yön değiştirir; klavye girişi de tam sayı adımına uyar ve aynı köşenin iki kez eklenmesi engellenir. v1.5.1-mebi: Canlı sürümde aktif sekme, seçili yansıma doğrusu, Uygulama 3 bilgi başlıkları, skor rozeti ve araç çubuğu durumlarında saptanan düşük metin kontrastları giderildi; turuncu metinler için açık/koyu temaya uyarlanan erişilebilir tonlar eklendi. Koyu temadaki geometrik şekiller tema-duyarlı açık maviye taşındı; köşe ve koordinat etiketleri şekil merkezinden dışarı yönlenen, ekran sınırına göre ters dönebilen dinamik yerleşime ve okunurluk halesine kavuşturuldu. v1.5-mebi: MEBİ web arayüzünün #0033b3 ana mavi, #132b93 koyu mavi, #2450be açık mavi, #0284c7 vurgu ve #fd9843 ikincil vurgu renkleri temel alınarak ayrı tema sürümü oluşturuldu. Gündüz modunda grafik ekranı saf beyaz yapıldı. v1.4: Renk sistemi Üçgen Prizma materyalindeki açık/koyu yeşil arayüz paletiyle uyumlu hâle getirildi; özgün şekil, yansıyan şekil ve yansıma doğrusu ayrımları yeşil-gül-kehribar semantik renk ailesine taşındı. v1.3: Uygulama 2'nin sabit sorularında ve Uygulama 3'ün değerlendirme turlarında yansıma doğrusu kontrolleri kilitlendi; böylece görünür doğru ile cevap denetiminin kullandığı doğru ayrışması engellendi. Keşif, sonuç ve serbest modlarda kontroller yeniden kullanılabilir hâle getirildi. v1.2: Üretici bilgisi OGM olarak kesinleştirildi; mobil portre yerleşimi grafik alanına öncelik verecek biçimde iyileştirildi; çakışık noktaların doğru parçası olarak kabul edilmesi engellendi; modal klavye/odak yönetimi, sekmeler arası SVG olay dinleyicisi temizliği, değerlendirme yönergesi ve gerekçelendirme adımı güncellendi."}</script>
+<script type="application/json" id="material-manifest">{"format":"matbis-materyal","surum":"1.0","kimlik":{"id":"yansima-donusumu-materyali-mebi-tema","baslik":"Yansıma Dönüşümü Materyali","uretici":"OGM","materyal_surumu":"1.7.0","tarih":"2026-12-03"},"matematik":{"durum":"Dik koordinat sistemindeki nokta ve çokgenlerin eksenlere, y=x ve y=-x doğrularına ve eksenlere paralel doğrulara göre yansıma görüntülerinin koordinat değişimleri incelenir.","degiskenler":["nokta ve çokgen köşe koordinatları","yansıma doğrusu","x=a ve y=b doğrularının parametreleri"],"cikti":"yansıyan noktaların koordinatları ve yansıyan geometrik şekil"},"teknik":{"giris":"index.html","onizleme_tipi":"temsili_durum","onizleme_kipi":"?onizleme=1","onizleme_odagi":"Bir üçgenin y=x doğrusuna göre yansımasında koordinat değişimi","dis_baglanti":[],"tema":"gunduz-varsayilan_gece-kullanici-secimi","klavye":true,"hareket_azaltma":true,"responsive":true,"paket_ayrismasi":true,"kullanim_rehberi":true},"program":{"program_surumu":"Türkiye Yüzyılı Maarif Modeli Ortaöğretim Matematik Dersi Öğretim Programı (2024)","sinif_duzeyi":[9],"ogrenme_ciktisi":["MAT.9.4.1"],"beceri_etiketleri":["MAB1","MAB3","MAB5","KB2.10","OB2","OB4"],"surec_bilesenleri":["MAT.9.4.1.a","MAT.9.4.1.b","MAT.9.4.1.c","MAT.9.4.1.ç","MAT.9.4.1.d"]}}</script>
 </head>
 <body oncontextmenu="return false;">
 <div class="background-animation">
@@ -345,7 +347,7 @@ mjx-container{color:var(--text-primary)!important;}
 <section id="previewCard" aria-label="Yansıma dönüşümü önizlemesi">
   <div class="preview-shell">
     <h1>Yansıma Dönüşümü</h1>
-    <p>Bir şekil, y = x doğrusuna göre yansıtıldığında noktaların koordinatları yer değiştirir.</p>
+    <p>Bir şekil, y = x doğrusuna göre yansıtıldığında köşe koordinatları nasıl değişir?</p>
     <svg id="previewSvg" viewBox="0 0 400 300" role="img" aria-label="Bir üçgenin y eşittir x doğrusuna göre simetrik görüntüsü"></svg>
   </div>
 </section>
@@ -410,9 +412,9 @@ mjx-container{color:var(--text-primary)!important;}
 <button class="mirror-btn" data-mirror="yb">y = b</button>
 </div>
 <div id="mirrorParamRow">
-<label id="mirrorParamLabel">a =</label>
+<label id="mirrorParamLabel" for="mirrorParamInput">a =</label>
 <input type="number" id="mirrorParamInput" value="2" step="1">
-<button class="mirror-btn active" id="mirrorParamApply" style="padding:4px 10px;font-size:11px;">↵ Uygula</button>
+<button class="mirror-btn active" id="mirrorParamApply">↵ Uygula</button>
 </div>
 </div>
 </div>
@@ -472,9 +474,9 @@ mjx-container{color:var(--text-primary)!important;}
 <li><strong>Yansıma doğrusu:</strong> Ekranın alt kısmındaki düğmelerle yansıma doğrusunu seçiniz.</li>
 <li><strong>x=a / y=b:</strong> Seçilince parametre girme alanı açılır.</li>
 <li><strong>Koordinat düzlemi:</strong> Noktaları fare/dokunma ile veya görünür x ve y alanlarına değer girerek ekleyebilirsiniz.</li>
-<li><strong>Yardımcı çizgiler:</strong> Araç çubuğundan açıp kapanır.</li>
-<li><strong>Temizle butonu:</strong> Şekil ve noktaları temizler (grid/eksenler kalır).</li>
-<li><strong>Zoom:</strong> Araç çubuğu + / - veya fare tekerleği.</li>
+<li><strong>Yardımcı çizgiler:</strong> Araç çubuğundan açılıp kapanır.</li>
+<li><strong>Temizle düğmesi:</strong> Şekil ve noktaları temizler (ızgara ve eksenler kalır).</li>
+<li><strong>Yakınlaştırma:</strong> Araç çubuğundaki + / − düğmeleri veya fare tekerleği kullanılır.</li>
 </ul>
 <div class="dialog-btn-row">
 <button class="action-button" id="helpCloseBtn">Tamam</button>
@@ -864,13 +866,19 @@ const c=makeSVGEl('circle',{cx:sp.x,cy:sp.y,r:3,fill:color||'#fff','fill-opacity
 document.getElementById('sv-helpers').appendChild(c);
 }
 
+function formatNumTR(n){
+const v=Math.abs(n)<1e-9?0:n;
+return Number.isInteger(v)?String(v):Number(v).toFixed(2).replace(/0$/,'').replace(/\.$/,'').replace('.',',');
+}
+function formatCoordTR(x,y){return `(${formatNumTR(x)} , ${formatNumTR(y)})`;}
+
 function showAllHelpers(origPts){
 clearLayer('sv-helpers');
 if(!showHelpers) return;
 origPts.forEach(p=>{
 const r=reflectPoint(p.x,p.y);
 const mp=midPoint(p,r);
-svgDashedLine(p.x,p.y,r.x,r.y,'rgba(255,255,255,.3)');
+svgDashedLine(p.x,p.y,r.x,r.y,'var(--shape-helper)');
 svgFootDot(mp.x,mp.y,'var(--shape-ref)');
 });
 }
@@ -884,7 +892,7 @@ let appState={};    // per-app state
 let lastDialogTrigger=null;
 
 function setDialogBackgroundInert(locked){
-$('.app-container,.floating-controls,.side-toolbar,.background-animation').each(function(){
+$('.app-container,.side-toolbar,.background-animation').each(function(){
 this.inert=locked;
 if(locked) this.setAttribute('aria-hidden','true');
 else this.removeAttribute('aria-hidden');
@@ -901,9 +909,17 @@ lastDialogTrigger=candidate&&$(candidate).is(':visible')?candidate:($('.tab-butt
 $dialog.css('display','flex');
 setDialogBackgroundInert(true);
 requestAnimationFrame(function(){
+const content=$dialog.find('.dialog-content').get(0);
+if(content) content.scrollTop=0;
+const heading=$dialog.find('h1,h2,h3').first().get(0);
+if(heading){
+heading.setAttribute('tabindex','-1');
+heading.focus({preventScroll:true});
+}else{
 const $items=dialogFocusable($dialog);
 if($items.length) $items.first().trigger('focus');
 else $dialog.attr('tabindex','-1').trigger('focus');
+}
 });
 }
 
@@ -1009,8 +1025,8 @@ document.getElementById('sv-ref-shapes').appendChild(rln);
 origPts.forEach((p,i)=>{
 const lbl=origLabel?origLabel(i):String.fromCharCode(65+i);
 const rlbl=reflLabel?reflLabel(i):(lbl+"'");
-svgPoint(p.x,p.y,oColor,5,'sv-points',showCoordLabels?`${lbl}(${p.x},${p.y})`:lbl,outwardLabelOffset(p,origPts));
-svgPoint(refPts[i].x,refPts[i].y,rColor,5,'sv-ref-shapes',showCoordLabels?`${rlbl}(${refPts[i].x},${refPts[i].y})`:rlbl,outwardLabelOffset(refPts[i],refPts));
+svgPoint(p.x,p.y,oColor,5,'sv-points',showCoordLabels?`${lbl}${formatCoordTR(p.x,p.y)}`:lbl,outwardLabelOffset(p,origPts));
+svgPoint(refPts[i].x,refPts[i].y,rColor,5,'sv-ref-shapes',showCoordLabels?`${rlbl}${formatCoordTR(refPts[i].x,refPts[i].y)}`:rlbl,outwardLabelOffset(refPts[i],refPts));
 });
 
 if(showHelpers) showAllHelpers(origPts);
@@ -1128,19 +1144,29 @@ if(k==='⌫'){calcExpr=calcExpr.slice(0,-1);calcUpdate(calcExpr||'0');return;}
 if(['sin','cos','tan','√'].includes(k)){
 const val=parseFloat(calcExpr.replace(',','.'))||0;
 let res;
-if(k==='√') res=Math.sqrt(val);
-else{const r=val*Math.PI/180; res=k==='sin'?Math.sin(r):k==='cos'?Math.cos(r):Math.tan(r);}
+if(k==='√'){
+if(val<0){calcUpdate('Tanımsız');calcExpr='';calcJustEq=true;return;}
+res=Math.sqrt(val);
+}else{
+if(k==='tan'&&Math.abs(((val%180)+180)%180-90)<1e-6){calcUpdate('Tanımsız');calcExpr='';calcJustEq=true;return;}
+const r=val*Math.PI/180; res=k==='sin'?Math.sin(r):k==='cos'?Math.cos(r):Math.tan(r);
+}
+if(!Number.isFinite(res)||Number.isNaN(res)){calcUpdate('Tanımsız');calcExpr='';calcJustEq=true;return;}
 calcExpr=parseFloat(res.toFixed(6)).toString().replace('.',',');
 calcUpdate(calcExpr);calcJustEq=true;return;
 }
 if(k==='='){
 try{const r=Function('"use strict";return('+calcExpr.replace(/,/g,'.').replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-')+')')();
+if(!Number.isFinite(r)||Number.isNaN(r)){calcUpdate('Tanımsız');calcExpr='';calcJustEq=true;return;}
 calcExpr=parseFloat(r.toFixed(10)).toString().replace('.',',');
 calcUpdate(calcExpr);calcJustEq=true;}catch(e){calcUpdate('Hata');calcExpr='';}return;
 }
 if(k==='±'){if(calcExpr&&calcExpr!=='0'){const n=parseFloat(calcExpr.replace(',','.'))*-1;calcExpr=n.toString().replace('.',',');calcUpdate(calcExpr);}return;}
 if(k==='%'){try{const r=parseFloat(calcExpr.replace(',','.'))/100;calcExpr=r.toString().replace('.',',');calcUpdate(calcExpr);}catch(e){}return;}
-if(k===','&&!calcExpr.includes(',')) calcExpr+=(calcExpr===''?'0':'')+',';
+if(k===','){
+const lastSeg=calcExpr.split(/[+\-−×÷*/]/).pop();
+if(!lastSeg.includes(',')) calcExpr+=(lastSeg===''?'0':'')+',';
+}
 else{if(calcJustEq&&/\d/.test(k)) calcExpr='';calcExpr+=k;}
 calcJustEq=false;calcUpdate(calcExpr);
 });
@@ -1357,13 +1383,13 @@ break;
 case 3:
 html+=`<div class="instruction-box">
 <h3>&#x21C4; y = x Doğrusuna Göre Simetri</h3>
-<p>Aynı üçgen <strong>A(2,3), B(5,3), C(4,6)</strong> bu sefer <strong>y = x</strong> doğrusuna göre yansıtılıyor.</p>
+<p>Aynı üçgen <strong>A(2 , 3), B(5 , 3), C(4 , 6)</strong> bu kez <strong>y = x</strong> doğrusuna göre yansıtılıyor.</p>
 <ul>
-<li>A(2,3) noktasının simetrisi A'(3,2) olur. x ve y koordinatları yer değiştirir.</li>
+<li>A(2 , 3) noktasının simetrisi A'(3 , 2) olur. x ve y koordinatları yer değiştirir.</li>
 <li>Tüm köşeler için kontrol ediniz.</li>
-<li>y=x doğrusu şekli ikiye bölen açıortay konumundadır.</li>
+<li>y = x doğrusu, 1. ve 3. bölgelerin (koordinat eksenlerinin) açıortay doğrusudur.</li>
 </ul>
-<div class="formula-box">y=x doğrusuna göre simetri: (x,y) noktasını (y,x) noktasına dönüştürür.</div>
+<div class="formula-box">y = x doğrusuna göre simetri: (x , y) noktasını (y , x) noktasına dönüştürür.</div>
 </div>
 <div style="text-align:center;"><button class="action-button" id="nextBtn">Devam Ediniz →</button></div>`;
 setMirrorUI('yx');
@@ -1373,14 +1399,14 @@ renderShapeAndReflection(appState.currentOrig,(i)=>['A','B','C'][i],(i)=>["A'","
 break;
 case 4:
 html+=`<div class="instruction-box">
-<h3>&#x21BA; y = -x Doğrusuna Göre Simetri</h3>
-<p>Dörtgen <strong>A(1,2), B(4,2), C(4,5), D(1,5)</strong> bu sefer <strong>y = −x</strong> doğrusuna göre yansıtılıyor.</p>
+<h3>&#x21BA; y = −x Doğrusuna Göre Simetri</h3>
+<p>Dörtgen <strong>A(1 , 2), B(4 , 2), C(4 , 5), D(1 , 5)</strong> bu kez <strong>y = −x</strong> doğrusuna göre yansıtılıyor.</p>
 <ul>
-<li>A(1,2) noktasının simetrisi A'(-2,-1) olur. Koordinatlar yer değiştirir ve işaretleri tersine döner.</li>
-<li>y=-x doğrusu 2. ve 4. bölgeleri geçen açıortaydır.</li>
+<li>A(1 , 2) noktasının simetrisi A'(−2 , −1) olur. Koordinatlar yer değiştirir ve işaretleri tersine döner.</li>
+<li>y = −x doğrusu 2. ve 4. bölgelerden geçen açıortaydır.</li>
 <li>Tüm köşeler için kontrol ediniz.</li>
 </ul>
-<div class="formula-box">y=-x doğrusuna göre simetri: (x,y) noktasını (-y,-x) noktasına dönüştürür.</div>
+<div class="formula-box">y = −x doğrusuna göre simetri: (x , y) noktasını (−y , −x) noktasına dönüştürür.</div>
 </div>
 <div style="text-align:center;"><button class="action-button" id="nextBtn">Devam Ediniz →</button></div>`;
 setMirrorUI('ynx');
@@ -1433,7 +1459,7 @@ html+=`<div class="instruction-box">
 <li>d₂ = <strong>x = 3</strong> doğrusu <span style="color:var(--secondary-text);font-weight:600;">● Turuncu: son görüntü</span></li>
 </ul>
 <p>Sonuca bakınız: mavi ile turuncu şekil arasında <strong>6 birim sağa öteleme</strong> ilişkisi vardır.</p>
-<p style="color:var(--success-bg);font-weight:600;">→ Paralel iki doğruya göre ardışık yansıma <strong>öteleme dönüşümüdür.</strong></p>
+<p style="color:var(--success-text);font-weight:700;">→ Paralel iki doğruya göre ardışık yansıma <strong>öteleme dönüşümüdür.</strong></p>
 <div class="formula-box">Paralel iki doğru arasındaki uzaklık d ise öteleme miktarı 2d olur.</div>
 </div>
 <div style="text-align:center;"><button class="action-button" id="nextBtn">Devam Ediniz →</button></div>`;
@@ -1441,6 +1467,7 @@ setMirrorUI('xa',3);
 {const orig7=[{x:-4,y:1},{x:-1,y:1},{x:-1,y:4},{x:-4,y:4}];
 const mid7=orig7.map(p=>({x:-p.x,y:p.y}));
 const fin7=mid7.map(p=>({x:6-p.x,y:p.y}));
+const drawStep7=()=>{
 clearLayer('sv-orig-shapes');clearLayer('sv-ref-shapes');clearLayer('sv-points');clearLayer('sv-helpers');
 svgPolygon(orig7,'var(--shape-orig)','var(--shape-orig)',0.2,'sv-orig-shapes');
 svgPolygon(mid7,'var(--mirror-color)','var(--mirror-color)',0.2,'sv-ref-shapes');
@@ -1448,18 +1475,21 @@ svgPolygon(fin7,'var(--shape-ref)','var(--shape-ref)',0.2,'sv-ref-shapes',true);
 orig7.forEach((p,i)=>svgPoint(p.x,p.y,'var(--shape-orig)',5,'sv-points',['A','B','C','D'][i]));
 mid7.forEach((p,i)=>svgPoint(p.x,p.y,'var(--mirror-color)',5,'sv-points',["A'","B'","C'","D'"][i]));
 fin7.forEach((p,i)=>svgPoint(p.x,p.y,'var(--shape-ref)',5,'sv-points',['A"','B"','C"','D"'][i]));
-appState.currentOrig=[];}
+};
+drawStep7();
+appState.currentOrig=[];
+appState._onMirrorChange=drawStep7;}
 break;
 case 8:
 html+=`<div class="instruction-box">
 <h3>&#x2702; Kesişen İki Doğruya Göre Ardışık Yansıma</h3>
 <p>Şekil iki <strong>kesişen</strong> doğruya göre sırayla yansıtılırsa:</p>
 <ul>
-<li>d₁ = <strong>x ekseni</strong> (y=0) <span style="color:var(--text-accent);font-weight:600;">● Açık mavi: ara görüntü</span></li>
+<li>d₁ = <strong>x ekseni</strong> (y = 0) <span style="color:var(--text-accent);font-weight:600;">● Açık mavi: ara görüntü</span></li>
 <li>d₂ = <strong>y = x</strong> doğrusu <span style="color:var(--secondary-text);font-weight:600;">● Turuncu: son görüntü</span></li>
 </ul>
-<p>İki doğrunun kesişim noktası <strong>orijin (0,0)</strong>'dir. Sonuç, orijine göre <strong>90° dönme</strong> ile aynıdır.</p>
-<p style="color:var(--success-bg);font-weight:600;">→ Kesişen iki doğruya göre ardışık yansıma <strong>dönme dönüşümüdür.</strong></p>
+<p>İki doğrunun kesişim noktası <strong>orijin (0 , 0) noktasıdır</strong>. Sonuç, orijine göre <strong>90° dönme</strong> ile aynıdır.</p>
+<p style="color:var(--success-text);font-weight:700;">→ Kesişen iki doğruya göre ardışık yansıma <strong>dönme dönüşümüdür.</strong></p>
 <div class="formula-box">Kesişen iki doğru arasındaki açı α ise dönme açısı 2·α olur.</div>
 </div>
 <div style="text-align:center;"><button class="action-button" id="nextBtn">Devam Ediniz →</button></div>`;
@@ -1467,13 +1497,18 @@ setMirrorUI('yx');
 {const orig8=[{x:2,y:1},{x:5,y:1},{x:5,y:3},{x:2,y:3}];
 const mid8=orig8.map(p=>({x:p.x,y:-p.y}));
 const fin8=mid8.map(p=>({x:p.y,y:p.x}));
+const drawStep8=()=>{
 clearLayer('sv-orig-shapes');clearLayer('sv-ref-shapes');clearLayer('sv-points');clearLayer('sv-helpers');
 svgPolygon(orig8,'var(--shape-orig)','var(--shape-orig)',0.2,'sv-orig-shapes');
 svgPolygon(mid8,'var(--mirror-color)','var(--mirror-color)',0.2,'sv-ref-shapes');
 svgPolygon(fin8,'var(--shape-ref)','var(--shape-ref)',0.2,'sv-ref-shapes',true);
 orig8.forEach((p,i)=>svgPoint(p.x,p.y,'var(--shape-orig)',5,'sv-points',['A','B','C','D'][i]));
+mid8.forEach((p,i)=>svgPoint(p.x,p.y,'var(--mirror-color)',5,'sv-points',["A'","B'","C'","D'"][i]));
 fin8.forEach((p,i)=>svgPoint(p.x,p.y,'var(--shape-ref)',5,'sv-points',['A"','B"','C"','D"'][i]));
-appState.currentOrig=[];}
+};
+drawStep8();
+appState.currentOrig=[];
+appState._onMirrorChange=drawStep8;}
 break;
 }
 $('#contentArea').html(html);typeset();
@@ -1510,10 +1545,10 @@ showAppIntro(`
 <h2>&#x1F4A7; Uygulama 1 – Geometrik Şekiller ve Simetri</h2>
 <p>Bu uygulamada koordinat düzleminde yansıma dönüşümlerinin temel kuralları adım adım incelenmektedir.</p>
 <ul>
-<li>Toplam <strong>8 adım</strong> bulunmaktadır.</li>
+<li>Giriş ekranı ve <strong>8 uygulama adımı</strong> bulunmaktadır.</li>
 <li>Her adımda farklı bir <strong>yansıma doğrusu</strong> ve formülü gösterilmektedir.</li>
 <li>Şekillerin yansımaları koordinat düzleminde <strong>otomatik olarak</strong> çizilmektedir.</li>
-<li>Adımlar arasında ← Geri butonu ile gidip gelinebilir.</li>
+<li>Adımlar arasında ← Geri düğmesi ile gidip gelinebilir.</li>
 </ul>
 <div class="dialog-btn-row"><button class="action-button" id="appIntroCloseBtn">▶ Başlayınız</button></div>
 `);
@@ -1725,23 +1760,23 @@ function renderOlcme(){
     <div class="success-message" style="padding:12px;font-size:.9em;">&#x2714; Uygulama 2 tamamlandı! Puan: ${score}/${steps.length}</div>
     <div class="instruction-box" style="margin-top:6px;">
       <h3>&#x1F4CF; Ölçme ve Keşif</h3>
-      <p style="font-size:.88em;">Koordinat düzlemine <strong>bir doğru parçası çiziniz</strong> (2 noktaya tıklayınız).<br>
-      <span style="color:var(--secondary-text);font-weight:600;">Turuncu kesikli çizgi</span> = 3 birim sağ, 4 birim yukarı ötelenmiş hâli.</p>
+      <p style="font-size:.88em;">Koordinat düzleminde <strong>bir doğru parçası çiziniz</strong> (2 nokta seçiniz).<br>
+      <span style="color:var(--secondary-text);font-weight:600;">Turuncu kesikli çizgi</span> = 3 birim sağa, 4 birim yukarı ötelenmiş hâli.</p>
       <p style="font-weight:700;font-size:.88em;margin-top:6px;">Bu iki doğru parçasının herhangi bir doğruya göre simetrileri arasındaki ilişki nedir?</p>
       ${drawPhase?`
       <div id="olcmePtInfo" style="font-size:.82em;color:var(--text-secondary);min-height:16px;margin:6px 0;">
-        Koordinat düzlemine 2 noktaya tıklayınız...
+        Koordinat düzleminde 2 nokta seçiniz...
       </div>
       <div style="display:flex;gap:6px;margin-top:4px;">
         <button class="action-button secondary-action" id="olcmeGeri" style="flex:1;padding:8px;">↶ Geri Al</button>
         <button class="action-button" id="olcmeClear" style="flex:1;padding:8px;background:var(--error-soft);border-color:var(--error-text);color:var(--error-text);">✕ Temizle</button>
-        <button class="action-button" id="olcmeKesfet" style="flex:1;padding:8px;" ${olcmePts.length<2?'disabled':''}>&#x25B6; Keşfet</button>
+        <button class="action-button" id="olcmeKesfet" style="flex:1;padding:8px;" ${olcmePts.length<2?'disabled':''}>&#x25B6; Keşfediniz</button>
       </div>`:`
       <div class="formula-reveal" style="margin-top:8px;padding:8px 10px;">
-        <p style="color:var(--success-bg);font-weight:600;font-size:.9em;">✓ Simetrik doğrular da birbirinin ötelenmiş hâlidir!</p>
+        <p style="color:var(--success-text);font-weight:700;font-size:.9em;">✓ Simetrik doğru parçaları da birbirinin ötelenmiş hâlidir!</p>
         <p id="olcmeDiff" style="font-size:.82em;color:var(--text-secondary);margin-top:4px;"></p>
       </div>
-      <p style="font-size:.8em;color:var(--text-secondary);margin-top:4px;">Alttaki yansıma doğrusu seçiciden farklı doğruları deneyiniz → yansımalar güncellenecek.</p>
+      <p style="font-size:.8em;color:var(--text-secondary);margin-top:4px;">Alttaki yansıma doğrusu seçicisinden farklı doğruları deneyiniz; yansımalar anında güncellenecektir.</p>
       <label for="olcmeGerekce" style="display:block;font-size:.85em;font-weight:700;margin-top:8px;">Yansıma doğrusu değiştiğinde hangi özelliklerin değiştiğini, hangilerinin değişmediğini kendi cümlelerinizle gerekçelendiriniz.</label>
       <textarea id="olcmeGerekce" class="reflection-input" placeholder="Gözleminizi ve gerekçenizi yazınız..."></textarea>
       <div id="olcmeGerekceDurum" role="status" aria-live="polite" style="min-height:22px;font-size:.82em;margin-top:4px;"></div>
@@ -1751,7 +1786,7 @@ function renderOlcme(){
       </div>`}
     </div>
     <div style="text-align:center;margin-top:8px;">
-      <button class="action-button" id="toApp3Btn">Uygulama 3'e Geç →</button>
+      <button class="action-button" id="toApp3Btn">Uygulama 3'e Geçiniz →</button>
     </div>`);
   typeset();
   $('[data-tab="app3"]').prop('disabled',false);
@@ -1791,7 +1826,7 @@ function renderOlcme(){
     }
     svgEl.addEventListener('click',onSVGClickOlcme);
     appState._olcmeSVGHandler=onSVGClickOlcme;
-    setPointEntry(addOlcmePoint,'Düzleme tıklayın veya x ve y girerek iki nokta ekleyin.');
+    setPointEntry(addOlcmePoint,'Düzleme tıklayınız veya x ve y girerek iki nokta ekleyiniz.');
 
     $('#olcmeGeri').on('click',function(){
       if(olcmePts.length>0){
@@ -1800,8 +1835,8 @@ function renderOlcme(){
         olcmePts.pop();
         olcmeDraw();
         $('#olcmePtInfo').text(olcmePts.length===0
-          ?'Koordinat düzlemine 2 noktaya tıklayınız...'
-          :`P1(${olcmePts[0].x},${olcmePts[0].y}) eklendi. 1 nokta daha ekleyiniz.`);
+          ?'Koordinat düzleminde 2 nokta seçiniz...'
+          :`P1${formatCoordTR(olcmePts[0].x,olcmePts[0].y)} eklendi. 1 nokta daha ekleyiniz.`);
         $('#olcmeKesfet').prop('disabled',olcmePts.length<2);
         svgEl2.addEventListener('click',onSVGClickOlcme);
         appState._olcmeSVGHandler=onSVGClickOlcme;
@@ -1812,7 +1847,7 @@ function renderOlcme(){
       svgEl2.removeEventListener('click',onSVGClickOlcme);
       olcmePts=[];
       clearLayer('sv-orig-shapes');clearLayer('sv-ref-shapes');clearLayer('sv-points');clearLayer('sv-helpers');
-      $('#olcmePtInfo').text('Koordinat düzlemine 2 noktaya tıklayınız...');
+      $('#olcmePtInfo').text('Koordinat düzleminde 2 nokta seçiniz...');
       $('#olcmeKesfet').prop('disabled',true);
       svgEl2.addEventListener('click',onSVGClickOlcme);
       appState._olcmeSVGHandler=onSVGClickOlcme;
@@ -1851,7 +1886,7 @@ renderOlcme();
 renderStep2(0);
 showAppIntro(`
 <h2>&#x1F4CF; Uygulama 2 – Koordinat Formülleri Keşfi</h2>
-<p>Bu uygulamada verilen bir noktanın farklı doğrulara göre simetrik görüntüsü koordinatları hesaplanmaktadır.</p>
+<p>Bu uygulamada verilen bir noktanın farklı doğrulara göre simetrik görüntüsünün koordinatları hesaplanmaktadır.</p>
 <ul>
 <li>Toplam <strong>6 soru</strong> bulunmaktadır.</li>
 <li>Her soruda <strong>P noktasının</strong> simetrik görüntüsünün x ve y koordinatları girilmelidir.</li>
@@ -2082,10 +2117,18 @@ if(showHelpers) _snapOrig.forEach((p,i)=>svgDashedLine(p.x,p.y,_snapExp[i].x,_sn
 };
 }else{
 $('#oyunFeedback').html('<div class="error-message">✗ Seçilen köşeler doğru simetrik şekli oluşturmuyor. Tur tamamlandı; doğru görüntüyü inceleyiniz.</div>');
-clearLayer('sv-ref-shapes');clearLayer('sv-drawing');
+const _snapOrigErr=[...currentShape];
+const _snapExpErr=expected.map(p=>({x:p.x,y:p.y}));
+const drawWrongSnapshot=function(){
+clearLayer('sv-orig-shapes');clearLayer('sv-ref-shapes');clearLayer('sv-points');clearLayer('sv-helpers');clearLayer('sv-drawing');
+svgPolygon(_snapOrigErr,SHAPE_COLOR,SHAPE_COLOR,0.25,'sv-orig-shapes');
+_snapOrigErr.forEach((p,i)=>svgPoint(p.x,p.y,SHAPE_COLOR,4,'sv-points',LABELS[i]+formatCoordTR(p.x,p.y),outwardLabelOffset(p,_snapOrigErr)));
 const refColor='var(--shape-ref)';
-svgPolygon(expected,refColor,refColor,0.18,'sv-ref-shapes',true);
-expected.forEach((p,i)=>svgPoint(p.x,p.y,refColor,5,'sv-ref-shapes',LABELS[i]+"'("+p.x+','+p.y+')',outwardLabelOffset(p,expected)));
+svgPolygon(_snapExpErr,refColor,refColor,0.18,'sv-ref-shapes',true);
+_snapExpErr.forEach((p,i)=>svgPoint(p.x,p.y,refColor,5,'sv-ref-shapes',LABELS[i]+"'"+formatCoordTR(p.x,p.y),outwardLabelOffset(p,_snapExpErr)));
+};
+drawWrongSnapshot();
+appState._onMirrorChange=drawWrongSnapshot;
 $('#kontrolEt,#gerial,#temizle').prop('disabled',true);
 setPointEntry(null,'Tur tamamlandı. Doğru görüntüyü inceleyip sonraki karta geçiniz.');
 }
@@ -2109,25 +2152,25 @@ $('#contentArea').html(`
 </div>
 <div class="instruction-box">
 <h3>Başarı Durumu</h3>
-${totalScore===deck.length?`<p style="color:var(--success-bg);font-weight:600;font-size:1.05em;">&#x1F389; Mükemmel! Tüm soruları doğru çözdün!</p>`:''}
-${totalScore>=5&&totalScore<deck.length?`<p style="font-size:.95em;">Süper! Simetri formüllerini çok iyi anladın!</p>`:''}
-${totalScore>=3&&totalScore<5?`<p style="font-size:.95em;">İyi! Birkaç soruya daha çalış.</p>`:''}
-${totalScore<3?`<p style="font-size:.95em;">Başlangıç yapmışsın! Formülleri tekrar gözden geçir ve tekrar dene.</p>`:''}
+${totalScore===deck.length?`<p style="color:var(--success-text);font-weight:700;font-size:1.05em;">&#x1F389; Mükemmel! Tüm soruları doğru çözdünüz!</p>`:''}
+${totalScore>=5&&totalScore<deck.length?`<p style="font-size:.95em;">Harika! Simetri formüllerini çok iyi kavradınız!</p>`:''}
+${totalScore>=3&&totalScore<5?`<p style="font-size:.95em;">İyi! Birkaç soruyu daha gözden geçiriniz.</p>`:''}
+${totalScore<3?`<p style="font-size:.95em;">İyi bir başlangıç yaptınız! Formülleri tekrar gözden geçirip yeniden deneyiniz.</p>`:''}
 </div>
 <div class="instruction-box">
-<h3>Formülleri Hatırla</h3>
+<h3>Formülleri Hatırlayınız</h3>
 <ul class="app3-formula-list">
-<li>x ekseni: (x,y) → (x,−y)</li>
-<li>y ekseni: (x,y) → (−x,y)</li>
-<li>y=x: (x,y) → (y,x)</li>
-<li>y=−x: (x,y) → (−y,−x)</li>
-<li>x=a: (x,y) → (2a−x,y)</li>
-<li>y=b: (x,y) → (x,2b−y)</li>
+<li>x ekseni: (x , y) → (x , −y)</li>
+<li>y ekseni: (x , y) → (−x , y)</li>
+<li>y = x: (x , y) → (y , x)</li>
+<li>y = −x: (x , y) → (−y , −x)</li>
+<li>x = a: (x , y) → (2a − x , y)</li>
+<li>y = b: (x , y) → (x , 2b − y)</li>
 </ul>
 </div>
 <div style="text-align:center;margin-top:12px;">
-<button class="action-button" id="tekrarOynaBtn">&#x1F504; Tekrar Oyna</button>
-<button class="action-button" id="toFreeBtn" style="margin-left:8px;">Serbest Moda Geç →</button>
+<button class="action-button" id="tekrarOynaBtn">&#x1F504; Tekrar Oynayınız</button>
+<button class="action-button" id="toFreeBtn" style="margin-left:8px;">Serbest Moda Geçiniz →</button>
 </div>`);
 $('#tekrarOynaBtn').on('click',()=>loadApp3());
 $('#toFreeBtn').on('click',()=>$('[data-tab="free"]').click());
@@ -2141,10 +2184,10 @@ showAppIntro(`
 <li>Her turda bir <strong>simetri kartı</strong> çekilir.</li>
 <li>Koordinat düzlemindeki <strong>ABCD dörtgenini</strong> inceleyiniz.</li>
 <li>Simetrik şeklin dört köşesini istediğiniz sırada düzleme <strong>tıklayarak</strong> işaretleyiniz. Köşe harfleri doğru şekil bulunduktan sonra gösterilir.</li>
-<li><strong>Kontrol Ediniz</strong> butonu ile cevabınız doğrulanır.</li>
-<li><strong>Kontrol etmeden önce</strong> Geri Al butonu ile düzeltme yapılabilir. Kontrol sonrasında tur kilitlenir ve doğru görüntü gösterilir.</li>
+<li><strong>Kontrol Ediniz</strong> düğmesi ile cevabınız doğrulanır.</li>
+<li><strong>Kontrol etmeden önce</strong> Geri Al düğmesi ile düzeltme yapılabilir. Kontrol sonrasında tur kilitlenir ve doğru görüntü gösterilir.</li>
 </ul>
-<p style="margin-top:8px;font-size:.9em;"><strong>Zoom:</strong> Fare tekerleği veya araç çubuğuyla yakınlaştırma/uzaklaştırma yapılabilir; şekil ve ızgara birlikte ölçeklenir.</p>
+<p style="margin-top:8px;font-size:.9em;"><strong>Yakınlaştırma:</strong> Fare tekerleği veya araç çubuğuyla yakınlaştırma/uzaklaştırma yapılabilir; şekil ve ızgara birlikte ölçeklenir.</p>
 <div class="dialog-btn-row"><button class="action-button" id="appIntroCloseBtn">▶ Başlayınız</button></div>
 `);
 }
@@ -2177,14 +2220,14 @@ $('#contentArea').html(`
 <button class="action-button" id="freeFinishBtn" disabled style="flex:1;padding:9px;">✓ Şekli Yansıtınız</button>
 <button class="action-button" id="freeClearBtn" style="flex:1;padding:9px;background:var(--error-soft);border-color:var(--error-text);color:var(--error-text);">✕ Temizle</button>
 </div>`);
-setPointEntry(addFreePoint,'Düzleme tıklayın veya x ve y girerek şeklin köşelerini ekleyin.');
+setPointEntry(addFreePoint,'Düzleme tıklayınız veya x ve y girerek şeklin köşelerini ekleyiniz.');
 }else{
 $('#contentArea').html(`
 <div class="instruction-box">
 <h3>&#x1F9D0; Yansıma Aşaması</h3>
 <p>Yansıma doğrusunu alttaki seçiciden seçiniz. Yansıma anında güncellenecektir.</p>
 </div>
-<div id="freeRefInfo" style="font-size:.82em;color:var(--text-secondary);min-height:18px;margin:6px 0;line-height:1.7;"></div>
+<div id="freeRefInfo" style="font-size:.82em;color:var(--text-secondary);min-height:18px;margin:6px 0;line-height:1.7;white-space:pre-line;"></div>
 <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:4px;">
 <button class="action-button" id="freeNewBtn" style="flex:1;padding:9px;">&#x1F504; Yeni Şekil</button>
 </div>`);
@@ -2206,7 +2249,7 @@ if(freePts.length<1) return '';
 return freePts.map((p,i)=>{
 const lbl=String.fromCharCode(65+Math.min(i,25));
 const r=reflectPoint(p.x,p.y);
-return `${lbl}(${p.x},${p.y}) → ${lbl}'(${r.x},${r.y})`;
+return `${lbl}${formatCoordTR(p.x,p.y)} → ${lbl}'${formatCoordTR(r.x,r.y)}`;
 }).join('\n');
 }
 
@@ -2214,7 +2257,7 @@ function updatePointList(){
 const el=$('#freePtList');
 if(!el.length) return;
 el.text(freePts.length>0
-?`Noktalar: ${freePts.map((p,i)=>String.fromCharCode(65+Math.min(i,25))+'('+p.x+','+p.y+')').join(', ')}`
+?`Noktalar: ${freePts.map((p,i)=>String.fromCharCode(65+Math.min(i,25))+formatCoordTR(p.x,p.y)).join(', ')}`
 :'Henüz nokta eklenmedi. Koordinat düzlemine tıklayınız.');
 }
 
@@ -2242,7 +2285,7 @@ if(freePts.length===0) return;
 // draw points
 freePts.forEach((p,i)=>{
 const lbl=String.fromCharCode(65+Math.min(i,25));
-svgPoint(p.x,p.y,'var(--shape-orig)',5,'sv-points',`${lbl}(${p.x},${p.y})`,outwardLabelOffset(p,freePts));
+svgPoint(p.x,p.y,'var(--shape-orig)',5,'sv-points',`${lbl}${formatCoordTR(p.x,p.y)}`,outwardLabelOffset(p,freePts));
 });
 if(freePts.length===1) return;
 const color='var(--shape-orig)';
@@ -2262,12 +2305,12 @@ clearAll();
 const color='var(--shape-orig)',rColor='var(--shape-ref)';
 freePts.forEach((p,i)=>{
 const lbl=String.fromCharCode(65+Math.min(i,25));
-svgPoint(p.x,p.y,color,5,'sv-points',`${lbl}(${p.x},${p.y})`,outwardLabelOffset(p,freePts));
+svgPoint(p.x,p.y,color,5,'sv-points',`${lbl}${formatCoordTR(p.x,p.y)}`,outwardLabelOffset(p,freePts));
 });
 const refPts=reflectPolygonPts(freePts);
 refPts.forEach((p,i)=>{
 const lbl=String.fromCharCode(65+Math.min(i,25))+"'";
-svgPoint(p.x,p.y,rColor,5,'sv-ref-shapes',`${lbl}(${p.x},${p.y})`,outwardLabelOffset(p,refPts));
+svgPoint(p.x,p.y,rColor,5,'sv-ref-shapes',`${lbl}${formatCoordTR(p.x,p.y)}`,outwardLabelOffset(p,refPts));
 });
 if(freePts.length===2){
 const p1=m2s(freePts[0].x,freePts[0].y),p2=m2s(freePts[1].x,freePts[1].y);
@@ -2298,6 +2341,10 @@ if($('#freeRefInfo').length) $('#freeRefInfo').text(getRefDesc());
 const svgEl=document.getElementById('coordSVG');
 function addFreePoint(snp){
 if(phase!=='drawing') return;
+if(freePts.some(p=>Math.abs(p.x-snp.x)<1e-9&&Math.abs(p.y-snp.y)<1e-9)){
+$('#coordHint').text('Bu koordinat zaten eklendi. Farklı bir nokta seçiniz.');
+return;
+}
 freePts.push(snp);
 draw();
 updatePointList();
@@ -2321,9 +2368,9 @@ showAppIntro(`
 <p>Bu modda dilediğiniz şekli koordinat düzlemine çizerek istediğiniz doğruya göre yansıtabilirsiniz.</p>
 <ul>
 <li>Düzleme tıklayarak köşeler eklenir.</li>
-<li>En az <strong>2 nokta</strong> eklendikten sonra <strong>Şekli Yansıtınız</strong> butonuna basılır.</li>
+<li>En az <strong>2 nokta</strong> eklendikten sonra <strong>Şekli Yansıtınız</strong> düğmesine basılır.</li>
 <li>Yansıma doğrusu alttaki seçiciden istediğiniz zaman değiştirilebilir.</li>
-<li><strong>Yeni Şekil</strong> butonu ile sıfırlanıp yeni bir şekil çizilebilir.</li>
+<li><strong>Yeni Şekil</strong> düğmesi ile sıfırlanıp yeni bir şekil çizilebilir.</li>
 </ul>
 <div class="dialog-btn-row"><button class="action-button" id="appIntroCloseBtn">▶ Başlayınız</button></div>
 `);
@@ -2366,13 +2413,13 @@ const coords=points.map(toPreview).map(p=>`${p.x},${p.y}`).join(' ');
 svg.appendChild(makeSVGEl('polygon',{points:coords,stroke,fill,'fill-opacity':'.18','stroke-width':'3','stroke-dasharray':dash||'none'}));
 };
 for(let i=50;i<=350;i+=30){
-svg.appendChild(makeSVGEl('line',{x1:i,y1:15,x2:i,y2:285,stroke:'#ead7c4','stroke-width':'1'}));
+svg.appendChild(makeSVGEl('line',{x1:i,y1:15,x2:i,y2:285,stroke:'var(--grid-color)','stroke-width':'1'}));
 }
 for(let i=30;i<=270;i+=30){
-svg.appendChild(makeSVGEl('line',{x1:20,y1:i,x2:380,y2:i,stroke:'#ead7c4','stroke-width':'1'}));
+svg.appendChild(makeSVGEl('line',{x1:20,y1:i,x2:380,y2:i,stroke:'var(--grid-color)','stroke-width':'1'}));
 }
-svg.appendChild(makeSVGEl('line',{x1:20,y1:150,x2:380,y2:150,stroke:'#8b4513','stroke-width':'2'}));
-svg.appendChild(makeSVGEl('line',{x1:200,y1:15,x2:200,y2:285,stroke:'#8b4513','stroke-width':'2'}));
+svg.appendChild(makeSVGEl('line',{x1:20,y1:150,x2:380,y2:150,stroke:'var(--axis-color)','stroke-width':'2'}));
+svg.appendChild(makeSVGEl('line',{x1:200,y1:15,x2:200,y2:285,stroke:'var(--axis-color)','stroke-width':'2'}));
 svg.appendChild(makeSVGEl('line',{x1:65,y1:285,x2:335,y2:15,stroke:'var(--mirror-color)','stroke-width':'3','stroke-dasharray':'8,5'}));
 polygon(original,'var(--shape-orig)','var(--shape-orig)');
 polygon(reflected,'var(--shape-ref)','var(--shape-ref)','7,4');
