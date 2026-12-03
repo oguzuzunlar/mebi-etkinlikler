@@ -136,7 +136,8 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 #coordContainer{flex:1;position:relative;overflow:hidden;background:var(--ms-preview-bg);}
 #coordSVG{width:100%;height:100%;display:block;cursor:crosshair;}
 #coordSVG.point-placement-active{cursor:none;}
-#coordHint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:4px 12px;border-radius:16px;pointer-events:none;white-space:nowrap;z-index:20;backdrop-filter:blur(3px);}
+#coordHint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(246,248,253,.62);color:var(--text-primary);border:1px solid rgba(113,130,164,.35);font-size:11px;font-weight:600;padding:4px 12px;border-radius:16px;pointer-events:none;white-space:nowrap;z-index:20;backdrop-filter:blur(4px);}
+:root[data-theme="dark"] #coordHint{background:rgba(16,30,57,.58);color:#EDF3FF;border-color:rgba(113,131,166,.38);}
 #keyboardPointControls{display:none;position:absolute;left:8px;bottom:58px;z-index:25;align-items:end;gap:6px;padding:7px;background:var(--toolbar-bg);border:1.5px solid var(--border-color);border-radius:9px;box-shadow:0 3px 12px var(--border-glow);}
 #keyboardPointControls.visible{display:flex;}
 #keyboardPointControls label{display:grid;gap:2px;font-size:10px;font-weight:700;color:var(--text-primary);}
@@ -213,8 +214,10 @@ body.preview-mode>.background-animation,body.preview-mode>.floating-controls,bod
 #coordSVG{flex:1 1 0;min-height:180px;width:100%;height:auto;}
 #coordHint{top:6px;max-width:calc(100% - 16px);white-space:normal;text-align:center;font-size:10px;line-height:1.3;padding:4px 10px;}
 /* Collapsible floating toolbar on mobile — no right-side squeeze */
-.side-toolbar{top:auto;bottom:214px;right:10px;transform:none;flex-direction:column-reverse;border-radius:16px;padding:4px;gap:4px;min-width:48px;z-index:410;}
-.tb-mobile-toggle{display:flex;background:var(--button-bg);color:var(--button-text);border-color:var(--border-color);}
+.side-toolbar{top:auto;bottom:214px;right:10px;transform:none;flex-direction:column-reverse;border-radius:16px;padding:4px;gap:4px;min-width:48px;z-index:410;touch-action:none;}
+.side-toolbar.expand-down{flex-direction:column;}
+.tb-mobile-toggle{display:flex;background:var(--button-bg);color:var(--button-text);border-color:var(--border-color);cursor:grab;touch-action:none;}
+.tb-mobile-toggle:active{cursor:grabbing;}
 .side-toolbar:not(.mobile-open) .tb-items{display:none;}
 .side-toolbar:hover .tb-items{display:flex;}
 .tb-btn{width:44px;height:44px;font-size:16px;border-radius:10px;}
@@ -837,13 +840,18 @@ return e;
 }
 
 function outwardLabelOffset(point,shapePoints){
-if(!shapePoints||shapePoints.length<2) return {dx:8,dy:-9,anchor:'start'};
+if(!shapePoints||shapePoints.length<2) return {dx:10,dy:-10,anchor:'start'};
 const center=shapePoints.reduce((sum,p)=>({x:sum.x+p.x,y:sum.y+p.y}),{x:0,y:0});
 center.x/=shapePoints.length;center.y/=shapePoints.length;
 const vx=point.x-center.x,vy=point.y-center.y;
-const horizontal=vx<0?-1:1;
-const vertical=vy<0?1:-1;
-return {dx:horizontal*9,dy:vertical>0?-2:-8,anchor:horizontal<0?'end':'start'};
+const len=Math.hypot(vx,vy)||1;
+const ux=vx/len,uy=-vy/len; // SVG y grows downward
+if(Math.abs(ux)<0.22){
+  return {dx:0,dy:uy>0?18:-11,anchor:'middle'};
+}
+const dx=ux<0?-11:11;
+const dy=uy>0.2?16:uy<-0.2?-10:4;
+return {dx,dy,anchor:ux<0?'end':'start'};
 }
 
 function svgPoint(mx,my,color,r,layerId,labelTxt,labelOffset){
@@ -2470,11 +2478,56 @@ drawMirror();
 openDialog($('#introDialog'));
 },100);
 }
-$('#tbMobileToggle').on('click',function(e){
-e.stopPropagation();
-const open=$('#sideToolbar').toggleClass('mobile-open').hasClass('mobile-open');
-$(this).attr('aria-expanded',String(open));
+(function(){
+const bar=document.getElementById('sideToolbar');
+const btn=document.getElementById('tbMobileToggle');
+if(!bar||!btn) return;
+const mqMob=window.matchMedia('(max-width: 640px)');
+let tbDrag=false,tbMoved=false,tbJustDragged=false,sX=0,sY=0,startL=0,startT=0;
+btn.addEventListener('pointerdown',function(e){
+  if(!mqMob.matches) return;
+  tbDrag=true;tbMoved=false;
+  const r=bar.getBoundingClientRect();
+  sX=e.clientX;sY=e.clientY;startL=r.left;startT=r.top;
+  try{btn.setPointerCapture(e.pointerId);}catch(err){}
 });
+btn.addEventListener('pointermove',function(e){
+  if(!tbDrag) return;
+  const dx=e.clientX-sX,dy=e.clientY-sY;
+  if(Math.abs(dx)>6||Math.abs(dy)>6) tbMoved=true;
+  if(!tbMoved) return;
+  const w=bar.offsetWidth||52,h=bar.offsetHeight||52;
+  const maxL=Math.max(8,window.innerWidth-w-8);
+  const maxT=Math.max(56,window.innerHeight-h-72);
+  const newL=Math.max(8,Math.min(maxL,startL+dx));
+  const newT=Math.max(56,Math.min(maxT,startT+dy));
+  bar.style.left=newL+'px';
+  bar.style.top=newT+'px';
+  bar.style.right='auto';
+  bar.style.bottom='auto';
+  bar.classList.toggle('expand-down',newT<window.innerHeight*0.42);
+});
+function endTbDrag(e){
+  if(!tbDrag) return;
+  tbDrag=false;
+  try{if(e&&e.pointerId!=null) btn.releasePointerCapture(e.pointerId);}catch(err){}
+  if(tbMoved){
+    tbJustDragged=true;
+    setTimeout(function(){tbJustDragged=false;},120);
+  }
+}
+btn.addEventListener('pointerup',endTbDrag);
+btn.addEventListener('pointercancel',endTbDrag);
+$('#tbMobileToggle').on('click',function(e){
+  e.stopPropagation();
+  if(tbJustDragged) return;
+  const open=$('#sideToolbar').toggleClass('mobile-open').hasClass('mobile-open');
+  $(this).attr('aria-expanded',String(open));
+});
+mqMob.addEventListener('change',function(ev){
+  if(!ev.matches){bar.style.left='';bar.style.top='';bar.style.right='';bar.style.bottom='';bar.classList.remove('expand-down','mobile-open');}
+});
+})();
 $(document).on('click.tbClose',function(e){
 if(!$(e.target).closest('#sideToolbar').length){
 $('#sideToolbar').removeClass('mobile-open');
