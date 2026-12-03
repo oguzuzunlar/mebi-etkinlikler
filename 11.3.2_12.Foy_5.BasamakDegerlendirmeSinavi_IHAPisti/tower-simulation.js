@@ -135,62 +135,61 @@
   function drawCruisingUAV(x, y, phase, dark) {
     ctx.save();
     ctx.translate(x, y);
+    ctx.rotate(0.06); // İleri uçuşta hafif öne eğim
 
-    // Hafif uçuş izi
-    const trailGrad = ctx.createLinearGradient(-56, 0, -14, 0);
-    trailGrad.addColorStop(0, 'transparent');
-    trailGrad.addColorStop(1, dark ? 'rgba(56, 232, 255, 0.25)' : 'rgba(9, 93, 169, 0.20)');
-    line(-56, 1, -15, 1, trailGrad, 1.6);
+    const body = dark ? '#e2e8f0' : '#1e293b';
+    const arm = dark ? '#94a3b8' : '#334155';
+    const skid = dark ? '#64748b' : '#475569';
+    const rotorBlur = dark ? 'rgba(56, 232, 255, 0.55)' : 'rgba(9, 93, 169, 0.45)';
 
-    const body = dark ? '#cbd5e1' : '#334155';
-    const wing = dark ? '#94a3b8' : '#475569';
-    const accent = dark ? '#38bdf8' : '#095da9';
+    // İniş kızakları (iki bacak + yatay kızak)
+    line(-7, 3, -10, 10, skid, 1.5);
+    line(7, 3, 10, 10, skid, 1.5);
+    line(-14, 10, 14, 10, skid, 1.8);
 
-    // Gövde (sağa doğru uçan sabit kanatlı İHA silüeti)
+    // Dron kolları (sol ve sağ uzanan kollar + motor yuvaları)
+    line(-20, -2, 20, -2, arm, 2.4);
+    line(-12, -2, -12, -6, arm, 2);
+    line(12, -2, 12, -6, arm, 2);
+    line(-20, -2, -20, -6.5, arm, 2.2);
+    line(20, -2, 20, -6.5, arm, 2.2);
+
+    // Merkez gövde
     ctx.fillStyle = body;
-    ctx.beginPath();
-    ctx.moveTo(20, 0);
-    ctx.quadraticCurveTo(10, -3.5, -14, -2.5);
-    ctx.lineTo(-22, -7);
-    ctx.lineTo(-19, 0.5);
-    ctx.lineTo(-12, 2.5);
-    ctx.quadraticCurveTo(8, 3.2, 20, 0);
-    ctx.closePath();
+    rounded(-10, -5, 20, 8, 3.5);
     ctx.fill();
 
-    // Ana kanat (hafif perspektif)
-    ctx.fillStyle = wing;
+    // Alt kamera gimbalı
+    ctx.fillStyle = dark ? '#38bdf8' : '#095da9';
     ctx.beginPath();
-    ctx.moveTo(4, -1);
-    ctx.lineTo(-7, -10);
-    ctx.lineTo(-11, -9);
-    ctx.lineTo(-3, 0);
-    ctx.closePath();
+    ctx.arc(3, 5.5, 2.6, 0, tau);
     ctx.fill();
 
-    ctx.beginPath();
-    ctx.moveTo(5, 1.5);
-    ctx.lineTo(-5, 8.5);
-    ctx.lineTo(-9, 7.5);
-    ctx.lineTo(-2, 1.5);
-    ctx.closePath();
-    ctx.fill();
+    // Dönen yatay pervaneler (4 rotor görünümü)
+    const spinA = 5.5 + Math.abs(Math.sin(phase * 24)) * 4.5;
+    const spinB = 5.5 + Math.abs(Math.cos(phase * 24)) * 4.5;
+    for (const r of [
+      { rx: -20, ry: -7, rad: spinA },
+      { rx: -12, ry: -6.5, rad: spinB * 0.72 },
+      { rx: 12, ry: -6.5, rad: spinB * 0.72 },
+      { rx: 20, ry: -7, rad: spinA }
+    ]) {
+      line(r.rx - r.rad, r.ry, r.rx + r.rad, r.ry, rotorBlur, 2);
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.arc(r.rx, r.ry, 1.4, 0, tau);
+      ctx.fill();
+    }
 
-    // Burun sensör küresi
-    ctx.fillStyle = accent;
-    ctx.beginPath();
-    ctx.arc(11, 2.6, 2.1, 0, tau);
-    ctx.fill();
-
-    // Arka pervane dönme efekti
-    const propH = 3.5 + Math.abs(Math.sin(phase * 18)) * 3.5;
-    line(-16, -propH, -16, propH, dark ? '#7dd3fc' : '#64748b', 1.3);
-
-    // Yanıp sönen seyir feneri
-    const blink = 0.45 + 0.55 * Math.sin(phase * 5);
+    // Seyir LED'leri (arka kırmızı, ön yeşil)
+    const blink = 0.5 + 0.5 * Math.sin(phase * 6);
     ctx.fillStyle = `rgba(239, 68, 68, ${blink.toFixed(2)})`;
     ctx.beginPath();
-    ctx.arc(-9, -9.2, 1.8, 0, tau);
+    ctx.arc(-20, -0.5, 1.8, 0, tau);
+    ctx.fill();
+    ctx.fillStyle = `rgba(16, 185, 129, ${(1 - blink * 0.4).toFixed(2)})`;
+    ctx.beginPath();
+    ctx.arc(20, -0.5, 1.8, 0, tau);
     ctx.fill();
 
     ctx.restore();

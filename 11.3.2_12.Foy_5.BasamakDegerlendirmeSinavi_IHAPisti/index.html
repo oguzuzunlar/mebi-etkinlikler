@@ -367,10 +367,10 @@ em, i, cite, dfn, var, address { font-style: normal !important; }
       <div class="context-copy">
         <h2 id="contextTitle">İHA Pisti Optik İzleme Kulesi</h2>
         <p>Bir insansız hava aracı (İHA) test pisti ile izleme kulesi, dik koordinat düzleminde modellenmiştir. Kule tepesindeki döner optik kamera başlığı orijinde (<math><mi>O</mi><mo>(</mo><mn>0</mn><mo>,</mo><mspace width="0.22em"/><mn>0</mn><mo>)</mo></math>), toplam <math><mn>48</mn></math> metre uzunluğundaki yatay pist ise <math><mi>y</mi><mo>=</mo><mo>−</mo><mn>12</mn></math> doğrusu üzerinde <math><mi>A</mi><mo>(</mo><mo>−</mo><mn>24</mn><mo>,</mo><mspace width="0.22em"/><mo>−</mo><mn>12</mn><mo>)</mo></math> ile <math><mi>B</mi><mo>(</mo><mn>24</mn><mo>,</mo><mspace width="0.22em"/><mo>−</mo><mn>12</mn><mo>)</mo></math> noktaları arasında yer almaktadır.</p>
-        <p>Kamera ışını <math><mi>t</mi><mo>=</mo><mn>0</mn></math> anında <math><mo>+</mo><mi>x</mi></math> ekseniyle çakışıktır ve negatif yönde sabit açısal hızla dönerek <math><mn>24</mn></math> saniyede <math><mi>π</mi></math> radyanlık (<math><mn>180</mn><mo>°</mo></math>) bir tarama döngüsünü tamamlar; her <math><mn>24</mn></math> saniyede bir aynı döngüyü kesintisiz tekrarlar. <math><mi>t</mi><mo>≠</mo><mn>24</mn><mi>k</mi></math> (<math><mi>k</mi><mo>∈</mo><mi>ℤ</mi></math>) olmak üzere <math><mi>t</mi></math>. saniyede ışının <math><mi>y</mi><mo>=</mo><mo>−</mo><mn>12</mn></math> doğrusu üzerindeki <math><mi>P</mi><mo>(</mo><mi>x</mi><mo>,</mo><mspace width="0.22em"/><mo>−</mo><mn>12</mn><mo>)</mo></math> izinin apsisi (metre) <math><mi>x</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>12</mn><mi mathvariant="normal">cot</mi><mo>(</mo><mfrac><mrow><mi mathvariant="normal">π</mi><mi>t</mi></mrow><mn>24</mn></mfrac><mo>)</mo></math> fonksiyonuyla modellenmektedir.</p>
+        <p>Kamera ışını <math><mi>t</mi><mo>=</mo><mn>0</mn></math> anında <math><mo>+</mo><mi>x</mi></math> ekseniyle çakışıktır ve negatif yönde sabit açısal hızla dönerek <math><mn>24</mn></math> saniyede <math><mi>π</mi></math> radyanlık (<math><mn>180</mn><mo>°</mo></math>) bir tarama döngüsünü tamamlar; her <math><mn>24</mn></math> saniyede bir aynı döngüyü kesintisiz tekrarlar. Işının <math><mi>y</mi><mo>=</mo><mo>−</mo><mn>12</mn></math> doğrusu üzerindeki tarama izi <math><mi>P</mi><mo>(</mo><mi>x</mi><mo>,</mo><mspace width="0.22em"/><mo>−</mo><mn>12</mn><mo>)</mo></math> olarak adlandırılmaktadır.</p>
         <canvas id="spotCanvas" width="640" height="400" role="img" aria-label="Dik koordinat düzleminde O(0, 0) orijinindeki kamera başlığı ve y = −12 doğrusundaki pist modeli."></canvas>
         <p class="spot-caption">Dik koordinat düzleminde model ve kısa başlangıç önizlemesi; O(0, 0): kamera başlığı, M(0, −12): pistin orta noktası, P(x, −12): optik tarama izi, θ: tarama açısı.</p>
-        <div class="spot-legend"><span>Model: x(t) = 12 cot(πt / 24)</span><span id="spotSecondLegend">Periyot: 24 sn · Pist: [−24, 24] m</span></div>
+        <div class="spot-legend"><span>Optik tarama ışını — iz: P(x, −12)</span><span id="spotSecondLegend">Tarama döngüsü: 24 sn (180°) · Pist: [−24, 24] m</span></div>
         <p id="spotStatus" class="spot-status"></p>
         <div class="wheel-actions">
           <button type="button" class="button primary" id="spotPlay">Kısa önizlemeyi oynat</button>
@@ -513,6 +513,7 @@ const exam = [
     "answer": 44,
     "unit": "sn",
     "exp": [
+      "Kamera ışını <math><mn>24</mn></math> saniyede <math><mi mathvariant='normal'>π</mi></math> radyan taradığından <math><mi>t</mi></math>. saniyedeki tarama açısı <math><mi>θ</mi><mo>=</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi>t</mi></mrow><mn>24</mn></mfrac></math> radyan olur. <math><mi>O</mi><mi>M</mi><mi>P</mi></math> dik üçgeninde <math><mo>|</mo><mi>O</mi><mi>M</mi><mo>|</mo><mo>=</mo><mn>12</mn></math> olduğundan <math><mi>P</mi><mo>(</mo><mi>x</mi><mo>,</mo><mspace width='0.22em'/><mo>−</mo><mn>12</mn><mo>)</mo></math> izinin apsisi <math><mi>x</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>12</mn><mi mathvariant='normal'>cot</mi><mo>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi>t</mi></mrow><mn>24</mn></mfrac><mo>)</mo></math> ile modellenir.",
       "Hız ölçüm sensörü <math><mo>(</mo><mo>−</mo><mn>12</mn><msqrt><mn>3</mn></msqrt><mo>,</mo><mspace width='0.22em'/><mo>−</mo><mn>12</mn><mo>)</mo></math> noktasında olduğundan apsisi <math><mi>x</mi><mo>=</mo><mo>−</mo><mn>12</mn><msqrt><mn>3</mn></msqrt></math> metredir (<math><mn>12</mn><msqrt><mn>3</mn></msqrt><mo>&lt;</mo><mn>24</mn></math> olduğundan pist üzerindedir).",
       "Modelde yerine yazılırsa <math><mn>12</mn><mi mathvariant='normal'>cot</mi><mo>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi>t</mi></mrow><mn>24</mn></mfrac><mo>)</mo><mo>=</mo><mo>−</mo><mn>12</mn><msqrt><mn>3</mn></msqrt></math>, yani <math><mi mathvariant='normal'>cot</mi><mo>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi>t</mi></mrow><mn>24</mn></mfrac><mo>)</mo><mo>=</mo><mo>−</mo><msqrt><mn>3</mn></msqrt><mo>=</mo><mi mathvariant='normal'>cot</mi><mo>(</mo><mfrac><mrow><mn>5</mn><mi mathvariant='normal'>π</mi></mrow><mn>6</mn></mfrac><mo>)</mo></math> denklemi elde edilir.",
       "Kotanjant fonksiyonunun periyodu <math><mi mathvariant='normal'>π</mi></math> olduğundan genel çözüm <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi>t</mi></mrow><mn>24</mn></mfrac><mo>=</mo><mfrac><mrow><mn>5</mn><mi mathvariant='normal'>π</mi></mrow><mn>6</mn></mfrac><mo>+</mo><mi>k</mi><mi mathvariant='normal'>π</mi></math> (<math><mi>k</mi><mo>∈</mo><mi>ℤ</mi></math>) olur.",
@@ -1045,7 +1046,7 @@ const exam = [
   }
 })();
 </script>
-<script src="tower-simulation.js?v=20261204-3" defer></script>
+<script src="tower-simulation.js?v=20261204-4" defer></script>
 <script src="mini-keyboard.js?v=20261204-1" defer></script>
 </body>
 </html>
