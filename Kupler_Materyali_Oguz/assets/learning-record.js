@@ -8,7 +8,7 @@ const LearningRecord=(()=>{
   return row.attempts.length;
  }
  function snapshot(){
-  return {format:'matbis-yanit-kaydi',material:'Küpler Materyali',version:'3.3.0',created:new Date().toISOString(),
+  return {format:'matbis-yanit-kaydi',material:'Küpler Materyali',version:'3.3.3',created:new Date().toISOString(),
    questions:[...rows.values()].map(row=>({...JSON.parse(JSON.stringify(row)),firstChoice:row.attempts[0].choice,firstCorrect:row.attempts[0].correct,attemptCount:row.attempts.length}))};
  }
  return {record,snapshot};

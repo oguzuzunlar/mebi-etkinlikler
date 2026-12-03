@@ -289,8 +289,8 @@ function drawAntUnfolding(solution,route){
   const size=Math.min(13,Math.abs(a[0]-c[0])/3,Math.abs(b[1]-c[1])/3),sx=Math.sign(a[0]-c[0]),sy=Math.sign(b[1]-c[1]);
   ctx.beginPath();ctx.moveTo(c[0]+sx*size,c[1]);ctx.lineTo(c[0]+sx*size,c[1]+sy*size);ctx.lineTo(c[0],c[1]+sy*size);ctx.strokeStyle=ink;ctx.lineWidth=2;ctx.stroke();
  }
- if(route.detour){ctx.strokeStyle=resultsAreVisible()?'#139C74':'#285CD1';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(...path[0]);ctx.lineTo(...path.at(-1));ctx.stroke();ctx.setLineDash([]);}
- ctx.strokeStyle=!resultsAreVisible()?'#285CD1':isBest?'#139C74':'#A66CFF';ctx.lineWidth=4;ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke();
+ if(route.detour){ctx.strokeStyle=resultsAreVisible()?(dark?'#76E4C4':'#096D60'):'#285CD1';ctx.lineWidth=2;ctx.setLineDash([6,5]);ctx.beginPath();ctx.moveTo(...path[0]);ctx.lineTo(...path.at(-1));ctx.stroke();ctx.setLineDash([]);}
+ ctx.strokeStyle=!resultsAreVisible()?'#285CD1':isBest?(dark?'#76E4C4':'#096D60'):(dark?'#D8B4FE':'#6D28D9');ctx.lineWidth=4;ctx.beginPath();path.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));ctx.stroke();
  for(const [index,point] of [[0,path[0]],[1,path.at(-1)]]){ctx.beginPath();ctx.arc(...point,5,0,Math.PI*2);ctx.fillStyle=index?'#285CD1':'#139C74';ctx.fill();}
  for(const label of layout.labels){
   const r=label.rect,cx=r.x+r.w/2,cy=r.y+r.h/2;
@@ -313,8 +313,8 @@ function renderAntNetInformation(solution,route){
  if(solution){const data=antNetData(solution,route);data.faces.forEach((face,i)=>{const item=document.createElement('span'),number=document.createElement('b');number.textContent=String(i+1);item.append(number,document.createTextNode(face.name));legend.append(item);});}
  const proof=document.getElementById('ant-pythagoras');proof.replaceChildren();proof.hidden=!solution;
  if(solution){
-  const note=document.createElement('p');note.textContent=route.u>1e-7&&route.v>1e-7?'Turuncu a ve turkuaz b dik kenarlardır. c, A ile B arasındaki doğrudur. Küçük kare dik açıyı gösterir.':'A ile B bu açınımda aynı doğrultudadır. Dik üçgen oluşmaz.';proof.append(note);
-  if(route.detour){const warning=document.createElement('p');warning.textContent=(route.u>1e-7&&route.v>1e-7?'Pisagor üçgeni A ile B arasındaki kesikli doğruya aittir. ':'Kesikli doğru A ile B’yi birleştirir. ')+'Seçili dolambaçlı yolun uzunluğu, yürünülen parçaların uzunlukları eklenerek bulunur.';proof.append(warning);}
+  const note=document.createElement('p');note.textContent=route.u>1e-7&&route.v>1e-7?'Turuncu a ve turkuaz b dik kenarlardır. c, A ile B arasındaki doğru parçasıdır. Küçük kare dik açıyı gösterir.':'A ile B bu açınımda aynı doğrultudadır. Dik üçgen oluşmaz.';proof.append(note);
+  if(route.detour){const warning=document.createElement('p');warning.textContent=(route.u>1e-7&&route.v>1e-7?'Dik üçgen A ile B arasındaki kesikli doğru parçasına aittir. ':'Kesikli doğru parçası A ile B’yi birleştirir. ')+'Seçili dolambaçlı yolun uzunluğu, yürünülen parçaların uzunlukları toplanarak bulunur.';proof.append(warning);}
   if(resultsAreVisible()&&route.u>1e-7&&route.v>1e-7){
    const equation=document.createElement('div');equation.className='ant-equation';
    const math=document.createElementNS('http://www.w3.org/1998/Math/MathML','math');math.setAttribute('aria-label',`c kare eşittir ${antNumber(route.u)} kare artı ${antNumber(route.v)} kare`);
@@ -330,7 +330,8 @@ let antPickTarget=0;
 function isAntCustom(){return labState.viewMode==='free'||!!MODULES[activeModuleKey]?.steps[currentStepIdx]?.antCustom;}
 function antPointText(point,dimensions) {
   if(!point)return 'Henüz seçilmedi';
-  return AntSurface.faceNames.filter((_,face)=>Math.abs(point[Math.floor(face/2)]-(face%2)*dimensions[Math.floor(face/2)])<1e-5).join(' / ')+' yüz; kafes koordinatları '+point.map(antNumber).join(', ')+' cm';
+  const faces=AntSurface.faceNames.filter((_,face)=>Math.abs(point[Math.floor(face/2)]-(face%2)*dimensions[Math.floor(face/2)])<1e-5);
+  return faces.join(' / ')+(faces.length>1?' yüzleri':' yüzü')+'; kafes koordinatları ('+point.map(antNumber).join(' , ')+') cm';
 }
 function drawAntLattice(dimensions){
  const positions=[],offset=labState.antEdge*.002;
@@ -547,15 +548,16 @@ function renderActiveSceneAndHUD() {
 
     formEl.textContent = `aₙ = ${labState.a1} + (n − 1) × ${labState.d} cm`;
 
-    // CoT Güncelle
+const SUB_DIGITS = ['₀','₁','₂','₃','₄','₅','₆','₇','₈','₉'];
+function toSubscript(n){ return String(n).replace(/\d/g, d => SUB_DIGITS[Number(d)]); }
     document.getElementById('cot-cubes-eq').textContent = `${terms.join(', ')} cm (n = ${labState.nCount})`;
     document.getElementById('cot-param-eq').textContent = `a₁ = ${labState.a1} cm, d = ${labState.d} cm`;
-    document.getElementById('cot-ecc-text').textContent = `aₙ = ${labState.a1} + (n−1)·${labState.d} ⇒ a_${labState.nCount} = ${an} cm`;
+    document.getElementById('cot-ecc-text').textContent = `aₙ = ${labState.a1} + (n−1)·${labState.d} ⇒ a${toSubscript(labState.nCount)} = ${an} cm`;
     document.getElementById('cot-result-text').textContent = `${labState.nCount}. sıradaki küpün ayrıtı ${an} cm olur.`;
 
     // 2B İzdüşüm Metrikleri
     document.getElementById('proj-title').textContent = 'Küplerin ayrıt uzunlukları';
-    document.getElementById('ecc-badge').textContent = `a_${labState.nCount} = ${an} cm`;
+    document.getElementById('ecc-badge').textContent = `a${toSubscript(labState.nCount)} = ${an} cm`;
     document.getElementById('m-lbl-1').textContent = 'İlk terim a₁:';
     document.getElementById('m-a').textContent = `${labState.a1} cm`;
     document.getElementById('m-lbl-2').textContent = 'Son terim aₙ:';
@@ -610,7 +612,7 @@ function renderActiveSceneAndHUD() {
       disp.className = 'geo';
       nameEl.textContent = 'Hacim Karşılaştırması: 8 Küçük Küp';
       descEl.textContent = '8 numaralı küpün (16 cm) ayrıtı 1/2 oranında küçültülerek 4. küp (8 cm), o da 1/2 küçültülerek 2. küp (4 cm) elde edilir.';
-      formEl.textContent = 'aₙ = 2ⁿ cm  |  Hacim Oranı: (16/8)³ = 8 adet 4. küp';
+      formEl.textContent = 'aₙ = 16 × (1/2)ⁿ⁻¹ cm  |  Ön Yüz Alan Oranı: (16/8)² = 4  |  Hacim Oranı: (16/8)³ = 8';
     }
 
     document.getElementById('cot-cubes-eq').textContent = 'Küpler #8, #4, #2, #1 (16, 8, 4, 2 cm)';
@@ -619,7 +621,7 @@ function renderActiveSceneAndHUD() {
     document.getElementById('cot-result-text').textContent = `${stepN}. küpün bir ön yüzünün alanı ${lastArea} cm².`;
 
     document.getElementById('proj-title').textContent = 'Küplerin birer kare ön yüzü';
-    document.getElementById('ecc-badge').textContent = `A_${stepN} = ${lastArea} cm²`;
+    document.getElementById('ecc-badge').textContent = `A${toSubscript(stepN)} = ${lastArea} cm²`;
     document.getElementById('m-lbl-1').textContent = '1. Alan (4⁴):';
     document.getElementById('m-a').textContent = '256 cm²';
     document.getElementById('m-lbl-2').textContent = 'Çarpan r:';
@@ -686,7 +688,7 @@ function resultsAreVisible(){
 function discoveryTask(){
  const mode=labState.freeSubMode;
  if(mode==='antRow')return {ant:true,prompt:'Karınca, seçtiğiniz A ve B noktaları arasında yalnızca küplerin oluşturduğu cismin dış yüzeyinde yürüyecektir. Yukarıda gösterilen yollardan hangisi karıncayı B noktasına en kısa mesafede ulaştırır?'};
- if(mode==='build8')return {options:[2,4,8,16],prompt:'16 cm ayrıtlı küpün bir yüzünün alanı, 8 cm ayrıtlı küpün bir yüzünün alanının kaç katıdır?',value:4,unit:'kat'};
+ if(mode==='build8')return {options:[2,4,8,16],prompt:'16 cm ayrıtlı küpün bir yüzünün alanı, 8 cm ayrıtlı küpün bir yüzünün alanının kaç katıdır?',note:'3B modelde 16 cm ayrıtlı küpün içine 8 adet 8 cm ayrıtlı küp sığar (hacim oranı 8); ancak ön yüzü kaplayan kare sayısı 2 × 2 = 4’tür.',value:4,unit:'kat'};
  if(mode==='geo'){
   const target=Math.max(2,labState.geoStep),value=SequenceActivities.areas[target-1];
   return {prompt:`İlk küpün bir ön yüzünün alanı 256 cm²’dir. Sonraki her küpün bir ön yüzünün alanı, öncekinin dörtte biridir. Büyükten küçüğe sıralanan bu küplerden ${target}. sıradakinin bir ön yüzünün alanı kaç santimetrekaredir?`,value,unit:'cm²',options:[value/4,value,value*4,value*16]};
@@ -997,7 +999,8 @@ window.setFreeMode = function(mode) {
     v1.textContent = `%${labState.antProgress}`;
   } else if (mode === 'geo' || mode === 'build8') {
     l1.textContent = '🌸 Geometrik Küp Adımı (n)';
-    s1.min = 1; s1.max = 4; s1.value = labState.geoStep;
+    if (mode === 'geo' && labState.geoStep < 2) labState.geoStep = 2;
+    s1.min = 2; s1.max = 4; s1.value = labState.geoStep;
     v1.textContent = `n = ${labState.geoStep}`;
   } else {
     l1.textContent = '🎚️ Ortak Fark (d — Artış Miktarı)';

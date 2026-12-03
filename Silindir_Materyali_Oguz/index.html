@@ -1167,7 +1167,7 @@
 
         <div id="lab-measurements" hidden style="background: var(--ms-surface); padding: 8px; border-radius: 6px; font-size: 0.82rem; line-height: 1.5; border: 1px solid var(--ms-border);">
           <div class="math-display" style="margin-bottom: 4px;">\(\mathrm{V}=\pi\mathrm{R}^2\mathrm{h}\)</div>
-          <strong>Toplam Silindir Hacmi:</strong> <span id="txt-lab-vol">37,70</span> br³<br>
+          <strong>Toplam Silindir Hacmi:</strong> <span id="txt-lab-vol">≈ 37,70</span> br³<br>
           <strong>Dolu Kısmın Hacmi:</strong> <span id="txt-lab-filled-vol">0,00</span> br³<br>
           <strong>Toplam Merkez Açı:</strong> <span id="txt-lab-angle">0,0°</span>
         </div>
@@ -1181,7 +1181,7 @@
         <button class="btn-icon" onclick="resetCamera()" title="Kamerayı Sıfırla" aria-label="Kamerayı Sıfırla">⟲</button>
         <button class="btn-icon" onclick="zoomCamera(0.85)" title="Yakınlaştır" aria-label="Yakınlaştır">+</button>
         <button class="btn-icon" onclick="zoomCamera(1.15)" title="Uzaklaştır" aria-label="Uzaklaştır">−</button>
-        <button class="btn-icon" onclick="toggleAutoRotate()" id="btn-spin" title="Döndürme Aç/Kapa" aria-label="Otomatik Döndür">🔄</button>
+        <button class="btn-icon" onclick="toggleAutoRotate()" id="btn-spin" title="Otomatik Döndürmeyi Aç/Kapat" aria-label="Otomatik Döndürmeyi Aç/Kapat">🔄</button>
       </div>
 
       <div class="viewport-instructions">Fareyle/parmakla çeviriniz · Ok tuşlarıyla döndürünüz · [+ / −] yakınlaştırınız</div>
@@ -1784,11 +1784,11 @@
       },
       {
         title: 'Dilim sırasından kurala ulaşınız',
-        question: 'Birinci dilimden ikinciye geçerken bir kez, üçüncüye geçerken iki kez yarıya iniliyor. Birinci dilimden n. dilime ulaşmak için kaç kez yarıya inmek gerekir?',
+        question: String.raw`Birinci dilimden ikinciye geçerken bir kez, üçüncüye geçerken iki kez yarıya iniliyor. Birinci dilimden \(n\). dilime ulaşmak için kaç kez yarıya inmek gerekir?`,
         choices: [['n','n kez',String.raw`\(n\) kez`],['n-1','n eksi bir kez',String.raw`\(n-1\) kez`],['n+1','n artı bir kez',String.raw`\(n+1\) kez`],['2n','İki n kez',String.raw`\(2n\) kez`]],
         answer: 'n-1',
         hint: 'Birinci dilimde henüz yarıya inme işlemi yapılmamıştır. Beşinci dilime kadar kaç geçiş olduğunu sayıp önerinizi yeniden deneyiniz.',
-        explanation: String.raw`n. dilime kadar \(n-1\) geçiş vardır. Başlangıç payı \(\frac14\) olduğundan bulduğunuz kural \(a_n=\frac14\left(\frac12\right)^{n-1}\) biçiminde yazılır. Burada \(n\) dilimin sırasını, \(a_n\) bu dilimin tam silindire göre hacim payını gösterir.`
+        explanation: String.raw`\(n\). dilime kadar \(n-1\) geçiş vardır. Başlangıç payı \(\frac14\) olduğundan bulduğunuz kural \(a_n=\frac14\left(\frac12\right)^{n-1}\) biçiminde yazılır. Burada \(n\) dilimin sırasını, \(a_n\) bu dilimin tam silindire göre hacim payını gösterir.`
       },
       {
         title: 'Birleşen parçaların payını araştırınız',
@@ -1800,11 +1800,11 @@
       },
       {
         title: 'Kalan boşluktan toplamın kuralını bulunuz',
-        question: 'İlk n dilim birleştirildiğinde yarım silindiri tamamlamak için kalan boşluğun hacmini son eklenen dilimin hacmiyle karşılaştırınız. Tabloda farklı dilim sayılarını deneyerek hangi ilişkinin sürdüğünü belirleyiniz.',
+        question: String.raw`İlk \(n\) dilim birleştirildiğinde yarım silindiri tamamlamak için kalan boşluğun hacmini son eklenen dilimin hacmiyle karşılaştırınız. Tabloda farklı dilim sayılarını deneyerek hangi ilişkinin sürdüğünü belirleyiniz.`,
         choices: [['half','Son dilimin yarısı','Kalan boşluk son dilimin yarısıdır.'],['same','Son dilime eşit','Kalan boşluk son dilime eşittir.'],['double','Son dilimin iki katı','Kalan boşluk son dilimin iki katıdır.'],['fixed','Dilim sayısından bağımsız','Kalan boşluk dilim sayısından bağımsızdır.']],
         answer: 'same',
         hint: 'Örneğin üç dilimin toplam payı 7/16 olur. Yarım silindiri tamamlayan boşluğun payını bulup üçüncü dilimin 1/16 olan payıyla karşılaştırınız; ardından başka bir satırı deneyiniz.',
-        explanation: String.raw`İlk dilimden sonra yarım silindirde kalan pay \(\frac14\)'tür. Sonraki dilim bu boşluğun yarısını doldurur; kalan boşluk yeni dilime eşit olur. Dilimler yarıya indikçe bu ilişki her adımda sürer. Böylece n. dilimden sonra kalan pay \(a_n\)'ye eşittir ve toplam pay \(S_n=\frac12-a_n\) olur. Bulduğunuz terim kuralını yerine koyunca \(S_n=\frac12\left[1-\left(\frac12\right)^n\right]\) elde edilir. Burada \(S_n\), ilk n dilimin tam silindire göre toplam hacim payıdır.`
+        explanation: String.raw`İlk dilimden sonra yarım silindirde kalan pay \(\frac14\)'tür. Sonraki dilim bu boşluğun yarısını doldurur; kalan boşluk yeni dilime eşit olur. Dilimler yarıya indikçe bu ilişki her adımda sürer. Böylece \(n\). dilimden sonra kalan pay \(a_n\)'e eşittir ve toplam pay \(S_n=\frac12-a_n\) olur. Bulduğunuz terim kuralını yerine koyunca \(S_n=\frac12\left[1-\left(\frac12\right)^n\right]\) elde edilir. Burada \(S_n\), ilk \(n\) dilimin tam silindire göre toplam hacim payıdır.`
       }
     ];
 
@@ -2528,9 +2528,9 @@
       const hint = document.getElementById('lab-hint');
       hint.hidden = false;
       if (goal === 'min') {
-        hint.innerHTML = '<strong>İpucu A:</strong> Önce her renkten bir tane ayırınız. Kalan boşluğu mümkün olduğunca büyük dilimlerle doldurunuz. Denklem: 8m + 4s + 2k + t = 32.';
+        hint.innerHTML = '<strong>İpucu A:</strong> Önce her renkten bir tane ayırınız. Kalan boşluğu mümkün olduğunca büyük dilimlerle doldurunuz. Denklem: 8m + 4s + 2k + t = 32 (m: mavi, s: sarı, k: kırmızı, t: turkuaz dilim sayısı).';
       } else {
-        hint.innerHTML = '<strong>İpucu B:</strong> Önce her renkten bir tane ayırınız. Parça sayısını artırmak için kalan boşlukta en küçük dilimi tercih ediniz. Denklem: 8m + 4s + 2k + t = 32.';
+        hint.innerHTML = '<strong>İpucu B:</strong> Önce her renkten bir tane ayırınız. Parça sayısını artırmak için kalan boşlukta en küçük dilimi tercih ediniz. Denklem: 8m + 4s + 2k + t = 32 (m: mavi, s: sarı, k: kırmızı, t: turkuaz dilim sayısı).';
       }
     }
 

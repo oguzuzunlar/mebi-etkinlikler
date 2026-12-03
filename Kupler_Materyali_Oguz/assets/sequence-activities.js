@@ -504,7 +504,7 @@ const SequenceActivities=(()=>{
           "Aₙ = 324 × (1/9)ⁿ⁻¹"
         ],
         "successFormula": "thirdArea",
-        "success": "✓ İlk yüzün alanı 18 × 18 = 324 cm²’dir. Ayrıt oranı 1/3 iken alan oranı 1/9 olur. İlk alan 324 ile alınır ve ortak oran n − 1 kez çarpılır. Her küp seçimi için ilk terim ve oran yeniden belirlenmelidir.",
+        "success": "✓ İlk yüzün alanı 18 × 18 = 324 cm²’dir. Ayrıt oranı 1/3 iken alan oranı 1/9 olur. İlk alan 324 olarak alınır ve ortak oran n − 1 kez çarpılır. Her küp seçimi için ilk terim ve oran yeniden belirlenmelidir.",
         "hint": "Önce en büyük küpün bir kare yüzünün alanını hesaplayınız. Sonraki küpün iki kenarının da hangi oranda değiştiğini inceleyiniz.",
         "builder": {
           "kind": "geometric",
@@ -541,11 +541,6 @@ const SequenceActivities=(()=>{
         ],
         "answer": 0,
         "hint": "Bir yüzün alanını, karenin iki kenarının çarpımıyla ifade ediniz. Her iki kenara uygulanan değişimi ayrı ayrı dikkate alınız."
-      },
-      "alwaysHiddenMeasurements": {
-        "areas": [
-          2
-        ]
       }
     },
     {
