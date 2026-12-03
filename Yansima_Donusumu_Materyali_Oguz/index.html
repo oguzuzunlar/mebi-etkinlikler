@@ -2479,6 +2479,7 @@ const panel=document.getElementById('leftPanel');
 const handle=document.getElementById('panelShutterHandle');
 const label=document.getElementById('shutterLabel');
 const mainEl=document.querySelector('.main-content');
+const svgEl=document.getElementById('coordSVG');
 if(!panel||!handle||!mainEl) return;
 const COLLAPSED_H=98;
 let shutterState='mid'; // 'collapsed' | 'mid' | 'expanded'
@@ -2491,6 +2492,12 @@ function queueRedraw(){
     if(typeof buildGrid==='function'){buildGrid();drawMirror();refreshReflection();}
   });
 }
+if(typeof ResizeObserver==='function'&&svgEl){
+  new ResizeObserver(queueRedraw).observe(svgEl);
+}
+panel.addEventListener('transitionend',function(e){
+  if(e.propertyName==='height') queueRedraw();
+});
 function applyShutterHeight(hPx){
   const maxH=Math.max(240,Math.floor(mainEl.clientHeight*0.68));
   const clamped=Math.max(COLLAPSED_H,Math.min(maxH,Math.round(hPx)));
@@ -2503,7 +2510,13 @@ function applyShutterHeight(hPx){
   else{shutterState='mid';label.textContent='▾ Genişlet / Sürükle';}
   queueRedraw();
 }
-let dragging=false,startY=0,startH=0,moved=false;
+function cycleShutter(){
+  const totalH=mainEl.clientHeight||640;
+  if(shutterState==='mid') applyShutterHeight(totalH*0.62);
+  else if(shutterState==='expanded') applyShutterHeight(COLLAPSED_H);
+  else applyShutterHeight(totalH*0.34);
+}
+let dragging=false,startY=0,startH=0,moved=false,justDragged=false;
 handle.addEventListener('pointerdown',function(e){
   if(!window.matchMedia('(max-width: 640px)').matches) return;
   dragging=true;moved=false;
@@ -2515,7 +2528,7 @@ handle.addEventListener('pointerdown',function(e){
 handle.addEventListener('pointermove',function(e){
   if(!dragging) return;
   const dy=e.clientY-startY;
-  if(Math.abs(dy)>5) moved=true;
+  if(Math.abs(dy)>6) moved=true;
   if(moved) applyShutterHeight(startH+dy);
 });
 function endDrag(e){
@@ -2523,26 +2536,20 @@ function endDrag(e){
   dragging=false;
   panel.classList.remove('dragging');
   try{if(e&&e.pointerId!=null) handle.releasePointerCapture(e.pointerId);}catch(err){}
-  if(!moved){
-    const totalH=mainEl.clientHeight||640;
-    if(shutterState==='mid') applyShutterHeight(totalH*0.62);
-    else if(shutterState==='expanded') applyShutterHeight(COLLAPSED_H);
-    else applyShutterHeight(totalH*0.34);
+  if(moved){
+    justDragged=true;
+    setTimeout(function(){justDragged=false;},120);
   }
 }
 handle.addEventListener('pointerup',endDrag);
 handle.addEventListener('pointercancel',endDrag);
-handle.addEventListener('keydown',function(e){
-  if(e.key==='Enter'||e.key===' '){
-    e.preventDefault();
-    const totalH=mainEl.clientHeight||640;
-    if(shutterState==='mid') applyShutterHeight(totalH*0.62);
-    else if(shutterState==='expanded') applyShutterHeight(COLLAPSED_H);
-    else applyShutterHeight(totalH*0.34);
-  }
+handle.addEventListener('click',function(){
+  if(!window.matchMedia('(max-width: 640px)').matches) return;
+  if(justDragged) return;
+  cycleShutter();
 });
 window.matchMedia('(min-width: 641px)').addEventListener('change',function(ev){
-  if(ev.matches){panel.style.height='';panel.classList.remove('shutter-collapsed');}
+  if(ev.matches){panel.style.height='';panel.classList.remove('shutter-collapsed');queueRedraw();}
 });
 })();
 // Start with helpers active
