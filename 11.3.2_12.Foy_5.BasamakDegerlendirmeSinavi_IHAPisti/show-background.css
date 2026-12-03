@@ -1,0 +1,78 @@
+/* Decorative ambient optical scan layer, independent of the assessed simulation. */
+.show-background {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  --show-opacity: .42;
+}
+.shell { position: relative; z-index: 1; }
+.show-light {
+  position: absolute;
+  bottom: 3%;
+  left: 3.5%;
+  width: 26px;
+  height: 20px;
+  --light-color: 14, 134, 212;
+}
+.show-light--right { left: auto; right: 3.5%; --light-color: 22, 163, 138; }
+.show-beam {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  width: clamp(200px, 35vw, 560px);
+  height: 125vh;
+  opacity: var(--show-opacity);
+  clip-path: polygon(49% 100%, 0 0, 100% 0, 51% 100%);
+  background: linear-gradient(to top,
+    rgba(var(--light-color), .30),
+    rgba(var(--light-color), .08) 68%,
+    rgba(var(--light-color), 0));
+  transform-origin: 50% 100%;
+  transform: translateX(-50%) rotate(16deg);
+  animation: show-sweep-left 29s ease-in-out infinite alternate;
+}
+.show-beam--secondary {
+  width: clamp(150px, 24vw, 380px);
+  --light-color: 40, 172, 189;
+  animation-duration: 37s;
+  animation-delay: -11s;
+  opacity: .26;
+}
+.show-light--right .show-beam { animation-name: show-sweep-right; animation-duration: 33s; animation-delay: -8s; }
+.show-light--right .show-beam--secondary { --light-color: 97, 49, 199; animation-duration: 41s; animation-delay: -21s; }
+.show-haze {
+  position: absolute;
+  width: min(55vw, 760px);
+  height: min(55vw, 760px);
+  right: -20vw;
+  top: 2%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #38bdf817, transparent 67%);
+  animation: show-haze-drift 43s ease-in-out infinite alternate;
+}
+html[data-theme="dark"] .show-background { --show-opacity: .62; }
+html[data-theme="dark"] .show-light { --light-color: 83, 184, 255; }
+html[data-theme="dark"] .show-light--right { --light-color: 52, 211, 153; }
+@keyframes show-sweep-left {
+  from { transform: translateX(-50%) rotate(-13deg); }
+  to { transform: translateX(-50%) rotate(28deg); }
+}
+@keyframes show-sweep-right {
+  from { transform: translateX(-50%) rotate(16deg); }
+  to { transform: translateX(-50%) rotate(-29deg); }
+}
+@keyframes show-haze-drift {
+  from { transform: translate(0, 0); }
+  to { transform: translate(-5vw, 6vh); }
+}
+@media (max-width: 640px) {
+  .show-background { --show-opacity: .32; }
+  .show-beam--secondary { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .show-background *, .show-background *::before, .show-background *::after { animation: none !important; }
+}
+@media print { .show-background { display: none; } }
