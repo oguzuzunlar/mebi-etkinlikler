@@ -202,9 +202,9 @@
     if (t >= PREVIEW_MAX_T) {
       status.textContent = 'Kısa başlangıç önizlemesi tamamlandı. Tarama döngüsünün tamamını matematiksel modelle inceleyiniz.';
     } else if (state.hit) {
-      status.textContent = 'Kamera ışını y = −12 doğrusu üzerindeki pistte P(x, −12) noktasına düşüyor.';
+      status.textContent = 'Lazer ışını y = −12 doğrusu üzerindeki pistle P(x, −12) noktasında kesişiyor.';
     } else {
-      status.textContent = 'Kamera ışını +x ekseninden negatif yönde dönerek pistin B(24, −12) ucuna yaklaşıyor.';
+      status.textContent = 'Lazer ışını +x ekseninden negatif yönde dönerek pistin B(24, −12) ucuna yaklaşıyor.';
     }
 
     canvas.setAttribute(
