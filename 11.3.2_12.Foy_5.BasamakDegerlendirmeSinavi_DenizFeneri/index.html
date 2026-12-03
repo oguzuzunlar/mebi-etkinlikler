@@ -237,6 +237,8 @@ html[data-theme="dark"] .theme { color: #ffd166; }
 .badge-user-err { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
 .solution-steps { margin: 10px 0 0; padding-left: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
 .solution-steps li { overflow: visible; overflow-wrap: anywhere; color: var(--text); font-size: .98rem; line-height: 1.62; }
+.solution-figure { margin: 12px 0 4px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-soft); display: flex; justify-content: center; }
+.solution-figure svg { width: 100%; max-width: 520px; height: auto; display: block; }
 
 dialog.modal {
   position: relative; width: min(640px, calc(100% - 24px)); max-height: 88dvh; overflow: auto;
@@ -377,7 +379,7 @@ em, i, cite, dfn, var, address { font-style: normal !important; }
           <li><strong>θ:</strong> Tarama açısı</li>
         </ul>
         <div class="spot-legend"><span>Fener ışığının kıyı şeridiyle kesiştiği nokta: P(x,−12)</span><span id="spotSecondLegend">Tarama döngüsü: 24 sn (π radyan) · Kıyı: [−24,24] m</span></div>
-        <p id="spotStatus" class="spot-status"></p>
+        <p id="spotStatus" class="spot-status">Simülasyon temsili hızda oynatılmaktadır.</p>
         <div class="wheel-actions">
           <button type="button" class="button primary" id="spotPlay">Duraklat</button>
           <button type="button" class="button secondary" id="spotReset">Başa dön</button>
@@ -520,6 +522,35 @@ const exam = [
     "points": 10,
     "answer": 44,
     "unit": "sn",
+    "svg": `<svg viewBox="0 0 520 235" role="img" aria-label="Soru 1 çözümü: O(0,0), M(0,-12) ve P(-12√3,-12) dik üçgeni ile θ=5π/6 açısı">
+      <defs>
+        <marker id="arr1" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--text)"/></marker>
+      </defs>
+      <rect x="4" y="4" width="512" height="227" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>
+      <line x1="28" y1="62" x2="492" y2="62" stroke="var(--text)" stroke-width="1.6" marker-start="url(#arr1)" marker-end="url(#arr1)"/>
+      <line x1="290" y1="18" x2="290" y2="188" stroke="var(--text)" stroke-width="1.6" marker-start="url(#arr1)" marker-end="url(#arr1)"/>
+      <text x="484" y="53" font-size="13" font-weight="700" fill="var(--text)" text-anchor="end">x</text>
+      <text x="299" y="28" font-size="13" font-weight="700" fill="var(--text)">y</text>
+      <text x="278" y="53" font-size="13" font-weight="700" fill="var(--text)" text-anchor="end">O</text>
+      <line x1="36" y1="146" x2="484" y2="146" stroke="var(--primary)" stroke-width="2.4"/>
+      <text x="478" y="138" font-size="12" font-weight="700" fill="var(--primary)" text-anchor="end">y=−12</text>
+      <polygon points="290,62 290,146 144,146" fill="var(--primary)" fill-opacity="0.11"/>
+      <line x1="290" y1="62" x2="144" y2="146" stroke="#d9264b" stroke-width="2.6"/>
+      <rect x="278" y="134" width="12" height="12" fill="none" stroke="var(--text)" stroke-width="1.3"/>
+      <circle cx="284" cy="140" r="1.5" fill="var(--text)"/>
+      <path d="M 326 62 A 36 36 0 1 1 258.8 80" fill="none" stroke="#d97706" stroke-width="2.2"/>
+      <text x="328" y="100" font-size="12.5" font-weight="800" fill="#d97706">θ=5π/6</text>
+      <text x="297" y="108" font-size="12.5" font-weight="700" fill="var(--text)">12</text>
+      <text x="216" y="164" font-size="12.5" font-weight="700" fill="#d9264b" text-anchor="middle">12√3</text>
+      <text x="190" y="139" font-size="11.5" font-weight="700" fill="var(--primary)">30°</text>
+      <circle cx="290" cy="62" r="4.5" fill="#d97706" stroke="var(--surface)" stroke-width="1.5"/>
+      <circle cx="290" cy="146" r="4" fill="var(--primary)"/>
+      <circle cx="144" cy="146" r="5" fill="#d9264b" stroke="var(--surface)" stroke-width="1.5"/>
+      <text x="144" y="176" font-size="12" font-weight="800" fill="#d9264b" text-anchor="middle">P(−12√3,−12)</text>
+      <text x="316" y="164" font-size="12" font-weight="700" fill="var(--primary)" text-anchor="middle">M(0,−12)</text>
+      <rect x="46" y="194" width="428" height="28" rx="8" fill="var(--surface-soft)" stroke="var(--line)" stroke-width="1.1"/>
+      <text x="260" y="212" font-size="12" font-weight="700" fill="var(--text)" text-anchor="middle">1. geçiş: t=20 sn (k=0)   →   +24 sn (periyot)   →   2. geçiş: t=44 sn (k=1)</text>
+    </svg>`,
     "exp": [
       "Fener ışığı 24 saniyede π radyan taradığından t. saniyedeki tarama açısı <math><mi mathvariant='normal'>θ</mi><mo lspace='0.1em' rspace='0.1em'>=</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>24</mn></mfrac></math> radyan olur. OMP dik üçgeninde |OM|=12 olduğundan P(x,−12) noktasının apsisi <math><mi mathvariant='normal'>x</mi><mo lspace='0' rspace='0'>(</mo><mi mathvariant='normal'>t</mi><mo lspace='0' rspace='0'>)</mo><mo lspace='0.1em' rspace='0.1em'>=</mo><mn>12</mn><mi mathvariant='normal'>cot</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>24</mn></mfrac><mo lspace='0' rspace='0'>)</mo></math> ile modellenir.",
       "Uyarı direği <math><mo lspace='0' rspace='0'>(</mo><mo lspace='0' rspace='0'>−</mo><mn>12</mn><msqrt><mn>3</mn></msqrt><mo lspace='0' rspace='0'>,</mo><mo lspace='0' rspace='0'>−</mo><mn>12</mn><mo lspace='0' rspace='0'>)</mo></math> noktasında olduğundan apsisi <math><mi mathvariant='normal'>x</mi><mo lspace='0.1em' rspace='0.1em'>=</mo><mo lspace='0' rspace='0'>−</mo><mn>12</mn><msqrt><mn>3</mn></msqrt></math> metredir (<math><mn>12</mn><msqrt><mn>3</mn></msqrt><mo lspace='0.1em' rspace='0.1em'>&lt;</mo><mn>24</mn></math> olduğundan kıyı şeridi üzerindedir).",
@@ -539,6 +570,36 @@ const exam = [
       "answer": [8, 16],
       "points": 9
     },
+    "svg": `<svg viewBox="0 0 520 230" role="img" aria-label="Soru 2 çözümü: Güvenli yüzme alanı [-4√3, 4√3] için giriş t=8 sn ve çıkış t=16 sn">
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--text)"/></marker>
+      </defs>
+      <rect x="4" y="4" width="512" height="222" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>
+      <line x1="28" y1="54" x2="492" y2="54" stroke="var(--text)" stroke-width="1.6" marker-start="url(#arr2)" marker-end="url(#arr2)"/>
+      <line x1="260" y1="16" x2="260" y2="188" stroke="var(--text)" stroke-width="1.6" marker-start="url(#arr2)" marker-end="url(#arr2)"/>
+      <text x="484" y="45" font-size="13" font-weight="700" fill="var(--text)" text-anchor="end">x</text>
+      <text x="269" y="26" font-size="13" font-weight="700" fill="var(--text)">y</text>
+      <text x="249" y="45" font-size="13" font-weight="700" fill="var(--text)" text-anchor="end">O</text>
+      <line x1="36" y1="146" x2="484" y2="146" stroke="var(--line-strong)" stroke-width="2"/>
+      <polygon points="260,54 313,146 207,146" fill="#087b57" fill-opacity="0.16"/>
+      <line x1="207" y1="146" x2="313" y2="146" stroke="#087b57" stroke-width="5"/>
+      <line x1="260" y1="54" x2="313" y2="146" stroke="#087b57" stroke-width="2.4"/>
+      <line x1="260" y1="54" x2="207" y2="146" stroke="#d9264b" stroke-width="2.4"/>
+      <path d="M 294 54 A 34 34 0 0 1 277 83.4" fill="none" stroke="#087b57" stroke-width="2"/>
+      <path d="M 277 83.4 A 34 34 0 0 1 243 83.4" fill="none" stroke="#d97706" stroke-width="2.4"/>
+      <text x="314" y="75" font-size="12" font-weight="800" fill="#087b57">θ₁=π/3 (t=8)</text>
+      <text x="150" y="88" font-size="12" font-weight="800" fill="#d9264b">θ₂=2π/3 (t=16)</text>
+      <text x="260" y="106" font-size="12" font-weight="800" fill="#d97706" text-anchor="middle">Δθ=π/3</text>
+      <circle cx="260" cy="54" r="4.5" fill="#d97706" stroke="var(--surface)" stroke-width="1.5"/>
+      <circle cx="313" cy="146" r="4.8" fill="#087b57"/>
+      <circle cx="207" cy="146" r="4.8" fill="#d9264b"/>
+      <circle cx="260" cy="146" r="3.5" fill="var(--primary)"/>
+      <text x="334" y="166" font-size="12" font-weight="800" fill="#087b57" text-anchor="middle">(4√3,−12)</text>
+      <text x="184" y="166" font-size="12" font-weight="800" fill="#d9264b" text-anchor="middle">(−4√3,−12)</text>
+      <text x="260" y="176" font-size="11.5" font-weight="700" fill="var(--muted)" text-anchor="middle">M</text>
+      <rect x="64" y="192" width="392" height="26" rx="8" fill="var(--surface-soft)" stroke="var(--line)" stroke-width="1.1"/>
+      <text x="260" y="209" font-size="12" font-weight="700" fill="var(--text)" text-anchor="middle">Giriş: 8 sn  ·  Çıkış: 16 sn  ·  Kalış süresi: 16−8=8 sn</text>
+    </svg>`,
     "exp": [
       "Güvenli yüzme alanının sınır apsisleri <math><mi mathvariant='normal'>x</mi><mo lspace='0.1em' rspace='0.1em'>=</mo><mn>4</mn><msqrt><mn>3</mn></msqrt></math> m (giriş sınırı) ve <math><mi mathvariant='normal'>x</mi><mo lspace='0.1em' rspace='0.1em'>=</mo><mo lspace='0' rspace='0'>−</mo><mn>4</mn><msqrt><mn>3</mn></msqrt></math> m (çıkış sınırı) değerleridir.",
       "Giriş sınırında <math><mn>12</mn><mi mathvariant='normal'>cot</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>24</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo lspace='0.1em' rspace='0.1em'>=</mo><mn>4</mn><msqrt><mn>3</mn></msqrt><mo lspace='0.15em' rspace='0.15em'>⇒</mo><mi mathvariant='normal'>cot</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>24</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo lspace='0.1em' rspace='0.1em'>=</mo><mfrac><msqrt><mn>3</mn></msqrt><mn>3</mn></mfrac></math> olur. İlk 24 saniyede <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>24</mn></mfrac><mo lspace='0.1em' rspace='0.1em'>=</mo><mfrac><mi mathvariant='normal'>π</mi><mn>3</mn></mfrac><mo lspace='0.15em' rspace='0.15em'>⇒</mo><mi mathvariant='normal'>t</mi><mo lspace='0.1em' rspace='0.1em'>=</mo><mn>8</mn></math> saniye bulunur.",
@@ -553,6 +614,34 @@ const exam = [
     "points": 8,
     "answer": "C",
     "unit": "",
+    "svg": `<svg viewBox="0 0 520 245" role="img" aria-label="Soru 3 çözümü: y=-12 ve y=-24 konumlarında tarama açılarının ve sürelerinin karşılaştırması">
+      <defs>
+        <marker id="arr3" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 L10 5 L0 9 z" fill="var(--text)"/></marker>
+      </defs>
+      <rect x="4" y="4" width="512" height="237" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>
+      <line x1="28" y1="48" x2="492" y2="48" stroke="var(--text)" stroke-width="1.6" marker-start="url(#arr3)" marker-end="url(#arr3)"/>
+      <line x1="260" y1="16" x2="260" y2="200" stroke="var(--text)" stroke-width="1.6" marker-start="url(#arr3)" marker-end="url(#arr3)"/>
+      <text x="484" y="40" font-size="13" font-weight="700" fill="var(--text)" text-anchor="end">x</text>
+      <text x="269" y="26" font-size="13" font-weight="700" fill="var(--text)">y</text>
+      <text x="249" y="40" font-size="13" font-weight="700" fill="var(--text)" text-anchor="end">O</text>
+      <polygon points="260,48 380,108 140,108" fill="#d97706" fill-opacity="0.11"/>
+      <line x1="140" y1="108" x2="380" y2="108" stroke="#d97706" stroke-width="2.4" stroke-dasharray="6 4"/>
+      <line x1="260" y1="48" x2="380" y2="108" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <line x1="260" y1="48" x2="140" y2="108" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5 4"/>
+      <text x="388" y="112" font-size="11.5" font-weight="700" fill="#d97706">y=−12 (eski: T&lt;24 sn)</text>
+      <polygon points="260,48 380,168 140,168" fill="var(--primary)" fill-opacity="0.15"/>
+      <line x1="140" y1="168" x2="380" y2="168" stroke="var(--primary)" stroke-width="3.6"/>
+      <line x1="260" y1="48" x2="380" y2="168" stroke="var(--primary)" stroke-width="2.4"/>
+      <line x1="260" y1="48" x2="140" y2="168" stroke="var(--primary)" stroke-width="2.4"/>
+      <text x="388" y="172" font-size="11.5" font-weight="800" fill="var(--primary)">y=−24 (yeni: 12 sn)</text>
+      <path d="M 290 78 A 42.4 42.4 0 0 1 230 78" fill="none" stroke="var(--primary)" stroke-width="2.4"/>
+      <text x="260" y="138" font-size="12.5" font-weight="800" fill="var(--primary)" text-anchor="middle">π/2 (90°) → 12 sn</text>
+      <text x="140" y="185" font-size="11.5" font-weight="700" fill="var(--text)" text-anchor="middle">−24</text>
+      <text x="380" y="185" font-size="11.5" font-weight="700" fill="var(--text)" text-anchor="middle">24</text>
+      <circle cx="260" cy="48" r="4.5" fill="#d97706" stroke="var(--surface)" stroke-width="1.5"/>
+      <rect x="42" y="206" width="436" height="27" rx="8" fill="var(--surface-soft)" stroke="var(--line)" stroke-width="1.1"/>
+      <text x="260" y="224" font-size="12" font-weight="700" fill="var(--text)" text-anchor="middle">Eski süre T&lt;24 sn ⇒ T/2&lt;12 sn  ·  Yeni süre 12 sn &gt; T/2 (yarısından fazla)</text>
+    </svg>`,
     "exp": [
       "Deniz feneri kıyıdan 24 metre açığa taşındığında yeni apsis fonksiyonu <math><msub><mi mathvariant='normal'>x</mi><mtext>yeni</mtext></msub><mo lspace='0' rspace='0'>(</mo><mi mathvariant='normal'>t</mi><mo lspace='0' rspace='0'>)</mo><mo lspace='0.1em' rspace='0.1em'>=</mo><mn>24</mn><mi mathvariant='normal'>cot</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>24</mn></mfrac><mo lspace='0' rspace='0'>)</mo></math> olur.",
       "Fener ışığının [−24,24] metrelik kıyı şeridiyle kesişmesi için <math><mo lspace='0' rspace='0'>−</mo><mn>24</mn><mo lspace='0.1em' rspace='0.1em'>≤</mo><mn>24</mn><mi mathvariant='normal'>cot</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>24</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo lspace='0.1em' rspace='0.1em'>≤</mo><mn>24</mn></math>, yani <math><mo lspace='0' rspace='0'>−</mo><mn>1</mn><mo lspace='0.1em' rspace='0.1em'>≤</mo><mi mathvariant='normal'>cot</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>24</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo lspace='0.1em' rspace='0.1em'>≤</mo><mn>1</mn></math> sağlanmalıdır.",
@@ -866,7 +955,13 @@ const exam = [
         stepsUl.append(li);
       });
 
-      card.append(top, stepsUl);
+      if (q.svg) {
+        const fig = element('div', '', 'solution-figure');
+        fig.innerHTML = q.svg;
+        card.append(top, fig, stepsUl);
+      } else {
+        card.append(top, stepsUl);
+      }
       article.append(head, card);
       list.append(article);
     });
@@ -1054,7 +1149,7 @@ const exam = [
   }
 })();
 </script>
-<script src="lighthouse-simulation.js?v=20261204-9" defer></script>
+<script src="lighthouse-simulation.js?v=20261204-10" defer></script>
 <script src="mini-keyboard.js?v=20261204-7" defer></script>
 </body>
 </html>

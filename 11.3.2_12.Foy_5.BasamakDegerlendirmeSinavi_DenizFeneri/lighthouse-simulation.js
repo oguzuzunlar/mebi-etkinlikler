@@ -244,15 +244,13 @@
   function render(p, nowMs = performance.now()) {
     const state = model(p);
 
-    if (state.hit) {
-      status.textContent = 'Simülasyon temsili hızda oynatılmaktadır. Fener ışığı, y=−12 doğrusu üzerindeki kıyı şeridiyle P(x,−12) noktasında kesişiyor.';
-    } else {
-      status.textContent = 'Simülasyon temsili hızda oynatılmaktadır. Fener ışığı, kıyı şeridi dışındaki açık deniz yönünde dönüyor.';
+    if (status && status.textContent !== 'Simülasyon temsili hızda oynatılmaktadır.') {
+      status.textContent = 'Simülasyon temsili hızda oynatılmaktadır.';
     }
 
     canvas.setAttribute(
       'aria-label',
-      'Üstten görünümle dik koordinat düzleminde orijindeki deniz feneri ve y=−12 doğrusundaki kıyı şeridi modeli. ' + status.textContent
+      'Üstten görünümle dik koordinat düzleminde orijindeki deniz feneri ve y=−12 doğrusundaki kıyı şeridi modeli. Simülasyon temsili hızda oynatılmaktadır.'
     );
     if (!ctx) return;
 
