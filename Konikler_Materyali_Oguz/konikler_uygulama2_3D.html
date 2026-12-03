@@ -2,8 +2,8 @@
 <html lang="tr" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Uygulama – Parabol ve Hiperbol Kesiti (3D)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uygulama 2 – Parabol ve Hiperbol Kesiti (3B)</title>
 <script>
 try { document.documentElement.dataset.theme = localStorage.getItem('konikler-theme') || 'light'; } catch (e) {}
 </script>
@@ -11,42 +11,46 @@ try { document.documentElement.dataset.theme = localStorage.getItem('konikler-th
 <style>
 :root {
   color-scheme: light;
-  --primary : #0033b3;
-  --success : #047857;
-  --error   : #b91c1c;
-  --warn    : #9a3d00;
-  --bg      : #eef3fb;
-  --panel   : rgba(255,255,255,0.97);
-  --border  : rgba(0,51,179,0.22);
-  --text    : #10213d;
-  --soft    : #526079;
-  --parabola : #c2410c;
-  --hyperbola: #b91c1c;
-  --canvas-start: #ffffff;
-  --canvas-end: #eaf0fb;
-  --surface: #ffffff;
-  --surface-soft: #f5f8fd;
-  --overlay: rgba(231,238,251,0.92);
-  --shadow: rgba(19,43,147,0.18);
+  --primary : #285CD1;
+  --primary-hover: #224FBA;
+  --focus   : #2C5ECB;
+  --success : #096D60;
+  --error   : #B42332;
+  --warn    : #855000;
+  --bg      : #F6F8FD;
+  --panel   : #FFFFFF;
+  --border  : #7182A4;
+  --divider : #DCE4F4;
+  --text    : #142448;
+  --soft    : #596786;
+  --parabola : #9a3412;
+  --hyperbola: #B42332;
+  --canvas-bg: #F4F6F9;
+  --surface: #FFFFFF;
+  --surface-soft: #EDF2FF;
+  --overlay: rgba(246,248,253,0.94);
+  --shadow: rgba(20,36,72,0.16);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --primary : #67c7f0;
-  --success : #4ade80;
-  --error   : #f87171;
-  --warn    : #fbbf24;
-  --bg      : #071127;
-  --panel   : rgba(11,27,61,0.97);
-  --border  : rgba(103,199,240,0.22);
-  --text    : #f8fbff;
-  --soft    : #b9c7dc;
-  --parabola : #fb923c;
-  --hyperbola: #f87171;
-  --canvas-start: #102a4b;
-  --canvas-end: #071127;
-  --surface: #0d1e36;
-  --surface-soft: #142743;
-  --overlay: rgba(3,9,23,0.93);
+  --primary : #3564D8;
+  --primary-hover: #2D58C7;
+  --focus   : #A2BDFF;
+  --success : #85E3C2;
+  --error   : #FFA8B1;
+  --warn    : #FFD38A;
+  --bg      : #09132A;
+  --panel   : #101E39;
+  --border  : #7183A6;
+  --divider : #2C3D61;
+  --text    : #EDF3FF;
+  --soft    : #ACBBD7;
+  --parabola : #FFD38A;
+  --hyperbola: #FFA8B1;
+  --canvas-bg: #151C28;
+  --surface: #101E39;
+  --surface-soft: #18284C;
+  --overlay: rgba(9,19,42,0.94);
   --shadow: rgba(0,0,0,0.7);
 }
 
@@ -60,7 +64,7 @@ body { display: flex; flex-direction: column; touch-action: none; }
 
 #canvas-wrap {
   flex: 1; min-height: 0; position: relative; overflow: hidden;
-  background: radial-gradient(circle at 50% 20%, var(--canvas-start) 0%, var(--canvas-end) 100%);
+  background: var(--canvas-bg);
 }
 #canvas-wrap canvas { display: block; width: 100% !important; height: 100% !important; }
 
@@ -176,7 +180,7 @@ body { display: flex; flex-direction: column; touch-action: none; }
 #question-feedback { min-height: 18px; margin-top: 8px; font-size: 0.8rem; }
 .fb-ok   { color: var(--success); font-weight: 700; }
 .fb-err  { color: var(--error);   font-weight: 700; }
-.fb-hint { color: #fcd34d; }
+.fb-hint { color: var(--warn); font-weight: 600; }
 
 /* Nav */
 .nav-row { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 8px; flex-shrink: 0; }
@@ -331,38 +335,48 @@ body { display: flex; flex-direction: column; touch-action: none; }
   }
   #panel-header { padding-right: 42px; }
   #page-nav { padding: 0; }
-  .pnav-btn { min-height: 40px; }
+  .pnav-btn { min-height: 44px; }
   #step-content { padding: 9px 11px; }
-  #cv-badge { top: 8px; max-width: calc(100% - 100px); overflow: hidden; text-overflow: ellipsis; }
+  #cv-badge { top: 8px; max-width: calc(100% - 108px); overflow: hidden; text-overflow: ellipsis; }
   #cv-shape-chip { top: 44px; }
   #cv-angle { right: 8px; bottom: 8px; }
   #cv-hint { display: none; }
-  .theme-toggle { top: 7px; right: 8px; width: 36px; height: 36px; }
+  .theme-toggle { top: 6px; right: 8px; }
+  .help-toggle { top: 6px; right: 58px; }
 }
 
-/* MEBİ gündüz/gece teması */
-#step-content { background: var(--surface-soft); border-color: var(--border); }
-.step-note { color: #075985; }
-#explore-wrap .explore-head, #explore-note { color: #9a3d00; }
-#question-input { background: var(--surface); border-color: var(--border); }
-#btn-prev, .sum-btn.secondary { background: rgba(0,51,179,0.08); color: var(--soft); }
-#btn-next, #intro-start, .sum-btn:not(.secondary) { background: linear-gradient(135deg, #0033b3, #2450be); color: #fff; }
-#cv-badge, #cv-shape-chip, #cv-angle { background: rgba(255,255,255,0.92); border-color: var(--border); box-shadow: 0 3px 14px var(--shadow); }
+/* RENKLER.md gündüz/gece teması */
+#step-content { background: var(--surface-soft); border-color: var(--divider); }
+.step-note { color: #2455AA; }
+#explore-wrap .explore-head, #explore-note { color: #855000; }
+#question-input { background: var(--surface); border-color: var(--border); color: var(--text); }
+#btn-prev, .sum-btn.secondary { background: var(--surface-soft); color: var(--text); border: 1px solid var(--border); }
+#btn-next, #intro-start, .sum-btn:not(.secondary) { background: var(--primary); color: #FFFFFF; }
+#btn-next:hover, #intro-start:hover, .sum-btn:not(.secondary):hover { background: var(--primary-hover); }
+#cv-badge, #cv-shape-chip, #cv-angle { background: rgba(255,255,255,0.95); border-color: var(--border); box-shadow: 0 3px 14px var(--shadow); color: var(--text); }
 #intro-modal, #summary-modal, #rotate-notice { background: var(--overlay); }
 .modal-box, .rbox { background: var(--surface); border-color: var(--border); box-shadow: 0 12px 50px var(--shadow); }
-.mcard { background: var(--surface-soft); border-color: var(--border); }
-.mwarn { background: #fff7ed; color: #9a3d00; border-color: rgba(253,152,67,.55); }
-.pnav-btn { background: rgba(0,51,179,.06); color: var(--soft); border-color: var(--border); }
-.pnav-btn:hover, .pnav-btn.current { background: rgba(0,51,179,.12); color: #0033b3; }
-.theme-toggle { position: fixed; top: 10px; right: 12px; z-index: 1200; width: 40px; height: 40px; border-radius: 50%; border: 2px solid #0033b3; background: var(--surface); color: #0033b3; box-shadow: 0 4px 16px var(--shadow); font-size: 18px; cursor: pointer; display: grid; place-items: center; }
-.theme-toggle:hover { background: #0033b3; color: #fff; }
-:root[data-theme="dark"] .step-note { color: #9cddf7; }
-:root[data-theme="dark"] #explore-wrap .explore-head, :root[data-theme="dark"] #explore-note { color: #fdba74; }
-:root[data-theme="dark"] .mwarn { background: rgba(253,152,67,.09); color: #ffd0a3; border-color: rgba(253,152,67,.38); }
-:root[data-theme="dark"] #cv-badge, :root[data-theme="dark"] #cv-shape-chip, :root[data-theme="dark"] #cv-angle { background: rgba(11,27,61,.90); }
-:root[data-theme="dark"] .pnav-btn:hover, :root[data-theme="dark"] .pnav-btn.current { color: #67c7f0; }
-:root[data-theme="dark"] .theme-toggle { border-color: #67c7f0; color: #f8fbff; }
-button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #fd9843; outline-offset: 3px; }
+.mcard { background: var(--surface-soft); border-color: var(--divider); }
+.mcard .mct-green { color: #096D60; }
+.mcard .mct-amber { color: #855000; }
+.mwarn { background: #FFF5DF; color: #855000; border-color: #855000; }
+.pnav-btn { min-height: 44px; background: var(--surface-soft); color: var(--soft); border-color: var(--divider); }
+.pnav-btn:hover, .pnav-btn.current { background: #E4ECFF; color: #142448; border-color: var(--border); }
+.theme-toggle, .help-toggle { position: fixed; top: 8px; z-index: 1200; min-width: 44px; min-height: 44px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 4px 16px var(--shadow); font-size: 18px; font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+.theme-toggle { right: 12px; }
+.help-toggle { right: 64px; }
+.theme-toggle:hover, .help-toggle:hover { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
+:root[data-theme="dark"] .step-note { color: #ABC7FF; }
+:root[data-theme="dark"] #explore-wrap .explore-head, :root[data-theme="dark"] #explore-note { color: #FFD38A; }
+:root[data-theme="dark"] .mcard .mct-green { color: #85E3C2; }
+:root[data-theme="dark"] .mcard .mct-amber { color: #FFD38A; }
+:root[data-theme="dark"] .mwarn { background: #352918; color: #FFD38A; border-color: #FFD38A; }
+:root[data-theme="dark"] #cv-badge, :root[data-theme="dark"] #cv-shape-chip, :root[data-theme="dark"] #cv-angle { background: rgba(16,30,57,.94); color: var(--text); }
+:root[data-theme="dark"] .pnav-btn:hover, :root[data-theme="dark"] .pnav-btn.current { background: #223968; color: #EDF3FF; }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
 .load-error{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:24px;background:var(--bg);color:var(--text);text-align:center}.load-error[hidden]{display:none}.load-error>div{max-width:560px;padding:22px;border:2px solid var(--error);border-radius:18px;background:var(--surface);box-shadow:0 12px 40px var(--shadow)}
 </style>
 </head>
@@ -370,41 +384,40 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 <div id="load-error" class="load-error" role="alert" hidden><div><h1>3B içerik yüklenemedi</h1><p>Yerel kütüphane dosyalarını kontrol edip sayfayı yeniden açın. Yönerge metinleri kullanılabilir durumdadır.</p></div></div>
 <script>setTimeout(function(){if(document.body.dataset.appReady!=='true')document.getElementById('load-error').hidden=false;},4000);</script>
 
+<button id="help-toggle" class="help-toggle" type="button" aria-label="Kullanım rehberini aç" title="Kullanım rehberi">?</button>
 <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Gece temasına geç" title="Temayı değiştir">🌙</button>
 
 <div id="rotate-notice">
   <div class="rbox">
-    <h3>📱 Ekranı Döndürün</h3>
+    <h3>📱 Ekranı Döndürünüz</h3>
     <p>Bu etkinlik mobil cihazlarda yatay kullanım için tasarlanmıştır. Lütfen cihazınızı yatay konuma çeviriniz.</p>
   </div>
 </div>
 
 <!-- Giriş Modalı -->
-<div id="intro-modal">
+<div id="intro-modal" role="dialog" aria-modal="true" aria-labelledby="intro-modal-title">
   <div class="modal-box">
-    <h1><span style="color:#f87171">▲</span> Uygulama-2: Parabol ve Hiperbol Kesiti</h1>
+    <h1 id="intro-modal-title"><span style="color:#B42332">▲</span> Uygulama 2: Parabol ve Hiperbol Kesiti</h1>
 
     <div class="mgrid">
       <div class="mcard">
-        <div class="mct" style="color:#34d399">Kazanımlar</div>
+        <div class="mct mct-green">Öğrenme Çıktıları</div>
         <ul>
           <li>Parabol ve hiperbolün koni kesiti olarak oluşumunu gözlemler.</li>
           <li>Kesme açısı ile oluşan eğri türü arasındaki sınırı keşfeder.</li>
-       
         </ul>
       </div>
       <div class="mcard">
-        <div class="mct" style="color:#fb923c">Nasıl Kullanılır?</div>
+        <div class="mct mct-amber">Nasıl Kullanılır?</div>
         <ul>
-          <li>Sağdaki 3B koniyi <b>fareyle / parmakla</b> döndürün.</li>
-     
-          <li>Her adımda soruyu yanıtlayarak ilerleyin.</li>
+          <li>Sağdaki 3B koniyi <b>fareyle / parmakla veya ok tuşlarıyla</b> döndürünüz.</li>
+          <li>Her adımda soruyu yanıtlayarak ilerleyiniz.</li>
         </ul>
       </div>
     </div>
 
     <div class="mwarn">
-      💡 <b>Dikkat Çekme:</b> Konik biçimli bir ışık demeti uygun açıyla duvara düştüğünde sınırı parabol olabilir. İki eşzamanlı dalga kaynağının girişiminde, kaynaklara uzaklık farkı sabit olan noktalar hiperbol kolları oluşturabilir. Bu eğriler doğada ve teknolojide sıklıkla karşımıza çıkar.
+      💡 <b>Dikkat Çekme:</b> Konik biçimli bir ışık demeti uygun açıyla duvara düştüğünde sınırı parabol olabilir. İki eş zamanlı dalga kaynağının girişiminde, kaynaklara uzaklık farkı sabit olan noktalar hiperbol kolları oluşturabilir. Bu eğriler doğada ve teknolojide sıklıkla karşımıza çıkar.
     </div>
 
     <button id="intro-start" type="button">Uygulamayı Başlatınız</button>
@@ -412,9 +425,9 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 </div>
 
 <!-- Özet Modalı -->
-<div id="summary-modal">
+<div id="summary-modal" role="dialog" aria-modal="true" aria-labelledby="summary-modal-title">
   <div class="modal-box">
-    <h1>Etkinlik Tamamlandı</h1>
+    <h1 id="summary-modal-title">Etkinlik Tamamlandı</h1>
     <div id="score-big">0 / 0</div>
     <div id="score-label">Sonuç hazırlanıyor…</div>
     <p><b>Bu etkinlikte neleri öğrendik?</b></p>
@@ -427,7 +440,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
     <div class="sum-actions">
       <button class="sum-btn" onclick="location.reload()">🔄 Yeniden Başlat</button>
       <button class="sum-btn" onclick="location.href='index.html?mode=free'">Serbest Moda Geç →</button>
-      <button class="sum-btn secondary" onclick="location.href='konikler_materyali_3D.html'">← Ana Sayfa</button>
+      <button class="sum-btn secondary" onclick="location.href='index.html'">← Ana Sayfa</button>
     </div>
   </div>
 </div>
@@ -455,7 +468,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
     <button class="pnav-btn current">
       📊<small>Uygulama 2</small>
     </button>
-    <button class="pnav-btn" onclick="location.href='konikler_materyali_3D.html?mode=free'">
+    <button class="pnav-btn" onclick="location.href='index.html?mode=free'">
       🔬<small>Serbest Mod</small>
     </button>
   </div>
@@ -559,13 +572,13 @@ function applyTheme(theme) {
   const nextTheme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.dataset.theme = nextTheme;
   const dark = nextTheme === 'dark';
-  const sceneColor = dark ? 0x071127 : 0xf4f7fc;
+  const sceneColor = dark ? 0x151C28 : 0xF4F6F9;
   renderer.setClearColor(sceneColor);
   scene.fog.color.setHex(sceneColor);
-  ground.material.color.setHex(dark ? 0x0a1828 : 0xe5edf9);
+  ground.material.color.setHex(dark ? 0x101E39 : 0xEDF2FF);
   ground.material.opacity = dark ? 0.70 : 0.92;
   const gridMaterials = Array.isArray(gridHelper.material) ? gridHelper.material : [gridHelper.material];
-  gridMaterials.forEach((material, index) => material.color.setHex(dark ? (index ? 0x132030 : 0x1e3a5f) : (index ? 0xc7d4ea : 0x8aa4cf)));
+  gridMaterials.forEach((material, index) => material.color.setHex(dark ? (index ? 0x18284C : 0x2C3D61) : (index ? 0xDCE4F4 : 0x7182A4)));
   const button = document.getElementById('theme-toggle');
   button.textContent = dark ? '☀️' : '🌙';
   button.setAttribute('aria-label', dark ? 'Gündüz temasına geç' : 'Gece temasına geç');
@@ -577,11 +590,33 @@ document.getElementById('theme-toggle').addEventListener('click', () => {
   try { localStorage.setItem('konikler-theme', nextTheme); } catch (e) {}
   applyTheme(nextTheme);
 });
-window.addEventListener('message', event => {
-  if (event.data?.type !== 'matbis-theme') return;
-  const requested = event.data.theme === 'dark' ? 'dark' : event.data.theme === 'light' ? 'light' : null;
-  if (requested) applyTheme(requested);
+document.getElementById('help-toggle').addEventListener('click', () => {
+  const modal = document.getElementById('intro-modal');
+  modal.style.display = modal.style.display === 'none' ? 'flex' : 'none';
 });
+(function(){
+  let trustedParentOrigin = null;
+  try {
+    if (window.parent && window.parent !== window && document.referrer) {
+      const refUrl = new URL(document.referrer);
+      if (refUrl.protocol === 'http:' || refUrl.protocol === 'https:') trustedParentOrigin = refUrl.origin;
+    }
+  } catch (e) {}
+  window.addEventListener('message', event => {
+    if (!window.parent || window.parent === window) return;
+    if (event.source !== window.parent) return;
+    if (!trustedParentOrigin || event.origin !== trustedParentOrigin) return;
+    const d = event.data;
+    if (!d || d.channel !== 'matbis-theme' || d.type !== 'set-theme') return;
+    if (d.theme !== 'light' && d.theme !== 'dark') return;
+    const btn = document.getElementById('theme-toggle');
+    if (btn) btn.hidden = true;
+    applyTheme(d.theme);
+  });
+  if (trustedParentOrigin && window.parent && window.parent !== window) {
+    try { window.parent.postMessage({ channel: 'matbis-theme', type: 'ready' }, trustedParentOrigin); } catch (e) {}
+  }
+})();
 applyTheme(document.documentElement.dataset.theme);
 
 /* ══════════════════════════════
@@ -917,10 +952,10 @@ const STEPS = [
     badge: 'Adım 1 / 6',
     angle: null,
     body : `
-      <p>Ekrandaki 3B model, bir dik koniyi temsil etmektedir.</p>
+      <p>Ekrandaki 3B model, bir <b>çift dik koniyi</b> temsil etmektedir.</p>
       <p>Daha önce tabana paralel kesitte <b>çember</b>, hafif eğik kesitte <b>elips</b> oluştuğunu gördünüz.</p>
       <p>Bu etkinlikte kesim açısını daha da artırarak ne tür eğriler elde ettiğimizi keşfedeceğiz.</p>
-      <div class="step-note">Koniyi döndürerek çift koninin iki ayrı kolunu gözlemleyin.</div>`
+      <div class="step-note">Koniyi döndürerek çift koninin iki ayrı kolunu gözlemleyiniz.</div>`
   },
   {
     title: 'Ana Doğruya Paralel Kesit',
@@ -930,23 +965,23 @@ const STEPS = [
     body : `
       <p>Kesme düzlemi bu kez koninin yüzeyi boyunca uzanan bir <b>ana doğruya paralel</b> olarak uygulanıyor. Bu özel modelde bu konum α = ${CONE_GENERATOR_BASE_ANGLE.toFixed(0)}°'ye karşılık gelir.</p>
       <p>Düzlem koniyi yalnızca bir koldan keser; diğer kol ile kesişmez. Oluşan eğri artık <b>kapalı</b> değildir.</p>
-      <div class="step-question">3B modeldeki turuncu eğriyi inceleyip adını belirleyin.</div>`,
+      <div class="step-question">3B modeldeki turuncu eğriyi inceleyip adını belirleyiniz.</div>`,
     question: {
       label  : 'Bu kesimde oluşan eğri nedir?',
       answers: ['parabol', 'parabolü', 'paraboller'],
-      success: '✓ Doğru! Koninin ana doğrusuna paralel kesimde oluşan açık eğri parabolüdür.',
+      success: '✓ Doğru! Koninin ana doğrusuna paralel kesimde oluşan açık eğri paraboldür.',
       hint   : 'İpucu: U şeklinde, sonsuza uzanan açık bir eğridir.'
     }
   },
   {
-    title: 'Dik Kesit → Her İki Kol',  
+    title: 'Eğik (Dikleşen) Kesit → Her İki Kol',
     badge: 'Adım 3 / 6',
     angle: 70,
     cutC : 1.0,
     body : `
       <p>Şimdi kesme düzlemi çok daha dik: α = 70°. Bu kez düzlem <b>koninin her iki kolunu da</b> kesiyor.</p>
       <p>Kesit iki ayrı parçaya bölünmüş; her parça ayrı bir koninin kolundan oluşur.</p>
-      <div class="step-question">Bu kesimde oluşan eğriyi belirleyin.</div>`,
+      <div class="step-question">Bu kesimde oluşan eğriyi belirleyiniz.</div>`,
     question: {
       label  : 'Bu kesimde oluşan eğri nedir?',
       answers: ['hiperbol', 'hiperbola', 'hiperbolü'],
@@ -957,7 +992,7 @@ const STEPS = [
   {
     title: 'Parabol ile Hiperbolü Karşılaştır',
     badge: 'Adım 4 / 6',
-    angle: 55,
+    angle: 45,
     cutC : 1.0,
     body : `
       <p>Şimdi 3B modelde iki kesiti karşılaştıralım:</p>
@@ -972,7 +1007,7 @@ const STEPS = [
       options: ['Evet', 'Hayır'],
       answers: ['hayır'],
       success: '✓ Doğru! Parabol oluşurken düzlem koninin yalnızca bir kolunu keser. Hiperbolde ise düzlem hem üst hem alt kolu keser.',
-      hint   : 'İpucu: 3B modelde turuncu eğrinin koninin üst mü, alt mı yoksa her ikisini mi kestiğine bakın.'
+      hint   : 'İpucu: 3B modelde turuncu parabol eğrisinin koninin üst mü, alt mı yoksa her ikisini mi kestiğine bakınız.'
     }
   },
   {
@@ -981,13 +1016,13 @@ const STEPS = [
     angle: 45,
     cutC : 1.0,
     body : `
-      <p>Sürgüyü kaydırarak düzlemin eğimini 40°'den 80°'ye değiştirin.</p>
+      <p>Sürgüyü kaydırarak düzlemin eğimini 40°'den 80°'ye değiştiriniz.</p>
       <ul>
         <li>Düzlem koninin ana doğrusundan daha yatıksa <b>elips</b> görürsünüz.</li>
         <li>Düzlem koninin ana doğrusuna paralelse <span class="hp">parabol</span> oluşur.</li>
         <li>Düzlem daha dik olup iki koni kolunu keserse <span class="hh">hiperbol</span> oluşur.</li>
       </ul>
-      <div class="step-note">Sınırı geçerken kararın sayıdan değil, düzlem ile koninin ana doğrusu arasındaki ilişkiden verildiğine dikkat edin. Görünürlük için düzlem tepeye otomatik yaklaşabilir.</div>`,
+      <div class="step-note">Sınırı geçerken kararın sayıdan değil, düzlem ile koninin ana doğrusu arasındaki ilişkiden verildiğine dikkat ediniz. Görünürlük için düzlem tepeye otomatik yaklaşabilir.</div>`,
     explore: true
   },
   {
@@ -999,7 +1034,7 @@ const STEPS = [
       <p><b>Soru:</b> Bir öğrenci çift koniyi kesen düzlemi, elips konumundan başlayarak koninin eksenine doğru daha dik hâle getiriyor. Kesit sonunda hiperbole dönüşüyor.</p>
       <p>Buna göre düzlemin koninin ana doğrusuna göre konumu ve kestiği kol sayısı nasıl olmalıdır?</p>`,
     question: {
-      label  : 'Hiperbol oluşturacak doğru seçeneği işaretleyin.',
+      label  : 'Hiperbol oluşturacak doğru seçeneği işaretleyiniz.',
       options: [
         'Düzlem ana doğruya paralel olup yalnızca bir kolu kesmelidir.',
         'Düzlem ana doğrudan daha dik olup her iki kolu kesmelidir.',
@@ -1207,14 +1242,33 @@ function resize() {
 new ResizeObserver(resize).observe(wrap);
 resize();
 
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    const im = document.getElementById('intro-modal');
+    if (im && im.style.display !== 'none') im.style.display = 'none';
+    return;
+  }
+  if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+  if (e.key === 'ArrowLeft') { camera.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), 0.14); controls.update(); }
+  else if (e.key === 'ArrowRight') { camera.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), -0.14); controls.update(); }
+  else if (e.key === 'ArrowUp') { camera.position.y = Math.min(8, camera.position.y + 0.45); controls.update(); }
+  else if (e.key === 'ArrowDown') { camera.position.y = Math.max(-5, camera.position.y - 0.45); controls.update(); }
+});
+
+let rafId = null;
 function animate() {
-  requestAnimationFrame(animate);
+  if (document.hidden) { rafId = null; return; }
+  rafId = requestAnimationFrame(animate);
   if (!reduceMotionQuery.matches) coneGroup.rotation.y += 0.002;
   sectionGroup.rotation.y = coneGroup.rotation.y;
   controls.update();
   renderer.render(scene, camera);
 }
-animate();
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; } }
+  else if (rafId === null) { rafId = requestAnimationFrame(animate); }
+});
+rafId = requestAnimationFrame(animate);
 </script>
 </body>
 </html>

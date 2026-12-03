@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Konikler Materyali – 3D İnteraktif</title>
+<title>Konikler Materyali – 3B Etkileşimli</title>
 <script>
 try{document.documentElement.dataset.theme=localStorage.getItem('konikler-theme')||'light';}catch(e){}
 if(new URLSearchParams(location.search).get('onizleme')==='1'){
@@ -131,8 +131,11 @@ body {
 /* ── Sağ Kontrol Paneli ─────────────────────────── */
 #side-panel {
   position: fixed; top: 56px; right: 14px;
-  width: 210px; z-index: 20;
-  display: flex; flex-direction: column; gap: 7px;
+  width: 215px; z-index: 20;
+  max-height: calc(100vh - 395px);
+  overflow-y: auto;
+  padding-right: 2px;
+  display: flex; flex-direction: column; gap: 6px;
 }
 
 #mobile-tools-toggle { display: none; }
@@ -145,15 +148,16 @@ body {
 
 .ctrl-btn {
   width: 100%;
-  padding: 9px 12px;
-  border-radius: 11px; border: 1.5px solid transparent;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 11px; border: 1.5px solid var(--ui-border);
   font-weight: 700; font-size: 13px;
   cursor: pointer;
   transition: transform .15s, box-shadow .15s, border-color .2s, background .2s;
   display: flex; align-items: center; gap: 10px;
-  background: rgba(15,30,50,0.85);
+  background: var(--ui-panel);
   backdrop-filter: blur(8px);
-  color: #e2e8f0;
+  color: var(--ui-text);
   text-align: left;
 }
 
@@ -277,18 +281,18 @@ body {
 
 /* ── Serbest Parametre Laboratuvarı (Alt Orta) ───── */
 #free-panel {
-  position: fixed; bottom: 24px; left: 50%;
+  position: fixed; bottom: 30px; left: 50%;
   transform: translateX(-50%);
   z-index: 25;
   display: block;
-  background: rgba(10, 20, 38, 0.94);
+  background: var(--ui-panel);
   backdrop-filter: blur(14px);
-  border: 1.5px solid rgba(56, 189, 248, 0.38);
+  border: 1.5px solid var(--ui-border);
   border-radius: 18px;
   padding: 12px 18px 11px;
   width: min(440px, calc(100vw - 540px));
   min-width: 310px;
-  box-shadow: 0 8px 32px rgba(0,0,0,0.55);
+  box-shadow: 0 8px 32px var(--ui-shadow);
 }
 
 .slider-row {
@@ -307,8 +311,11 @@ body {
 .fp-val {
   font-family: 'Consolas', monospace;
   font-size: 12px; font-weight: 700;
-  color: #fbbf24;
+  color: #142448;
 }
+:root[data-theme="dark"] .fp-val { color: #FFD38A; }
+#free-c-val { color: #096D60; }
+:root[data-theme="dark"] #free-c-val { color: #85E3C2; }
 
 .lab-slider {
   width: 100%; cursor: pointer;
@@ -635,130 +642,176 @@ body {
   }
 }
 
-/* ── MEBİ açık / koyu tema sistemi ─────────────────── */
+/* ── RENKLER.md açık / koyu tema sistemi ─────────────────── */
 :root {
   color-scheme: light;
-  --mebi-primary:#0033b3;
-  --mebi-primary-dark:#132b93;
-  --mebi-primary-light:#2450be;
-  --mebi-accent:#0284c7;
-  --mebi-accent-soft:#67c7f0;
-  --mebi-orange:#fd9843;
-  --ui-bg:#f4f7fc;
-  --ui-panel:rgba(255,255,255,.94);
-  --ui-panel-solid:#ffffff;
-  --ui-text:#172033;
-  --ui-muted:#526079;
-  --ui-border:rgba(0,51,179,.25);
-  --ui-shadow:rgba(19,43,147,.16);
+  --mebi-primary:#285CD1;
+  --mebi-primary-dark:#224FBA;
+  --mebi-primary-light:#285CD1;
+  --mebi-accent:#2455AA;
+  --mebi-accent-soft:#A2BDFF;
+  --ms-focus:#2C5ECB;
+  --ui-bg:#F6F8FD;
+  --ui-canvas-bg:#F4F6F9;
+  --ui-secondary:#EDF2FF;
+  --ui-panel:rgba(255,255,255,.96);
+  --ui-panel-solid:#FFFFFF;
+  --ui-text:#142448;
+  --ui-muted:#596786;
+  --ui-border:#7182A4;
+  --ui-divider:#DCE4F4;
+  --ui-shadow:rgba(20,36,72,.14);
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --ui-bg:#071127;
-  --ui-panel:rgba(11,27,61,.94);
-  --ui-panel-solid:#0b1b3d;
-  --ui-text:#f5f8ff;
-  --ui-muted:#bdc9df;
-  --ui-border:rgba(103,199,240,.38);
+  --mebi-primary:#3564D8;
+  --mebi-primary-dark:#2D58C7;
+  --mebi-primary-light:#3564D8;
+  --mebi-accent:#ABC7FF;
+  --ms-focus:#A2BDFF;
+  --ui-bg:#09132A;
+  --ui-canvas-bg:#151C28;
+  --ui-secondary:#18284C;
+  --ui-panel:rgba(16,30,57,.96);
+  --ui-panel-solid:#101E39;
+  --ui-text:#EDF3FF;
+  --ui-muted:#ACBBD7;
+  --ui-border:#7183A6;
+  --ui-divider:#2C3D61;
   --ui-shadow:rgba(0,0,0,.5);
 }
 body{background:var(--ui-bg);color:var(--ui-text);}
-.page-title{color:var(--mebi-primary-dark);text-shadow:none;background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(244,247,252,.72) 72%,transparent);}
+.page-title{color:var(--ui-text);text-shadow:none;background:var(--ui-panel);border-bottom:1px solid var(--ui-divider);}
 .info-card,#conic-display,#proj-panel,#free-panel{background:var(--ui-panel);border-color:var(--ui-border);color:var(--ui-text);box-shadow:0 7px 26px var(--ui-shadow);}
 .info-card h3,#proj-panel h4{color:var(--mebi-primary);}
 .info-card p,#conic-desc,.metric-chip,.proj-legend,#hint,.nav-link-btn,.nav-link-btn small{color:var(--ui-muted);}
-.formula-box,#ecc-badge{background:rgba(2,132,199,.10);border-color:rgba(2,132,199,.28);color:#075f8f;}
-.cot-step{background:#edf3ff;border-left-color:var(--mebi-primary);color:var(--ui-text);}
-.cot-step b{color:var(--mebi-primary-dark);}
-.cot-step code{color:#9a3412;}
-.ctrl-btn{background:var(--ui-panel);color:var(--ui-text);box-shadow:0 2px 9px rgba(19,43,147,.08);}
-.ctrl-sep{background:var(--ui-border);}
-.angle-badge,.metric-chip{background:rgba(0,51,179,.06);border-color:rgba(0,51,179,.14);}
+.formula-box,#ecc-badge{background:var(--ui-secondary);border-color:var(--ui-border);color:var(--mebi-accent);}
+.cot-step{background:var(--ui-secondary);border-left-color:var(--mebi-primary);color:var(--ui-text);}
+.cot-step b{color:var(--ui-text);}
+.cot-step code{color:#855000;}
+.ctrl-btn{background:var(--ui-panel);color:var(--ui-text);border-color:var(--ui-border);box-shadow:0 2px 9px rgba(20,36,72,.08);}
+.ctrl-sep{background:var(--ui-divider);}
+.angle-badge,.metric-chip{background:var(--ui-secondary);border-color:var(--ui-divider);}
 .metric-chip b{color:var(--ui-text);}
-#proj-canvas{background:#fff;border-color:rgba(0,51,179,.20);}
+#proj-canvas{background:var(--ui-canvas-bg);border-color:var(--ui-border);}
 #free-panel .fp-header{color:var(--ui-text);}
 .lab-slider{accent-color:var(--mebi-primary);}
-#c-slider{accent-color:var(--mebi-accent);}
-#intro{background:rgba(231,238,251,.92);}
-#intro .modal-box{background:var(--ui-panel-solid);border-color:var(--ui-border);box-shadow:0 12px 60px rgba(19,43,147,.24);}
-#intro .modal-box h1,#intro .modal-box .section-title{color:var(--mebi-primary);}
+#c-slider{accent-color:#096D60;}
+:root[data-theme="dark"] #c-slider{accent-color:#85E3C2;}
+#intro{background:rgba(246,248,253,.94);}
+#intro .modal-box{background:var(--ui-panel-solid);border-color:var(--ui-border);box-shadow:0 12px 60px var(--ui-shadow);}
+#intro .modal-box h1,#intro .modal-box .section-title{color:var(--ui-text);}
 #intro .modal-box p,#intro .modal-box li,#intro .modal-box .subtitle{color:var(--ui-muted)!important;}
 #intro .modal-box li b{color:var(--ui-text);}
-.modal-card{background:#f7f9fe;border-color:rgba(0,51,179,.16);}
-.modal-warning{background:#fff4e9;border-color:rgba(253,152,67,.55);color:#8f3b00;}
-.modal-warning code{color:#6f2d00!important;}
-.portal-btn-free,#startBtn{background:linear-gradient(135deg,var(--mebi-primary),var(--mebi-primary-light));color:#fff;border-color:var(--mebi-primary);}
-.portal-btn-u1{background:#eef1ff;color:#5b21b6;border-color:#8b5cf6;}
-.portal-btn-u2{background:#fff3e8;color:#9a3d00;border-color:var(--mebi-orange);}
-.nav-link-btn{background:rgba(0,51,179,.05);border-color:rgba(0,51,179,.18);}
-.nav-link-btn:hover{background:rgba(0,51,179,.11);color:var(--mebi-primary-dark);}
-.theme-toggle{position:fixed;top:8px;right:14px;z-index:120;width:38px;height:38px;border-radius:50%;border:2px solid var(--mebi-primary);background:var(--ui-panel-solid);color:var(--mebi-primary);box-shadow:0 4px 16px var(--ui-shadow);font-size:18px;cursor:pointer;display:grid;place-items:center;}
-.theme-toggle:hover{background:var(--mebi-primary);color:#fff;}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--mebi-orange);outline-offset:3px;}
+.modal-card{background:var(--ui-secondary);border-color:var(--ui-divider);}
+.modal-warning{background:#FFF5DF;border-color:#855000;color:#855000;}
+.modal-warning code{color:#855000!important;}
+.portal-btn-free,#startBtn{background:var(--mebi-primary);color:#FFFFFF;border-color:var(--mebi-primary);}
+.portal-btn-free:hover,#startBtn:hover{background:var(--mebi-primary-dark);}
+.portal-btn-u1{background:#EDF4FF;color:#2455AA;border-color:#7182A4;}
+.portal-btn-u2{background:#FFF5DF;color:#855000;border-color:#855000;}
+.nav-link-btn{background:var(--ui-secondary);border-color:var(--ui-divider);}
+.nav-link-btn:hover{background:#E4ECFF;color:var(--ui-text);}
+.theme-toggle,.help-toggle{position:fixed;top:6px;z-index:120;min-width:44px;min-height:44px;width:44px;height:44px;border-radius:50%;border:2px solid var(--ui-border);background:var(--ui-panel-solid);color:var(--ui-text);box-shadow:0 4px 16px var(--ui-shadow);font-size:18px;font-weight:700;cursor:pointer;display:grid;place-items:center;}
+.theme-toggle{right:12px;}
+.help-toggle{right:64px;}
+.theme-toggle:hover,.help-toggle:hover{background:var(--mebi-primary);color:#FFFFFF;border-color:var(--mebi-primary);}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ms-focus);outline-offset:2px;}
 
-/* Açık temada konik türleri için erişilebilir tonlar */
+/* Açık temada konik türleri için WCAG AA (>=4.5:1) tonlar */
 :root[data-theme="light"] #conic-display.circle,:root[data-theme="light"] .ctrl-btn.circle{border-color:#0369a1;}
 :root[data-theme="light"] #conic-display.ellipse,:root[data-theme="light"] .ctrl-btn.ellipse{border-color:#6d28d9;}
-:root[data-theme="light"] #conic-display.parabola,:root[data-theme="light"] .ctrl-btn.parabola{border-color:#c2410c;}
-:root[data-theme="light"] #conic-display.hyperbola,:root[data-theme="light"] .ctrl-btn.hyperbola{border-color:#b91c1c;}
-:root[data-theme="light"] #conic-display.degenerate{border-color:#047857;}
+:root[data-theme="light"] #conic-display.parabola,:root[data-theme="light"] .ctrl-btn.parabola{border-color:#9a3412;}
+:root[data-theme="light"] #conic-display.hyperbola,:root[data-theme="light"] .ctrl-btn.hyperbola{border-color:#B42332;}
+:root[data-theme="light"] #conic-display.degenerate{border-color:#096D60;}
 :root[data-theme="light"] .circle #conic-name{color:#0369a1;}
 :root[data-theme="light"] .ellipse #conic-name{color:#6d28d9;}
-:root[data-theme="light"] .parabola #conic-name{color:#c2410c;}
-:root[data-theme="light"] .hyperbola #conic-name{color:#b91c1c;}
-:root[data-theme="light"] .degenerate #conic-name{color:#047857;}
-:root[data-theme="light"] #intro .modal-box code{color:#7c2d12!important;}
-:root[data-theme="light"] #intro .modal-box p b{color:var(--mebi-primary-dark)!important;}
-:root[data-theme="light"] .modal-row .modal-card:nth-child(1) .card-title{color:#0369a1!important;}
-:root[data-theme="light"] .modal-row .modal-card:nth-child(2) .card-title{color:#6d28d9!important;}
-:root[data-theme="light"] .modal-row .modal-card:nth-child(3) .card-title{color:#9a3d00!important;}
+:root[data-theme="light"] .parabola #conic-name{color:#9a3412;}
+:root[data-theme="light"] .hyperbola #conic-name{color:#B42332;}
+:root[data-theme="light"] .degenerate #conic-name{color:#096D60;}
+:root[data-theme="light"] .circle #conic-formula{background:#EDF4FF;color:#0369a1;}
+:root[data-theme="light"] .ellipse #conic-formula{background:#F3EEFF;color:#5b21b6;}
+:root[data-theme="light"] .parabola #conic-formula{background:#FFF5DF;color:#855000;}
+:root[data-theme="light"] .hyperbola #conic-formula{background:#FFF0F2;color:#B42332;}
+:root[data-theme="light"] .degenerate #conic-formula{background:#E8F6F2;color:#096D60;}
+:root[data-theme="light"] #intro .modal-box code{color:#855000!important;}
+:root[data-theme="light"] #intro .modal-box p b{color:var(--ui-text)!important;}
+:root[data-theme="light"] .modal-row .modal-card:nth-child(1) .card-title{color:#2455AA!important;}
+:root[data-theme="light"] .modal-row .modal-card:nth-child(2) .card-title{color:#5b21b6!important;}
+:root[data-theme="light"] .modal-row .modal-card:nth-child(3) .card-title{color:#855000!important;}
+.stat-chip.sc-circle{color:#0369a1;}
+.stat-chip.sc-ellipse{color:#5b21b6;}
+.stat-chip.sc-parabola{color:#855000;}
+.stat-chip.sc-hyperbola{color:#B42332;}
+.degen-chip{background:#E8F6F2;border-color:#096D60;color:#096D60;}
+.degen-chip:hover{background:#d1efe7;}
 
-/* Koyu temada MEBİ mavisi ve yüksek kontrast */
-:root[data-theme="dark"] .page-title{color:#dff5ff;background:linear-gradient(180deg,rgba(7,17,39,.98),transparent);text-shadow:0 0 18px rgba(103,199,240,.35);}
-:root[data-theme="dark"] .info-card h3,:root[data-theme="dark"] #proj-panel h4{color:#67c7f0;}
-:root[data-theme="dark"] .formula-box,:root[data-theme="dark"] #ecc-badge{background:rgba(103,199,240,.12);border-color:rgba(103,199,240,.34);color:#9cddf7;}
-:root[data-theme="dark"] .cot-step{background:rgba(19,43,147,.22);border-left-color:#67c7f0;color:var(--ui-text);}
-:root[data-theme="dark"] .cot-step b{color:#9cddf7;}
-:root[data-theme="dark"] .cot-step code{color:#ffd08a;}
-:root[data-theme="dark"] #proj-canvas{background:#071127;border-color:rgba(103,199,240,.28);}
-:root[data-theme="dark"] #intro{background:rgba(3,9,23,.93);}
-:root[data-theme="dark"] #intro .modal-box h1,:root[data-theme="dark"] #intro .modal-box .section-title{color:#67c7f0;}
-:root[data-theme="dark"] .modal-card{background:rgba(255,255,255,.035);border-color:rgba(103,199,240,.18);}
-:root[data-theme="dark"] .modal-warning{background:rgba(253,152,67,.09);border-color:rgba(253,152,67,.38);color:#ffd0a3;}
-:root[data-theme="dark"] .modal-warning code{color:#fff!important;}
-:root[data-theme="dark"] .portal-btn-u1{background:rgba(124,58,237,.16);color:#c4b5fd;border-color:#8b5cf6;}
-:root[data-theme="dark"] .portal-btn-u2{background:rgba(253,152,67,.10);color:#fdba74;border-color:#fd9843;}
-:root[data-theme="dark"] .nav-link-btn:hover{color:#e7f7ff;}
-:root[data-theme="dark"] .theme-toggle{background:#0b1b3d;border-color:#67c7f0;color:#f8fbff;}
-:root[data-theme="light"] .circle #conic-formula{background:#e8f2f7;color:#075985;}
-:root[data-theme="dark"] .circle #conic-formula{background:rgba(103,199,240,.10);color:#9ccfe0;}
-:root[data-theme="dark"] #mobile-tools-current{color:#9cddf7;}
-:root[data-theme="light"] #hint{color:#475569;}
-:root[data-theme="dark"] #hint{color:#9fb0ca;}
+/* Koyu temada yüksek kontrast */
+:root[data-theme="dark"] .page-title{color:var(--ui-text);background:var(--ui-panel);text-shadow:none;}
+:root[data-theme="dark"] .info-card h3,:root[data-theme="dark"] #proj-panel h4{color:#ABC7FF;}
+:root[data-theme="dark"] .formula-box,:root[data-theme="dark"] #ecc-badge{background:#142D51;border-color:#7183A6;color:#ABC7FF;}
+:root[data-theme="dark"] .cot-step{background:#18284C;border-left-color:#A2BDFF;color:var(--ui-text);}
+:root[data-theme="dark"] .cot-step b{color:#EDF3FF;}
+:root[data-theme="dark"] .cot-step code{color:#FFD38A;}
+:root[data-theme="dark"] #proj-canvas{background:#151C28;border-color:#7183A6;}
+:root[data-theme="dark"] #intro{background:rgba(9,19,42,.94);}
+:root[data-theme="dark"] #intro .modal-box h1,:root[data-theme="dark"] #intro .modal-box .section-title{color:#EDF3FF;}
+:root[data-theme="dark"] .modal-card{background:#18284C;border-color:#2C3D61;}
+:root[data-theme="dark"] .modal-warning{background:#352918;border-color:#FFD38A;color:#FFD38A;}
+:root[data-theme="dark"] .modal-warning code{color:#EDF3FF!important;}
+:root[data-theme="dark"] .portal-btn-u1{background:#223968;color:#EDF3FF;border-color:#A2BDFF;}
+:root[data-theme="dark"] .portal-btn-u2{background:#352918;color:#FFD38A;border-color:#FFD38A;}
+:root[data-theme="dark"] .nav-link-btn:hover{background:#223968;color:#EDF3FF;}
+:root[data-theme="dark"] .theme-toggle,:root[data-theme="dark"] .help-toggle{background:#101E39;border-color:#7183A6;color:#EDF3FF;}
+:root[data-theme="dark"] .circle #conic-formula{background:#142D51;color:#ABC7FF;}
+:root[data-theme="dark"] .ellipse #conic-formula{background:#221c47;color:#D8B4FE;}
+:root[data-theme="dark"] .parabola #conic-formula{background:#352918;color:#FFD38A;}
+:root[data-theme="dark"] .hyperbola #conic-formula{background:#381F30;color:#FFA8B1;}
+:root[data-theme="dark"] .degenerate #conic-formula{background:#173B36;color:#85E3C2;}
+:root[data-theme="dark"] .stat-chip.sc-circle{color:#ABC7FF;}
+:root[data-theme="dark"] .stat-chip.sc-ellipse{color:#D8B4FE;}
+:root[data-theme="dark"] .stat-chip.sc-parabola{color:#FFD38A;}
+:root[data-theme="dark"] .stat-chip.sc-hyperbola{color:#FFA8B1;}
+:root[data-theme="dark"] .degen-chip{background:#173B36;border-color:#85E3C2;color:#85E3C2;}
+:root[data-theme="dark"] #mobile-tools-current{color:#ABC7FF;}
+:root[data-theme="light"] #hint{color:#596786;}
+:root[data-theme="dark"] #hint{color:#ACBBD7;}
 @media (max-width:900px){
-  .theme-toggle{top:4px;right:6px;width:32px;height:32px;font-size:15px;}
-  #side-panel{background:var(--ui-panel-solid);border-top-color:var(--ui-border);}
+  .theme-toggle{top:4px;right:6px;}
+  .help-toggle{top:4px;right:56px;}
+  #side-panel{max-height:none;background:var(--ui-panel-solid);border-top-color:var(--ui-border);}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
 }
 .sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
-.stat-chip{border:0;background:transparent;font:inherit;font-weight:700;padding:3px 5px;border-radius:7px;cursor:pointer;}
-.stat-chip:focus-visible{outline:3px solid var(--mebi-orange);outline-offset:2px;}
-#load-error{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:24px;background:var(--ui-bg,#f4f7fc);color:var(--ui-text,#132b4b);text-align:center;}
+.stat-chip{border:0;background:transparent;font:inherit;font-weight:700;min-height:36px;padding:4px 7px;border-radius:7px;cursor:pointer;}
+.stat-chip:focus-visible{outline:3px solid var(--ms-focus);outline-offset:2px;}
+#load-error{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:24px;background:var(--ui-bg);color:var(--ui-text);text-align:center;}
 #load-error[hidden]{display:none;}
-#load-error .error-card{max-width:560px;padding:22px;border:2px solid #b91c1c;border-radius:18px;background:var(--ui-panel-solid,#fff);box-shadow:0 12px 40px rgba(19,43,147,.18);}
+#load-error .error-card{max-width:560px;padding:22px;border:2px solid #B42332;border-radius:18px;background:var(--ui-panel-solid);box-shadow:0 12px 40px var(--ui-shadow);}
 #preview-card{display:none;}
-[data-preview="true"] body{overflow:hidden;display:grid;place-items:center;background:var(--ui-bg,#f4f7fc);}
+[data-preview="true"] body{overflow:hidden;display:grid;place-items:center;background:var(--ui-canvas-bg);}
 [data-preview="true"] body>:not(#preview-card):not(#load-error){display:none!important;}
-[data-preview="true"] #preview-card{display:grid;grid-template-columns:minmax(86px,42%) 1fr;grid-template-rows:auto 1fr auto;gap:6px 10px;width:100vw;height:100vh;max-width:420px;padding:clamp(6px,3vw,12px);background:var(--ui-panel-solid,#fff);color:var(--ui-text,#132b4b);overflow:hidden;}
-.preview-title{grid-column:1/-1;font-size:clamp(12px,4vw,17px);line-height:1.15;color:var(--mebi-primary,#0033b3);}
+[data-preview="true"] #preview-card{display:grid;grid-template-columns:minmax(86px,44%) 1fr;grid-template-rows:auto 1fr auto;gap:6px 10px;width:100vw;height:100vh;padding:clamp(8px,3vw,16px);background:var(--ui-canvas-bg);color:var(--ui-text);overflow:hidden;}
+.preview-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.preview-title{font-size:clamp(12px,3.6vw,17px);line-height:1.15;color:var(--ui-text);margin:0;}
+.preview-open-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px 10px;border-radius:8px;background:var(--mebi-primary);color:#FFFFFF;text-decoration:none;font-size:11px;font-weight:700;white-space:nowrap;}
+.preview-open-btn:hover{background:var(--mebi-primary-dark);}
 .preview-visual{width:100%;height:100%;min-height:70px;align-self:center;}
-.preview-copy{align-self:center;font-size:clamp(9px,2.8vw,13px);line-height:1.35;}
-.preview-copy strong{display:block;margin-top:5px;font-size:clamp(12px,3.8vw,17px);color:#c2410c;}
-.preview-control{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px;font-size:clamp(9px,2.7vw,12px);}
-.preview-control input{width:100%;accent-color:var(--mebi-primary,#0033b3);}
-@media (max-width:260px){[data-preview="true"] #preview-card{grid-template-columns:78px 1fr;gap:4px 7px}.preview-copy p{display:none;}}
+.preview-copy{align-self:center;font-size:clamp(9px,2.6vw,13px);line-height:1.35;}
+.preview-copy strong{display:block;margin-top:5px;font-size:clamp(12px,3.6vw,17px);}
+.preview-copy strong.pv-circle{color:#0369a1;}
+.preview-copy strong.pv-ellipse{color:#5b21b6;}
+.preview-copy strong.pv-parabola{color:#855000;}
+.preview-copy strong.pv-hyperbola{color:#B42332;}
+:root[data-theme="dark"] .preview-copy strong.pv-circle{color:#ABC7FF;}
+:root[data-theme="dark"] .preview-copy strong.pv-ellipse{color:#D8B4FE;}
+:root[data-theme="dark"] .preview-copy strong.pv-parabola{color:#FFD38A;}
+:root[data-theme="dark"] .preview-copy strong.pv-hyperbola{color:#FFA8B1;}
+.preview-control{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px;font-size:clamp(9px,2.5vw,12px);}
+.preview-control input{width:100%;min-height:36px;accent-color:var(--mebi-primary);}
+@media (max-width:260px){[data-preview="true"] #preview-card{grid-template-columns:78px 1fr;gap:4px 7px}.preview-copy p{display:none;}.preview-open-btn{display:none;}}
 </style>
 </head>
 <body>
@@ -775,13 +828,16 @@ setTimeout(function(){
 </script>
 
 <main id="preview-card" aria-labelledby="preview-title">
-  <h1 id="preview-title" class="preview-title">Konik kesitleri keşfet</h1>
+  <div class="preview-head">
+    <h1 id="preview-title" class="preview-title">Konik kesitleri keşfediniz</h1>
+    <a class="preview-open-btn" href="index.html" target="_top">Çalışmayı aç</a>
+  </div>
   <svg class="preview-visual" viewBox="0 0 120 120" role="img" aria-label="Bir çift koniyi kesen eğik düzlem">
-    <path d="M18 10 L60 58 L102 10 M18 110 L60 62 L102 110" fill="none" stroke="#087f6a" stroke-width="5" stroke-linecap="round"/>
-    <path d="M8 80 L112 38" fill="none" stroke="#c2410c" stroke-width="5"/>
-    <ellipse cx="64" cy="58" rx="24" ry="8" fill="none" stroke="#0033b3" stroke-width="4" transform="rotate(-22 64 58)"/>
+    <path d="M20 12 L60 60 L100 12 M20 108 L60 60 L100 108" fill="none" stroke="#096D60" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <line id="pv-plane" x1="12" y1="42" x2="108" y2="42" stroke="#285CD1" stroke-width="4" stroke-linecap="round"/>
+    <path id="pv-curve" d="M36 42 A24 6 0 1 0 84 42 A24 6 0 1 0 36 42" fill="none" stroke="#0369a1" stroke-width="4" stroke-linecap="round"/>
   </svg>
-  <div class="preview-copy"><p>Düzlemin tabanla açısı değiştikçe arakesitin türü değişir.</p><strong id="preview-result" aria-live="polite">Elips</strong><span id="preview-ecc">e = 0,60</span></div>
+  <div class="preview-copy"><p>Düzlemin tabanla açısı değiştikçe arakesitin türü değişir.</p><strong id="preview-result" class="pv-ellipse" aria-live="polite">Elips</strong><span id="preview-ecc">e = 0,60</span></div>
   <label class="preview-control" for="preview-angle"><span>Açı</span><input id="preview-angle" type="range" min="0" max="65" step="1" value="25"><output id="preview-angle-value" for="preview-angle">25°</output></label>
 </main>
 <script>
@@ -790,33 +846,86 @@ setTimeout(function(){
   const result=document.getElementById('preview-result');
   const ecc=document.getElementById('preview-ecc');
   const value=document.getElementById('preview-angle-value');
+  const pvPlane=document.getElementById('pv-plane');
+  const pvCurve=document.getElementById('pv-curve');
   function updatePreview(){
     const a=Number(slider.value);
     const type=a===0?'Çember':a<45?'Elips':a===45?'Parabol':'Hiperbol';
+    const cls=a===0?'pv-circle':a<45?'pv-ellipse':a===45?'pv-parabola':'pv-hyperbola';
+    const stroke=a===0?'#0369a1':a<45?'#6d28d9':a===45?'#c2410c':'#B42332';
     const e=Math.SQRT2*Math.sin(a*Math.PI/180);
     result.textContent=type;
-    result.style.color=type==='Çember'?'#0369a1':type==='Elips'?'#6d28d9':type==='Parabol'?'#c2410c':'#b91c1c';
+    result.className=cls;
     ecc.textContent='e = '+e.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
     value.textContent=a+'°';
     slider.setAttribute('aria-valuetext',a+' derece, '+type);
+    const rad=a*Math.PI/180;
+    const dx=46*Math.cos(rad), dy=46*Math.sin(rad);
+    const cy=a>45?60:38;
+    pvPlane.setAttribute('x1',(60-dx).toFixed(1));
+    pvPlane.setAttribute('y1',(cy+dy).toFixed(1));
+    pvPlane.setAttribute('x2',(60+dx).toFixed(1));
+    pvPlane.setAttribute('y2',(cy-dy).toFixed(1));
+    pvCurve.setAttribute('stroke',stroke);
+    if(a===0){
+      pvCurve.setAttribute('d','M42 38 A18 5 0 1 0 78 38 A18 5 0 1 0 42 38');
+    }else if(a<45){
+      const rx=18+a*0.22, ry=5+a*0.07;
+      pvCurve.setAttribute('d',`M${(60-rx).toFixed(1)} 38 A${rx.toFixed(1)} ${ry.toFixed(1)} ${(-a).toFixed(0)} 1 0 ${(60+rx).toFixed(1)} 38 A${rx.toFixed(1)} ${ry.toFixed(1)} ${(-a).toFixed(0)} 1 0 ${(60-rx).toFixed(1)} 38`);
+    }else if(a===45){
+      pvCurve.setAttribute('d','M36 20 Q60 54 88 26');
+    }else{
+      pvCurve.setAttribute('d','M42 16 Q60 44 78 16 M42 104 Q60 76 78 104');
+    }
   }
   slider.addEventListener('input',updatePreview);
   updatePreview();
 })();
-window.addEventListener('message', function(event){
-  if(event.data?.type!=='matbis-theme') return;
-  if(event.data.theme==='light'||event.data.theme==='dark') document.documentElement.dataset.theme=event.data.theme;
-});
+
+/* ── MATBİS Güvenli Tema Protokolü (02_TEKNIK_UYGULAMA.md) ── */
+(function(){
+  let trustedParentOrigin = null;
+  try {
+    if (window.parent && window.parent !== window && document.referrer) {
+      const refUrl = new URL(document.referrer);
+      if (refUrl.protocol === 'http:' || refUrl.protocol === 'https:') {
+        trustedParentOrigin = refUrl.origin;
+      }
+    }
+  } catch (e) {}
+
+  window.addEventListener('message', function(event){
+    if (!window.parent || window.parent === window) return;
+    if (event.source !== window.parent) return;
+    if (!trustedParentOrigin || event.origin !== trustedParentOrigin) return;
+    const data = event.data;
+    if (!data || data.channel !== 'matbis-theme' || data.type !== 'set-theme') return;
+    if (data.theme !== 'light' && data.theme !== 'dark') return;
+    document.documentElement.dataset.theme = data.theme;
+    const toggleBtn = document.getElementById('theme-toggle');
+    if (toggleBtn) toggleBtn.hidden = true;
+    if (typeof window.__applyExternalTheme === 'function') {
+      window.__applyExternalTheme(data.theme);
+    }
+  });
+
+  if (trustedParentOrigin && window.parent && window.parent !== window) {
+    try {
+      window.parent.postMessage({ channel: 'matbis-theme', type: 'ready' }, trustedParentOrigin);
+    } catch (e) {}
+  }
+})();
 </script>
 
+<button id="help-toggle" class="help-toggle" type="button" aria-label="Bölüm seçimi ve kullanım rehberini aç" title="Rehber ve bölümler">?</button>
 <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Gece temasına geç" title="Temayı değiştir">🌙</button>
 
 <!-- Giriş Modalı -->
-<div id="intro">
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
   <div class="modal-box">
-    <h1><span style="color:#f87171">▲</span> Konikler Sanal Matematik Laboratuvarı</h1>
+    <h1 id="intro-title"><span style="color:#B42332">▲</span> Konikler Sanal Matematik Laboratuvarı</h1>
 
-    <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:#64748b;margin:0 0 8px;">Başlamak İstediğiniz Bölümü Seçin</p>
+    <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ui-muted);margin:0 0 8px;">Başlamak İstediğiniz Bölümü Seçiniz</p>
     <div class="portal-grid" style="margin-bottom:14px;">
       <button onclick="location.href='konikler_uygulama1_3D.html'" class="portal-btn portal-btn-u1">
         <span class="p-icon">📐</span>
@@ -837,16 +946,16 @@ window.addEventListener('message', function(event){
 
     <div class="modal-row" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:14px;">
       <div class="modal-card">
-        <div class="card-title" style="color:#38bdf8">Çift Parametre</div>
-      <p style="font-size:12px;color:#94a3b8;line-height:1.6;margin:0;">Düzlemin tabanla yaptığı açı <b>α</b> ile düzlemin koni eksenini kestiği <b>c</b> değerini değiştirerek standart ve dejenere konikleri gözlemleyin.</p>
+        <div class="card-title">Çift Parametre</div>
+      <p style="font-size:12px;line-height:1.6;margin:0;">Düzlemin tabanla yaptığı açı <b>α</b> ile düzlemin koni eksenini kestiği <b>c</b> değerini değiştirerek standart ve dejenere konikleri gözlemleyiniz.</p>
       </div>
       <div class="modal-card">
-        <div class="card-title" style="color:#a78bfa">📐 2B Gerçek İzdüşüm</div>
-        <p style="font-size:12px;color:#94a3b8;line-height:1.6;margin:0;">Kesit düzlemi üzerindeki eğriyi, odak noktalarını (<b style="color:#c4b5fd">F₁, F₂</b>), doğrultmanı ve dışmerkezliği (<b style="color:#c4b5fd">e</b>) canlı takip edin.</p>
+        <div class="card-title">📐 2B Gerçek İzdüşüm</div>
+        <p style="font-size:12px;line-height:1.6;margin:0;">Kesit düzlemi üzerindeki eğriyi, odak noktalarını (<b>F₁, F₂</b>), doğrultmanı ve dışmerkezliği (<b>e</b>) canlı takip ediniz.</p>
       </div>
       <div class="modal-card">
-        <div class="card-title" style="color:#fb923c">🔪 Fiziksel Koni Kesimi</div>
-        <p style="font-size:12px;color:#94a3b8;line-height:1.6;margin:0;"><b style="color:#fdba74">Kesiti Ayır</b> moduyla düzlemin üstünde kalan koni parçasını kaldırarak iç kesit yüzeyini doğrudan inceleyin.</p>
+        <div class="card-title">🔪 Fiziksel Koni Kesimi</div>
+        <p style="font-size:12px;line-height:1.6;margin:0;"><b>Kesiti Ayır</b> moduyla düzlemin üstünde kalan koni parçasını kaldırarak iç kesit yüzeyini doğrudan inceleyiniz.</p>
       </div>
     </div>
 
@@ -972,8 +1081,8 @@ window.addEventListener('message', function(event){
   <div class="proj-metrics">
     <div class="metric-chip"><span>Yarı eksen a:</span><b id="m-a">0,80</b></div>
     <div class="metric-chip"><span>Yarı eksen b:</span><b id="m-b">0,80</b></div>
-    <div class="metric-chip"><span>Odak uz. f:</span><b id="m-f">0,00</b></div>
-    <div class="metric-chip"><span>Eksen kes. c:</span><b id="m-c">0,80</b></div>
+    <div class="metric-chip"><span>Odak uzaklığı f:</span><b id="m-f">0,00</b></div>
+    <div class="metric-chip"><span>Eksen kesimi c:</span><b id="m-c">0,80</b></div>
   </div>
   <div class="proj-legend">
     <span><i class="legend-dot" style="background:#facc15"></i>Odak (F₁, F₂)</span>
@@ -996,22 +1105,22 @@ window.addEventListener('message', function(event){
   <div class="slider-row">
     <div class="fp-header">
       <span>📏 Eksen Kesişim Değeri (c)</span>
-      <span class="fp-val" id="free-c-val" style="color:#34d399">c = 0,80</span>
+      <span class="fp-val" id="free-c-val">c = 0,80</span>
     </div>
     <label class="sr-only" for="c-slider">Düzlemin koni eksenini kestiği c değeri</label>
     <input type="range" class="lab-slider" id="c-slider" min="0" max="1.25" value="0.80" step="0.05" aria-describedby="free-c-val">
   </div>
 
   <div id="free-stats">
-    <button type="button" class="stat-chip" style="color:#0369a1" onclick="setMode('circle')">0° Çember</button>
-    <button type="button" class="stat-chip" style="color:#6d28d9" onclick="setMode('ellipse')">1–44° Elips</button>
-    <button type="button" class="stat-chip" style="color:#c2410c" onclick="setMode('parabola')">45° Parabol</button>
-    <button type="button" class="stat-chip" style="color:#b91c1c" onclick="setMode('hyperbola')">46–82° Hiperbol</button>
-    <button type="button" class="degen-chip stat-chip" onclick="triggerDegenerate()" title="Düzlemi koninin tepe noktasından (0,0,0) geçirir">c = 0 (Dejenere)</button>
+    <button type="button" class="stat-chip sc-circle" onclick="setMode('circle')">0° Çember</button>
+    <button type="button" class="stat-chip sc-ellipse" onclick="setMode('ellipse')">1–44° Elips</button>
+    <button type="button" class="stat-chip sc-parabola" onclick="setMode('parabola')">45° Parabol</button>
+    <button type="button" class="stat-chip sc-hyperbola" onclick="setMode('hyperbola')">46–82° Hiperbol</button>
+    <button type="button" class="degen-chip stat-chip" onclick="triggerDegenerate()" title="Düzlemi koninin tepe noktasından (0 , 0 , 0) geçirir">c = 0 (Dejenere)</button>
   </div>
 </div>
 
-<div id="hint">🖱️ Sol tık: 3B döndür &nbsp;|&nbsp; Sağ tık: kaydır &nbsp;|&nbsp; Tekerlek: yakınlaştır &nbsp;|&nbsp; Kaydırıcılarla α ve c'yi değiştirin</div>
+<div id="hint">🖱️ Sol tık: 3B döndür &nbsp;|&nbsp; Ok tuşları: kamera &nbsp;|&nbsp; Tekerlek: yakınlaştır &nbsp;|&nbsp; Kaydırıcılarla α ve c değerlerini değiştiriniz</div>
 
 <script>
 const { OrbitControls } = OrbitControlsModule;
@@ -1035,7 +1144,7 @@ let currentTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 
 const isDarkTheme = () => currentTheme === 'dark';
 const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const scene = new THREE.Scene();
-const initialSceneColor = isDarkTheme() ? 0x071127 : 0xf4f7fc;
+const initialSceneColor = isDarkTheme() ? 0x151C28 : 0xF4F6F9;
 scene.background = new THREE.Color(initialSceneColor);
 scene.fog = new THREE.Fog(initialSceneColor, 18, 35);
 
@@ -1237,6 +1346,10 @@ function formatDecimal(value, digits = 2) {
   return Number(value).toFixed(digits).replace('.', ',');
 }
 
+function formatCoord2D(x, y, digits = 2) {
+  return `(${formatDecimal(x, digits)} , ${formatDecimal(y, digits)})`;
+}
+
 function formatAngle(value) {
   return Math.abs(value - Math.round(value)) < 1e-7 ? String(Math.round(value)) : formatDecimal(value, 1);
 }
@@ -1246,12 +1359,12 @@ function computeConicState(alphaDeg, cVal) {
   const c = Math.max(0, Math.min(1.3, cVal));
   const rad = (alpha * Math.PI) / 180;
   const m = Math.tan(rad);
-  const scaleU = Math.sqrt(1 + m * m); // u = x * scaleU
-  const ecc = Math.SQRT2 * Math.sin(rad); // e = sin(α) / cos(θ), θ = 45°
+  const scaleU = Math.sqrt(1 + m * m); // x' = x * scaleU
+  const rawEcc = Math.SQRT2 * Math.sin(rad); // e = sin(α) / cos(θ), θ = 45°
   const alphaText = formatAngle(alpha);
 
   const pts3D = [];
-  const pts2D = []; // {u, v}
+  const pts2D = []; // {u, v} -> yerel kesit düzlemi (x', y')
   let type = 'circle';
   let subTitle = '';
   let formula = '';
@@ -1261,36 +1374,39 @@ function computeConicState(alphaDeg, cVal) {
   let metrics = { a: '—', b: '—', f: '—', c: formatDecimal(c) };
   let foci2D = [];       // [{u, v, label}]
   let foci3D = [];       // [THREE.Vector3]
-  let center2D = null;   // {u, v}
+  let center2D = null;   // {u, v, label?}
   let directrixU = [];   // [u1, u2...]
 
   const EPS = 1e-7;
   const isDegenerate = Math.abs(c) < EPS;
+  const ecc = isDegenerate ? null : rawEcc;
 
   if (isDegenerate) {
     type = 'degenerate';
-    center2D = { u: 0, v: 0 };
-    foci2D = [{ u: 0, v: 0, label: 'T(0,0)' }];
-    foci3D = [new THREE.Vector3(0, 0, 0)];
+    center2D = { u: 0, v: 0, label: 'T(0 , 0)' };
+    foci2D = [];
+    foci3D = [];
 
     if (alpha < 45 - EPS) {
       subTitle = 'Dejenere Konik (Tek Nokta)';
-      formula = 'x² + y² = 0  ⇒  (0, 0)';
-      desc = 'Düzlem koninin tam tepe noktasından (c = 0) ve α < 45° açıyla geçtiği için kesişim yalnızca tepe noktasıdır.';
-      cotStep2 = `c = 0 ve α = ${alphaText}° < 45° ⇒ (1−m²)x² + z² = 0`;
-      cotStep3 = `Denklemi sağlayan tek reel çözüm koninin tepesidir: (0, 0, 0) noktası.`;
-      // Tepe noktasını belirgin küçük bir halka olarak çiz
+      const kCoeff = (1 - m * m) / (1 + m * m);
+      formula = alpha < EPS
+        ? "x'² + y'² = 0  ⇒  (0 , 0)"
+        : `${formatDecimal(kCoeff)}·x'² + y'² = 0  ⇒  (0 , 0)`;
+      desc = 'Düzlem koninin tam tepe noktasından (c = 0) ve α < 45° açıyla geçtiği için kesişim yalnızca tepe noktasıdır. Dejenere koniklerde dışmerkezlik tanımlı değildir.';
+      cotStep2 = `c = 0 ve α = ${alphaText}° < 45° ⇒ (1−m²)x² + z² = 0 (e tanımsız)`;
+      cotStep3 = `Denklemi sağlayan tek reel çözüm koninin tepesidir: (0 , 0 , 0) noktası.`;
       for (let i = 0; i <= 40; i++) {
         const t = (i / 40) * Math.PI * 2;
         pts3D.push(new THREE.Vector3(0.05 * Math.cos(t), 0, 0.05 * Math.sin(t)));
         pts2D.push({ u: 0.05 * Math.cos(t), v: 0.05 * Math.sin(t) });
       }
-      metrics = { a: '0,00', b: '0,00', f: '0,00', c: '0,00' };
+      metrics = { a: '—', b: '—', f: '—', c: '0,00' };
     } else if (Math.abs(alpha - 45) <= EPS) {
       subTitle = 'Dejenere Parabol (Teğet Doğru)';
-      formula = 'y² = 0  ⇒  y = 0 doğrusu';
+      formula = "y'² = 0  ⇒  y' = 0 doğrusu";
       desc = 'Düzlem c = 0 iken α = 45° (ana doğru eğimi) ile geçtiğinden koni yüzeyi boyunca tek bir teğet doğru (ana doğru) oluşturur.';
-      cotStep2 = `c = 0 ve α = 45° (m = 1) ⇒ x² + z² = x² ⇒ z = 0`;
+      cotStep2 = `c = 0 ve α = 45° (m = 1) ⇒ x² + z² = x² ⇒ z = 0 (e tanımsız)`;
       cotStep3 = `Düzlem koninin ana doğrusuna (y = x, z = 0) teğettir: Çakışık iki doğru oluşur.`;
       const N = 100;
       for (let i = 0; i <= N; i++) {
@@ -1299,16 +1415,16 @@ function computeConicState(alphaDeg, cVal) {
         pts3D.push(new THREE.Vector3(x, y, 0));
         pts2D.push({ u: x * scaleU, v: 0 });
       }
-      metrics = { a: '∞', b: '0,00', f: '0,00', c: '0,00' };
+      metrics = { a: '—', b: '—', f: '—', c: '0,00' };
     } else {
       subTitle = 'Dejenere Hiperbol (Kesişen İki Doğru)';
       const slopeV = Math.sqrt(m * m - 1) / scaleU;
-      formula = `y = ±${formatDecimal(slopeV)}·x`;
+      formula = `y' = ±${formatDecimal(slopeV)}·x'`;
       desc = 'Düzlem tepe noktasından (c = 0) α > 45° açıyla geçtiği için her iki koniyi iki ana doğru boyunca keser.';
-      cotStep2 = `c = 0 ve α = ${alphaText}° > 45° ⇒ z² = (m²−1)x²`;
-      cotStep3 = `Hiperbolün asimptotları olan kesişen iki doğru (z = ±√(m²−1)x) elde edilir.`;
+      cotStep2 = `c = 0 ve α = ${alphaText}° > 45° ⇒ z² = (m²−1)x² (e tanımsız)`;
+      cotStep3 = `Hiperbolün asimptotları olan kesişen iki doğru (z = ±√(m²−1)·x) elde edilir.`;
       const A = Math.sqrt(m * m - 1);
-      const xMax = Math.min(1.95 / m, 1.95);
+      const xMax = Math.min(2.0 / m, 2.0);
       const N = 80;
       for (let i = 0; i <= N; i++) {
         const x = -xMax + (i / N) * 2 * xMax;
@@ -1322,16 +1438,16 @@ function computeConicState(alphaDeg, cVal) {
         pts3D.push(new THREE.Vector3(x, m * x, -A * x));
         pts2D.push({ u: x * scaleU, v: -A * x });
       }
-      metrics = { a: '0,00', b: '0,00', f: '0,00', c: '0,00' };
+      metrics = { a: '—', b: '—', f: '—', c: '0,00' };
     }
   } else if (Math.abs(alpha) <= EPS) {
     /* ── ÇEMBER (α ≈ 0°) ── */
     type = 'circle';
     subTitle = 'Çember';
-    formula = `x² + y² = ${formatDecimal(c)}²`;
+    formula = `x'² + y'² = ${formatDecimal(c)}²`;
     desc = `Düzlem tabana paralel (α = 0°) kesiyor. Dışmerkezlik e = 0 olup odak noktaları merkezde (F₁ = F₂) çakışıktır.`;
     cotStep2 = `α = 0° ⇒ e = sin(0°)/cos(45°) = 0,00`;
-    cotStep3 = `y = ${formatDecimal(c)} düzlemi koniyi r = ${formatDecimal(c)} yarıçaplı tam çember boyunca keser.`;
+    cotStep3 = `y = ${formatDecimal(c)} düzlemi koniyi r = ${formatDecimal(c)} yarıçaplı çember boyunca keser; merkez ${formatCoord2D(0, 0)}.`;
 
     const N = 240;
     for (let i = 0; i <= N; i++) {
@@ -1358,10 +1474,10 @@ function computeConicState(alphaDeg, cVal) {
     const fPlane = Math.sqrt(Math.max(0, aPlane * aPlane - bPlane * bPlane));
     const uc = xc * scaleU;
 
-    formula = `(x−${formatDecimal(uc, 1)})²/${formatDecimal(aPlane)}² + y²/${formatDecimal(bPlane)}² = 1`;
+    formula = `(x'−${formatDecimal(uc, 1)})²/${formatDecimal(aPlane)}² + y'²/${formatDecimal(bPlane)}² = 1`;
     desc = `0° < α < 45° olduğundan düzlem tek koni kolunu kapalı eğri (Elips) olarak keser. 0 < e < 1.`;
     cotStep2 = `α = ${alphaText}° ⇒ e = sin(${alphaText}°)/cos(45°) = ${formatDecimal(ecc)} < 1`;
-    cotStep3 = `Düzlem içi yarı eksenler a = ${formatDecimal(aPlane)}, b = ${formatDecimal(bPlane)} ve odak uzaklığı f = ${formatDecimal(fPlane)}.`;
+    cotStep3 = `Yerel (x' , y') düzleminde merkez ${formatCoord2D(uc, 0)}, a = ${formatDecimal(aPlane)}, b = ${formatDecimal(bPlane)}, f = ${formatDecimal(fPlane)}.`;
 
     const N = 260;
     for (let i = 0; i <= N; i++) {
@@ -1369,7 +1485,11 @@ function computeConicState(alphaDeg, cVal) {
       const x = xc + rx * Math.cos(t);
       const z = bPlane * Math.sin(t);
       const y = m * x + c;
-      pts3D.push(new THREE.Vector3(x, y, z));
+      if (Math.abs(y) <= 2.001) {
+        pts3D.push(new THREE.Vector3(x, y, z));
+      } else {
+        pts3D.push(new THREE.Vector3(NaN, NaN, NaN));
+      }
       pts2D.push({ u: x * scaleU, v: z });
     }
     center2D = { u: uc, v: 0 };
@@ -1392,13 +1512,12 @@ function computeConicState(alphaDeg, cVal) {
     /* ── PARABOL (α ≈ 45°) ── */
     type = 'parabola';
     subTitle = 'Parabol';
-    // m = 1 => z² = 2c(x + c/2), u = x√2 => v² = √2·c·(u - uV) = 4p(u - uV)
     const uV = (-c / 2) * Math.SQRT2;
     const pFocal = (Math.SQRT2 * c) / 4;
-    formula = `y² = ${formatDecimal(4 * pFocal)}·(x + ${formatDecimal(Math.abs(uV))})`;
+    formula = `y'² = ${formatDecimal(4 * pFocal)}·(x' + ${formatDecimal(Math.abs(uV))})`;
     desc = `Düzlem koninin ana doğrusuna paraleldir (α = 45°). Dışmerkezlik tam olarak e = 1 olur ve eğri sonsuza açılır.`;
     cotStep2 = `α = 45° ⇒ e = sin(45°)/cos(45°) = 1,00 (Kritik Sınır)`;
-    cotStep3 = `Kareli terimler sadeleşir: y² = 4p(x − x₀), odak parametresi p = ${formatDecimal(pFocal)}.`;
+    cotStep3 = `Yerel (x' , y') düzleminde y'² = 4p(x' − x₀'), tepe ${formatCoord2D(uV, 0)}, odak parametresi p = ${formatDecimal(pFocal)}.`;
 
     const yMax = 2.0;
     const tMax = Math.sqrt(Math.max(0.1, 2 * c * yMax - c * c));
@@ -1430,19 +1549,22 @@ function computeConicState(alphaDeg, cVal) {
     const fPlane = Math.sqrt(aPlane * aPlane + bPlane * bPlane);
     const uc = xc * scaleU;
 
-    formula = `(x+${formatDecimal(Math.abs(uc), 1)})²/${formatDecimal(aPlane)}² − y²/${formatDecimal(bPlane)}² = 1`;
+    formula = `(x'+${formatDecimal(Math.abs(uc), 1)})²/${formatDecimal(aPlane)}² − y'²/${formatDecimal(bPlane)}² = 1`;
     desc = `α > 45° olduğundan düzlem hem üst hem alt koniyi keser ve iki ayrı kol (Hiperbol, e > 1) oluşur.`;
     cotStep2 = `α = ${alphaText}° > 45° ⇒ e = sin(${alphaText}°)/cos(45°) = ${formatDecimal(ecc)} > 1`;
-    cotStep3 = `İki koni kolu kesilir: a = ${formatDecimal(aPlane)}, b = ${formatDecimal(bPlane)}, odak uzaklığı f = ${formatDecimal(fPlane)}.`;
+    cotStep3 = `Yerel (x' , y') düzleminde merkez ${formatCoord2D(uc, 0)}, a = ${formatDecimal(aPlane)}, b = ${formatDecimal(bPlane)}, f = ${formatDecimal(fPlane)}.`;
 
-    const zMax = 1.75;
+    const xRimUp = (2.0 - c) / m;
+    const xRimLo = (-2.0 - c) / m;
+    const zMaxUp = Math.sqrt(Math.max(0.02, 4.0 - xRimUp * xRimUp));
+    const zMaxLo = Math.sqrt(Math.max(0.02, 4.0 - xRimLo * xRimLo));
     const N = 200;
     // Üst koni kolu (+)
     for (let i = 0; i <= N; i++) {
-      const z = -zMax + (i / N) * 2 * zMax;
+      const z = -zMaxUp + (i / N) * 2 * zMaxUp;
       const x = (-m * c + Math.sqrt(c * c + A * z * z)) / A;
       const y = m * x + c;
-      if (Math.abs(y) <= 2.15) {
+      if (Math.abs(y) <= 2.005) {
         pts3D.push(new THREE.Vector3(x, y, z));
         pts2D.push({ u: x * scaleU, v: z });
       }
@@ -1451,10 +1573,10 @@ function computeConicState(alphaDeg, cVal) {
     pts2D.push({ u: NaN, v: NaN });
     // Alt koni kolu (-)
     for (let i = 0; i <= N; i++) {
-      const z = -zMax + (i / N) * 2 * zMax;
+      const z = -zMaxLo + (i / N) * 2 * zMaxLo;
       const x = (-m * c - Math.sqrt(c * c + A * z * z)) / A;
       const y = m * x + c;
-      if (Math.abs(y) <= 2.15) {
+      if (Math.abs(y) <= 2.005) {
         pts3D.push(new THREE.Vector3(x, y, z));
         pts2D.push({ u: x * scaleU, v: z });
       }
@@ -1481,7 +1603,7 @@ function computeConicState(alphaDeg, cVal) {
   const planeNormal = new THREE.Vector3(-m, 1, 0).normalize();
 
   return {
-    alpha, c, m, ecc, type, subTitle, formula, desc,
+    alpha, c, m, ecc, isDegenerate, type, subTitle, formula, desc,
     cotStep2, cotStep3, metrics,
     pts3D, pts2D, foci2D, foci3D, center2D, directrixU,
     planePos, planeNormal,
@@ -1633,10 +1755,10 @@ function draw2DProjection(state) {
   pCtx.closePath();
   pCtx.fill();
 
-  // Küçük harfli eksen adları
+  // Yerel kesit düzlemi eksen adları (x', y')
   pCtx.font = 'bold 18px Consolas, monospace';
-  pCtx.fillText('x', W - 27, cy - 10);
-  pCtx.fillText('y', cx + 10, 23);
+  pCtx.fillText("x'", W - 29, cy - 10);
+  pCtx.fillText("y'", cx + 10, 23);
   pCtx.restore();
 
   // Doğrultman doğruları (Directrix)
@@ -1687,10 +1809,15 @@ function draw2DProjection(state) {
   if (state.center2D) {
     const mx = cx + state.center2D.u * scale;
     const my = cy - state.center2D.v * scale;
-    pCtx.fillStyle = dark ? '#67c7f0' : '#0033b3';
+    pCtx.fillStyle = dark ? '#A2BDFF' : '#285CD1';
     pCtx.beginPath();
-    pCtx.arc(mx, my, 4.5, 0, Math.PI * 2);
+    pCtx.arc(mx, my, 5, 0, Math.PI * 2);
     pCtx.fill();
+    if (state.center2D.label) {
+      pCtx.fillStyle = dark ? '#EDF3FF' : '#142448';
+      pCtx.font = 'bold 15px Segoe UI, sans-serif';
+      pCtx.fillText(state.center2D.label, mx - 26, my - 10);
+    }
   }
 
   // Odak Noktaları (F₁, F₂)
@@ -1773,7 +1900,7 @@ function renderConicState(alphaDeg, cVal) {
   document.getElementById('cot-result-text').textContent = state.cotStep3;
 
   // 6) Sağ Alt 2B İzdüşüm ve Metrikler
-  document.getElementById('ecc-badge').textContent = `e = ${formatDecimal(state.ecc)}`;
+  document.getElementById('ecc-badge').textContent = state.isDegenerate ? 'e = Tanımsız' : `e = ${formatDecimal(state.ecc)}`;
   document.getElementById('m-a').textContent = state.metrics.a;
   document.getElementById('m-b').textContent = state.metrics.b;
   document.getElementById('m-f').textContent = state.metrics.f;
@@ -1803,6 +1930,10 @@ function renderConicState(alphaDeg, cVal) {
 ═══════════════════════════════════════════════════ */
 function animateToParams(targetAlpha, targetC, duration = 420) {
   if (animRequest) cancelAnimationFrame(animRequest);
+  if (reduceMotionQuery.matches) {
+    renderConicState(targetAlpha, targetC);
+    return;
+  }
   const startAlpha = currentAlpha;
   const startC = currentC;
   const tStart = performance.now();
@@ -1849,7 +1980,7 @@ window.toggleClipping = function() {
   });
   const btn = document.getElementById('clip-btn');
   btn.classList.toggle('active', clippingActive);
-  btn.querySelector('span:last-of-type').textContent = clippingActive ? 'Koni Birleştir' : 'Kesiti Ayır';
+  btn.querySelector('span:last-of-type').textContent = clippingActive ? 'Koniyi Birleştir' : 'Kesiti Ayır';
 };
 
 window.toggleFoci3D = function() {
@@ -1918,7 +2049,36 @@ document.querySelectorAll('#side-panel .ctrl-btn').forEach(button => {
 });
 
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape') setMobileToolsOpen(false);
+  if (event.key === 'Escape') {
+    setMobileToolsOpen(false);
+    const intro = document.getElementById('intro');
+    if (intro && !intro.classList.contains('hidden')) {
+      intro.classList.add('hidden');
+      intro.setAttribute('aria-hidden', 'true');
+    }
+    return;
+  }
+  if (event.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)) return;
+  const stepAngle = 0.14;
+  if (event.key === 'ArrowLeft') {
+    camera.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), stepAngle);
+    controls.update();
+  } else if (event.key === 'ArrowRight') {
+    camera.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), -stepAngle);
+    controls.update();
+  } else if (event.key === 'ArrowUp') {
+    camera.position.y = Math.min(8, camera.position.y + 0.45);
+    controls.update();
+  } else if (event.key === 'ArrowDown') {
+    camera.position.y = Math.max(-5, camera.position.y - 0.45);
+    controls.update();
+  } else if (event.key === '+' || event.key === '=') {
+    camera.position.setLength(Math.max(controls.minDistance, camera.position.length() - 0.6));
+    controls.update();
+  } else if (event.key === '-') {
+    camera.position.setLength(Math.min(controls.maxDistance, camera.position.length() + 0.6));
+    controls.update();
+  }
 });
 
 window.matchMedia('(min-width: 901px)').addEventListener('change', event => {
@@ -1962,10 +2122,10 @@ function applyTheme(theme, redraw = true) {
   currentTheme = theme === 'dark' ? 'dark' : 'light';
   document.documentElement.dataset.theme = currentTheme;
   const dark = isDarkTheme();
-  const bg = dark ? 0x071127 : 0xf4f7fc;
+  const bg = dark ? 0x151C28 : 0xF4F6F9;
   scene.background.setHex(bg);
   scene.fog.color.setHex(bg);
-  floorMat.color.setHex(dark ? 0x09152f : 0xeaf0fb);
+  floorMat.color.setHex(dark ? 0x101E39 : 0xEDF2FF);
   floorMat.opacity = dark ? 0.72 : 0.90;
   rebuildGridForTheme();
 
@@ -1975,16 +2135,24 @@ function applyTheme(theme, redraw = true) {
   themeButton.setAttribute('aria-pressed', String(dark));
   if (redraw) renderConicState(currentAlpha, currentC);
 }
+window.__applyExternalTheme = (t) => applyTheme(t, true);
 
 document.getElementById('theme-toggle').addEventListener('click', () => {
   const next = isDarkTheme() ? 'light' : 'dark';
   try { localStorage.setItem('konikler-theme', next); } catch (e) {}
   applyTheme(next);
 });
-window.addEventListener('message', event => {
-  if (event.data?.type !== 'matbis-theme') return;
-  const requested = event.data.theme === 'dark' ? 'dark' : event.data.theme === 'light' ? 'light' : null;
-  if (requested) applyTheme(requested);
+document.getElementById('help-toggle').addEventListener('click', () => {
+  const intro = document.getElementById('intro');
+  const opening = intro.classList.contains('hidden');
+  if (opening) {
+    intro.classList.remove('hidden');
+    intro.style.opacity = '1';
+    intro.removeAttribute('aria-hidden');
+  } else {
+    intro.classList.add('hidden');
+    intro.setAttribute('aria-hidden', 'true');
+  }
 });
 applyTheme(currentTheme, false);
 
@@ -2022,8 +2190,13 @@ if (requestedMode === 'free') {
 // İlk durumu yükle
 renderConicState(0, 0.85);
 
+let rafId = null;
 function animate() {
-  requestAnimationFrame(animate);
+  if (document.hidden) {
+    rafId = null;
+    return;
+  }
+  rafId = requestAnimationFrame(animate);
 
   if (!controls.autoRotate && !reduceMotionQuery.matches) {
     coneGroup.rotation.y += 0.0025;
@@ -2042,7 +2215,18 @@ function animate() {
   renderer.render(scene, camera);
 }
 
-requestAnimationFrame(animate);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  } else if (rafId === null) {
+    rafId = requestAnimationFrame(animate);
+  }
+});
+
+rafId = requestAnimationFrame(animate);
 }
 </script>
 </body>
