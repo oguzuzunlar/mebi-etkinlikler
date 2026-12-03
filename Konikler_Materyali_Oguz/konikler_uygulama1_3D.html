@@ -1078,6 +1078,12 @@ function checkAnswer() {
   const step = STEPS[currentStep];
   if (!step.question || answerLocked) return;
   const user = normalizeAnswer(elQInput.value);
+  if (!user) {
+    elQInput.className = '';
+    elQFeedback.className = 'fb-hint';
+    elQFeedback.textContent = 'Lütfen önce bir yanıt yazınız.';
+    return;
+  }
   const ok   = step.question.answers.some(a => normalizeAnswer(a) === user);
   elQInput.className = ok ? 'correct' : 'wrong';
 
@@ -1095,7 +1101,7 @@ function checkAnswer() {
     if (!step.explore) setSection(step.angle, step.cutC ?? 1.0, true);
   } else {
     elQFeedback.className = 'fb-err';
-    const misc = step.question.misconceptions && step.question.misconceptions[val];
+    const misc = step.question.misconceptions && step.question.misconceptions[user];
     elQFeedback.innerHTML = misc
       ? `${misc} <span class="fb-hint">${step.question.hint}</span>`
       : `Henüz doğru değil. <span class="fb-hint">${step.question.hint}</span>`;
