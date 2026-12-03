@@ -526,32 +526,46 @@ body {
 }
 
 /* ── Mobil Uyum (≤900px) ───────────────────────── */
+#mobile-sliders-toggle { display: none; }
 @media (max-width: 900px) {
-  .page-title { font-size: 14px; padding: 7px 10px 4px; }
+  .page-title { font-size: 13px; padding: 11px 112px 10px 10px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #info-panel  { display: none; }
   #proj-panel  { display: none; }
   #hint        { display: none; }
 
   #conic-display {
-    bottom: auto; left: 50%; transform: translateX(-50%);
-    top: 46px; width: calc(100vw - 16px); max-width: none;
-    padding: 7px 12px; border-radius: 12px; border-width: 1.5px;
-    display: flex; flex-direction: row; align-items: center; gap: 10px;
+    position: static; transform: none; order: -1;
+    width: 100%; max-width: none; flex-shrink: 0;
+    padding: 5px 10px; border-radius: 0; border-width: 0 0 1.5px 0;
+    box-shadow: none;
+    display: flex; flex-direction: row; align-items: center; gap: 8px;
   }
-  #conic-name   { font-size: 14px; margin-bottom: 0; white-space: nowrap; }
+  .page-title { order: -2; }
+  #conic-name   { font-size: 13px; margin-bottom: 0; white-space: nowrap; }
   #conic-desc   { display: none; }
-  #conic-formula { margin-top: 0; margin-left: auto; font-size: 12px; padding: 4px 9px; white-space: nowrap; }
+  #conic-formula { margin-top: 0; margin-left: auto; font-size: 11px; padding: 3px 8px; white-space: nowrap; max-width: 64%; overflow: hidden; text-overflow: ellipsis; }
 
   #free-panel {
-    bottom: 62px; width: calc(100vw - 20px); min-width: 0;
-    padding: 10px 14px;
+    bottom: calc(60px + env(safe-area-inset-bottom)); width: calc(100vw - 16px); min-width: 0;
+    padding: 8px 12px; border-radius: 14px;
+    transition: transform .2s ease, opacity .18s ease;
+  }
+  #free-panel.mobile-collapsed {
+    transform: translate(-50%, calc(100% + 72px));
+    opacity: 0; pointer-events: none;
+  }
+  #mobile-sliders-toggle {
+    display: inline-flex; align-items: center; gap: 4px;
+    min-height: 36px; padding: 4px 10px; border-radius: 9px;
+    border: 1px solid var(--ui-border); background: var(--ui-secondary);
+    color: var(--ui-text); font-size: 11px; font-weight: 700; cursor: pointer;
   }
 
   #mobile-tools-toggle {
     position: fixed; z-index: 32;
-    display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px;
+    display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 8px;
     left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom));
-    min-height: 46px; padding: 8px 12px;
+    min-height: 46px; padding: 6px 10px;
     border: 1.5px solid var(--mebi-accent); border-radius: 14px;
     background: var(--ui-panel-solid); color: var(--ui-text);
     box-shadow: 0 -4px 22px rgba(19,43,147,.16);
@@ -589,11 +603,10 @@ body {
 }
 
 @media (max-width: 900px) and (orientation: portrait) {
-  .page-title { min-height: 34px; padding: 7px 42px 4px 8px; font-size: 12px; }
-  #conic-display { top: 48px; padding: 6px 9px; gap: 6px; }
+  .page-title { min-height: 44px; padding: 11px 112px 8px 10px; font-size: 12.5px; }
   #conic-name { font-size: 12px; }
-  #conic-formula { max-width: 58%; overflow: hidden; text-overflow: ellipsis; font-size: 10px; }
-  #free-panel { bottom: 62px; padding: 8px 10px; border-radius: 13px; }
+  #conic-formula { max-width: 62%; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
+  #free-panel { bottom: calc(60px + env(safe-area-inset-bottom)); padding: 8px 10px; border-radius: 13px; }
   #free-panel .fp-header { font-size: 11px; }
   .slider-row { margin-bottom: 5px; }
   #free-stats { display: none; }
@@ -1010,11 +1023,14 @@ setTimeout(function(){
 </div>
 
 <!-- Sağ Kontrol Paneli -->
-<button id="mobile-tools-toggle" type="button" aria-controls="side-panel" aria-expanded="false">
-  <span>🧰 Kesit Araçları</span>
+<div id="mobile-tools-toggle" role="group" aria-label="Mobil alt çubuk">
+  <button id="mobile-sliders-toggle" type="button" aria-expanded="true">🎚️ α/c Gizle</button>
+  <button id="mobile-tools-btn" type="button" aria-controls="side-panel" aria-expanded="false" style="border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;display:flex;align-items:center;gap:6px;">
+    <span>🧰 Araçlar</span>
+  </button>
   <span id="mobile-tools-current">Çember</span>
   <span class="mobile-tools-chevron" aria-hidden="true">▲</span>
-</button>
+</div>
 <div id="side-panel" aria-label="Kesit araçları">
   <div class="section-label">Hızlı Kesit Modları</div>
 
@@ -2030,15 +2046,34 @@ document.getElementById('c-slider').addEventListener('input', function() {
 });
 
 const mobileToolsToggle = document.getElementById('mobile-tools-toggle');
+const mobileToolsBtn = document.getElementById('mobile-tools-btn');
+const mobileSlidersToggle = document.getElementById('mobile-sliders-toggle');
+const freePanelEl = document.getElementById('free-panel');
 const sidePanel = document.getElementById('side-panel');
 
 function setMobileToolsOpen(open) {
   const shouldOpen = Boolean(open) && window.matchMedia('(max-width: 900px)').matches;
   sidePanel.classList.toggle('mobile-open', shouldOpen);
+  if (mobileToolsBtn) mobileToolsBtn.setAttribute('aria-expanded', String(shouldOpen));
   mobileToolsToggle.setAttribute('aria-expanded', String(shouldOpen));
+  if (shouldOpen && freePanelEl) {
+    freePanelEl.classList.add('mobile-collapsed');
+    if (mobileSlidersToggle) { mobileSlidersToggle.setAttribute('aria-expanded', 'false'); mobileSlidersToggle.textContent = '🎚️ α/c Göster'; }
+  }
 }
 
-mobileToolsToggle.addEventListener('click', () => {
+if (mobileSlidersToggle && freePanelEl) {
+  mobileSlidersToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const collapsed = freePanelEl.classList.toggle('mobile-collapsed');
+    mobileSlidersToggle.setAttribute('aria-expanded', String(!collapsed));
+    mobileSlidersToggle.textContent = collapsed ? '🎚️ α/c Göster' : '🎚️ α/c Gizle';
+    if (!collapsed) setMobileToolsOpen(false);
+  });
+}
+
+mobileToolsToggle.addEventListener('click', (e) => {
+  if (e.target === mobileSlidersToggle) return;
   setMobileToolsOpen(mobileToolsToggle.getAttribute('aria-expanded') !== 'true');
 });
 

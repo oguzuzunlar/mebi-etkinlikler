@@ -81,6 +81,36 @@ body { display: flex; flex-direction: column; touch-action: none; }
   z-index: 10;
 }
 
+.mobile-sheet-bar { display: none; }
+@media (max-width: 767px) {
+  #canvas-wrap { flex: 1 1 100%; height: 100%; padding-bottom: 58px; }
+  #cv-badge { display: none !important; }
+  #cv-shape-chip { top: 10px !important; left: 10px !important; transform: none !important; max-width: calc(100% - 130px); font-size: 0.78rem; }
+  #cv-angle { left: 10px; right: auto; bottom: 68px; }
+  #ui-panel {
+    position: fixed !important; left: 0; right: 0; bottom: 0; z-index: 40;
+    width: 100% !important; height: 48dvh !important; max-height: 76dvh;
+    border-radius: 18px 18px 0 0; border-top: 2px solid var(--border);
+    box-shadow: 0 -10px 28px var(--shadow);
+    padding: 0 12px 10px !important;
+    transition: height .2s ease;
+  }
+  #ui-panel.sheet-collapsed { height: 58px !important; overflow: hidden; }
+  #ui-panel.sheet-collapsed > :not(.mobile-sheet-bar) { display: none !important; }
+  .mobile-sheet-bar {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    padding: 6px 0 5px; margin-bottom: 4px; border-bottom: 1px solid var(--divider);
+    flex-shrink: 0; cursor: pointer;
+  }
+  .mobile-sheet-grip { width: 44px; height: 4px; border-radius: 999px; background: var(--primary); opacity: .7; }
+  .mobile-sheet-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .mobile-sheet-title { font-size: 0.85rem; font-weight: 800; color: var(--text); }
+  .mobile-sheet-btn {
+    min-height: 34px; padding: 4px 11px; border-radius: 9px;
+    border: 1.5px solid var(--border); background: var(--surface-soft);
+    color: var(--text); font-size: 0.78rem; font-weight: 700; cursor: pointer;
+  }
+}
 @media (min-width: 768px) {
   body { flex-direction: row; }
   #ui-panel {
@@ -480,6 +510,13 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 
 <!-- Kontrol Paneli -->
 <div id="ui-panel">
+  <div class="mobile-sheet-bar" id="mobile-sheet-bar">
+    <span class="mobile-sheet-grip" aria-hidden="true"></span>
+    <div class="mobile-sheet-row">
+      <span class="mobile-sheet-title">Çember ve Elips Kesiti</span>
+      <button type="button" class="mobile-sheet-btn" id="mobile-sheet-btn" aria-expanded="true">Grafiğe dön ↓</button>
+    </div>
+  </div>
   <div id="panel-header">
     <div id="panel-title">🔺 Çember ve Elips Kesiti</div>
     <div id="step-badge">Adım 1 / 5</div>
@@ -621,6 +658,19 @@ document.getElementById('help-toggle').addEventListener('click', () => {
   const modal = document.getElementById('intro-modal');
   modal.style.display = modal.style.display === 'none' ? 'flex' : 'none';
 });
+(function(){
+  const panel = document.getElementById('ui-panel');
+  const bar = document.getElementById('mobile-sheet-bar');
+  const btn = document.getElementById('mobile-sheet-btn');
+  if (!panel || !bar || !btn) return;
+  function toggleSheet() {
+    const collapsed = panel.classList.toggle('sheet-collapsed');
+    btn.setAttribute('aria-expanded', String(!collapsed));
+    btn.textContent = collapsed ? 'Açıklamayı aç ↑' : 'Grafiğe dön ↓';
+  }
+  btn.addEventListener('click', (e) => { e.stopPropagation(); toggleSheet(); });
+  bar.addEventListener('click', toggleSheet);
+})();
 (function(){
   let trustedParentOrigin = null;
   try {
