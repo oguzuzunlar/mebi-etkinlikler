@@ -136,8 +136,7 @@ button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px so
 #coordContainer{flex:1;position:relative;overflow:hidden;background:var(--ms-preview-bg);}
 #coordSVG{width:100%;height:100%;display:block;cursor:crosshair;}
 #coordSVG.point-placement-active{cursor:none;}
-#coordHint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(246,248,253,.62);color:var(--text-primary);border:1px solid rgba(113,130,164,.35);font-size:11px;font-weight:600;padding:4px 12px;border-radius:16px;pointer-events:none;white-space:nowrap;z-index:20;backdrop-filter:blur(4px);}
-:root[data-theme="dark"] #coordHint{background:rgba(16,30,57,.58);color:#EDF3FF;border-color:rgba(113,131,166,.38);}
+#coordHint{position:static;transform:none;width:100%;flex-shrink:0;background:var(--bg-tertiary);color:var(--text-primary);border-bottom:1px solid var(--border-color);font-size:11.5px;font-weight:600;padding:5px 12px;text-align:center;line-height:1.35;white-space:normal;}
 #keyboardPointControls{display:none;position:absolute;left:8px;bottom:58px;z-index:25;align-items:end;gap:6px;padding:7px;background:var(--toolbar-bg);border:1.5px solid var(--border-color);border-radius:9px;box-shadow:0 3px 12px var(--border-glow);}
 #keyboardPointControls.visible{display:flex;}
 #keyboardPointControls label{display:grid;gap:2px;font-size:10px;font-weight:700;color:var(--text-primary);}
@@ -212,7 +211,7 @@ body.preview-mode>.background-animation,body.preview-mode>.floating-controls,bod
 .progress-container{margin-bottom:4px;}
 #coordContainer{display:flex;flex-direction:column;padding-bottom:0;min-height:0;flex:1 1 auto;}
 #coordSVG{flex:1 1 0;min-height:180px;width:100%;height:auto;}
-#coordHint{top:6px;max-width:calc(100% - 16px);white-space:normal;text-align:center;font-size:10px;line-height:1.3;padding:4px 10px;}
+#coordHint{font-size:10.5px;line-height:1.3;padding:4px 8px;}
 /* Collapsible floating toolbar on mobile — no right-side squeeze */
 .side-toolbar{top:auto;bottom:214px;right:10px;transform:none;flex-direction:column-reverse;border-radius:16px;padding:4px;gap:4px;min-width:48px;z-index:410;touch-action:none;}
 .side-toolbar.expand-down{flex-direction:column;}
@@ -399,6 +398,7 @@ mjx-container{color:var(--text-primary)!important;}
 </div>
 <!-- RIGHT PANEL: Coordinate Plane -->
 <div class="right-panel">
+<div id="coordHint" role="status" aria-live="polite">Koordinat düzlemi. Yansıma doğrusunu altta seçiniz.</div>
 <div id="coordContainer">
 <svg id="coordSVG" xmlns="http://www.w3.org/2000/svg">
 <defs>
@@ -427,7 +427,6 @@ mjx-container{color:var(--text-primary)!important;}
 <g id="sv-drawing"></g>
 <g id="sv-snap-cursor" pointer-events="none" aria-hidden="true"></g>
 </svg>
-<div id="coordHint" role="status" aria-live="polite">Koordinat düzlemi. Yansıma doğrusunu altta seçiniz.</div>
 <div id="coordHoverLabel"></div>
 <div id="keyboardPointControls" aria-label="Klavyeyle nokta ekleme">
   <label for="keyboardPointX">x<input type="number" id="keyboardPointX" step="0.5" value="0"></label>
