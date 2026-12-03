@@ -536,6 +536,7 @@ body {
 /* ── Mobil Uyum (≤900px) ───────────────────────── */
 #mobile-sliders-toggle { display: none; }
 .fp-drag-handle { display: none; }
+.mobile-nav-strip { display: none; }
 @media (max-width: 900px) {
   .page-title { font-size: 13px; padding: 5px 8px 5px 10px; min-height: 44px; }
   .page-title-text { text-align: left; }
@@ -624,6 +625,19 @@ body {
     justify-content: center; font-size: 11px; border-radius: 10px;
   }
   .ctrl-btn:hover { transform: translateY(-2px); }
+  .mobile-nav-strip {
+    grid-column: 1 / -1;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+    padding-top: 6px; margin-top: 2px; border-top: 1px solid var(--ui-divider);
+  }
+  .mobile-nav-item {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 36px; padding: 5px 6px; border-radius: 9px;
+    border: 1.5px solid var(--ui-border); background: var(--ui-secondary);
+    color: var(--ui-text); font: inherit; font-size: 11px; font-weight: 700;
+    text-decoration: none; cursor: pointer; white-space: nowrap;
+  }
+  .mobile-nav-item:hover { background: var(--mebi-primary); color: #FFFFFF; border-color: var(--mebi-primary); }
 }
 
 @media (max-width: 900px) and (orientation: portrait) {
@@ -749,8 +763,8 @@ body{background:var(--ui-bg);color:var(--ui-text);}
 .portal-btn-u2{background:#FFF5DF;color:#855000;border-color:#855000;}
 .nav-link-btn{background:var(--ui-secondary);border-color:var(--ui-divider);}
 .nav-link-btn:hover{background:#E4ECFF;color:var(--ui-text);}
-.theme-toggle,.help-toggle{position:static;min-width:34px;min-height:34px;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ui-border);background:var(--ui-panel-solid);color:var(--ui-text);box-shadow:0 2px 6px var(--ui-shadow);font-size:15px;font-weight:700;cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s;}
-.theme-toggle:hover,.help-toggle:hover{background:var(--mebi-primary);color:#FFFFFF;border-color:var(--mebi-primary);}
+.theme-toggle,.help-toggle,.home-toggle{position:static;min-width:34px;min-height:34px;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ui-border);background:var(--ui-panel-solid);color:var(--ui-text);box-shadow:0 2px 6px var(--ui-shadow);font-size:15px;font-weight:700;cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s;}
+.theme-toggle:hover,.help-toggle:hover,.home-toggle:hover{background:var(--mebi-primary);color:#FFFFFF;border-color:var(--mebi-primary);}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ms-focus);outline-offset:2px;}
 
 /* Açık temada konik türleri için WCAG AA (>=4.5:1) tonlar */
@@ -797,7 +811,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 :root[data-theme="dark"] .portal-btn-u1{background:#223968;color:#EDF3FF;border-color:#A2BDFF;}
 :root[data-theme="dark"] .portal-btn-u2{background:#352918;color:#FFD38A;border-color:#FFD38A;}
 :root[data-theme="dark"] .nav-link-btn:hover{background:#223968;color:#EDF3FF;}
-:root[data-theme="dark"] .theme-toggle,:root[data-theme="dark"] .help-toggle{background:#101E39;border-color:#7183A6;color:#EDF3FF;}
+:root[data-theme="dark"] .theme-toggle,:root[data-theme="dark"] .help-toggle,:root[data-theme="dark"] .home-toggle{background:#101E39;border-color:#7183A6;color:#EDF3FF;}
 :root[data-theme="dark"] .circle #conic-formula{background:#142D51;color:#ABC7FF;}
 :root[data-theme="dark"] .ellipse #conic-formula{background:#221c47;color:#D8B4FE;}
 :root[data-theme="dark"] .parabola #conic-formula{background:#352918;color:#FFD38A;}
@@ -812,7 +826,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 :root[data-theme="light"] #hint{color:#596786;}
 :root[data-theme="dark"] #hint{color:#ACBBD7;}
 @media (max-width:900px){
-  .theme-toggle,.help-toggle{min-width:32px;min-height:32px;width:32px;height:32px;font-size:14px;}
+  .theme-toggle,.help-toggle,.home-toggle{min-width:32px;min-height:32px;width:32px;height:32px;font-size:14px;}
   #side-panel{max-height:none;background:var(--ui-panel-solid);border-top-color:var(--ui-border);}
 }
 @media (prefers-reduced-motion:reduce){
@@ -998,6 +1012,7 @@ setTimeout(function(){
 <header class="page-title">
   <span class="page-title-text">🔺 Konikler Sanal Laboratuvarı – 3B Kesit ve 2B Analitik İzdüşüm</span>
   <div class="title-actions">
+    <button id="home-toggle" class="home-toggle" type="button" aria-label="Ana sayfa ve bölüm seçimi" title="Ana sayfa / Bölümler">🏠</button>
     <button id="help-toggle" class="help-toggle" type="button" aria-label="Bölüm seçimi ve kullanım rehberini aç" title="Rehber ve bölümler">?</button>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Gece temasına geç" title="Temayı değiştir">🌙</button>
   </div>
@@ -1106,6 +1121,12 @@ setTimeout(function(){
     <span class="btn-icon">✂️</span>
     <span>Düzlemi Gizle</span>
   </button>
+
+  <div class="mobile-nav-strip" aria-label="Bölümler">
+    <button type="button" class="mobile-nav-item" id="mobile-nav-home">🏠 Ana Sayfa</button>
+    <a href="konikler_uygulama1_3D.html" class="mobile-nav-item">📐 Uyg. 1</a>
+    <a href="konikler_uygulama2_3D.html" class="mobile-nav-item">📊 Uyg. 2</a>
+  </div>
 </div>
 
 <!-- Sağ Alt: 2B Analitik İzdüşüm Paneli -->
@@ -2228,10 +2249,11 @@ document.getElementById('theme-toggle').addEventListener('click', () => {
   try { localStorage.setItem('konikler-theme', next); } catch (e) {}
   applyTheme(next);
 });
-document.getElementById('help-toggle').addEventListener('click', () => {
+function toggleIntroPortal(forceOpen) {
   const intro = document.getElementById('intro');
-  const opening = intro.classList.contains('hidden');
+  const opening = typeof forceOpen === 'boolean' ? forceOpen : intro.classList.contains('hidden');
   if (opening) {
+    setMobileToolsOpen(false);
     intro.classList.remove('hidden');
     intro.style.opacity = '1';
     intro.removeAttribute('aria-hidden');
@@ -2239,7 +2261,12 @@ document.getElementById('help-toggle').addEventListener('click', () => {
     intro.classList.add('hidden');
     intro.setAttribute('aria-hidden', 'true');
   }
-});
+}
+document.getElementById('help-toggle').addEventListener('click', () => toggleIntroPortal());
+const homeToggleBtn = document.getElementById('home-toggle');
+if (homeToggleBtn) homeToggleBtn.addEventListener('click', () => toggleIntroPortal(true));
+const mobileNavHome = document.getElementById('mobile-nav-home');
+if (mobileNavHome) mobileNavHome.addEventListener('click', () => toggleIntroPortal(true));
 applyTheme(currentTheme, false);
 
 let lastPortraitMode = null;
