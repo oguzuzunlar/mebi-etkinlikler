@@ -1,0 +1,83 @@
+/* Decorative maritime lighthouse & sea-ripple ambient layer, independent of the assessed simulation. */
+.show-background {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  --sea-rgb: 9, 93, 169;
+  --beacon-rgb: 245, 158, 11;
+  --sea-opacity: .36;
+}
+.shell { position: relative; z-index: 1; }
+
+.sea-beacon {
+  position: absolute;
+  top: -110px;
+  right: -110px;
+  width: min(58vw, 580px);
+  height: min(58vw, 580px);
+  border-radius: 50%;
+  opacity: var(--sea-opacity);
+  background:
+    repeating-radial-gradient(
+      circle,
+      transparent 0 64px,
+      rgba(var(--sea-rgb), .13) 64px 65.5px
+    );
+}
+.sea-beacon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(var(--beacon-rgb), .24) 0deg,
+    rgba(var(--beacon-rgb), .08) 34deg,
+    transparent 70deg,
+    transparent 360deg
+  );
+  animation: beacon-rotate 22s linear infinite;
+}
+
+.sea-wave {
+  position: absolute;
+  left: -10%;
+  bottom: -40px;
+  width: 120%;
+  height: 150px;
+  border-radius: 50% 50% 0 0;
+  background: linear-gradient(to top, rgba(var(--sea-rgb), .14), transparent);
+  animation: sea-drift 14s ease-in-out infinite alternate;
+}
+.sea-wave--second {
+  bottom: -65px;
+  height: 170px;
+  background: linear-gradient(to top, rgba(14, 159, 110, .10), transparent);
+  animation-duration: 19s;
+  animation-direction: alternate-reverse;
+}
+
+html[data-theme="dark"] .show-background {
+  --sea-rgb: 83, 184, 255;
+  --beacon-rgb: 251, 191, 36;
+  --sea-opacity: .46;
+}
+
+@keyframes beacon-rotate {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes sea-drift {
+  from { transform: translateX(-3%) translateY(0); }
+  to { transform: translateX(3%) translateY(-10px); }
+}
+@media (max-width: 640px) {
+  .sea-beacon { width: 320px; height: 320px; top: -90px; right: -90px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .show-background *, .show-background *::before, .show-background *::after { animation: none !important; }
+}
+@media print { .show-background { display: none; } }
