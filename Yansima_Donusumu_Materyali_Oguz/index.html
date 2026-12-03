@@ -183,13 +183,19 @@ body.preview-mode>.background-animation,body.preview-mode>.floating-controls,bod
 @media(max-width:900px){.main-content{padding-right:52px;}.left-panel{width:270px;min-width:240px;}}
 .tb-mobile-toggle{display:none;}
 .tb-items{display:flex;flex-direction:column;align-items:center;gap:5px;}
+.panel-shutter-handle{display:none;}
 @media(max-width:640px){
 .app-container{height:100vh;height:100dvh;min-height:0;overflow:hidden;padding:6px;gap:6px;}
 .app-header{min-height:44px;padding:4px 98px 4px 4px;text-align:left;font-size:.9em;line-height:1.25;display:flex;align-items:center;}
 .floating-controls{top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));gap:5px;}
 .icon-button{width:44px;height:44px;font-size:18px;}
 .main-content{flex-direction:column;padding-right:0;gap:6px;overflow:hidden;min-height:0;}
-.left-panel{width:100%;max-width:100%;min-height:135px;height:clamp(135px,24dvh,190px);flex:0 0 clamp(135px,24dvh,190px);overflow:hidden;padding:8px;gap:6px;border-radius:11px;}
+.left-panel{width:100%;max-width:100%;min-height:60px;height:clamp(185px,33dvh,255px);flex:0 0 auto;overflow:hidden;padding:8px 8px 0 8px;gap:6px;border-radius:11px;transition:height .18s ease;}
+.left-panel.dragging{transition:none;}
+.left-panel.shutter-collapsed #contentArea{display:none;}
+.panel-shutter-handle{display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;width:calc(100% + 16px);margin:2px -8px 0 -8px;min-height:36px;padding:4px 10px;border:0;border-top:1px solid var(--border-color);background:var(--bg-tertiary);color:var(--text-secondary);font-size:11px;font-weight:700;cursor:ns-resize;touch-action:none;user-select:none;border-radius:0 0 9px 9px;}
+.panel-shutter-handle:active{background:var(--button-bg);color:#FFFFFF;}
+.panel-shutter-handle .shutter-grip{width:38px;height:4px;border-radius:999px;background:currentColor;opacity:.65;}
 .tab-container{gap:4px;flex-wrap:nowrap;flex-shrink:0;}
 .tab-button{min-width:0;min-height:44px;padding:6px 4px;font-size:11.5px;border-width:1.5px;}
 #contentArea{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px;}
@@ -375,6 +381,10 @@ mjx-container{color:var(--text-primary)!important;}
 <button class="tab-button" data-tab="free">Serbest</button>
 </div>
 <div id="contentArea"></div>
+<button type="button" class="panel-shutter-handle" id="panelShutterHandle" aria-label="Yönerge paneli yüksekliğini sürükleyerek veya dokunarak değiştiriniz" aria-expanded="true">
+  <span class="shutter-grip" aria-hidden="true"></span>
+  <span id="shutterLabel">▾ Genişlet / Sürükle</span>
+</button>
 </div>
 <!-- RIGHT PANEL: Coordinate Plane -->
 <div class="right-panel">
@@ -2463,6 +2473,78 @@ $('#sideToolbar').removeClass('mobile-open');
 $('#tbMobileToggle').attr('aria-expanded','false');
 }
 });
+// Mobile draggable shutter handle for .left-panel
+(function(){
+const panel=document.getElementById('leftPanel');
+const handle=document.getElementById('panelShutterHandle');
+const label=document.getElementById('shutterLabel');
+const mainEl=document.querySelector('.main-content');
+if(!panel||!handle||!mainEl) return;
+const COLLAPSED_H=98;
+let shutterState='mid'; // 'collapsed' | 'mid' | 'expanded'
+let redrawQueued=false;
+function queueRedraw(){
+  if(redrawQueued) return;
+  redrawQueued=true;
+  requestAnimationFrame(function(){
+    redrawQueued=false;
+    if(typeof buildGrid==='function'){buildGrid();drawMirror();refreshReflection();}
+  });
+}
+function applyShutterHeight(hPx){
+  const maxH=Math.max(240,Math.floor(mainEl.clientHeight*0.68));
+  const clamped=Math.max(COLLAPSED_H,Math.min(maxH,Math.round(hPx)));
+  panel.style.height=clamped+'px';
+  const isCollapsed=clamped<=COLLAPSED_H+8;
+  panel.classList.toggle('shutter-collapsed',isCollapsed);
+  handle.setAttribute('aria-expanded',String(!isCollapsed));
+  if(isCollapsed){shutterState='collapsed';label.textContent='▾ Yönergeyi Aç';}
+  else if(clamped>=maxH*0.78){shutterState='expanded';label.textContent='▴ Daralt / Sürükle';}
+  else{shutterState='mid';label.textContent='▾ Genişlet / Sürükle';}
+  queueRedraw();
+}
+let dragging=false,startY=0,startH=0,moved=false;
+handle.addEventListener('pointerdown',function(e){
+  if(!window.matchMedia('(max-width: 640px)').matches) return;
+  dragging=true;moved=false;
+  startY=e.clientY;
+  startH=panel.getBoundingClientRect().height;
+  panel.classList.add('dragging');
+  try{handle.setPointerCapture(e.pointerId);}catch(err){}
+});
+handle.addEventListener('pointermove',function(e){
+  if(!dragging) return;
+  const dy=e.clientY-startY;
+  if(Math.abs(dy)>5) moved=true;
+  if(moved) applyShutterHeight(startH+dy);
+});
+function endDrag(e){
+  if(!dragging) return;
+  dragging=false;
+  panel.classList.remove('dragging');
+  try{if(e&&e.pointerId!=null) handle.releasePointerCapture(e.pointerId);}catch(err){}
+  if(!moved){
+    const totalH=mainEl.clientHeight||640;
+    if(shutterState==='mid') applyShutterHeight(totalH*0.62);
+    else if(shutterState==='expanded') applyShutterHeight(COLLAPSED_H);
+    else applyShutterHeight(totalH*0.34);
+  }
+}
+handle.addEventListener('pointerup',endDrag);
+handle.addEventListener('pointercancel',endDrag);
+handle.addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.key===' '){
+    e.preventDefault();
+    const totalH=mainEl.clientHeight||640;
+    if(shutterState==='mid') applyShutterHeight(totalH*0.62);
+    else if(shutterState==='expanded') applyShutterHeight(COLLAPSED_H);
+    else applyShutterHeight(totalH*0.34);
+  }
+});
+window.matchMedia('(min-width: 641px)').addEventListener('change',function(ev){
+  if(ev.matches){panel.style.height='';panel.classList.remove('shutter-collapsed');}
+});
+})();
 // Start with helpers active
 $('#tbShowHelpers').addClass('active');
 $('#tbShowCoords').addClass('active');
