@@ -135,7 +135,7 @@ body.overlay-open .floating-controls{display:none!important;}
 /* ─── Koordinat Düzlemi (Sağ Panel) ─── */
 #coordContainer{flex:1;position:relative;overflow:hidden;background:var(--ms-preview-bg);}
 #rotSVG{width:100%;height:100%;display:block;}
-#coordHint{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:4px 14px;border-radius:16px;pointer-events:none;white-space:nowrap;z-index:20;backdrop-filter:blur(3px);}
+#coordHint{position:static;transform:none;width:100%;flex-shrink:0;background:var(--bg-tertiary);color:var(--text-primary);border-bottom:1px solid var(--border-color);font-size:11.5px;font-weight:600;padding:5px 12px;text-align:center;line-height:1.35;white-space:normal;}
 
 /* ─── Tam Ekran Uygulama Kaplama ─── */
 #appOverlay{position:fixed;inset:0;z-index:2000;display:none;flex-direction:column;background:var(--bg-primary);}
@@ -215,7 +215,7 @@ body.preview-mode .app-header{font-size:clamp(11px,3.2vw,14px);font-weight:700;p
 body.preview-mode .main-content{flex:1 1 0;width:100%;height:100%;min-height:0;display:flex;align-items:stretch;justify-content:stretch;padding:0;}
 body.preview-mode .right-panel{flex:1;width:100%;height:100%;min-height:0;border:1.5px solid var(--panel-border);border-radius:10px;overflow:hidden;box-shadow:none;background:var(--ms-surface,#ffffff);}
 body.preview-mode #coordContainer{width:100%;height:100%;position:relative;}
-body.preview-mode #coordHint{font-size:clamp(8.5px,2.4vw,11px);padding:2px 8px;top:4px;}
+body.preview-mode #coordHint{font-size:clamp(8.5px,2.4vw,11px);padding:3px 8px;}
 </style>
 <script type="application/json" id="material-manifest">{"format":"matbis-materyal","surum":"1.0","kimlik":{"id":"donme-donusumu-materyali-mebi","baslik":"Dönme Dönüşümü Materyali","uretici":"OGM","materyal_surumu":"1.7","tarih":"2026-12-03"},"matematik":{"durum":"Dik koordinat sistemindeki nokta ve çokgenlerin orijin etrafında farklı yön ve açılarla dönme görüntüleri, koordinat değişimleri ve genel dönme bağıntısı incelenir.","degiskenler":["nokta ve çokgen köşe koordinatları","dönme açısı","dönme yönü"],"cikti":"döndürülmüş noktaların koordinatları, geometrik görüntü ve genel dönme bağıntısı"},"teknik":{"giris":"index.html","onizleme_tipi":"temsili_durum","onizleme_kipi":"?onizleme=1","onizleme_odagi":"P(4 , 3) noktasının orijin etrafında 90 derece dönme görüntüsü","dis_baglanti":[],"tema":"gunduz-varsayilan_gece-kullanici-secimi","klavye":true,"hareket_azaltma":true,"responsive":true,"paket_ayrismasi":true,"kullanim_rehberi":true},"program":{"program_surumu":"Türkiye Yüzyılı Maarif Modeli Ortaöğretim Matematik Dersi Öğretim Programı (2024)","sinif_duzeyi":[9,10,11],"ogrenme_ciktisi":["MAT.9.4.1"],"beceri_etiketleri":["MAB1","MAB3","MAB5","KB2.10","OB2","OB4"],"surec_bilesenleri":["MAT.9.4.1.a","MAT.9.4.1.b","MAT.9.4.1.c","MAT.9.4.1.ç","MAT.9.4.1.d"]}}</script>
 <style>
@@ -271,6 +271,7 @@ body.preview-mode #coordHint{font-size:clamp(8.5px,2.4vw,11px);padding:2px 8px;t
 
     <!-- SAĞ PANEL: Animasyonlu Koordinat Düzlemi -->
     <div class="right-panel">
+      <div id="coordHint" role="status" aria-live="polite">Koordinat düzlemi — Dönme dönüşümü animasyonu</div>
       <div id="coordContainer">
         <svg id="rotSVG" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Bir noktanın orijin etrafında dönme dönüşümü">
           <defs>
@@ -293,7 +294,6 @@ body.preview-mode #coordHint{font-size:clamp(8.5px,2.4vw,11px);padding:2px 8px;t
           <g id="sv-rot-shape"></g>
           <g id="sv-rot-labels"></g>
         </svg>
-        <div id="coordHint" role="status" aria-live="polite">Koordinat düzlemi — Dönme dönüşümü animasyonu</div>
       </div>
     </div>
 
@@ -1104,7 +1104,7 @@ function buildGrid() {
     t.textContent = txt; return t;
   }
   aEl.appendChild(mkText(W - 6, CS.oy - 6, 'x', 'end'));
-  aEl.appendChild(mkText(CS.ox + 7, 14, 'y', 'start'));
+  aEl.appendChild(mkText(CS.ox + 18, 15, 'y', 'start'));
   const orig = document.createElementNS(ns, 'text');
   orig.setAttribute('x', CS.ox + 4); orig.setAttribute('y', CS.oy + 12);
   orig.setAttribute('font-size', '10'); orig.setAttribute('fill', lblC);
