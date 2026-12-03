@@ -865,8 +865,8 @@ const svg=document.getElementById('coordSVG');
 const width=svg.clientWidth||600,height=svg.clientHeight||600;
 const estimatedWidth=Math.max(18,String(labelTxt).length*6.6);
 let anchor=off.anchor,tx=sp.x+off.dx,ty=sp.y+off.dy;
-if(anchor==='end'&&tx-estimatedWidth<4){anchor='start';tx=sp.x+9;}
-else if(anchor!=='end'&&tx+estimatedWidth>width-4){anchor='end';tx=sp.x-9;}
+if(anchor==='end'&&tx-estimatedWidth<4){anchor='start';tx=4;ty=sp.y+(off.dy>=0?18:-13);}
+else if(anchor!=='end'&&tx+estimatedWidth>width-4){anchor='end';tx=width-6;ty=sp.y+(off.dy>=0?18:-13);}
 if(ty<14)ty=sp.y+15;
 else if(ty>height-4)ty=sp.y-10;
 const t=makeSVGEl('text',{x:tx,y:ty,'text-anchor':anchor,'font-size':'12','font-weight':'700',fill:color,stroke:'var(--bg-secondary)','stroke-width':'3','stroke-linejoin':'round','paint-order':'stroke','font-family':'Segoe UI,sans-serif'});
