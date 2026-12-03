@@ -1,4 +1,4 @@
-/* Decorative ambient optical scan layer, independent of the assessed simulation. */
+/* Decorative aviation radar & airspace ambient layer, independent of the assessed simulation. */
 .show-background {
   position: fixed;
   inset: 0;
@@ -6,71 +6,95 @@
   z-index: 0;
   pointer-events: none;
   user-select: none;
-  --show-opacity: .42;
+  --radar-rgb: 9, 93, 169;
+  --radar-accent: 14, 159, 110;
+  --radar-opacity: .34;
 }
 .shell { position: relative; z-index: 1; }
-.show-light {
+
+.radar-grid {
   position: absolute;
-  bottom: 3%;
-  left: 3.5%;
-  width: 26px;
-  height: 20px;
-  --light-color: 14, 134, 212;
+  inset: 0;
+  opacity: .16;
+  background-image:
+    linear-gradient(to right, rgba(var(--radar-rgb), .18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--radar-rgb), .18) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(circle at 85% 18%, rgba(0, 0, 0, .9), transparent 65%);
 }
-.show-light--right { left: auto; right: 3.5%; --light-color: 22, 163, 138; }
-.show-beam {
+
+.radar-scope {
   position: absolute;
-  bottom: 14px;
-  left: 50%;
-  width: clamp(200px, 35vw, 560px);
-  height: 125vh;
-  opacity: var(--show-opacity);
-  clip-path: polygon(49% 100%, 0 0, 100% 0, 51% 100%);
-  background: linear-gradient(to top,
-    rgba(var(--light-color), .30),
-    rgba(var(--light-color), .08) 68%,
-    rgba(var(--light-color), 0));
-  transform-origin: 50% 100%;
-  transform: translateX(-50%) rotate(16deg);
-  animation: show-sweep-left 29s ease-in-out infinite alternate;
-}
-.show-beam--secondary {
-  width: clamp(150px, 24vw, 380px);
-  --light-color: 40, 172, 189;
-  animation-duration: 37s;
-  animation-delay: -11s;
-  opacity: .26;
-}
-.show-light--right .show-beam { animation-name: show-sweep-right; animation-duration: 33s; animation-delay: -8s; }
-.show-light--right .show-beam--secondary { --light-color: 97, 49, 199; animation-duration: 41s; animation-delay: -21s; }
-.show-haze {
-  position: absolute;
-  width: min(55vw, 760px);
-  height: min(55vw, 760px);
-  right: -20vw;
-  top: 2%;
+  top: -120px;
+  right: -120px;
+  width: min(56vw, 560px);
+  height: min(56vw, 560px);
   border-radius: 50%;
-  background: radial-gradient(circle, #38bdf817, transparent 67%);
-  animation: show-haze-drift 43s ease-in-out infinite alternate;
+  opacity: var(--radar-opacity);
+  border: 1.5px solid rgba(var(--radar-rgb), .28);
+  background:
+    repeating-radial-gradient(
+      circle,
+      transparent 0 58px,
+      rgba(var(--radar-rgb), .18) 58px 59.5px
+    );
 }
-html[data-theme="dark"] .show-background { --show-opacity: .62; }
-html[data-theme="dark"] .show-light { --light-color: 83, 184, 255; }
-html[data-theme="dark"] .show-light--right { --light-color: 52, 211, 153; }
-@keyframes show-sweep-left {
-  from { transform: translateX(-50%) rotate(-13deg); }
-  to { transform: translateX(-50%) rotate(28deg); }
+.radar-scope::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(var(--radar-accent), .28) 0deg,
+    rgba(var(--radar-rgb), .10) 46deg,
+    transparent 85deg,
+    transparent 360deg
+  );
+  animation: radar-sweep 18s linear infinite;
 }
-@keyframes show-sweep-right {
-  from { transform: translateX(-50%) rotate(16deg); }
-  to { transform: translateX(-50%) rotate(-29deg); }
+.radar-scope::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: rgba(var(--radar-accent), .65);
+  box-shadow: 0 0 18px rgba(var(--radar-accent), .55);
 }
-@keyframes show-haze-drift {
-  from { transform: translate(0, 0); }
-  to { transform: translate(-5vw, 6vh); }
+
+.radar-pulse {
+  position: absolute;
+  bottom: -140px;
+  left: -140px;
+  width: min(48vw, 440px);
+  height: min(48vw, 440px);
+  border-radius: 50%;
+  border: 1.5px dashed rgba(var(--radar-rgb), .24);
+  opacity: .55;
+  animation: radar-breathe 14s ease-in-out infinite alternate;
+}
+
+html[data-theme="dark"] .show-background {
+  --radar-rgb: 83, 184, 255;
+  --radar-accent: 52, 211, 153;
+  --radar-opacity: .48;
+}
+html[data-theme="dark"] .radar-grid { opacity: .20; }
+
+@keyframes radar-sweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes radar-breathe {
+  from { transform: scale(.94); opacity: .38; }
+  to { transform: scale(1.06); opacity: .62; }
 }
 @media (max-width: 640px) {
-  .show-background { --show-opacity: .32; }
-  .show-beam--secondary { display: none; }
+  .radar-scope { width: 320px; height: 320px; top: -90px; right: -90px; }
+  .radar-pulse { width: 260px; height: 260px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .show-background *, .show-background *::before, .show-background *::after { animation: none !important; }

@@ -202,9 +202,9 @@
     if (t >= PREVIEW_MAX_T) {
       status.textContent = 'Kısa başlangıç önizlemesi tamamlandı. Tarama döngüsünün tamamını matematiksel modelle inceleyiniz.';
     } else if (state.hit) {
-      status.textContent = 'Optik tarama ışını y = −12 doğrusu üzerindeki pistte ilerliyor (iz: P).';
+      status.textContent = 'Kamera ışını y = −12 doğrusu üzerindeki pistte P(x, −12) noktasına düşüyor.';
     } else {
-      status.textContent = 'Optik tarama ışını +x ekseninden negatif yönde dönerek pistin B(24, −12) ucuna yaklaşıyor.';
+      status.textContent = 'Kamera ışını +x ekseninden negatif yönde dönerek pistin B(24, −12) ucuna yaklaşıyor.';
     }
 
     canvas.setAttribute(
@@ -344,7 +344,7 @@
     line(ox - 4, y12, ox + 4, y12, pal.axis, 1.3);
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    ctx.fillText('−12', ox - 9, y12 - 11);
+    ctx.fillText('−12', ox - 13, y12 - 12);
     ctx.restore();
 
     // 5) y = -12 doğrusunun uzantısı ve etiketi
