@@ -684,12 +684,15 @@ hl.setAttribute('stroke-width',isMaj?'1.2':'0.65');
 gEl.appendChild(hl);
 // number labels every 2 (except 0)
 if(i!==0&&i%2===0){
+const tickY = m2s(0,i).y;
+if(tickY > 20 && tickY < H - 10){
 const tx=document.createElementNS(ns,'text');
-tx.setAttribute('x',CS.ox+4); tx.setAttribute('y',m2s(0,i).y+4);
+tx.setAttribute('x',CS.ox+4); tx.setAttribute('y',tickY+4);
 tx.setAttribute('font-size','9'); tx.setAttribute('fill',lblC);
 tx.setAttribute('font-family','Segoe UI,sans-serif');
 tx.textContent=i;
 aEl.appendChild(tx);
+}
 const ty=document.createElementNS(ns,'text');
 ty.setAttribute('x',m2s(i,0).x-4); ty.setAttribute('y',CS.oy+12);
 ty.setAttribute('font-size','9'); ty.setAttribute('fill',lblC);
@@ -727,7 +730,7 @@ t.textContent=txt;
 return t;
 }
 aEl.appendChild(makeText(W-6,CS.oy-6,'x','end'));
-aEl.appendChild(makeText(CS.ox+7,14,'y','start'));
+aEl.appendChild(makeText(CS.ox+20,15,'y','start'));
 // Origin
 const orig=document.createElementNS(ns,'text');
 orig.setAttribute('x',CS.ox+4);orig.setAttribute('y',CS.oy+12);
