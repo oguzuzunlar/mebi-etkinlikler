@@ -2251,8 +2251,10 @@ document.getElementById('theme-toggle').addEventListener('click', () => {
 });
 function toggleIntroPortal(forceOpen) {
   const intro = document.getElementById('intro');
-  const opening = typeof forceOpen === 'boolean' ? forceOpen : intro.classList.contains('hidden');
+  const isHidden = intro.classList.contains('hidden') || document.documentElement.dataset.entryMode === 'free';
+  const opening = typeof forceOpen === 'boolean' ? forceOpen : isHidden;
   if (opening) {
+    delete document.documentElement.dataset.entryMode;
     setMobileToolsOpen(false);
     intro.classList.remove('hidden');
     intro.style.opacity = '1';
