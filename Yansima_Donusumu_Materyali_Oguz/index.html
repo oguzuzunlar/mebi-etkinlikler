@@ -189,21 +189,22 @@ body.preview-mode>.background-animation,body.preview-mode>.floating-controls,bod
 .app-header{min-height:44px;padding:4px 98px 4px 4px;text-align:left;font-size:.9em;line-height:1.25;display:flex;align-items:center;}
 .floating-controls{top:max(6px,env(safe-area-inset-top));right:max(6px,env(safe-area-inset-right));gap:5px;}
 .icon-button{width:44px;height:44px;font-size:18px;}
-.main-content{flex-direction:column;padding-right:0;gap:6px;overflow:hidden;min-height:0;}
-.left-panel{width:100%;max-width:100%;min-height:60px;height:clamp(185px,33dvh,255px);flex:0 0 auto;overflow:hidden;padding:8px 8px 0 8px;gap:6px;border-radius:11px;transition:height .18s ease;}
+.main-content{position:relative;flex-direction:column;padding-right:0;gap:0;overflow:hidden;min-height:0;}
+.left-panel{position:absolute;top:0;left:0;right:0;z-index:400;width:100%;max-width:100%;min-height:98px;height:clamp(195px,36dvh,270px);overflow:hidden;padding:8px 8px 0 8px;gap:6px;border-radius:11px;box-shadow:0 12px 28px rgba(0,0,0,.24);transition:height .18s ease;}
 .left-panel.dragging{transition:none;}
+.left-panel.shutter-collapsed{box-shadow:0 4px 12px rgba(0,0,0,.12);}
 .left-panel.shutter-collapsed #contentArea{display:none;}
 .panel-shutter-handle{display:flex;align-items:center;justify-content:center;gap:8px;flex-shrink:0;width:calc(100% + 16px);margin:2px -8px 0 -8px;min-height:36px;padding:4px 10px;border:0;border-top:1px solid var(--border-color);background:var(--bg-tertiary);color:var(--text-secondary);font-size:11px;font-weight:700;cursor:ns-resize;touch-action:none;user-select:none;border-radius:0 0 9px 9px;}
 .panel-shutter-handle:active{background:var(--button-bg);color:#FFFFFF;}
 .panel-shutter-handle .shutter-grip{width:38px;height:4px;border-radius:999px;background:currentColor;opacity:.65;}
 .tab-container{gap:4px;flex-wrap:nowrap;flex-shrink:0;}
 .tab-button{min-width:0;min-height:44px;padding:6px 4px;font-size:11.5px;border-width:1.5px;}
-#contentArea{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:2px;}
+#contentArea{min-height:0;flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;padding-right:2px;}
 .instruction-box{padding:9px;}
 .instruction-box h3{font-size:.94em;margin-bottom:6px;}
 .instruction-box p,.instruction-box ul{font-size:.82em;line-height:1.5;margin-bottom:5px;}
 .progress-container{margin-bottom:4px;}
-.right-panel{min-height:0;flex:1 1 auto;}
+.right-panel{min-height:0;flex:1 1 auto;margin-top:104px;}
 #coordContainer{display:flex;flex-direction:column;padding-bottom:0;min-height:0;flex:1 1 auto;}
 #coordSVG{flex:1 1 0;min-height:180px;width:100%;height:auto;}
 #coordHint{top:6px;max-width:calc(100% - 16px);white-space:normal;text-align:center;font-size:10px;line-height:1.3;padding:4px 10px;}
@@ -2499,22 +2500,21 @@ panel.addEventListener('transitionend',function(e){
   if(e.propertyName==='height') queueRedraw();
 });
 function applyShutterHeight(hPx){
-  const maxH=Math.max(240,Math.floor(mainEl.clientHeight*0.68));
+  const maxH=Math.max(260,Math.floor(mainEl.clientHeight*0.78));
   const clamped=Math.max(COLLAPSED_H,Math.min(maxH,Math.round(hPx)));
   panel.style.height=clamped+'px';
   const isCollapsed=clamped<=COLLAPSED_H+8;
   panel.classList.toggle('shutter-collapsed',isCollapsed);
   handle.setAttribute('aria-expanded',String(!isCollapsed));
   if(isCollapsed){shutterState='collapsed';label.textContent='▾ Yönergeyi Aç';}
-  else if(clamped>=maxH*0.78){shutterState='expanded';label.textContent='▴ Daralt / Sürükle';}
+  else if(clamped>=maxH*0.75){shutterState='expanded';label.textContent='▴ Daralt / Sürükle';}
   else{shutterState='mid';label.textContent='▾ Genişlet / Sürükle';}
-  queueRedraw();
 }
 function cycleShutter(){
   const totalH=mainEl.clientHeight||640;
-  if(shutterState==='mid') applyShutterHeight(totalH*0.62);
+  if(shutterState==='mid') applyShutterHeight(totalH*0.72);
   else if(shutterState==='expanded') applyShutterHeight(COLLAPSED_H);
-  else applyShutterHeight(totalH*0.34);
+  else applyShutterHeight(totalH*0.36);
 }
 let dragging=false,startY=0,startH=0,moved=false,justDragged=false;
 handle.addEventListener('pointerdown',function(e){
