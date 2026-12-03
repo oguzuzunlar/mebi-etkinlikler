@@ -245,9 +245,9 @@
     const state = model(p);
 
     if (state.hit) {
-      status.textContent = 'Fener ışığı y=−12 doğrusu üzerindeki kıyı şeridiyle P(x,−12) noktasında kesişiyor (temsili hız).';
+      status.textContent = 'Simülasyon temsili hızda oynatılmaktadır. Fener ışığı, y=−12 doğrusu üzerindeki kıyı şeridiyle P(x,−12) noktasında kesişiyor.';
     } else {
-      status.textContent = 'Fener ışığı kıyı şeridi dışındaki açık deniz yönünde dönüyor (temsili hız).';
+      status.textContent = 'Simülasyon temsili hızda oynatılmaktadır. Fener ışığı, kıyı şeridi dışındaki açık deniz yönünde dönüyor.';
     }
 
     canvas.setAttribute(
@@ -478,7 +478,7 @@
       ctx.fill();
       ctx.stroke();
 
-      const pLabelY = y12 + 34;
+      const pLabelY = y12 + 64;
       line(endX, y12 + 6, endX, pLabelY - 12, pal.pointP, 1.2);
       pill('P(x,−12)', endX, pLabelY, pal.pointP, pal.pillBg, pal.pillText, w);
     }
@@ -505,11 +505,11 @@
     ctx.arc(ox, oy, 3.8, 0, tau);
     ctx.fill();
 
-    // A, M, B ve kıyı uzunluğu etiketleri
-    pill('A(−24,−12)', leftX + 34, y12 + 34, pal.pointEnd, pal.pillBg, pal.pillText, w);
-    pill('M(0,−12)', ox, y12 + 34, pal.midPoint, pal.pillBg, pal.pillText, w);
-    pill('B(24,−12)', rightX - 34, y12 + 65, pal.pointEnd, pal.pillBg, pal.pillText, w);
-    pill('Kıyı şeridi: 48 m', leftX + 68, y12 + 65, pal.coastBorder, pal.pillBg, pal.pillText, w);
+    // A, M, B noktaları aynı hizada doğrudan kendi noktalarının altında
+    pill('A(−24,−12)', leftX + 26, y12 + 32, pal.pointEnd, pal.pillBg, pal.pillText, w);
+    pill('M(0,−12)', ox, y12 + 32, pal.midPoint, pal.pillBg, pal.pillText, w);
+    pill('B(24,−12)', rightX - 26, y12 + 32, pal.pointEnd, pal.pillBg, pal.pillText, w);
+    pill('Kıyı şeridi: 48 m', ox, Math.min(h - 18, y12 + 94), pal.coastBorder, pal.pillBg, pal.pillText, w);
   }
 
   function loop(now) {
