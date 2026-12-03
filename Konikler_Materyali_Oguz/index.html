@@ -22,20 +22,28 @@ body {
   font-family: 'Segoe UI', system-ui, sans-serif;
   background: #0d1b2a;
   overflow: hidden;
-  width: 100vw; height: 100vh;
+  width: 100vw; height: 100vh; height: 100dvh;
   display: flex; flex-direction: column;
 }
 
 /* ── Başlık ─────────────────────────────────────── */
 .page-title {
   flex-shrink: 0;
-  text-align: center;
-  padding: 10px 20px 6px;
-  font-size: 20px; font-weight: 800;
-  color: #e0f2fe; letter-spacing: 0.5px;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 12px;
+  min-height: 46px;
+  font-size: 19px; font-weight: 800;
+  color: #e0f2fe; letter-spacing: 0.4px;
   text-shadow: 0 0 20px rgba(56,189,248,0.5);
   background: linear-gradient(180deg, rgba(13,27,42,0.95) 0%, transparent 100%);
-  z-index: 10; pointer-events: none;
+  z-index: 35; pointer-events: auto;
+}
+.page-title-text {
+  flex: 1; min-width: 0; text-align: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.title-actions {
+  display: flex; align-items: center; gap: 6px; flex-shrink: 0;
 }
 
 #three-canvas {
@@ -527,8 +535,10 @@ body {
 
 /* ── Mobil Uyum (≤900px) ───────────────────────── */
 #mobile-sliders-toggle { display: none; }
+.fp-drag-handle { display: none; }
 @media (max-width: 900px) {
-  .page-title { font-size: 13px; padding: 11px 112px 10px 10px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .page-title { font-size: 13px; padding: 5px 8px 5px 10px; min-height: 44px; }
+  .page-title-text { text-align: left; }
   #info-panel  { display: none; }
   #proj-panel  { display: none; }
   #hint        { display: none; }
@@ -547,8 +557,16 @@ body {
 
   #free-panel {
     bottom: calc(60px + env(safe-area-inset-bottom)); width: calc(100vw - 16px); min-width: 0;
-    padding: 8px 12px; border-radius: 14px;
+    padding: 4px 12px 8px; border-radius: 14px;
     transition: transform .2s ease, opacity .18s ease;
+  }
+  .fp-drag-handle {
+    display: flex; justify-content: center; align-items: center;
+    padding: 4px 0 6px; cursor: grab; touch-action: none;
+  }
+  .fp-drag-handle::before {
+    content: ""; width: 42px; height: 4px; border-radius: 999px;
+    background: var(--mebi-accent); opacity: .65;
   }
   #free-panel.mobile-collapsed {
     transform: translate(-50%, calc(100% + 72px));
@@ -609,10 +627,10 @@ body {
 }
 
 @media (max-width: 900px) and (orientation: portrait) {
-  .page-title { min-height: 44px; padding: 11px 112px 8px 10px; font-size: 12.5px; }
+  .page-title { min-height: 42px; padding: 4px 8px 4px 10px; font-size: 12.5px; }
   #conic-name { font-size: 12px; }
   #conic-formula { max-width: 62%; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
-  #free-panel { bottom: calc(60px + env(safe-area-inset-bottom)); padding: 8px 10px; border-radius: 13px; }
+  #free-panel { bottom: calc(60px + env(safe-area-inset-bottom)); padding: 4px 10px 8px; border-radius: 13px; }
   #free-panel .fp-header { font-size: 11px; }
   .slider-row { margin-bottom: 5px; }
   #free-stats { display: none; }
@@ -731,9 +749,7 @@ body{background:var(--ui-bg);color:var(--ui-text);}
 .portal-btn-u2{background:#FFF5DF;color:#855000;border-color:#855000;}
 .nav-link-btn{background:var(--ui-secondary);border-color:var(--ui-divider);}
 .nav-link-btn:hover{background:#E4ECFF;color:var(--ui-text);}
-.theme-toggle,.help-toggle{position:fixed;top:6px;z-index:120;min-width:44px;min-height:44px;width:44px;height:44px;border-radius:50%;border:2px solid var(--ui-border);background:var(--ui-panel-solid);color:var(--ui-text);box-shadow:0 4px 16px var(--ui-shadow);font-size:18px;font-weight:700;cursor:pointer;display:grid;place-items:center;}
-.theme-toggle{right:12px;}
-.help-toggle{right:64px;}
+.theme-toggle,.help-toggle{position:static;min-width:34px;min-height:34px;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ui-border);background:var(--ui-panel-solid);color:var(--ui-text);box-shadow:0 2px 6px var(--ui-shadow);font-size:15px;font-weight:700;cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s;}
 .theme-toggle:hover,.help-toggle:hover{background:var(--mebi-primary);color:#FFFFFF;border-color:var(--mebi-primary);}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ms-focus);outline-offset:2px;}
 
@@ -796,8 +812,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 :root[data-theme="light"] #hint{color:#596786;}
 :root[data-theme="dark"] #hint{color:#ACBBD7;}
 @media (max-width:900px){
-  .theme-toggle{top:4px;right:6px;}
-  .help-toggle{top:4px;right:56px;}
+  .theme-toggle,.help-toggle{min-width:32px;min-height:32px;width:32px;height:32px;font-size:14px;}
   #side-panel{max-height:none;background:var(--ui-panel-solid);border-top-color:var(--ui-border);}
 }
 @media (prefers-reduced-motion:reduce){
@@ -936,8 +951,7 @@ setTimeout(function(){
 })();
 </script>
 
-<button id="help-toggle" class="help-toggle" type="button" aria-label="Bölüm seçimi ve kullanım rehberini aç" title="Rehber ve bölümler">?</button>
-<button id="theme-toggle" class="theme-toggle" type="button" aria-label="Gece temasına geç" title="Temayı değiştir">🌙</button>
+<!-- Tema ve rehber düğmeleri .page-title başlık çubuğuna sabitlenmiştir -->
 
 <!-- Giriş Modalı -->
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
@@ -981,7 +995,13 @@ setTimeout(function(){
   </div>
 </div>
 
-<div class="page-title">🔺 Konikler Sanal Laboratuvarı – 3B Kesit ve 2B Analitik İzdüşüm</div>
+<header class="page-title">
+  <span class="page-title-text">🔺 Konikler Sanal Laboratuvarı – 3B Kesit ve 2B Analitik İzdüşüm</span>
+  <div class="title-actions">
+    <button id="help-toggle" class="help-toggle" type="button" aria-label="Bölüm seçimi ve kullanım rehberini aç" title="Rehber ve bölümler">?</button>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Gece temasına geç" title="Temayı değiştir">🌙</button>
+  </div>
+</header>
 
 <canvas id="three-canvas" role="img" aria-label="Kesen düzlemle birlikte etkileşimli çift koni modeli" aria-describedby="hint"></canvas>
 
@@ -1115,6 +1135,7 @@ setTimeout(function(){
 
 <!-- Alt Orta: Aktif Serbest Parametre Laboratuvarı -->
 <div id="free-panel">
+  <div class="fp-drag-handle" id="fp-drag-handle" aria-hidden="true" title="Aşağı sürükleyerek kapatınız"></div>
   <div class="slider-row">
     <div class="fp-header">
       <span>🎚️ Düzlemin Tabanla Açısı (α)</span>
@@ -2069,13 +2090,41 @@ function setMobileToolsOpen(open) {
 }
 
 if (mobileSlidersToggle && freePanelEl) {
-  mobileSlidersToggle.addEventListener('click', (e) => {
-    e.stopPropagation();
-    const collapsed = freePanelEl.classList.toggle('mobile-collapsed');
+  function setSlidersCollapsed(collapsed) {
+    freePanelEl.classList.toggle('mobile-collapsed', collapsed);
     mobileSlidersToggle.setAttribute('aria-expanded', String(!collapsed));
     mobileSlidersToggle.textContent = collapsed ? '🎚️ α/c Göster' : '🎚️ α/c Gizle';
     if (!collapsed) setMobileToolsOpen(false);
+  }
+  mobileSlidersToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setSlidersCollapsed(!freePanelEl.classList.contains('mobile-collapsed'));
   });
+  const fpHandle = document.getElementById('fp-drag-handle');
+  if (fpHandle) {
+    let dragStartY = null, dragDelta = 0;
+    fpHandle.addEventListener('pointerdown', (e) => {
+      if (!window.matchMedia('(max-width: 900px)').matches) return;
+      dragStartY = e.clientY; dragDelta = 0;
+      freePanelEl.style.transition = 'none';
+      try { fpHandle.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    fpHandle.addEventListener('pointermove', (e) => {
+      if (dragStartY === null) return;
+      dragDelta = Math.max(0, e.clientY - dragStartY);
+      freePanelEl.style.transform = `translate(-50%, ${dragDelta}px)`;
+    });
+    const endFpDrag = () => {
+      if (dragStartY === null) return;
+      const shouldCollapse = dragDelta > 36;
+      dragStartY = null;
+      freePanelEl.style.transition = '';
+      freePanelEl.style.transform = '';
+      if (shouldCollapse) setSlidersCollapsed(true);
+    };
+    fpHandle.addEventListener('pointerup', endFpDrag);
+    fpHandle.addEventListener('pointercancel', endFpDrag);
+  }
 }
 
 if (mobileToolsBtn) {
@@ -2198,15 +2247,21 @@ document.getElementById('help-toggle').addEventListener('click', () => {
 });
 applyTheme(currentTheme, false);
 
+let lastPortraitMode = null;
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   const portrait = h > w;
   camera.fov = portrait ? 52 : 45;
-  const desiredDistance = portrait ? 9.2 : 7.8;
-  if (Math.abs(camera.position.length() - desiredDistance) > 0.15) {
+  if (lastPortraitMode !== portrait) {
+    lastPortraitMode = portrait;
+    const desiredDistance = portrait ? 12.4 : 9.0;
+    const targetY = portrait ? -0.75 : -0.22;
+    controls.target.set(0, targetY, 0);
     camera.position.setLength(desiredDistance);
+    controls.update();
   }
   camera.updateProjectionMatrix();
 }

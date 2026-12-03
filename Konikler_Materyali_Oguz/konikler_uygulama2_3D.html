@@ -96,7 +96,7 @@ body { display: flex; flex-direction: column; touch-action: none; }
   .mobile-sheet-bar {
     display: flex; flex-direction: column; align-items: center; gap: 4px;
     padding: 6px 0 5px; margin-bottom: 4px; border-bottom: 1px solid var(--divider);
-    flex-shrink: 0; cursor: pointer;
+    flex-shrink: 0; cursor: grab; touch-action: none; user-select: none;
   }
   .mobile-sheet-grip { width: 44px; height: 4px; border-radius: 999px; background: var(--primary); opacity: .7; }
   .mobile-sheet-row { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -372,8 +372,8 @@ body { display: flex; flex-direction: column; touch-action: none; }
   #cv-shape-chip { top: 44px; }
   #cv-angle { right: 8px; bottom: 8px; }
   #cv-hint { display: none; }
-  .theme-toggle { top: 6px; right: 8px; }
-  .help-toggle { top: 6px; right: 58px; }
+  .theme-toggle { top: 8px; right: 8px; }
+  .help-toggle { top: 8px; right: 48px; }
 }
 
 /* RENKLER.md gündüz/gece teması */
@@ -393,9 +393,9 @@ body { display: flex; flex-direction: column; touch-action: none; }
 .mwarn { background: #FFF5DF; color: #855000; border-color: #855000; }
 .pnav-btn { min-height: 44px; background: var(--surface-soft); color: var(--soft); border-color: var(--divider); }
 .pnav-btn:hover, .pnav-btn.current { background: #E4ECFF; color: #142448; border-color: var(--border); }
-.theme-toggle, .help-toggle { position: fixed; top: 8px; z-index: 1200; min-width: 44px; min-height: 44px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 4px 16px var(--shadow); font-size: 18px; font-weight: 700; cursor: pointer; display: grid; place-items: center; }
-.theme-toggle { right: 12px; }
-.help-toggle { right: 64px; }
+.theme-toggle, .help-toggle { position: fixed; top: 8px; z-index: 1200; min-width: 34px; min-height: 34px; width: 34px; height: 34px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--surface); color: var(--text); box-shadow: 0 2px 8px var(--shadow); font-size: 15px; font-weight: 700; cursor: pointer; display: grid; place-items: center; }
+.theme-toggle { right: 10px; }
+.help-toggle { right: 50px; }
 .theme-toggle:hover, .help-toggle:hover { background: var(--primary); color: #FFFFFF; border-color: var(--primary); }
 :root[data-theme="dark"] .step-note { color: #ABC7FF; }
 :root[data-theme="dark"] #explore-wrap .explore-head, :root[data-theme="dark"] #explore-note { color: #FFD38A; }
@@ -637,13 +637,56 @@ document.getElementById('help-toggle').addEventListener('click', () => {
   const bar = document.getElementById('mobile-sheet-bar');
   const btn = document.getElementById('mobile-sheet-btn');
   if (!panel || !bar || !btn) return;
-  function toggleSheet() {
-    const collapsed = panel.classList.toggle('sheet-collapsed');
+  function setCollapsed(collapsed) {
+    panel.style.height = '';
+    panel.classList.toggle('sheet-collapsed', collapsed);
     btn.setAttribute('aria-expanded', String(!collapsed));
     btn.textContent = collapsed ? 'Açıklamayı aç ↑' : 'Grafiğe dön ↓';
+    if (window.innerWidth <= 767 && typeof controls !== 'undefined') {
+      controls.target.set(0, collapsed ? 0 : -0.9, 0);
+      controls.update();
+    }
   }
-  btn.addEventListener('click', (e) => { e.stopPropagation(); toggleSheet(); });
-  bar.addEventListener('click', toggleSheet);
+  btn.addEventListener('click', (e) => { e.stopPropagation(); setCollapsed(!panel.classList.contains('sheet-collapsed')); });
+
+  let startY = null, startH = 0, dragged = false;
+  bar.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('#mobile-sheet-btn')) return;
+    startY = e.clientY;
+    startH = panel.getBoundingClientRect().height;
+    dragged = false;
+    panel.style.transition = 'none';
+    try { bar.setPointerCapture(e.pointerId); } catch (_) {}
+  });
+  bar.addEventListener('pointermove', (e) => {
+    if (startY === null) return;
+    const dy = e.clientY - startY;
+    if (Math.abs(dy) > 6) dragged = true;
+    if (!dragged) return;
+    const maxH = Math.round(window.innerHeight * 0.82);
+    const nextH = Math.max(58, Math.min(maxH, startH - dy));
+    if (nextH > 72) panel.classList.remove('sheet-collapsed');
+    panel.style.setProperty('height', nextH + 'px', 'important');
+  });
+  const finishDrag = () => {
+    if (startY === null) return;
+    startY = null;
+    panel.style.transition = '';
+    if (!dragged) {
+      setCollapsed(!panel.classList.contains('sheet-collapsed'));
+      return;
+    }
+    const h = panel.getBoundingClientRect().height;
+    if (h < 135) {
+      setCollapsed(true);
+    } else {
+      panel.classList.remove('sheet-collapsed');
+      btn.setAttribute('aria-expanded', 'true');
+      btn.textContent = 'Grafiğe dön ↓';
+    }
+  };
+  bar.addEventListener('pointerup', finishDrag);
+  bar.addEventListener('pointercancel', finishDrag);
 })();
 (function(){
   let trustedParentOrigin = null;
@@ -1283,11 +1326,22 @@ document.getElementById('intro-start').addEventListener('click', () => {
 /* ══════════════════════════════
    RESIZE + RENDER
 ══════════════════════════════ */
+let lastMobilePortrait = null;
 function resize() {
   const w = wrap.clientWidth;
   const h = wrap.clientHeight;
+  if (!w || !h) return;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
+  const isMobilePortrait = window.innerWidth <= 767 && h > w;
+  camera.fov = isMobilePortrait ? 48 : 42;
+  if (lastMobilePortrait !== isMobilePortrait) {
+    lastMobilePortrait = isMobilePortrait;
+    const collapsed = document.getElementById('ui-panel')?.classList.contains('sheet-collapsed');
+    controls.target.set(0, isMobilePortrait && !collapsed ? -0.9 : 0, 0);
+    camera.position.setLength(isMobilePortrait ? 11.8 : 9.4);
+    controls.update();
+  }
   camera.updateProjectionMatrix();
 }
 new ResizeObserver(resize).observe(wrap);
