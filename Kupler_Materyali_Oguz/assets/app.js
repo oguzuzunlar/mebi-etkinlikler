@@ -328,6 +328,9 @@ function renderAntNetInformation(solution,route){
 
 let antPickTarget=0;
 function isAntCustom(){return labState.viewMode==='free'||!!MODULES[activeModuleKey]?.steps[currentStepIdx]?.antCustom;}
+const SUB_DIGITS = ['₀','₁','₂','₃','₄','₅','₆','₇','₈','₉'];
+function toSubscript(n){ return String(n).replace(/\d/g, d => SUB_DIGITS[Number(d)]); }
+
 function antPointText(point,dimensions) {
   if(!point)return 'Henüz seçilmedi';
   const faces=AntSurface.faceNames.filter((_,face)=>Math.abs(point[Math.floor(face/2)]-(face%2)*dimensions[Math.floor(face/2)])<1e-5);
@@ -548,8 +551,7 @@ function renderActiveSceneAndHUD() {
 
     formEl.textContent = `aₙ = ${labState.a1} + (n − 1) × ${labState.d} cm`;
 
-const SUB_DIGITS = ['₀','₁','₂','₃','₄','₅','₆','₇','₈','₉'];
-function toSubscript(n){ return String(n).replace(/\d/g, d => SUB_DIGITS[Number(d)]); }
+    // CoT Güncelle
     document.getElementById('cot-cubes-eq').textContent = `${terms.join(', ')} cm (n = ${labState.nCount})`;
     document.getElementById('cot-param-eq').textContent = `a₁ = ${labState.a1} cm, d = ${labState.d} cm`;
     document.getElementById('cot-ecc-text').textContent = `aₙ = ${labState.a1} + (n−1)·${labState.d} ⇒ a${toSubscript(labState.nCount)} = ${an} cm`;
