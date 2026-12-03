@@ -1,0 +1,56 @@
+/* Decorative turbine vibration & energy rings ambient layer, independent of the assessed simulation. */
+.show-background {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  --wave-rgb: 9, 93, 169;
+  --wave-accent: 217, 119, 6;
+}
+.shell { position: relative; z-index: 1; }
+
+.vib-ring {
+  position: absolute;
+  top: -120px;
+  right: -120px;
+  width: min(56vw, 540px);
+  height: min(56vw, 540px);
+  border-radius: 50%;
+  border: 2px dashed rgba(var(--wave-rgb), .18);
+  animation: vib-spin 28s linear infinite;
+}
+.vib-ring--inner {
+  top: -60px;
+  right: -60px;
+  width: min(40vw, 380px);
+  height: min(40vw, 380px);
+  border-style: solid;
+  border-color: rgba(var(--wave-accent), .14);
+  animation: vib-spin 18s linear infinite reverse;
+}
+.vib-ring--left {
+  top: auto;
+  right: auto;
+  bottom: -140px;
+  left: -140px;
+  width: min(46vw, 420px);
+  height: min(46vw, 420px);
+  border-color: rgba(var(--wave-accent), .15);
+  animation: vib-spin 24s linear infinite reverse;
+}
+
+html[data-theme="dark"] .show-background {
+  --wave-rgb: 83, 184, 255;
+  --wave-accent: 251, 191, 36;
+}
+
+@keyframes vib-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .show-background *, .show-background *::before, .show-background *::after { animation: none !important; }
+}
+@media print { .show-background { display: none; } }

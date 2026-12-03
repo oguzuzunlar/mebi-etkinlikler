@@ -1,0 +1,1170 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>5. Basamak Değerlendirme · Türbin Titreşim Frekansı Kontrolü</title>
+  <style>
+:root {
+  color-scheme: light;
+  --bg: #e9f7ff;
+  --bg-accent: #d8f0ff;
+  --surface: #ffffff;
+  --surface-soft: #f3fbff;
+  --text: #15243b;
+  --muted: #5a6b82;
+  --primary: #095da9;
+  --primary-strong: #1e42c8;
+  --accent: #6131c7;
+  --sin-color: #c92a42;
+  --cos-color: #086788;
+  --line: #8bcbe8;
+  --line-strong: #1689c5;
+  --success: #087b57;
+  --success-bg: #e6f8f1;
+  --danger: #b43743;
+  --danger-bg: #fff0f2;
+  --focus: #ffb21c;
+  --shadow: 0 16px 42px rgba(20, 88, 133, .14);
+  --radius: 22px;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #071522;
+  --bg-accent: #0b2133;
+  --surface: #10273a;
+  --surface-soft: #0c1e2d;
+  --text: #f1f7ff;
+  --muted: #b6c8da;
+  --primary: #53b8ff;
+  --primary-strong: #7d94ff;
+  --accent: #b18bff;
+  --sin-color: #ff758f;
+  --cos-color: #4ea8de;
+  --line: #2e6786;
+  --line-strong: #58bdea;
+  --success: #73e6bb;
+  --success-bg: #123b32;
+  --danger: #ff9ca5;
+  --danger-bg: #43242b;
+  --focus: #ffd166;
+  --shadow: 0 18px 46px rgba(0, 0, 0, .34);
+}
+
+* { box-sizing: border-box; }
+html { min-width: 320px; background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 12% 8%, rgba(27, 173, 229, .12), transparent 28rem),
+    linear-gradient(145deg, var(--bg), var(--bg-accent));
+  font-family: Inter, Aptos, "Segoe UI", Arial, sans-serif;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+button, input { font: inherit; }
+button { color: inherit; }
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.shell { width: calc(100% - 24px); max-width: 1380px; margin: 0 auto; padding: 24px 0 48px; }
+.icon-button {
+  width: 46px; height: 46px; border: 1.5px solid var(--line); border-radius: 14px;
+  background: var(--surface-soft); box-shadow: 0 4px 14px rgba(23, 92, 137, .08);
+  display: grid; place-items: center; cursor: pointer; font-size: 1.15rem; font-weight: 800;
+  color: var(--primary); transition: transform .14s ease, border-color .14s ease, background .14s ease;
+}
+.icon-button:hover { transform: translateY(-1px); border-color: var(--primary); }
+.hero {
+  position: relative; overflow: hidden; background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: 22px; padding: 16px 124px; text-align: center; box-shadow: var(--shadow); margin-bottom: 24px;
+}
+.eyebrow-title {
+  position: relative; margin: 0 0 3px; color: var(--text);
+  font-size: clamp(1.35rem, 2.6vw, 1.7rem); font-weight: 850; letter-spacing: -.01em; line-height: 1.22;
+}
+.eyebrow-title:focus, [tabindex]:focus { outline: none; }
+.level { margin: 0; color: var(--muted); font-size: .98rem; font-weight: 600; line-height: 1.35; }
+.hero-actions {
+  position: absolute; top: 50%; right: 18px; transform: translateY(-50%);
+  display: flex; align-items: center; gap: 10px;
+}
+.guide-button { border-color: #d97706; color: #d97706; background: var(--surface-soft); }
+.guide-button:hover { border-color: #b45309; color: #b45309; }
+.guide-icon-circle {
+  width: 22px; height: 22px; border-radius: 50%; border: 2px solid currentColor;
+  display: grid; place-items: center; font-size: .85rem; font-weight: 850; line-height: 1;
+}
+.theme { color: #29b6f6; border-color: color-mix(in srgb, var(--line) 65%, transparent); }
+html[data-theme="dark"] .guide-button { border-color: #fbbf24; color: #fbbf24; }
+html[data-theme="dark"] .theme { color: #ffd166; }
+
+.exam-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.05fr); gap: 24px; align-items: start; }
+.exam-grid[hidden] { display: none; }
+.context-card, .question-card, .result-screen {
+  background: var(--surface); border: 2px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.context-card { position: sticky; top: 20px; overflow: hidden; }
+.context-copy { padding: 20px 22px; }
+.context-copy h2 { margin: 0 0 10px; color: var(--primary); font-size: 1.36rem; line-height: 1.25; }
+.context-copy p { margin: 0 0 10px; color: var(--text); font-size: 1.01rem; line-height: 1.56; }
+.formula-box {
+  margin: 10px 0 14px; padding: 12px 14px; border-radius: 12px;
+  background: var(--surface-soft); border: 1.5px solid var(--line);
+  display: grid; gap: 6px; font-size: 1.02rem;
+}
+
+.wheel-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.wheel-actions .button { min-height: 44px; padding: 6px 14px; }
+
+.right-column { min-width: 0; }
+.question-card { overflow: hidden; }
+.question-panel[hidden] { display: none; }
+.question-body { padding: 20px 24px 24px; }
+.question-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; color: var(--muted); font-size: 1.02rem; font-weight: 700; }
+.question-number {
+  padding: 4px 12px; border-radius: 8px; color: #fff;
+  background: linear-gradient(100deg, #095da9, #6131c7); font-weight: 750;
+}
+.question-body > p { margin: 0 0 12px; font-size: 1.04rem; line-height: 1.6; }
+.question-stem {
+  display: block; margin: 12px 0 14px; padding: 11px 14px;
+  border-inline-start: 4px solid var(--primary); background: var(--surface-soft);
+  border-radius: 10px; color: var(--text); font-size: 1.08rem; font-weight: 800; line-height: 1.56;
+}
+
+.open-answer-box {
+  margin-top: 16px; padding: 16px 18px; border-radius: 14px;
+  border: 2px solid color-mix(in srgb, var(--line-strong) 75%, transparent);
+  background: var(--surface-soft);
+}
+.open-answer-label {
+  display: block; margin: 10px 0 8px; font-weight: 800; font-size: .98rem; color: var(--primary);
+}
+.open-answer-label:first-child { margin-top: 0; }
+.open-answer-row { display: flex; align-items: center; gap: 10px; }
+.answer-input {
+  width: 100%; min-width: 0; max-width: 320px; min-height: 48px; padding: 10px 14px;
+  border-radius: 12px; border: 2px solid var(--line-strong);
+  background: var(--surface); color: var(--text); font-size: 1.08rem; font-weight: 800;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.answer-input::placeholder { font-size: .98rem; font-weight: 600; }
+.answer-input:focus {
+  outline: none; border-color: var(--primary-strong);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+.answer-input:disabled { opacity: .85; cursor: not-allowed; }
+.answer-input[aria-invalid="true"] { border-color: var(--danger); }
+.open-review-badge {
+  display: inline-block; margin-top: 12px; padding: 6px 12px; border-radius: 8px;
+  font-size: .92rem; font-weight: 800;
+}
+.open-review-badge.ok { background: var(--success-bg); color: var(--success); border: 1.5px solid var(--success); }
+.open-review-badge.err { background: var(--danger-bg); color: var(--danger); border: 1.5px solid var(--danger); }
+.open-review-badge.blank { background: var(--surface); color: var(--muted); border: 1.5px solid var(--line); }
+
+.button {
+  min-height: 46px; border-radius: 13px; padding: 8px 18px;
+  border: 2px solid var(--primary); cursor: pointer; font-weight: 800;
+}
+.button.secondary { background: var(--surface); color: var(--primary); }
+.button.primary {
+  color: #fff; background: linear-gradient(100deg, #095da9, #6131c7);
+  border-color: transparent; box-shadow: 0 6px 16px rgba(74, 67, 223, .22);
+}
+.button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+#inputFeedback { margin: 0 24px 8px; color: var(--danger); font-weight: 700; }
+#inputFeedback:empty { display: none; }
+
+.question-nav {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center; gap: 6px; padding: 12px clamp(12px, 2vw, 24px) 18px;
+  border-top: 1px solid var(--line);
+}
+.question-nav .button { width: auto; min-height: 44px; padding: 8px 14px; font-size: 1.02rem; }
+.question-nav .button[hidden] { display: none; }
+#previousQuestion { justify-self: start; }
+#previousQuestion:disabled { visibility: hidden; }
+#nextQuestion, #finishButton, #returnToResultsBtn { justify-self: end; }
+.question-dots { display: flex; gap: 4px; }
+.question-dot {
+  display: grid; place-items: center; width: 38px; height: 44px;
+  padding: 0; border: 0; border-radius: 8px; background: transparent; cursor: pointer;
+}
+.question-dot::before { content: ""; width: 11px; height: 11px; border-radius: 50%; border: 2px solid var(--muted); }
+.question-dot.answered::before { background: var(--muted); }
+.question-dot[aria-current="step"]::before {
+  border-color: var(--primary); background: var(--primary);
+  outline: 2px solid var(--primary); outline-offset: 2px;
+}
+
+.result-screen { display: none; width: min(880px, 100%); margin: 0 auto; padding: 26px 28px; }
+.result-screen.show { display: flex; flex-direction: column; gap: 20px; }
+.result-heading { margin: 0; text-align: center; color: var(--primary-strong); font-size: clamp(1.35rem, 3.5vw, 1.9rem); }
+.result-score { white-space: nowrap; color: var(--accent); }
+.result-top-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; }
+.result-breakdown { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.result-item {
+  padding: 20px 22px; border: 1.5px solid var(--line-strong);
+  border-radius: 18px; background: var(--surface-soft);
+}
+.result-item-head {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: 10px; padding-bottom: 12px; margin-bottom: 14px; border-bottom: 1px solid var(--line);
+}
+.result-item-head h3 { margin: 0; color: var(--primary); font-size: 1.22rem; font-weight: 850; }
+.result-score-pill {
+  padding: 4px 12px; border-radius: 999px; font-size: .95rem; font-weight: 800;
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface)); color: var(--primary);
+}
+.stmt-card {
+  padding: 12px 14px; border-radius: 13px; background: var(--surface);
+  border: 1.5px solid var(--line); border-inline-start-width: 5px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px;
+}
+.stmt-card.is-ok { border-inline-start-color: var(--success); }
+.stmt-card.is-err { border-inline-start-color: var(--danger); }
+.stmt-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.stmt-title { overflow-wrap: anywhere; font-weight: 800; font-size: .98rem; color: var(--text); }
+.stmt-badges { display: flex; flex-wrap: wrap; gap: 6px; font-size: .84rem; font-weight: 750; }
+.badge-pill { padding: 2px 9px; border-radius: 6px; }
+.badge-true { background: var(--success-bg); color: var(--success); }
+.badge-user-ok { background: var(--success-bg); color: var(--success); border: 1px solid var(--success); }
+.badge-user-err { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+.solution-steps { margin: 10px 0 0; padding-left: 18px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.solution-steps li { overflow: visible; overflow-wrap: anywhere; color: var(--text); font-size: .98rem; line-height: 1.62; }
+.solution-figure { margin: 12px 0 4px; padding: 10px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface-soft); display: flex; justify-content: center; }
+.solution-figure svg { width: 100%; max-width: 520px; height: auto; display: block; }
+
+dialog.modal {
+  position: relative; width: min(640px, calc(100% - 24px)); max-height: 88dvh; overflow: auto;
+  color: var(--text); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 26px; padding: 30px 32px 28px; box-shadow: 0 28px 80px rgba(4, 27, 54, .38);
+}
+dialog.modal::backdrop { background: rgba(15, 29, 48, 0.62); }
+.intro-modal-header { position: relative; text-align: center; padding: 0 44px; margin-bottom: 18px; }
+.intro-modal-header h2 {
+  margin: 0 0 6px; color: var(--text); font-size: clamp(1.45rem, 3vw, 1.85rem); font-weight: 850; letter-spacing: -.01em;
+}
+.intro-subtitle { margin: 0; color: var(--muted); font-size: 1.05rem; font-weight: 600; }
+.intro-modal-header .theme {
+  position: absolute; top: -4px; right: 0; width: 42px; height: 42px;
+  border-radius: 50%; background: var(--surface-soft); border: 1px solid var(--line);
+  color: #2daae1; font-size: 1.2rem; box-shadow: 0 4px 14px rgba(45, 170, 225, .18);
+}
+.intro-lead { margin: 0 0 14px; font-size: 1.06rem; color: var(--text); font-weight: 500; }
+.intro-list {
+  margin: 0 0 24px; padding-inline-start: 22px; display: grid; gap: 12px;
+  font-size: 1.04rem; line-height: 1.55; color: var(--text);
+}
+.start-primary-btn, .show-answers-btn {
+  display: block; width: 100%; min-height: 52px; border: 0; border-radius: 14px;
+  color: #ffffff; background: linear-gradient(100deg, #095da9, #6131c7);
+  font-size: 1.15rem; font-weight: 850; letter-spacing: .01em;
+  cursor: pointer; box-shadow: 0 8px 22px rgba(74, 67, 223, .26);
+  transition: transform .14s ease, filter .14s ease;
+}
+.start-primary-btn:hover, .show-answers-btn:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
+dialog.result-summary-modal {
+  width: min(560px, calc(100% - 24px)); padding: 36px 28px 26px;
+  border: 2px solid var(--line-strong); border-radius: 26px; background: var(--surface);
+  box-shadow: 0 28px 80px rgba(4, 27, 54, .42);
+}
+.result-modal-close {
+  position: absolute; top: 14px; right: 14px; width: 36px; height: 36px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: var(--surface-soft); color: var(--muted);
+  font-size: 1.25rem; font-weight: 800; display: grid; place-items: center; cursor: pointer;
+}
+.result-modal-close:hover { border-color: var(--primary); color: var(--primary); }
+.result-score-banner {
+  margin: 10px 0 20px; padding: 14px 18px; border: 2px solid var(--line-strong);
+  border-radius: 16px; background: var(--surface-soft); text-align: center;
+}
+.result-score-banner h2 {
+  margin: 0; color: var(--text); font-size: clamp(1.35rem, 2.8vw, 1.75rem); font-weight: 850; line-height: 1.3;
+}
+.result-stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+.stat-box {
+  padding: 16px 10px; border-radius: 16px; text-align: center;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+}
+.stat-box .stat-num { font-size: 2rem; font-weight: 900; line-height: 1.1; }
+.stat-box .stat-label { font-size: .92rem; font-weight: 800; letter-spacing: .03em; }
+.stat-box.stat-correct { background: var(--success-bg); border: 1.5px solid var(--success); color: var(--success); }
+.stat-box.stat-wrong { background: var(--danger-bg); border: 1.5px solid var(--danger); color: var(--danger); }
+.stat-box.stat-partial { background: var(--surface-soft); border: 1.5px solid var(--line-strong); color: var(--primary); }
+.stat-box.stat-blank { background: var(--surface-soft); border: 1.5px solid var(--line); color: var(--muted); }
+.result-modal-divider { height: 1px; background: var(--line); border: 0; margin: 0 0 18px; opacity: .55; }
+
+math { font-weight: 400; font-style: normal !important; font-synthesis: none; white-space: nowrap; }
+math * { font-weight: 400; font-style: normal !important; font-synthesis: none; }
+math mn, math mi, math mtext { font-family: Inter, Aptos, "Segoe UI", Arial, sans-serif; }
+em, i, cite, dfn, var, address { font-style: normal !important; }
+
+.context-copy > p:not(.context-instruction), .question-body > p { font-weight: 400; }
+.question-stem math, .question-stem math * { font-weight: 800; }
+.mcq-list { display: grid; gap: 10px; margin-top: 14px; }
+.mcq-option { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px; border-radius: 13px; border: 2px solid var(--line); background: var(--surface-soft); cursor: pointer; font-size: .98rem; line-height: 1.5; transition: border-color .14s ease, background .14s ease; }
+.mcq-option:hover { border-color: var(--primary); }
+.mcq-option input[type="radio"] { margin-top: 4px; accent-color: var(--primary); flex-shrink: 0; width: 18px; height: 18px; }
+.mcq-option:has(input:checked) { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 10%, var(--surface)); }
+.mcq-option:has(input:disabled) { cursor: not-allowed; opacity: .88; }
+.mcq-letter { font-weight: 850; color: var(--primary); min-width: 22px; }
+
+@media (max-width: 900px) {
+  .exam-grid { grid-template-columns: 1fr; }
+  .context-card { position: static; }
+}
+@media (max-width: 640px) {
+  .shell { width: calc(100% - 16px); padding-top: 10px; }
+  .hero { padding: 16px 14px 66px; }
+  .hero-actions { top: auto; bottom: 12px; right: 50%; transform: translateX(50%); }
+  .question-body { padding: 16px 14px 18px; }
+  dialog.modal { padding: 22px 18px 20px; }
+}
+@media (max-width: 520px) {
+  .result-stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .result-screen { padding: 18px 10px; }
+  .result-item { padding: 14px 12px; }
+  .question-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .question-dots { grid-row: 1; grid-column: 1 / -1; justify-content: center; }
+  .question-nav .button { font-size: .95rem; white-space: normal; }
+  #nextQuestion, #finishButton, #returnToResultsBtn { grid-column: 2; }
+  #previousQuestion { grid-column: 1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+  </style>
+  <link rel="stylesheet" href="spotlight-simulation.css?v=20261204-13">
+  <link rel="stylesheet" href="mini-keyboard.css?v=20261204-13">
+  <link rel="stylesheet" href="show-background.css?v=20261204-13">
+</head>
+<body>
+<div class="show-background" aria-hidden="true">
+  <div class="vib-ring"></div>
+  <div class="vib-ring vib-ring--inner"></div>
+  <div class="vib-ring vib-ring--left"></div>
+</div>
+
+<main class="shell">
+  <header class="hero">
+    <h1 class="eyebrow-title">5. Basamak Değerlendirme</h1>
+    <p class="level">Trigonometrik Fonksiyonlarla İfade Edilebilen Denklemler İçeren Problemler</p>
+    <div class="hero-actions">
+      <button class="icon-button guide-button" id="openGuide" type="button" aria-haspopup="dialog" aria-label="Yönergeyi aç">
+        <span class="guide-icon-circle" aria-hidden="true">?</span>
+      </button>
+      <button class="icon-button theme" type="button" aria-label="Gece temasına geç">🌙</button>
+    </div>
+  </header>
+
+  <div id="examGrid" class="exam-grid">
+    <section class="context-card" aria-labelledby="contextTitle">
+      <div class="context-copy">
+        <h2 id="contextTitle">Türbin Titreşim Frekansı Kontrolü</h2>
+        <p>Bir enerji santralindeki A ve B türbinlerinin titreşim sensörleri, aynı anda başlatılan bir test sürecinde zamana bağlı değişen titreşim frekanslarını kaydetmektedir. Geçen zaman t (saniye, t≥0) olmak üzere iki türbinin Hertz (Hz) cinsinden titreşim frekansı fonksiyonları aşağıda verilmiştir:</p>
+        <div class="formula-box">
+          <div><strong>A türbini:</strong> <math><mi mathvariant="normal">f</mi><mo lspace="0" rspace="0">(</mo><mi mathvariant="normal">t</mi><mo lspace="0" rspace="0">)</mo><mo lspace="0.12em" rspace="0.12em">=</mo><mn>200</mn><mo lspace="0.1em" rspace="0.1em">+</mo><mn>80</mn><mi mathvariant="normal">cos</mi><mo lspace="0" rspace="0">(</mo><mfrac><mrow><mi mathvariant="normal">π</mi><mi mathvariant="normal">t</mi></mrow><mn>6</mn></mfrac><mo lspace="0" rspace="0">)</mo></math></div>
+          <div><strong>B türbini:</strong> <math><mi mathvariant="normal">g</mi><mo lspace="0" rspace="0">(</mo><mi mathvariant="normal">t</mi><mo lspace="0" rspace="0">)</mo><mo lspace="0.12em" rspace="0.12em">=</mo><mn>200</mn><mo lspace="0.1em" rspace="0.1em">+</mo><mn>80</mn><mi mathvariant="normal">sin</mi><mo lspace="0" rspace="0">(</mo><mfrac><mrow><mi mathvariant="normal">π</mi><mi mathvariant="normal">t</mi></mrow><mn>12</mn></mfrac><mo lspace="0" rspace="0">)</mo></math></div>
+        </div>
+        <canvas id="spotCanvas" width="640" height="400" role="img" aria-label="A ve B türbinlerinin rotorları ile titreşim frekansı değişimlerinin canlı dalga monitörü."></canvas>
+        <p class="spot-caption">Türbin rotorları ve canlı titreşim frekansı monitörü:</p>
+        <ul class="spot-defs">
+          <li><strong>f(t) (turuncu düz çizgi):</strong> A türbininin titreşim frekansı (periyot: 12 sn)</li>
+          <li><strong>g(t) (mavi kesikli çizgi):</strong> B türbininin titreşim frekansı (periyot: 24 sn)</li>
+        </ul>
+        <div class="spot-legend"><span>A türbini · f(t)</span><span id="spotSecondLegend">B türbini · g(t)</span></div>
+        <p id="spotStatus" class="spot-status">Simülasyon temsili hızda oynatılmaktadır.</p>
+        <div class="wheel-actions">
+          <button type="button" class="button primary" id="spotPlay">Duraklat</button>
+          <button type="button" class="button secondary" id="spotReset">Başa dön</button>
+        </div>
+        <p class="context-instruction"><strong>Buna göre aşağıdaki soruları cevaplayınız.</strong></p>
+      </div>
+    </section>
+
+    <div class="right-column">
+      <form class="question-card" id="examForm" novalidate>
+
+        <section class="question-panel question-body" id="question1" hidden aria-labelledby="stem1">
+          <div class="question-meta">
+            <span class="question-number">Soru 1</span>
+            <span>10 puan</span>
+          </div>
+          <p>A ve B türbinlerinin aynı anda eşit titreşim frekansına ulaştığı anlarda titreşim çakışması oluşmaktadır.</p>
+          <h2 class="question-stem" tabindex="-1" id="stem1">Buna göre test başlatıldıktan sonra (t&gt;0) iki türbinin titreşim frekansları ikinci kez kaçıncı saniyede eşit olur?</h2>
+          <div class="open-answer-box">
+            <label class="open-answer-label" for="input_q1">Cevabınız (sn)</label>
+            <div class="open-answer-row">
+              <input class="answer-input" id="input_q1" name="q1" type="text" inputmode="decimal" autocomplete="off" placeholder="Sayısal değer giriniz">
+            </div>
+            <div id="review_q1"></div>
+          </div>
+        </section>
+
+        <section class="question-panel question-body" id="question2" hidden aria-labelledby="stem2">
+          <div class="question-meta">
+            <span class="question-number">Soru 2</span>
+            <span>12 puan</span>
+          </div>
+          <p>B türbininde titreşim frekansı 160 Hz ve altına düştüğünde sistem güvenli çalışma bandına geçmektedir.</p>
+          <h2 class="question-stem" tabindex="-1" id="stem2">Buna göre ilk 24 saniyede (0≤t≤24) B türbininin güvenli çalışma bandına girdiği ve bu banttan çıktığı anları yazınız. B türbini bu bantta toplam kaç saniye kalır?</h2>
+          <div class="open-answer-box">
+            <label class="open-answer-label" for="input_q2_times">Giriş ve çıkış anları (saniye) — 9 puan</label>
+            <div class="open-answer-row">
+              <input class="answer-input" id="input_q2_times" name="q2_times" type="text" autocomplete="off" placeholder="Noktalı virgülle ayırınız">
+            </div>
+            <label class="open-answer-label" for="input_q2">Bantta kalış süresi (saniye) — 3 puan</label>
+            <div class="open-answer-row">
+              <input class="answer-input" id="input_q2" name="q2" type="text" inputmode="decimal" autocomplete="off" placeholder="Sayısal değer giriniz">
+            </div>
+            <div id="review_q2"></div>
+          </div>
+        </section>
+
+        <section class="question-panel question-body" id="question3" hidden aria-labelledby="stem3">
+          <div class="question-meta">
+            <span class="question-number">Soru 3</span>
+            <span>8 puan</span>
+          </div>
+          <p>A türbininin titreşim frekansı fonksiyonu sabit tutulurken, B türbininin periyodu 24 saniyeden 12 saniyeye düşürülerek yeni fonksiyon <math><msub><mi mathvariant="normal">g</mi><mtext>yeni</mtext></msub><mo lspace="0" rspace="0">(</mo><mi mathvariant="normal">t</mi><mo lspace="0" rspace="0">)</mo><mo lspace="0.1em" rspace="0.1em">=</mo><mn>200</mn><mo lspace="0.1em" rspace="0.1em">+</mo><mn>80</mn><mi mathvariant="normal">sin</mi><mo lspace="0" rspace="0">(</mo><mfrac><mrow><mi mathvariant="normal">π</mi><mi mathvariant="normal">t</mi></mrow><mn>6</mn></mfrac><mo lspace="0" rspace="0">)</mo></math> şeklinde tanımlanıyor.</p>
+          <h2 class="question-stem" tabindex="-1" id="stem3">Buna göre 0≤t≤24 aralığında iki türbinin titreşim frekanslarının eşitlendiği toplam an sayısı ve bu sayının başlangıçtaki duruma göre değişimi hakkında aşağıdaki çıkarımlardan hangisi doğrudur?</h2>
+          <div class="mcq-list" role="radiogroup" aria-labelledby="stem3">
+            <label class="mcq-option"><input type="radio" name="q3" value="A"><span class="mcq-letter">A)</span><span>Toplam 2 kez eşitlenir; başlangıçtaki duruma göre azalır.</span></label>
+            <label class="mcq-option"><input type="radio" name="q3" value="B"><span class="mcq-letter">B)</span><span>Toplam 3 kez eşitlenir; başlangıçtaki durumla aynı kalır.</span></label>
+            <label class="mcq-option"><input type="radio" name="q3" value="C"><span class="mcq-letter">C)</span><span>Toplam 6 kez eşitlenir; başlangıçtaki duruma göre iki katına çıkar.</span></label>
+            <label class="mcq-option"><input type="radio" name="q3" value="D"><span class="mcq-letter">D)</span><span>Toplam 4 kez eşitlenir; başlangıçtaki duruma göre 1 artar.</span></label>
+            <label class="mcq-option"><input type="radio" name="q3" value="E"><span class="mcq-letter">E)</span><span>Toplam 8 kez eşitlenir; başlangıçtaki duruma göre 5 artar.</span></label>
+          </div>
+          <div id="review_q3"></div>
+        </section>
+
+        <p id="inputFeedback" role="status"></p>
+
+        <nav class="question-nav" aria-label="Soru geçişleri">
+          <button id="previousQuestion" class="button secondary" type="button" disabled><span aria-hidden="true">‹</span> Geri</button>
+          <div class="question-dots">
+            <button class="question-dot" type="button" aria-controls="question1" aria-label="Soru 1"></button>
+            <button class="question-dot" type="button" aria-controls="question2" aria-label="Soru 2"></button>
+            <button class="question-dot" type="button" aria-controls="question3" aria-label="Soru 3"></button>
+          </div>
+          <button id="nextQuestion" class="button secondary" type="button">İleri <span aria-hidden="true">›</span></button>
+          <button id="finishButton" class="button primary" type="submit" hidden>Bitir</button>
+          <button id="returnToResultsBtn" class="button primary" type="button" hidden>Cevap Sayfasına Dön</button>
+        </nav>
+      </form>
+    </div>
+  </div>
+
+  <section id="resultScreen" class="result-screen" aria-labelledby="resultHeading">
+    <h2 class="result-heading" id="resultHeading" tabindex="-1">Değerlendirme tamamlandı · <span class="result-score" id="scoreText"></span></h2>
+    <div class="result-top-actions">
+      <button id="backToQuestionsBtn" class="button secondary" type="button">Sorulara Dön</button>
+    </div>
+    <div id="resultBreakdown" class="result-breakdown"></div>
+  </section>
+</main>
+
+<dialog id="intro" class="modal" aria-labelledby="introTitle">
+  <div class="intro-modal-header">
+    <h2 id="introTitle" tabindex="-1">5. Basamak Değerlendirme</h2>
+    <p class="intro-subtitle">Trigonometrik Fonksiyonlarla İfade Edilebilen Denklemler İçeren Problemler</p>
+    <button class="icon-button theme" type="button" aria-label="Gece temasına geç">🌙</button>
+  </div>
+  <p class="intro-lead">Soruları cevaplamadan önce aşağıdaki yönergeleri dikkatlice okuyunuz.</p>
+  <ul class="intro-list">
+    <li>Değerlendirmede toplam <strong>30 puan</strong> değerinde <strong>3 soru</strong> (2 açık uçlu, 1 çıkarım değerlendirme) vardır.</li>
+    <li>Açık uçlu yanıtlarınızı ilgili kutulara sayısal olarak yazınız; simülasyon yalnız dalgaları gösteren temsili bir animasyondur.</li>
+    <li>Boş yanıtlar 0 puan alır; Bitir düğmesi yanıtlarınızı ve puanınızı kilitler.</li>
+    <li><strong>?</strong> simgesine tıklayarak bu yönergeyi istediğiniz zaman tekrar açabilirsiniz.</li>
+    <li>🌙 simgesiyle gündüz ve gece modu arasında geçiş yapabilirsiniz.</li>
+  </ul>
+  <button id="start" class="start-primary-btn" type="button">Başlat</button>
+</dialog>
+
+<dialog id="resultSummaryModal" class="modal result-summary-modal" aria-labelledby="summaryModalTitle">
+  <button id="closeResultModal" class="result-modal-close" type="button" aria-label="Kapat">×</button>
+  <div class="result-score-banner">
+    <h2 id="summaryModalTitle" tabindex="-1">5. Basamak Değerlendirme<br>Sonucunuz: <span id="modalScoreValue">0</span> Puan</h2>
+  </div>
+  <div class="result-stats-grid">
+    <div class="stat-box stat-correct">
+      <span class="stat-num" id="statCorrectCount">0</span>
+      <span class="stat-label">DOĞRU</span>
+    </div>
+    <div class="stat-box stat-partial">
+      <span class="stat-num" id="statPartialCount">0</span>
+      <span class="stat-label">KISMİ</span>
+    </div>
+    <div class="stat-box stat-wrong">
+      <span class="stat-num" id="statWrongCount">0</span>
+      <span class="stat-label">YANLIŞ</span>
+    </div>
+    <div class="stat-box stat-blank">
+      <span class="stat-num" id="statBlankCount">0</span>
+      <span class="stat-label">BOŞ</span>
+    </div>
+  </div>
+  <hr class="result-modal-divider">
+  <button id="showAnswersBtn" class="show-answers-btn" type="button">Cevapları Göster</button>
+</dialog>
+
+<script>
+function buildWavePath(fn, x0, x1, yMid, yScale, steps = 120) {
+  let d = '';
+  for (let i = 0; i <= steps; i++) {
+    const t = (i / steps) * 24;
+    const x = x0 + (i / steps) * (x1 - x0);
+    const y = yMid - ((fn(t) - 200) / 80) * yScale;
+    d += (i === 0 ? 'M' : 'L') + x.toFixed(1) + ' ' + y.toFixed(1) + ' ';
+  }
+  return d;
+}
+
+const pathF = buildWavePath(t => 200 + 80 * Math.cos(Math.PI * t / 6), 54, 486, 102, 56);
+const pathG = buildWavePath(t => 200 + 80 * Math.sin(Math.PI * t / 12), 54, 486, 102, 56);
+const pathGNew = buildWavePath(t => 200 + 80 * Math.sin(Math.PI * t / 6), 54, 486, 102, 56);
+
+const exam = [
+  {
+    "name": "q1",
+    "id": 1,
+    "points": 10,
+    "answer": 10,
+    "unit": "sn",
+    "svg": `<svg viewBox="0 0 520 225" role="img" aria-label="Soru 1 çözümü: f(t) ve g(t) grafiklerinin t=2, t=10 ve t=18 saniyelerdeki kesişimleri">
+      <rect x="4" y="4" width="512" height="217" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>
+      <line x1="54" y1="46" x2="486" y2="46" stroke="var(--line)" stroke-width="0.9"/>
+      <line x1="54" y1="102" x2="486" y2="102" stroke="var(--line)" stroke-width="1.1" stroke-dasharray="5 4"/>
+      <line x1="54" y1="158" x2="486" y2="158" stroke="var(--line)" stroke-width="0.9"/>
+      <line x1="54" y1="24" x2="54" y2="174" stroke="var(--text)" stroke-width="1.5"/>
+      <line x1="50" y1="170" x2="494" y2="170" stroke="var(--text)" stroke-width="1.5"/>
+      <text x="48" y="50" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="end">280</text>
+      <text x="48" y="106" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="end">200</text>
+      <text x="48" y="162" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="end">120</text>
+      <path d="${pathF}" fill="none" stroke="#d97706" stroke-width="2.4"/>
+      <path d="${pathG}" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="6 4"/>
+      <circle cx="90" cy="74" r="4.8" fill="#087b57"/>
+      <circle cx="234" cy="74" r="6" fill="#d9264b" stroke="var(--surface)" stroke-width="1.6"/>
+      <circle cx="378" cy="158" r="4.8" fill="#087b57"/>
+      <line x1="234" y1="74" x2="234" y2="170" stroke="#d9264b" stroke-width="1.3" stroke-dasharray="4 3"/>
+      <text x="90" y="63" font-size="11" font-weight="800" fill="#087b57" text-anchor="middle">1. (t=2)</text>
+      <text x="234" y="61" font-size="12" font-weight="800" fill="#d9264b" text-anchor="middle">2. kesişim: t=10 sn</text>
+      <text x="378" y="148" font-size="11" font-weight="800" fill="#087b57" text-anchor="middle">3. (t=18)</text>
+      <text x="54" y="185" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle">0</text>
+      <text x="162" y="185" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="middle">6</text>
+      <text x="234" y="185" font-size="11.5" font-weight="800" fill="#d9264b" text-anchor="middle">10</text>
+      <text x="270" y="185" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="middle">12</text>
+      <text x="378" y="185" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="middle">18</text>
+      <text x="486" y="185" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle">24 sn</text>
+      <rect x="44" y="193" width="432" height="23" rx="7" fill="var(--surface-soft)" stroke="var(--line)"/>
+      <text x="260" y="209" font-size="11.5" font-weight="700" fill="var(--text)" text-anchor="middle">cos(πt/6)=sin(πt/12)  ⇒  t=2, 10, 18 sn (ikinci kez: 10 sn)</text>
+    </svg>`,
+    "exp": [
+      "Titreşim frekanslarının eşit olması için <math><mn>200</mn><mo lspace='0.1em' rspace='0.1em'>+</mo><mn>80</mn><mi mathvariant='normal'>cos</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo lspace='0.1em' rspace='0.1em'>=</mo><mn>200</mn><mo lspace='0.1em' rspace='0.1em'>+</mo><mn>80</mn><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>12</mn></mfrac><mo lspace='0' rspace='0'>)</mo></math>, yani <math><mi mathvariant='normal'>cos</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo lspace='0.1em' rspace='0.1em'>=</mo><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>12</mn></mfrac><mo lspace='0' rspace='0'>)</mo></math> denklemi kurulur.",
+      "Tümler açı dönüşümüyle <math><mi mathvariant='normal'>cos</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo lspace='0.1em' rspace='0.1em'>=</mo><mi mathvariant='normal'>cos</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mi mathvariant='normal'>π</mi><mn>2</mn></mfrac><mo lspace='0.08em' rspace='0.08em'>−</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>12</mn></mfrac><mo lspace='0' rspace='0'>)</mo></math> yazılır.",
+      "1. dal: <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0.1em' rspace='0.1em'>=</mo><mfrac><mi mathvariant='normal'>π</mi><mn>2</mn></mfrac><mo lspace='0.08em' rspace='0.08em'>−</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>12</mn></mfrac><mo lspace='0.08em' rspace='0.08em'>+</mo><mn>2</mn><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi><mo lspace='0.15em' rspace='0.15em'>⇒</mo><mi mathvariant='normal'>t</mi><mo lspace='0.1em' rspace='0.1em'>=</mo><mn>2</mn><mo lspace='0.08em' rspace='0.08em'>+</mo><mn>8</mn><mi mathvariant='normal'>k</mi></math> (k∈ℤ) olup pozitif kökler t=2, 10, 18, ... saniyeleridir.",
+      "2. dal: <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0.1em' rspace='0.1em'>=</mo><mo lspace='0' rspace='0'>−</mo><mfrac><mi mathvariant='normal'>π</mi><mn>2</mn></mfrac><mo lspace='0.08em' rspace='0.08em'>+</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>12</mn></mfrac><mo lspace='0.08em' rspace='0.08em'>+</mo><mn>2</mn><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi><mo lspace='0.15em' rspace='0.15em'>⇒</mo><mi mathvariant='normal'>t</mi><mo lspace='0.1em' rspace='0.1em'>=</mo><mo lspace='0' rspace='0'>−</mo><mn>6</mn><mo lspace='0.08em' rspace='0.08em'>+</mo><mn>24</mn><mi mathvariant='normal'>k</mi></math> olup pozitif kökler t=18, 42, ... saniyeleridir.",
+      "Tüm pozitif kökler sıralandığında (t=2, 10, 18, ...) iki türbinin titreşim frekansları ikinci kez 10. saniyede eşit olur."
+    ]
+  },
+  {
+    "name": "q2",
+    "id": 2,
+    "points": 12,
+    "answer": 8,
+    "unit": "sn",
+    "times": {
+      "name": "q2_times",
+      "answer": [14, 22],
+      "points": 9
+    },
+    "svg": `<svg viewBox="0 0 520 225" role="img" aria-label="Soru 2 çözümü: g(t) grafiğinin 160 Hz ve altında kaldığı [14,22] saniye aralığı">
+      <rect x="4" y="4" width="512" height="217" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>
+      <line x1="54" y1="46" x2="486" y2="46" stroke="var(--line)" stroke-width="0.9"/>
+      <line x1="54" y1="102" x2="486" y2="102" stroke="var(--line)" stroke-width="1.1" stroke-dasharray="5 4"/>
+      <line x1="54" y1="158" x2="486" y2="158" stroke="var(--line)" stroke-width="0.9"/>
+      <rect x="306" y="130" width="144" height="40" fill="#087b57" fill-opacity="0.14"/>
+      <line x1="54" y1="130" x2="486" y2="130" stroke="#087b57" stroke-width="1.8" stroke-dasharray="6 4"/>
+      <line x1="54" y1="24" x2="54" y2="174" stroke="var(--text)" stroke-width="1.5"/>
+      <line x1="50" y1="170" x2="494" y2="170" stroke="var(--text)" stroke-width="1.5"/>
+      <text x="48" y="50" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="end">280</text>
+      <text x="48" y="106" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="end">200</text>
+      <text x="48" y="134" font-size="11.5" font-weight="800" fill="#087b57" text-anchor="end">160</text>
+      <text x="48" y="162" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="end">120</text>
+      <path d="${pathG}" fill="none" stroke="#0284c7" stroke-width="2.6"/>
+      <line x1="306" y1="130" x2="306" y2="170" stroke="#087b57" stroke-width="1.4" stroke-dasharray="3 3"/>
+      <line x1="450" y1="130" x2="450" y2="170" stroke="#087b57" stroke-width="1.4" stroke-dasharray="3 3"/>
+      <circle cx="306" cy="130" r="5.2" fill="#087b57"/>
+      <circle cx="450" cy="130" r="5.2" fill="#087b57"/>
+      <text x="378" y="123" font-size="11.5" font-weight="800" fill="#087b57" text-anchor="middle">g(t)≤160 Hz (8 sn)</text>
+      <text x="54" y="185" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle">0</text>
+      <text x="270" y="185" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="middle">12</text>
+      <text x="306" y="185" font-size="11.5" font-weight="800" fill="#087b57" text-anchor="middle">14</text>
+      <text x="450" y="185" font-size="11.5" font-weight="800" fill="#087b57" text-anchor="middle">22</text>
+      <text x="486" y="185" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle">24 sn</text>
+      <rect x="44" y="193" width="432" height="23" rx="7" fill="var(--surface-soft)" stroke="var(--line)"/>
+      <text x="260" y="209" font-size="11.5" font-weight="700" fill="var(--text)" text-anchor="middle">sin(πt/12)≤−1/2  ⇒  14≤t≤22 sn  ·  Süre: 22−14=8 sn</text>
+    </svg>`,
+    "exp": [
+      "Güvenli çalışma bandı koşulu <math><mn>200</mn><mo lspace='0.1em' rspace='0.1em'>+</mo><mn>80</mn><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>12</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo lspace='0.1em' rspace='0.1em'>≤</mo><mn>160</mn></math> olup sadeleştirildiğinde <math><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>12</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo lspace='0.1em' rspace='0.1em'>≤</mo><mo lspace='0' rspace='0'>−</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math> elde edilir.",
+      "0≤t≤24 aralığında <math><mn>0</mn><mo lspace='0.1em' rspace='0.1em'>≤</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>12</mn></mfrac><mo lspace='0.1em' rspace='0.1em'>≤</mo><mn>2</mn><mi mathvariant='normal'>π</mi></math> olduğundan eşitsizlik <math><mfrac><mrow><mn>7</mn><mi mathvariant='normal'>π</mi></mrow><mn>6</mn></mfrac><mo lspace='0.1em' rspace='0.1em'>≤</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>12</mn></mfrac><mo lspace='0.1em' rspace='0.1em'>≤</mo><mfrac><mrow><mn>11</mn><mi mathvariant='normal'>π</mi></mrow><mn>6</mn></mfrac></math> aralığında sağlanır.",
+      "Buradan 14≤t≤22 bulunur; B türbini 14. saniyede güvenli çalışma bandına girer, 22. saniyede çıkar ve bu bantta toplam 22−14=8 saniye kalır."
+    ]
+  },
+  {
+    "name": "q3",
+    "id": 3,
+    "type": "mcq",
+    "points": 8,
+    "answer": "D",
+    "unit": "",
+    "svg": `<svg viewBox="0 0 520 225" role="img" aria-label="Soru 3 çözümü: f(t) ve g_yeni(t) grafiklerinin 0 ile 24 saniye arasındaki 4 kesişim noktası">
+      <rect x="4" y="4" width="512" height="217" rx="12" fill="var(--surface)" stroke="var(--line)" stroke-width="1.2"/>
+      <line x1="54" y1="46" x2="486" y2="46" stroke="var(--line)" stroke-width="0.9"/>
+      <line x1="54" y1="102" x2="486" y2="102" stroke="var(--line)" stroke-width="1.1" stroke-dasharray="5 4"/>
+      <line x1="54" y1="158" x2="486" y2="158" stroke="var(--line)" stroke-width="0.9"/>
+      <line x1="54" y1="24" x2="54" y2="174" stroke="var(--text)" stroke-width="1.5"/>
+      <line x1="50" y1="170" x2="494" y2="170" stroke="var(--text)" stroke-width="1.5"/>
+      <text x="48" y="50" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="end">280</text>
+      <text x="48" y="106" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="end">200</text>
+      <text x="48" y="162" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="end">120</text>
+      <path d="${pathF}" fill="none" stroke="#d97706" stroke-width="2.4"/>
+      <path d="${pathGNew}" fill="none" stroke="#0284c7" stroke-width="2.4" stroke-dasharray="6 4"/>
+      <circle cx="81" cy="62.4" r="5" fill="#087b57" stroke="var(--surface)" stroke-width="1.4"/>
+      <circle cx="189" cy="141.6" r="5" fill="#087b57" stroke="var(--surface)" stroke-width="1.4"/>
+      <circle cx="297" cy="62.4" r="5" fill="#087b57" stroke="var(--surface)" stroke-width="1.4"/>
+      <circle cx="405" cy="141.6" r="5" fill="#087b57" stroke="var(--surface)" stroke-width="1.4"/>
+      <text x="81" y="52" font-size="10.5" font-weight="800" fill="#087b57" text-anchor="middle">1,5</text>
+      <text x="189" y="156" font-size="10.5" font-weight="800" fill="#087b57" text-anchor="middle">7,5</text>
+      <text x="297" y="52" font-size="10.5" font-weight="800" fill="#087b57" text-anchor="middle">13,5</text>
+      <text x="405" y="156" font-size="10.5" font-weight="800" fill="#087b57" text-anchor="middle">19,5</text>
+      <text x="54" y="185" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle">0</text>
+      <text x="162" y="185" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="middle">6</text>
+      <text x="270" y="185" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="middle">12</text>
+      <text x="378" y="185" font-size="11" font-weight="700" fill="var(--muted)" text-anchor="middle">18</text>
+      <text x="486" y="185" font-size="11" font-weight="700" fill="var(--text)" text-anchor="middle">24 sn</text>
+      <rect x="44" y="193" width="432" height="23" rx="7" fill="var(--surface-soft)" stroke="var(--line)"/>
+      <text x="260" y="209" font-size="11.5" font-weight="700" fill="var(--text)" text-anchor="middle">tan(πt/6)=1 ⇒ t=1,5+6k (4 kesişim)  ·  Başlangıçta 3 kesişim vardı (+1 artar)</text>
+    </svg>`,
+    "exp": [
+      "Yeni durumda eşitlik koşulu <math><mi mathvariant='normal'>cos</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo lspace='0.1em' rspace='0.1em'>=</mo><mi mathvariant='normal'>sin</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo lspace='0.15em' rspace='0.15em'>⇒</mo><mi mathvariant='normal'>tan</mi><mo lspace='0' rspace='0'>(</mo><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0' rspace='0'>)</mo><mo lspace='0.1em' rspace='0.1em'>=</mo><mn>1</mn></math> olur.",
+      "Genel çözümden <math><mfrac><mrow><mi mathvariant='normal'>π</mi><mi mathvariant='normal'>t</mi></mrow><mn>6</mn></mfrac><mo lspace='0.1em' rspace='0.1em'>=</mo><mfrac><mi mathvariant='normal'>π</mi><mn>4</mn></mfrac><mo lspace='0.08em' rspace='0.08em'>+</mo><mi mathvariant='normal'>k</mi><mi mathvariant='normal'>π</mi><mo lspace='0.15em' rspace='0.15em'>⇒</mo><mi mathvariant='normal'>t</mi><mo lspace='0.1em' rspace='0.1em'>=</mo><mn>1,5</mn><mo lspace='0.08em' rspace='0.08em'>+</mo><mn>6</mn><mi mathvariant='normal'>k</mi></math> (k∈ℤ) elde edilir. 0≤t≤24 aralığında t=1,5; 7,5; 13,5 ve 19,5 olmak üzere toplam 4 kez eşitlenir.",
+      "Başlangıçtaki durumda 0≤t≤24 aralığında t=2, 10 ve 18 olmak üzere 3 kez eşitlendiğinden eşitlenme sayısı 3'ten 4'e çıkar, yani 1 artar. Doğru çıkarım D seçeneğidir."
+    ]
+  }
+];
+
+(function () {
+  'use strict';
+  const byId = id => document.getElementById(id);
+  const form = byId('examForm');
+  const dots = [...document.querySelectorAll('.question-dot')];
+  const previousQuestion = byId('previousQuestion');
+  const nextQuestion = byId('nextQuestion');
+  const finishButton = byId('finishButton');
+  const panels = [...document.querySelectorAll('.question-panel')];
+  const inputs = [...form.querySelectorAll('.answer-input')];
+  const radios = [...form.querySelectorAll('input[type="radio"]')];
+  const intro = byId('intro');
+  const guide = byId('openGuide');
+  const storageKey = 'mebi11-turbin-frekans-3soru-30p-v1';
+  const total = exam.reduce((sum, item) => sum + item.points, 0);
+  const maxScore = total;
+  const activityStart = Date.now();
+  let lmsSent = false;
+  const returnToResultsBtn = byId('returnToResultsBtn');
+  const backToQuestionsBtn = byId('backToQuestionsBtn');
+
+  function getDurationISO() {
+    const seconds = Math.max(1, Math.round((Date.now() - activityStart) / 1000));
+    return 'PT' + seconds + 'S';
+  }
+
+  let scormApi = null;
+  let scormInitialized = false;
+  let scormFinished = false;
+
+  function findScorm12API(win) {
+    let current = win;
+    let guard = 0;
+    while (current && guard < 12) {
+      try { if (current.API) return current.API; } catch (_) { break; }
+      if (!current.parent || current.parent === current) break;
+      current = current.parent;
+      guard += 1;
+    }
+    try { if (win.opener && win.opener.API) return win.opener.API; } catch (_) {}
+    return null;
+  }
+
+  function toScorm12Time(ms) {
+    const centiseconds = Math.max(0, Math.round(ms / 10));
+    const cs = centiseconds % 100;
+    const totalSeconds = Math.floor(centiseconds / 100);
+    const seconds = totalSeconds % 60;
+    const totalMinutes = Math.floor(totalSeconds / 60);
+    const minutes = totalMinutes % 60;
+    const hours = Math.floor(totalMinutes / 60);
+    const pad = (value, width) => String(value).padStart(width, '0');
+    return pad(hours, 4) + ':' + pad(minutes, 2) + ':' + pad(seconds, 2) + '.' + pad(cs, 2);
+  }
+
+  function initScorm() {
+    if (scormInitialized || scormFinished) return;
+    scormApi = findScorm12API(window);
+    if (!scormApi || typeof scormApi.LMSInitialize !== 'function') return;
+    const started = scormApi.LMSInitialize('');
+    if (String(started) !== 'true') return;
+    scormInitialized = true;
+    scormApi.LMSSetValue('cmi.core.lesson_status', 'incomplete');
+    scormApi.LMSCommit('');
+  }
+
+  function finishScorm(hamPuan) {
+    if (scormFinished) return;
+    if (!scormInitialized) initScorm();
+    if (!scormInitialized || !scormApi) return;
+    scormApi.LMSSetValue('cmi.core.score.min', '0');
+    scormApi.LMSSetValue('cmi.core.score.max', String(maxScore));
+    scormApi.LMSSetValue('cmi.core.score.raw', String(hamPuan));
+    scormApi.LMSSetValue('cmi.core.lesson_status', 'completed');
+    scormApi.LMSSetValue('cmi.core.session_time', toScorm12Time(Date.now() - activityStart));
+    scormApi.LMSSetValue('cmi.core.exit', '');
+    scormApi.LMSCommit('');
+    scormApi.LMSFinish('');
+    scormFinished = true;
+  }
+
+  let state = {
+    answers: { q1: '', q2: '', q2_times: '', q3: '' },
+    startedAt: null,
+    finished: false
+  };
+
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(storageKey));
+    if (saved?.answers && typeof saved.answers === 'object') {
+      state = Object.assign(state, saved);
+    }
+  } catch (_) {}
+
+  function save() {
+    try { sessionStorage.setItem(storageKey, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function stripAnswerUnit(raw, unit) {
+    const value = String(raw || '').trim();
+    if (unit === 'sn') return value.replace(/\s*(?:saniye|sn\.?|s)$/i, '');
+    if (unit === 'm') return value.replace(/\s*(?:metre|m\.?)$/i, '');
+    return value;
+  }
+
+  function parseNumeric(raw, unit) {
+    const value = stripAnswerUnit(raw, unit);
+    if (!/^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/.test(value)) return null;
+    const val = Number(value.replace(',', '.'));
+    return Number.isFinite(val) ? val : null;
+  }
+
+  function parseTimes(raw, unit) {
+    const value = raw.trim().replace(/^[\[\{](.*)[\]\}]$/, '$1').trim();
+    if (value.includes(';')) {
+      const nums = value.split(';').map(entry => parseNumeric(entry, unit));
+      return nums.includes(null) ? null : nums;
+    }
+    if (value.includes(',')) {
+      const commaParts = value.split(',');
+      if (commaParts.length >= 2) {
+        const commaNums = commaParts.map(entry => parseNumeric(entry, unit));
+        if (!commaNums.includes(null)) return commaNums;
+      }
+    }
+    const entries = value.split(/\s+/);
+    const numbers = entries.map(entry => parseNumeric(entry, unit));
+    return numbers.includes(null) ? null : numbers;
+  }
+
+  function fieldIsValid(input) {
+    const raw = String(input.value || '').trim();
+    if (!raw) return true;
+    const q = exam.find(item => item.name === input.name || item.times?.name === input.name);
+    return q?.times?.name === input.name
+      ? parseTimes(raw, q.unit) !== null
+      : parseNumeric(raw, q?.unit) !== null;
+  }
+
+  function setFieldValidity(input) {
+    const valid = fieldIsValid(input);
+    if (valid) {
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+    } else {
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', 'inputFeedback');
+    }
+    return valid;
+  }
+
+  let currentQuestion = 0;
+
+  function showQuestion(index, focus = true) {
+    currentQuestion = index;
+    const lastQuestion = index === panels.length - 1;
+    previousQuestion.disabled = index === 0;
+    nextQuestion.hidden = lastQuestion;
+
+    if (state.finished) {
+      finishButton.hidden = true;
+      finishButton.disabled = true;
+      if (returnToResultsBtn) {
+        returnToResultsBtn.hidden = false;
+        returnToResultsBtn.disabled = false;
+      }
+    } else {
+      finishButton.hidden = !lastQuestion;
+      finishButton.disabled = !lastQuestion;
+      if (returnToResultsBtn) returnToResultsBtn.hidden = true;
+    }
+
+    panels.forEach((panel, i) => { panel.hidden = i !== index; });
+    dots.forEach((dot, i) => {
+      if (i === index) dot.setAttribute('aria-current', 'step');
+      else dot.removeAttribute('aria-current');
+    });
+
+    if (focus) {
+      byId('inputFeedback').textContent = '';
+      panels[index].querySelector('h2').focus();
+    }
+  }
+
+  function updateProgress() {
+    dots.forEach((dot, index) => {
+      const q = exam[index];
+      if (q.type === 'mcq') {
+        const chosen = Boolean(state.answers[q.name]);
+        dot.classList.toggle('answered', chosen);
+        dot.setAttribute('aria-label', 'Soru ' + (index + 1) + ', ' + (chosen ? 'cevaplandı' : 'boş'));
+        return;
+      }
+      const parts = [byId('input_' + q.name)];
+      if (q.times) parts.push(byId('input_' + q.times.name));
+      const entered = parts.filter(input => input.value.trim());
+      const valid = entered.every(fieldIsValid);
+      const complete = valid && entered.length === parts.length;
+      dot.classList.toggle('answered', complete);
+      const status = !valid ? 'geçersiz biçim' : complete ? 'cevaplandı' : entered.length ? 'kısmen cevaplandı' : 'boş';
+      dot.setAttribute('aria-label', 'Soru ' + (index + 1) + ', ' + status);
+    });
+  }
+
+  function element(tag, text, className) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  }
+
+  function formatAns(val, unit) {
+    const cleaned = stripAnswerUnit(val, unit);
+    return unit ? cleaned + ' ' + unit : String(cleaned);
+  }
+
+  function gradeQuestion(q) {
+    if (q.type === 'mcq') {
+      const chosen = String(state.answers[q.name] || '').trim();
+      const isBlank = !chosen;
+      const earned = chosen === q.answer ? q.points : 0;
+      const status = isBlank ? 'Boş' : earned === q.points ? 'Doğru' : 'Yanlış';
+      return { earned, expected: q.answer + ' seçeneği', submitted: chosen ? chosen + ' seçeneği' : 'Boş', status };
+    }
+
+    const raw = String(state.answers[q.name] || '').trim();
+    const parsed = parseNumeric(raw, q.unit);
+    const correctTotal = parsed !== null && Math.abs(parsed - q.answer) < 1e-6;
+    let earned = correctTotal ? q.points - (q.times?.points || 0) : 0;
+    let expected = formatAns(q.answer, q.unit);
+    let submitted = raw ? formatAns(raw, q.unit) : 'Boş';
+    let isBlank = !raw;
+
+    if (q.times) {
+      const rawTimes = String(state.answers[q.times.name] || '').trim();
+      const parsedTimes = rawTimes ? parseTimes(rawTimes, q.unit) : null;
+      const correctTimes = parsedTimes !== null
+        && parsedTimes.length === q.times.answer.length
+        && q.times.answer.every(time => parsedTimes.includes(time));
+      if (correctTimes) earned += q.times.points;
+      isBlank = isBlank && !rawTimes;
+      expected = 'Anlar ' + q.times.answer.join('; ') + ' ' + q.unit + ' · Süre ' + expected;
+      submitted = 'Anlar ' + (rawTimes || 'boş') + ' · Süre ' + submitted;
+    }
+
+    const status = isBlank ? 'Boş' : earned === q.points ? 'Doğru' : earned > 0 ? 'Kısmen doğru' : 'Yanlış';
+    return { earned, expected, submitted, status };
+  }
+
+  function applyQuestionReviewMarks(grades) {
+    form.classList.add('review-mode');
+    inputs.forEach(inp => { inp.disabled = true; });
+    radios.forEach(rad => { rad.disabled = true; });
+    exam.forEach((q, index) => {
+      const grade = grades[index];
+      const box = byId('review_' + q.name);
+      if (!box) return;
+      box.replaceChildren();
+      const badge = element(
+        'span',
+        grade.status + ' · ' + grade.earned + ' / ' + q.points + ' Puan · Doğru cevap: ' + grade.expected,
+        'open-review-badge ' + (grade.status === 'Boş' ? 'blank' : grade.earned > 0 ? 'ok' : 'err')
+      );
+      box.append(badge);
+    });
+  }
+
+  function showResults(openModal = true) {
+    let score = 0;
+    const counts = { 'Doğru': 0, 'Kısmen doğru': 0, 'Yanlış': 0, 'Boş': 0 };
+    const list = byId('resultBreakdown');
+    list.replaceChildren();
+    const grades = exam.map(gradeQuestion);
+
+    exam.forEach((q, index) => {
+      const { earned, expected, submitted, status } = grades[index];
+      score += earned;
+      counts[status] += 1;
+
+      const article = element('article', '', 'result-item');
+      const head = element('div', '', 'result-item-head');
+      head.append(
+        element('h3', 'Soru ' + q.id),
+        element('span', earned + ' / ' + q.points + ' Puan', 'result-score-pill')
+      );
+
+      const card = element('div', '', 'stmt-card ' + (earned > 0 ? 'is-ok' : 'is-err'));
+      const top = element('div', '', 'stmt-top');
+      top.append(element('span', 'Sizin Cevabınız: ' + (status === 'Boş' ? 'Boş' : submitted), 'stmt-title'));
+      const badges = element('div', '', 'stmt-badges');
+      badges.append(
+        element('span', 'Doğru Cevap: ' + expected, 'badge-pill badge-true'),
+        element('span', status + ' · ' + earned + ' Puan', 'badge-pill ' + (earned > 0 ? 'badge-user-ok' : 'badge-user-err'))
+      );
+      top.append(badges);
+
+      const stepsUl = element('ul', '', 'solution-steps');
+      q.exp.forEach(stepHtml => {
+        const li = document.createElement('li');
+        li.innerHTML = stepHtml;
+        stepsUl.append(li);
+      });
+
+      if (q.svg) {
+        const fig = element('div', '', 'solution-figure');
+        fig.innerHTML = q.svg;
+        card.append(top, fig, stepsUl);
+      } else {
+        card.append(top, stepsUl);
+      }
+
+      article.append(head, card);
+      list.append(article);
+    });
+
+    applyQuestionReviewMarks(grades);
+    byId('scoreText').textContent = score + ' / ' + total + ' Puan';
+    byId('modalScoreValue').textContent = score;
+    byId('statCorrectCount').textContent = counts['Doğru'];
+    byId('statPartialCount').textContent = counts['Kısmen doğru'];
+    byId('statWrongCount').textContent = counts['Yanlış'];
+    byId('statBlankCount').textContent = counts['Boş'];
+
+    const summaryModal = byId('resultSummaryModal');
+    if (openModal && summaryModal) {
+      summaryModal.showModal();
+      byId('summaryModalTitle').focus();
+    } else {
+      byId('examGrid').hidden = true;
+      byId('resultScreen').classList.add('show');
+      byId('resultHeading').focus();
+    }
+    return score;
+  }
+
+  function revealDetailedAnswers() {
+    const summaryModal = byId('resultSummaryModal');
+    if (summaryModal && summaryModal.open) summaryModal.close();
+    byId('examGrid').hidden = true;
+    byId('resultScreen').classList.add('show');
+    byId('resultHeading').focus();
+  }
+
+  function backToQuestionsReview() {
+    byId('resultScreen').classList.remove('show');
+    byId('examGrid').hidden = false;
+    showQuestion(currentQuestion, true);
+  }
+
+  function notifyCompleted(target, result) {
+    try {
+      if (typeof target?.onCompleted === 'function') {
+        target.onCompleted(result);
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function sendScoreToLMS(ogrenciPuani) {
+    if (lmsSent) return;
+    lmsSent = true;
+    const hamPuan = Number((Number(ogrenciPuani) || 0).toFixed(2));
+    const result = {
+      score: {
+        max: maxScore,
+        min: 0,
+        raw: hamPuan,
+        scaled: Number((hamPuan / maxScore).toFixed(4))
+      },
+      completion: true,
+      success: true,
+      duration: getDurationISO(),
+      response: [hamPuan]
+    };
+    try { finishScorm(hamPuan); } catch (_) {}
+    if (notifyCompleted(window, result)) return;
+    const parentWindow = window.parent;
+    if (parentWindow === window) return;
+    let frameWindow;
+    try {
+      frameWindow = parentWindow.document.getElementById('frmApp-0')?.contentWindow
+        || parentWindow.document.getElementById('frmContex')?.contentWindow;
+    } catch (_) {}
+    if (frameWindow !== window && notifyCompleted(frameWindow, result)) return;
+    if (notifyCompleted(parentWindow, result)) return;
+    try {
+      parentWindow.postMessage({
+        type: 'onCompleted',
+        event: 'onCompleted',
+        result,
+        score: result.score,
+        completion: result.completion,
+        success: result.success,
+        duration: result.duration,
+        response: result.response
+      }, '*');
+    } catch (_) {}
+  }
+
+  function finishExam() {
+    if (state.finished) return;
+    state.finished = true;
+    save();
+    const score = showResults();
+    try { sendScoreToLMS(score); } catch (_) {}
+  }
+
+  if (backToQuestionsBtn) backToQuestionsBtn.addEventListener('click', backToQuestionsReview);
+  if (returnToResultsBtn) returnToResultsBtn.addEventListener('click', revealDetailedAnswers);
+  initScorm();
+
+  const themeButtons = document.querySelectorAll('.theme');
+  themeButtons.forEach(button => button.addEventListener('click', () => {
+    const dark = document.documentElement.dataset.theme !== 'dark';
+    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+    themeButtons.forEach(control => {
+      control.textContent = dark ? '☀' : '🌙';
+      control.setAttribute('aria-label', dark ? 'Gündüz temasına geç' : 'Gece temasına geç');
+    });
+    if (typeof window.__redrawHarborMap === 'function') window.__redrawHarborMap();
+  }));
+
+  dots.forEach((dot, index) => dot.addEventListener('click', () => showQuestion(index)));
+  previousQuestion.addEventListener('click', () => showQuestion(currentQuestion - 1));
+  nextQuestion.addEventListener('click', () => showQuestion(currentQuestion + 1));
+
+  inputs.forEach(inp => {
+    const qName = inp.name;
+    inp.value = state.answers[qName] || '';
+    inp.addEventListener('input', () => {
+      if (state.finished) return;
+      state.answers[qName] = inp.value;
+      if (inp.hasAttribute('aria-invalid') && setFieldValidity(inp)) {
+        byId('inputFeedback').textContent = '';
+      }
+      save();
+      updateProgress();
+    });
+  });
+
+  radios.forEach(rad => {
+    rad.checked = state.answers[rad.name] === rad.value;
+    rad.addEventListener('change', () => {
+      if (state.finished) return;
+      state.answers[rad.name] = rad.value;
+      save();
+      updateProgress();
+    });
+  });
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    if (state.finished || currentQuestion !== panels.length - 1) return;
+    const invalid = inputs.filter(input => !setFieldValidity(input));
+    if (invalid.length) {
+      const firstInput = invalid[0];
+      const questionIndex = panels.indexOf(firstInput.closest('.question-panel'));
+      showQuestion(questionIndex, false);
+      byId('inputFeedback').textContent = firstInput.name === 'q2_times'
+        ? 'Anlara karşılık gelen sayıları noktalı virgülle ayırınız.'
+        : 'Yanıtınızı sayısal biçimde yazınız ve kullandıysanız birimini kontrol ediniz.';
+      firstInput.focus();
+      return;
+    }
+    finishExam();
+  });
+
+  byId('showAnswersBtn').addEventListener('click', revealDetailedAnswers);
+  byId('closeResultModal').addEventListener('click', revealDetailedAnswers);
+
+  guide.addEventListener('click', () => {
+    byId('start').textContent = state.startedAt ? 'Devam Et' : 'Başlat';
+    intro.showModal();
+    byId('introTitle').focus();
+  });
+
+  byId('start').addEventListener('click', () => intro.close());
+
+  intro.addEventListener('close', () => {
+    if (state.startedAt) {
+      guide.focus();
+      return;
+    }
+    state.startedAt = Date.now();
+    save();
+    showQuestion(0);
+  });
+
+  updateProgress();
+  showQuestion(0, false);
+  if (state.finished) showResults(false);
+  else if (!state.startedAt) {
+    intro.showModal();
+    byId('introTitle').focus();
+  }
+})();
+</script>
+<script src="turbine-simulation.js?v=20261204-13" defer></script>
+<script src="mini-keyboard.js?v=20261204-13" defer></script>
+</body>
+</html>
