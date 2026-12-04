@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navigasyon A4 Ödev Defteri • Bölüm 01: Trigonometrik Toplam ve Fark Formülleri — Oğuz Serdar UZUNLAR</title>
+  <meta name="description" content="12. Sınıf Logaritma Navigasyon Yazdırılabilir Ödev Defteri. Bölüm 07 ve Bölüm 08 (28 Örnek) iki sütunlu A4 sayfa dizgisi, puanlama baremi ve çözüm alanları.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+
+  <!-- KaTeX for Sharp Math Typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Odev 01 Database (Brand New Similar Questions for Homework) -->
+  <script src="bolum_01_odev_data.js"></script>
+
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --bg-screen: #0f172a;
+      --bg-panel: #1e293b;
+      --text-screen: #f8fafc;
+      --border-screen: rgba(255, 255, 255, 0.12);
+
+      /* Print Paper Colors */
+      --paper-bg: #ffffff;
+      --paper-text: #000000;
+      --paper-border: #000000;
+      --grid-dot-color: #cbd5e1;
+      --grid-line-color: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-screen);
+      color: var(--text-screen);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* =========================================================================
+       SCREEN TOOLBAR (HIDDEN IN PRINT)
+       ========================================================================= */
+    .screen-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-screen);
+      padding: 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: white;
+    }
+    .brand-subtitle {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-secondary {
+      background: var(--bg-panel);
+      color: #cbd5e1;
+      border-color: var(--border-screen);
+    }
+    .btn-secondary:hover {
+      background: #334155;
+      color: white;
+    }
+
+    /* Controls Bar */
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: rgba(30, 41, 59, 0.7);
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-screen);
+      font-size: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+    }
+
+    .select-input {
+      background: #0f172a;
+      color: white;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .select-input:focus {
+      border-color: #6366f1;
+    }
+
+    .toggle-checkbox {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #e2e8f0;
+      user-select: none;
+    }
+
+    /* Viewport */
+    .preview-viewport {
+      width: 100%;
+      padding: 24px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .preview-info-card {
+      max-width: 210mm;
+      width: 100%;
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px dashed #64748b;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* =========================================================================
+       DISCRETE A4 SHEETS (ÖDEV DEFTERİ SAYFALARI)
+       ========================================================================= */
+    .pages-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+      width: 100%;
+    }
+
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      min-height: 297mm;
+      max-height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 7mm;
+      box-sizing: border-box;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+
+    .page-outer-frame {
+      border: 2.2px solid #000000;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    /* PAGE 1: EXPANDED STUDENT HOMEWORK HEADER */
+    .homework-cover-header {
+      border-bottom: 2px solid #000000;
+      padding: 3mm 4mm;
+      background: #fbfbfb;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2mm;
+    }
+
+    .cover-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.2px solid #cbd5e1;
+      padding-bottom: 1.5mm;
+    }
+    .cover-main-badge {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12pt;
+      font-weight: 900;
+      color: #000;
+      letter-spacing: -0.3px;
+    }
+    .cover-sub-badge {
+      font-size: 8pt;
+      font-weight: 700;
+      color: #4b5563;
+    }
+
+    .cover-student-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr 1.2fr;
+      gap: 2mm 3mm;
+      font-size: 8pt;
+      font-weight: 700;
+      color: #1f2937;
+      padding-top: 1mm;
+      align-items: center;
+    }
+
+    .info-cell {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      padding: 1.5mm 2.5mm;
+      border-radius: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .score-cell {
+      border: 1.5px solid #000000;
+      background: #fef3c7;
+      color: #b45309;
+      font-weight: 900;
+      text-align: center;
+      padding: 1.5mm 2mm;
+      border-radius: 3px;
+    }
+
+    /* PAGES 2, 3, 4: COMPACT RUNNING HEADER */
+    .homework-running-header {
+      border-bottom: 2px solid #000000;
+      padding: 2mm 4mm;
+      background: #fafafa;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8pt;
+    }
+    .running-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 800;
+      font-size: 9.5pt;
+    }
+
+    /* TWO-COLUMN BODY */
+    .page-columns-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      padding: 3mm 4mm;
+      gap: 5mm;
+      overflow: hidden;
+    }
+
+    .page-col {
+      flex: 1;
+      width: 50%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .page-vertical-divider {
+      width: 2px;
+      background: #000000;
+      flex-shrink: 0;
+      height: 100%;
+    }
+
+    /* COLUMN CONTENT */
+    .col-example-container {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .example-title-header {
+      font-family: 'Outfit', sans-serif;
+      font-size: 10.5pt;
+      font-weight: 900;
+      color: #000;
+      padding-bottom: 1.2mm;
+      margin-bottom: 2mm;
+      border-bottom: 1.5px solid #000;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .ex-topic-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 7pt;
+      font-weight: 700;
+      color: #4b5563;
+      text-transform: uppercase;
+      max-width: 48%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .questions-stack {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* QUESTION ITEM */
+    .question-item {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      margin-bottom: 2mm;
+    }
+    .question-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .q-head-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 1mm;
+      flex-shrink: 0;
+    }
+
+    .q-head-left {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+
+    .q-number-bold {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11pt;
+      font-weight: 900;
+      color: #000;
+      min-width: 16px;
+    }
+
+    .q-level-badge {
+      font-size: 6.5pt;
+      font-weight: 800;
+      color: #4b5563;
+      border: 1px solid #9ca3af;
+      padding: 0.5px 3px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    .q-score-badge {
+      font-size: 7pt;
+      font-weight: 800;
+      color: #047857;
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      padding: 0.5px 4px;
+      border-radius: 3px;
+    }
+
+    .q-body-text {
+      font-size: 8.8pt;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #111827;
+      margin-left: 20px;
+      flex-shrink: 0;
+    }
+
+    /* SOLUTION WORKSPACE BOX */
+    .solution-box {
+      margin-top: 1.5mm;
+      margin-left: 20px;
+      flex: 1;
+      min-height: 24mm;
+      border: 1.2px solid #94a3b8;
+      border-radius: 3px;
+      position: relative;
+      box-sizing: border-box;
+      background-color: #ffffff;
+    }
+
+    .solution-box.pattern-dot {
+      background-size: 4mm 4mm;
+      background-image: radial-gradient(circle, var(--grid-dot-color) 0.85px, transparent 0.85px);
+    }
+    .solution-box.pattern-grid {
+      background-size: 4mm 4mm;
+      background-image: 
+        linear-gradient(to right, var(--grid-line-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line-color) 1px, transparent 1px);
+    }
+    .solution-box.pattern-lined {
+      background-size: 100% 6.5mm;
+      background-image: linear-gradient(var(--grid-line-color) 1px, transparent 1px);
+    }
+    .solution-box.pattern-plain {
+      background-image: none;
+    }
+    .solution-box.pattern-none {
+      display: none !important;
+    }
+
+    .box-watermark {
+      position: absolute;
+      bottom: 1.5mm;
+      right: 2.5mm;
+      font-size: 6pt;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
+
+    /* FOOTER */
+    .page-footer {
+      border-top: 1px solid #000000;
+      padding: 1.5mm 4mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.5pt;
+      color: #4b5563;
+      background: #fafafa;
+      flex-shrink: 0;
+    }
+    .page-footer-num {
+      font-weight: 800;
+      color: #000000;
+    }
+
+    /* =========================================================================
+       ANSWER KEY PAGE
+       ========================================================================= */
+    .answer-key-page {
+      width: 210mm;
+      height: 297mm;
+      min-height: 297mm;
+      max-height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 7mm;
+      box-sizing: border-box;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6);
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+
+    .ak-outer-frame {
+      border: 2.2px solid #000000;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      padding: 6mm 8mm;
+    }
+
+    .ak-header {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13pt;
+      font-weight: 900;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 2mm;
+      margin-bottom: 4mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ak-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3mm 6mm;
+      font-size: 8.5pt;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .ak-cell {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 2mm 3mm;
+      background: #f8fafc;
+    }
+    .ak-cell-title {
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 1mm;
+      margin-bottom: 1mm;
+    }
+    .ak-cell-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 0.5mm 0;
+      color: #334155;
+    }
+    .ak-ans-text {
+      font-weight: 800;
+      color: #059669;
+    }
+
+    /* =========================================================================
+       PRINT STYLES (@media print)
+       ========================================================================= */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0mm !important;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 210mm !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      .screen-toolbar,
+      .preview-info-card,
+      .no-print {
+        display: none !important;
+      }
+
+      .preview-viewport {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+
+      .pages-container {
+        display: block !important;
+        gap: 0 !important;
+        width: 210mm !important;
+      }
+
+      .a4-page,
+      .answer-key-page {
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        max-height: 297mm !important;
+        margin: 0 !important;
+        padding: 7mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        overflow: hidden !important;
+        display: flex !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .page-outer-frame,
+      .ak-outer-frame {
+        border-color: #000000 !important;
+        border-width: 2px !important;
+      }
+
+      .page-vertical-divider {
+        background-color: #000000 !important;
+        width: 2px !important;
+      }
+
+      .solution-box {
+        border-color: #94a3b8 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       TOP TOOLBAR (ONLY SCREEN)
+       ======================================================================= -->
+  <header class="screen-toolbar no-print">
+    <div class="toolbar-top">
+      <div class="brand-title-wrap">
+        <a href="bolum_01_konu_anlatim.html" class="btn btn-secondary" title="Soru Çözüm Uygulamasına Geri Dön">
+          <span>◀</span>
+          <span>Soru Çözüm Paneli</span>
+        </a>
+        <a href="bolum_01_defter.html" class="btn btn-secondary" title="Bölüm 07 & 08 Çalışma Defterine Git">
+          <span>📖</span>
+          <span>Çalışma Defteri</span>
+        </a>
+        
+        <div id="brandBadge" class="brand-badge">
+          <span>📝</span>
+          <span id="badgeText">ÖDEV SETİ</span>
+        </div>
+        <div>
+          <h1 id="brandTitle" class="brand-title">Logaritma Ödev Defteri</h1>
+          <div id="brandSubtitle" class="brand-subtitle">Örnek 1 - 37 Arası • 19 Sayfa A4 İki Sütunlu Öğrenci Ödev Fasikülü</div>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <button id="btnPrint" class="btn btn-primary" onclick="window.print()">
+          <span>🖨️</span>
+          <span>Ödevi Yazdır / PDF Kaydet (Ctrl+P)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Controls Bar -->
+    <div class="toolbar-controls">
+      <!-- Ödev Fasikülü Seçimi -->
+      <div class="control-group">
+        <span class="control-label">📑 Ödev Kapsamı:</span>
+        <select id="selectSection" class="select-input">
+          <option value="all" selected>Tüm Ödev (Bölüm 01 • 26 Örnek • 13 Sayfa)</option>
+          <option value="part1">1. Kısım: Terim Bulma (Örnek 1 - 10 • 5 Sayfa)</option>
+          <option value="part2">2. Kısım: Sonlu, Sabit & Eşit Dizi (Örnek 11 - 18 • 4 Sayfa)</option>
+          <option value="part3">3. Kısım: Dört İşlem & Parçalı Dizi (Örnek 19 - 26 • 4 Sayfa)</option>
+        </select>
+      </div>
+
+      <!-- Soru Seviyesi -->
+      <div class="control-group">
+        <span class="control-label">🎯 Soru Kapsamı:</span>
+        <select id="selectLevels" class="select-input">
+          <option value="1-3" selected>1, 2 ve 3. Seviyeler (Örnek Başı 3 Soru • İdeal Boşluk)</option>
+          <option value="all">Tüm Seviyeler (1, 2, 3 ve 4. Soru • Yıldızlı Dahil)</option>
+          <option value="only4">Sadece 4. Seviye (AYT & Modelleme Soruları)</option>
+        </select>
+      </div>
+
+      <!-- Çözüm Deseni -->
+      <div class="control-group">
+        <span class="control-label">🔲 Çözüm Alanı:</span>
+        <select id="selectWsPattern" class="select-input">
+          <option value="pattern-dot" selected>Noktalı Izgara (Dot Grid)</option>
+          <option value="pattern-grid">Kareli Izgara (Math Grid)</option>
+          <option value="pattern-lined">Çizgili</option>
+          <option value="pattern-plain">Boş Beyaz</option>
+          <option value="pattern-none">Çözüm Alanı Yok (Test Formatı)</option>
+        </select>
+      </div>
+
+      <!-- Puan Gösterimi -->
+      <label class="toggle-checkbox" title="Her sorunun yanına puan kutusu ekler">
+        <input type="checkbox" id="checkScores" checked>
+        <span>Puan Kutuları</span>
+      </label>
+
+      <!-- Cevap Anahtarı -->
+      <label class="toggle-checkbox" title="Ödevin sonuna öğretmen cevap anahtarı sayfası ekler">
+        <input type="checkbox" id="checkAnswerKey">
+        <span>Cevap Anahtarı Sayfası</span>
+      </label>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       VIEWPORT & PAGES
+       ======================================================================= -->
+  <main class="preview-viewport">
+    
+    <div class="preview-info-card no-print">
+      <div id="previewInfoText">
+        <strong>📌 Ödev Fasikülü Düzeni:</strong> Seçili ödev kapsamında <strong>14 A4 sayfası</strong> yer alır. Her sayfada sol ve sağ sütunda iki örnek ve soruları bulunur. Yazdırdığınızda her sayfa tam bir A4 kağıdına oturur.
+      </div>
+      <div>
+        <span id="pageCountStat" style="font-weight: 800; color: #34d399;">14 Sayfa A4 Ödev</span>
+      </div>
+    </div>
+
+    <!-- ALL A4 PAGES CONTAINER -->
+    <div id="pagesContainer" class="pages-container">
+      <!-- Populated dynamically by JS -->
+    </div>
+
+  </main>
+
+  <!-- =======================================================================
+       SCRIPT LOGIC
+       ======================================================================= -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const data = window.BOLUM_01_ODEV_DATA;
+      if (!data) {
+        console.error("Ödev verisi yüklenemedi: BOLUM_01_ODEV_DATA");
+        return;
+      }
+
+      const allExamples = data.examples;
+
+      const pagesContainer = document.getElementById('pagesContainer');
+      const pageCountStat = document.getElementById('pageCountStat');
+      const previewInfoText = document.getElementById('previewInfoText');
+      const brandBadge = document.getElementById('brandBadge');
+      const badgeText = document.getElementById('badgeText');
+      const brandTitle = document.getElementById('brandTitle');
+      const brandSubtitle = document.getElementById('brandSubtitle');
+
+      // Controls
+      const selectSection = document.getElementById('selectSection');
+      const selectLevels = document.getElementById('selectLevels');
+      const selectWsPattern = document.getElementById('selectWsPattern');
+      const checkScores = document.getElementById('checkScores');
+      const checkAnswerKey = document.getElementById('checkAnswerKey');
+
+      // KaTeX Math Rendering
+      function renderMath(element) {
+        if (!window.renderMathInElement) return;
+        renderMathInElement(element || document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      // Filter Questions inside an example
+      function getFilteredQuestions(questions) {
+        const mode = selectLevels.value;
+        return questions.filter((q, idx) => {
+          const lvl = q.level || (idx + 1);
+          if (mode === '1-3') return lvl >= 1 && lvl <= 3;
+          if (mode === 'only4') return lvl === 4;
+          return true; // 'all'
+        });
+      }
+
+      // Point values per question level
+      function getQuestionScore(q, idx) {
+        if (q.score) return `${q.score} Puan`;
+        if (q.points) return `${q.points} Puan`;
+        const defaults = ["20 Puan", "25 Puan", "25 Puan", "30 Puan"];
+        return defaults[idx] || "25 Puan";
+      }
+
+      // Markdown Bold Helper
+      function formatText(str) {
+        if (!str) return '';
+        return str.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      }
+
+      // Build HTML for one Example Column
+      function buildExampleColumnHtml(ex, wsPattern, showScores) {
+        if (!ex) return '';
+
+        const questions = getFilteredQuestions(ex.questions);
+        let qHtml = '';
+
+        questions.forEach((q, idx) => {
+          const lvl = q.level || (idx + 1);
+          const levelTag = lvl === 1 ? 'Kolay' :
+                           lvl === 2 ? 'Kolay-Orta' :
+                           lvl === 3 ? 'Orta' : 'AYT Yıldızlı';
+
+          const scoreText = getQuestionScore(q, idx);
+          const scoreHtml = showScores ? `<span class="q-score-badge">[ ${scoreText} ]</span>` : '';
+
+          qHtml += `
+            <div class="question-item">
+              <div class="q-head-line">
+                <div class="q-head-left">
+                  <span class="q-number-bold">${lvl}.</span>
+                  <span class="q-level-badge">${levelTag}</span>
+                </div>
+                ${scoreHtml}
+              </div>
+              <div class="q-body-text">${formatText(q.text)}</div>
+              ${wsPattern !== 'pattern-none' ? `
+                <div class="solution-box ${wsPattern}">
+                  <span class="box-watermark">Çözüm Alanı</span>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        });
+
+        const titleLabel = `Örnek ${ex.exampleNo} Benzeri Ödev Soruları`;
+
+        return `
+          <div class="col-example-container">
+            <div class="example-title-header">
+              <span>${titleLabel}</span>
+              <span class="ex-topic-text" title="${ex.topic}">${ex.topic}</span>
+            </div>
+            <div class="questions-stack">
+              ${qHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      // Get Active Section Examples & Config
+      function getActiveSectionData() {
+        const sec = selectSection.value;
+        let filtered = allExamples;
+        let partLabel = 'Bölüm 01: Trigonometrik Toplam ve Fark Formülleri';
+        let badgeLabel = 'BÖLÜM 01';
+
+        
+        if (sec === 'part1') {
+          filtered = allExamples.filter(ex => ex.exampleNo <= 10);
+          partLabel = '1. Kısım: Terim Bulma (Örnek 1 - 10)';
+          badgeLabel = 'B01 • KISIM 1';
+        } else if (sec === 'part2') {
+          filtered = allExamples.filter(ex => ex.exampleNo >= 11 && ex.exampleNo <= 18);
+          partLabel = '2. Kısım: Sonlu, Sabit & Eşit Dizi (Örnek 11 - 18)';
+          badgeLabel = 'B01 • KISIM 2';
+        } else if (sec === 'part3') {
+          filtered = allExamples.filter(ex => ex.exampleNo >= 19 && ex.exampleNo <= 26);
+          partLabel = '3. Kısım: Dört İşlem (Örnek 19 - 26)';
+          badgeLabel = 'B01 • KISIM 3';
+        }
+        
+
+        const pagesCount = Math.ceil(filtered.length / 2);
+
+        return {
+          examples: filtered,
+          badge: badgeLabel,
+          badgeText: `BÖLÜM 01 (${filtered.length} Örnek)`,
+          title: `${partLabel} Ödev Defteri`,
+          subtitle: `${filtered.length} Örnek • ${pagesCount} Sayfa A4 İki Sütunlu Öğrenci Ödev Fasikülü`,
+          coverMainBadge: `NAVİGASYON MATEMATİK • BÖLÜM 01: DIZILERDE TERIM BULMA, SABIT & EŞIT DIZI ÖDEV DEFTERİ`,
+          coverSubBadge: `12. Sınıf Trigonometri • Bölüm 01: Dizilerde Terim Bulma, Sonlu Dizi, Sabit Dizi, Eşit Diziler, Dizilerde Dört İşlem (${filtered.length} Örnek • ${filtered.length * 4} Soru)`,
+          coverCorner: `BÖLÜM 01`,
+          runningTitle: `NAVİGASYON MATEMATİK • BÖLÜM 01 ÖDEV DEFTERİ`
+        };
+      }
+
+      // Update level options count labels
+      function updateLevelOptionCounts(count) {
+        if (selectLevels && selectLevels.options && selectLevels.options.length >= 3) {
+          selectLevels.options[0].textContent = `1, 2 ve 3. Seviyeler (${count * 3} Soru • İdeal Boşluk)`;
+          selectLevels.options[1].textContent = `Tüm Seviyeler (${count * 4} Soru • Yıldızlı Dahil)`;
+          selectLevels.options[2].textContent = `Sadece 4. Seviye (${count} Adet AYT & Modelleme Sorusu)`;
+        }
+      }
+
+      // Render the A4 Pages
+      function renderHomeworkPages() {
+        pagesContainer.innerHTML = '';
+
+        const sectionCfg = getActiveSectionData();
+        const homeworkExamples = sectionCfg.examples;
+
+        // Update brand in toolbar
+        if (badgeText) badgeText.textContent = sectionCfg.badgeText;
+        if (brandTitle) brandTitle.textContent = sectionCfg.title;
+        if (brandSubtitle) brandSubtitle.textContent = sectionCfg.subtitle;
+
+        // Update levels select labels
+        updateLevelOptionCounts(homeworkExamples.length);
+
+        const wsPattern = selectWsPattern.value;
+        const showScores = checkScores.checked;
+        const showAnswerKey = checkAnswerKey.checked;
+
+        const totalPages = Math.ceil(homeworkExamples.length / 2);
+        const akChunkSize = 10;
+        const akTotalPages = showAnswerKey ? Math.ceil(homeworkExamples.length / akChunkSize) : 0;
+        const finalTotalPages = totalPages + akTotalPages;
+
+        let pageIndex = 1;
+
+        for (let i = 0; i < homeworkExamples.length; i += 2) {
+          const exLeft = homeworkExamples[i];
+          const exRight = homeworkExamples[i + 1] || null;
+
+          const pageEl = document.createElement('div');
+          pageEl.className = 'a4-page';
+
+          const isFirstPage = (pageIndex === 1);
+
+          const headerHtml = isFirstPage ? `
+            <div class="homework-cover-header">
+              <div class="cover-top-row">
+                <div>
+                  <div class="cover-main-badge">${sectionCfg.coverMainBadge}</div>
+                  <div class="cover-sub-badge">${sectionCfg.coverSubBadge}</div>
+                </div>
+                <div style="font-weight: 800; font-size: 8pt; color: #4b5563;">
+                  ${sectionCfg.coverCorner}
+                </div>
+              </div>
+              <div class="cover-student-grid">
+                <div class="info-cell"><strong>Adı Soyadı:</strong> .................................................</div>
+                <div class="info-cell"><strong>Sınıf/Şube:</strong> .................</div>
+                <div class="info-cell"><strong>No:</strong> .................</div>
+                <div class="info-cell"><strong>Tarih:</strong> .... / .... / 20..</div>
+                <div class="score-cell"><strong>PUAN:</strong> [ &nbsp;&nbsp;&nbsp;&nbsp; / 100 ]</div>
+              </div>
+            </div>
+          ` : `
+            <div class="homework-running-header">
+              <span class="running-title">${sectionCfg.runningTitle}</span>
+              <span><strong>Adı Soyadı:</strong> ........................................................</span>
+              <span style="font-weight: 800;">Sayfa ${pageIndex} / ${finalTotalPages}</span>
+            </div>
+          `;
+
+          pageEl.innerHTML = `
+            <div class="page-outer-frame">
+              ${headerHtml}
+
+              <div class="page-columns-body">
+                <div class="page-col col-left">
+                  ${buildExampleColumnHtml(exLeft, wsPattern, showScores)}
+                </div>
+                <div class="page-vertical-divider"></div>
+                <div class="page-col col-right">
+                  ${buildExampleColumnHtml(exRight, wsPattern, showScores)}
+                </div>
+              </div>
+
+              <div class="page-footer">
+                <span>12. Sınıf Matematik • Diziler Ödev Seti</span>
+                <span class="page-footer-num">Sayfa ${pageIndex} / ${finalTotalPages}</span>
+                <span>Öğretmen İmzası: .......................................</span>
+              </div>
+            </div>
+          `;
+
+          pagesContainer.appendChild(pageEl);
+          pageIndex++;
+        }
+
+        // Add Answer Key Page(s) if enabled
+        if (showAnswerKey) {
+          let akCurrentPage = 1;
+
+          for (let c = 0; c < homeworkExamples.length; c += akChunkSize) {
+            const chunk = homeworkExamples.slice(c, c + akChunkSize);
+            const akPage = document.createElement('div');
+            akPage.className = 'answer-key-page';
+
+            let akCellsHtml = '';
+            chunk.forEach(ex => {
+              const questions = getFilteredQuestions(ex.questions);
+              if (questions.length === 0) return;
+
+              let rowHtml = '';
+              questions.forEach((q, idx) => {
+                const lvl = q.level || (idx + 1);
+                rowHtml += `
+                  <div class="ak-cell-row">
+                    <span>${lvl}. Soru:</span>
+                    <span class="ak-ans-text">${q.finalAnswer || ''}</span>
+                  </div>
+                `;
+              });
+
+              const akTitle = `Örnek ${ex.exampleNo}`;
+
+              akCellsHtml += `
+                <div class="ak-cell">
+                  <div class="ak-cell-title">${akTitle} (${ex.topic})</div>
+                  ${rowHtml}
+                </div>
+              `;
+            });
+
+            const akPartLabel = akTotalPages > 1 ? ` (Kısım ${akCurrentPage}/${akTotalPages})` : '';
+
+            akPage.innerHTML = `
+              <div class="ak-outer-frame">
+                <div class="ak-header">
+                  <span>🔑 CEVAP ANAHTARI & PUANLAMA BAREMİ${akPartLabel}</span>
+                  <span style="font-size: 9pt; font-weight: 600; color: #475569;">Örnek ${chunk[0].exampleNo} - ${chunk[chunk.length - 1].exampleNo} Soru Seti</span>
+                </div>
+                <div class="ak-grid">
+                  ${akCellsHtml}
+                </div>
+                <div class="page-footer" style="margin-top: 4mm;">
+                  <span>Navigasyon Ödev Defteri Öğretmen Nüshası</span>
+                  <span class="page-footer-num">Sayfa ${pageIndex} / ${finalTotalPages} (Cevap Anahtarı)</span>
+                  <span>© Oğuz Serdar UZUNLAR</span>
+                </div>
+              </div>
+            `;
+
+            pagesContainer.appendChild(akPage);
+            pageIndex++;
+            akCurrentPage++;
+          }
+        }
+
+        if (previewInfoText) {
+          previewInfoText.innerHTML = `<strong>📌 Ödev Fasikülü Düzeni:</strong> Seçili ödev kapsamında <strong>${totalPages} A4 sayfası</strong> yer alır. Her sayfada sol ve sağ sütunda iki örnek ve soruları bulunur. Yazdırdığınızda her sayfa tam bir A4 kağıdına oturur.`;
+        }
+        if (pageCountStat) {
+          pageCountStat.textContent = `${finalTotalPages} Sayfa A4 Ödev Hazır`;
+        }
+
+        renderMath(pagesContainer);
+      }
+
+      selectSection.addEventListener('change', renderHomeworkPages);
+      selectLevels.addEventListener('change', renderHomeworkPages);
+      selectWsPattern.addEventListener('change', renderHomeworkPages);
+      checkScores.addEventListener('change', renderHomeworkPages);
+      checkAnswerKey.addEventListener('change', renderHomeworkPages);
+
+      renderHomeworkPages();
+    });
+  </script>
+</body>
+</html>

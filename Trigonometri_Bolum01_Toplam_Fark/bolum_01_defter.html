@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navigasyon A4 Çalışma Defteri • Bölüm 01: Trigonometrik Toplam ve Fark Formülleri — Oğuz Serdar UZUNLAR</title>
+  <meta name="description" content="12. Sınıf Trigonometri Navigasyon Fasikülü A4 İki Sütunlu Sayfa Sayfa Öğrenci Çalışma Defteri. 28 Örnek, 112 Soru (Bölüm 07 & 08), Optimize Edilmiş Çözüm Alanı ve Hatasız A4 Yazdırma.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+
+  <!-- KaTeX for Sharp Math Typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Navigasyon Database -->
+  <script src="bolum_01_data.js"></script>
+
+  <style>
+    /* =========================================================================
+       THEME & VARIABLES
+       ========================================================================= */
+    :root {
+      --primary: #4f46e5;
+      --bg-screen: #0f172a;
+      --bg-panel: #1e293b;
+      --text-screen: #f8fafc;
+      --border-screen: rgba(255, 255, 255, 0.12);
+
+      /* Print Colors */
+      --paper-bg: #ffffff;
+      --paper-text: #000000;
+      --paper-border: #000000;
+      --grid-dot-color: #cbd5e1;
+      --grid-line-color: #e2e8f0;
+
+      /* Dynamic Workspace Height */
+      --ws-height: 52mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-screen);
+      color: var(--text-screen);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* =========================================================================
+       STICKY SCREEN TOOLBAR (HIDDEN IN PRINT)
+       ========================================================================= */
+    .screen-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-screen);
+      padding: 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #4f46e5, #7c3aed);
+      color: white;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .brand-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 800;
+      color: white;
+    }
+    .brand-subtitle {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: white;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #059669, #047857);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px rgba(16, 185, 129, 0.45);
+    }
+
+    .btn-secondary {
+      background: var(--bg-panel);
+      color: #cbd5e1;
+      border-color: var(--border-screen);
+    }
+    .btn-secondary:hover {
+      background: #334155;
+      color: white;
+    }
+
+    /* Controls Bar */
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: rgba(30, 41, 59, 0.7);
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-screen);
+      font-size: 12px;
+    }
+
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+    }
+
+    .select-input {
+      background: #0f172a;
+      color: white;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .select-input:focus {
+      border-color: #6366f1;
+    }
+
+    .toggle-checkbox {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #e2e8f0;
+      user-select: none;
+    }
+
+    /* Screen Preview Viewport */
+    .preview-viewport {
+      width: 100%;
+      padding: 24px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .preview-info-card {
+      max-width: 210mm;
+      width: 100%;
+      background: rgba(30, 41, 59, 0.6);
+      border: 1px dashed #64748b;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* =========================================================================
+       DISCRETE A4 SHEETS (SAYFA SAYFA BASKI VE ÖNİZLEME)
+       ========================================================================= */
+    .pages-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 25px;
+      width: 100%;
+    }
+
+    .a4-page {
+      width: 210mm;
+      height: 297mm;
+      min-height: 297mm;
+      max-height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 7mm;
+      box-sizing: border-box;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+
+    /* Sayfanın Etrafındaki Siyah Dış Çerçeve */
+    .page-outer-frame {
+      border: 2px solid #000000;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      position: relative;
+    }
+    .page-outer-frame.no-frame {
+      border: none;
+    }
+
+    /* Sayfa Üst Başlığı */
+    .page-header {
+      border-bottom: 2px solid #000000;
+      padding: 2.5mm 4mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 8pt;
+      background: #fafafa;
+      flex-shrink: 0;
+    }
+
+    .header-left-title {
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 10.5pt;
+      color: #000;
+      letter-spacing: -0.2px;
+    }
+    .header-left-sub {
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #4b5563;
+    }
+
+    .header-student-info {
+      display: flex;
+      gap: 12px;
+      font-size: 8pt;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    /* İKİ SÜTUNLU GÖVDE */
+    .page-columns-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      padding: 3mm 4mm;
+      gap: 5mm;
+      overflow: hidden;
+    }
+
+    .page-col {
+      flex: 1;
+      width: 50%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Tam Ortadaki Siyah Dikey Çizgi */
+    .page-vertical-divider {
+      width: 2px;
+      background: #000000;
+      flex-shrink: 0;
+      height: 100%;
+    }
+
+    /* Örnek Bölümü (Örnek X Benzeri Sorular) */
+    .col-example-container {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .example-title-header {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11pt;
+      font-weight: 900;
+      color: #000;
+      padding-bottom: 1.5mm;
+      margin-bottom: 2mm;
+      border-bottom: 1.5px solid #000;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .ex-topic-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 7.5pt;
+      font-weight: 700;
+      color: #4b5563;
+      text-transform: uppercase;
+      max-width: 50%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .questions-stack {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Soru Bloğu */
+    .question-item {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+      margin-bottom: 2mm;
+    }
+    .question-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .q-head-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 1mm;
+      flex-shrink: 0;
+    }
+
+    .q-number-bold {
+      font-family: 'Outfit', sans-serif;
+      font-size: 11pt;
+      font-weight: 900;
+      color: #000;
+      min-width: 16px;
+    }
+
+    .q-level-badge {
+      font-size: 7pt;
+      font-weight: 800;
+      color: #4b5563;
+      border: 1px solid #9ca3af;
+      padding: 0.5px 3.5px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+
+    .q-body-text {
+      font-size: 9pt;
+      font-weight: 600;
+      line-height: 1.45;
+      color: #111827;
+      margin-left: 20px;
+      flex-shrink: 0;
+    }
+
+    /* Çözüm Alanı (Student Workspace Box) */
+    .solution-box {
+      margin-top: 1.5mm;
+      margin-left: 20px;
+      flex: 1;
+      min-height: 25mm;
+      border: 1.2px solid #94a3b8;
+      border-radius: 3px;
+      position: relative;
+      box-sizing: border-box;
+      background-color: #ffffff;
+    }
+
+    .solution-box.pattern-dot {
+      background-size: 4mm 4mm;
+      background-image: radial-gradient(circle, var(--grid-dot-color) 0.85px, transparent 0.85px);
+    }
+    .solution-box.pattern-grid {
+      background-size: 4mm 4mm;
+      background-image: 
+        linear-gradient(to right, var(--grid-line-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line-color) 1px, transparent 1px);
+    }
+    .solution-box.pattern-lined {
+      background-size: 100% 6.5mm;
+      background-image: linear-gradient(var(--grid-line-color) 1px, transparent 1px);
+    }
+    .solution-box.pattern-plain {
+      background-image: none;
+    }
+    .solution-box.pattern-none {
+      display: none !important;
+    }
+
+    .box-watermark {
+      position: absolute;
+      bottom: 1.5mm;
+      right: 2.5mm;
+      font-size: 6.5pt;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      user-select: none;
+    }
+
+    /* Sayfa Alt Bilgisi */
+    .page-footer {
+      border-top: 1px solid #000000;
+      padding: 1.5mm 4mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.5pt;
+      color: #4b5563;
+      background: #fafafa;
+      flex-shrink: 0;
+    }
+    .page-footer-num {
+      font-weight: 800;
+      color: #000000;
+    }
+
+    /* =========================================================================
+       CEVAP ANAHTARI SAYFASI
+       ========================================================================= */
+    .answer-key-page {
+      width: 210mm;
+      height: 297mm;
+      min-height: 297mm;
+      max-height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 7mm;
+      box-sizing: border-box;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.6);
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+
+    .ak-outer-frame {
+      border: 2px solid #000000;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+      padding: 6mm 8mm;
+    }
+
+    .ak-header {
+      font-family: 'Outfit', sans-serif;
+      font-size: 14pt;
+      font-weight: 900;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 2.5mm;
+      margin-bottom: 4mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .ak-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 3mm 5mm;
+      font-size: 8pt;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .ak-cell {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 1.5mm 2.5mm;
+      background: #f8fafc;
+      break-inside: avoid;
+    }
+    .ak-cell-title {
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 1mm;
+      margin-bottom: 1mm;
+    }
+    .ak-cell-row {
+      display: flex;
+      justify-content: space-between;
+      color: #334155;
+    }
+    .ak-ans-text {
+      font-weight: 800;
+      color: #059669;
+    }
+
+    /* =========================================================================
+       PRINT STYLES (@media print)
+       ========================================================================= */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0mm !important;
+      }
+
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 210mm !important;
+        height: auto !important;
+        min-height: auto !important;
+        overflow: visible !important;
+      }
+
+      .screen-toolbar,
+      .preview-info-card,
+      .no-print {
+        display: none !important;
+      }
+
+      .preview-viewport {
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 210mm !important;
+        display: block !important;
+        overflow: visible !important;
+      }
+
+      .pages-container {
+        display: block !important;
+        gap: 0 !important;
+        width: 210mm !important;
+      }
+
+      .a4-page,
+      .answer-key-page {
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        max-height: 297mm !important;
+        margin: 0 !important;
+        padding: 7mm !important;
+        box-shadow: none !important;
+        border: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        overflow: hidden !important;
+        display: flex !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .page-outer-frame,
+      .ak-outer-frame {
+        border-color: #000000 !important;
+        border-width: 2px !important;
+      }
+
+      .page-vertical-divider {
+        background-color: #000000 !important;
+        width: 2px !important;
+      }
+
+      .solution-box {
+        border-color: #94a3b8 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       TOP TOOLBAR (ONLY SCREEN)
+       ======================================================================= -->
+  <header class="screen-toolbar no-print">
+    <div class="toolbar-top">
+      <div class="brand-title-wrap">
+        <a href="bolum_01_konu_anlatim.html" class="btn btn-secondary" title="Soru Çözüm Uygulamasına Geri Dön">
+          <span>◀</span>
+          <span>Soru Çözüm Paneli</span>
+        </a>
+        <a href="bolum_01_odev_defteri.html" class="btn btn-secondary" title="Örnek 1 - 37 Arası A4 Ödev Defteri">
+          <span>📝</span>
+          <span>Ödev Defteri</span>
+        </a>
+        <div class="brand-badge">
+          <span>🧭</span>
+          <span>NAVİGASYON</span>
+        </div>
+        <div>
+          <h1 class="brand-title">Logaritma • A4 Öğrenci Çalışma Defteri</h1>
+          <div class="brand-subtitle">Öğrenci Baskısı İçin İki Sütunlu Sayfa Sayfa Dizgi (37 Örnek • 148 Soru)</div>
+        </div>
+      </div>
+
+      <div class="toolbar-actions">
+        <button id="btnPrint" class="btn btn-primary" onclick="window.print()">
+          <span>🖨️</span>
+          <span>Sayfaları Yazdır / PDF Kaydet (Ctrl+P)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Controls -->
+    <div class="toolbar-controls">
+      <!-- Örnek Aralığı -->
+      <div class="control-group">
+        <span class="control-label">📚 Örnek Aralığı:</span>
+        <select id="selectRange" class="select-input">
+          <option value="all" selected>Tüm Örnekler (Örnek 1 - 26 • 13 Sayfa A4)</option>
+          <option value="part1">1. Kısım: Terim Bulma (Örnek 1 - 10 • 5 Sayfa)</option>
+          <option value="part2">2. Kısım: Sonlu, Sabit & Eşit Dizi (Örnek 11 - 18 • 4 Sayfa)</option>
+          <option value="part3">3. Kısım: Dört İşlem & Parçalı Dizi (Örnek 19 - 26 • 4 Sayfa)</option>
+          <option value="custom">Özel Aralık Belirle...</option>
+        </select>
+      </div>
+
+      <!-- Soru Seviyesi -->
+      <div class="control-group">
+        <span class="control-label">🎯 Soru Kapsamı:</span>
+        <select id="selectLevels" class="select-input">
+          <option value="1-3" selected>1, 2 ve 3. Seviyeler (Örnek Başı 3 Soru • İdeal Boşluk)</option>
+          <option value="all">Tüm Seviyeler (1, 2, 3 ve 4. Seviyeler • 4 Soru)</option>
+          <option value="only4">Sadece 4. Seviye (AYT & Modelleme Soruları)</option>
+        </select>
+      </div>
+
+      <!-- Çözüm Alanı Deseni -->
+      <div class="control-group">
+        <span class="control-label">🔲 Çözüm Deseni:</span>
+        <select id="selectWsPattern" class="select-input">
+          <option value="pattern-dot" selected>Noktalı Izgara (Dot Grid)</option>
+          <option value="pattern-grid">Kareli Izgara (Math Grid)</option>
+          <option value="pattern-lined">Çizgili</option>
+          <option value="pattern-plain">Boş Beyaz</option>
+          <option value="pattern-none">Çözüm Alanı Yok (Test Föyü)</option>
+        </select>
+      </div>
+
+      <!-- Dış Çerçeve -->
+      <label class="toggle-checkbox" title="Sayfanın etrafına siyah kalın çerçeve çizer">
+        <input type="checkbox" id="checkOuterFrame" checked>
+        <span>Dış Çerçeve</span>
+      </label>
+
+      <!-- Cevap Anahtarı -->
+      <label class="toggle-checkbox" title="Kitapçığın en sonuna toplu cevap anahtarı sayfası ekler">
+        <input type="checkbox" id="checkAnswerKey" checked>
+        <span>Cevap Anahtarı</span>
+      </label>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       VIEWPORT & PAGES
+       ======================================================================= -->
+  <main class="preview-viewport">
+    
+    <div class="preview-info-card no-print">
+      <div>
+        <strong>✅ Sayfa Sayfa Dizgi Hazır:</strong> Her bir A4 kağıdında sol ve sağ sütunda <strong>iki ayrı örnek</strong> ve soruları yer alır. Tarayıcıda gördüğünüz her sayfa, yazdırdığınızda tam olarak 1 adet A4 kağıdına denk gelir.
+      </div>
+      <div>
+        <span id="pageCountStat" style="font-weight: 800; color: #34d399;">19 Sayfa A4</span>
+      </div>
+    </div>
+
+    <!-- ALL A4 PAGES RENDERED HERE -->
+    <div id="pagesContainer" class="pages-container">
+      <!-- Populated dynamically page by page -->
+    </div>
+
+  </main>
+
+  <!-- =======================================================================
+       SCRIPT LOGIC
+       ======================================================================= -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const data = window.BOLUM_01_DATA;
+      if (!data) {
+        console.error("Veri yüklenemedi: BOLUM_01_DATA");
+        return;
+      }
+
+      const pagesContainer = document.getElementById('pagesContainer');
+      const pageCountStat = document.getElementById('pageCountStat');
+
+      // Controls
+      const selectRange = document.getElementById('selectRange');
+      const selectLevels = document.getElementById('selectLevels');
+      const selectWsPattern = document.getElementById('selectWsPattern');
+      const checkOuterFrame = document.getElementById('checkOuterFrame');
+      const checkAnswerKey = document.getElementById('checkAnswerKey');
+
+      // KaTeX math rendering
+      function renderMath(element) {
+        if (!window.renderMathInElement) return;
+        renderMathInElement(element || document.body, {
+          delimiters: [
+            { left: '$$', right: '$$', display: true },
+            { left: '$', right: '$', display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      // Filter Examples based on selected range
+      function getFilteredExamples() {
+        const range = selectRange.value;
+        
+        if (range === 'part1') {
+          return data.examples.filter(e => e.exampleNo <= 10);
+        } else if (range === 'part2') {
+          return data.examples.filter(e => e.exampleNo >= 11 && e.exampleNo <= 18);
+        } else if (range === 'part3') {
+          return data.examples.filter(e => e.exampleNo >= 19 && e.exampleNo <= 26);
+        }
+        
+        if (range === 'custom') {
+          const userRange = prompt("Yazdırmak istediğiniz örnek aralığını giriniz (Örn: 1-10 veya 5-15):", "1-26");
+          if (userRange) {
+            const parts = userRange.split('-').map(s => parseInt(s.trim()));
+            if (parts.length === 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+              return data.examples.filter(e => e.exampleNo >= parts[0] && e.exampleNo <= parts[1]);
+            }
+          }
+          return data.examples;
+        }
+        return data.examples;
+      }
+
+      // Filter Questions inside an example
+      function getFilteredQuestions(questions) {
+        const mode = selectLevels.value;
+        return questions.filter((q, idx) => {
+          const lvl = q.level || (idx + 1);
+          if (mode === '1-3') return lvl >= 1 && lvl <= 3;
+          if (mode === 'only4') return lvl === 4;
+          return true; // 'all'
+        });
+      }
+
+      // Build HTML for one Example Column
+      function buildExampleColumnHtml(ex, wsPattern) {
+        if (!ex) {
+          return `
+            <div class="col-example-container" style="justify-content: center; align-items: center; opacity: 0.25;">
+              <div style="text-align: center; font-size: 10pt; font-weight: 700;">
+                🧭 Navigasyon Diziler Fasikülü<br>
+                <span style="font-size: 8pt; font-weight: 500;">Çalışma & Not Alanı</span>
+              </div>
+            </div>
+          `;
+        }
+
+        const questions = getFilteredQuestions(ex.questions);
+        let qHtml = '';
+
+        questions.forEach((q, idx) => {
+          const lvl = q.level || (idx + 1);
+          const levelTag = lvl === 1 ? 'Kolay' :
+                           lvl === 2 ? 'Kolay-Orta' :
+                           lvl === 3 ? 'Orta' : 'AYT';
+
+          qHtml += `
+            <div class="question-item">
+              <div class="q-head-line">
+                <span class="q-number-bold">${lvl}.</span>
+                <span class="q-level-badge">${levelTag}</span>
+              </div>
+              <div class="q-body-text">${q.text}</div>
+              ${wsPattern !== 'pattern-none' ? `
+                <div class="solution-box ${wsPattern}">
+                  <span class="box-watermark">Çözüm Alanı</span>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        });
+
+        const titleLabel = `Örnek ${ex.exampleNo} Benzeri Sorular`;
+
+        return `
+          <div class="col-example-container">
+            <div class="example-title-header">
+              <span>${titleLabel}</span>
+              <span class="ex-topic-text" title="${ex.topic}">${ex.topic}</span>
+            </div>
+            <div class="questions-stack">
+              ${qHtml}
+            </div>
+          </div>
+        `;
+      }
+
+      // Main Render: Generates discrete A4 Pages
+      function renderAllPages() {
+        pagesContainer.innerHTML = '';
+
+        const examples = getFilteredExamples();
+        const wsPattern = selectWsPattern.value;
+        const showOuterFrame = checkOuterFrame.checked;
+        const showAnswerKey = checkAnswerKey.checked;
+
+        const totalPages = Math.ceil(examples.length / 2);
+        const finalTotalPages = showAnswerKey ? totalPages + 1 : totalPages;
+
+        let pageIndex = 1;
+
+        for (let i = 0; i < examples.length; i += 2) {
+          const exLeft = examples[i];
+          const exRight = examples[i + 1] || null;
+
+          const pageEl = document.createElement('div');
+          pageEl.className = 'a4-page';
+
+          pageEl.innerHTML = `
+            <div class="page-outer-frame ${showOuterFrame ? '' : 'no-frame'}">
+              <div class="page-header">
+                <div>
+                  <div class="header-left-title">NAVİGASYON MATEMATİK • TRİGONOMETRİ ÇALIŞMA DEFTERİ</div>
+                  <div class="header-left-sub">12. Sınıf Trigonometri • Bölüm 01: Trigonometrik Toplam ve Fark Formülleri — Oğuz Serdar UZUNLAR</div>
+                </div>
+                <div class="header-student-info">
+                  <span>Adı Soyadı: .......................................</span>
+                  <span>Tarih: ..... / ..... / 20....</span>
+                </div>
+              </div>
+
+              <div class="page-columns-body">
+                <div class="page-col col-left">
+                  ${buildExampleColumnHtml(exLeft, wsPattern)}
+                </div>
+                <div class="page-vertical-divider"></div>
+                <div class="page-col col-right">
+                  ${buildExampleColumnHtml(exRight, wsPattern)}
+                </div>
+              </div>
+
+              <div class="page-footer">
+                <span>Navigasyon Soru Çözüm Uygulaması</span>
+                <span class="page-footer-num">Sayfa ${pageIndex} / ${finalTotalPages}</span>
+                <span>© Oğuz Serdar UZUNLAR</span>
+              </div>
+            </div>
+          `;
+
+          pagesContainer.appendChild(pageEl);
+          pageIndex++;
+        }
+
+        // Add Answer Key Page if enabled
+        if (showAnswerKey && examples.length > 0) {
+          const akPage = document.createElement('div');
+          akPage.className = 'answer-key-page';
+
+          let akCellsHtml = '';
+          examples.forEach(ex => {
+            const questions = getFilteredQuestions(ex.questions);
+            if (questions.length === 0) return;
+
+            const akTitle = `Örnek ${ex.exampleNo}`;
+
+            let rowHtml = '';
+            questions.forEach((q, idx) => {
+              const lvl = q.level || (idx + 1);
+              rowHtml += `
+                <div class="ak-cell-row">
+                  <span>${lvl}. Soru:</span>
+                  <span class="ak-ans-text">${q.finalAnswer || ''}</span>
+                </div>
+              `;
+            });
+
+            akCellsHtml += `
+              <div class="ak-cell">
+                <div class="ak-cell-title">${akTitle} (${ex.topic})</div>
+                ${rowHtml}
+              </div>
+            `;
+          });
+
+          akPage.innerHTML = `
+            <div class="ak-outer-frame ${showOuterFrame ? '' : 'no-frame'}">
+              <div class="ak-header">
+                <span>🔑 CEVAP ANAHTARI</span>
+                <span style="font-size: 9pt; font-weight: 600; color: #475569;">12. Sınıf Trigonometri Fasikülü</span>
+              </div>
+              <div class="ak-grid">
+                ${akCellsHtml}
+              </div>
+              <div class="page-footer" style="margin-top: 4mm;">
+                <span>Navigasyon Açık Uçlu Soru Seti</span>
+                <span class="page-footer-num">Sayfa ${pageIndex} / ${finalTotalPages} (Cevap Anahtarı)</span>
+                <span>© Oğuz Serdar UZUNLAR</span>
+              </div>
+            </div>
+          `;
+
+          pagesContainer.appendChild(akPage);
+        }
+
+        pageCountStat.textContent = `${finalTotalPages} Sayfa A4 Hazır`;
+        renderMath(pagesContainer);
+      }
+
+      selectRange.addEventListener('change', renderAllPages);
+      selectLevels.addEventListener('change', renderAllPages);
+      selectWsPattern.addEventListener('change', renderAllPages);
+      checkOuterFrame.addEventListener('change', renderAllPages);
+      checkAnswerKey.addEventListener('change', renderAllPages);
+
+      renderAllPages();
+    });
+  </script>
+</body>
+</html>
