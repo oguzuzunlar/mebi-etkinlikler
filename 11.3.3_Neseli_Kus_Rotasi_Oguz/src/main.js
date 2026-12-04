@@ -745,11 +745,12 @@ function showModal(html) {
   modalTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   $('modal-card').innerHTML = html;
   $('modal').hidden = false;
+  document.body.classList.add('modal-open');
   const b = $('modal-card').querySelector('button');
   if (b) b.focus({ preventScroll: true });
 }
 function closeModal() {
-  document.body.classList.remove('brief-open');
+  document.body.classList.remove('brief-open', 'modal-open');
   $('modal').hidden = true;
   if (modalTrigger && modalTrigger.isConnected) modalTrigger.focus({ preventScroll: true });
   modalTrigger = null;
@@ -827,7 +828,7 @@ function showHow(isInitial = false) {
       <li><b>Uçuşu başlatınız:</b> Leyleği sola sürükleyip bırakınız ya da <b>UÇUR</b> / Boşluk tuşuna basınız. Tahta ve buz engelleri aşılabilir, kayalar yolu keser.</li>
       <li><b>Tam hedef:</b> Grafik su damlalarının tam koordinatından geçerse ek puan ve 3 yıldız kazanırsınız. Oyun sırasında üst çubuktaki <b>?</b> düğmesinden bu yönergeye her zaman ulaşabilirsiniz.</li>
     </ol>
-    <div class="card-actions"><button id="m-ok" class="chunk big green" type="button">${isInitial ? 'Başlat ▶' : 'Devam Et'}</button></div>`);
+    <div class="card-actions"><button id="m-ok" class="chunk big green" type="button">${isInitial ? 'Oyna ▶' : 'Devam Et'}</button></div>`);
   $('m-theme').onclick = () => applyTheme(uiTheme === 'dark' ? 'light' : 'dark');
   $('m-ok').onclick = () => {
     closeModal();
