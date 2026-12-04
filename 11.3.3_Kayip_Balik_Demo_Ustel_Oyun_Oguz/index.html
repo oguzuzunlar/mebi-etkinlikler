@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="day">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Kayıp Balık Demo — Üstel Fonksiyon Yolculuğu</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [["\\(", "\\)"]]
+      },
+      svg: {
+        fontCache: "none"
+      },
+      startup: {
+        typeset: false
+      }
+    };
+  </script>
+  <script src="vendor/mathjax/tex-svg-full.js"></script>
+</head>
+<body>
+  <div class="app-frame">
+    <!-- Ana Oyun Alanı -->
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="gameCanvas" tabindex="0" aria-label="Kayıp Balık Demo üstel fonksiyon oyunu"></canvas>
+
+      <!-- Yüzen Üst HUD -->
+      <header class="hud-bar" aria-label="Oyun durumu">
+        <div class="hud-left">
+          <div class="shield-pill" id="shieldDisplay" aria-label="Can durumu">❤️❤️❤️</div>
+          <div class="score-pill" id="scoreDisplay">Puan: 0</div>
+          <div class="found-pill" id="foundDisplay">Bulunan: 0 / 2</div>
+        </div>
+        <div class="hud-title" aria-hidden="true">KAYIP BALIK DEMO</div>
+        <div class="hud-right">
+          <div class="timer-pill" id="timerDisplay" aria-label="Kalan süre">05:00</div>
+          <button type="button" class="hud-icon" id="soundBtn" aria-pressed="true" aria-label="Sesi ve müziği aç veya kapat" title="Ses / Müzik">🔊</button>
+          <button type="button" class="hud-icon" id="themeBtn" aria-pressed="false" aria-label="Gündüz ve gece teması" title="Gündüz / Gece">🌙</button>
+          <button type="button" class="hud-icon" id="fsBtn" aria-pressed="false" aria-label="Tam ekran" title="Tam Ekran">⛶</button>
+          <button type="button" class="hud-icon" id="helpBtn" aria-label="Oyun kuralları ve yardım" title="Yardım">?</button>
+          <button type="button" class="hud-icon" id="menuBtn" aria-label="Duraklatma menüsü" title="Menü">☰</button>
+        </div>
+      </header>
+
+      <!-- Anlık Kısa Geri Bildirim Şeridi -->
+      <div class="feedback-pill" id="feedbackPill" hidden role="status" aria-live="polite"></div>
+
+      <!-- Başlangıç / Hikaye ve Kurallar Penceresi (Tek Ekrana Sığar, Kaydırmasız) -->
+      <div class="overlay" id="introModal" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+        <div class="modal-card">
+          <div class="modal-head-row">
+            <h1 id="introTitle" class="modal-title-hero" tabindex="-1">🐠 KAYIP BALIK DEMO</h1>
+            <div class="modal-head-tools" role="group" aria-label="Görünüm ayarları">
+              <div class="seg-group" role="group" aria-label="Tema seçimi">
+                <button type="button" class="seg-btn icon-only active" id="mDayBtn" aria-pressed="true" aria-label="Gündüz teması" title="Gündüz">☀</button>
+                <button type="button" class="seg-btn icon-only" id="mNightBtn" aria-pressed="false" aria-label="Gece teması" title="Gece">🌙</button>
+              </div>
+              <button type="button" class="btn-sec icon-only" id="mFsBtn" aria-label="Tam ekran" title="Tam Ekran">⛶</button>
+            </div>
+          </div>
+          <p class="modal-lead">
+            Küçük palyaço balığı <strong>Demo</strong> okyanusta yolunu kaybetti ve ailesini arıyor! Alttaki üstel fonksiyon sorusunu sağlayan tüm baloncukları yakalayınız; her seviyeyi tamamladığında Demo ailesinin sürüsüne karışıp sonraki resife yol alsın.
+          </p>
+          <ul class="rules-list">
+            <li><strong>Yönlendirme:</strong> Bilgisayarda ok tuşları veya fareyle, mobil cihazlarda parmağınızı sahnede yukarı–aşağı kaydırarak Demo'yu yüzdürünüz.</li>
+            <li><strong>Baloncuk Gönderme:</strong> Bilgisayarda <code>Boşluk</code> tuşuna basınız veya sahneye tıklayınız; mobil cihazlarda sahneye dokununuz, alttaki <strong>Baloncuk</strong> düğmesine basınız ya da doğru ifadeye yüzünüz.</li>
+            <li><strong>Aileye Karışma:</strong> Her seviyedeki tüm doğru hedefler bulununca aile sürüsü gelir ve Demo ile sonraki seviyeye geçer.</li>
+            <li><strong>Can, Süre ve Puan:</strong> Her seviye <strong>+100 puan</strong> kazandırır; yanlış baloncuk <strong>1 kalp</strong> eksiltir, kaçırılan doğru baloncuk ise tekrar gelir ancak süreyi <strong>5 saniye</strong> kısaltır.</li>
+          </ul>
+          <div class="modal-actions">
+            <button type="button" class="btn-primary" id="startBtn">Yolculuğa Başlayınız</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Duraklatma Menüsü -->
+      <div class="overlay" id="pauseModal" role="dialog" aria-modal="true" aria-labelledby="pauseTitle" hidden>
+        <div class="modal-card compact">
+          <h2 id="pauseTitle" tabindex="-1">Yolculuk Duraklatıldı</h2>
+          <p class="modal-lead">Demo'nun ailesini arama yolculuğuna kaldığınız yerden devam edebilir veya yeniden başlayabilirsiniz.</p>
+          <div class="modal-actions stack">
+            <button type="button" class="btn-primary" id="resumeBtn">Yolculuğa Devam Et</button>
+            <button type="button" class="btn-sec" id="restartBtn">Yeniden Başlat</button>
+            <button type="button" class="btn-sec" id="endNowBtn">Yolculuğu Bitir ve Raporu Gör</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Yolculuk Raporu (Bitiş Ekranı) -->
+      <div class="overlay" id="reportModal" role="dialog" aria-modal="true" aria-labelledby="reportTitle" hidden>
+        <div class="modal-card">
+          <h2 id="reportTitle" tabindex="-1">Yolculuk Raporu</h2>
+          <p class="report-score" id="reportScore">Toplam Puan: 0</p>
+          <p class="modal-lead" id="reportSummary"></p>
+          <div class="review-box" id="reviewBox" hidden></div>
+          <div class="modal-actions">
+            <button type="button" class="btn-primary" id="playAgainBtn">Yeniden Oyna</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alt Görev Şeridi -->
+    <footer class="mission-dock" aria-label="Aktif seviye sorusu">
+      <div class="mission-tag" id="missionTag">Seviye 1 / 10</div>
+      <div class="mission-main">
+        <p class="mission-q" id="missionQuestion">Yükleniyor...</p>
+        <p class="mission-sub" id="missionSub">Uygun baloncuklara yankı göndermek için Boşluk tuşuna basınız, sahneye tıklayınız veya dokununuz.</p>
+      </div>
+      <button type="button" class="btn-fire-mobile" id="fireBtn" aria-label="Baloncuk gönder">🫧 Baloncuk</button>
+    </footer>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="missions.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
