@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A4 Öğrenci Çalışma Defteri • Beceri Temelli Çokgenler (24 Soru + 72 Benzer Soru)</title>
+  
+  <!-- Google Fonts & KaTeX -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Data -->
+  <script src="cokken_data.js"></script>
+
+  <style>
+    :root {
+      --primary: #6366f1;
+      --bg-screen: #0f172a;
+      --bg-panel: #1e293b;
+      --text-screen: #f8fafc;
+      --border-screen: rgba(255, 255, 255, 0.12);
+
+      --paper-bg: #ffffff;
+      --paper-text: #0f172a;
+      --paper-border: #cbd5e1;
+      --grid-dot-color: #cbd5e1;
+      --grid-line-color: #f1f5f9;
+      --ws-height: 48mm;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-screen);
+      color: var(--text-screen);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-screen);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .btn-back:hover { background: rgba(255, 255, 255, 0.15); }
+
+    .btn-print {
+      background: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.4);
+    }
+    .btn-print:hover { transform: translateY(-1px); }
+
+    .select-control {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--border-screen);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Page Canvas */
+    .sheet-viewport {
+      flex: 1;
+      padding: 30px 16px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    /* A4 Sheet Container */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: var(--paper-bg);
+      color: var(--paper-text);
+      padding: 12mm 14mm;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      border-radius: 2px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    /* Header on Sheet */
+    .sheet-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .header-titles h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+    }
+    .header-titles p {
+      font-size: 11px;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .student-info-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 6px 12px;
+      display: flex;
+      gap: 16px;
+      font-size: 11px;
+      background: #f8fafc;
+    }
+    .student-info-box span { font-weight: 700; color: #334155; }
+
+    /* Question Block */
+    .unit-block {
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      background: #ffffff;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .unit-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .unit-badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: #4f46e5;
+      background: #eef2ff;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .unit-rule {
+      font-size: 10.5px;
+      color: #64748b;
+      font-style: italic;
+    }
+
+    /* 4-Question Grid for each Book Item */
+    .unit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .q-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+
+    .q-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .q-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .q-tag {
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .tag-book { background: #fee2e2; color: #dc2626; }
+    .tag-s1 { background: #e0e7ff; color: #4338ca; }
+    .tag-s2 { background: #dcfce7; color: #15803d; }
+    .tag-s3 { background: #fef3c7; color: #b45309; }
+
+    .q-visual {
+      margin: 6px 0;
+      text-align: center;
+      max-height: 145px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    .q-visual img {
+      max-width: 100%;
+      max-height: 135px;
+      object-fit: contain;
+      border-radius: 4px;
+    }
+    .q-visual svg {
+      width: auto;
+      max-width: 100%;
+      height: auto !important;
+      max-height: 135px;
+      border-radius: 4px;
+    }
+    .katex { font-size: 1.04em; }
+
+    .q-text {
+      font-size: 11px;
+      color: #334155;
+      line-height: 1.4;
+      margin-bottom: 6px;
+    }
+
+    .q-options {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 8px;
+      padding: 3px 6px;
+      background: #f8fafc;
+      border-radius: 4px;
+    }
+
+    /* Millimetric / Dot Workspace */
+    .workspace {
+      height: var(--ws-height);
+      border: 1px dashed #cbd5e1;
+      border-radius: 4px;
+      position: relative;
+      background-image: 
+        radial-gradient(var(--grid-dot-color) 1px, transparent 1px);
+      background-size: 4mm 4mm;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 4px 6px;
+    }
+
+    .ws-watermark {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .answer-box {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 2px 6px;
+      background: #ffffff;
+    }
+
+    /* Print media */
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      .toolbar { display: none !important; }
+      .sheet-viewport { padding: 0 !important; gap: 0 !important; }
+      .a4-sheet {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 10mm 12mm !important;
+        page-break-after: always !important;
+      }
+      .q-visual svg {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .q-visual svg text { fill: #0f172a !important; }
+      .q-visual svg polygon { stroke: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Toolbar -->
+  <header class="toolbar">
+    <div class="tool-group">
+      <a href="index.html" class="btn btn-back">← Akıllı Tahtaya Dön</a>
+      <select id="testSelect" class="select-control">
+        <option value="all">Tüm Testler (24 Soru • 12 Sayfa)</option>
+        <option value="1">Test 1: Soru 1 - 8 (Açı, Çevrel Çember, Simetri)</option>
+        <option value="2">Test 2: Soru 9 - 16 (Katlama, Kenar & Alan Bağıntıları)</option>
+        <option value="3">Test 3: Soru 17 - 24 (Süsleme, Döşeme & Gerçek Yaşam)</option>
+      </select>
+      <select id="gridPatternSelect" class="select-control">
+        <option value="dot">Noktalı Çözüm Alanı (4mm)</option>
+        <option value="line">Çizgili Çözüm Alanı</option>
+        <option value="blank">Boş Çözüm Alanı</option>
+      </select>
+    </div>
+
+    <div class="tool-group">
+      <span id="pageCountStat" style="font-size: 13px; font-weight: 600; color: #94a3b8;">12 Sayfa A4</span>
+      <button onclick="window.print()" class="btn btn-print">🖨️ Yazdır / PDF Kaydet</button>
+    </div>
+  </header>
+
+  <!-- Sheet Viewport -->
+  <main class="sheet-viewport" id="sheetContainer">
+    <!-- Rendered dynamically -->
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const data = window.COKKEN_DATA;
+      if (!data) return;
+
+      const sheetContainer = document.getElementById('sheetContainer');
+      const testSelect = document.getElementById('testSelect');
+      const gridPatternSelect = document.getElementById('gridPatternSelect');
+      const pageCountStat = document.getElementById('pageCountStat');
+
+      function renderDefter() {
+        sheetContainer.innerHTML = '';
+        const filterTest = testSelect.value;
+        let filteredQuestions = data.questions;
+        if (filterTest !== 'all') {
+          filteredQuestions = data.questions.filter(q => q.testNo == filterTest);
+        }
+
+        // Each A4 sheet accommodates 2 Question Units (each unit has 1 Book + 3 Similar questions = 4 questions)
+        // Total questions per sheet = 2 units * 4 = 8 questions!
+        const unitsPerSheet = 2;
+        const totalSheets = Math.ceil(filteredQuestions.length / unitsPerSheet);
+        pageCountStat.textContent = `${totalSheets} Sayfa A4 (${filteredQuestions.length * 4} Soru)`;
+
+        for (let s = 0; s < totalSheets; s++) {
+          const sheet = document.createElement('section');
+          sheet.className = 'a4-sheet';
+
+          // Sheet Header
+          const header = document.createElement('div');
+          header.className = 'sheet-header';
+          header.innerHTML = `
+            <div class="header-titles">
+              <h1>ÇOKGENLER • KADEMELİ ÖĞRENCİ ÇALIŞMA DEFTERİ</h1>
+              <p>Orijinal Maarif Navigasyon Serisi • Hazırlayan: Oğuz Serdar UZUNLAR • Sayfa ${s + 1} / ${totalSheets}</p>
+            </div>
+            <div class="student-info-box">
+              <div><span>Adı Soyadı:</span> _______________</div>
+              <div><span>Sınıf / No:</span> _____ / _____</div>
+              <div><span>Tarih:</span> __.__.2026</div>
+            </div>
+          `;
+          sheet.appendChild(header);
+
+          // Units on this sheet
+          const startIdx = s * unitsPerSheet;
+          const endIdx = Math.min(startIdx + unitsPerSheet, filteredQuestions.length);
+
+          for (let u = startIdx; u < endIdx; u++) {
+            const q = filteredQuestions[u];
+            const unitBlock = document.createElement('div');
+            unitBlock.className = 'unit-block';
+
+            // Unit Header
+            unitBlock.innerHTML = `
+              <div class="unit-head">
+                <span class="unit-badge">TEST ${q.testNo} • SORU ${q.questionNo} — ${q.title}</span>
+                <span class="unit-rule">${q.ruleTitle || 'Düzgün Çokgen Bağıntıları'}</span>
+              </div>
+            `;
+
+            const grid = document.createElement('div');
+            grid.className = 'unit-grid';
+
+            // 1. Kitap Sorusu Box
+            const bookBox = document.createElement('div');
+            bookBox.className = 'q-box';
+            let bookVisual = `<img src="${q.imageName}" alt="Soru ${q.questionNo}">`;
+            let bookOptsHtml = '';
+            if (q.options) {
+              bookOptsHtml = Object.entries(q.options).map(([k, v]) => `<span><b>${k})</b> ${v}</span>`).join('');
+            }
+            bookBox.innerHTML = `
+              <div class="q-head">
+                <span class="q-title">Kitaptaki Soru (Orijinal)</span>
+                <span class="q-tag tag-book">ÖSYM / MEB</span>
+              </div>
+              <div class="q-visual">${bookVisual}</div>
+              <div class="q-text">${q.text.substring(0, 140)}...</div>
+              <div class="q-options">${bookOptsHtml}</div>
+              <div class="workspace">
+                <span class="ws-watermark">Çözüm Alanı</span>
+                <span class="answer-box">Doğru Şık: [ &nbsp; ]</span>
+              </div>
+            `;
+            grid.appendChild(bookBox);
+
+            // 2, 3, 4. Similar Questions Boxes
+            if (q.similarQuestions) {
+              q.similarQuestions.forEach((sq, sIdx) => {
+                const sBox = document.createElement('div');
+                sBox.className = 'q-box';
+                const tagClass = sIdx === 0 ? 'tag-s1' : (sIdx === 1 ? 'tag-s2' : 'tag-s3');
+                let optsHtml = Object.entries(sq.options).map(([k, v]) => `<span><b>${k})</b> ${v}</span>`).join('');
+
+                sBox.innerHTML = `
+                  <div class="q-head">
+                    <span class="q-title">Benzer Soru ${sq.similarNo} — ${sq.title}</span>
+                    <span class="q-tag ${tagClass}">${sq.levelBadge}</span>
+                  </div>
+                  <div class="q-visual">${sq.svg}</div>
+                  <div class="q-text">${sq.text}</div>
+                  <div class="q-options">${optsHtml}</div>
+                  <div class="workspace">
+                    <span class="ws-watermark">Çözüm Alanı</span>
+                    <span class="answer-box">Doğru Şık: [ &nbsp; ]</span>
+                  </div>
+                `;
+                grid.appendChild(sBox);
+              });
+            }
+
+            unitBlock.appendChild(grid);
+            sheet.appendChild(unitBlock);
+          }
+
+          sheetContainer.appendChild(sheet);
+        }
+
+        // Render KaTeX formulas reliably
+        renderMathSafe(sheetContainer);
+      }
+
+      const katexOpts = {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false,
+        strict: false
+      };
+
+      function renderMathSafe(target, attempt = 0) {
+        if (typeof window.renderMathInElement === 'function') {
+          window.renderMathInElement(target, katexOpts);
+        } else if (attempt < 40) {
+          setTimeout(() => renderMathSafe(target, attempt + 1), 150);
+        }
+      }
+
+      window.addEventListener('load', () => renderMathSafe(sheetContainer));
+
+      testSelect.addEventListener('change', renderDefter);
+      gridPatternSelect.addEventListener('change', () => {
+        const val = gridPatternSelect.value;
+        const wsList = document.querySelectorAll('.workspace');
+        wsList.forEach(ws => {
+          if (val === 'blank') {
+            ws.style.backgroundImage = 'none';
+          } else if (val === 'line') {
+            ws.style.backgroundImage = 'repeating-linear-gradient(transparent, transparent 6mm, #f1f5f9 6mm, #f1f5f9 6.5mm)';
+          } else {
+            ws.style.backgroundImage = 'radial-gradient(var(--grid-dot-color) 1px, transparent 1px)';
+          }
+        });
+      });
+
+      renderDefter();
+    });
+  </script>
+</body>
+</html>

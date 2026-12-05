@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A4 Puan Baremli Ödev Defteri • Beceri Temelli Çokgenler (3 Test • 24 Soru • 300 Puan)</title>
+  
+  <!-- Google Fonts & KaTeX -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Data -->
+  <script src="cokken_odev_data.js"></script>
+
+  <style>
+    :root {
+      --primary: #f59e0b;
+      --bg-screen: #0f172a;
+      --bg-panel: #1e293b;
+      --text-screen: #f8fafc;
+      --border-screen: rgba(255, 255, 255, 0.12);
+
+      --paper-bg: #ffffff;
+      --paper-text: #0f172a;
+      --paper-border: #cbd5e1;
+      --grid-dot-color: #cbd5e1;
+      --ws-height: 52mm;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-screen);
+      color: var(--text-screen);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Toolbar */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-screen);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+    .btn-back:hover { background: rgba(255, 255, 255, 0.15); }
+
+    .btn-print {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.4);
+    }
+    .btn-print:hover { transform: translateY(-1px); }
+
+    .select-control {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid var(--border-screen);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Viewport */
+    .sheet-viewport {
+      flex: 1;
+      padding: 30px 16px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    /* A4 Sheet */
+    .a4-sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: var(--paper-bg);
+      color: var(--paper-text);
+      padding: 12mm 14mm;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      border-radius: 2px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    /* Sheet Header */
+    .sheet-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .header-titles h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .header-titles p {
+      font-size: 11px;
+      color: #475569;
+      font-weight: 600;
+    }
+
+    .score-table {
+      border-collapse: collapse;
+      font-size: 11px;
+      text-align: center;
+    }
+    .score-table th, .score-table td {
+      border: 1px solid #cbd5e1;
+      padding: 3px 8px;
+    }
+    .score-table th { background: #f8fafc; font-weight: 700; color: #334155; }
+    .score-table td { font-weight: 800; color: #b45309; }
+
+    /* Homework Questions Grid (4 questions per sheet = 2 sheets per test) */
+    .homework-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .hw-card {
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+      page-break-inside: avoid;
+    }
+
+    .hw-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+      padding-bottom: 4px;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .hw-qno {
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .hw-points {
+      font-size: 11px;
+      font-weight: 700;
+      color: #b45309;
+      background: #fef3c7;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid #fde68a;
+    }
+
+    .hw-visual {
+      margin: 6px 0;
+      text-align: center;
+      max-height: 150px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+    }
+    .hw-visual svg {
+      width: auto;
+      max-width: 100%;
+      height: auto !important;
+      max-height: 145px;
+      border-radius: 4px;
+    }
+    .katex { font-size: 1.04em; }
+
+    .hw-text {
+      font-size: 11.5px;
+      color: #334155;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .hw-options {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #1e293b;
+      margin-bottom: 8px;
+      padding: 4px 6px;
+      background: #f8fafc;
+      border-radius: 4px;
+    }
+
+    .workspace {
+      height: var(--ws-height);
+      border: 1px dashed #cbd5e1;
+      border-radius: 4px;
+      background-image: radial-gradient(var(--grid-dot-color) 1px, transparent 1px);
+      background-size: 4mm 4mm;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 4px 6px;
+    }
+
+    .ws-watermark {
+      font-size: 9.5px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    .grade-box {
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 2px 6px;
+      background: #ffffff;
+    }
+
+    .hw-rubric {
+      font-size: 9px;
+      color: #64748b;
+      margin-top: 4px;
+      font-style: italic;
+    }
+
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; }
+      .toolbar { display: none !important; }
+      .sheet-viewport { padding: 0 !important; gap: 0 !important; }
+      .a4-sheet {
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        min-height: auto !important;
+        padding: 10mm 12mm !important;
+        page-break-after: always !important;
+      }
+      .hw-visual svg {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+      }
+      .hw-visual svg text { fill: #0f172a !important; }
+      .hw-visual svg polygon { stroke: #0f172a !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Toolbar -->
+  <header class="toolbar">
+    <div class="tool-group">
+      <a href="index.html" class="btn btn-back">← Akıllı Tahtaya Dön</a>
+      <select id="testSelect" class="select-control">
+        <option value="all">Tüm Ödev Testleri (3 Test • 6 Sayfa • 300 Puan)</option>
+        <option value="1">Ödev Testi 1 (8 Soru • 100 Puan)</option>
+        <option value="2">Ödev Testi 2 (8 Soru • 100 Puan)</option>
+        <option value="3">Ödev Testi 3 (8 Soru • 100 Puan)</option>
+      </select>
+      <select id="gridPatternSelect" class="select-control">
+        <option value="dot">Noktalı Çözüm Alanı (4mm)</option>
+        <option value="line">Çizgili Çözüm Alanı</option>
+        <option value="blank">Boş Çözüm Alanı</option>
+      </select>
+    </div>
+
+    <div class="tool-group">
+      <span id="pageCountStat" style="font-size: 13px; font-weight: 600; color: #94a3b8;">6 Sayfa A4</span>
+      <button onclick="window.print()" class="btn btn-print">🖨️ Yazdır / PDF Kaydet</button>
+    </div>
+  </header>
+
+  <!-- Sheet Viewport -->
+  <main class="sheet-viewport" id="sheetContainer">
+    <!-- Rendered dynamically -->
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const data = window.COKKEN_ODEV_DATA;
+      if (!data) return;
+
+      const sheetContainer = document.getElementById('sheetContainer');
+      const testSelect = document.getElementById('testSelect');
+      const gridPatternSelect = document.getElementById('gridPatternSelect');
+      const pageCountStat = document.getElementById('pageCountStat');
+
+      function renderOdev() {
+        sheetContainer.innerHTML = '';
+        const filterVal = testSelect.value;
+        let selectedTests = data.tests;
+        if (filterVal !== 'all') {
+          selectedTests = data.tests.filter(t => t.testNo == filterVal);
+        }
+
+        let totalSheetsRendered = 0;
+
+        selectedTests.forEach(test => {
+          // Each test has 8 questions. Rendered 4 questions per A4 sheet = 2 sheets per test!
+          const qPerSheet = 4;
+          const sheetsForThisTest = Math.ceil(test.questions.length / qPerSheet);
+          totalSheetsRendered += sheetsForThisTest;
+
+          for (let s = 0; s < sheetsForThisTest; s++) {
+            const sheet = document.createElement('section');
+            sheet.className = 'a4-sheet';
+
+            // Sheet Header
+            const header = document.createElement('div');
+            header.className = 'sheet-header';
+            header.innerHTML = `
+              <div class="header-titles">
+                <h1>ÇOKGENLER • PUAN BAREMLİ ÖDEV DEFTERİ</h1>
+                <p>${test.title} • Toplam Puan: ${test.totalPoints} Puan • Yaprak ${s + 1} / ${sheetsForThisTest}</p>
+              </div>
+              <table class="score-table">
+                <tr>
+                  <th>Adı Soyadı</th>
+                  <th>Sınıf / No</th>
+                  <th>Tarih</th>
+                  <th>Puan</th>
+                  <th>İmza</th>
+                </tr>
+                <tr>
+                  <td style="width: 100px;">&nbsp;</td>
+                  <td style="width: 55px;">&nbsp;</td>
+                  <td style="width: 55px;">&nbsp;</td>
+                  <td style="width: 45px; font-size: 13px;">/ 100</td>
+                  <td style="width: 45px;">&nbsp;</td>
+                </tr>
+              </table>
+            `;
+            sheet.appendChild(header);
+
+            // 4 Questions Grid
+            const grid = document.createElement('div');
+            grid.className = 'homework-grid';
+
+            const startIdx = s * qPerSheet;
+            const endIdx = Math.min(startIdx + qPerSheet, test.questions.length);
+
+            for (let qIdx = startIdx; qIdx < endIdx; qIdx++) {
+              const q = test.questions[qIdx];
+              const card = document.createElement('div');
+              card.className = 'hw-card';
+
+              let optsHtml = Object.entries(q.options).map(([k, v]) => `<span><b>${k})</b> ${v}</span>`).join('');
+
+              card.innerHTML = `
+                <div>
+                  <div class="hw-head">
+                    <span class="hw-qno">SORU ${q.questionNo} — ${q.title}</span>
+                    <span class="hw-points">[ ${q.points} Puan ]</span>
+                  </div>
+                  <div class="hw-visual">${q.svg}</div>
+                  <div class="hw-text">${q.text}</div>
+                  <div class="hw-options">${optsHtml}</div>
+                </div>
+                <div>
+                  <div class="workspace">
+                    <span class="ws-watermark">Kareli Çözüm Alanı</span>
+                    <span class="grade-box">Puan: [ &nbsp; / ${q.points} ]</span>
+                  </div>
+                  <div class="hw-rubric"><b>Baremi:</b> ${q.rubric || ''}</div>
+                </div>
+              `;
+              grid.appendChild(card);
+            }
+
+            sheet.appendChild(grid);
+            sheetContainer.appendChild(sheet);
+          }
+        });
+
+        pageCountStat.textContent = `${totalSheetsRendered} Sayfa A4 (Toplam ${totalSheetsRendered * 4} Soru)`;
+
+        // Render KaTeX reliably
+        renderMathSafe(sheetContainer);
+      }
+
+      const katexOpts = {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false,
+        strict: false
+      };
+
+      function renderMathSafe(target, attempt = 0) {
+        if (typeof window.renderMathInElement === 'function') {
+          window.renderMathInElement(target, katexOpts);
+        } else if (attempt < 40) {
+          setTimeout(() => renderMathSafe(target, attempt + 1), 150);
+        }
+      }
+
+      window.addEventListener('load', () => renderMathSafe(sheetContainer));
+
+      testSelect.addEventListener('change', renderOdev);
+      gridPatternSelect.addEventListener('change', () => {
+        const val = gridPatternSelect.value;
+        const wsList = document.querySelectorAll('.workspace');
+        wsList.forEach(ws => {
+          if (val === 'blank') {
+            ws.style.backgroundImage = 'none';
+          } else if (val === 'line') {
+            ws.style.backgroundImage = 'repeating-linear-gradient(transparent, transparent 6mm, #f1f5f9 6mm, #f1f5f9 6.5mm)';
+          } else {
+            ws.style.backgroundImage = 'radial-gradient(var(--grid-dot-color) 1px, transparent 1px)';
+          }
+        });
+      });
+
+      renderOdev();
+    });
+  </script>
+</body>
+</html>

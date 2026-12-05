@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Çokgenler • Beceri Temelli Akıllı Tahta &amp; Soru Çözüm Laboratuvarı</title>
+  <meta name="description" content="Beceri Temelli Tema Test Çokgenler Akıllı Tahta Soru Çözüm Uygulaması. 3 Test, 24 Yeni Nesil Görsel Geometri Sorusu, Orijinal Şekil Üzerine Çizim Tuvali, Adım Adım Geometrik İspatlar.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <!-- KaTeX for Sharp Math Typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <!-- Load Questions Database -->
+  <script src="cokken_data.js"></script>
+
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-card: #0f172a;
+      --bg-card-sub: #1e293b;
+      --bg-hover: #334155;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-accent: rgba(99, 102, 241, 0.4);
+
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --indigo: #6366f1;
+      --indigo-glow: rgba(99, 102, 241, 0.35);
+      --purple: #a855f7;
+      --emerald: #10b981;
+      --emerald-glow: rgba(16, 185, 129, 0.35);
+      --amber: #f59e0b;
+      --amber-glow: rgba(245, 158, 11, 0.35);
+      --rose: #ef4444;
+      --rose-glow: rgba(239, 68, 68, 0.35);
+      --sky: #38bdf8;
+      --sky-glow: rgba(56, 189, 248, 0.35);
+
+      --q-font-size: 20px;
+      --sol-font-size: 17.5px;
+    }
+
+    [data-theme="light"] {
+      --bg-base: #f0f6ff;
+      --bg-card: #ffffff;
+      --bg-card-sub: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --border: #cbd5e1;
+      --border-accent: rgba(99, 102, 241, 0.3);
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+
+      --indigo-glow: rgba(99, 102, 241, 0.15);
+      --emerald-glow: rgba(16, 185, 129, 0.15);
+      --rose-glow: rgba(239, 68, 68, 0.15);
+      --sky-glow: rgba(56, 189, 248, 0.15);
+    }
+
+    body.large-punto {
+      --q-font-size: 25px;
+      --sol-font-size: 21px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.5;
+      overflow: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* TOP HEADER */
+    .app-header {
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-card-sub);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .back-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--indigo);
+      background: var(--bg-hover);
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #0284c7, #6366f1);
+      color: white;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title-wrap h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+    .brand-title-wrap .sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      background: var(--bg-card-sub);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .action-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--indigo);
+      background: var(--bg-hover);
+    }
+
+    /* TEST FILTER BAR */
+    .test-filter-bar {
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .filter-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .test-tab-btn {
+      padding: 5px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card-sub);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .test-tab-btn:hover { border-color: var(--sky); color: var(--text-primary); }
+    .test-tab-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--sky);
+      color: var(--sky);
+    }
+
+    /* QUESTIONS NAV BAR */
+    .questions-nav-bar {
+      background: rgba(10, 15, 28, 0.85);
+      border-bottom: 1px solid var(--border);
+      padding: 7px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+    .q-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+    .q-pill:hover { border-color: var(--indigo); color: var(--text-primary); }
+    .q-pill.active {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.3), rgba(56, 189, 248, 0.25));
+      border-color: var(--sky);
+      color: var(--text-primary);
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+    }
+    .q-pill.answered-correct {
+      border-color: var(--emerald);
+    }
+    .q-pill-badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 10px;
+      background: var(--bg-card-sub);
+      color: var(--text-muted);
+    }
+
+    /* MAIN CONTAINER: 2 SPLIT COLUMNS */
+    .main-workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* LEFT PANE: QUESTION IMAGE & OPTIONS */
+    .question-pane {
+      flex: 1.15;
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 18px 22px;
+      background: var(--bg-base);
+      gap: 16px;
+    }
+
+    .q-header-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 16px;
+    }
+    .q-title-badge {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--sky);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .q-topic-tag {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* QUESTION IMAGE CONTAINER */
+    .image-viewport-card {
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      min-height: 380px;
+      flex: 1 0 auto;
+      transition: all 0.25s ease;
+    }
+    .q-main-img {
+      max-width: 100%;
+      height: auto;
+      max-height: 520px;
+      object-fit: contain;
+      user-select: none;
+      border-radius: 8px;
+    }
+    #mainQuestionSvgContainer {
+      width: 100%;
+      min-height: 340px;
+      padding: 6px;
+      justify-content: center;
+      align-items: center;
+    }
+    #mainQuestionSvgContainer svg {
+      width: 100%;
+      height: auto !important;
+      min-height: 320px;
+      max-height: 460px;
+    }
+    .similar-q-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: calc(var(--q-font-size) * 0.85);
+      color: var(--text-primary);
+      line-height: 1.7;
+    }
+    [data-theme="light"] .similar-q-card {
+      background: #ffffff;
+      border-color: var(--border);
+    }
+    .katex {
+      font-size: 1.06em;
+    }
+    .katex-display {
+      margin: 0.6em 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    /* CANVAS OVERLAY FOR DRAWING ON SHAPE */
+    .canvas-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      z-index: 10;
+      border-radius: 14px;
+      display: none;
+    }
+    .canvas-overlay.active {
+      display: block;
+    }
+
+    .img-toolbar {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+      z-index: 20;
+    }
+    .img-tool-btn {
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+      transition: all 0.2s;
+    }
+    .img-tool-btn:hover { background: var(--indigo); border-color: var(--indigo); }
+    .img-tool-btn.active { background: var(--sky); border-color: var(--sky); color: #000; }
+
+    /* INTERACTIVE OPTIONS ROW */
+    .options-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .options-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .options-row {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .opt-btn {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--bg-card-sub);
+      color: var(--text-primary);
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.2s ease;
+    }
+    .opt-btn:hover { border-color: var(--indigo); transform: translateY(-2px); }
+    .opt-btn.selected-correct {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--emerald);
+      color: #34d399;
+      box-shadow: 0 0 16px rgba(16, 185, 129, 0.35);
+    }
+    .opt-btn.selected-wrong {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: var(--rose);
+      color: #f87171;
+      animation: shake 0.3s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    /* RIGHT PANE: SOLUTION & WHITEBOARD TABS */
+    .tool-pane {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+
+    .pane-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.9);
+      flex-shrink: 0;
+    }
+    .pane-tab-btn {
+      flex: 1;
+      padding: 12px 16px;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+    }
+    .pane-tab-btn:hover { color: var(--text-primary); }
+    .pane-tab-btn.active {
+      color: var(--sky);
+      border-bottom-color: var(--sky);
+      background: rgba(56, 189, 248, 0.08);
+    }
+
+    /* PANE CONTENT CONTAINERS */
+    .pane-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .pane-content.active { display: flex; }
+
+    /* SOLUTION CARDS */
+    .rule-card {
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(56, 189, 248, 0.1));
+      border: 1px solid var(--border-accent);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .rule-card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--sky);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .rule-card-body {
+      font-size: 14px;
+      color: var(--text-primary);
+      line-height: 1.6;
+    }
+
+    .solution-card {
+      background: var(--bg-card-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .solution-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .solution-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--emerald);
+    }
+    .solution-body {
+      font-size: var(--sol-font-size);
+      line-height: 1.7;
+      color: var(--text-primary);
+      white-space: pre-line;
+    }
+
+    .tip-card {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: #fde68a;
+    }
+
+    /* WHITEBOARD TOOLBAR & CANVAS */
+    .wb-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--bg-card-sub);
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .wb-tool-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .wb-btn {
+      padding: 6px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .wb-btn.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+    }
+    .color-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all 0.2s;
+    }
+    .color-dot.active {
+      transform: scale(1.2);
+      border-color: #fff;
+    }
+
+    .wb-canvas-wrap {
+      flex: 1;
+      min-height: 350px;
+      background: #000000;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      position: relative;
+      overflow: hidden;
+      cursor: crosshair;
+    }
+    .wb-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* MODAL */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      width: min(800px, 95vw);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .modal-head {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .modal-body {
+      padding: 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="app-header">
+    <div class="brand-group">
+      <a href="../index.html" class="back-btn" title="Master Portala Geri Dön">
+        <span>←</span>
+        <span>Diziler Portalı</span>
+      </a>
+      <div class="brand-badge">
+        <span>📐</span>
+        <span>GEOMETRİ • ÇOKGENLER</span>
+      </div>
+      <div class="brand-title-wrap">
+        <h1>Beceri Temelli Tema Test • Akıllı Tahta</h1>
+        <div class="sub">3 Test • 24 Yeni Nesil Görsel Soru • Oğuz Serdar UZUNLAR</div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <a href="cokken_defter.html" target="_blank" class="action-btn" title="A4 Öğrenci Çalışma Defteri (24 Kitap + 72 Benzer Soru)" style="background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.5); color: #c7d2fe; text-decoration: none;">
+        <span>📖</span>
+        <span>Çalışma Defteri</span>
+      </a>
+
+      <a href="cokken_odev_defteri.html" target="_blank" class="action-btn" title="A4 Puan Baremli Ödev Defteri (3 Test • 24 Soru • 300 Puan)" style="background: rgba(245, 158, 11, 0.2); border-color: rgba(245, 158, 11, 0.5); color: #fde68a; text-decoration: none;">
+        <span>📝</span>
+        <span>Ödev Defteri</span>
+      </a>
+
+      <button class="action-btn" id="btnOpenAnswerKey">
+        <span>🔑</span>
+        <span>Cevap Anahtarı</span>
+      </button>
+
+      <button class="action-btn" id="btnTogglePunto">
+        <span>🔍</span>
+        <span id="puntoLabel">2x Punto</span>
+      </button>
+
+      <button class="action-btn" id="btnToggleTheme">
+        <span id="themeIcon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- TEST SELECTOR TABS -->
+  <nav class="test-filter-bar">
+    <span class="filter-label">🎯 Test Seçimi:</span>
+    <button class="test-tab-btn active" data-test="all">Tüm Testler (24 Soru)</button>
+    <button class="test-tab-btn" data-test="1">Test 1 (8 Soru)</button>
+    <button class="test-tab-btn" data-test="2">Test 2 (8 Soru)</button>
+    <button class="test-tab-btn" data-test="3">Test 3 (8 Soru)</button>
+  </nav>
+
+  <!-- QUESTIONS PILL NAV -->
+  <nav class="questions-nav-bar" id="questionsNavBar">
+    <!-- Populated by JavaScript -->
+  </nav>
+
+  <!-- MAIN WORKSPACE: 2-COLUMN VIEW -->
+  <main class="main-workspace">
+
+    <!-- LEFT: QUESTION IMAGE & OPTIONS -->
+    <section class="question-pane">
+      <div class="q-header-card">
+        <div class="q-title-badge" id="qBadge">
+          <span>📌</span>
+          <span id="qTestAndNumber">Test 1 • Soru 1</span>
+        </div>
+        <div class="q-topic-tag" id="qTopic">Düzgün Çokgenlerde Kenar &amp; Dış Açı İlişkisi</div>
+      </div>
+
+      
+      <!-- TIER SELECTOR: KITAP SORUSU & 3 BENZER SORU -->
+      <div class="tier-tabs-bar" id="tierTabsBar" style="display: flex; gap: 8px; margin-bottom: 12px; background: rgba(30, 41, 59, 0.6); padding: 6px; border-radius: 12px; border: 1px solid var(--border-subtle);">
+        <button class="tier-btn active" data-tier="book" id="tierBtnBook" style="flex: 1; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); background: var(--indigo); color: #fff; transition: all 0.2s;">
+          📖 Kitap Sorusu (Orijinal)
+        </button>
+        <button class="tier-btn" data-tier="s1" id="tierBtnS1" style="flex: 1; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: var(--text-muted); transition: all 0.2s;">
+          🎯 Benzer 1 (Temel)
+        </button>
+        <button class="tier-btn" data-tier="s2" id="tierBtnS2" style="flex: 1; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: var(--text-muted); transition: all 0.2s;">
+          ⚡ Benzer 2 (Orta)
+        </button>
+        <button class="tier-btn" data-tier="s3" id="tierBtnS3" style="flex: 1; padding: 8px 12px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); background: transparent; color: var(--text-muted); transition: all 0.2s;">
+          🔥 Benzer 3 (Yeni Nesil)
+        </button>
+      </div>
+
+      <!-- SIMILAR QUESTION TEXT CARD (Visible when similar question is selected) -->
+      <div id="similarQuestionTextCard" class="similar-q-card" style="display: none;">
+        <span id="similarQuestionBadge" style="display: inline-block; font-size: 11px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: rgba(99, 102, 241, 0.25); color: #c7d2fe; margin-bottom: 8px;">BENZER SORU</span>
+        <div id="similarQuestionText">Soru metni...</div>
+      </div>
+
+      <!-- IMAGE VIEWPORT CARD -->
+      <div class="image-viewport-card" id="imageViewportCard">
+        <div class="img-toolbar">
+          <button class="img-tool-btn" id="btnToggleShapeDraw" title="Şekil Üzerine Çizim Modunu Aç/Kapat">
+            <span>✏️</span>
+          </button>
+          <button class="img-tool-btn" id="btnClearShapeDraw" title="Şekil Üzerindeki Çizimi Temizle">
+            <span>🗑️</span>
+          </button>
+          <button class="img-tool-btn" id="btnZoomImage" title="Şekli Büyüt / Odaklan">
+            <span>🔍</span>
+          </button>
+        </div>
+
+        <img id="mainQuestionImage" class="q-main-img" src="" alt="Geometri Sorusu Şekli">
+        <div id="mainQuestionSvgContainer" style="display: none;"></div>
+
+        <canvas id="canvasOverlay" class="canvas-overlay"></canvas>
+      </div>
+
+      <!-- OPTIONS PICKER -->
+      <div class="options-card">
+        <div class="options-title">
+          <span>Seçenekler • Yanıtını Seç</span>
+          <span id="optFeedback" style="font-weight:700; color:var(--text-muted);">Tıklayarak cevabı kontrol et</span>
+        </div>
+        <div class="options-row" id="optionsRow">
+          <!-- Populated by JS: A, B, C, D, E -->
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: SOLUTION & WHITEBOARD TABS -->
+    <section class="tool-pane">
+      <div class="pane-tabs">
+        <button class="pane-tab-btn active" data-pane="paneSolution" id="tabSolution">
+          <span>💡</span>
+          <span>Geometrik Çözüm &amp; İspat</span>
+        </button>
+        <button class="pane-tab-btn" data-pane="paneWhiteboard" id="tabWhiteboard">
+          <span>🎨</span>
+          <span>Akıllı Çizim Tahtası</span>
+        </button>
+      </div>
+
+      <!-- PANE 1: SOLUTION -->
+      <div class="pane-content active" id="paneSolution">
+        <div class="rule-card">
+          <div class="rule-card-title">
+            <span>📐</span>
+            <span id="ruleTitle">Kural / Geometrik Özellik</span>
+          </div>
+          <div class="rule-card-body" id="ruleBody">
+            <!-- KaTeX Rule text -->
+          </div>
+        </div>
+
+        <div class="solution-card">
+          <div class="solution-head">
+            <span class="solution-title">Adım Adım Geometrik Çözüm</span>
+            <span id="solAnswerBadge" style="font-size:12px; font-weight:800; padding:2px 8px; border-radius:6px; background:rgba(16,185,129,0.2); color:#34d399;">Doğru Cevap: B</span>
+          </div>
+          <div class="solution-body" id="solBody">
+            <!-- KaTeX solution steps -->
+          </div>
+        </div>
+
+        <div class="tip-card" id="tipCard">
+          <strong>💡 Geometri İpucu:</strong> <span id="tipText"></span>
+        </div>
+      </div>
+
+      <!-- PANE 2: WHITEBOARD -->
+      <div class="pane-content" id="paneWhiteboard" style="padding:14px; gap:10px;">
+        <div class="wb-toolbar">
+          <div class="wb-tool-group">
+            <button class="wb-btn active" id="wbToolPen">Kalem</button>
+            <button class="wb-btn" id="wbToolHighlighter">Vurgulayıcı</button>
+            <button class="wb-btn" id="wbToolEraser">Silgi</button>
+            <button class="wb-btn" id="wbClearBtn">Temizle</button>
+          </div>
+
+          <div class="wb-tool-group" style="margin-left:auto;">
+            <div class="color-dot active" data-color="#ffffff" style="background:#ffffff;"></div>
+            <div class="color-dot" data-color="#38bdf8" style="background:#38bdf8;"></div>
+            <div class="color-dot" data-color="#f59e0b" style="background:#f59e0b;"></div>
+            <div class="color-dot" data-color="#10b981" style="background:#10b981;"></div>
+            <div class="color-dot" data-color="#ef4444" style="background:#ef4444;"></div>
+          </div>
+        </div>
+
+        <div class="wb-canvas-wrap" id="wbCanvasWrap">
+          <canvas id="wbCanvas" class="wb-canvas"></canvas>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ANSWER KEY MODAL -->
+  <div class="modal-overlay" id="answerKeyModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 style="font-family:'Outfit'; font-size:16px; font-weight:800;">🔑 Çokgenler Beceri Temelli Tema Testleri • Cevap Anahtarı</h2>
+        <button class="action-btn" id="btnCloseModal">✕ Kapat</button>
+      </div>
+      <div class="modal-body" id="modalAnswerKeyBody">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION CONTROLLER SCRIPT -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const data = window.COKKEN_DATA;
+      if (!data) {
+        alert("Soru veri tabanı (cokken_data.js) yüklenemedi!");
+        return;
+      }
+
+      let activeIndex = 0;
+      let activeTestFilter = 'all';
+      let userAnswers = {}; // { [qId]: 'A' | 'B' ... }
+
+      // Elements
+      const questionsNavBar = document.getElementById('questionsNavBar');
+      const testTabBtns = document.querySelectorAll('.test-tab-btn');
+      const qTestAndNumber = document.getElementById('qTestAndNumber');
+      const qTopic = document.getElementById('qTopic');
+      const mainQuestionImage = document.getElementById('mainQuestionImage');
+      const optionsRow = document.getElementById('optionsRow');
+      const optFeedback = document.getElementById('optFeedback');
+      const ruleTitle = document.getElementById('ruleTitle');
+      const ruleBody = document.getElementById('ruleBody');
+      const solBody = document.getElementById('solBody');
+      const solAnswerBadge = document.getElementById('solAnswerBadge');
+      const tipText = document.getElementById('tipText');
+
+      // Whiteboard Elements
+      const wbCanvas = document.getElementById('wbCanvas');
+      const wbCtx = wbCanvas.getContext('2d');
+      const wbCanvasWrap = document.getElementById('wbCanvasWrap');
+      let isDrawing = false;
+      let wbColor = '#ffffff';
+      let wbSize = 3;
+      let wbTool = 'pen';
+      const wbCache = {};
+
+      // Overlay Canvas Elements (Drawing directly over the image)
+      const canvasOverlay = document.getElementById('canvasOverlay');
+      const overlayCtx = canvasOverlay.getContext('2d');
+      const btnToggleShapeDraw = document.getElementById('btnToggleShapeDraw');
+      const btnClearShapeDraw = document.getElementById('btnClearShapeDraw');
+      let isOverlayDrawing = false;
+      let isOverlayActive = false;
+      const overlayCache = {};
+
+      // Resize Canvas helpers
+      function resizeWbCanvas() {
+        if (!wbCanvasWrap) return;
+        const rect = wbCanvasWrap.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          wbCanvas.width = rect.width;
+          wbCanvas.height = rect.height;
+          restoreWbCache();
+        }
+      }
+
+      function resizeOverlayCanvas() {
+        if (!mainQuestionImage) return;
+        const rect = mainQuestionImage.getBoundingClientRect();
+        const parentRect = mainQuestionImage.parentElement.getBoundingClientRect();
+        canvasOverlay.width = parentRect.width;
+        canvasOverlay.height = parentRect.height;
+        restoreOverlayCache();
+      }
+
+      window.addEventListener('resize', () => {
+        resizeWbCanvas();
+        resizeOverlayCanvas();
+      });
+
+      // 1. POPULATE QUESTION PILLS
+      function renderNavigation() {
+        questionsNavBar.innerHTML = '';
+        data.questions.forEach((q, idx) => {
+          const pill = document.createElement('button');
+          pill.className = `q-pill ${idx === activeIndex ? 'active' : ''}`;
+          pill.id = `qPill-${idx}`;
+
+          if (userAnswers[q.id] === q.correctAnswer) {
+            pill.classList.add('answered-correct');
+          }
+
+          pill.innerHTML = `
+            <span>T${q.testNo} • S${q.questionNo}</span>
+            <span class="q-pill-badge">${q.correctAnswer}</span>
+          `;
+
+          pill.addEventListener('click', () => {
+            selectQuestion(idx);
+          });
+
+          // Check filter match
+          const match = activeTestFilter === 'all' || q.testNo === parseInt(activeTestFilter);
+          pill.style.display = match ? 'inline-flex' : 'none';
+
+          questionsNavBar.appendChild(pill);
+        });
+      }
+
+      // Current active tier: 'book', 's1', 's2', 's3'
+      let activeTier = 'book';
+      const mainQuestionSvgContainer = document.getElementById('mainQuestionSvgContainer');
+      const similarQuestionTextCard = document.getElementById('similarQuestionTextCard');
+      const similarQuestionText = document.getElementById('similarQuestionText');
+      const similarQuestionBadge = document.getElementById('similarQuestionBadge');
+      const tierBtns = document.querySelectorAll('.tier-btn');
+
+      tierBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTier = btn.dataset.tier;
+          updateTierTabsUI();
+          renderActiveQuestionContent();
+        });
+      });
+
+      function updateTierTabsUI() {
+        tierBtns.forEach(b => {
+          const isActive = b.dataset.tier === activeTier;
+          b.classList.toggle('active', isActive);
+          if (isActive) {
+            b.style.background = 'var(--indigo)';
+            b.style.color = '#ffffff';
+          } else {
+            b.style.background = 'transparent';
+            b.style.color = 'var(--text-muted)';
+          }
+        });
+      }
+
+      // 2. SELECT QUESTION
+      function selectQuestion(idx) {
+        saveWbCache();
+        saveOverlayCache();
+        activeIndex = idx;
+        activeTier = 'book'; // reset to book on question switch
+        updateTierTabsUI();
+
+        // Update pills
+        document.querySelectorAll('.q-pill').forEach((p, i) => {
+          p.classList.toggle('active', i === activeIndex);
+        });
+        const activePill = document.getElementById(`qPill-${idx}`);
+        if (activePill) {
+          activePill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+
+        renderActiveQuestionContent();
+        restoreWbCache();
+      }
+
+      function renderActiveQuestionContent() {
+        const q = data.questions[activeIndex];
+        qTestAndNumber.textContent = `Test ${q.testNo} • Soru ${q.questionNo}`;
+
+        if (activeTier === 'book') {
+          // BOOK QUESTION
+          similarQuestionTextCard.style.display = 'none';
+          mainQuestionSvgContainer.style.display = 'none';
+          mainQuestionImage.style.display = 'block';
+          mainQuestionImage.src = q.imageName;
+
+          qTopic.textContent = q.title;
+          renderOptions(q);
+
+          ruleTitle.textContent = q.ruleTitle;
+          ruleBody.innerHTML = q.ruleContent;
+          solBody.innerHTML = q.stepByStepSolution;
+          solAnswerBadge.textContent = `Doğru Seçenek: ${q.correctAnswer}`;
+          tipText.textContent = q.tip;
+        } else {
+          // SIMILAR QUESTION (s1, s2, s3)
+          const sIdx = activeTier === 's1' ? 0 : (activeTier === 's2' ? 1 : 2);
+          const sq = (q.similarQuestions && q.similarQuestions[sIdx]) ? q.similarQuestions[sIdx] : null;
+
+          if (sq) {
+            mainQuestionImage.style.display = 'none';
+            mainQuestionSvgContainer.style.display = 'flex';
+            mainQuestionSvgContainer.innerHTML = sq.svg;
+
+            similarQuestionTextCard.style.display = 'block';
+            similarQuestionBadge.textContent = `${sq.levelBadge.toUpperCase()} • BENZER SORU ${sq.similarNo}`;
+            similarQuestionText.innerHTML = sq.text;
+
+            qTopic.textContent = `${q.title} • Benzer ${sq.similarNo} (${sq.title})`;
+            renderOptions(sq);
+
+            ruleTitle.textContent = `Benzer Soru ${sq.similarNo} Çözümü & Özellik`;
+            ruleBody.innerHTML = `<div style="font-size:14px; color:#cbd5e1;">${sq.tip}</div>`;
+            solBody.innerHTML = `<div style="font-size:14.5px; line-height:1.6;">${sq.solution}</div>`;
+            solAnswerBadge.textContent = `Doğru Seçenek: ${sq.correctAnswer}`;
+            tipText.textContent = sq.tip;
+          }
+        }
+
+        renderMathInElements();
+
+        setTimeout(() => {
+          resizeOverlayCanvas();
+          restoreOverlayCache();
+        }, 150);
+      }
+
+      // RENDER OPTIONS
+      function renderOptions(q) {
+        optionsRow.innerHTML = '';
+        const userChoice = userAnswers[q.id];
+
+        ['A', 'B', 'C', 'D', 'E'].forEach(opt => {
+          const btn = document.createElement('button');
+          btn.className = 'opt-btn';
+          const val = q.options[opt] || '';
+
+          btn.innerHTML = `
+            <span>${opt}</span>
+            <span style="font-size:12px; font-weight:600; opacity:0.8;">${val}</span>
+          `;
+
+          if (userChoice) {
+            if (opt === q.correctAnswer) btn.classList.add('selected-correct');
+            else if (opt === userChoice) btn.classList.add('selected-wrong');
+          }
+
+          btn.addEventListener('click', () => {
+            handleAnswerSelect(q, opt);
+          });
+
+          optionsRow.appendChild(btn);
+        });
+
+        if (userChoice) {
+          if (userChoice === q.correctAnswer) {
+            optFeedback.innerHTML = `<span style="color:var(--emerald);">✓ Tebrikler! Doğru Seçenek (${q.correctAnswer})</span>`;
+          } else {
+            optFeedback.innerHTML = `<span style="color:var(--rose);">✕ Yanlış. Doğru cevap: ${q.correctAnswer}</span>`;
+          }
+        } else {
+          optFeedback.textContent = 'Tıklayarak cevabı kontrol et';
+        }
+      }
+
+      function handleAnswerSelect(q, selectedOpt) {
+        userAnswers[q.id] = selectedOpt;
+        renderOptions(q);
+        const pill = document.getElementById(`qPill-${activeIndex}`);
+        if (pill) {
+          if (selectedOpt === q.correctAnswer) {
+            pill.classList.add('answered-correct');
+          }
+        }
+      }
+
+      // TEST FILTER
+      testTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          testTabBtns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeTestFilter = btn.dataset.test;
+          renderNavigation();
+
+          // If current question not in filter, jump to first
+          const curQ = data.questions[activeIndex];
+          if (activeTestFilter !== 'all' && curQ.testNo !== parseInt(activeTestFilter)) {
+            const firstIdx = data.questions.findIndex(q => q.testNo === parseInt(activeTestFilter));
+            if (firstIdx !== -1) selectQuestion(firstIdx);
+          }
+        });
+      });
+
+      // PANE TABS (Solution vs Whiteboard)
+      const paneTabBtns = document.querySelectorAll('.pane-tab-btn');
+      const paneContents = document.querySelectorAll('.pane-content');
+      paneTabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          paneTabBtns.forEach(b => b.classList.remove('active'));
+          paneContents.forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          const target = document.getElementById(btn.dataset.pane);
+          if (target) {
+            target.classList.add('active');
+            if (btn.dataset.pane === 'paneWhiteboard') {
+              setTimeout(resizeWbCanvas, 50);
+            }
+          }
+        });
+      });
+
+      // WHITEBOARD CANVAS DRAWING LOGIC
+      function saveWbCache() {
+        const curQ = data.questions[activeIndex];
+        if (curQ) wbCache[curQ.id] = wbCanvas.toDataURL();
+      }
+      function restoreWbCache() {
+        const curQ = data.questions[activeIndex];
+        wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height);
+        if (curQ && wbCache[curQ.id]) {
+          const img = new Image();
+          img.src = wbCache[curQ.id];
+          img.onload = () => wbCtx.drawImage(img, 0, 0);
+        }
+      }
+
+      wbCanvas.addEventListener('mousedown', (e) => {
+        isDrawing = true;
+        const rect = wbCanvas.getBoundingClientRect();
+        wbCtx.beginPath();
+        wbCtx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+      });
+      wbCanvas.addEventListener('mousemove', (e) => {
+        if (!isDrawing) return;
+        const rect = wbCanvas.getBoundingClientRect();
+        wbCtx.lineWidth = wbSize;
+        wbCtx.lineCap = 'round';
+        wbCtx.lineJoin = 'round';
+        if (wbTool === 'eraser') {
+          wbCtx.strokeStyle = '#000000';
+          wbCtx.lineWidth = 20;
+        } else if (wbTool === 'highlighter') {
+          wbCtx.strokeStyle = 'rgba(245, 158, 11, 0.4)';
+          wbCtx.lineWidth = 14;
+        } else {
+          wbCtx.strokeStyle = wbColor;
+        }
+        wbCtx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+        wbCtx.stroke();
+      });
+      window.addEventListener('mouseup', () => { isDrawing = false; });
+
+      document.getElementById('wbToolPen').addEventListener('click', (e) => {
+        setWbTool('pen', e.target);
+      });
+      document.getElementById('wbToolHighlighter').addEventListener('click', (e) => {
+        setWbTool('highlighter', e.target);
+      });
+      document.getElementById('wbToolEraser').addEventListener('click', (e) => {
+        setWbTool('eraser', e.target);
+      });
+      document.getElementById('wbClearBtn').addEventListener('click', () => {
+        wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height);
+      });
+
+      function setWbTool(tool, btn) {
+        wbTool = tool;
+        document.querySelectorAll('.wb-tool-group .wb-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+
+      document.querySelectorAll('.color-dot').forEach(dot => {
+        dot.addEventListener('click', () => {
+          document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+          dot.classList.add('active');
+          wbColor = dot.dataset.color;
+          if (wbTool === 'eraser') setWbTool('pen', document.getElementById('wbToolPen'));
+        });
+      });
+
+      // SHAPE OVERLAY DRAWING (DRAW DIRECTLY ON THE QUESTION IMAGE)
+      function saveOverlayCache() {
+        const curQ = data.questions[activeIndex];
+        if (curQ) overlayCache[curQ.id] = canvasOverlay.toDataURL();
+      }
+      function restoreOverlayCache() {
+        const curQ = data.questions[activeIndex];
+        overlayCtx.clearRect(0, 0, canvasOverlay.width, canvasOverlay.height);
+        if (curQ && overlayCache[curQ.id]) {
+          const img = new Image();
+          img.src = overlayCache[curQ.id];
+          img.onload = () => overlayCtx.drawImage(img, 0, 0);
+        }
+      }
+
+      btnToggleShapeDraw.addEventListener('click', () => {
+        isOverlayActive = !isOverlayActive;
+        canvasOverlay.classList.toggle('active', isOverlayActive);
+        btnToggleShapeDraw.classList.toggle('active', isOverlayActive);
+        if (isOverlayActive) resizeOverlayCanvas();
+      });
+
+      btnClearShapeDraw.addEventListener('click', () => {
+        overlayCtx.clearRect(0, 0, canvasOverlay.width, canvasOverlay.height);
+        const curQ = data.questions[activeIndex];
+        if (curQ) delete overlayCache[curQ.id];
+      });
+
+      canvasOverlay.addEventListener('mousedown', (e) => {
+        isOverlayDrawing = true;
+        const rect = canvasOverlay.getBoundingClientRect();
+        overlayCtx.beginPath();
+        overlayCtx.moveTo(e.clientX - rect.left, e.clientY - rect.top);
+      });
+      canvasOverlay.addEventListener('mousemove', (e) => {
+        if (!isOverlayDrawing) return;
+        const rect = canvasOverlay.getBoundingClientRect();
+        overlayCtx.lineWidth = 3;
+        overlayCtx.lineCap = 'round';
+        overlayCtx.strokeStyle = '#ef4444'; // Red pen on shape
+        overlayCtx.lineTo(e.clientX - rect.left, e.clientY - rect.top);
+        overlayCtx.stroke();
+      });
+      window.addEventListener('mouseup', () => { isOverlayDrawing = false; });
+
+      // IMAGE ZOOM / FULLSCREEN
+      const btnZoomImage = document.getElementById('btnZoomImage');
+      const imageViewportCard = document.getElementById('imageViewportCard');
+      btnZoomImage.addEventListener('click', () => {
+        const target = activeTier === 'book' ? mainQuestionImage : imageViewportCard;
+        if (document.fullscreenElement) {
+          document.exitFullscreen();
+        } else if (target.requestFullscreen) {
+          target.requestFullscreen();
+        } else if (target.webkitRequestFullscreen) {
+          target.webkitRequestFullscreen();
+        }
+      });
+
+      // THEME & PUNTO
+      const btnToggleTheme = document.getElementById('btnToggleTheme');
+      const themeIcon = document.getElementById('themeIcon');
+      btnToggleTheme.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        themeIcon.textContent = isDark ? '☀️' : '🌙';
+      });
+
+      const btnTogglePunto = document.getElementById('btnTogglePunto');
+      const puntoLabel = document.getElementById('puntoLabel');
+      btnTogglePunto.addEventListener('click', () => {
+        document.body.classList.toggle('large-punto');
+        const isLg = document.body.classList.contains('large-punto');
+        puntoLabel.textContent = isLg ? '1x Punto' : '2x Punto';
+      });
+
+      // ANSWER KEY MODAL
+      const btnOpenAnswerKey = document.getElementById('btnOpenAnswerKey');
+      const btnCloseModal = document.getElementById('btnCloseModal');
+      const answerKeyModal = document.getElementById('answerKeyModal');
+      const modalAnswerKeyBody = document.getElementById('modalAnswerKeyBody');
+
+      btnOpenAnswerKey.addEventListener('click', () => {
+        renderAnswerKeyModal();
+        answerKeyModal.classList.add('open');
+      });
+      btnCloseModal.addEventListener('click', () => {
+        answerKeyModal.classList.remove('open');
+      });
+      answerKeyModal.addEventListener('click', (e) => {
+        if (e.target === answerKeyModal) answerKeyModal.classList.remove('open');
+      });
+
+      function renderAnswerKeyModal() {
+        modalAnswerKeyBody.innerHTML = '';
+        data.tests.forEach(t => {
+          const testCard = document.createElement('div');
+          testCard.style.cssText = 'background:var(--bg-card-sub); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; flex-direction:column; gap:10px;';
+          testCard.innerHTML = `
+            <div style="font-family:'Outfit'; font-weight:800; font-size:14px; color:var(--sky);">${t.title}</div>
+            <div style="display:grid; grid-template-columns:repeat(8, 1fr); gap:8px;">
+              ${data.questions.filter(q => q.testNo === t.testNo).map(q => `
+                <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:8px 4px; text-align:center; font-size:12px; font-weight:800; cursor:pointer;" onclick="window.jumpToQuestion(${q.testNo}, ${q.questionNo})">
+                  <div style="color:var(--text-muted); font-size:10px;">S${q.questionNo}</div>
+                  <div style="color:var(--emerald); font-size:15px; margin-top:2px;">${q.correctAnswer}</div>
+                </div>
+              `).join('')}
+            </div>
+          `;
+          modalAnswerKeyBody.appendChild(testCard);
+        });
+      }
+
+      window.jumpToQuestion = function(testNo, questionNo) {
+        const idx = data.questions.findIndex(q => q.testNo === testNo && q.questionNo === questionNo);
+        if (idx !== -1) {
+          selectQuestion(idx);
+          answerKeyModal.classList.remove('open');
+        }
+      };
+
+      // Math typesetting helper (KaTeX auto-render with full delimiters & async load retry)
+      const katexOptions = {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false,
+        strict: false
+      };
+
+      function renderMathInElements(attempt = 0) {
+        if (typeof window.renderMathInElement === 'function') {
+          [similarQuestionText, optionsRow, ruleBody, solBody, tipText, qTopic, ruleTitle].forEach(el => {
+            if (el) window.renderMathInElement(el, katexOptions);
+          });
+        } else if (attempt < 40) {
+          setTimeout(() => renderMathInElements(attempt + 1), 150);
+        }
+      }
+
+      window.addEventListener('load', () => renderMathInElements());
+
+      // INITIALIZE
+      renderNavigation();
+      selectQuestion(0);
+    });
+  </script>
+</body>
+</html>
