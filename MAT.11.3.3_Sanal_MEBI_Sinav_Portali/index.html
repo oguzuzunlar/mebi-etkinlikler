@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanal MEBİ EDT Sınav Portalı · MAT.11.3.3 (5 Basamak · 100 Puan)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --primary-light: #e0f2fe;
+      --accent: #0284c7;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #7dd3fc;
+      --primary-light: #0c4a6e;
+      --accent: #38bdf8;
+      --success: #4ade80;
+      --success-bg: #14532d;
+      --warn: #fbbf24;
+      --warn-bg: #451a03;
+      --danger: #f87171;
+      --shadow: 0 10px 34px rgba(0, 0, 0, 0.48);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .portal-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    /* Top MEBİ Header */
+    .mebi-header {
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .mebi-logo {
+      background: linear-gradient(135deg, #0f4c81, #0284c7);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      padding: 6px 10px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+
+    .brand-titles {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-titles h1 {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .brand-titles span {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* 5-Basamak Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .step-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .step-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+
+    .step-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    body.dark .step-btn.active {
+      color: #082f49;
+    }
+
+    .step-btn.done {
+      background: var(--success-bg);
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .step-btn.done.active {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    body.dark .step-btn.done.active {
+      color: #052e16;
+    }
+
+    .step-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .step-pts {
+      font-size: 0.72rem;
+      opacity: 0.88;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .step-btn.active .step-pts {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Right Controls */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.84rem;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ctrl-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .ctrl-btn.on {
+      background: var(--primary-light);
+      border-color: var(--accent);
+      color: var(--primary);
+    }
+
+    .badge-cnt {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 800;
+    }
+
+    body.dark .badge-cnt { color: #082f49; }
+
+    /* Main Stage */
+    .stage-wrap {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      background: var(--bg);
+    }
+
+    #examStage {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: var(--bg);
+    }
+
+    /* Next-step Floating Toast Banner */
+    .next-banner {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 80;
+      background: var(--surface);
+      border: 2px solid var(--success);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      display: none;
+      align-items: center;
+      gap: 12px;
+      max-width: min(460px, calc(100vw - 36px));
+    }
+
+    .next-banner.show {
+      display: flex;
+    }
+
+    .next-banner-text {
+      font-size: 0.86rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .next-banner-text small {
+      display: block;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-next {
+      padding: 8px 13px;
+      border-radius: 9px;
+      border: none;
+      background: var(--success);
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    body.dark .btn-next { color: #052e16; }
+
+    .btn-dismiss {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      cursor: pointer;
+      padding: 2px 5px;
+    }
+
+    /* LMS Telemetry Slide-Over Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      z-index: 90;
+      display: none;
+      justify-content: flex-end;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: min(520px, 100vw);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow);
+    }
+
+    .drawer-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .drawer-head h2 {
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .drawer-body {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .panel-card h3 {
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--primary);
+    }
+
+    .karne-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    .karne-table th, .karne-table td {
+      padding: 6px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .karne-table th {
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .status-chip {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .status-chip.ok {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+
+    .status-chip.wait {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+
+    pre.json-view {
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      overflow-x: auto;
+      max-height: 210px;
+    }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 220px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.73rem;
+    }
+
+    .log-item {
+      padding: 5px 8px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      word-break: break-word;
+    }
+
+    .log-tag {
+      display: inline-block;
+      font-weight: 800;
+      margin-right: 6px;
+      color: var(--accent);
+    }
+
+    .drawer-foot {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 960px) {
+      .brand-titles span { display: none; }
+      .mebi-header { padding: 7px 10px; gap: 7px; }
+      .step-btn { padding: 5px 8px; font-size: 0.75rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- MEBİ V2 Sanal Alıcı Frame (frmApp-0 -> contentWindow.onCompleted) -->
+  <iframe id="frmApp-0" src="about:blank" style="display:none" aria-hidden="true" title="MEBİ Sanal LMS Alıcısı"></iframe>
+
+  <div class="portal-shell">
+    <header class="mebi-header">
+      <div class="brand-group">
+        <div class="mebi-logo">MEBİ · SANAL EDT</div>
+        <div class="brand-titles">
+          <h1>MAT.11.3.3 Değerlendirme Sınavı</h1>
+          <span>Üstel Fonksiyonlar · 5 Basamak · Toplam 100 Puan</span>
+        </div>
+      </div>
+
+      <nav class="stepper" id="stepper" aria-label="Basamak seçimi"></nav>
+
+      <div class="header-actions">
+        <button type="button" class="ctrl-btn on" id="variantBtn" title="4. ve 5. Basamak görünümünü değiştir (Slayt / Klasik)">
+          4–5. Basamak: Slayt
+        </button>
+        <button type="button" class="ctrl-btn" id="modeBtn" title="Sıralı MEBİ kilidi ile Serbest Test modu arasında geçiş">
+          Mod: Serbest
+        </button>
+        <button type="button" class="score-pill" id="scorePill" title="Genel karneyi aç">
+          <span id="totalScoreText">0 / 100 Puan</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="lmsBtn" title="MEBİ ve SCORM sinyal kayıtlarını görüntüle">
+          LMS <span class="badge-cnt" id="logCount">0</span>
+        </button>
+        <button type="button" class="ctrl-btn" id="resetBtn" title="Sanal test oturumunu sıfırla">
+          Sıfırla
+        </button>
+        <button type="button" class="ctrl-btn" id="portalThemeBtn" aria-label="Portal temasını değiştir" title="Portal Gece/Gündüz Modu">
+          🌙
+        </button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <iframe
+        id="examStage"
+        title="MEBİ Basamak Değerlendirme Ekranı"
+        allowfullscreen
+      ></iframe>
+    </main>
+  </div>
+
+  <!-- Basamak Tamamlanma / Sonraki Basamak Bildirimi -->
+  <div class="next-banner" id="nextBanner" role="status" aria-live="polite">
+    <div class="next-banner-text" id="nextBannerText"></div>
+    <button type="button" class="btn-next" id="nextBannerAction">Sonraki Basamak ➔</button>
+    <button type="button" class="btn-dismiss" id="nextBannerClose" aria-label="Bildirimi kapat">✕</button>
+  </div>
+
+  <!-- LMS & SCORM Canlı Sinyal Paneli -->
+  <div class="drawer-backdrop" id="lmsDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+    <div class="drawer">
+      <div class="drawer-head">
+        <h2 id="drawerTitle">MEBİ &amp; SCORM Canlı Sinyal Paneli</h2>
+        <button type="button" class="ctrl-btn" id="closeDrawerBtn">Kapat ✕</button>
+      </div>
+      <div class="drawer-body">
+        <div class="panel-card">
+          <h3>Genel Değerlendirme Karnesi (100 Puan)</h3>
+          <table class="karne-table">
+            <thead>
+              <tr>
+                <th>Basamak</th>
+                <th>Durum</th>
+                <th>Puan</th>
+                <th>Süre</th>
+              </tr>
+            </thead>
+            <tbody id="karneBody"></tbody>
+          </table>
+        </div>
+
+        <div class="panel-card">
+          <h3>Son Yakalanan frmApp-0.onCompleted(result) Verisi</h3>
+          <pre class="json-view" id="lastPayloadView">Henüz bir basamak tamamlanmadı.</pre>
+        </div>
+
+        <div class="panel-card">
+          <h3>SCORM 1.2 / 2004 &amp; postMessage Olay Günlüğü</h3>
+          <div class="log-list" id="logList">
+            <div class="log-item">Sanal MEBİ LMS hazır. Bir basamağı tamamladığınızda sinyaller burada görünür.</div>
+          </div>
+        </div>
+      </div>
+      <div class="drawer-foot">
+        <button type="button" class="ctrl-btn" id="exportJsonBtn">Karneyi JSON İndir</button>
+        <button type="button" class="ctrl-btn" id="clearLogsBtn">Günlüğü Temizle</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "mebi_virtual_11_3_3_v1";
+
+      const LEVELS = [
+        {
+          id: 1,
+          label: "1. Basamak",
+          max: 10,
+          classicPath: "../MAT.11.3.3_1_Basamak/index.html",
+          slidePath: "../MAT.11.3.3_1_Basamak/index.html"
+        },
+        {
+          id: 2,
+          label: "2. Basamak",
+          max: 15,
+          classicPath: "../MAT.11.3.3_2_Basamak/index.html",
+          slidePath: "../MAT.11.3.3_2_Basamak/index.html"
+        },
+        {
+          id: 3,
+          label: "3. Basamak",
+          max: 20,
+          classicPath: "../MAT.11.3.3_3_Basamak/index.html",
+          slidePath: "../MAT.11.3.3_3_Basamak/index.html"
+        },
+        {
+          id: 4,
+          label: "4. Basamak",
+          max: 25,
+          classicPath: "../MAT.11.3.3_4_Basamak/index.html",
+          slidePath: "../MAT.11.3.3_4_Basamak_v2_Slayt/index.html"
+        },
+        {
+          id: 5,
+          label: "5. Basamak",
+          max: 30,
+          classicPath: "../MAT.11.3.3_5_Basamak/index.html",
+          slidePath: "../MAT.11.3.3_5_Basamak_v2_Slayt/index.html"
+        }
+      ];
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return null;
+      }
+
+      const saved = loadState();
+      const state = {
+        currentLevel: (saved && saved.currentLevel) || 1,
+        useSlide: saved && typeof saved.useSlide === "boolean" ? saved.useSlide : true,
+        sequential: saved && typeof saved.sequential === "boolean" ? saved.sequential : false,
+        dark: saved && typeof saved.dark === "boolean" ? saved.dark : false,
+        results: (saved && saved.results) || {},
+        lastPayload: (saved && saved.lastPayload) || null,
+        logs: []
+      };
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            currentLevel: state.currentLevel,
+            useSlide: state.useSlide,
+            sequential: state.sequential,
+            dark: state.dark,
+            results: state.results,
+            lastPayload: state.lastPayload
+          }));
+        } catch (e) {}
+      }
+
+      const stepperEl = document.getElementById("stepper");
+      const examStage = document.getElementById("examStage");
+      const variantBtn = document.getElementById("variantBtn");
+      const modeBtn = document.getElementById("modeBtn");
+      const totalScoreText = document.getElementById("totalScoreText");
+      const logCountEl = document.getElementById("logCount");
+      const lmsDrawer = document.getElementById("lmsDrawer");
+      const karneBody = document.getElementById("karneBody");
+      const lastPayloadView = document.getElementById("lastPayloadView");
+      const logList = document.getElementById("logList");
+      const nextBanner = document.getElementById("nextBanner");
+      const nextBannerText = document.getElementById("nextBannerText");
+      const nextBannerAction = document.getElementById("nextBannerAction");
+      const portalThemeBtn = document.getElementById("portalThemeBtn");
+
+      function nowTime() {
+        const d = new Date();
+        return d.toTimeString().slice(0, 8);
+      }
+
+      function addLog(tag, detail) {
+        state.logs.unshift({ time: nowTime(), tag, detail });
+        if (state.logs.length > 80) state.logs.pop();
+        logCountEl.textContent = String(state.logs.length);
+        renderLogs();
+      }
+
+      function renderLogs() {
+        if (state.logs.length === 0) {
+          logList.innerHTML = '<div class="log-item">Sanal MEBİ LMS hazır. Bir basamağı tamamladığınızda sinyaller burada görünür.</div>';
+          return;
+        }
+        logList.innerHTML = state.logs.map((l) =>
+          `<div class="log-item"><span class="log-tag">[${l.time} · ${l.tag}]</span>${escapeHtml(l.detail)}</div>`
+        ).join("");
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function isLevelUnlocked(lvlId) {
+        if (!state.sequential || lvlId === 1) return true;
+        return Boolean(state.results[lvlId - 1]);
+      }
+
+      function getTotalScore() {
+        return LEVELS.reduce((acc, lv) => {
+          const r = state.results[lv.id];
+          return acc + (r ? Number(r.raw || 0) : 0);
+        }, 0);
+      }
+
+      function renderHeader() {
+        stepperEl.innerHTML = "";
+        LEVELS.forEach((lv) => {
+          const res = state.results[lv.id];
+          const unlocked = isLevelUnlocked(lv.id);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "step-btn";
+          if (state.currentLevel === lv.id) btn.classList.add("active");
+          if (res) btn.classList.add("done");
+          btn.disabled = !unlocked;
+          btn.innerHTML = res
+            ? `<span>✓ ${lv.id}. Basamak</span><span class="step-pts">${res.raw}/${lv.max}</span>`
+            : `<span>${unlocked ? "" : "🔒 "}${lv.id}. Basamak</span><span class="step-pts">${lv.max}p</span>`;
+          btn.addEventListener("click", () => loadLevel(lv.id));
+          stepperEl.appendChild(btn);
+        });
+
+        variantBtn.textContent = state.useSlide ? "4–5. Basamak: Slayt" : "4–5. Basamak: Klasik";
+        variantBtn.classList.toggle("on", state.useSlide);
+
+        modeBtn.textContent = state.sequential ? "Mod: Sıralı MEBİ" : "Mod: Serbest";
+        modeBtn.classList.toggle("on", state.sequential);
+
+        totalScoreText.textContent = `${getTotalScore()} / 100 Puan`;
+        document.body.classList.toggle("dark", state.dark);
+        portalThemeBtn.textContent = state.dark ? "☀️" : "🌙";
+      }
+
+      function renderKarne() {
+        karneBody.innerHTML = LEVELS.map((lv) => {
+          const r = state.results[lv.id];
+          const chip = r
+            ? '<span class="status-chip ok">Tamamlandı</span>'
+            : '<span class="status-chip wait">Bekliyor</span>';
+          const pts = r ? `${r.raw} / ${lv.max}` : `— / ${lv.max}`;
+          const dur = r && r.duration ? r.duration : "—";
+          return `<tr><td><strong>${lv.label}</strong></td><td>${chip}</td><td>${pts}</td><td>${dur}</td></tr>`;
+        }).join("") + `<tr><td><strong>TOPLAM</strong></td><td></td><td><strong>${getTotalScore()} / 100</strong></td><td></td></tr>`;
+
+        lastPayloadView.textContent = state.lastPayload
+          ? JSON.stringify(state.lastPayload, null, 2)
+          : "Henüz bir basamak tamamlanmadı.";
+      }
+
+      function showCompletionBanner(levelId, rec) {
+        const nextId = levelId < 5 ? levelId + 1 : null;
+        const allDone = LEVELS.every((lv) => Boolean(state.results[lv.id]));
+
+        if (allDone) {
+          nextBannerText.innerHTML = `🎉 Tüm 5 Basamak Tamamlandı! Toplam: ${getTotalScore()} / 100 Puan<small>Son basamak (${levelId}. Basamak): ${rec.raw}/${rec.max} puan · Süre: ${rec.duration || "—"}</small>`;
+          nextBannerAction.textContent = "Genel Karneyi Aç";
+          nextBannerAction.onclick = () => {
+            nextBanner.classList.remove("show");
+            openDrawer();
+          };
+        } else if (nextId) {
+          nextBannerText.innerHTML = `✓ ${levelId}. Basamak MEBİ'ye kaydedildi (${rec.raw} / ${rec.max} Puan)<small>Süre: ${rec.duration || "—"} · completion: ${rec.completion} · success: ${rec.success}</small>`;
+          nextBannerAction.textContent = `${nextId}. Basamağa Geç ➔`;
+          nextBannerAction.onclick = () => {
+            nextBanner.classList.remove("show");
+            loadLevel(nextId);
+          };
+        }
+        nextBanner.classList.add("show");
+      }
+
+      function recordCompletion(levelId, result, source) {
+        const lv = LEVELS.find((x) => x.id === levelId) || LEVELS[state.currentLevel - 1];
+        const raw = result && result.score ? Number(result.score.raw || 0) : 0;
+        const max = result && result.score ? Number(result.score.max || lv.max) : lv.max;
+        const rec = {
+          level: lv.id,
+          raw,
+          max,
+          scaled: result && result.score ? result.score.scaled : raw / max,
+          completion: result ? Boolean(result.completion) : true,
+          success: result ? Boolean(result.success) : true,
+          duration: (result && result.duration) || "PT1S",
+          variant: lv.id >= 4 ? (state.useSlide ? "v2_Slayt" : "Klasik") : "Standart",
+          source,
+          timestamp: new Date().toISOString()
+        };
+        state.results[lv.id] = rec;
+        state.lastPayload = { basamak: lv.id, kaynak: source, result };
+        saveState();
+        renderHeader();
+        renderKarne();
+        showCompletionBanner(lv.id, rec);
+      }
+
+      function loadLevel(levelId) {
+        const lv = LEVELS.find((x) => x.id === levelId);
+        if (!lv) return;
+        state.currentLevel = lv.id;
+        saveState();
+        nextBanner.classList.remove("show");
+        const targetUrl = state.useSlide ? lv.slidePath : lv.classicPath;
+        addLog("PORTAL", `${lv.label} yükleniyor → ${targetUrl}`);
+        examStage.src = targetUrl;
+        renderHeader();
+      }
+
+      // 1. Wire MEBİ V2 frmApp-0 -> contentWindow.onCompleted(result)
+      function wireMebiReceiver() {
+        const frm = document.getElementById("frmApp-0");
+        if (frm && frm.contentWindow) {
+          frm.contentWindow.onCompleted = function (result) {
+            addLog("MEBİ frmApp-0", `onCompleted(${JSON.stringify(result)})`);
+            recordCompletion(state.currentLevel, result, "frmApp-0.onCompleted");
+          };
+        }
+      }
+      wireMebiReceiver();
+      document.getElementById("frmApp-0").addEventListener("load", wireMebiReceiver);
+
+      // 2. Wire SCORM 1.2 Mock API (window.API)
+      const cmiStore12 = {};
+      window.API = {
+        LMSInitialize: function () {
+          addLog("SCORM 1.2", `LMSInitialize("") [Basamak ${state.currentLevel}]`);
+          return "true";
+        },
+        LMSSetValue: function (k, v) {
+          cmiStore12[k] = v;
+          addLog("SCORM 1.2", `LMSSetValue("${k}", "${v}")`);
+          return "true";
+        },
+        LMSGetValue: function (k) {
+          return cmiStore12[k] || "";
+        },
+        LMSCommit: function () {
+          addLog("SCORM 1.2", 'LMSCommit("")');
+          return "true";
+        },
+        LMSFinish: function () {
+          addLog("SCORM 1.2", 'LMSFinish("")');
+          return "true";
+        },
+        LMSGetLastError: function () { return "0"; },
+        LMSGetErrorString: function () { return "No error"; },
+        LMSGetDiagnostic: function () { return ""; }
+      };
+
+      // 3. Wire postMessage Listener (MEBI_QUIZ_RESULT)
+      window.addEventListener("message", function (e) {
+        const data = e.data;
+        if (data && data.type === "MEBI_QUIZ_RESULT") {
+          addLog("postMessage", `MEBI_QUIZ_RESULT (Basamak ${data.level}: ${data.score}/${data.maxScore})`);
+          if (!state.results[data.level] && data.result) {
+            recordCompletion(data.level, data.result, "postMessage");
+          }
+        }
+      });
+
+      // UI Controls
+      function openDrawer() {
+        renderKarne();
+        renderLogs();
+        lmsDrawer.classList.add("open");
+      }
+
+      function closeDrawer() {
+        lmsDrawer.classList.remove("open");
+      }
+
+      document.getElementById("lmsBtn").addEventListener("click", openDrawer);
+      document.getElementById("scorePill").addEventListener("click", openDrawer);
+      document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+      lmsDrawer.addEventListener("click", (e) => {
+        if (e.target === lmsDrawer) closeDrawer();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && lmsDrawer.classList.contains("open")) closeDrawer();
+      });
+
+      document.getElementById("nextBannerClose").addEventListener("click", () => {
+        nextBanner.classList.remove("show");
+      });
+
+      variantBtn.addEventListener("click", () => {
+        state.useSlide = !state.useSlide;
+        saveState();
+        renderHeader();
+        if (state.currentLevel >= 4) {
+          loadLevel(state.currentLevel);
+        }
+      });
+
+      modeBtn.addEventListener("click", () => {
+        state.sequential = !state.sequential;
+        saveState();
+        renderHeader();
+      });
+
+      portalThemeBtn.addEventListener("click", () => {
+        state.dark = !state.dark;
+        saveState();
+        renderHeader();
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        state.results = {};
+        state.lastPayload = null;
+        state.logs = [];
+        state.currentLevel = 1;
+        saveState();
+        logCountEl.textContent = "0";
+        renderKarne();
+        renderLogs();
+        loadLevel(1);
+      });
+
+      document.getElementById("clearLogsBtn").addEventListener("click", () => {
+        state.logs = [];
+        logCountEl.textContent = "0";
+        renderLogs();
+      });
+
+      document.getElementById("exportJsonBtn").addEventListener("click", () => {
+        const exportObj = {
+          portal: "Sanal MEBİ EDT Sınav Portalı",
+          ogrenme_ciktisi: "MAT.11.3.3",
+          toplam_puan: getTotalScore(),
+          maksimum_puan: 100,
+          basamaklar: state.results,
+          son_payload: state.lastPayload
+        };
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "MAT.11.3.3_MEBI_Karne.json";
+        a.click();
+        URL.revokeObjectURL(a.href);
+      });
+
+      // Boot
+      renderHeader();
+      renderKarne();
+      loadLevel(state.currentLevel);
+    })();
+  </script>
+</body>
+</html>
