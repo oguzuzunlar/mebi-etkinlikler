@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Çokgenler &amp; Alan Keşif Sandbox • Etkileşimli Geometri Laboratuvarı</title>
+  <meta name="description" content="Düzgün ve serbest çokgenlerde açı, köşegen, üçgenleme, apotem ve taralı alan özelliklerini kalem, düz çizgi, çember ve silgi araçlarıyla deneyimleyebileceğiniz etkileşimli geometri sandbox uygulaması.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fira+Code:wght@500;600&display=swap" rel="stylesheet">
+
+  <!-- KaTeX -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      --bg-base: #070b14;
+      --bg-card: #0f172a;
+      --bg-sub: #1e293b;
+      --bg-hover: #334155;
+      --border: rgba(255, 255, 255, 0.11);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --indigo: #6366f1;
+      --sky: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --rose: #ef4444;
+      --purple: #a855f7;
+      --canvas-bg: #0b1120;
+      --grid-color: rgba(148, 163, 184, 0.13);
+      --grid-major: rgba(148, 163, 184, 0.25);
+    }
+
+    [data-theme="light"] {
+      --bg-base: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-sub: #f8fafc;
+      --bg-hover: #e2e8f0;
+      --border: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --canvas-bg: #ffffff;
+      --grid-color: rgba(100, 116, 139, 0.16);
+      --grid-major: rgba(100, 116, 139, 0.30);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg-base);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* HEADER */
+    .app-header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+      z-index: 50;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .nav-btn:hover { color: var(--text-primary); border-color: var(--sky); background: var(--bg-hover); }
+
+    .brand-badge {
+      background: linear-gradient(135deg, #10b981, #0284c7);
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-weight: 900;
+      font-size: 12px;
+      padding: 5px 11px;
+      border-radius: 8px;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .brand-title h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15.5px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .brand-title span {
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+
+    .header-presets {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-chip {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .preset-chip:hover { border-color: var(--indigo); color: var(--text-primary); background: rgba(99, 102, 241, 0.16); }
+
+    /* MAIN LAYOUT */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    /* LEFT DRAWING TOOLBAR */
+    .left-dock {
+      width: 66px;
+      background: var(--bg-card);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 6px;
+      gap: 6px;
+      flex-shrink: 0;
+      overflow-y: auto;
+    }
+
+    .dock-sep {
+      width: 36px;
+      height: 1px;
+      background: var(--border);
+      margin: 4px 0;
+    }
+
+    .tool-btn {
+      width: 48px;
+      height: 46px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 17px;
+      transition: all 0.16s;
+    }
+    .tool-btn small {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+    }
+    .tool-btn:hover { background: var(--bg-sub); color: var(--text-primary); border-color: var(--border); }
+    .tool-btn.active {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: var(--indigo);
+      color: var(--sky);
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.25);
+    }
+
+    .color-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.15s;
+    }
+    .color-swatch.active { transform: scale(1.22); border-color: var(--text-primary); }
+
+    /* CENTER STAGE */
+    .canvas-stage {
+      flex: 1;
+      position: relative;
+      background: var(--canvas-bg);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .stage-topbar {
+      position: absolute;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      z-index: 20;
+      gap: 8px;
+    }
+
+    .stage-pill-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+    [data-theme="light"] .stage-pill-group {
+      background: rgba(255, 255, 255, 0.9);
+    }
+
+    .mini-btn {
+      padding: 4px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-sub);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .mini-btn:hover { color: var(--text-primary); border-color: var(--sky); }
+    .mini-btn.active { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+
+    .status-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      padding: 5px 12px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      pointer-events: none;
+      z-index: 20;
+    }
+    [data-theme="light"] .status-hint { background: rgba(255, 255, 255, 0.92); }
+
+    #sandboxCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    /* RIGHT INSPECTOR PANEL */
+    .right-panel {
+      width: 340px;
+      background: var(--bg-card);
+      border-left: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 14px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .panel-card {
+      background: var(--bg-sub);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--sky);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .slider-head span:last-child {
+      font-family: 'Fira Code', monospace;
+      color: var(--amber);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--indigo);
+      cursor: pointer;
+    }
+
+    .quick-n-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+    .n-chip {
+      padding: 5px 4px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s;
+    }
+    .n-chip:hover { border-color: var(--sky); color: var(--text-primary); }
+    .n-chip.active { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+
+    /* LAYER TOGGLES */
+    .toggle-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .layer-toggle {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .layer-toggle input { accent-color: var(--emerald); cursor: pointer; }
+    .layer-toggle.on {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--text-primary);
+    }
+
+    /* LIVE METRICS */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .metric-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .metric-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .metric-val {
+      font-family: 'Outfit', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .metric-val.highlight { color: var(--emerald); }
+    .metric-val.amber { color: var(--amber); }
+
+    .formula-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 11px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+    .formula-box .katex { font-size: 1.03em; }
+
+    @media (max-width: 960px) {
+      .right-panel { width: 280px; }
+      .header-presets { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP HEADER -->
+  <header class="app-header">
+    <div class="brand-group">
+      <a href="index.html" class="nav-btn">← Akıllı Tahtaya Dön</a>
+      <div class="brand-badge">🧪 SANDBOX</div>
+      <div class="brand-title">
+        <h1>Çokgen &amp; Alan Keşif Laboratuvarı</h1>
+        <span>Köşe Sürükle • Üçgenle • Taralı Alan Oranı • Çizim &amp; Ölçüm Araçları</span>
+      </div>
+    </div>
+
+    <div class="header-presets">
+      <button class="preset-chip" data-preset="hex6">⬡ Altıgende 6 Eşkenar</button>
+      <button class="preset-chip" data-preset="triangulate">📐 (n−2) Üçgenleme</button>
+      <button class="preset-chip" data-preset="octRatio">⯃ Sekizgen Alan Oranı</button>
+      <button class="preset-chip" data-preset="circum12">⭕ 12-Gen Çevrel Çember</button>
+      <button class="nav-btn" id="btnToggleTheme" title="Tema Değiştir">🌙</button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="workspace">
+
+    <!-- LEFT DRAWING TOOLS DOCK -->
+    <aside class="left-dock" aria-label="Çizim Araçları">
+      <button class="tool-btn active" data-tool="select" title="Köşe Sürükle veya Üçgen Dilimi Tara (V)">
+        <span>🖐️</span><small>Taşı</small>
+      </button>
+      <button class="tool-btn" data-tool="pen" title="Kalem — Serbest Çizim (P)">
+        <span>✏️</span><small>Kalem</small>
+      </button>
+      <button class="tool-btn" data-tool="line" title="Düz Çizgi / Cetvel — Köşelere Yapışır ve Uzunluk Ölçer (L)">
+        <span>📏</span><small>Düz Çizgi</small>
+      </button>
+      <button class="tool-btn" data-tool="highlighter" title="Fosforlu Vurgulayıcı (H)">
+        <span>🖍️</span><small>Vurgula</small>
+      </button>
+      <button class="tool-btn" data-tool="circle" title="Yardımcı Çember Çiz (C)">
+        <span>⭕</span><small>Çember</small>
+      </button>
+      <button class="tool-btn" data-tool="eraser" title="Silgi — Çizimleri Sil (E)">
+        <span>🧹</span><small>Silgi</small>
+      </button>
+
+      <div class="dock-sep"></div>
+
+      <button class="tool-btn" id="btnUndo" title="Son Çizimi Geri Al (Ctrl+Z)">
+        <span>↩️</span><small>Geri Al</small>
+      </button>
+      <button class="tool-btn" id="btnClearDraw" title="Tüm Çizimleri Temizle">
+        <span>🗑️</span><small>Temizle</small>
+      </button>
+
+      <div class="dock-sep"></div>
+
+      <!-- Stroke Colors -->
+      <div class="color-swatch active" data-color="#38bdf8" style="background:#38bdf8;" title="Mavi"></div>
+      <div class="color-swatch" data-color="#f59e0b" style="background:#f59e0b;" title="Turuncu"></div>
+      <div class="color-swatch" data-color="#ef4444" style="background:#ef4444;" title="Kırmızı"></div>
+      <div class="color-swatch" data-color="#10b981" style="background:#10b981;" title="Yeşil"></div>
+      <div class="color-swatch" data-color="#a855f7" style="background:#a855f7;" title="Mor"></div>
+      <div class="color-swatch" data-color="#f8fafc" style="background:#f8fafc; border-color:#64748b;" title="Beyaz / Siyah"></div>
+    </aside>
+
+    <!-- CENTER INTERACTIVE CANVAS -->
+    <main class="canvas-stage" id="canvasStage">
+      <div class="stage-topbar">
+        <div class="stage-pill-group">
+          <button class="mini-btn active" id="btnGridToggle">Izgara: Açık</button>
+          <button class="mini-btn active" id="btnSnapToggle">Mıknatıs (Snap)</button>
+          <button class="mini-btn" id="btnResetRegular">Düzgün Hâle Getir</button>
+          <button class="mini-btn" id="btnClearShaded">Taralıları Sıfırla</button>
+        </div>
+
+        <div class="stage-pill-group">
+          <span style="font-size:11px; font-weight:700; color:var(--text-secondary);">Kalınlık:</span>
+          <input type="range" id="strokeWidthSlider" min="1.5" max="10" step="0.5" value="3" style="width:74px;">
+          <span id="strokeWidthVal" style="font-size:11px; font-family:'Fira Code'; color:var(--amber);">3px</span>
+        </div>
+      </div>
+
+      <canvas id="sandboxCanvas"></canvas>
+
+      <div class="status-hint" id="statusHint">
+        🖐️ Taşı Modu: Köşeleri sürükleyerek çokgeni deforme edin veya üçgen bölgelere tıklayarak taralı alan oranını keşfedin.
+      </div>
+    </main>
+
+    <!-- RIGHT INSPECTOR PANEL -->
+    <aside class="right-panel">
+
+      <!-- POLYGON CONTROLS -->
+      <section class="panel-card">
+        <div class="panel-title">
+          <span>🔷 Çokgen Ayarları</span>
+          <span id="polyModeBadge" style="font-size:10px; padding:2px 7px; border-radius:5px; background:rgba(16,185,129,0.2); color:#34d399;">Düzgün</span>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>Kenar Sayısı ($n$)</span>
+            <span id="nValLabel">6 (Altıgen)</span>
+          </div>
+          <input type="range" id="sliderN" min="3" max="15" step="1" value="6">
+        </div>
+
+        <div class="quick-n-grid">
+          <button class="n-chip" data-n="3">3'gen</button>
+          <button class="n-chip" data-n="4">Kare</button>
+          <button class="n-chip" data-n="5">5'gen</button>
+          <button class="n-chip active" data-n="6">6'gen</button>
+          <button class="n-chip" data-n="8">8'gen</button>
+          <button class="n-chip" data-n="9">9'gen</button>
+          <button class="n-chip" data-n="10">10'gen</button>
+          <button class="n-chip" data-n="12">12'gen</button>
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>Çevrel Yarıçap ($R$)</span>
+            <span id="rValLabel">6.0 br</span>
+          </div>
+          <input type="range" id="sliderR" min="2.5" max="9.0" step="0.5" value="6.0">
+        </div>
+
+        <div class="slider-row">
+          <div class="slider-head">
+            <span>Döndürme Açısı</span>
+            <span id="rotValLabel">0°</span>
+          </div>
+          <input type="range" id="sliderRot" min="0" max="360" step="5" value="0">
+        </div>
+      </section>
+
+      <!-- GEOMETRY & AREA FEATURE LAYERS -->
+      <section class="panel-card">
+        <div class="panel-title">
+          <span>📐 Açı &amp; Alan Katmanları</span>
+        </div>
+        <div class="toggle-list">
+          <label class="layer-toggle on"><input type="checkbox" id="chkCenterTri" checked> Merkez Üçgenler</label>
+          <label class="layer-toggle"><input type="checkbox" id="chkVertexTri"> $(n-2)$ Üçgenleme</label>
+          <label class="layer-toggle on"><input type="checkbox" id="chkApothem" checked> Apotem ($h$)</label>
+          <label class="layer-toggle on"><input type="checkbox" id="chkAngles" checked> İç Açılar</label>
+          <label class="layer-toggle"><input type="checkbox" id="chkExtAngles"> Dış Açılar</label>
+          <label class="layer-toggle"><input type="checkbox" id="chkAllDiag"> Tüm Köşegenler</label>
+          <label class="layer-toggle"><input type="checkbox" id="chkCircum"> Çevrel Çember</label>
+          <label class="layer-toggle"><input type="checkbox" id="chkIncircle"> İç Teğet Çember</label>
+          <label class="layer-toggle on"><input type="checkbox" id="chkEdgeLen" checked> Kenar Uzunluğu</label>
+          <label class="layer-toggle"><input type="checkbox" id="chkSymmetry"> Simetri Ekseni</label>
+        </div>
+      </section>
+
+      <!-- LIVE MEASUREMENTS -->
+      <section class="panel-card">
+        <div class="panel-title">
+          <span>📊 Canlı Ölçümler</span>
+        </div>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="metric-label">Toplam Alan</span>
+            <span class="metric-val highlight" id="mTotalArea">93.53 br²</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Taralı Alan / Oran</span>
+            <span class="metric-val amber" id="mShadedArea">0 br² (%0)</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Çevre (Ç)</span>
+            <span class="metric-val" id="mPerimeter">36.00 br</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">İç / Dış Açı</span>
+            <span class="metric-val" id="mAngles">120° / 60°</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Köşegen Sayısı</span>
+            <span class="metric-val" id="mDiagCount">9</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Apotem ($h$)</span>
+            <span class="metric-val" id="mApothem">5.20 br</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- LIVE FORMULA CARD -->
+      <section class="panel-card">
+        <div class="panel-title">
+          <span>🧮 Canlı Formül &amp; İspat</span>
+        </div>
+        <div class="formula-box" id="formulaBox">
+          <!-- Populated dynamically with KaTeX -->
+        </div>
+      </section>
+
+    </aside>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const canvas = document.getElementById('sandboxCanvas');
+      const ctx = canvas.getContext('2d');
+      const stage = document.getElementById('canvasStage');
+
+      const PIXELS_PER_UNIT = 32; // 1 br = 32 px
+      const POLYGON_NAMES = {
+        3: 'Üçgen', 4: 'Kare', 5: 'Beşgen', 6: 'Altıgen', 7: 'Yedigen',
+        8: 'Sekizgen', 9: 'Dokuzgen', 10: 'Ongen', 11: 'Onbirgen',
+        12: 'Onikigen', 13: 'Onüçgen', 14: 'Ondörtgen', 15: 'Onbeşgen'
+      };
+
+      // State
+      const state = {
+        n: 6,
+        radiusUnits: 6.0,
+        rotationDeg: 0,
+        isRegular: true,
+        vertices: [], // [{x, y}] in canvas coordinates
+        shadedSlices: new Set(), // indices of shaded triangles
+        tool: 'select', // select, pen, line, highlighter, circle, eraser
+        color: '#38bdf8',
+        strokeWidth: 3,
+        showGrid: true,
+        snapToGrid: true,
+        layers: {
+          centerTri: true,
+          vertexTri: false,
+          apothem: true,
+          angles: true,
+          extAngles: false,
+          allDiag: false,
+          circum: false,
+          incircle: false,
+          edgeLen: true,
+          symmetry: false
+        },
+        // Drawing objects: { type: 'pen'|'highlighter'|'line'|'circle', color, width, points/x1,y1,x2,y2 }
+        drawings: [],
+        activeStroke: null,
+        draggingVertex: -1,
+        hoverVertex: -1,
+        mousePos: { x: 0, y: 0 }
+      };
+
+      // DOM elements
+      const sliderN = document.getElementById('sliderN');
+      const sliderR = document.getElementById('sliderR');
+      const sliderRot = document.getElementById('sliderRot');
+      const nValLabel = document.getElementById('nValLabel');
+      const rValLabel = document.getElementById('rValLabel');
+      const rotValLabel = document.getElementById('rotValLabel');
+      const polyModeBadge = document.getElementById('polyModeBadge');
+      const statusHint = document.getElementById('statusHint');
+      const formulaBox = document.getElementById('formulaBox');
+      const strokeWidthSlider = document.getElementById('strokeWidthSlider');
+      const strokeWidthVal = document.getElementById('strokeWidthVal');
+
+      // KaTeX helper
+      const katexOpts = {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '$', right: '$', display: false },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false,
+        strict: false
+      };
+      function renderMathSafe(el, attempt = 0) {
+        if (typeof window.renderMathInElement === 'function') {
+          window.renderMathInElement(el, katexOpts);
+        } else if (attempt < 40) {
+          setTimeout(() => renderMathSafe(el, attempt + 1), 150);
+        }
+      }
+
+      // Canvas resize
+      function resizeCanvas() {
+        const rect = stage.getBoundingClientRect();
+        const prevW = canvas.width || rect.width;
+        const prevH = canvas.height || rect.height;
+        canvas.width = Math.max(300, Math.floor(rect.width));
+        canvas.height = Math.max(300, Math.floor(rect.height));
+        if (state.vertices.length === 0 || state.isRegular) {
+          buildRegularPolygon();
+        } else {
+          const dx = (canvas.width - prevW) / 2;
+          const dy = (canvas.height - prevH) / 2;
+          state.vertices.forEach(v => { v.x += dx; v.y += dy; });
+        }
+        render();
+      }
+
+      function getCenter() {
+        return { x: canvas.width / 2, y: canvas.height / 2 + 8 };
+      }
+
+      function buildRegularPolygon() {
+        const c = getCenter();
+        const R = state.radiusUnits * PIXELS_PER_UNIT;
+        const rotRad = (state.rotationDeg - 90) * Math.PI / 180;
+        state.vertices = [];
+        for (let i = 0; i < state.n; i++) {
+          const ang = rotRad + (i * 2 * Math.PI) / state.n;
+          state.vertices.push({
+            x: c.x + R * Math.cos(ang),
+            y: c.y + R * Math.sin(ang)
+          });
+        }
+        state.isRegular = true;
+        updateModeBadge();
+        updateMetricsAndFormulas();
+      }
+
+      function updateModeBadge() {
+        if (state.isRegular) {
+          polyModeBadge.textContent = 'Düzgün';
+          polyModeBadge.style.background = 'rgba(16,185,129,0.2)';
+          polyModeBadge.style.color = '#34d399';
+        } else {
+          polyModeBadge.textContent = 'Serbest Çokgen';
+          polyModeBadge.style.background = 'rgba(245,158,11,0.2)';
+          polyModeBadge.style.color = '#fbbf24';
+        }
+      }
+
+      // Geometry helpers
+      function dist(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
+
+      function polygonSignedArea(pts) {
+        let sum = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const j = (i + 1) % pts.length;
+          sum += pts[i].x * pts[j].y - pts[j].x * pts[i].y;
+        }
+        return sum / 2;
+      }
+
+      function triangleAreaPx(a, b, c) {
+        return Math.abs((a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y)) / 2);
+      }
+
+      function pointInTriangle(p, a, b, c) {
+        const area = triangleAreaPx(a, b, c);
+        if (area < 1) return false;
+        const a1 = triangleAreaPx(p, b, c);
+        const a2 = triangleAreaPx(a, p, c);
+        const a3 = triangleAreaPx(a, b, p);
+        return Math.abs(area - (a1 + a2 + a3)) < 1.5;
+      }
+
+      function polygonCentroid(pts) {
+        let x = 0, y = 0;
+        pts.forEach(p => { x += p.x; y += p.y; });
+        return { x: x / pts.length, y: y / pts.length };
+      }
+
+      function getCurrentSlices() {
+        const pts = state.vertices;
+        const n = pts.length;
+        const slices = [];
+        if (state.layers.vertexTri) {
+          for (let i = 1; i < n - 1; i++) {
+            slices.push([pts[0], pts[i], pts[i + 1]]);
+          }
+        } else if (state.layers.centerTri) {
+          const c = polygonCentroid(pts);
+          for (let i = 0; i < n; i++) {
+            slices.push([c, pts[i], pts[(i + 1) % n]]);
+          }
+        }
+        return slices;
+      }
+
+      function snapPoint(x, y) {
+        // First snap to any polygon vertex or center within 14px
+        const pts = state.vertices;
+        const c = polygonCentroid(pts);
+        for (let i = 0; i < pts.length; i++) {
+          if (Math.hypot(x - pts[i].x, y - pts[i].y) < 14) {
+            return { x: pts[i].x, y: pts[i].y, snappedTo: 'vertex' };
+          }
+        }
+        if (Math.hypot(x - c.x, y - c.y) < 14) {
+          return { x: c.x, y: c.y, snappedTo: 'center' };
+        }
+        if (state.snapToGrid) {
+          const step = PIXELS_PER_UNIT / 2; // 0.5 br snap
+          return {
+            x: Math.round(x / step) * step,
+            y: Math.round(y / step) * step,
+            snappedTo: 'grid'
+          };
+        }
+        return { x, y, snappedTo: null };
+      }
+
+      // Compute interior angle at vertex i (in degrees)
+      function interiorAngleDeg(pts, i) {
+        const n = pts.length;
+        const prev = pts[(i - 1 + n) % n];
+        const curr = pts[i];
+        const next = pts[(i + 1) % n];
+        const v1 = { x: prev.x - curr.x, y: prev.y - curr.y };
+        const v2 = { x: next.x - curr.x, y: next.y - curr.y };
+        const dot = v1.x * v2.x + v1.y * v2.y;
+        const cross = v1.x * v2.y - v1.y * v2.x;
+        // polygon is clockwise in screen coords (positive signed area)
+        const signed = polygonSignedArea(pts);
+        let ang = Math.atan2(signed >= 0 ? -cross : cross, dot) * 180 / Math.PI;
+        if (ang < 0) ang += 360;
+        return ang;
+      }
+
+      // RENDER LOOP
+      function render() {
+        const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // 1. Grid
+        if (state.showGrid) drawGrid(isDark);
+
+        const pts = state.vertices;
+        const n = pts.length;
+        const center = polygonCentroid(pts);
+        const Rpx = state.radiusUnits * PIXELS_PER_UNIT;
+
+        // 2. Circumcircle & Incircle (when regular or approx)
+        if (state.layers.circum) {
+          const rDraw = state.isRegular ? Rpx : dist(center, pts[0]);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, rDraw, 0, Math.PI * 2);
+          ctx.strokeStyle = isDark ? 'rgba(56, 189, 248, 0.45)' : 'rgba(2, 132, 199, 0.5)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([6, 5]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (state.layers.incircle && state.isRegular) {
+          const apothemPx = Rpx * Math.cos(Math.PI / n);
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, apothemPx, 0, Math.PI * 2);
+          ctx.strokeStyle = isDark ? 'rgba(16, 185, 129, 0.5)' : 'rgba(5, 150, 105, 0.55)';
+          ctx.lineWidth = 1.6;
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 3. Polygon base fill
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.fillStyle = isDark ? 'rgba(99, 102, 241, 0.14)' : 'rgba(99, 102, 241, 0.08)';
+        ctx.fill();
+        ctx.restore();
+
+        // 4. Shaded / Interactive Triangle Slices
+        const slices = getCurrentSlices();
+        slices.forEach((tri, idx) => {
+          const isShaded = state.shadedSlices.has(idx);
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(tri[0].x, tri[0].y);
+          ctx.lineTo(tri[1].x, tri[1].y);
+          ctx.lineTo(tri[2].x, tri[2].y);
+          ctx.closePath();
+
+          if (isShaded) {
+            ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.36)' : 'rgba(245, 158, 11, 0.32)';
+            ctx.fill();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          } else {
+            ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.32)' : 'rgba(71, 85, 105, 0.28)';
+            ctx.lineWidth = 1.3;
+            ctx.setLineDash([4, 4]);
+            ctx.stroke();
+          }
+
+          // Area label inside slice
+          const tc = polygonCentroid(tri);
+          const areaBr = triangleAreaPx(tri[0], tri[1], tri[2]) / (PIXELS_PER_UNIT * PIXELS_PER_UNIT);
+          if (areaBr > 1.2) {
+            ctx.setLineDash([]);
+            ctx.font = isShaded ? '700 12px "Outfit", sans-serif' : '600 10.5px "Fira Code", monospace';
+            ctx.fillStyle = isShaded ? (isDark ? '#fde68a' : '#92400e') : (isDark ? 'rgba(203,213,225,0.65)' : 'rgba(71,85,105,0.75)');
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(isShaded ? `S${idx + 1} (${areaBr.toFixed(1)})` : `${areaBr.toFixed(1)}`, tc.x, tc.y);
+          }
+          ctx.restore();
+        });
+
+        // 5. All diagonals
+        if (state.layers.allDiag) {
+          ctx.save();
+          ctx.strokeStyle = isDark ? 'rgba(168, 85, 247, 0.32)' : 'rgba(147, 51, 234, 0.28)';
+          ctx.lineWidth = 1.2;
+          for (let i = 0; i < n; i++) {
+            for (let j = i + 2; j < n; j++) {
+              if (i === 0 && j === n - 1) continue;
+              ctx.beginPath();
+              ctx.moveTo(pts[i].x, pts[i].y);
+              ctx.lineTo(pts[j].x, pts[j].y);
+              ctx.stroke();
+            }
+          }
+          ctx.restore();
+        }
+
+        // 6. Symmetry axis
+        if (state.layers.symmetry && state.isRegular) {
+          ctx.save();
+          const pTop = pts[0];
+          const dx = pTop.x - center.x;
+          const dy = pTop.y - center.y;
+          ctx.beginPath();
+          ctx.moveTo(center.x - dx * 1.25, center.y - dy * 1.25);
+          ctx.lineTo(center.x + dx * 1.25, center.y + dy * 1.25);
+          ctx.strokeStyle = '#ec4899';
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([7, 5]);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 7. Polygon Main Outline
+        ctx.save();
+        ctx.beginPath();
+        pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+        ctx.closePath();
+        ctx.strokeStyle = isDark ? '#818cf8' : '#4f46e5';
+        ctx.lineWidth = 2.8;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+        ctx.restore();
+
+        // 8. Apothem (h)
+        if (state.layers.apothem && state.isRegular) {
+          const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(center.x, center.y);
+          ctx.lineTo(mid.x, mid.y);
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+
+          // Right-angle square marker at mid
+          const ux = (pts[1].x - pts[0].x) / dist(pts[0], pts[1]);
+          const uy = (pts[1].y - pts[0].y) / dist(pts[0], pts[1]);
+          const nx = (center.x - mid.x) / dist(center, mid);
+          const ny = (center.y - mid.y) / dist(center, mid);
+          const sz = 9;
+          ctx.beginPath();
+          ctx.moveTo(mid.x + ux * sz, mid.y + uy * sz);
+          ctx.lineTo(mid.x + ux * sz + nx * sz, mid.y + uy * sz + ny * sz);
+          ctx.lineTo(mid.x + nx * sz, mid.y + ny * sz);
+          ctx.strokeStyle = '#10b981';
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          // Label h
+          const hx = (center.x + mid.x) / 2 - ux * 16;
+          const hy = (center.y + mid.y) / 2 - uy * 16;
+          const hVal = dist(center, mid) / PIXELS_PER_UNIT;
+          ctx.font = '700 12px "Outfit", sans-serif';
+          ctx.fillStyle = isDark ? '#34d399' : '#047857';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(`h=${hVal.toFixed(1)}`, hx, hy);
+          ctx.restore();
+        }
+
+        // 9. Edge Lengths
+        if (state.layers.edgeLen) {
+          ctx.save();
+          ctx.font = '700 11px "Fira Code", monospace';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const countToShow = state.isRegular ? 1 : n;
+          for (let i = 0; i < countToShow; i++) {
+            const p1 = pts[i];
+            const p2 = pts[(i + 1) % n];
+            const mx = (p1.x + p2.x) / 2;
+            const my = (p1.y + p2.y) / 2;
+            const d = dist(p1, p2);
+            const lenBr = d / PIXELS_PER_UNIT;
+            const outX = (mx - center.x);
+            const outY = (my - center.y);
+            const outLen = Math.hypot(outX, outY) || 1;
+            const lx = mx + (outX / outLen) * 16;
+            const ly = my + (outY / outLen) * 16;
+            ctx.fillStyle = isDark ? '#38bdf8' : '#0369a1';
+            ctx.fillText(`${lenBr.toFixed(1)} br`, lx, ly);
+          }
+          ctx.restore();
+        }
+
+        // 10. Interior & Exterior Angles
+        if (state.layers.angles || state.layers.extAngles) {
+          const maxAngCount = state.isRegular ? (n <= 8 ? n : 2) : n;
+          for (let i = 0; i < maxAngCount; i++) {
+            const prev = pts[(i - 1 + n) % n];
+            const curr = pts[i];
+            const next = pts[(i + 1) % n];
+            const aPrev = Math.atan2(prev.y - curr.y, prev.x - curr.x);
+            const aNext = Math.atan2(next.y - curr.y, next.x - curr.x);
+            const deg = interiorAngleDeg(pts, i);
+
+            if (state.layers.angles) {
+              ctx.save();
+              const arcR = 20;
+              let diff = (aPrev - aNext + Math.PI * 2) % (Math.PI * 2);
+              const signed = polygonSignedArea(pts);
+              const startA = signed >= 0 ? aNext : aPrev;
+              const endA = signed >= 0 ? aPrev : aNext;
+              ctx.beginPath();
+              ctx.arc(curr.x, curr.y, arcR, startA, endA, false);
+              ctx.strokeStyle = '#f43f5e';
+              ctx.lineWidth = 1.8;
+              ctx.stroke();
+
+              // Bisector inside
+              const midA = startA + ((endA - startA + Math.PI * 2) % (Math.PI * 2)) / 2;
+              const lx = curr.x + 33 * Math.cos(midA);
+              const ly = curr.y + 33 * Math.sin(midA);
+              ctx.font = '700 11px "Outfit", sans-serif';
+              ctx.fillStyle = isDark ? '#fda4af' : '#be123c';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`${Math.round(deg)}°`, lx, ly);
+              ctx.restore();
+            }
+
+            if (state.layers.extAngles && i === 0) {
+              // Extend edge prev -> curr past curr
+              const extDir = Math.atan2(curr.y - prev.y, curr.x - prev.x);
+              ctx.save();
+              ctx.beginPath();
+              ctx.moveTo(curr.x, curr.y);
+              ctx.lineTo(curr.x + 58 * Math.cos(extDir), curr.y + 58 * Math.sin(extDir));
+              ctx.strokeStyle = '#f59e0b';
+              ctx.lineWidth = 1.8;
+              ctx.setLineDash([4, 3]);
+              ctx.stroke();
+
+              const extDeg = Math.max(0, 180 - deg);
+              ctx.setLineDash([]);
+              ctx.beginPath();
+              ctx.arc(curr.x, curr.y, 24, extDir, aNext, false);
+              ctx.strokeStyle = '#f59e0b';
+              ctx.lineWidth = 2;
+              ctx.stroke();
+
+              const midExt = extDir + ((aNext - extDir + Math.PI * 2) % (Math.PI * 2)) / 2;
+              ctx.font = '800 12px "Outfit", sans-serif';
+              ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(`${Math.round(extDeg)}°`, curr.x + 39 * Math.cos(midExt), curr.y + 39 * Math.sin(midExt));
+              ctx.restore();
+            }
+          }
+        }
+
+        // 11. Center dot & Vertices
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(center.x, center.y, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#f59e0b';
+        ctx.fill();
+        ctx.font = '700 11px "Outfit", sans-serif';
+        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'top';
+        ctx.fillText('O', center.x - 6, center.y + 5);
+        ctx.restore();
+
+        pts.forEach((p, i) => {
+          const isHover = i === state.hoverVertex || i === state.draggingVertex;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, isHover ? 7 : 5, 0, Math.PI * 2);
+          ctx.fillStyle = isHover ? '#f59e0b' : '#38bdf8';
+          ctx.fill();
+          ctx.strokeStyle = isDark ? '#0f172a' : '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // Vertex label pushed radially outward
+          const ang = Math.atan2(p.y - center.y, p.x - center.x);
+          const lx = p.x + 17 * Math.cos(ang);
+          const ly = p.y + 17 * Math.sin(ang);
+          ctx.font = '700 12px "Outfit", sans-serif';
+          ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(String.fromCharCode(65 + i), lx, ly);
+          ctx.restore();
+        });
+
+        // 12. User Drawings Layer (Pen, Line, Highlighter, Circle)
+        drawAllUserStrokes(isDark);
+      }
+
+      function drawGrid(isDark) {
+        const step = PIXELS_PER_UNIT;
+        ctx.save();
+        ctx.lineWidth = 1;
+        for (let x = 0; x < canvas.width; x += step) {
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, canvas.height);
+          ctx.strokeStyle = (Math.round(x / step) % 4 === 0)
+            ? (isDark ? 'rgba(148,163,184,0.2)' : 'rgba(100,116,139,0.25)')
+            : (isDark ? 'rgba(148,163,184,0.09)' : 'rgba(100,116,139,0.12)');
+          ctx.stroke();
+        }
+        for (let y = 0; y < canvas.height; y += step) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(canvas.width, y);
+          ctx.strokeStyle = (Math.round(y / step) % 4 === 0)
+            ? (isDark ? 'rgba(148,163,184,0.2)' : 'rgba(100,116,139,0.25)')
+            : (isDark ? 'rgba(148,163,184,0.09)' : 'rgba(100,116,139,0.12)');
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawSingleStroke(s, isDark) {
+        ctx.save();
+        const strokeCol = (s.color === '#f8fafc' && !isDark) ? '#0f172a' : s.color;
+        ctx.strokeStyle = strokeCol;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+
+        if (s.type === 'pen' || s.type === 'highlighter') {
+          if (!s.points || s.points.length < 2) { ctx.restore(); return; }
+          ctx.globalAlpha = s.type === 'highlighter' ? 0.35 : 1;
+          ctx.lineWidth = s.type === 'highlighter' ? s.width * 4.5 : s.width;
+          ctx.beginPath();
+          s.points.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+          ctx.stroke();
+        } else if (s.type === 'line') {
+          ctx.lineWidth = s.width;
+          ctx.beginPath();
+          ctx.moveTo(s.x1, s.y1);
+          ctx.lineTo(s.x2, s.y2);
+          ctx.stroke();
+
+          // Endpoints & live length badge
+          const dPx = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+          if (dPx > 8) {
+            const lenBr = dPx / PIXELS_PER_UNIT;
+            const mx = (s.x1 + s.x2) / 2;
+            const my = (s.y1 + s.y2) / 2 - 12;
+            ctx.fillStyle = isDark ? 'rgba(15,23,42,0.85)' : 'rgba(255,255,255,0.92)';
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 1;
+            const txt = `${lenBr.toFixed(2)} br`;
+            ctx.font = '700 11px "Fira Code", monospace';
+            const tw = ctx.measureText(txt).width + 10;
+            ctx.beginPath();
+            ctx.roundRect(mx - tw / 2, my - 9, tw, 18, 5);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = strokeCol;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(txt, mx, my);
+          }
+        } else if (s.type === 'circle') {
+          const r = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+          ctx.lineWidth = s.width;
+          ctx.beginPath();
+          ctx.arc(s.x1, s.y1, r, 0, Math.PI * 2);
+          ctx.stroke();
+          if (r > 10) {
+            ctx.setLineDash([4, 4]);
+            ctx.lineWidth = 1.2;
+            ctx.beginPath();
+            ctx.moveTo(s.x1, s.y1);
+            ctx.lineTo(s.x2, s.y2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.font = '700 11px "Fira Code", monospace';
+            ctx.fillStyle = strokeCol;
+            ctx.textAlign = 'center';
+            ctx.fillText(`r=${(r / PIXELS_PER_UNIT).toFixed(1)} br`, (s.x1 + s.x2) / 2, (s.y1 + s.y2) / 2 - 8);
+          }
+        }
+        ctx.restore();
+      }
+
+      function drawAllUserStrokes(isDark) {
+        state.drawings.forEach(s => drawSingleStroke(s, isDark));
+        if (state.activeStroke) drawSingleStroke(state.activeStroke, isDark);
+      }
+
+      // Erase strokes near (x, y)
+      function eraseAt(x, y) {
+        const radius = 16;
+        let removed = false;
+        state.drawings = state.drawings.filter(s => {
+          if (s.type === 'pen' || s.type === 'highlighter') {
+            const hit = s.points.some(pt => Math.hypot(pt.x - x, pt.y - y) < radius);
+            if (hit) removed = true;
+            return !hit;
+          } else if (s.type === 'line') {
+            const dx = s.x2 - s.x1, dy = s.y2 - s.y1;
+            const l2 = dx * dx + dy * dy || 1;
+            const t = Math.max(0, Math.min(1, ((x - s.x1) * dx + (y - s.y1) * dy) / l2));
+            const d = Math.hypot(x - (s.x1 + t * dx), y - (s.y1 + t * dy));
+            if (d < radius) { removed = true; return false; }
+            return true;
+          } else if (s.type === 'circle') {
+            const r = Math.hypot(s.x2 - s.x1, s.y2 - s.y1);
+            const dCenter = Math.hypot(x - s.x1, y - s.y1);
+            if (Math.abs(dCenter - r) < radius) { removed = true; return false; }
+            return true;
+          }
+          return true;
+        });
+        if (removed) render();
+      }
+
+      // METRICS & KATEX FORMULAS
+      function updateMetricsAndFormulas() {
+        const pts = state.vertices;
+        const n = pts.length;
+        const areaPx = Math.abs(polygonSignedArea(pts));
+        const totalArea = areaPx / (PIXELS_PER_UNIT * PIXELS_PER_UNIT);
+
+        let perimPx = 0;
+        for (let i = 0; i < n; i++) perimPx += dist(pts[i], pts[(i + 1) % n]);
+        const perim = perimPx / PIXELS_PER_UNIT;
+
+        const slices = getCurrentSlices();
+        let shadedArea = 0;
+        state.shadedSlices.forEach(idx => {
+          if (slices[idx]) {
+            shadedArea += triangleAreaPx(slices[idx][0], slices[idx][1], slices[idx][2]) / (PIXELS_PER_UNIT * PIXELS_PER_UNIT);
+          }
+        });
+        const shadedPct = totalArea > 0 ? (shadedArea / totalArea) * 100 : 0;
+
+        const diagCount = (n * (n - 3)) / 2;
+        const intAng = ((n - 2) * 180) / n;
+        const extAng = 360 / n;
+        const sideRegular = 2 * state.radiusUnits * Math.sin(Math.PI / n);
+        const apothem = state.radiusUnits * Math.cos(Math.PI / n);
+
+        document.getElementById('mTotalArea').textContent = `${totalArea.toFixed(2)} br²`;
+        document.getElementById('mShadedArea').textContent = `${shadedArea.toFixed(2)} br² (%${shadedPct.toFixed(0)})`;
+        document.getElementById('mPerimeter').textContent = `${perim.toFixed(2)} br`;
+        document.getElementById('mAngles').textContent = state.isRegular
+          ? `${intAng.toFixed(1).replace('.0', '')}° / ${extAng.toFixed(1).replace('.0', '')}°`
+          : `Top: ${(n - 2) * 180}°`;
+        document.getElementById('mDiagCount').textContent = `${diagCount}`;
+        document.getElementById('mApothem').textContent = state.isRegular ? `${apothem.toFixed(2)} br` : '—';
+
+        if (state.isRegular) {
+          formulaBox.innerHTML = `
+            <div><strong>İç Açılar Toplamı:</strong> $(${n}-2)\\cdot 180^\\circ = ${(n - 2) * 180}^\\circ$</div>
+            <div><strong>Bir Dış Açı:</strong> $\\frac{360^\\circ}{${n}} = ${extAng.toFixed(1).replace('.0', '')}^\\circ$</div>
+            <div><strong>Alan (Apotem):</strong> $A = \\frac{${n} \\cdot a \\cdot h}{2} = \\frac{${perim.toFixed(1)} \\cdot ${apothem.toFixed(2)}}{2} \\approx ${totalArea.toFixed(2)}\\text{ br}^2$</div>
+            <div><strong>Alan (Trigonometrik):</strong> $A = ${n} \\cdot \\frac{R^2 \\sin(${extAng.toFixed(1).replace('.0', '')}^\\circ)}{2}$</div>
+          `;
+        } else {
+          formulaBox.innerHTML = `
+            <div><strong>Serbest Çokgen (Gauss / Shoelace):</strong></div>
+            <div>$A = \\frac{1}{2}\\left|\\sum (x_i y_{i+1} - x_{i+1} y_i)\\right| = ${totalArea.toFixed(2)}\\text{ br}^2$</div>
+            <div><strong>Üçgenleme:</strong> Her ${n}-gen $(${n}-2) = ${n - 2}$ üçgene ayrılır.</div>
+          `;
+        }
+        renderMathSafe(formulaBox);
+      }
+
+      // POINTER EVENTS
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+      }
+
+      let isPointerDown = false;
+      let dragMoved = false;
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        isPointerDown = true;
+        dragMoved = false;
+        const pt = getCanvasPoint(e);
+
+        if (state.tool === 'select') {
+          // Check vertex hit
+          let hitIdx = -1;
+          for (let i = 0; i < state.vertices.length; i++) {
+            if (dist(pt, state.vertices[i]) < 15) { hitIdx = i; break; }
+          }
+          state.draggingVertex = hitIdx;
+        } else if (state.tool === 'pen' || state.tool === 'highlighter') {
+          state.activeStroke = {
+            type: state.tool,
+            color: state.color,
+            width: state.strokeWidth,
+            points: [pt]
+          };
+        } else if (state.tool === 'line' || state.tool === 'circle') {
+          const sp = snapPoint(pt.x, pt.y);
+          state.activeStroke = {
+            type: state.tool,
+            color: state.color,
+            width: state.strokeWidth,
+            x1: sp.x, y1: sp.y, x2: sp.x, y2: sp.y
+          };
+        } else if (state.tool === 'eraser') {
+          eraseAt(pt.x, pt.y);
+        }
+        render();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        const pt = getCanvasPoint(e);
+        state.mousePos = pt;
+
+        if (!isPointerDown) {
+          if (state.tool === 'select') {
+            let hitIdx = -1;
+            for (let i = 0; i < state.vertices.length; i++) {
+              if (dist(pt, state.vertices[i]) < 15) { hitIdx = i; break; }
+            }
+            if (hitIdx !== state.hoverVertex) {
+              state.hoverVertex = hitIdx;
+              canvas.style.cursor = hitIdx !== -1 ? 'grab' : 'default';
+              render();
+            }
+          }
+          return;
+        }
+
+        if (state.tool === 'select' && state.draggingVertex !== -1) {
+          dragMoved = true;
+          canvas.style.cursor = 'grabbing';
+          const step = PIXELS_PER_UNIT / 2;
+          const nx = state.snapToGrid ? Math.round(pt.x / step) * step : pt.x;
+          const ny = state.snapToGrid ? Math.round(pt.y / step) * step : pt.y;
+          state.vertices[state.draggingVertex] = { x: nx, y: ny };
+          state.isRegular = false;
+          updateModeBadge();
+          updateMetricsAndFormulas();
+          render();
+        } else if (state.activeStroke && (state.tool === 'pen' || state.tool === 'highlighter')) {
+          state.activeStroke.points.push(pt);
+          render();
+        } else if (state.activeStroke && (state.tool === 'line' || state.tool === 'circle')) {
+          const sp = snapPoint(pt.x, pt.y);
+          state.activeStroke.x2 = sp.x;
+          state.activeStroke.y2 = sp.y;
+          render();
+        } else if (state.tool === 'eraser') {
+          eraseAt(pt.x, pt.y);
+        }
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        const pt = getCanvasPoint(e);
+        if (state.tool === 'select' && !dragMoved && state.draggingVertex === -1) {
+          // Toggle shaded triangle slice if clicked inside one
+          const slices = getCurrentSlices();
+          for (let i = 0; i < slices.length; i++) {
+            if (pointInTriangle(pt, slices[i][0], slices[i][1], slices[i][2])) {
+              if (state.shadedSlices.has(i)) state.shadedSlices.delete(i);
+              else state.shadedSlices.add(i);
+              updateMetricsAndFormulas();
+              render();
+              break;
+            }
+          }
+        }
+
+        if (state.activeStroke) {
+          state.drawings.push(state.activeStroke);
+          state.activeStroke = null;
+          render();
+        }
+        isPointerDown = false;
+        state.draggingVertex = -1;
+        canvas.style.cursor = state.tool === 'select' ? 'default' : 'crosshair';
+      });
+
+      // TOOL SELECTION
+      const toolHints = {
+        select: '🖐️ Taşı Modu: Köşeleri sürükleyerek çokgeni deforme edin veya üçgen bölgelere tıklayarak taralı alan oranını keşfedin.',
+        pen: '✏️ Kalem Modu: Tahta üzerinde serbest çizim ve not alma.',
+        line: '📏 Düz Çizgi (Cetvel): İki nokta arasında düz çizgi çizin; köşelere otomatik yapışır ve uzunluğu br cinsinden ölçer.',
+        highlighter: '🖍️ Vurgulayıcı: Yarı saydam fosforlu kalem ile önemli kenar/açıları vurgulayın.',
+        circle: '⭕ Çember Aracı: Merkezden dışa sürükleyerek yarıçap ölçülü yardımcı çember çizin.',
+        eraser: '🧹 Silgi Modu: Sürükleyerek çizdiğiniz kalem, düz çizgi veya çemberleri silin.'
+      };
+
+      function selectTool(toolName) {
+        state.tool = toolName;
+        document.querySelectorAll('.tool-btn[data-tool]').forEach(b => {
+          b.classList.toggle('active', b.dataset.tool === toolName);
+        });
+        canvas.style.cursor = toolName === 'select' ? 'default' : 'crosshair';
+        statusHint.textContent = toolHints[toolName] || '';
+      }
+
+      document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
+        btn.addEventListener('click', () => selectTool(btn.dataset.tool));
+      });
+
+      document.querySelectorAll('.color-swatch').forEach(sw => {
+        sw.addEventListener('click', () => {
+          document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+          sw.classList.add('active');
+          state.color = sw.dataset.color;
+          if (state.tool === 'eraser' || state.tool === 'select') selectTool('pen');
+        });
+      });
+
+      strokeWidthSlider.addEventListener('input', () => {
+        state.strokeWidth = parseFloat(strokeWidthSlider.value);
+        strokeWidthVal.textContent = `${state.strokeWidth}px`;
+      });
+
+      document.getElementById('btnUndo').addEventListener('click', () => {
+        state.drawings.pop();
+        render();
+      });
+      document.getElementById('btnClearDraw').addEventListener('click', () => {
+        state.drawings = [];
+        render();
+      });
+
+      // Keyboard shortcuts
+      window.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          state.drawings.pop();
+          render();
+        } else if (e.key.toLowerCase() === 'v') selectTool('select');
+        else if (e.key.toLowerCase() === 'p') selectTool('pen');
+        else if (e.key.toLowerCase() === 'l') selectTool('line');
+        else if (e.key.toLowerCase() === 'h') selectTool('highlighter');
+        else if (e.key.toLowerCase() === 'c') selectTool('circle');
+        else if (e.key.toLowerCase() === 'e') selectTool('eraser');
+      });
+
+      // POLYGON SLIDERS & CHIPS
+      function setN(newN) {
+        state.n = newN;
+        sliderN.value = newN;
+        nValLabel.textContent = `${newN} (${POLYGON_NAMES[newN] || newN + "'gen"})`;
+        document.querySelectorAll('.n-chip').forEach(c => c.classList.toggle('active', parseInt(c.dataset.n) === newN));
+        state.shadedSlices.clear();
+        buildRegularPolygon();
+        render();
+      }
+
+      sliderN.addEventListener('input', () => setN(parseInt(sliderN.value)));
+      document.querySelectorAll('.n-chip').forEach(c => {
+        c.addEventListener('click', () => setN(parseInt(c.dataset.n)));
+      });
+
+      sliderR.addEventListener('input', () => {
+        state.radiusUnits = parseFloat(sliderR.value);
+        rValLabel.textContent = `${state.radiusUnits.toFixed(1)} br`;
+        buildRegularPolygon();
+        render();
+      });
+
+      sliderRot.addEventListener('input', () => {
+        state.rotationDeg = parseInt(sliderRot.value);
+        rotValLabel.textContent = `${state.rotationDeg}°`;
+        buildRegularPolygon();
+        render();
+      });
+
+      // TOP BAR BUTTONS
+      const btnGridToggle = document.getElementById('btnGridToggle');
+      btnGridToggle.addEventListener('click', () => {
+        state.showGrid = !state.showGrid;
+        btnGridToggle.classList.toggle('active', state.showGrid);
+        btnGridToggle.textContent = `Izgara: ${state.showGrid ? 'Açık' : 'Kapalı'}`;
+        render();
+      });
+
+      const btnSnapToggle = document.getElementById('btnSnapToggle');
+      btnSnapToggle.addEventListener('click', () => {
+        state.snapToGrid = !state.snapToGrid;
+        btnSnapToggle.classList.toggle('active', state.snapToGrid);
+      });
+
+      document.getElementById('btnResetRegular').addEventListener('click', () => {
+        buildRegularPolygon();
+        render();
+      });
+
+      document.getElementById('btnClearShaded').addEventListener('click', () => {
+        state.shadedSlices.clear();
+        updateMetricsAndFormulas();
+        render();
+      });
+
+      // LAYER CHECKBOXES
+      const layerMap = {
+        chkCenterTri: 'centerTri',
+        chkVertexTri: 'vertexTri',
+        chkApothem: 'apothem',
+        chkAngles: 'angles',
+        chkExtAngles: 'extAngles',
+        chkAllDiag: 'allDiag',
+        chkCircum: 'circum',
+        chkIncircle: 'incircle',
+        chkEdgeLen: 'edgeLen',
+        chkSymmetry: 'symmetry'
+      };
+
+      function syncLayerCheckboxes() {
+        Object.entries(layerMap).forEach(([id, key]) => {
+          const el = document.getElementById(id);
+          el.checked = state.layers[key];
+          el.parentElement.classList.toggle('on', state.layers[key]);
+        });
+      }
+
+      Object.entries(layerMap).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        el.addEventListener('change', () => {
+          state.layers[key] = el.checked;
+          // Mutually exclusive triangulation modes for clarity
+          if (key === 'vertexTri' && el.checked) {
+            state.layers.centerTri = false;
+            state.shadedSlices.clear();
+          } else if (key === 'centerTri' && el.checked) {
+            state.layers.vertexTri = false;
+            state.shadedSlices.clear();
+          }
+          syncLayerCheckboxes();
+          updateMetricsAndFormulas();
+          render();
+        });
+      });
+
+      // PRESETS
+      document.querySelectorAll('.preset-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = btn.dataset.preset;
+          state.drawings = [];
+          state.shadedSlices.clear();
+          if (p === 'hex6') {
+            state.layers = { centerTri: true, vertexTri: false, apothem: true, angles: true, extAngles: false, allDiag: false, circum: false, incircle: false, edgeLen: true, symmetry: false };
+            setN(6);
+            state.shadedSlices.add(0);
+            state.shadedSlices.add(3);
+          } else if (p === 'triangulate') {
+            state.layers = { centerTri: false, vertexTri: true, apothem: false, angles: true, extAngles: false, allDiag: false, circum: false, incircle: false, edgeLen: false, symmetry: false };
+            setN(7);
+            state.shadedSlices.add(0);
+          } else if (p === 'octRatio') {
+            state.layers = { centerTri: true, vertexTri: false, apothem: true, angles: false, extAngles: true, allDiag: false, circum: false, incircle: false, edgeLen: true, symmetry: true };
+            setN(8);
+            state.shadedSlices.add(0);
+            state.shadedSlices.add(1);
+          } else if (p === 'circum12') {
+            state.layers = { centerTri: true, vertexTri: false, apothem: false, angles: false, extAngles: false, allDiag: false, circum: true, incircle: false, edgeLen: false, symmetry: false };
+            setN(12);
+            state.shadedSlices.add(0);
+          }
+          syncLayerCheckboxes();
+          updateMetricsAndFormulas();
+          render();
+        });
+      });
+
+      // THEME TOGGLE
+      const btnToggleTheme = document.getElementById('btnToggleTheme');
+      btnToggleTheme.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+        document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+        btnToggleTheme.textContent = isDark ? '☀️' : '🌙';
+        render();
+      });
+
+      // INITIALIZE
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('load', () => {
+        renderMathSafe(document.body);
+      });
+      resizeCanvas();
+      renderMathSafe(document.body);
+    });
+  </script>
+</body>
+</html>
