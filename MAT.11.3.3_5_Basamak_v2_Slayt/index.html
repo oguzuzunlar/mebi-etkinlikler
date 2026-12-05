@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>5. Basamak Değerlendirme (Slayt) · Üstel Fonksiyonlar ve Nitel Özellikleri</title>
+  <link rel="stylesheet" href="mini-keyboard.css" />
   <style>
     :root {
       --bg-page: radial-gradient(circle at 50% 28%, #fffafb 0%, #ffe4e6 48%, #fecdd3 82%, #fda4af 100%);
@@ -989,12 +990,12 @@
         const msg = sc.total >= 25
           ? "Mükemmel! Üstel fonksiyonları yeni durumlara uygulama ve değerlendirme basamağını başarıyla tamamladın."
           : sc.total >= 15
-          ? "İyi gidiyorsun! Aşağıdaki kartlara tıklayarak her adımın ayrıntılı çözümünü inceleyebilirsin."
-          : "Üstel modelleme, dönüşüm ve tanım/görüntü kümesi ilişkilerini pekiştirmek için çözümleri inceleyebilirsin.";
+          ? "İyi gidiyorsunuz! Aşağıdaki kartlara tıklayarak her adımın ayrıntılı çözümünü inceleyebilirsiniz."
+          : "Üstel modelleme, dönüşüm ve tanım/görüntü kümesi ilişkilerini pekiştirmek için çözümleri inceleyebilirsiniz.";
         const clsFor = (got, max) => (got === max ? "ok" : got > 0 ? "part" : "zero");
 
         slideStage.innerHTML = `
-          <div class="result-banner">
+          <div class="result-banner" role="status" aria-live="polite">
             <div>
               <div style="font-size:0.84rem;font-weight:700;opacity:0.9;">5. BASAMAK DEĞERLENDİRME SONUCU</div>
               <div class="result-score-big">${sc.total} / 30 Puan</div>
@@ -1115,5 +1116,87 @@
       render();
     })();
   </script>
+  <script>
+    /* Modal Odak Tuzağı, Açılış Odağı, Escape Desteği ve Odak İadesi */
+    (function () {
+      "use strict";
+      const modalIds = ["helpModal", "confirmModal"];
+      const lastTrigger = new WeakMap();
+      const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+      function getOpenModal() {
+        for (let i = modalIds.length - 1; i >= 0; i--) {
+          const el = document.getElementById(modalIds[i]);
+          if (el && el.classList.contains("open")) return el;
+        }
+        return null;
+      }
+
+      function focusInside(modal) {
+        const items = Array.from(modal.querySelectorAll(FOCUSABLE)).filter((el) => el.offsetParent !== null);
+        if (items.length > 0) {
+          const primary = modal.querySelector(".btn-start, #confirmOkBtn, #okHelpBtn");
+          (primary && !primary.disabled ? primary : items[0]).focus({ preventScroll: true });
+        }
+      }
+
+      modalIds.forEach((id) => {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        let wasOpen = modal.classList.contains("open");
+        if (wasOpen) {
+          requestAnimationFrame(() => focusInside(modal));
+        }
+        const obs = new MutationObserver(() => {
+          const isOpen = modal.classList.contains("open");
+          if (isOpen && !wasOpen) {
+            if (document.activeElement && document.activeElement !== document.body) {
+              lastTrigger.set(modal, document.activeElement);
+            }
+            requestAnimationFrame(() => focusInside(modal));
+          } else if (!isOpen && wasOpen) {
+            const prev = lastTrigger.get(modal);
+            if (prev && document.body.contains(prev) && typeof prev.focus === "function") {
+              prev.focus({ preventScroll: true });
+            }
+          }
+          wasOpen = isOpen;
+        });
+        obs.observe(modal, { attributes: true, attributeFilter: ["class"] });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const modal = getOpenModal();
+        if (!modal) return;
+        if (e.key === "Tab") {
+          const items = Array.from(modal.querySelectorAll(FOCUSABLE)).filter((el) => el.offsetParent !== null);
+          if (items.length === 0) return;
+          const first = items[0];
+          const last = items[items.length - 1];
+          if (e.shiftKey) {
+            if (document.activeElement === first || !modal.contains(document.activeElement)) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else {
+            if (document.activeElement === last || !modal.contains(document.activeElement)) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        } else if (e.key === "Escape") {
+          if (modal.id === "confirmModal") {
+            modal.classList.remove("open");
+          } else if (modal.id === "helpModal") {
+            const okBtn = modal.querySelector("#okHelpBtn");
+            if (okBtn && /Devam/i.test(okBtn.textContent || "")) {
+              modal.classList.remove("open");
+            }
+          }
+        }
+      });
+    })();
+  </script>
+  <script src="mini-keyboard.js"></script>
 </body>
 </html>

@@ -1137,6 +1137,13 @@
         font-size: 0.96rem;
       }
     }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1217,7 +1224,7 @@
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="scorm.js"></script>
   <script>
@@ -1493,14 +1500,14 @@
       // Page 1: Soru 1 (2 Puan)
       function renderPage1() {
         const opts = [
-          { key: "A", html: `<span class="math"><i>x</i><sup>2</sup></span>` },
-          { key: "B", html: `<span class="math">1<sup><i>x</i></sup></span>` },
-          { key: "C", html: `<span class="math">(&minus;2)<sup><i>x</i></sup></span>` },
+          { key: "A", html: `<span class="math">x<sup>2</sup></span>` },
+          { key: "B", html: `<span class="math">1<sup>x</sup></span>` },
+          { key: "C", html: `<span class="math">(&minus;2)<sup>x</sup></span>` },
           {
             key: "D",
-            html: `<span class="math"><span class="paren-tall">(</span><span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span><span class="paren-tall">)</span><sup><i>x</i></sup></span>`
+            html: `<span class="math"><math aria-label="1 bölü 3 üzeri x"><msup><mrow><mo>(</mo><mfrac><mn>1</mn><mn>3</mn></mfrac><mo>)</mo></mrow><mi mathvariant="normal">x</mi></msup></math></span>`
           },
-          { key: "E", html: `<span class="math">2<i>x</i></span>` }
+          { key: "E", html: `<span class="math">2x</span>` }
         ];
 
         let html = `
@@ -1531,9 +1538,9 @@
           html += `
             <div class="solution-box">
               <h4>${ok ? "✓ Doğru (2 / 2 Puan)" : "✕ Yanlış (0 / 2 Puan)"} · 1. Sorunun Çözümü</h4>
-              <p>Üstel referans fonksiyonun kuralı <span class="math"><i>f</i>(<i>x</i>) = <i>a</i><sup><i>x</i></sup></span> biçimindedir; burada <span class="math"><i>a</i> &gt; 0</span> ve <span class="math"><i>a</i> &ne; 1</span> olmalıdır.</p>
+              <p>Üstel referans fonksiyonun kuralı <span class="math">f(x) = a<sup>x</sup></span> biçimindedir; burada <span class="math">a &gt; 0</span> ve <span class="math">a &ne; 1</span> olmalıdır.</p>
               <p style="margin-top:6px;">
-                <strong>A)</strong> Değişken tabanda olduğundan üstel değildir. <strong>B)</strong> Taban <span class="math">1</span> olamaz (<span class="math"><i>a</i> &ne; 1</span>). <strong>C)</strong> Taban negatiftir; örneğin <span class="math"><i>x</i> = 0,5</span> için gerçek sayı belirtmez. <strong>E)</strong> Doğrusal fonksiyondur. <strong>D)</strong> Taban <span class="math">1/3</span> pozitif ve 1'den farklı, değişken de üstte olduğu için doğru cevap <strong>D</strong> seçeneğidir.
+                <strong>A)</strong> Değişken tabanda olduğundan üstel değildir. <strong>B)</strong> Taban <span class="math">1</span> olamaz (<span class="math">a &ne; 1</span>). <strong>C)</strong> Taban negatiftir; örneğin <span class="math">x = 0,5</span> için gerçek sayı belirtmez. <strong>E)</strong> Doğrusal fonksiyondur. <strong>D)</strong> Taban <span class="math">1/3</span> pozitif ve 1'den farklı, değişken de üstte olduğu için doğru cevap <strong>D</strong> seçeneğidir.
               </p>
             </div>
           `;
@@ -1585,15 +1592,15 @@
             <div class="func-list">
               <div class="func-item">
                 <span class="roman-tag">I.</span>
-                <span><span class="math"><i>f</i> : &#8477; &rarr; (0, &infin;), &nbsp;<i>f</i>(<i>x</i>) = 2<sup><i>x</i></sup></span></span>
+                <span><span class="math">f : &#8477; &rarr; (0, &infin;), &nbsp;f(x) = 2<sup>x</sup></span></span>
               </div>
               <div class="func-item">
                 <span class="roman-tag">II.</span>
-                <span><span class="math"><i>g</i> : &#8477; &rarr; &#8477;</span>, grafiği yanda verilmiştir.</span>
+                <span><span class="math">g : &#8477; &rarr; &#8477;</span>, grafiği yanda verilmiştir.</span>
               </div>
               <div class="func-item">
                 <span class="roman-tag">III.</span>
-                <span><span class="math"><i>h</i> : &#8477; &rarr; (&minus;&infin;, 0), &nbsp;<i>h</i>(<i>x</i>) = &minus;(2<sup><i>x</i></sup>)</span></span>
+                <span><span class="math">h : &#8477; &rarr; (&minus;&infin;, 0), &nbsp;h(x) = &minus;(2<sup>x</sup>)</span></span>
               </div>
             </div>
             <div class="graph-card">
@@ -1645,9 +1652,9 @@
             ${state.submitted ? `
               <div class="solution-box">
                 <h4>Çözüm · a)</h4>
-                <p><strong>I–B:</strong> <span class="math"><i>f</i>(<i>x</i>) = 2<sup><i>x</i></sup></span> tabanı 1'den büyük olduğundan artan ve pozitif değerlidir; görüntü kümesi <span class="math">(0, &infin;)</span> değer kümesine eşit olduğundan örtendir.</p>
-                <p style="margin-top:4px;"><strong>II–D:</strong> Grafikteki <span class="math"><i>g</i></span> pozitif değerli ve azalandır; ancak görüntü kümesi <span class="math">(0, &infin;)</span> olmasına karşın değer kümesi <span class="math">&#8477;</span> olduğundan örten değildir.</p>
-                <p style="margin-top:4px;"><strong>III–E:</strong> <span class="math"><i>h</i>(<i>x</i>) = &minus;(2<sup><i>x</i></sup>)</span> değerleri negatif yapar ve sıralamayı tersine çevirir; azalandır ve görüntü kümesi <span class="math">(&minus;&infin;, 0)</span> değer kümesine eşit olduğundan örtendir.</p>
+                <p><strong>I–B:</strong> <span class="math">f(x) = 2<sup>x</sup></span> tabanı 1'den büyük olduğundan artan ve pozitif değerlidir; görüntü kümesi <span class="math">(0, &infin;)</span> değer kümesine eşit olduğundan örtendir.</p>
+                <p style="margin-top:4px;"><strong>II–D:</strong> Grafikteki <span class="math">g</span> pozitif değerli ve azalandır; ancak görüntü kümesi <span class="math">(0, &infin;)</span> olmasına karşın değer kümesi <span class="math">&#8477;</span> olduğundan örten değildir.</p>
+                <p style="margin-top:4px;"><strong>III–E:</strong> <span class="math">h(x) = &minus;(2<sup>x</sup>)</span> değerleri negatif yapar ve sıralamayı tersine çevirir; azalandır ve görüntü kümesi <span class="math">(&minus;&infin;, 0)</span> değer kümesine eşit olduğundan örtendir.</p>
               </div>
             ` : ""}
           </section>
@@ -1655,7 +1662,7 @@
           <!-- Part b) -->
           <section class="part-section">
             <div class="part-header">
-              <div class="part-title">b) <span class="math"><i>f</i></span> fonksiyonunun sıfırı, maksimum ve minimum değeri ile ilgili doğru ifadeyi seçiniz.</div>
+              <div class="part-title">b) <span class="math">f</span> fonksiyonunun sıfırı, maksimum ve minimum değeri ile ilgili doğru ifadeyi seçiniz.</div>
               <span class="q-points">${state.submitted ? `${sc.s2b} / 2 Puan` : "2 Puan"}</span>
             </div>
 
@@ -1680,7 +1687,7 @@
             ${state.submitted ? `
               <div class="solution-box">
                 <h4>Çözüm · b)</h4>
-                <p><span class="math"><i>f</i></span> fonksiyonunun görüntü kümesi <span class="math">(0, &infin;)</span> olduğundan <span class="math">0</span> bir görüntü değildir; bu yüzden sıfırı yoktur. Görüntü kümesinin en küçük ve en büyük elemanı bulunmadığından minimum ve maksimum değeri de yoktur.</p>
+                <p><span class="math">f</span> fonksiyonunun görüntü kümesi <span class="math">(0, &infin;)</span> olduğundan <span class="math">0</span> bir görüntü değildir; bu yüzden sıfırı yoktur. Görüntü kümesinin en küçük ve en büyük elemanı bulunmadığından minimum ve maksimum değeri de yoktur.</p>
               </div>
             ` : ""}
           </section>
@@ -1688,13 +1695,13 @@
           <!-- Part c) -->
           <section class="part-section">
             <div class="part-header">
-              <div class="part-title">c) <span class="math"><i>f</i></span> bire bir midir? Kararınızı ve gerekçesini seçiniz. <span class="math"><i>f</i></span> nin tek, çift ya da ne tek ne çift olduğunu seçiniz.</div>
+              <div class="part-title">c) <span class="math">f</span> bire bir midir? Kararınızı ve gerekçesini seçiniz. <span class="math">f</span> nin tek, çift ya da ne tek ne çift olduğunu seçiniz.</div>
               <span class="q-points">${state.submitted ? `${sc.s2c} / 3 Puan` : "3 Puan"}</span>
             </div>
 
             <div class="sub-block">
               <div class="sub-block-title">
-                <span>1. Karar: <span class="math"><i>f</i></span> bire bir midir?</span>
+                <span>1. Karar: <span class="math">f</span> bire bir midir?</span>
                 <span class="q-points">1 Puan</span>
               </div>
               <div class="chip-group">
@@ -1730,7 +1737,7 @@
 
             <div class="sub-block">
               <div class="sub-block-title">
-                <span>3. Teklik – Çiftlik: <span class="math"><i>f</i></span> fonksiyonu için doğru olanı seçiniz.</span>
+                <span>3. Teklik – Çiftlik: <span class="math">f</span> fonksiyonu için doğru olanı seçiniz.</span>
                 <span class="q-points">1 Puan</span>
               </div>
               <div class="chip-group">
@@ -1743,8 +1750,8 @@
             ${state.submitted ? `
               <div class="solution-box">
                 <h4>Çözüm · c)</h4>
-                <p><span class="math"><i>f</i></span> artan olduğundan <span class="math"><i>x</i><sub>1</sub> &lt; <i>x</i><sub>2</sub></span> için <span class="math"><i>f</i>(<i>x</i><sub>1</sub>) &lt; <i>f</i>(<i>x</i><sub>2</sub>)</span> olur; farklı girdilere farklı çıktılar karşılık gelir ve <strong>bire birdir</strong>.</p>
-                <p style="margin-top:4px;"><span class="math"><i>f</i>(1) = 2</span> ve <span class="math"><i>f</i>(&minus;1) = 0,5</span> olduğundan <span class="math"><i>f</i>(&minus;1) &ne; <i>f</i>(1)</span> (çift değil) ve <span class="math"><i>f</i>(&minus;1) &ne; &minus;<i>f</i>(1)</span> (tek değil) olur. Dolayısıyla <strong>ne tek ne çift</strong>tir.</p>
+                <p><span class="math">f</span> artan olduğundan <span class="math">x<sub>1</sub> &lt; x<sub>2</sub></span> için <span class="math">f(x<sub>1</sub>) &lt; f(x<sub>2</sub>)</span> olur; farklı girdilere farklı çıktılar karşılık gelir ve <strong>bire birdir</strong>.</p>
+                <p style="margin-top:4px;"><span class="math">f(1) = 2</span> ve <span class="math">f(&minus;1) = 0,5</span> olduğundan <span class="math">f(&minus;1) &ne; f(1)</span> (çift değil) ve <span class="math">f(&minus;1) &ne; &minus;f(1)</span> (tek değil) olur. Dolayısıyla <strong>ne tek ne çift</strong>tir.</p>
               </div>
             ` : ""}
           </section>
@@ -1790,14 +1797,14 @@
         const sc = computeScores();
         const pct = Math.round((sc.total / 10) * 100);
         const msg = sc.total >= 9
-          ? "Harika! Üstel referans fonksiyonların temel nitel özelliklerine tam hakimsin."
+          ? "Harika! Üstel referans fonksiyonların temel nitel özelliklerine tam hâkimsiniz."
           : sc.total >= 6
-          ? "İyi gidiyorsun! Aşağıdaki kartlara tıklayarak her sorunun çözümünü inceleyebilirsin."
-          : "Temel kavramları pekiştirmek için çözümleri inceleyip tekrar deneyebilirsin.";
+          ? "İyi gidiyorsunuz! Aşağıdaki kartlara tıklayarak her sorunun çözümünü inceleyebilirsiniz."
+          : "Temel kavramları pekiştirmek için çözümleri inceleyip tekrar deneyebilirsiniz.";
         const clsFor = (got, max) => (got === max ? "ok" : got > 0 ? "part" : "zero");
 
         quizBody.innerHTML = `
-          <div class="result-banner">
+          <div class="result-banner" role="status" aria-live="polite">
             <div>
               <div style="font-size:0.84rem;font-weight:700;opacity:0.9;">1. BASAMAK DEĞERLENDİRME SONUCU</div>
               <div class="result-score-big">${sc.total} / 10 Puan</div>
@@ -1957,6 +1964,87 @@
       });
 
       render();
+    })();
+  </script>
+  <script>
+    /* Modal Odak Tuzağı, Açılış Odağı, Escape Desteği ve Odak İadesi */
+    (function () {
+      "use strict";
+      const modalIds = ["helpModal", "confirmModal"];
+      const lastTrigger = new WeakMap();
+      const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+      function getOpenModal() {
+        for (let i = modalIds.length - 1; i >= 0; i--) {
+          const el = document.getElementById(modalIds[i]);
+          if (el && el.classList.contains("open")) return el;
+        }
+        return null;
+      }
+
+      function focusInside(modal) {
+        const items = Array.from(modal.querySelectorAll(FOCUSABLE)).filter((el) => el.offsetParent !== null);
+        if (items.length > 0) {
+          const primary = modal.querySelector(".btn-start, #confirmOkBtn, #okHelpBtn");
+          (primary && !primary.disabled ? primary : items[0]).focus({ preventScroll: true });
+        }
+      }
+
+      modalIds.forEach((id) => {
+        const modal = document.getElementById(id);
+        if (!modal) return;
+        let wasOpen = modal.classList.contains("open");
+        if (wasOpen) {
+          requestAnimationFrame(() => focusInside(modal));
+        }
+        const obs = new MutationObserver(() => {
+          const isOpen = modal.classList.contains("open");
+          if (isOpen && !wasOpen) {
+            if (document.activeElement && document.activeElement !== document.body) {
+              lastTrigger.set(modal, document.activeElement);
+            }
+            requestAnimationFrame(() => focusInside(modal));
+          } else if (!isOpen && wasOpen) {
+            const prev = lastTrigger.get(modal);
+            if (prev && document.body.contains(prev) && typeof prev.focus === "function") {
+              prev.focus({ preventScroll: true });
+            }
+          }
+          wasOpen = isOpen;
+        });
+        obs.observe(modal, { attributes: true, attributeFilter: ["class"] });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        const modal = getOpenModal();
+        if (!modal) return;
+        if (e.key === "Tab") {
+          const items = Array.from(modal.querySelectorAll(FOCUSABLE)).filter((el) => el.offsetParent !== null);
+          if (items.length === 0) return;
+          const first = items[0];
+          const last = items[items.length - 1];
+          if (e.shiftKey) {
+            if (document.activeElement === first || !modal.contains(document.activeElement)) {
+              e.preventDefault();
+              last.focus();
+            }
+          } else {
+            if (document.activeElement === last || !modal.contains(document.activeElement)) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+        } else if (e.key === "Escape") {
+          if (modal.id === "confirmModal") {
+            modal.classList.remove("open");
+          } else if (modal.id === "helpModal") {
+            const okBtn = modal.querySelector("#okHelpBtn");
+            if (okBtn && /Devam/i.test(okBtn.textContent || "")) {
+              modal.classList.remove("open");
+            }
+          }
+        }
+      });
     })();
   </script>
 </body>

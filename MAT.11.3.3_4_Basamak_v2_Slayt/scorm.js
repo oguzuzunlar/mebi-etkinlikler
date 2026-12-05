@@ -79,6 +79,27 @@
   };
 
   let finalResultSent = false;
+  const sessionStartMs = Date.now();
+
+  function formatIsoDuration(ms) {
+    const totalSec = Math.max(1, Math.round(ms / 1000));
+    const h = Math.floor(totalSec / 3600);
+    const m = Math.floor((totalSec % 3600) / 60);
+    const s = totalSec % 60;
+    let out = "PT";
+    if (h > 0) out += h + "H";
+    if (m > 0) out += m + "M";
+    out += s + "S";
+    return out;
+  }
+
+  function formatScorm12Time(ms) {
+    const totalSec = Math.max(1, Math.round(ms / 1000));
+    const h = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+    const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+    const s = String(totalSec % 60).padStart(2, "0");
+    return h + ":" + m + ":" + s;
+  }
 
   function sendFinalResultOnce(ogrenciPuani, breakdown) {
     if (finalResultSent) return false;
@@ -88,6 +109,9 @@
     const scoreText = String(puan);
     const scaled = Number((puan / MAX_SCORE).toFixed(2));
     const passed = puan >= MAX_SCORE * 0.5;
+    const elapsedMs = Math.max(1000, Date.now() - sessionStartMs);
+    const isoDuration = formatIsoDuration(elapsedMs);
+    const scorm12Time = formatScorm12Time(elapsedMs);
 
     if (SCORM.isInit && SCORM.api) {
       try {
@@ -96,6 +120,7 @@
           SCORM.api.LMSSetValue("cmi.core.score.max", String(MAX_SCORE));
           SCORM.api.LMSSetValue("cmi.core.score.raw", scoreText);
           SCORM.api.LMSSetValue("cmi.core.lesson_status", passed ? "passed" : "completed");
+          SCORM.api.LMSSetValue("cmi.core.session_time", scorm12Time);
           SCORM.api.LMSCommit("");
         } else if (SCORM.version === "2004") {
           SCORM.api.SetValue("cmi.score.min", "0");
@@ -104,6 +129,7 @@
           SCORM.api.SetValue("cmi.score.scaled", scaled.toFixed(2));
           SCORM.api.SetValue("cmi.completion_status", "completed");
           SCORM.api.SetValue("cmi.success_status", passed ? "passed" : "failed");
+          SCORM.api.SetValue("cmi.session_time", isoDuration);
           SCORM.api.Commit("");
         }
       } catch (e) {}
@@ -116,6 +142,9 @@
         raw: puan,
         scaled: puan / MAX_SCORE
       },
+      completion: true,
+      success: true,
+      duration: isoDuration,
       response: [puan]
     };
 
@@ -155,6 +184,8 @@
   global.addEventListener("beforeunload", function () {
     SCORM.terminate();
   });
+
+  global.sendScoreToLMS = sendFinalResultOnce;
 
   global.MEBI_SCORM = {
     SCORM: SCORM,
