@@ -155,15 +155,15 @@
     }
 
     .student-info-box {
-      border: 1px solid #cbd5e1;
+      border: 1px solid #94a3b8;
       border-radius: 6px;
       padding: 6px 12px;
       display: flex;
       gap: 16px;
       font-size: 11px;
-      background: #f8fafc;
+      background: #ffffff;
     }
-    .student-info-box span { font-weight: 700; color: #334155; }
+    .student-info-box span { font-weight: 700; color: #0f172a; }
 
     /* Question Block */
     .unit-block {
@@ -188,9 +188,10 @@
     .unit-badge {
       font-size: 11px;
       font-weight: 700;
-      color: #4f46e5;
-      background: #eef2ff;
-      padding: 3px 8px;
+      color: #0f172a;
+      background: #ffffff;
+      border: 1px solid #64748b;
+      padding: 2px 8px;
       border-radius: 6px;
     }
 
@@ -235,11 +236,14 @@
       font-weight: 700;
       padding: 2px 6px;
       border-radius: 4px;
+      background: #ffffff;
+      color: #0f172a;
+      border: 1px solid #94a3b8;
     }
-    .tag-book { background: #fee2e2; color: #dc2626; }
-    .tag-s1 { background: #e0e7ff; color: #4338ca; }
-    .tag-s2 { background: #dcfce7; color: #15803d; }
-    .tag-s3 { background: #fef3c7; color: #b45309; }
+    .tag-book { border-color: #0f172a; }
+    .tag-s1 { border-color: #64748b; }
+    .tag-s2 { border-color: #475569; }
+    .tag-s3 { border-color: #334155; }
 
     .q-visual {
       margin: 6px 0;
@@ -256,12 +260,33 @@
       object-fit: contain;
       border-radius: 4px;
     }
+    /* Ink-saving (no fill) white-background SVG styling for print & A4 preview */
     .q-visual svg {
       width: auto;
       max-width: 100%;
       height: auto !important;
       max-height: 135px;
       border-radius: 4px;
+      background: #ffffff !important;
+      border: 1px solid #cbd5e1 !important;
+    }
+    .q-visual svg polygon,
+    .q-visual svg rect,
+    .q-visual svg circle,
+    .q-visual svg path {
+      fill: none !important;
+      stroke: #0f172a !important;
+    }
+    .q-visual svg polygon[fill="url(#shGrad)"],
+    .q-visual svg polygon[fill="url(#pinkGrad)"] {
+      fill: url(#printHatch) !important;
+      stroke: #0f172a !important;
+    }
+    .q-visual svg line {
+      stroke: #334155 !important;
+    }
+    .q-visual svg text {
+      fill: #0f172a !important;
     }
     .katex { font-size: 1.04em; }
 
@@ -277,10 +302,11 @@
       justify-content: space-between;
       font-size: 10px;
       font-weight: 600;
-      color: #1e293b;
+      color: #0f172a;
       margin-bottom: 8px;
       padding: 3px 6px;
-      background: #f8fafc;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
       border-radius: 4px;
     }
 
@@ -333,12 +359,32 @@
         background: #ffffff !important;
         border: 1px solid #cbd5e1 !important;
       }
-      .q-visual svg text { fill: #0f172a !important; }
-      .q-visual svg polygon { stroke: #0f172a !important; }
+      .q-visual svg polygon,
+      .q-visual svg rect,
+      .q-visual svg circle,
+      .q-visual svg path {
+        fill: none !important;
+        stroke: #000000 !important;
+      }
+      .q-visual svg polygon[fill="url(#shGrad)"],
+      .q-visual svg polygon[fill="url(#pinkGrad)"] {
+        fill: url(#printHatch) !important;
+        stroke: #000000 !important;
+      }
+      .q-visual svg line { stroke: #334155 !important; }
+      .q-visual svg text { fill: #000000 !important; }
     }
   </style>
 </head>
 <body>
+  <!-- Ultra-light diagonal hatch pattern for shaded area questions (zero heavy ink fill) -->
+  <svg aria-hidden="true" style="position:absolute; width:0; height:0; overflow:hidden;">
+    <defs>
+      <pattern id="printHatch" width="6" height="6" patternTransform="rotate(45 0 0)" patternUnits="userSpaceOnUse">
+        <line x1="0" y1="0" x2="0" y2="6" stroke="#64748b" stroke-width="0.85" />
+      </pattern>
+    </defs>
+  </svg>
 
   <!-- Top Toolbar -->
   <header class="toolbar">
