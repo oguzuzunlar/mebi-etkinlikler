@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5. Basamak Değerlendirme (Slayt) · Üstel Fonksiyonlar ve Nitel Özellikleri</title>
+  <style>
+    :root {
+      --bg-page: radial-gradient(circle at 50% 28%, #fffafb 0%, #ffe4e6 48%, #fecdd3 82%, #fda4af 100%);
+      --surface: rgba(255, 255, 255, 0.96);
+      --surface-soft: #fff5f6;
+      --surface-hover: #ffe4e6;
+      --border: #fbcfe8;
+      --border-strong: #fb7185;
+      --text: #2a0a14;
+      --text-muted: #881337;
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --primary-light: #ffe4e6;
+      --primary-text: #9f1239;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --shadow: 0 12px 32px rgba(159, 18, 57, 0.12);
+      --shadow-sm: 0 4px 14px rgba(159, 18, 57, 0.08);
+      --radius: 16px;
+      --grid-line: #fce7f3;
+      --axis-color: #1e293b;
+      --curve-f: #e11d48;
+      --curve-g: #0284c7;
+    }
+
+    body.dark {
+      --bg-page: radial-gradient(circle at 50% 28%, #3b0a1a 0%, #260611 48%, #17040b 82%, #0e0207 100%);
+      --surface: rgba(38, 10, 20, 0.94);
+      --surface-soft: #320d1a;
+      --surface-hover: #471324;
+      --border: #6b1d35;
+      --border-strong: #9f2a4c;
+      --text: #fff1f2;
+      --text-muted: #fda4af;
+      --primary: #fb7185;
+      --primary-hover: #fda4af;
+      --primary-light: #4c1125;
+      --primary-text: #fecdd3;
+      --success: #22c55e;
+      --success-bg: #143624;
+      --danger: #f87171;
+      --danger-bg: #3b1719;
+      --warn: #fbbf24;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.36);
+      --grid-line: #4f1628;
+      --axis-color: #e2e8f0;
+      --curve-f: #fb7185;
+      --curve-g: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    button, select, input { font-family: inherit; touch-action: manipulation; }
+    i, em { font-style: normal; }
+
+    body {
+      font-family: Arial, "Helvetica Neue", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #fecdd3; color: var(--text); min-height: 100vh; min-height: 100dvh; line-height: 1.52;
+      padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px)); overflow-x: hidden;
+      -webkit-font-smoothing: antialiased; transition: color 0.25s ease;
+    }
+    body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--bg-page); pointer-events: none; }
+    body.dark { background: #17040b; }
+
+    .app-shell { position: relative; z-index: 1; max-width: 1320px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+
+    /* Header */
+    .header-card {
+      background: var(--surface); backdrop-filter: blur(10px); border: 1px solid var(--border);
+      border-top: 4px solid var(--primary); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+      padding: 12px 20px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+    }
+    .header-left { display: flex; align-items: center; gap: 6px; }
+    .header-center { text-align: center; }
+    .header-center h1 { font-size: 1.24rem; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+    .header-center p { font-size: 0.88rem; color: var(--primary-text); margin-top: 1px; font-weight: 700; }
+    .header-right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+
+    .icon-btn {
+      width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--primary); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.02rem; font-weight: 700; transition: all 0.18s ease;
+    }
+    .icon-btn:hover { background: var(--primary-light); border-color: var(--primary); transform: translateY(-1px); }
+
+    /* Split Workspace */
+    .split-layout { display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+    .split-layout.summary-mode { grid-template-columns: 1fr; max-width: 920px; width: 100%; margin: 0 auto; }
+
+    .context-panel, .slide-panel {
+      background: var(--surface); backdrop-filter: blur(10px); border: 1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px 20px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .context-panel { position: sticky; top: 14px; }
+    .slide-panel { min-height: 520px; justify-content: space-between; }
+
+    .panel-topbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding-bottom: 11px; border-bottom: 1px solid var(--border); }
+    .q-badge-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .q-badge { background: var(--primary); color: #ffffff; font-weight: 800; font-size: 0.84rem; padding: 4px 13px; border-radius: 999px; }
+    body.dark .q-badge { color: #2a0a14; }
+    .q-points { background: var(--primary-light); color: var(--primary-text); font-weight: 700; font-size: 0.78rem; padding: 4px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+
+    .q-switcher { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .q-tab {
+      border: 1px solid var(--border-strong); background: var(--surface-soft); color: var(--text-muted);
+      font-size: 0.8rem; font-weight: 700; padding: 5px 12px; border-radius: 999px; cursor: pointer; transition: all 0.16s ease;
+    }
+    .q-tab:hover { border-color: var(--primary); color: var(--primary); }
+    .q-tab.current { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    body.dark .q-tab.current { color: #2a0a14; }
+
+    /* Slide Pills */
+    .slide-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .slide-pill {
+      border: 1.5px solid var(--border-strong); background: var(--surface-soft); color: var(--text-muted);
+      font-size: 0.8rem; font-weight: 800; padding: 5px 11px; border-radius: 10px; cursor: pointer;
+      transition: all 0.16s ease; display: inline-flex; align-items: center; gap: 4px;
+    }
+    .slide-pill:hover { border-color: var(--primary); color: var(--primary); }
+    .slide-pill.current { background: var(--primary); color: #ffffff; border-color: var(--primary); box-shadow: 0 3px 10px rgba(225, 29, 72, 0.24); }
+    body.dark .slide-pill.current { color: #2a0a14; }
+    .slide-pill.answered:not(.current) { background: var(--primary-light); color: var(--primary-text); border-color: var(--primary); }
+    .slide-pill.graded-ok:not(.current) { background: var(--success-bg); color: var(--success); border-color: var(--success); }
+    .slide-pill.graded-bad:not(.current) { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+    @keyframes slideFadeIn { from { opacity: 0; transform: translateX(12px); } to { opacity: 1; transform: translateX(0); } }
+    .slide-stage { flex: 1; display: flex; flex-direction: column; gap: 11px; animation: slideFadeIn 0.22s ease; }
+    @media (prefers-reduced-motion: reduce) { .slide-stage { animation: none; } }
+
+    .math { font-family: inherit; font-style: normal; white-space: nowrap; }
+    .story-text { font-size: 0.93rem; font-weight: 600; line-height: 1.56; color: var(--text); }
+    .formula-highlight {
+      align-self: center; background: var(--surface-soft); border: 1.5px solid var(--border-strong);
+      border-radius: 10px; padding: 7px 16px; font-size: 1rem; font-weight: 800; color: var(--primary-text);
+    }
+    .context-visual { background: var(--surface-soft); border: 1px solid var(--border-strong); border-radius: 12px; padding: 8px 10px; overflow: hidden; }
+    .context-visual svg { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; }
+    .context-caption { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); text-align: center; margin-top: 5px; }
+
+    @keyframes pulseSoft { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+    .anim-pulse-soft { animation: pulseSoft 2.4s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .anim-pulse-soft { animation: none; } }
+
+    /* Tables & Select */
+    .data-table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; overflow: hidden; font-size: 0.88rem; }
+    .data-table th { background: var(--primary-light); color: var(--primary-text); font-weight: 800; padding: 7px 8px; text-align: center; border-bottom: 1px solid var(--border-strong); }
+    .data-table td { padding: 6px 8px; text-align: center; font-weight: 700; color: var(--text); border-bottom: 1px solid var(--border); }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .zero-select {
+      padding: 6px 9px; border-radius: 8px; border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft); color: var(--text); font-size: 0.88rem; font-weight: 700; cursor: pointer; min-width: 104px;
+    }
+    .zero-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.2); }
+    .zero-select.correct { border-color: var(--success); background: var(--success-bg); }
+    .zero-select.wrong { border-color: var(--danger); background: var(--danger-bg); }
+
+    /* Question Part & Sub-blocks */
+    .part-head-box { background: var(--surface-soft); border: 1px solid var(--border); border-left: 4px solid var(--primary); border-radius: 12px; padding: 11px 14px; }
+    .part-title { font-size: 0.94rem; font-weight: 800; color: var(--text); line-height: 1.44; }
+    .sub-block { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; }
+    .sub-block-title { font-size: 0.88rem; font-weight: 700; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .two-col-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .three-col-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+
+    /* Options & Chips */
+    .options-list { display: flex; flex-direction: column; gap: 7px; }
+    .options-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .option-card {
+      width: 100%; text-align: left; background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 11px; padding: 9px 11px; display: flex; align-items: center; gap: 10px;
+      cursor: pointer; color: var(--text); font-size: 0.88rem; font-weight: 600; line-height: 1.38; transition: all 0.16s ease;
+    }
+    .option-card:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-hover); transform: translateX(2px); }
+    .option-card.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-text); box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.18); }
+    .option-card.correct { border-color: var(--success); background: var(--success-bg); color: var(--text); }
+    .option-card.wrong { border-color: var(--danger); background: var(--danger-bg); color: var(--text); }
+    .option-card:disabled { cursor: default; }
+
+    .opt-letter {
+      width: 26px; height: 26px; border-radius: 7px; background: var(--surface-soft); border: 1px solid var(--border-strong);
+      color: var(--text-muted); font-weight: 800; font-size: 0.82rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .option-card.selected .opt-letter { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    body.dark .option-card.selected .opt-letter { color: #2a0a14; }
+    .option-card.correct .opt-letter { background: var(--success); color: #ffffff; border-color: var(--success); }
+    .option-card.wrong .opt-letter { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+
+    .chip-group { display: flex; gap: 7px; flex-wrap: wrap; }
+    .choice-chip {
+      flex: 1 1 72px; padding: 8px 10px; border-radius: 9px; border: 1.5px solid var(--border-strong);
+      background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.88rem; cursor: pointer; transition: all 0.16s ease; text-align: center;
+    }
+    .choice-chip:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-hover); }
+    .choice-chip.selected { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    body.dark .choice-chip.selected { color: #2a0a14; }
+    .choice-chip.correct { background: var(--success); color: #ffffff; border-color: var(--success); }
+    .choice-chip.wrong { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+    .choice-chip:disabled { cursor: default; }
+
+    /* Numerical Inputs */
+    .num-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 0.92rem; font-weight: 700; color: var(--text); }
+    .num-input {
+      width: 78px; padding: 7px 8px; border-radius: 9px; border: 1.5px solid var(--border-strong);
+      background: var(--surface); color: var(--text); font-size: 0.94rem; font-weight: 700; text-align: center;
+    }
+    .num-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.22); }
+    .num-input.correct { border-color: var(--success); background: var(--success-bg); }
+    .num-input.wrong { border-color: var(--danger); background: var(--danger-bg); }
+
+    .grade-tag { font-size: 0.8rem; font-weight: 700; }
+    .grade-tag.ok { color: var(--success); }
+    .grade-tag.bad { color: var(--danger); }
+
+    /* Solution Box */
+    .solution-box {
+      background: var(--surface); border: 1px solid var(--border-strong); border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 12px 14px; font-size: 0.88rem; font-weight: 600; line-height: 1.54; color: var(--text);
+    }
+    .solution-box h4 { color: var(--primary-text); font-size: 0.92rem; margin-bottom: 5px; }
+    .sol-svg-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 6px; margin-top: 8px; }
+    .sol-svg { width: 100%; max-width: 340px; height: auto; display: block; margin: 0 auto; }
+
+    /* Slide Footer */
+    .slide-footer { padding-top: 12px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .step-counter { font-size: 0.84rem; font-weight: 800; color: var(--text-muted); }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      padding: 9px 16px; border-radius: 10px; font-size: 0.9rem; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--border-strong); background: var(--surface-soft); color: var(--text);
+      transition: all 0.16s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    body.dark .btn-primary { color: #2a0a14; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-finish { background: #9f1239; color: #ffffff; border-color: #9f1239; }
+    .btn-finish:hover:not(:disabled) { background: #881337; border-color: #881337; }
+
+    /* Summary */
+    .result-banner { background: linear-gradient(135deg, #e11d48, #9f1239); color: #ffffff; border-radius: 14px; padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .result-score-big { font-size: 2rem; font-weight: 900; line-height: 1.15; }
+    .result-breakdown { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .rb-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; transition: all 0.15s ease; }
+    .rb-card:hover { border-color: var(--primary); background: var(--surface-hover); }
+    .rb-label { font-size: 0.8rem; color: var(--text-muted); font-weight: 700; }
+    .rb-pts { font-size: 1.08rem; font-weight: 800; margin-top: 3px; }
+    .rb-pts.ok { color: var(--success); }
+    .rb-pts.part { color: var(--warn); }
+    .rb-pts.zero { color: var(--danger); }
+    .q-subnote { font-size: 0.88rem; font-weight: 600; color: var(--text-muted); background: var(--surface-soft); border-left: 3px solid var(--primary); padding: 9px 13px; border-radius: 0 8px 8px 0; }
+
+    /* Modals */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(34, 8, 16, 0.56); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 1000; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; max-width: 620px; width: 100%; max-height: 92dvh; overflow-y: auto; padding: 24px 28px 22px; box-shadow: 0 20px 50px rgba(34, 8, 16, 0.28); }
+    .modal-head { display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+    .modal-title-wrap { text-align: center; }
+    .modal-title-wrap h3 { font-size: 1.36rem; font-weight: 800; color: var(--text); }
+    .modal-title-wrap p { font-size: 0.94rem; color: var(--primary-text); margin-top: 3px; font-weight: 700; }
+    .modal-lead { font-size: 0.96rem; color: var(--text); margin-bottom: 12px; font-weight: 700; }
+    .modal-list { padding-left: 20px; display: flex; flex-direction: column; gap: 10px; font-size: 0.94rem; font-weight: 600; color: var(--text); margin-bottom: 18px; line-height: 1.5; }
+    .modal-list li::marker { color: var(--primary); }
+    .modal-footer { padding-top: 14px; border-top: 1px solid var(--border); }
+    .btn-start {
+      width: 100%; justify-content: center; padding: 13px 20px; font-size: 1.02rem; font-weight: 800; border-radius: 12px;
+      background: linear-gradient(135deg, #f43f5e, #be123c); color: #ffffff; border: none;
+      box-shadow: 0 6px 18px rgba(190, 18, 60, 0.3); cursor: pointer; transition: all 0.18s ease;
+    }
+    .btn-start:hover { background: linear-gradient(135deg, #e11d48, #9f1239); transform: translateY(-1px); }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 14px; border-top: 1px solid var(--border); }
+    .confirm-actions .btn { min-width: 120px; justify-content: center; }
+
+    @media (max-width: 960px) {
+      .split-layout { grid-template-columns: 1fr; }
+      .context-panel { position: static; }
+      .slide-panel { min-height: 0; }
+    }
+    @media (max-width: 760px) {
+      body { padding: 10px 10px calc(22px + env(safe-area-inset-bottom, 0px)); }
+      .header-card { grid-template-columns: 1fr auto; grid-template-areas: "center right"; padding: 12px 14px; }
+      .header-left { display: none; }
+      .header-center { grid-area: center; text-align: left; }
+      .header-right { grid-area: right; }
+      .header-center h1 { font-size: 1.12rem; }
+      .header-center p { font-size: 0.8rem; }
+      .two-col-parts, .three-col-parts, .options-grid-2 { grid-template-columns: 1fr; }
+      .result-breakdown { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .context-panel, .slide-panel { padding: 14px 12px; border-radius: 14px; }
+      .num-input { width: 82px; min-height: 40px; font-size: 16px; }
+      .slide-footer { flex-direction: column; align-items: stretch; }
+      .step-counter { text-align: center; }
+      .nav-actions { width: 100%; }
+      .nav-actions .btn { flex: 1; justify-content: center; min-height: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-card">
+      <div class="header-left"><div class="q-switcher" id="headerSwitcher" aria-label="Soru geçişi"></div></div>
+      <div class="header-center">
+        <h1>5. Basamak Değerlendirme</h1>
+        <p>Üstel Fonksiyonlar ve Nitel Özellikleri</p>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="helpBtn" title="Yönerge" aria-label="Yönerge">?</button>
+        <button class="icon-btn" id="themeBtn" title="Gece / Gündüz Modu" aria-label="Tema Değiştir">🌙</button>
+      </div>
+    </header>
+
+    <main class="split-layout" id="splitLayout" aria-label="5. Basamak Değerlendirme Çalışma Alanı">
+      <section class="context-panel" id="contextPanel" aria-label="Soru bağlamı"></section>
+
+      <section class="slide-panel" id="slidePanel" aria-label="Soru adımları">
+        <div>
+          <div class="panel-topbar">
+            <div class="q-badge-group">
+              <span class="q-badge" id="slideBadge">Soru 1 · a)</span>
+              <span class="q-points" id="slidePoints">6 Puan</span>
+            </div>
+            <div class="slide-pills" id="slidePills" aria-label="Alt madde seçimi"></div>
+          </div>
+          <div class="slide-stage" id="slideStage" style="margin-top:12px;"></div>
+        </div>
+
+        <div class="slide-footer">
+          <span class="step-counter" id="stepCounter">Adım 1 / 6</span>
+          <div class="nav-actions">
+            <button class="btn" id="prevBtn">⬅ Önceki</button>
+            <button class="btn btn-primary" id="nextBtn">Sonraki ➔</button>
+            <button class="btn btn-finish" id="finishBtn">Değerlendirmeyi Bitir</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop open" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div></div>
+        <div class="modal-title-wrap">
+          <h3 id="helpTitle">5. Basamak Değerlendirme</h3>
+          <p>Üstel Fonksiyonlar ve Nitel Özellikleri</p>
+        </div>
+        <button class="icon-btn" id="modalThemeBtn" title="Gece / Gündüz Modu" aria-label="Tema Değiştir">🌙</button>
+      </div>
+      <p class="modal-lead">Soruları cevaplamadan önce aşağıdaki yönergeleri dikkatlice okuyunuz.</p>
+      <ul class="modal-list">
+        <li>Yeni durumlara uygulama ve değerlendirme basamağında Soru 1 (16 puan) ve Soru 2 (14 puan) olmak üzere toplam 30 puan değerinde 2 yapılandırılmış soru yer almaktadır.</li>
+        <li>Sol tarafta sorunun ana bağlamı ve şematik görseli sabit kalırken sağ tarafta her sorunun alt maddelerini adım adım (slayt biçiminde) yanıtlayabilirsiniz.</li>
+        <li>Sayısal giriş alanlarında ondalık virgül (0,5) ve kesir yazımı (1/2) eş değer kabul edilir.</li>
+        <li>Her madde tek denemeyle yanıtlanır; yanlış yanıt puan eksiltmez, yalnızca puan almaz.</li>
+        <li><strong>?</strong> simgesine tıklayarak bu yönergeyi istediğiniz zaman tekrar açabilirsiniz; 🌙 simgesiyle gündüz ve gece modu arasında geçiş yapabilirsiniz.</li>
+      </ul>
+      <div class="modal-footer">
+        <button class="btn-start" id="okHelpBtn">Başlayınız</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-head" style="grid-template-columns:1fr;padding-bottom:12px;margin-bottom:14px;">
+        <div class="modal-title-wrap"><h3 id="confirmTitle">Değerlendirmeyi Bitir</h3></div>
+      </div>
+      <p class="modal-lead" id="confirmMsg" style="margin-bottom:18px;font-weight:600;"></p>
+      <div class="confirm-actions">
+        <button class="btn" id="confirmCancelBtn">Vazgeç</button>
+        <button class="btn btn-finish" id="confirmOkBtn">Yine de Bitir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="scorm.js"></script>
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const Q1_ROWS = [
+        { k: "1", s: "4", rule: "2<sup>x</sup> + 4", ans: "yoktur" },
+        { k: "1", s: "0", rule: "2<sup>x</sup>", ans: "yoktur" },
+        { k: "2", s: "&minus;8", rule: "2 &middot; 2<sup>x</sup> &minus; 8", ans: "2" },
+        { k: "&minus;1", s: "2", rule: "2 &minus; 2<sup>x</sup>", ans: "1" },
+        { k: "&minus;2", s: "0", rule: "&minus;2 &middot; 2<sup>x</sup>", ans: "yoktur" },
+        { k: "&minus;1", s: "&minus;4", rule: "&minus;(2<sup>x</sup>) &minus; 4", ans: "yoktur" }
+      ];
+
+      // 6 balanced slides: Q1 (a, b, c) + Q2 (a, b1, b2) + Summary (6)
+      const SLIDES = [
+        { idx: 0, q: 1, part: "a", label: "Soru 1 · a)", max: 6 },
+        { idx: 1, q: 1, part: "b", label: "Soru 1 · b)", max: 6 },
+        { idx: 2, q: 1, part: "c", label: "Soru 1 · c)", max: 4 },
+        { idx: 3, q: 2, part: "a", label: "Soru 2 · a)", max: 6 },
+        { idx: 4, q: 2, part: "b1", label: "Soru 2 · b1)", max: 5 },
+        { idx: 5, q: 2, part: "b2", label: "Soru 2 · b2)", max: 3 }
+      ];
+
+      const state = {
+        slide: 0, // 0..5 or 6 (summary)
+        submitted: false,
+        dark: false,
+        lastQuestionRendered: null,
+        answers: {
+          q1a: ["", "", "", "", "", ""],
+          q1b1: null, q1b2: null, q1b3: null, q1b4: null,
+          q1c1: null, q1c2: null, q1c3: "",
+          q2a_k: "", q2a_m: "", q2a_s: "", q2a2: null,
+          q2b_05: "", q2b_15: "", q2b_2: "",
+          q2b_min: "", q2b_max: "",
+          q2b3: null, q2b4: null, q2b5: null
+        }
+      };
+
+      const splitLayout = document.getElementById("splitLayout");
+      const headerSwitcher = document.getElementById("headerSwitcher");
+      const contextPanel = document.getElementById("contextPanel");
+      const slideBadge = document.getElementById("slideBadge");
+      const slidePoints = document.getElementById("slidePoints");
+      const slidePills = document.getElementById("slidePills");
+      const slideStage = document.getElementById("slideStage");
+      const stepCounter = document.getElementById("stepCounter");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const finishBtn = document.getElementById("finishBtn");
+      const helpModal = document.getElementById("helpModal");
+      const confirmModal = document.getElementById("confirmModal");
+      const confirmMsg = document.getElementById("confirmMsg");
+      const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+      const confirmOkBtn = document.getElementById("confirmOkBtn");
+
+      function parseMathNumber(raw) {
+        if (raw == null) return NaN;
+        const s = String(raw).trim().replace(/\s+/g, "").replace(/−/g, "-").replace(/,/g, ".");
+        if (!s) return NaN;
+        if (s.includes("/")) {
+          const parts = s.split("/");
+          if (parts.length !== 2) return NaN;
+          const num = Number(parts[0]), den = Number(parts[1]);
+          if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return NaN;
+          return num / den;
+        }
+        const val = Number(s);
+        return Number.isFinite(val) ? val : NaN;
+      }
+
+      function numEq(raw, target) {
+        const v = parseMathNumber(raw);
+        return Number.isFinite(v) && Math.abs(v - target) < 1e-6;
+      }
+
+      function escAttr(str) { return String(str || "").replace(/"/g, "&quot;"); }
+
+      function svgEl(tag, attrs = {}, text = null) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        if (text !== null) el.textContent = text;
+        return el;
+      }
+
+      function computeScores() {
+        const a = state.answers;
+        const s1aRows = Q1_ROWS.map((r, i) => (a.q1a[i] === r.ans ? 1 : 0));
+        const s1a = s1aRows.reduce((x, y) => x + y, 0);
+        const s1b1 = a.q1b1 === "B" ? 2 : 0;
+        const s1b2 = a.q1b2 === "−s/k" ? 1 : 0;
+        const s1b3 = a.q1b3 === ">" ? 1 : 0;
+        const s1b4 = a.q1b4 === "A" ? 2 : 0;
+        const s1b = s1b1 + s1b2 + s1b3 + s1b4;
+        const s1c1 = a.q1c1 === "Her zaman elde edilemez" ? 1 : 0;
+        const s1c2 = a.q1c2 === "B" ? 2 : 0;
+        const s1c3 = numEq(a.q1c3, 8) ? 1 : 0;
+        const s1c = s1c1 + s1c2 + s1c3;
+        const s1 = s1a + s1b + s1c;
+
+        const s2ak = numEq(a.q2a_k, -1) ? 1 : 0;
+        const s2am = numEq(a.q2a_m, 2) ? 1 : 0;
+        const s2as = numEq(a.q2a_s, 4) ? 1 : 0;
+        const s2a2 = a.q2a2 === "A" ? 3 : 0;
+        const s2a = s2ak + s2am + s2as + s2a2;
+
+        const s2b05 = numEq(a.q2b_05, 2) ? 1 : 0;
+        const s2b15 = numEq(a.q2b_15, -4) ? 1 : 0;
+        const s2b2v = numEq(a.q2b_2, -12) ? 1 : 0;
+        const s2bmin = numEq(a.q2b_min, -12) ? 1 : 0;
+        const s2bmax = numEq(a.q2b_max, 3) ? 1 : 0;
+        const s2b1 = s2b05 + s2b15 + s2b2v + s2bmin + s2bmax; // /5
+
+        const s2b3 = a.q2b3 === "Azalan" ? 1 : 0;
+        const s2b4 = a.q2b4 === "A" ? 1 : 0;
+        const s2b5 = a.q2b5 === "A" ? 1 : 0;
+        const s2b2 = s2b3 + s2b4 + s2b5; // /3
+        const s2 = s2a + s2b1 + s2b2;
+
+        return {
+          s1aRows, s1a, s1b1, s1b2, s1b3, s1b4, s1b, s1c1, s1c2, s1c3, s1c, s1,
+          s2ak, s2am, s2as, s2a2, s2a, s2b05, s2b15, s2b2v, s2bmin, s2bmax, s2b1, s2b3, s2b4, s2b5, s2b2, s2,
+          bySlide: [s1a, s1b, s1c, s2a, s2b1, s2b2],
+          total: s1 + s2
+        };
+      }
+
+      function isSlideAnswered(idx) {
+        const a = state.answers;
+        if (idx === 0) return a.q1a.every((v) => v !== "");
+        if (idx === 1) return Boolean(a.q1b1 && a.q1b2 && a.q1b3 && a.q1b4);
+        if (idx === 2) return Boolean(a.q1c1 && a.q1c2 && a.q1c3.trim());
+        if (idx === 3) return Boolean(a.q2a_k.trim() && a.q2a_m.trim() && a.q2a_s.trim() && a.q2a2);
+        if (idx === 4) return Boolean(a.q2b_05.trim() && a.q2b_15.trim() && a.q2b_2.trim() && a.q2b_min.trim() && a.q2b_max.trim());
+        if (idx === 5) return Boolean(a.q2b3 && a.q2b4 && a.q2b5);
+        return true;
+      }
+
+      function goToSlide(idx) {
+        state.slide = idx;
+        render();
+        if (window.innerWidth <= 960) window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderHeaderSwitcher() {
+        const activeQ = state.slide < 3 ? 1 : state.slide < 6 ? 2 : 0;
+        const items = [
+          { label: "Soru 1 (16p)", target: 0, active: activeQ === 1 },
+          { label: "Soru 2 (14p)", target: 3, active: activeQ === 2 }
+        ];
+        if (state.submitted) items.push({ label: "Sonuç", target: 6, active: activeQ === 0 });
+        headerSwitcher.innerHTML = items.map((it) =>
+          `<button class="q-tab ${it.active ? "current" : ""}" data-qjump="${it.target}">${it.label}</button>`
+        ).join("");
+        headerSwitcher.querySelectorAll("[data-qjump]").forEach((b) => b.addEventListener("click", () => goToSlide(Number(b.dataset.qjump))));
+      }
+
+      function renderContext(qNum) {
+        if (qNum === 1) {
+          contextPanel.innerHTML = `
+            <div class="panel-topbar">
+              <div class="q-badge-group">
+                <span class="q-badge">Soru 1 · Ana Bağlam</span>
+                <span class="q-points">Toplam 16 Puan</span>
+              </div>
+              <button class="q-tab" id="switchToQ2">Soru 2’ye Geç ➔</button>
+            </div>
+            <p class="story-text">Bir elektronik atölyesinde, ölçüm sisteminin 0 V’a verdiği tepki kontrol edilecektir. Bunun için pozitif ve negatif gerilim üretebilen, yazılımla kontrol edilen bir kaynak kullanılır. Yazılım, <span class="math">x</span> ayarına karşılık çıkış geriliminin volt cinsinden sayısal değerini aşağıdaki kuralla belirler.</p>
+            <div class="formula-highlight">g(x) = k &middot; 2<sup>x</sup> + s</div>
+            <p class="story-text">Burada <span class="math">x</span> sayısal ayar değeridir. <span class="math">k</span> ve <span class="math">s</span> gerçek sayılardır, <span class="math">k &ne; 0</span>’dır. Fonksiyonlar gerçek sayılarda tanımlıdır. Kaynak ve voltmetre ideal olarak ele alınır. Ayar değeri, modelde Şekil 1’deki aralıkta sürekli değişir.</p>
+            <div class="context-visual">
+              <svg viewBox="0 0 320 218" role="img" aria-label="Programlanabilir gerilim kaynağı ve doğru gerilim voltmetresi şeması">
+                <text x="160" y="18" text-anchor="middle" fill="var(--primary-text)" font-size="12" font-weight="800">Programlanabilir gerilim kaynağı</text>
+                <rect x="16" y="26" width="288" height="100" rx="10" fill="var(--surface)" stroke="#475569" stroke-width="1.6"/>
+                <rect x="30" y="40" width="122" height="36" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+                <text x="91" y="62" text-anchor="middle" fill="#14532d" font-size="12" font-weight="800">Seçilen ayar: x</text>
+                <text x="91" y="96" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="800">&minus;1 &le; x &le; 3</text>
+                <circle cx="228" cy="78" r="24" fill="#cbd5e1" stroke="#475569" stroke-width="1.6"/>
+                <circle cx="228" cy="78" r="18" fill="#64748b"/>
+                <line x1="228" y1="78" x2="228" y2="62" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                <text x="194" y="102" fill="var(--text)" font-size="10.5" font-weight="800">&minus;1</text>
+                <text x="195" y="66" fill="var(--text)" font-size="10.5" font-weight="800">0</text>
+                <text x="228" y="48" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="800">1</text>
+                <text x="259" y="66" fill="var(--text)" font-size="10.5" font-weight="800">2</text>
+                <text x="258" y="102" fill="var(--text)" font-size="10.5" font-weight="800">3</text>
+                <circle cx="82" cy="126" r="4.5" fill="#dc2626"/>
+                <text x="92" y="140" fill="#dc2626" font-size="10.5" font-weight="800">OUT</text>
+                <line x1="82" y1="130" x2="82" y2="156" stroke="#dc2626" stroke-width="2.2"/>
+                <circle cx="242" cy="126" r="4.5" fill="#334155"/>
+                <text x="252" y="140" fill="var(--text)" font-size="10.5" font-weight="800">COM</text>
+                <line x1="242" y1="130" x2="242" y2="156" stroke="#334155" stroke-width="2.2"/>
+                <rect x="42" y="156" width="236" height="48" rx="9" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/>
+                <text x="64" y="185" fill="#dc2626" font-size="13" font-weight="900">V</text>
+                <rect x="106" y="165" width="108" height="30" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+                <text x="160" y="185" text-anchor="middle" fill="#14532d" font-size="12.5" font-weight="800" class="anim-pulse-soft">g(x) V</text>
+                <text x="254" y="185" text-anchor="middle" fill="#334155" font-size="10.5" font-weight="800">COM</text>
+              </svg>
+              <div class="context-caption">Şekil 1. Kaynak ve doğru gerilim voltmetresi (şematik)</div>
+            </div>
+          `;
+          document.getElementById("switchToQ2").addEventListener("click", () => goToSlide(3));
+        } else {
+          contextPanel.innerHTML = `
+            <div class="panel-topbar">
+              <div class="q-badge-group">
+                <span class="q-badge">Soru 2 · Ana Bağlam</span>
+                <span class="q-points">Toplam 14 Puan</span>
+              </div>
+              <button class="q-tab" id="switchToQ1">⬅ Soru 1’e Dön</button>
+            </div>
+            <p class="story-text">Bir araştırma ekibi, plastik ambalaj örneklerinin soğutma sonrasında yüzeylerinde çatlak bulunup bulunmadığını inceleyecektir. Farklı soğutma programlarını karşılaştırmak için Şekil 1’deki sıcaklık test kabininde bir ön çalışma planlanmıştır. Program sırasında <span class="math">x</span> başlangıçtan itibaren geçen sürenin saat cinsinden, <span class="math">g(x)</span> ise hedef sıcaklığın &deg;C cinsinden sayısal değeridir.</p>
+            <div class="formula-highlight">g(x) = k &middot; f(mx) + s,&nbsp;&nbsp;&nbsp;f(x) = 2<sup>x</sup></div>
+            <p class="story-text"><span class="math">k, m, s</span> gerçek sayılardır; <span class="math">k &ne; 0</span> ve <span class="math">m &ne; 0</span>’dır. <span class="math">g</span> fonksiyonunun tanım kümesi gerçek sayılar, görüntü kümesi <span class="math">(&minus;&infin;, 4)</span> aralığıdır.</p>
+            <div class="context-visual">
+              <svg viewBox="0 0 330 205" role="img" aria-label="Sıcaklık test kabini ve soğutma programı tablosu">
+                <text x="82" y="18" text-anchor="middle" fill="var(--primary-text)" font-size="11.5" font-weight="800">Sıcaklık test kabini</text>
+                <rect x="20" y="26" width="124" height="142" rx="10" fill="#cbd5e1" stroke="#475569" stroke-width="1.6"/>
+                <rect x="34" y="42" width="84" height="92" rx="5" fill="#e0f2fe" stroke="#334155" stroke-width="2.2"/>
+                ${[44, 67, 90].map((px) => `<polygon points="${px},86 ${px + 18},86 ${px + 15},120 ${px + 3},120" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>`).join("")}
+                <rect x="124" y="64" width="6" height="44" rx="3" fill="#475569"/>
+                <rect x="38" y="146" width="88" height="22" rx="5" fill="#475569"/>
+                <text x="82" y="161" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">PROGRAM</text>
+                <text x="82" y="188" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="700">Plastik ambalaj örnekleri</text>
+                <rect x="160" y="26" width="156" height="148" rx="10" fill="var(--surface)" stroke="#475569" stroke-width="1.5"/>
+                <text x="238" y="46" text-anchor="middle" fill="var(--primary-text)" font-size="11.5" font-weight="800">Soğutma programı</text>
+                <rect x="170" y="56" width="136" height="30" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+                <line x1="238" y1="56" x2="238" y2="142" stroke="#d97706" stroke-width="1"/>
+                <text x="204" y="69" text-anchor="middle" fill="#78350f" font-size="9.5" font-weight="800">Geçen süre</text>
+                <text x="204" y="81" text-anchor="middle" fill="#78350f" font-size="9" font-weight="700">(saat)</text>
+                <text x="272" y="69" text-anchor="middle" fill="#78350f" font-size="9.5" font-weight="800">Hedef sıcaklık</text>
+                <text x="272" y="81" text-anchor="middle" fill="#78350f" font-size="9" font-weight="700">(°C)</text>
+                <rect x="170" y="86" width="136" height="28" fill="#ffffff" stroke="#d97706" stroke-width="0.9"/>
+                <line x1="238" y1="86" x2="238" y2="142" stroke="#d97706" stroke-width="0.9"/>
+                <text x="204" y="104" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="800">0</text>
+                <text x="272" y="104" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="800">3</text>
+                <rect x="170" y="114" width="136" height="28" fill="#ffffff" stroke="#d97706" stroke-width="0.9"/>
+                <line x1="238" y1="114" x2="238" y2="142" stroke="#d97706" stroke-width="0.9"/>
+                <text x="204" y="132" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="800">1</text>
+                <text x="272" y="132" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="800">0</text>
+                <text x="238" y="162" text-anchor="middle" fill="var(--primary-text)" font-size="11" font-weight="800">Program süresi: 2 saat</text>
+              </svg>
+              <div class="context-caption">Şekil 1. Sıcaklık test kabini ve hedef sıcaklık programı (şematik)</div>
+            </div>
+          `;
+          document.getElementById("switchToQ1").addEventListener("click", () => goToSlide(0));
+        }
+      }
+
+      function renderSlidePills(qNum) {
+        const sc = state.submitted ? computeScores() : null;
+        const qSlides = SLIDES.filter((s) => s.q === qNum);
+        slidePills.innerHTML = qSlides.map((s) => {
+          let cls = "slide-pill", mark = "";
+          if (state.slide === s.idx) cls += " current";
+          else if (state.submitted) {
+            const got = sc.bySlide[s.idx];
+            cls += got === s.max ? " graded-ok" : " graded-bad";
+            mark = got === s.max ? " ✓" : "";
+          } else if (isSlideAnswered(s.idx)) {
+            cls += " answered";
+            mark = " ✓";
+          }
+          return `<button class="${cls}" data-slide="${s.idx}">${s.part})${mark}</button>`;
+        }).join("");
+        slidePills.querySelectorAll("[data-slide]").forEach((b) => b.addEventListener("click", () => goToSlide(Number(b.dataset.slide))));
+      }
+
+      function drawSoru2SolutionSvg(svg) {
+        if (!svg) return;
+        svg.innerHTML = "";
+        const W = 340, H = 220, pad = { left: 38, right: 18, top: 20, bottom: 24 };
+        const xMin = -1.1, xMax = 2.3, yMin = -13.5, yMax = 5.5;
+        const mapX = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * (W - pad.left - pad.right);
+        const mapY = (y) => pad.top + ((yMax - y) / (yMax - yMin)) * (H - pad.top - pad.bottom);
+
+        const styles = getComputedStyle(document.body);
+        const axisCol = styles.getPropertyValue("--axis-color").trim() || "#1e293b";
+        const gridCol = styles.getPropertyValue("--grid-line").trim() || "#fce7f3";
+        const fCol = styles.getPropertyValue("--curve-f").trim() || "#e11d48";
+        const gCol = styles.getPropertyValue("--curve-g").trim() || "#0284c7";
+        const mutedCol = styles.getPropertyValue("--text-muted").trim() || "#881337";
+
+        [-1, 0, 0.5, 1, 1.5, 2].forEach((x) => {
+          const gx = mapX(x);
+          svg.appendChild(svgEl("line", { x1: gx, y1: pad.top, x2: gx, y2: H - pad.bottom, stroke: gridCol, "stroke-width": "1" }));
+          if (x !== 0) svg.appendChild(svgEl("text", { x: gx, y: mapY(0) + 13, "text-anchor": "middle", fill: axisCol, "font-size": "9", "font-weight": "700" }, String(x).replace(".", ",").replace("-", "−")));
+        });
+        for (let y = -12; y <= 4; y += 4) {
+          const gy = mapY(y);
+          svg.appendChild(svgEl("line", { x1: pad.left, y1: gy, x2: W - pad.right, y2: gy, stroke: gridCol, "stroke-width": "1" }));
+          if (y !== 0) svg.appendChild(svgEl("text", { x: mapX(0) - 5, y: gy + 3, "text-anchor": "end", fill: axisCol, "font-size": "9", "font-weight": "700" }, String(y).replace("-", "−")));
+        }
+
+        svg.appendChild(svgEl("line", { x1: pad.left, y1: mapY(0), x2: W - pad.right + 4, y2: mapY(0), stroke: axisCol, "stroke-width": "1.5" }));
+        svg.appendChild(svgEl("line", { x1: mapX(0), y1: pad.top - 4, x2: mapX(0), y2: H - pad.bottom, stroke: axisCol, "stroke-width": "1.5" }));
+
+        const y4 = mapY(4);
+        svg.appendChild(svgEl("line", { x1: pad.left, y1: y4, x2: W - pad.right, y2: y4, stroke: gCol, "stroke-width": "1.2", "stroke-dasharray": "4 4" }));
+        svg.appendChild(svgEl("text", { x: W - pad.right, y: y4 - 3, "text-anchor": "end", fill: gCol, "font-size": "9", "font-weight": "800" }, "y = 4"));
+
+        const buildPath = (a, b, steps) => {
+          let d = "";
+          for (let i = 0; i <= steps; i++) {
+            const x = a + (i / steps) * (b - a);
+            d += (i === 0 ? "M" : "L") + mapX(x).toFixed(1) + " " + mapY(4 - Math.pow(2, 2 * x)).toFixed(1) + " ";
+          }
+          return d;
+        };
+        svg.appendChild(svgEl("path", { d: buildPath(-1, 0, 24), fill: "none", stroke: mutedCol, "stroke-width": "1.8", "stroke-dasharray": "5 4" }));
+        svg.appendChild(svgEl("path", { d: buildPath(0, 2, 50), fill: "none", stroke: fCol, "stroke-width": "2.6" }));
+
+        [{ x: 0, y: 3, lbl: "(0; 3)", dx: 6, dy: 4 }, { x: 1, y: 0, lbl: "(1; 0)", dx: 6, dy: -5 }, { x: 2, y: -12, lbl: "(2; −12)", dx: -44, dy: 4 }].forEach((p) => {
+          const px = mapX(p.x), py = mapY(p.y);
+          svg.appendChild(svgEl("circle", { cx: px, cy: py, r: "3.6", fill: fCol, stroke: "#ffffff", "stroke-width": "1.3" }));
+          svg.appendChild(svgEl("text", { x: px + p.dx, y: py + p.dy, fill: fCol, "font-size": "9", "font-weight": "800" }, p.lbl));
+        });
+      }
+
+      function bindInputs(pairs) {
+        pairs.forEach(([id, key]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener("input", () => { state.answers[key] = el.value; renderSlidePills(SLIDES[state.slide].q); });
+        });
+      }
+
+      function optHtml(attr, key, text, selectedVal, correctKey) {
+        let cls = "option-card";
+        if (state.submitted) {
+          if (key === correctKey) cls += " correct";
+          else if (selectedVal === key) cls += " wrong";
+        } else if (selectedVal === key) cls += " selected";
+        return `<button class="${cls}" ${attr}="${key}" ${state.submitted ? "disabled" : ""}><span class="opt-letter">${key}</span><span>${text}</span></button>`;
+      }
+
+      function chipHtml(attr, val, selectedVal, correctVal) {
+        let cls = "choice-chip";
+        if (state.submitted) {
+          if (val === correctVal) cls += " correct";
+          else if (selectedVal === val) cls += " wrong";
+        } else if (selectedVal === val) cls += " selected";
+        return `<button class="${cls}" ${attr}="${val}" ${state.submitted ? "disabled" : ""}>${val}</button>`;
+      }
+
+      function renderActiveSlide() {
+        const sc = state.submitted ? computeScores() : null;
+        const a = state.answers;
+        const inCls = (ok) => (state.submitted ? (ok ? "correct" : "wrong") : "");
+
+        slideStage.style.animation = "none";
+        void slideStage.offsetWidth;
+        slideStage.style.animation = "";
+
+        if (state.slide === 0) {
+          // Q1-a
+          slideStage.innerHTML = `
+            <div class="part-head-box"><div class="part-title">a) Tablo 1’deki fonksiyonların gerçek sayılardaki sıfırlarını seçiniz. Sıfırı olmayan fonksiyonlar için &ldquo;yoktur&rdquo; seçeneğini işaretleyiniz.</div></div>
+            <table class="data-table" aria-label="Tablo 1">
+              <thead><tr><th>k</th><th>s</th><th>g(x)</th><th>Fonksiyonun sıfırı</th></tr></thead>
+              <tbody>
+                ${Q1_ROWS.map((r, i) => {
+                  const selCls = state.submitted ? (sc.s1aRows[i] === 1 ? "correct" : "wrong") : "";
+                  return `
+                    <tr>
+                      <td>${r.k}</td><td>${r.s}</td><td>${r.rule}</td>
+                      <td>
+                        <select class="zero-select ${selCls}" data-q1a="${i}" ${state.submitted ? "disabled" : ""} aria-label="Satır ${i + 1} sıfırı">
+                          <option value="">Seçiniz</option>
+                          ${["yoktur", "0", "1", "2", "3", "4"].map((opt) => `<option value="${opt}" ${a.q1a[i] === opt ? "selected" : ""}>${opt}</option>`).join("")}
+                        </select>
+                        ${state.submitted && sc.s1aRows[i] === 0 ? `<div class="grade-tag bad">Doğru: ${r.ans}</div>` : ""}
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+            ${state.submitted ? `
+              <div class="solution-box">
+                <h4>Çözüm · a) (${sc.s1a} / 6 Puan)</h4>
+                <p>2<sup>x</sup> &gt; 0 olduğundan 1., 2., 5. ve 6. satırlarda sıfır <strong>yoktur</strong>. 2 &middot; 2<sup>x</sup> &minus; 8 = 0 &rArr; <strong>x = 2</strong>; 2 &minus; 2<sup>x</sup> = 0 &rArr; <strong>x = 1</strong> bulunur.</p>
+              </div>
+            ` : ""}
+          `;
+          slideStage.querySelectorAll("[data-q1a]").forEach((sel) => {
+            sel.addEventListener("change", () => { a.q1a[Number(sel.dataset.q1a)] = sel.value; renderSlidePills(1); });
+          });
+        } else if (state.slide === 1) {
+          // Q1-b
+          const b1Opts = [
+            ["A", "k ve s aynı işaretliyse g nin sıfırı vardır."],
+            ["B", "k ve s zıt işaretliyse (k &middot; s &lt; 0) g nin sıfırı vardır."],
+            ["C", "s = 0 ise g nin sıfırı vardır."],
+            ["D", "k &gt; 0 ise g nin sıfırı vardır."]
+          ];
+          const b4Opts = [
+            ["A", "2<sup>x</sup> in görüntü kümesi pozitif gerçek sayıların tamamı olduğundan &minus;s/k &gt; 0 olan her değer bir x için elde edilir."],
+            ["B", "2<sup>x</sup> artan olduğundan her değer elde edilir."],
+            ["C", "k &ne; 0 olduğundan denklem her zaman çözülür."],
+            ["D", "2<sup>0</sup> = 1 olduğundan x = 0 çözümdür."]
+          ];
+          slideStage.innerHTML = `
+            <div class="part-head-box"><div class="part-title">b) g fonksiyonunun gerçek sayılarda bir sıfırının bulunması için k ve s işaret varsayımını ve cebirsel gerekçesini seçiniz.</div></div>
+            <div class="sub-block">
+              <div class="sub-block-title"><span>1. İşaret varsayımı</span><span class="q-points">2 Puan</span></div>
+              <div class="options-list">${b1Opts.map(([k, t]) => optHtml("data-q1b1", k, t, a.q1b1, "B")).join("")}</div>
+            </div>
+            <div class="two-col-parts">
+              <div class="sub-block">
+                <div class="sub-block-title"><span>2. g(x)=0 &hArr; 2<sup>x</sup>=</span><span class="q-points">1 Puan</span></div>
+                <div class="chip-group">${["s/k", "−s/k", "−k/s", "k · s"].map((v) => chipHtml("data-q1b2", v, a.q1b2, "−s/k")).join("")}</div>
+              </div>
+              <div class="sub-block">
+                <div class="sub-block-title"><span>3. &minus;s/k &hellip; 0</span><span class="q-points">1 Puan</span></div>
+                <div class="chip-group">${["<", "=", ">"].map((v) => chipHtml("data-q1b3", v, a.q1b3, ">")).join("")}</div>
+              </div>
+            </div>
+            <div class="sub-block">
+              <div class="sub-block-title"><span>4. Yeterlilik gerekçesi</span><span class="q-points">2 Puan</span></div>
+              <div class="options-list">${b4Opts.map(([k, t]) => optHtml("data-q1b4", k, t, a.q1b4, "A")).join("")}</div>
+            </div>
+            ${state.submitted ? `
+              <div class="solution-box">
+                <h4>Çözüm · b) (${sc.s1b} / 6 Puan)</h4>
+                <p>g(x) = 0 &hArr; 2<sup>x</sup> = <strong>&minus;s/k</strong>. 2<sup>x</sup> &gt; 0 olduğundan <strong>&minus;s/k &gt; 0</strong>, yani <strong>k &middot; s &lt; 0</strong> (B) gereklidir; 2<sup>x</sup> in görüntü kümesi (0, &infin;) olduğundan yeterlidir (A).</p>
+              </div>
+            ` : ""}
+          `;
+          slideStage.querySelectorAll("[data-q1b1]").forEach((b) => b.addEventListener("click", () => { a.q1b1 = b.dataset.q1b1; render(); }));
+          slideStage.querySelectorAll("[data-q1b2]").forEach((b) => b.addEventListener("click", () => { a.q1b2 = b.dataset.q1b2; render(); }));
+          slideStage.querySelectorAll("[data-q1b3]").forEach((b) => b.addEventListener("click", () => { a.q1b3 = b.dataset.q1b3; render(); }));
+          slideStage.querySelectorAll("[data-q1b4]").forEach((b) => b.addEventListener("click", () => { a.q1b4 = b.dataset.q1b4; render(); }));
+        } else if (state.slide === 2) {
+          // Q1-c
+          const c2Opts = [["A", "g(x) = 2<sup>x</sup> &minus; 4"], ["B", "g(x) = 2<sup>x</sup> &minus; 16"], ["C", "g(x) = 2<sup>x</sup> &minus; 1"], ["D", "g(x) = 8 &minus; 2<sup>x</sup>"]];
+          slideStage.innerHTML = `
+            <div class="part-head-box"><div class="part-title">c) Gerçek sayılarda bir sıfırı bulunan her g fonksiyonu için Şekil 1’deki cihazdan 0 V çıkış elde edilebilir mi? Kararınızı, örnek fonksiyonu ve ayar aralığı sınırını belirleyiniz.</div></div>
+            <div class="sub-block">
+              <div class="sub-block-title"><span>1. Karar</span><span class="q-points">1 Puan</span></div>
+              <div class="chip-group">
+                ${chipHtml("data-q1c1", "Elde edilebilir", a.q1c1, "Her zaman elde edilemez")}
+                ${chipHtml("data-q1c1", "Her zaman elde edilemez", a.q1c1, "Her zaman elde edilemez")}
+              </div>
+            </div>
+            <div class="sub-block">
+              <div class="sub-block-title"><span>2. Sıfırı [&minus;1, 3] dışında kalan örnek fonksiyon</span><span class="q-points">2 Puan</span></div>
+              <div class="options-grid-2">${c2Opts.map(([k, t]) => optHtml("data-q1c2", k, t, a.q1c2, "B")).join("")}</div>
+            </div>
+            <div class="sub-block">
+              <div class="sub-block-title"><span>3. Cihazda 0 V için koşul</span><span class="q-points">1 Puan</span></div>
+              <div class="num-row">
+                <span>0,5 &le; &minus;s/k &le;</span>
+                <input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s1c3 === 1)}" id="inQ1c3" value="${escAttr(a.q1c3)}" placeholder="üst sınır" ${state.submitted ? "disabled" : ""} aria-label="Üst sınır" />
+              </div>
+              ${state.submitted ? `<div class="grade-tag ${sc.s1c3 === 1 ? "ok" : "bad"}">${sc.s1c3 === 1 ? "✓ Doğru (+1)" : "✕ Doğru: 8"}</div>` : ""}
+            </div>
+            ${state.submitted ? `
+              <div class="solution-box">
+                <h4>Çözüm · c) (${sc.s1c} / 4 Puan)</h4>
+                <p><strong>Her zaman elde edilemez.</strong> g(x) = 2<sup>x</sup> &minus; 16 (B) için sıfır x = 4 &notin; [&minus;1, 3]. Ayar aralığında 2<sup>x</sup> &isin; [0,5; 8] olduğundan koşul 0,5 &le; &minus;s/k &le; <strong>8</strong> olur.</p>
+              </div>
+            ` : ""}
+          `;
+          slideStage.querySelectorAll("[data-q1c1]").forEach((b) => b.addEventListener("click", () => { a.q1c1 = b.dataset.q1c1; render(); }));
+          slideStage.querySelectorAll("[data-q1c2]").forEach((b) => b.addEventListener("click", () => { a.q1c2 = b.dataset.q1c2; render(); }));
+          bindInputs([["inQ1c3", "q1c3"]]);
+        } else if (state.slide === 3) {
+          // Q2-a
+          const a2Opts = [
+            ["A", "Apsisleri 1/2 ile çarpma, x eksenine göre simetri, 4 birim yukarı öteleme (bu sırayla)"],
+            ["B", "Apsisleri 2 ile çarpma, x eksenine göre simetri, 4 birim yukarı öteleme"],
+            ["C", "Apsisleri 1/2 ile çarpma, y eksenine göre simetri, 4 birim yukarı öteleme"],
+            ["D", "4 birim yukarı öteleme, x eksenine göre simetri, apsisleri 1/2 ile çarpma (bu sırayla)"]
+          ];
+          slideStage.innerHTML = `
+            <div class="part-head-box"><div class="part-title">a) g fonksiyonunun kuralındaki k, m ve s değerlerini yazınız. f grafiğinden g grafiğini elde etmek için uygulanabilecek dönüşümleri seçiniz.</div></div>
+            <div class="three-col-parts">
+              <div class="sub-block">
+                <div class="sub-block-title"><span>k</span><span class="q-points">1 Puan</span></div>
+                <div class="num-row"><span>k =</span><input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2ak === 1)}" id="inQ2ak" value="${escAttr(a.q2a_k)}" placeholder="k" ${state.submitted ? "disabled" : ""} aria-label="k değeri" /></div>
+                ${state.submitted ? `<div class="grade-tag ${sc.s2ak === 1 ? "ok" : "bad"}">${sc.s2ak === 1 ? "✓ (+1)" : "✕ −1"}</div>` : ""}
+              </div>
+              <div class="sub-block">
+                <div class="sub-block-title"><span>m</span><span class="q-points">1 Puan</span></div>
+                <div class="num-row"><span>m =</span><input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2am === 1)}" id="inQ2am" value="${escAttr(a.q2a_m)}" placeholder="m" ${state.submitted ? "disabled" : ""} aria-label="m değeri" /></div>
+                ${state.submitted ? `<div class="grade-tag ${sc.s2am === 1 ? "ok" : "bad"}">${sc.s2am === 1 ? "✓ (+1)" : "✕ 2"}</div>` : ""}
+              </div>
+              <div class="sub-block">
+                <div class="sub-block-title"><span>s</span><span class="q-points">1 Puan</span></div>
+                <div class="num-row"><span>s =</span><input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2as === 1)}" id="inQ2as" value="${escAttr(a.q2a_s)}" placeholder="s" ${state.submitted ? "disabled" : ""} aria-label="s değeri" /></div>
+                ${state.submitted ? `<div class="grade-tag ${sc.s2as === 1 ? "ok" : "bad"}">${sc.s2as === 1 ? "✓ (+1)" : "✕ 4"}</div>` : ""}
+              </div>
+            </div>
+            <div class="sub-block">
+              <div class="sub-block-title"><span>f grafiğinden g grafiğine dönüşüm sırası</span><span class="q-points">3 Puan</span></div>
+              <div class="options-list">${a2Opts.map(([k, t]) => optHtml("data-q2a2", k, t, a.q2a2, "A")).join("")}</div>
+            </div>
+            ${state.submitted ? `
+              <div class="solution-box">
+                <h4>Çözüm · a) (${sc.s2a} / 6 Puan)</h4>
+                <p>Görüntü kümesi (&minus;&infin;, 4) &rArr; <strong>s = 4</strong>, k &lt; 0. g(0) = 3 &rArr; <strong>k = &minus;1</strong>, g(1) = 0 &rArr; <strong>m = 2</strong>. Dönüşüm: apsisleri 1/2 ile çarpma, x eksenine göre simetri ve 4 birim yukarı öteleme (<strong>A</strong>).</p>
+              </div>
+            ` : ""}
+          `;
+          slideStage.querySelectorAll("[data-q2a2]").forEach((b) => b.addEventListener("click", () => { a.q2a2 = b.dataset.q2a2; render(); }));
+          bindInputs([["inQ2ak", "q2a_k"], ["inQ2am", "q2a_m"], ["inQ2as", "q2a_s"]]);
+        } else if (state.slide === 4) {
+          // Q2-b1 (values + range)
+          slideStage.innerHTML = `
+            <div class="part-head-box"><div class="part-title">b1) Program süresince g(0,5), g(1,5) ve g(2) değerlerini yazınız ve hedef sıcaklık aralığını belirtiniz.</div></div>
+            <div class="three-col-parts">
+              <div class="sub-block">
+                <div class="sub-block-title"><span>g(0,5)</span><span class="q-points">1 Puan</span></div>
+                <div class="num-row"><span>=</span><input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2b05 === 1)}" id="inQ2b05" value="${escAttr(a.q2b_05)}" placeholder="°C" ${state.submitted ? "disabled" : ""} aria-label="g(0,5)" /></div>
+                ${state.submitted ? `<div class="grade-tag ${sc.s2b05 === 1 ? "ok" : "bad"}">${sc.s2b05 === 1 ? "✓ (+1)" : "✕ 2"}</div>` : ""}
+              </div>
+              <div class="sub-block">
+                <div class="sub-block-title"><span>g(1,5)</span><span class="q-points">1 Puan</span></div>
+                <div class="num-row"><span>=</span><input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2b15 === 1)}" id="inQ2b15" value="${escAttr(a.q2b_15)}" placeholder="°C" ${state.submitted ? "disabled" : ""} aria-label="g(1,5)" /></div>
+                ${state.submitted ? `<div class="grade-tag ${sc.s2b15 === 1 ? "ok" : "bad"}">${sc.s2b15 === 1 ? "✓ (+1)" : "✕ −4"}</div>` : ""}
+              </div>
+              <div class="sub-block">
+                <div class="sub-block-title"><span>g(2)</span><span class="q-points">1 Puan</span></div>
+                <div class="num-row"><span>=</span><input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2b2v === 1)}" id="inQ2b2v" value="${escAttr(a.q2b_2)}" placeholder="°C" ${state.submitted ? "disabled" : ""} aria-label="g(2)" /></div>
+                ${state.submitted ? `<div class="grade-tag ${sc.s2b2v === 1 ? "ok" : "bad"}">${sc.s2b2v === 1 ? "✓ (+1)" : "✕ −12"}</div>` : ""}
+              </div>
+            </div>
+            <div class="sub-block">
+              <div class="sub-block-title"><span>Hedef sıcaklık aralığı [en düşük ; en yüksek]</span><span class="q-points">2 Puan</span></div>
+              <div class="num-row">
+                <span>[</span>
+                <input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2bmin === 1)}" id="inQ2bmin" value="${escAttr(a.q2b_min)}" placeholder="alt" ${state.submitted ? "disabled" : ""} aria-label="En düşük sıcaklık" />
+                <span>;</span>
+                <input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2bmax === 1)}" id="inQ2bmax" value="${escAttr(a.q2b_max)}" placeholder="üst" ${state.submitted ? "disabled" : ""} aria-label="En yüksek sıcaklık" />
+                <span>]</span>
+              </div>
+              ${state.submitted ? `<div class="grade-tag ${sc.s2bmin + sc.s2bmax === 2 ? "ok" : "bad"}">${sc.s2bmin + sc.s2bmax === 2 ? "✓ Doğru (+2)" : "✕ Doğru: [−12 ; 3]"}</div>` : ""}
+            </div>
+            ${state.submitted ? `
+              <div class="solution-box">
+                <h4>Çözüm · b1) (${sc.s2b1} / 5 Puan)</h4>
+                <p>g(x) = 4 &minus; 2<sup>2x</sup> kuralında <strong>g(0,5) = 2</strong>, <strong>g(1,5) = &minus;4</strong>, <strong>g(2) = &minus;12</strong> olur. [0, 2] aralığında en yüksek 3 &deg;C, en düşük &minus;12 &deg;C olduğundan hedef aralık <strong>[&minus;12 ; 3]</strong> tür.</p>
+              </div>
+            ` : ""}
+          `;
+          bindInputs([["inQ2b05", "q2b_05"], ["inQ2b15", "q2b_15"], ["inQ2b2v", "q2b_2"], ["inQ2bmin", "q2b_min"], ["inQ2bmax", "q2b_max"]]);
+        } else if (state.slide === 5) {
+          // Q2-b2 (monotonicity + justification + range difference)
+          const b4Opts = [
+            ["A", "0 &le; x<sub>1</sub> &lt; x<sub>2</sub> &le; 2 için 2<sup>2x<sub>1</sub></sup> &lt; 2<sup>2x<sub>2</sub></sup>; &minus;1 ile çarpma eşitsizliğin yönünü değiştirir, 4 eklemek değiştirmez; g(x<sub>1</sub>) &gt; g(x<sub>2</sub>)."],
+            ["B", "Taban 2 &gt; 1 olduğundan g artandır."],
+            ["C", "g(0) &gt; g(1) olduğundan g bütün aralıkta azalandır."],
+            ["D", "k = &minus;1 olduğundan g sabittir."]
+          ];
+          const b5Opts = [
+            ["A", "Programda yalnız [0, 2] süre aralığı kullanıldığından g nin bu aralıktaki değerleri [&minus;12, 3] olur."],
+            ["B", "g nin gerçek sayılardaki görüntü kümesi de [&minus;12, 3] tür."],
+            ["C", "Program sırasında sıcaklık 4 &deg;C ye ulaşır."],
+            ["D", "g gerçek sayılarda tanımlı değildir."]
+          ];
+          slideStage.innerHTML = `
+            <div class="part-head-box"><div class="part-title">b2) Hedef sıcaklığın artan mı, azalan mı olduğunu, gerekçesini ve bu aralığın gerçek sayılardaki görüntü kümesinden neden farklı olduğunu seçiniz.</div></div>
+            <div class="sub-block">
+              <div class="sub-block-title"><span>1. Hedef sıcaklığın değişimi</span><span class="q-points">1 Puan</span></div>
+              <div class="chip-group">
+                ${chipHtml("data-q2b3", "Artan", a.q2b3, "Azalan")}
+                ${chipHtml("data-q2b3", "Azalan", a.q2b3, "Azalan")}
+              </div>
+            </div>
+            <div class="sub-block">
+              <div class="sub-block-title"><span>2. Artanlık / azalanlık gerekçesi</span><span class="q-points">1 Puan</span></div>
+              <div class="options-list">${b4Opts.map(([k, t]) => optHtml("data-q2b4", k, t, a.q2b4, "A")).join("")}</div>
+            </div>
+            <div class="sub-block">
+              <div class="sub-block-title"><span>3. Görüntü kümesi farkının nedeni</span><span class="q-points">1 Puan</span></div>
+              <div class="options-list">${b5Opts.map(([k, t]) => optHtml("data-q2b5", k, t, a.q2b5, "A")).join("")}</div>
+            </div>
+            ${state.submitted ? `
+              <div class="solution-box">
+                <h4>Çözüm · b2) (${sc.s2b2} / 3 Puan)</h4>
+                <p>g fonksiyonu [0, 2] aralığında <strong>azalandır</strong> (A). Gerçek sayılardaki görüntü kümesi (&minus;&infin;, 4) iken program yalnız [0, 2] aralığını kullandığı için değerler [&minus;12, 3] ile sınırlıdır (A).</p>
+                <div class="sol-svg-card"><svg id="solSvg2" class="sol-svg" viewBox="0 0 340 220" role="img" aria-label="g(x) = 4 - 2^(2x) program grafiği"></svg></div>
+              </div>
+            ` : ""}
+          `;
+          if (state.submitted) drawSoru2SolutionSvg(document.getElementById("solSvg2"));
+          slideStage.querySelectorAll("[data-q2b3]").forEach((b) => b.addEventListener("click", () => { a.q2b3 = b.dataset.q2b3; render(); }));
+          slideStage.querySelectorAll("[data-q2b4]").forEach((b) => b.addEventListener("click", () => { a.q2b4 = b.dataset.q2b4; render(); }));
+          slideStage.querySelectorAll("[data-q2b5]").forEach((b) => b.addEventListener("click", () => { a.q2b5 = b.dataset.q2b5; render(); }));
+        }
+      }
+
+      function renderSummary() {
+        const sc = computeScores();
+        const pct = Math.round((sc.total / 30) * 100);
+        const msg = sc.total >= 25
+          ? "Mükemmel! Üstel fonksiyonları yeni durumlara uygulama ve değerlendirme basamağını başarıyla tamamladın."
+          : sc.total >= 15
+          ? "İyi gidiyorsun! Aşağıdaki kartlara tıklayarak her adımın ayrıntılı çözümünü inceleyebilirsin."
+          : "Üstel modelleme, dönüşüm ve tanım/görüntü kümesi ilişkilerini pekiştirmek için çözümleri inceleyebilirsin.";
+        const clsFor = (got, max) => (got === max ? "ok" : got > 0 ? "part" : "zero");
+
+        slideStage.innerHTML = `
+          <div class="result-banner">
+            <div>
+              <div style="font-size:0.84rem;font-weight:700;opacity:0.9;">5. BASAMAK DEĞERLENDİRME SONUCU</div>
+              <div class="result-score-big">${sc.total} / 30 Puan</div>
+              <div style="font-size:0.92rem;margin-top:4px;opacity:0.95;">${msg}</div>
+            </div>
+            <div style="font-size:1.75rem;font-weight:900;background:rgba(255,255,255,0.18);padding:12px 18px;border-radius:12px;">%${pct}</div>
+          </div>
+
+          <div class="result-breakdown">
+            ${SLIDES.map((s) => {
+              const got = sc.bySlide[s.idx];
+              return `<div class="rb-card" data-jump="${s.idx}"><div class="rb-label">${s.label}</div><div class="rb-pts ${clsFor(got, s.max)}">${got} / ${s.max}</div></div>`;
+            }).join("")}
+          </div>
+
+          <div class="q-subnote">Herhangi bir karta tıklayarak o maddenin yanıtını ve ayrıntılı çözümünü sol bağlamla birlikte inceleyebilirsiniz.</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="reviewQ1Btn">Soru 1 Çözümleri</button>
+            <button class="btn btn-primary" id="reviewQ2Btn">Soru 2 Çözümleri</button>
+          </div>
+        `;
+
+        slideStage.querySelectorAll("[data-jump]").forEach((c) => c.addEventListener("click", () => goToSlide(Number(c.dataset.jump))));
+        document.getElementById("reviewQ1Btn").addEventListener("click", () => goToSlide(0));
+        document.getElementById("reviewQ2Btn").addEventListener("click", () => goToSlide(3));
+      }
+
+      function completeAndSubmit() {
+        confirmModal.classList.remove("open");
+        state.submitted = true;
+        goToSlide(6);
+        const sc = computeScores();
+        if (window.MEBI_SCORM && typeof window.MEBI_SCORM.sendFinalResultOnce === "function") {
+          window.MEBI_SCORM.sendFinalResultOnce(sc.total, sc);
+        }
+      }
+
+      function finishQuiz() {
+        if (state.submitted) { goToSlide(6); return; }
+        const missing = SLIDES.filter((s) => !isSlideAnswered(s.idx)).map((s) => s.label);
+        if (missing.length > 0) {
+          confirmMsg.textContent = `Henüz tamamlanmamış adımlar var (${missing.join(", ")}). Yine de değerlendirmeyi bitirmek istiyor musunuz?`;
+          confirmModal.classList.add("open");
+          return;
+        }
+        completeAndSubmit();
+      }
+
+      function render() {
+        renderHeaderSwitcher();
+        if (state.slide === 6) {
+          splitLayout.classList.add("summary-mode");
+          contextPanel.style.display = "none";
+          slideBadge.textContent = "Sonuç Özeti";
+          slidePoints.textContent = `${computeScores().total} / 30 Puan`;
+          slidePills.innerHTML = "";
+          stepCounter.textContent = "Tamamlandı";
+          prevBtn.disabled = false;
+          nextBtn.style.display = "none";
+          finishBtn.style.display = "none";
+          renderSummary();
+          return;
+        }
+
+        splitLayout.classList.remove("summary-mode");
+        contextPanel.style.display = "";
+
+        const cur = SLIDES[state.slide];
+        if (state.lastQuestionRendered !== cur.q) {
+          renderContext(cur.q);
+          state.lastQuestionRendered = cur.q;
+        }
+
+        slideBadge.textContent = cur.label;
+        slidePoints.textContent = state.submitted ? `${computeScores().bySlide[cur.idx]} / ${cur.max} Puan` : `${cur.max} Puan`;
+        renderSlidePills(cur.q);
+        stepCounter.textContent = `Adım ${cur.idx + 1} / ${SLIDES.length}`;
+
+        prevBtn.disabled = cur.idx === 0;
+        const isLast = cur.idx === SLIDES.length - 1;
+        nextBtn.style.display = isLast ? "none" : "inline-flex";
+        nextBtn.textContent = cur.idx === 2 ? "Soru 2 · a) ➔" : "Sonraki ➔";
+        finishBtn.style.display = (isLast || state.submitted) ? "inline-flex" : "none";
+        finishBtn.textContent = state.submitted ? "Sonuç Özeti" : "Değerlendirmeyi Bitir";
+
+        renderActiveSlide();
+      }
+
+      prevBtn.addEventListener("click", () => { if (state.slide === 6) goToSlide(5); else if (state.slide > 0) goToSlide(state.slide - 1); });
+      nextBtn.addEventListener("click", () => { if (state.slide < SLIDES.length - 1) goToSlide(state.slide + 1); });
+      finishBtn.addEventListener("click", finishQuiz);
+
+      const themeBtn = document.getElementById("themeBtn");
+      const modalThemeBtn = document.getElementById("modalThemeBtn");
+      const okHelpBtn = document.getElementById("okHelpBtn");
+      let hasStarted = false;
+
+      function toggleTheme() {
+        state.dark = !state.dark;
+        document.body.classList.toggle("dark", state.dark);
+        const icon = state.dark ? "☀️" : "🌙";
+        themeBtn.textContent = icon;
+        if (modalThemeBtn) modalThemeBtn.textContent = icon;
+        if (state.slide === 5 && state.submitted) drawSoru2SolutionSvg(document.getElementById("solSvg2"));
+      }
+      themeBtn.addEventListener("click", toggleTheme);
+      if (modalThemeBtn) modalThemeBtn.addEventListener("click", toggleTheme);
+      document.getElementById("helpBtn").addEventListener("click", () => {
+        okHelpBtn.textContent = hasStarted ? "Devam Et" : "Başlayınız";
+        helpModal.classList.add("open");
+      });
+      okHelpBtn.addEventListener("click", () => { hasStarted = true; helpModal.classList.remove("open"); });
+      helpModal.addEventListener("click", (e) => { if (e.target === helpModal && hasStarted) helpModal.classList.remove("open"); });
+      confirmCancelBtn.addEventListener("click", () => confirmModal.classList.remove("open"));
+      confirmOkBtn.addEventListener("click", completeAndSubmit);
+      confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) confirmModal.classList.remove("open"); });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

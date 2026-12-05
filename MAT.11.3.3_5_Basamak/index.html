@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5. Basamak Değerlendirme · Üstel Fonksiyonlar ve Nitel Özellikleri</title>
+  <style>
+    :root {
+      --bg-page: radial-gradient(circle at 50% 32%, #fffafb 0%, #ffe4e6 48%, #fecdd3 82%, #fda4af 100%);
+      --surface: rgba(255, 255, 255, 0.96);
+      --surface-soft: #fff5f6;
+      --surface-hover: #ffe4e6;
+      --border: #fbcfe8;
+      --border-strong: #fb7185;
+      --text: #2a0a14;
+      --text-muted: #881337;
+      --primary: #e11d48;
+      --primary-hover: #be123c;
+      --primary-light: #ffe4e6;
+      --primary-text: #9f1239;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --shadow: 0 12px 32px rgba(159, 18, 57, 0.12);
+      --shadow-sm: 0 4px 14px rgba(159, 18, 57, 0.08);
+      --radius: 16px;
+      --grid-line: #fce7f3;
+      --axis-color: #1e293b;
+      --curve-f: #e11d48;
+      --curve-g: #0284c7;
+    }
+
+    body.dark {
+      --bg-page: radial-gradient(circle at 50% 32%, #3b0a1a 0%, #260611 48%, #17040b 82%, #0e0207 100%);
+      --surface: rgba(38, 10, 20, 0.94);
+      --surface-soft: #320d1a;
+      --surface-hover: #471324;
+      --border: #6b1d35;
+      --border-strong: #9f2a4c;
+      --text: #fff1f2;
+      --text-muted: #fda4af;
+      --primary: #fb7185;
+      --primary-hover: #fda4af;
+      --primary-light: #4c1125;
+      --primary-text: #fecdd3;
+      --success: #22c55e;
+      --success-bg: #143624;
+      --danger: #f87171;
+      --danger-bg: #3b1719;
+      --warn: #fbbf24;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.5);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.36);
+      --grid-line: #4f1628;
+      --axis-color: #e2e8f0;
+      --curve-f: #fb7185;
+      --curve-g: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    button, select, input { font-family: inherit; touch-action: manipulation; }
+    i, em { font-style: normal; }
+
+    body {
+      font-family: Arial, "Helvetica Neue", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #fecdd3;
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      line-height: 1.55;
+      padding: 20px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: color 0.25s ease;
+    }
+
+    body::before { content: ""; position: fixed; inset: 0; z-index: -1; background: var(--bg-page); pointer-events: none; }
+    body.dark { background: #17040b; }
+
+    .app-shell { position: relative; z-index: 1; max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+
+    /* Header */
+    .header-card {
+      background: var(--surface); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-top: 4px solid var(--primary);
+      border-radius: var(--radius); box-shadow: var(--shadow-sm);
+      padding: 16px 22px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+    }
+    .header-center { text-align: center; }
+    .header-center h1 { font-size: 1.32rem; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+    .header-center p { font-size: 0.9rem; color: var(--primary-text); margin-top: 2px; font-weight: 700; }
+    .header-right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface-soft); color: var(--primary); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 1.05rem; font-weight: 700; transition: all 0.18s ease;
+    }
+    .icon-btn:hover { background: var(--primary-light); border-color: var(--primary); transform: translateY(-1px); }
+
+    /* Main Panel */
+    .quiz-panel {
+      background: var(--surface); backdrop-filter: blur(10px);
+      border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); padding: 24px; display: flex; flex-direction: column; gap: 18px;
+    }
+    .quiz-topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 14px; border-bottom: 1px solid var(--border); }
+    .q-badge-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .q-badge { background: var(--primary); color: #ffffff; font-weight: 800; font-size: 0.86rem; padding: 5px 14px; border-radius: 999px; }
+    body.dark .q-badge { color: #2a0a14; }
+    .q-points { background: var(--primary-light); color: var(--primary-text); font-weight: 700; font-size: 0.8rem; padding: 4px 10px; border-radius: 999px; white-space: nowrap; flex-shrink: 0; }
+
+    .page-tabs { display: flex; align-items: center; gap: 6px; }
+    .page-tab {
+      border: 1px solid var(--border-strong); background: var(--surface-soft); color: var(--text-muted);
+      font-size: 0.82rem; font-weight: 700; padding: 6px 13px; border-radius: 999px; cursor: pointer; transition: all 0.16s ease;
+    }
+    .page-tab:hover { border-color: var(--primary); color: var(--primary); }
+    .page-tab.current { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    body.dark .page-tab.current { color: #2a0a14; }
+    .page-tab.answered:not(.current) { background: var(--primary-light); color: var(--primary-text); border-color: var(--primary); }
+    .page-tab.graded-ok:not(.current) { background: var(--success-bg); color: var(--success); border-color: var(--success); }
+    .page-tab.graded-bad:not(.current) { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+
+    .quiz-body { display: flex; flex-direction: column; gap: 16px; }
+    .math { font-family: inherit; font-style: normal; white-space: nowrap; }
+
+    /* Stimulus Cards */
+    .stimulus-card {
+      background: var(--surface-soft); border: 1px solid var(--border); border-left: 4px solid var(--primary);
+      border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .stimulus-split { display: grid; grid-template-columns: 1fr 330px; gap: 16px; align-items: center; }
+    .story-text { font-size: 0.96rem; font-weight: 600; line-height: 1.6; color: var(--text); }
+    .formula-highlight {
+      align-self: center; background: var(--surface); border: 1.5px solid var(--border-strong);
+      border-radius: 10px; padding: 8px 18px; font-size: 1.04rem; font-weight: 800; color: var(--primary-text);
+    }
+    .context-visual { background: var(--surface); border: 1px solid var(--border-strong); border-radius: 12px; padding: 10px 12px; overflow: hidden; }
+    .context-visual svg { width: 100%; height: auto; display: block; }
+    .context-caption { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-align: center; margin-top: 6px; }
+
+    @keyframes pulseSoft { 0%, 100% { opacity: 0.65; } 50% { opacity: 1; } }
+    .anim-pulse-soft { animation: pulseSoft 2.4s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .anim-pulse-soft { animation: none; } }
+
+    /* Data & Interactive Tables */
+    .data-table {
+      width: 100%; border-collapse: collapse; background: var(--surface);
+      border: 1px solid var(--border-strong); border-radius: 10px; overflow: hidden; font-size: 0.92rem;
+    }
+    .data-table th { background: var(--primary-light); color: var(--primary-text); font-weight: 800; padding: 9px 10px; text-align: center; border-bottom: 1px solid var(--border-strong); }
+    .data-table td { padding: 8px 10px; text-align: center; font-weight: 700; color: var(--text); border-bottom: 1px solid var(--border); }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    .zero-select {
+      padding: 7px 10px; border-radius: 8px; border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft); color: var(--text); font-size: 0.92rem; font-weight: 700; cursor: pointer; min-width: 112px;
+    }
+    .zero-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.2); }
+    .zero-select.correct { border-color: var(--success); background: var(--success-bg); }
+    .zero-select.wrong { border-color: var(--danger); background: var(--danger-bg); }
+
+    /* Parts Layout */
+    .part-section { border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px; background: var(--surface-soft); display: flex; flex-direction: column; gap: 12px; }
+    .two-col-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .three-col-parts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .part-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .part-title { font-size: 0.98rem; font-weight: 700; color: var(--text); line-height: 1.45; }
+    .sub-block { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px 14px; display: flex; flex-direction: column; gap: 10px; }
+    .sub-block-title { font-size: 0.92rem; font-weight: 700; color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+    /* Options & Chips */
+    .options-list { display: flex; flex-direction: column; gap: 9px; }
+    .options-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+    .option-card {
+      width: 100%; text-align: left; background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 11px 14px; display: flex; align-items: center; gap: 12px;
+      cursor: pointer; color: var(--text); font-size: 0.94rem; font-weight: 600; transition: all 0.16s ease;
+    }
+    .option-card:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-hover); transform: translateX(2px); }
+    .option-card.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-text); box-shadow: 0 0 0 2px rgba(225, 29, 72, 0.18); }
+    .option-card.correct { border-color: var(--success); background: var(--success-bg); color: var(--text); }
+    .option-card.wrong { border-color: var(--danger); background: var(--danger-bg); color: var(--text); }
+    .option-card:disabled { cursor: default; }
+
+    .opt-letter {
+      width: 30px; height: 30px; border-radius: 8px; background: var(--surface-soft); border: 1px solid var(--border-strong);
+      color: var(--text-muted); font-weight: 800; font-size: 0.88rem; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .option-card.selected .opt-letter { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    body.dark .option-card.selected .opt-letter { color: #2a0a14; }
+    .option-card.correct .opt-letter { background: var(--success); color: #ffffff; border-color: var(--success); }
+    .option-card.wrong .opt-letter { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+
+    .chip-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .choice-chip {
+      flex: 1 1 90px; padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border-strong);
+      background: var(--surface); color: var(--text); font-weight: 700; font-size: 0.92rem; cursor: pointer; transition: all 0.16s ease; text-align: center;
+    }
+    .choice-chip:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-hover); }
+    .choice-chip.selected { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    body.dark .choice-chip.selected { color: #2a0a14; }
+    .choice-chip.correct { background: var(--success); color: #ffffff; border-color: var(--success); }
+    .choice-chip.wrong { background: var(--danger); color: #ffffff; border-color: var(--danger); }
+    .choice-chip:disabled { cursor: default; }
+
+    /* Numerical Inputs */
+    .num-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.95rem; font-weight: 700; color: var(--text); }
+    .num-input {
+      width: 88px; padding: 9px 10px; border-radius: 10px; border: 1.5px solid var(--border-strong);
+      background: var(--surface); color: var(--text); font-size: 0.98rem; font-weight: 700; text-align: center; transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .num-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(225, 29, 72, 0.22); }
+    .num-input.correct { border-color: var(--success); background: var(--success-bg); }
+    .num-input.wrong { border-color: var(--danger); background: var(--danger-bg); }
+
+    .grade-tag { font-size: 0.84rem; font-weight: 700; }
+    .grade-tag.ok { color: var(--success); }
+    .grade-tag.bad { color: var(--danger); }
+
+    /* Solution Box */
+    .solution-box {
+      background: var(--surface); border: 1px solid var(--border-strong); border-left: 4px solid var(--primary);
+      border-radius: 10px; padding: 15px 17px; font-size: 0.92rem; font-weight: 600; line-height: 1.58; color: var(--text);
+    }
+    .solution-box h4 { color: var(--primary-text); font-size: 0.96rem; margin-bottom: 8px; }
+    .sol-grid { display: grid; grid-template-columns: 1fr 340px; gap: 16px; align-items: center; margin-top: 8px; }
+    .sol-svg-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 8px; }
+    .sol-svg { width: 100%; height: auto; display: block; }
+
+    /* Result Summary */
+    .result-banner {
+      background: linear-gradient(135deg, #e11d48, #9f1239); color: #ffffff; border-radius: 14px;
+      padding: 20px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    }
+    .result-score-big { font-size: 2rem; font-weight: 900; line-height: 1.15; }
+    .result-breakdown { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+    .rb-card { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 12px 8px; text-align: center; cursor: pointer; transition: all 0.15s ease; }
+    .rb-card:hover { border-color: var(--primary); background: var(--surface-hover); }
+    .rb-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 700; }
+    .rb-pts { font-size: 1.06rem; font-weight: 800; margin-top: 3px; }
+    .rb-pts.ok { color: var(--success); }
+    .rb-pts.part { color: var(--warn); }
+    .rb-pts.zero { color: var(--danger); }
+
+    .q-subnote { font-size: 0.88rem; font-weight: 600; color: var(--text-muted); background: var(--surface-soft); border-left: 3px solid var(--primary); padding: 9px 13px; border-radius: 0 8px 8px 0; }
+
+    /* Footer */
+    .quiz-footer { padding-top: 14px; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+    .nav-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      padding: 10px 18px; border-radius: 10px; font-size: 0.92rem; font-weight: 700; cursor: pointer;
+      border: 1px solid var(--border-strong); background: var(--surface-soft); color: var(--text);
+      transition: all 0.16s ease; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    body.dark .btn-primary { color: #2a0a14; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-finish { background: #9f1239; color: #ffffff; border-color: #9f1239; }
+    .btn-finish:hover:not(:disabled) { background: #881337; border-color: #881337; }
+
+    /* Modals */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(34, 8, 16, 0.56); backdrop-filter: blur(5px); display: none; align-items: center; justify-content: center; padding: 18px; z-index: 1000; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; max-width: 620px; width: 100%; max-height: 92dvh; overflow-y: auto; padding: 26px 28px 24px; box-shadow: 0 20px 50px rgba(34, 8, 16, 0.28); }
+    .modal-head { display: grid; grid-template-columns: 38px 1fr 38px; align-items: center; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+    .modal-title-wrap { text-align: center; }
+    .modal-title-wrap h3 { font-size: 1.38rem; font-weight: 800; color: var(--text); }
+    .modal-title-wrap p { font-size: 0.94rem; color: var(--primary-text); margin-top: 3px; font-weight: 700; }
+    .modal-lead { font-size: 0.98rem; color: var(--text); margin-bottom: 14px; font-weight: 700; }
+    .modal-list { padding-left: 20px; display: flex; flex-direction: column; gap: 11px; font-size: 0.95rem; font-weight: 600; color: var(--text); margin-bottom: 20px; line-height: 1.5; }
+    .modal-list li::marker { color: var(--primary); }
+    .modal-footer { padding-top: 16px; border-top: 1px solid var(--border); }
+    .btn-start {
+      width: 100%; justify-content: center; padding: 13px 20px; font-size: 1.02rem; font-weight: 800; border-radius: 12px;
+      background: linear-gradient(135deg, #f43f5e, #be123c); color: #ffffff; border: none;
+      box-shadow: 0 6px 18px rgba(190, 18, 60, 0.3); cursor: pointer; transition: all 0.18s ease;
+    }
+    .btn-start:hover { background: linear-gradient(135deg, #e11d48, #9f1239); transform: translateY(-1px); }
+    .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .confirm-actions .btn { min-width: 120px; justify-content: center; }
+
+    @media (max-width: 820px) {
+      .stimulus-split, .two-col-parts, .three-col-parts, .sol-grid, .options-grid-2 { grid-template-columns: 1fr; }
+      .result-breakdown { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 760px) {
+      body { padding: 12px 10px calc(24px + env(safe-area-inset-bottom, 0px)); }
+      .header-card { grid-template-columns: 1fr auto; grid-template-areas: "center right"; padding: 12px 14px; }
+      .header-left { display: none; }
+      .header-center { grid-area: center; text-align: left; }
+      .header-right { grid-area: right; }
+      .header-center h1 { font-size: 1.14rem; }
+      .header-center p { font-size: 0.82rem; }
+      .quiz-panel { padding: 16px 14px; gap: 14px; border-radius: 14px; }
+      .page-tabs { width: 100%; }
+      .page-tab { flex: 1; text-align: center; min-height: 38px; }
+    }
+    @media (max-width: 520px) {
+      .part-section { padding: 13px 12px; }
+      .num-input { width: 84px; min-height: 42px; font-size: 16px; }
+      .nav-actions { width: 100%; }
+      .nav-actions .btn { flex: 1; justify-content: center; min-height: 46px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-card">
+      <div class="header-left" aria-hidden="true"></div>
+      <div class="header-center">
+        <h1>5. Basamak Değerlendirme</h1>
+        <p>Üstel Fonksiyonlar ve Nitel Özellikleri</p>
+      </div>
+      <div class="header-right">
+        <button class="icon-btn" id="helpBtn" title="Yönerge" aria-label="Yönerge">?</button>
+        <button class="icon-btn" id="themeBtn" title="Gece / Gündüz Modu" aria-label="Tema Değiştir">🌙</button>
+      </div>
+    </header>
+
+    <main class="quiz-panel" aria-label="5. Basamak Değerlendirme Soruları">
+      <div class="quiz-topbar">
+        <div class="q-badge-group">
+          <span class="q-badge" id="qBadge">Soru 1</span>
+          <span class="q-points" id="qPoints">16 Puan</span>
+        </div>
+        <div class="page-tabs" id="pageTabs" aria-label="Soru seçimi"></div>
+      </div>
+
+      <div class="quiz-body" id="quizBody"></div>
+
+      <div class="quiz-footer">
+        <div class="nav-actions">
+          <button class="btn" id="prevBtn">⬅ Önceki</button>
+          <button class="btn btn-primary" id="nextBtn">Soru 2 ➔</button>
+          <button class="btn btn-finish" id="finishBtn">Değerlendirmeyi Bitir</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Intro / Help Modal -->
+  <div class="modal-backdrop open" id="helpModal" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div></div>
+        <div class="modal-title-wrap">
+          <h3 id="helpTitle">5. Basamak Değerlendirme</h3>
+          <p>Üstel Fonksiyonlar ve Nitel Özellikleri</p>
+        </div>
+        <button class="icon-btn" id="modalThemeBtn" title="Gece / Gündüz Modu" aria-label="Tema Değiştir">🌙</button>
+      </div>
+      <p class="modal-lead">Soruları cevaplamadan önce aşağıdaki yönergeleri dikkatlice okuyunuz.</p>
+      <ul class="modal-list">
+        <li>Yeni durumlara uygulama ve değerlendirme basamağında Soru 1 (16 puan) ve Soru 2 (14 puan) olmak üzere toplam 30 puan değerinde 2 yapılandırılmış soru yer almaktadır.</li>
+        <li>Sayısal giriş alanlarında ondalık virgül (0,5) ve kesir yazımı (1/2) eş değer kabul edilir.</li>
+        <li>Her madde tek denemeyle yanıtlanır; yanlış yanıt puan eksiltmez, yalnızca puan almaz.</li>
+        <li><strong>?</strong> simgesine tıklayarak bu yönergeyi istediğiniz zaman tekrar açabilirsiniz; 🌙 simgesiyle gündüz ve gece modu arasında geçiş yapabilirsiniz.</li>
+      </ul>
+      <div class="modal-footer">
+        <button class="btn-start" id="okHelpBtn">Başlayınız</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-head" style="grid-template-columns:1fr;padding-bottom:12px;margin-bottom:14px;">
+        <div class="modal-title-wrap"><h3 id="confirmTitle">Değerlendirmeyi Bitir</h3></div>
+      </div>
+      <p class="modal-lead" id="confirmMsg" style="margin-bottom:18px;font-weight:600;"></p>
+      <div class="confirm-actions">
+        <button class="btn" id="confirmCancelBtn">Vazgeç</button>
+        <button class="btn btn-finish" id="confirmOkBtn">Yine de Bitir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="scorm.js"></script>
+  <script>
+    (function () {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      const Q1_ROWS = [
+        { k: "1", s: "4", rule: "2<sup>x</sup> + 4", ans: "yoktur" },
+        { k: "1", s: "0", rule: "2<sup>x</sup>", ans: "yoktur" },
+        { k: "2", s: "&minus;8", rule: "2 &middot; 2<sup>x</sup> &minus; 8", ans: "2" },
+        { k: "&minus;1", s: "2", rule: "2 &minus; 2<sup>x</sup>", ans: "1" },
+        { k: "&minus;2", s: "0", rule: "&minus;2 &middot; 2<sup>x</sup>", ans: "yoktur" },
+        { k: "&minus;1", s: "&minus;4", rule: "&minus;(2<sup>x</sup>) &minus; 4", ans: "yoktur" }
+      ];
+
+      const state = {
+        page: 0, // 0 = Soru 1 (PDF Soru 9 · 16p), 1 = Soru 2 (PDF Soru 10 · 14p), 2 = Sonuç
+        submitted: false,
+        dark: false,
+        answers: {
+          q1a: ["", "", "", "", "", ""],
+          q1b1: null, q1b2: null, q1b3: null, q1b4: null,
+          q1c1: null, q1c2: null, q1c3: "",
+          q2a_k: "", q2a_m: "", q2a_s: "", q2a2: null,
+          q2b_05: "", q2b_15: "", q2b_2: "",
+          q2b_min: "", q2b_max: "",
+          q2b3: null, q2b4: null, q2b5: null
+        }
+      };
+
+      const quizBody = document.getElementById("quizBody");
+      const qBadge = document.getElementById("qBadge");
+      const qPoints = document.getElementById("qPoints");
+      const pageTabs = document.getElementById("pageTabs");
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const finishBtn = document.getElementById("finishBtn");
+      const helpModal = document.getElementById("helpModal");
+      const confirmModal = document.getElementById("confirmModal");
+      const confirmMsg = document.getElementById("confirmMsg");
+      const confirmCancelBtn = document.getElementById("confirmCancelBtn");
+      const confirmOkBtn = document.getElementById("confirmOkBtn");
+
+      function parseMathNumber(raw) {
+        if (raw == null) return NaN;
+        const s = String(raw).trim().replace(/\s+/g, "").replace(/−/g, "-").replace(/,/g, ".");
+        if (!s) return NaN;
+        if (s.includes("/")) {
+          const parts = s.split("/");
+          if (parts.length !== 2) return NaN;
+          const num = Number(parts[0]), den = Number(parts[1]);
+          if (!Number.isFinite(num) || !Number.isFinite(den) || den === 0) return NaN;
+          return num / den;
+        }
+        const val = Number(s);
+        return Number.isFinite(val) ? val : NaN;
+      }
+
+      function numEq(raw, target) {
+        const v = parseMathNumber(raw);
+        return Number.isFinite(v) && Math.abs(v - target) < 1e-6;
+      }
+
+      function escAttr(str) { return String(str || "").replace(/"/g, "&quot;"); }
+
+      function svgEl(tag, attrs = {}, text = null) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        if (text !== null) el.textContent = text;
+        return el;
+      }
+
+      function computeScores() {
+        const a = state.answers;
+        // Soru 1 (16p)
+        const s1aRows = Q1_ROWS.map((r, i) => (a.q1a[i] === r.ans ? 1 : 0));
+        const s1a = s1aRows.reduce((x, y) => x + y, 0); // /6
+        const s1b1 = a.q1b1 === "B" ? 2 : 0;
+        const s1b2 = a.q1b2 === "−s/k" ? 1 : 0;
+        const s1b3 = a.q1b3 === ">" ? 1 : 0;
+        const s1b4 = a.q1b4 === "A" ? 2 : 0;
+        const s1b = s1b1 + s1b2 + s1b3 + s1b4; // /6
+        const s1c1 = a.q1c1 === "Her zaman elde edilemez" ? 1 : 0;
+        const s1c2 = a.q1c2 === "B" ? 2 : 0;
+        const s1c3 = numEq(a.q1c3, 8) ? 1 : 0;
+        const s1c = s1c1 + s1c2 + s1c3; // /4
+        const s1 = s1a + s1b + s1c; // /16
+
+        // Soru 2 (14p)
+        const s2ak = numEq(a.q2a_k, -1) ? 1 : 0;
+        const s2am = numEq(a.q2a_m, 2) ? 1 : 0;
+        const s2as = numEq(a.q2a_s, 4) ? 1 : 0;
+        const s2a2 = a.q2a2 === "A" ? 3 : 0;
+        const s2a = s2ak + s2am + s2as + s2a2; // /6
+
+        const s2b05 = numEq(a.q2b_05, 2) ? 1 : 0;
+        const s2b15 = numEq(a.q2b_15, -4) ? 1 : 0;
+        const s2b2v = numEq(a.q2b_2, -12) ? 1 : 0;
+        const s2bmin = numEq(a.q2b_min, -12) ? 1 : 0;
+        const s2bmax = numEq(a.q2b_max, 3) ? 1 : 0;
+        const s2b3 = a.q2b3 === "Azalan" ? 1 : 0;
+        const s2b4 = a.q2b4 === "A" ? 1 : 0;
+        const s2b5 = a.q2b5 === "A" ? 1 : 0;
+        const s2b = s2b05 + s2b15 + s2b2v + s2bmin + s2bmax + s2b3 + s2b4 + s2b5; // /8
+        const s2 = s2a + s2b; // /14
+
+        return {
+          s1aRows, s1a, s1b1, s1b2, s1b3, s1b4, s1b, s1c1, s1c2, s1c3, s1c, s1,
+          s2ak, s2am, s2as, s2a2, s2a, s2b05, s2b15, s2b2v, s2bmin, s2bmax, s2b3, s2b4, s2b5, s2b, s2,
+          total: s1 + s2
+        };
+      }
+
+      function isPageAnswered(p) {
+        const a = state.answers;
+        if (p === 0) {
+          return a.q1a.every((v) => v !== "") && a.q1b1 && a.q1b2 && a.q1b3 && a.q1b4 && a.q1c1 && a.q1c2 && a.q1c3.trim();
+        }
+        if (p === 1) {
+          return a.q2a_k.trim() && a.q2a_m.trim() && a.q2a_s.trim() && a.q2a2 &&
+                 a.q2b_05.trim() && a.q2b_15.trim() && a.q2b_2.trim() &&
+                 a.q2b_min.trim() && a.q2b_max.trim() && a.q2b3 && a.q2b4 && a.q2b5;
+        }
+        return true;
+      }
+
+      function goToPage(p) { state.page = p; render(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+      function renderPageTabs() {
+        const sc = state.submitted ? computeScores() : null;
+        const tabs = [{ idx: 0, label: "Soru 1" }, { idx: 1, label: "Soru 2" }];
+        if (state.submitted) tabs.push({ idx: 2, label: "Sonuç" });
+
+        pageTabs.innerHTML = tabs.map((t) => {
+          let cls = "page-tab";
+          if (state.page === t.idx) cls += " current";
+          else if (state.submitted && t.idx === 0) cls += sc.s1 === 16 ? " graded-ok" : " graded-bad";
+          else if (state.submitted && t.idx === 1) cls += sc.s2 === 14 ? " graded-ok" : " graded-bad";
+          else if (isPageAnswered(t.idx)) cls += " answered";
+          return `<button class="${cls}" data-tab="${t.idx}">${t.label}</button>`;
+        }).join("");
+        pageTabs.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => goToPage(Number(b.dataset.tab))));
+      }
+
+      function bindInputs(pairs) {
+        pairs.forEach(([id, key]) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.addEventListener("input", () => { state.answers[key] = el.value; renderPageTabs(); });
+        });
+      }
+
+      function optHtml(attr, key, text, selectedVal, correctKey) {
+        let cls = "option-card";
+        if (state.submitted) {
+          if (key === correctKey) cls += " correct";
+          else if (selectedVal === key) cls += " wrong";
+        } else if (selectedVal === key) cls += " selected";
+        return `<button class="${cls}" ${attr}="${key}" ${state.submitted ? "disabled" : ""}><span class="opt-letter">${key}</span><span>${text}</span></button>`;
+      }
+
+      function chipHtml(attr, val, selectedVal, correctVal) {
+        let cls = "choice-chip";
+        if (state.submitted) {
+          if (val === correctVal) cls += " correct";
+          else if (selectedVal === val) cls += " wrong";
+        } else if (selectedVal === val) cls += " selected";
+        return `<button class="${cls}" ${attr}="${val}" ${state.submitted ? "disabled" : ""}>${val}</button>`;
+      }
+
+      // Solution SVG for Soru 2: g(x) = 4 - 2^(2x) on [-1, 2.2] with solid [0, 2] program interval
+      function drawSoru2SolutionSvg(svg) {
+        if (!svg) return;
+        svg.innerHTML = "";
+        const W = 360, H = 250;
+        const pad = { left: 42, right: 20, top: 22, bottom: 28 };
+        const xMin = -1.1, xMax = 2.3;
+        const yMin = -13.5, yMax = 5.5;
+        const mapX = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * (W - pad.left - pad.right);
+        const mapY = (y) => pad.top + ((yMax - y) / (yMax - yMin)) * (H - pad.top - pad.bottom);
+
+        const styles = getComputedStyle(document.body);
+        const axisCol = styles.getPropertyValue("--axis-color").trim() || "#1e293b";
+        const gridCol = styles.getPropertyValue("--grid-line").trim() || "#fce7f3";
+        const fCol = styles.getPropertyValue("--curve-f").trim() || "#e11d48";
+        const gCol = styles.getPropertyValue("--curve-g").trim() || "#0284c7";
+        const mutedCol = styles.getPropertyValue("--text-muted").trim() || "#881337";
+
+        // Grid
+        [-1, 0, 0.5, 1, 1.5, 2].forEach((x) => {
+          const gx = mapX(x);
+          svg.appendChild(svgEl("line", { x1: gx, y1: pad.top, x2: gx, y2: H - pad.bottom, stroke: gridCol, "stroke-width": "1" }));
+          if (x !== 0) svg.appendChild(svgEl("text", { x: gx, y: mapY(0) + 14, "text-anchor": "middle", fill: axisCol, "font-size": "9.5", "font-weight": "700" }, String(x).replace(".", ",").replace("-", "−")));
+        });
+        for (let y = -12; y <= 4; y += 2) {
+          const gy = mapY(y);
+          svg.appendChild(svgEl("line", { x1: pad.left, y1: gy, x2: W - pad.right, y2: gy, stroke: gridCol, "stroke-width": "1" }));
+          if (y % 4 === 0 && y !== 0) svg.appendChild(svgEl("text", { x: mapX(0) - 6, y: gy + 3.5, "text-anchor": "end", fill: axisCol, "font-size": "9.5", "font-weight": "700" }, String(y).replace("-", "−")));
+        }
+
+        // Axes
+        svg.appendChild(svgEl("line", { x1: pad.left, y1: mapY(0), x2: W - pad.right + 4, y2: mapY(0), stroke: axisCol, "stroke-width": "1.6" }));
+        svg.appendChild(svgEl("line", { x1: mapX(0), y1: pad.top - 4, x2: mapX(0), y2: H - pad.bottom, stroke: axisCol, "stroke-width": "1.6" }));
+        svg.appendChild(svgEl("text", { x: W - pad.right, y: mapY(0) - 5, "text-anchor": "end", fill: mutedCol, "font-size": "9.5", "font-weight": "700" }, "x (saat)"));
+
+        // Horizontal line y = 4
+        const y4 = mapY(4);
+        svg.appendChild(svgEl("line", { x1: pad.left, y1: y4, x2: W - pad.right, y2: y4, stroke: gCol, "stroke-width": "1.3", "stroke-dasharray": "4 4" }));
+        svg.appendChild(svgEl("text", { x: W - pad.right, y: y4 - 4, "text-anchor": "end", fill: gCol, "font-size": "9.5", "font-weight": "800" }, "y = 4"));
+
+        // Dashed extension on [-1, 0]
+        const buildPath = (a, b, steps) => {
+          let d = "";
+          for (let i = 0; i <= steps; i++) {
+            const x = a + (i / steps) * (b - a);
+            const y = 4 - Math.pow(2, 2 * x);
+            d += (i === 0 ? "M" : "L") + mapX(x).toFixed(1) + " " + mapY(y).toFixed(1) + " ";
+          }
+          return d;
+        };
+        svg.appendChild(svgEl("path", { d: buildPath(-1, 0, 30), fill: "none", stroke: mutedCol, "stroke-width": "2", "stroke-dasharray": "5 4" }));
+        // Solid program interval [0, 2]
+        svg.appendChild(svgEl("path", { d: buildPath(0, 2, 60), fill: "none", stroke: fCol, "stroke-width": "2.8" }));
+
+        // Marked points
+        [
+          { x: 0, y: 3, lbl: "(0; 3)", dx: 7, dy: 4 },
+          { x: 1, y: 0, lbl: "(1; 0)", dx: 7, dy: -6 },
+          { x: 2, y: -12, lbl: "(2; −12)", dx: -48, dy: 4 }
+        ].forEach((p) => {
+          const px = mapX(p.x), py = mapY(p.y);
+          svg.appendChild(svgEl("circle", { cx: px, cy: py, r: "4", fill: fCol, stroke: "#ffffff", "stroke-width": "1.4" }));
+          svg.appendChild(svgEl("text", { x: px + p.dx, y: py + p.dy, fill: fCol, "font-size": "9.5", "font-weight": "800" }, p.lbl));
+        });
+      }
+
+      // Page 1: Soru 1 (PDF Soru 9 · 16 Puan)
+      function renderPage1() {
+        const sc = state.submitted ? computeScores() : null;
+        const a = state.answers;
+        const inCls = (ok) => (state.submitted ? (ok ? "correct" : "wrong") : "");
+
+        const b1Opts = [
+          ["A", "k ve s aynı işaretliyse g nin sıfırı vardır."],
+          ["B", "k ve s zıt işaretliyse (k &middot; s &lt; 0) g nin sıfırı vardır."],
+          ["C", "s = 0 ise g nin sıfırı vardır."],
+          ["D", "k &gt; 0 ise g nin sıfırı vardır."]
+        ];
+        const b4Opts = [
+          ["A", "2<sup>x</sup> in görüntü kümesi pozitif gerçek sayıların tamamı olduğundan &minus;s/k &gt; 0 olan her değer bir x için elde edilir."],
+          ["B", "2<sup>x</sup> artan olduğundan her değer elde edilir."],
+          ["C", "k &ne; 0 olduğundan denklem her zaman çözülür."],
+          ["D", "2<sup>0</sup> = 1 olduğundan x = 0 çözümdür."]
+        ];
+        const c2Opts = [
+          ["A", "g(x) = 2<sup>x</sup> &minus; 4"],
+          ["B", "g(x) = 2<sup>x</sup> &minus; 16"],
+          ["C", "g(x) = 2<sup>x</sup> &minus; 1"],
+          ["D", "g(x) = 8 &minus; 2<sup>x</sup>"]
+        ];
+
+        quizBody.innerHTML = `
+          <div class="stimulus-card">
+            <div class="stimulus-split">
+              <div style="display:flex;flex-direction:column;gap:10px;">
+                <p class="story-text">Bir elektronik atölyesinde, ölçüm sisteminin 0 V’a verdiği tepki kontrol edilecektir. Bunun için pozitif ve negatif gerilim üretebilen, yazılımla kontrol edilen bir kaynak kullanılır. Yazılım, <span class="math">x</span> ayarına karşılık çıkış geriliminin volt cinsinden sayısal değerini aşağıdaki kuralla belirler.</p>
+                <div class="formula-highlight">g(x) = k &middot; 2<sup>x</sup> + s</div>
+                <p class="story-text">Burada <span class="math">x</span> sayısal ayar değeridir. <span class="math">k</span> ve <span class="math">s</span> gerçek sayılardır, <span class="math">k &ne; 0</span>’dır. Fonksiyonlar gerçek sayılarda tanımlıdır. Kaynak ve voltmetre ideal olarak ele alınır. Ayar değeri, modelde Şekil 1’deki aralıkta sürekli değişir.</p>
+              </div>
+              <div class="context-visual">
+                <svg viewBox="0 0 320 218" role="img" aria-label="Programlanabilir gerilim kaynağı ve doğru gerilim voltmetresi şeması">
+                  <text x="160" y="18" text-anchor="middle" fill="var(--primary-text)" font-size="12" font-weight="800">Programlanabilir gerilim kaynağı</text>
+                  <rect x="16" y="26" width="288" height="100" rx="10" fill="var(--surface-soft)" stroke="#475569" stroke-width="1.6"/>
+                  <!-- Screen box -->
+                  <rect x="30" y="40" width="122" height="36" rx="7" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+                  <text x="91" y="62" text-anchor="middle" fill="#14532d" font-size="12" font-weight="800">Seçilen ayar: x</text>
+                  <text x="91" y="96" text-anchor="middle" fill="var(--text)" font-size="12.5" font-weight="800">&minus;1 &le; x &le; 3</text>
+                  <!-- Rotary dial -->
+                  <circle cx="228" cy="78" r="24" fill="#cbd5e1" stroke="#475569" stroke-width="1.6"/>
+                  <circle cx="228" cy="78" r="18" fill="#64748b"/>
+                  <line x1="228" y1="78" x2="228" y2="62" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                  <text x="194" y="102" fill="var(--text)" font-size="10.5" font-weight="800">&minus;1</text>
+                  <text x="195" y="66" fill="var(--text)" font-size="10.5" font-weight="800">0</text>
+                  <text x="228" y="48" text-anchor="middle" fill="var(--text)" font-size="10.5" font-weight="800">1</text>
+                  <text x="259" y="66" fill="var(--text)" font-size="10.5" font-weight="800">2</text>
+                  <text x="258" y="102" fill="var(--text)" font-size="10.5" font-weight="800">3</text>
+                  <!-- Terminals OUT & COM -->
+                  <circle cx="82" cy="126" r="4.5" fill="#dc2626"/>
+                  <text x="92" y="140" fill="#dc2626" font-size="10.5" font-weight="800">OUT</text>
+                  <line x1="82" y1="130" x2="82" y2="156" stroke="#dc2626" stroke-width="2.2"/>
+                  <circle cx="242" cy="126" r="4.5" fill="#334155"/>
+                  <text x="252" y="140" fill="var(--text)" font-size="10.5" font-weight="800">COM</text>
+                  <line x1="242" y1="130" x2="242" y2="156" stroke="#334155" stroke-width="2.2"/>
+                  <!-- Voltmeter -->
+                  <rect x="42" y="156" width="236" height="48" rx="9" fill="#e2e8f0" stroke="#475569" stroke-width="1.6"/>
+                  <text x="64" y="185" fill="#dc2626" font-size="13" font-weight="900">V</text>
+                  <rect x="106" y="165" width="108" height="30" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.2"/>
+                  <text x="160" y="185" text-anchor="middle" fill="#14532d" font-size="12.5" font-weight="800" class="anim-pulse-soft">g(x) V</text>
+                  <text x="254" y="185" text-anchor="middle" fill="#334155" font-size="10.5" font-weight="800">COM</text>
+                </svg>
+                <div class="context-caption">Şekil 1. Kaynak ve doğru gerilim voltmetresi (şematik)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- a) -->
+          <section class="part-section">
+            <div class="part-header">
+              <div class="part-title">a) Tablo 1’deki fonksiyonların gerçek sayılardaki sıfırlarını seçiniz. Sıfırı olmayan fonksiyonlar için &ldquo;yoktur&rdquo; seçeneğini işaretleyiniz.</div>
+              <span class="q-points">${state.submitted ? `${sc.s1a} / 6 Puan` : "6 Puan"}</span>
+            </div>
+            <table class="data-table" aria-label="Tablo 1: Farklı k ve s değerleri için fonksiyonlar">
+              <thead>
+                <tr><th>k</th><th>s</th><th>g(x)</th><th>Fonksiyonun sıfırı</th></tr>
+              </thead>
+              <tbody>
+                ${Q1_ROWS.map((r, i) => {
+                  const selCls = state.submitted ? (sc.s1aRows[i] === 1 ? "correct" : "wrong") : "";
+                  return `
+                    <tr>
+                      <td>${r.k}</td>
+                      <td>${r.s}</td>
+                      <td>${r.rule}</td>
+                      <td>
+                        <select class="zero-select ${selCls}" data-q1a="${i}" ${state.submitted ? "disabled" : ""} aria-label="Satır ${i + 1} sıfırı">
+                          <option value="">Seçiniz</option>
+                          ${["yoktur", "0", "1", "2", "3", "4"].map((opt) => `<option value="${opt}" ${a.q1a[i] === opt ? "selected" : ""}>${opt}</option>`).join("")}
+                        </select>
+                        ${state.submitted && sc.s1aRows[i] === 0 ? `<div class="grade-tag bad">Doğru: ${r.ans}</div>` : ""}
+                      </td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </section>
+
+          <!-- b) -->
+          <section class="part-section">
+            <div class="part-header">
+              <div class="part-title">b) Tablodaki sonuçlardan hareketle g fonksiyonunun gerçek sayılarda bir sıfırının bulunması için k ve s değerlerinin işaretleri arasındaki ilişkiye yönelik varsayımı seçiniz. Varsayımın cebirsel gösterimindeki boşlukları doldurunuz.</div>
+              <span class="q-points">${state.submitted ? `${sc.s1b} / 6 Puan` : "6 Puan"}</span>
+            </div>
+
+            <div class="sub-block">
+              <div class="sub-block-title"><span>1. İşaret varsayımı</span><span class="q-points">2 Puan</span></div>
+              <div class="options-list">${b1Opts.map(([k, t]) => optHtml("data-q1b1", k, t, a.q1b1, "B")).join("")}</div>
+            </div>
+
+            <div class="two-col-parts">
+              <div class="sub-block">
+                <div class="sub-block-title"><span>2. g(x) = 0 &hArr; 2<sup>x</sup> = &hellip;</span><span class="q-points">1 Puan</span></div>
+                <div class="chip-group">
+                  ${["s/k", "−s/k", "−k/s", "k · s"].map((v) => chipHtml("data-q1b2", v, a.q1b2, "−s/k")).join("")}
+                </div>
+              </div>
+              <div class="sub-block">
+                <div class="sub-block-title"><span>3. 2<sup>x</sup> &gt; 0 olduğundan &minus;s/k &hellip; 0</span><span class="q-points">1 Puan</span></div>
+                <div class="chip-group">
+                  ${["<", "=", ">"].map((v) => chipHtml("data-q1b3", v, a.q1b3, ">")).join("")}
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-block">
+              <div class="sub-block-title"><span>4. Yeterlilik gerekçesi</span><span class="q-points">2 Puan</span></div>
+              <div class="options-list">${b4Opts.map(([k, t]) => optHtml("data-q1b4", k, t, a.q1b4, "A")).join("")}</div>
+            </div>
+          </section>
+
+          <!-- c) -->
+          <section class="part-section">
+            <div class="part-header">
+              <div class="part-title">c) Gerçek sayılarda bir sıfırı bulunan her g fonksiyonu için Şekil 1’deki cihazdan 0 V çıkış elde edilebilir mi? Kararınızı ve ayar aralığını dikkate alarak örnek fonksiyonu seçiniz.</div>
+              <span class="q-points">${state.submitted ? `${sc.s1c} / 4 Puan` : "4 Puan"}</span>
+            </div>
+
+            <div class="sub-block">
+              <div class="sub-block-title"><span>1. Karar</span><span class="q-points">1 Puan</span></div>
+              <div class="chip-group">
+                ${chipHtml("data-q1c1", "Elde edilebilir", a.q1c1, "Her zaman elde edilemez")}
+                ${chipHtml("data-q1c1", "Her zaman elde edilemez", a.q1c1, "Her zaman elde edilemez")}
+              </div>
+            </div>
+
+            <div class="sub-block">
+              <div class="sub-block-title"><span>2. Sıfırı ayar aralığının dışında kalan örnek fonksiyon</span><span class="q-points">2 Puan</span></div>
+              <div class="options-grid-2">${c2Opts.map(([k, t]) => optHtml("data-q1c2", k, t, a.q1c2, "B")).join("")}</div>
+            </div>
+
+            <div class="sub-block">
+              <div class="sub-block-title"><span>3. Cihazda 0 V çıkış için ayar aralığı koşulu</span><span class="q-points">1 Puan</span></div>
+              <div class="num-row">
+                <span>0,5 &le; &minus;s/k &le;</span>
+                <input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s1c3 === 1)}" id="inQ1c3" value="${escAttr(a.q1c3)}" placeholder="üst sınır" ${state.submitted ? "disabled" : ""} aria-label="Ayar aralığı üst sınırı" />
+              </div>
+              ${state.submitted ? `<div class="grade-tag ${sc.s1c3 === 1 ? "ok" : "bad"}">${sc.s1c3 === 1 ? "✓ Doğru (+1 Puan)" : "✕ Doğru yanıt: 8"}</div>` : ""}
+            </div>
+          </section>
+
+          ${state.submitted ? `
+            <div class="solution-box">
+              <h4>1. Sorunun Çözümü · Gerçek Sayılardaki Sıfır ve Cihazın Ayar Aralığı (${sc.s1} / 16 Puan)</h4>
+              <p><strong>a)</strong> 2<sup>x</sup> &gt; 0 olduğundan 2<sup>x</sup> + 4, 2<sup>x</sup>, &minus;2 &middot; 2<sup>x</sup> ve &minus;(2<sup>x</sup>) &minus; 4 fonksiyonlarının sıfırı <strong>yoktur</strong>. 2 &middot; 2<sup>x</sup> &minus; 8 = 0 &rArr; 2<sup>x</sup> = 4 &rArr; <strong>x = 2</strong>; 2 &minus; 2<sup>x</sup> = 0 &rArr; 2<sup>x</sup> = 2 &rArr; <strong>x = 1</strong> bulunur.</p>
+              <p style="margin-top:6px;"><strong>b)</strong> g(x) = 0 &hArr; 2<sup>x</sup> = <strong>&minus;s/k</strong>. 2<sup>x</sup> &gt; 0 olduğundan <strong>&minus;s/k &gt; 0</strong>, yani <strong>k &middot; s &lt; 0</strong> (zıt işaretli, <strong>B</strong>) gereklidir. 2<sup>x</sup> in görüntü kümesi (0, &infin;) olduğundan &minus;s/k &gt; 0 olan her değer bir gerçek x için elde edilir (<strong>A</strong>).</p>
+              <p style="margin-top:6px;"><strong>c)</strong> <strong>Her zaman elde edilemez.</strong> Örneğin <strong>g(x) = 2<sup>x</sup> &minus; 16</strong> (B) için sıfır x = 4 tür ancak 4 &notin; [&minus;1, 3]. Ayar aralığında 2<sup>x</sup> &isin; [0,5; 8] olduğundan cihazda 0 V için koşul 0,5 &le; &minus;s/k &le; <strong>8</strong> olur.</p>
+            </div>
+          ` : ""}
+        `;
+
+        quizBody.querySelectorAll("[data-q1a]").forEach((sel) => {
+          sel.addEventListener("change", () => { a.q1a[Number(sel.dataset.q1a)] = sel.value; renderPageTabs(); });
+        });
+        quizBody.querySelectorAll("[data-q1b1]").forEach((b) => b.addEventListener("click", () => { a.q1b1 = b.dataset.q1b1; render(); }));
+        quizBody.querySelectorAll("[data-q1b2]").forEach((b) => b.addEventListener("click", () => { a.q1b2 = b.dataset.q1b2; render(); }));
+        quizBody.querySelectorAll("[data-q1b3]").forEach((b) => b.addEventListener("click", () => { a.q1b3 = b.dataset.q1b3; render(); }));
+        quizBody.querySelectorAll("[data-q1b4]").forEach((b) => b.addEventListener("click", () => { a.q1b4 = b.dataset.q1b4; render(); }));
+        quizBody.querySelectorAll("[data-q1c1]").forEach((b) => b.addEventListener("click", () => { a.q1c1 = b.dataset.q1c1; render(); }));
+        quizBody.querySelectorAll("[data-q1c2]").forEach((b) => b.addEventListener("click", () => { a.q1c2 = b.dataset.q1c2; render(); }));
+        bindInputs([["inQ1c3", "q1c3"]]);
+      }
+
+      // Page 2: Soru 2 (PDF Soru 10 · 14 Puan)
+      function renderPage2() {
+        const sc = state.submitted ? computeScores() : null;
+        const a = state.answers;
+        const inCls = (ok) => (state.submitted ? (ok ? "correct" : "wrong") : "");
+
+        const a2Opts = [
+          ["A", "Apsisleri 1/2 ile çarpma, x eksenine göre simetri, 4 birim yukarı öteleme (bu sırayla)"],
+          ["B", "Apsisleri 2 ile çarpma, x eksenine göre simetri, 4 birim yukarı öteleme"],
+          ["C", "Apsisleri 1/2 ile çarpma, y eksenine göre simetri, 4 birim yukarı öteleme"],
+          ["D", "4 birim yukarı öteleme, x eksenine göre simetri, apsisleri 1/2 ile çarpma (bu sırayla)"]
+        ];
+        const b4Opts = [
+          ["A", "0 &le; x<sub>1</sub> &lt; x<sub>2</sub> &le; 2 için 2<sup>2x<sub>1</sub></sup> &lt; 2<sup>2x<sub>2</sub></sup>; &minus;1 ile çarpma eşitsizliğin yönünü değiştirir, 4 eklemek değiştirmez; g(x<sub>1</sub>) &gt; g(x<sub>2</sub>)."],
+          ["B", "Taban 2 &gt; 1 olduğundan g artandır."],
+          ["C", "g(0) &gt; g(1) olduğundan g bütün aralıkta azalandır."],
+          ["D", "k = &minus;1 olduğundan g sabittir."]
+        ];
+        const b5Opts = [
+          ["A", "Programda yalnız [0, 2] süre aralığı kullanıldığından g nin bu aralıktaki değerleri [&minus;12, 3] olur."],
+          ["B", "g nin gerçek sayılardaki görüntü kümesi de [&minus;12, 3] tür."],
+          ["C", "Program sırasında sıcaklık 4 &deg;C ye ulaşır."],
+          ["D", "g gerçek sayılarda tanımlı değildir."]
+        ];
+
+        quizBody.innerHTML = `
+          <div class="stimulus-card">
+            <div class="stimulus-split">
+              <div style="display:flex;flex-direction:column;gap:9px;">
+                <p class="story-text">Bir araştırma ekibi, plastik ambalaj örneklerinin soğutma sonrasında yüzeylerinde çatlak bulunup bulunmadığını inceleyecektir. Farklı soğutma programlarını karşılaştırmak için Şekil 1’deki sıcaklık test kabininde bir ön çalışma planlanmıştır. Program sırasında <span class="math">x</span> başlangıçtan itibaren geçen sürenin saat cinsinden, <span class="math">g(x)</span> ise hedef sıcaklığın &deg;C cinsinden sayısal değeridir.</p>
+                <div class="formula-highlight">g(x) = k &middot; f(mx) + s,&nbsp;&nbsp;&nbsp;f(x) = 2<sup>x</sup></div>
+                <p class="story-text"><span class="math">k, m, s</span> gerçek sayılardır; <span class="math">k &ne; 0</span> ve <span class="math">m &ne; 0</span>’dır. <span class="math">g</span> fonksiyonunun tanım kümesi gerçek sayılar, görüntü kümesi <span class="math">(&minus;&infin;, 4)</span> aralığıdır.</p>
+              </div>
+              <div class="context-visual">
+                <svg viewBox="0 0 330 205" role="img" aria-label="Sıcaklık test kabini ve soğutma programı tablosu">
+                  <!-- Test Chamber -->
+                  <text x="82" y="18" text-anchor="middle" fill="var(--primary-text)" font-size="11.5" font-weight="800">Sıcaklık test kabini</text>
+                  <rect x="20" y="26" width="124" height="142" rx="10" fill="#cbd5e1" stroke="#475569" stroke-width="1.6"/>
+                  <rect x="34" y="42" width="84" height="92" rx="5" fill="#e0f2fe" stroke="#334155" stroke-width="2.2"/>
+                  <!-- 3 Plastic packaging samples -->
+                  ${[44, 67, 90].map((px) => `
+                    <polygon points="${px},86 ${px + 18},86 ${px + 15},120 ${px + 3},120" fill="#ffffff" stroke="#475569" stroke-width="1.3"/>
+                  `).join("")}
+                  <rect x="124" y="64" width="6" height="44" rx="3" fill="#475569"/>
+                  <rect x="38" y="146" width="88" height="22" rx="5" fill="#475569"/>
+                  <text x="82" y="161" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="800">PROGRAM</text>
+                  <text x="82" y="188" text-anchor="middle" fill="var(--text-muted)" font-size="10" font-weight="700">Plastik ambalaj örnekleri</text>
+
+                  <!-- Schedule Card -->
+                  <rect x="160" y="26" width="156" height="148" rx="10" fill="var(--surface-soft)" stroke="#475569" stroke-width="1.5"/>
+                  <text x="238" y="46" text-anchor="middle" fill="var(--primary-text)" font-size="11.5" font-weight="800">Soğutma programı</text>
+                  <rect x="170" y="56" width="136" height="30" fill="#fef3c7" stroke="#d97706" stroke-width="1"/>
+                  <line x1="238" y1="56" x2="238" y2="142" stroke="#d97706" stroke-width="1"/>
+                  <text x="204" y="69" text-anchor="middle" fill="#78350f" font-size="9.5" font-weight="800">Geçen süre</text>
+                  <text x="204" y="81" text-anchor="middle" fill="#78350f" font-size="9" font-weight="700">(saat)</text>
+                  <text x="272" y="69" text-anchor="middle" fill="#78350f" font-size="9.5" font-weight="800">Hedef sıcaklık</text>
+                  <text x="272" y="81" text-anchor="middle" fill="#78350f" font-size="9" font-weight="700">(°C)</text>
+                  <rect x="170" y="86" width="136" height="28" fill="#ffffff" stroke="#d97706" stroke-width="0.9"/>
+                  <line x1="238" y1="86" x2="238" y2="142" stroke="#d97706" stroke-width="0.9"/>
+                  <text x="204" y="104" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="800">0</text>
+                  <text x="272" y="104" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="800">3</text>
+                  <rect x="170" y="114" width="136" height="28" fill="#ffffff" stroke="#d97706" stroke-width="0.9"/>
+                  <line x1="238" y1="114" x2="238" y2="142" stroke="#d97706" stroke-width="0.9"/>
+                  <text x="204" y="132" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="800">1</text>
+                  <text x="272" y="132" text-anchor="middle" fill="#1e293b" font-size="11" font-weight="800">0</text>
+                  <text x="238" y="162" text-anchor="middle" fill="var(--primary-text)" font-size="11" font-weight="800">Program süresi: 2 saat</text>
+                </svg>
+                <div class="context-caption">Şekil 1. Sıcaklık test kabini ve hedef sıcaklık programı (şematik)</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- a) -->
+          <section class="part-section">
+            <div class="part-header">
+              <div class="part-title">a) g fonksiyonunun kuralındaki k, m ve s değerlerini yazınız. f grafiğinden g grafiğini elde etmek için uygulanabilecek dönüşümleri seçiniz.</div>
+              <span class="q-points">${state.submitted ? `${sc.s2a} / 6 Puan` : "6 Puan"}</span>
+            </div>
+
+            <div class="three-col-parts">
+              <div class="sub-block">
+                <div class="sub-block-title"><span>k değeri</span><span class="q-points">1 Puan</span></div>
+                <div class="num-row"><span>k =</span><input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2ak === 1)}" id="inQ2ak" value="${escAttr(a.q2a_k)}" placeholder="k" ${state.submitted ? "disabled" : ""} aria-label="k değeri" /></div>
+                ${state.submitted ? `<div class="grade-tag ${sc.s2ak === 1 ? "ok" : "bad"}">${sc.s2ak === 1 ? "✓ (+1)" : "✕ Doğru: −1"}</div>` : ""}
+              </div>
+              <div class="sub-block">
+                <div class="sub-block-title"><span>m değeri</span><span class="q-points">1 Puan</span></div>
+                <div class="num-row"><span>m =</span><input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2am === 1)}" id="inQ2am" value="${escAttr(a.q2a_m)}" placeholder="m" ${state.submitted ? "disabled" : ""} aria-label="m değeri" /></div>
+                ${state.submitted ? `<div class="grade-tag ${sc.s2am === 1 ? "ok" : "bad"}">${sc.s2am === 1 ? "✓ (+1)" : "✕ Doğru: 2"}</div>` : ""}
+              </div>
+              <div class="sub-block">
+                <div class="sub-block-title"><span>s değeri</span><span class="q-points">1 Puan</span></div>
+                <div class="num-row"><span>s =</span><input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2as === 1)}" id="inQ2as" value="${escAttr(a.q2a_s)}" placeholder="s" ${state.submitted ? "disabled" : ""} aria-label="s değeri" /></div>
+                ${state.submitted ? `<div class="grade-tag ${sc.s2as === 1 ? "ok" : "bad"}">${sc.s2as === 1 ? "✓ (+1)" : "✕ Doğru: 4"}</div>` : ""}
+              </div>
+            </div>
+
+            <div class="sub-block">
+              <div class="sub-block-title"><span>f grafiğinden g grafiğine geçiş dönüşümleri</span><span class="q-points">3 Puan</span></div>
+              <div class="options-list">${a2Opts.map(([k, t]) => optHtml("data-q2a2", k, t, a.q2a2, "A")).join("")}</div>
+            </div>
+          </section>
+
+          <!-- b) -->
+          <section class="part-section">
+            <div class="part-header">
+              <div class="part-title">b) Program süresince g(0,5), g(1,5) ve g(2) değerlerini yazınız; hedef sıcaklık aralığını belirtiniz. Hedef sıcaklığın artan mı, azalan mı olduğunu, gerekçesini ve bu aralığın gerçek sayılardaki görüntü kümesinden neden farklı olduğunu seçiniz.</div>
+              <span class="q-points">${state.submitted ? `${sc.s2b} / 8 Puan` : "8 Puan"}</span>
+            </div>
+
+            <div class="three-col-parts">
+              <div class="sub-block">
+                <div class="sub-block-title"><span>g(0,5)</span><span class="q-points">1 Puan</span></div>
+                <div class="num-row"><span>g(0,5) =</span><input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2b05 === 1)}" id="inQ2b05" value="${escAttr(a.q2b_05)}" placeholder="°C" ${state.submitted ? "disabled" : ""} aria-label="g(0,5)" /></div>
+                ${state.submitted ? `<div class="grade-tag ${sc.s2b05 === 1 ? "ok" : "bad"}">${sc.s2b05 === 1 ? "✓ (+1)" : "✕ Doğru: 2"}</div>` : ""}
+              </div>
+              <div class="sub-block">
+                <div class="sub-block-title"><span>g(1,5)</span><span class="q-points">1 Puan</span></div>
+                <div class="num-row"><span>g(1,5) =</span><input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2b15 === 1)}" id="inQ2b15" value="${escAttr(a.q2b_15)}" placeholder="°C" ${state.submitted ? "disabled" : ""} aria-label="g(1,5)" /></div>
+                ${state.submitted ? `<div class="grade-tag ${sc.s2b15 === 1 ? "ok" : "bad"}">${sc.s2b15 === 1 ? "✓ (+1)" : "✕ Doğru: −4"}</div>` : ""}
+              </div>
+              <div class="sub-block">
+                <div class="sub-block-title"><span>g(2)</span><span class="q-points">1 Puan</span></div>
+                <div class="num-row"><span>g(2) =</span><input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2b2v === 1)}" id="inQ2b2v" value="${escAttr(a.q2b_2)}" placeholder="°C" ${state.submitted ? "disabled" : ""} aria-label="g(2)" /></div>
+                ${state.submitted ? `<div class="grade-tag ${sc.s2b2v === 1 ? "ok" : "bad"}">${sc.s2b2v === 1 ? "✓ (+1)" : "✕ Doğru: −12"}</div>` : ""}
+              </div>
+            </div>
+
+            <div class="two-col-parts">
+              <div class="sub-block">
+                <div class="sub-block-title"><span>Hedef sıcaklık aralığı [en düşük ; en yüksek]</span><span class="q-points">2 Puan</span></div>
+                <div class="num-row">
+                  <span>[</span>
+                  <input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2bmin === 1)}" id="inQ2bmin" value="${escAttr(a.q2b_min)}" placeholder="alt" ${state.submitted ? "disabled" : ""} aria-label="En düşük sıcaklık" />
+                  <span>;</span>
+                  <input type="text" inputmode="text" class="num-input ${inCls(sc && sc.s2bmax === 1)}" id="inQ2bmax" value="${escAttr(a.q2b_max)}" placeholder="üst" ${state.submitted ? "disabled" : ""} aria-label="En yüksek sıcaklık" />
+                  <span>]</span>
+                </div>
+                ${state.submitted ? `<div class="grade-tag ${sc.s2bmin + sc.s2bmax === 2 ? "ok" : "bad"}">${sc.s2bmin + sc.s2bmax === 2 ? "✓ Doğru (+2)" : "✕ Doğru: [−12 ; 3]"}</div>` : ""}
+              </div>
+              <div class="sub-block">
+                <div class="sub-block-title"><span>Hedef sıcaklığın değişimi</span><span class="q-points">1 Puan</span></div>
+                <div class="chip-group">
+                  ${chipHtml("data-q2b3", "Artan", a.q2b3, "Azalan")}
+                  ${chipHtml("data-q2b3", "Azalan", a.q2b3, "Azalan")}
+                </div>
+              </div>
+            </div>
+
+            <div class="sub-block">
+              <div class="sub-block-title"><span>Artanlık / azalanlık gerekçesi</span><span class="q-points">1 Puan</span></div>
+              <div class="options-list">${b4Opts.map(([k, t]) => optHtml("data-q2b4", k, t, a.q2b4, "A")).join("")}</div>
+            </div>
+
+            <div class="sub-block">
+              <div class="sub-block-title"><span>Görüntü kümesi farkının nedeni</span><span class="q-points">1 Puan</span></div>
+              <div class="options-list">${b5Opts.map(([k, t]) => optHtml("data-q2b5", k, t, a.q2b5, "A")).join("")}</div>
+            </div>
+          </section>
+
+          ${state.submitted ? `
+            <div class="solution-box">
+              <h4>2. Sorunun Çözümü · Model Kuralı, Dönüşümler ve Program Aralığı (${sc.s2} / 14 Puan)</h4>
+              <div class="sol-grid">
+                <div>
+                  <p><strong>a)</strong> Görüntü kümesi (&minus;&infin;, 4) olduğundan k &lt; 0 ve <strong>s = 4</strong> tür. g(0) = k + 4 = 3 &rArr; <strong>k = &minus;1</strong>; g(1) = &minus;2<sup>m</sup> + 4 = 0 &rArr; 2<sup>m</sup> = 4 &rArr; <strong>m = 2</strong> bulunur. Böylece g(x) = 4 &minus; 2<sup>2x</sup> olur. f(x) = 2<sup>x</sup> grafiğinden g ye geçmek için sırasıyla apsisler 1/2 ile çarpılır, x eksenine göre simetri alınır ve 4 birim yukarı ötelenir (<strong>A</strong>).</p>
+                  <p style="margin-top:6px;"><strong>b)</strong> <strong>g(0,5) = 2</strong>, <strong>g(1,5) = &minus;4</strong>, <strong>g(2) = &minus;12</strong> olur. Program [0, 2] aralığında olduğundan hedef sıcaklık aralığı <strong>[&minus;12, 3]</strong> tür ve fonksiyon <strong>azalandır</strong> (<strong>A</strong>). Gerçek sayılardaki görüntü kümesi (&minus;&infin;, 4) iken program yalnız [0, 2] aralığını kullandığı için değerler [&minus;12, 3] ile sınırlıdır (<strong>A</strong>).</p>
+                </div>
+                <div class="sol-svg-card">
+                  <svg id="solSvg2" class="sol-svg" viewBox="0 0 360 250" role="img" aria-label="g(x) = 4 - 2^(2x) program grafiği"></svg>
+                </div>
+              </div>
+            </div>
+          ` : ""}
+        `;
+
+        if (state.submitted) drawSoru2SolutionSvg(document.getElementById("solSvg2"));
+
+        quizBody.querySelectorAll("[data-q2a2]").forEach((b) => b.addEventListener("click", () => { a.q2a2 = b.dataset.q2a2; render(); }));
+        quizBody.querySelectorAll("[data-q2b3]").forEach((b) => b.addEventListener("click", () => { a.q2b3 = b.dataset.q2b3; render(); }));
+        quizBody.querySelectorAll("[data-q2b4]").forEach((b) => b.addEventListener("click", () => { a.q2b4 = b.dataset.q2b4; render(); }));
+        quizBody.querySelectorAll("[data-q2b5]").forEach((b) => b.addEventListener("click", () => { a.q2b5 = b.dataset.q2b5; render(); }));
+        bindInputs([
+          ["inQ2ak", "q2a_k"], ["inQ2am", "q2a_m"], ["inQ2as", "q2a_s"],
+          ["inQ2b05", "q2b_05"], ["inQ2b15", "q2b_15"], ["inQ2b2v", "q2b_2"],
+          ["inQ2bmin", "q2b_min"], ["inQ2bmax", "q2b_max"]
+        ]);
+      }
+
+      // Summary Page
+      function renderSummary() {
+        const sc = computeScores();
+        const pct = Math.round((sc.total / 30) * 100);
+        const msg = sc.total >= 25
+          ? "Mükemmel! Üstel fonksiyonları yeni durumlara uygulama ve değerlendirme basamağını başarıyla tamamladın."
+          : sc.total >= 15
+          ? "İyi gidiyorsun! Aşağıdaki kartlara tıklayarak her sorunun ayrıntılı çözümünü inceleyebilirsin."
+          : "Üstel modelleme, dönüşüm ve tanım/görüntü kümesi ilişkilerini pekiştirmek için çözümleri inceleyebilirsin.";
+        const clsFor = (got, max) => (got === max ? "ok" : got > 0 ? "part" : "zero");
+
+        quizBody.innerHTML = `
+          <div class="result-banner">
+            <div>
+              <div style="font-size:0.84rem;font-weight:700;opacity:0.9;">5. BASAMAK DEĞERLENDİRME SONUCU</div>
+              <div class="result-score-big">${sc.total} / 30 Puan</div>
+              <div style="font-size:0.92rem;margin-top:4px;opacity:0.95;">${msg}</div>
+            </div>
+            <div style="font-size:1.75rem;font-weight:900;background:rgba(255,255,255,0.18);padding:12px 18px;border-radius:12px;">%${pct}</div>
+          </div>
+
+          <div class="result-breakdown">
+            <div class="rb-card" data-jump="0"><div class="rb-label">Soru 1 · a)</div><div class="rb-pts ${clsFor(sc.s1a, 6)}">${sc.s1a} / 6</div></div>
+            <div class="rb-card" data-jump="0"><div class="rb-label">Soru 1 · b)</div><div class="rb-pts ${clsFor(sc.s1b, 6)}">${sc.s1b} / 6</div></div>
+            <div class="rb-card" data-jump="0"><div class="rb-label">Soru 1 · c)</div><div class="rb-pts ${clsFor(sc.s1c, 4)}">${sc.s1c} / 4</div></div>
+            <div class="rb-card" data-jump="1"><div class="rb-label">Soru 2 · a)</div><div class="rb-pts ${clsFor(sc.s2a, 6)}">${sc.s2a} / 6</div></div>
+            <div class="rb-card" data-jump="1"><div class="rb-label">Soru 2 · b)</div><div class="rb-pts ${clsFor(sc.s2b, 8)}">${sc.s2b} / 8</div></div>
+          </div>
+
+          <div class="q-subnote">Üstteki <strong>Soru 1</strong> veya <strong>Soru 2</strong> sekmelerine tıklayarak yanıtlarınızı ve ayrıntılı çözümleri inceleyebilirsiniz.</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn btn-primary" id="reviewQ1Btn">Soru 1 Çözümü</button>
+            <button class="btn btn-primary" id="reviewQ2Btn">Soru 2 Çözümü</button>
+          </div>
+        `;
+
+        quizBody.querySelectorAll("[data-jump]").forEach((c) => c.addEventListener("click", () => goToPage(Number(c.dataset.jump))));
+        document.getElementById("reviewQ1Btn").addEventListener("click", () => goToPage(0));
+        document.getElementById("reviewQ2Btn").addEventListener("click", () => goToPage(1));
+      }
+
+      function completeAndSubmit() {
+        confirmModal.classList.remove("open");
+        state.submitted = true;
+        goToPage(2);
+        const sc = computeScores();
+        if (window.MEBI_SCORM && typeof window.MEBI_SCORM.sendFinalResultOnce === "function") {
+          window.MEBI_SCORM.sendFinalResultOnce(sc.total, sc);
+        }
+      }
+
+      function finishQuiz() {
+        if (state.submitted) { goToPage(2); return; }
+        const missing = [];
+        if (!isPageAnswered(0)) missing.push("Soru 1");
+        if (!isPageAnswered(1)) missing.push("Soru 2");
+        if (missing.length > 0) {
+          confirmMsg.textContent = `Henüz tamamlanmamış kısımlar var (${missing.join(", ")}). Yine de değerlendirmeyi bitirmek istiyor musunuz?`;
+          confirmModal.classList.add("open");
+          return;
+        }
+        completeAndSubmit();
+      }
+
+      function render() {
+        renderPageTabs();
+        if (state.page === 2) {
+          qBadge.textContent = "Sonuç Özeti";
+          qPoints.textContent = `${computeScores().total} / 30 Puan`;
+          prevBtn.disabled = false;
+          nextBtn.style.display = "none";
+          finishBtn.style.display = "none";
+          renderSummary();
+          return;
+        }
+        if (state.page === 0) {
+          qBadge.textContent = "Soru 1";
+          qPoints.textContent = "16 Puan";
+          prevBtn.disabled = true;
+          nextBtn.style.display = "inline-flex";
+          nextBtn.textContent = "Soru 2 ➔";
+          finishBtn.style.display = state.submitted ? "inline-flex" : "none";
+          finishBtn.textContent = "Sonuç Özeti";
+          renderPage1();
+        } else {
+          qBadge.textContent = "Soru 2";
+          qPoints.textContent = "14 Puan";
+          prevBtn.disabled = false;
+          nextBtn.style.display = "none";
+          finishBtn.style.display = "inline-flex";
+          finishBtn.textContent = state.submitted ? "Sonuç Özeti" : "Değerlendirmeyi Bitir";
+          renderPage2();
+        }
+      }
+
+      prevBtn.addEventListener("click", () => { if (state.page > 0) goToPage(state.page - 1); });
+      nextBtn.addEventListener("click", () => { if (state.page === 0) goToPage(1); });
+      finishBtn.addEventListener("click", finishQuiz);
+
+      const themeBtn = document.getElementById("themeBtn");
+      const modalThemeBtn = document.getElementById("modalThemeBtn");
+      const okHelpBtn = document.getElementById("okHelpBtn");
+      let hasStarted = false;
+
+      function toggleTheme() {
+        state.dark = !state.dark;
+        document.body.classList.toggle("dark", state.dark);
+        const icon = state.dark ? "☀️" : "🌙";
+        themeBtn.textContent = icon;
+        if (modalThemeBtn) modalThemeBtn.textContent = icon;
+        if (state.page === 1 && state.submitted) drawSoru2SolutionSvg(document.getElementById("solSvg2"));
+      }
+      themeBtn.addEventListener("click", toggleTheme);
+      if (modalThemeBtn) modalThemeBtn.addEventListener("click", toggleTheme);
+      document.getElementById("helpBtn").addEventListener("click", () => {
+        okHelpBtn.textContent = hasStarted ? "Devam Et" : "Başlayınız";
+        helpModal.classList.add("open");
+      });
+      okHelpBtn.addEventListener("click", () => { hasStarted = true; helpModal.classList.remove("open"); });
+      helpModal.addEventListener("click", (e) => { if (e.target === helpModal && hasStarted) helpModal.classList.remove("open"); });
+      confirmCancelBtn.addEventListener("click", () => confirmModal.classList.remove("open"));
+      confirmOkBtn.addEventListener("click", completeAndSubmit);
+      confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) confirmModal.classList.remove("open"); });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
