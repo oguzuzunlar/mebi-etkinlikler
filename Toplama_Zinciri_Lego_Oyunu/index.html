@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kutu–Parça 3D LEGO Oyunu | Toplama Zincirlerinde Dal Budama</title>
+  <title>3D LEGO Toplama Zinciri Oyunu | En Az Hamlede Hedefe Ulaş</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -50,7 +50,6 @@
       flex-direction: column;
     }
 
-    /* Header */
     header {
       display: flex;
       align-items: center;
@@ -61,283 +60,222 @@
       z-index: 10;
       gap: 12px;
     }
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
+    .brand { display: flex; align-items: center; gap: 10px; }
     .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      width: 34px; height: 34px; border-radius: 9px;
       background: linear-gradient(135deg, #2563eb, #1e3a8a);
-      color: #fff;
-      font-weight: 800;
-      display: grid;
-      place-items: center;
-      font-size: 16px;
-      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
+      color: #fff; font-weight: 800; display: grid; place-items: center;
+      font-size: 14px; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.35);
     }
     .brand h1 { font-size: 16px; font-weight: 700; line-height: 1.2; }
     .brand p { font-size: 12px; color: var(--muted); }
     .hdr-actions { display: flex; gap: 8px; align-items: center; }
 
     button {
-      font-family: inherit;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 600;
+      font-family: inherit; cursor: pointer;
+      border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+      border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600;
       transition: all 0.15s ease;
     }
     button:hover { filter: brightness(0.96); transform: translateY(-1px); }
     button:active { transform: translateY(0); }
-    button.primary {
-      background: var(--primary);
-      color: #fff;
-      border-color: transparent;
-    }
+    button.primary { background: var(--primary); color: #fff; border-color: transparent; }
     button.primary:hover { background: var(--primary-hover); }
-    button.danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border-color: var(--danger);
-    }
-    button.success {
-      background: var(--success-bg);
-      color: var(--success);
-      border-color: var(--success);
-    }
-    button.amber {
-      background: var(--amber-bg);
-      color: var(--amber);
-      border-color: var(--amber);
-    }
+    button.danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+    button.success { background: var(--success-bg); color: var(--success); border-color: var(--success); }
+    button.amber { background: var(--amber-bg); color: var(--amber); border-color: var(--amber); }
     button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
 
-    /* Main split layout */
     .main {
       flex: 1;
       display: grid;
-      grid-template-columns: 350px 1fr;
+      grid-template-columns: 365px 1fr;
       min-height: 0;
     }
 
-    /* Left control panel */
     .sidebar {
       background: var(--panel);
       border-right: 1px solid var(--border);
-      padding: 14px;
+      padding: 13px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
     .card {
       background: var(--panel-2);
       border: 1px solid var(--border);
       border-radius: 12px;
-      padding: 12px;
+      padding: 11px;
     }
     .card-title {
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      font-weight: 700;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+      font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--muted); font-weight: 700; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
     }
 
-    /* Mission selector */
-    .missions {
+    .levels {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(3, 1fr);
       gap: 6px;
     }
-    .mission-btn {
-      text-align: left;
-      padding: 8px 10px;
-      border-radius: 9px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12.5px;
+    .lvl-btn {
+      padding: 7px 6px; font-size: 12px; text-align: center; border-radius: 9px;
     }
-    .mission-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: transparent;
+    .lvl-btn small { display: block; font-size: 10px; opacity: 0.8; font-weight: 600; }
+    .lvl-btn.active { background: var(--primary); color: #fff; border-color: transparent; }
+
+    .custom-row {
+      display: flex; gap: 6px; margin-top: 7px;
     }
-    .mission-btn .tag {
-      font-size: 11px;
-      padding: 2px 7px;
-      border-radius: 99px;
-      background: rgba(255, 255, 255, 0.18);
-      font-weight: 700;
-    }
-    .mission-btn:not(.active) .tag {
-      background: var(--border);
-      color: var(--text);
+    .custom-row input {
+      flex: 1; padding: 6px 9px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--panel); color: var(--text);
+      font-size: 13px; font-weight: 600;
     }
 
-    /* Status meters */
     .stats-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-top: 4px;
+      gap: 7px;
     }
     .stat-box {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 6px;
-      text-align: center;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 5px; text-align: center;
     }
-    .stat-box .lbl { font-size: 11px; color: var(--muted); }
-    .stat-box .val { font-size: 18px; font-weight: 800; margin-top: 2px; }
+    .stat-box .lbl { font-size: 10.5px; color: var(--muted); }
+    .stat-box .val { font-size: 17px; font-weight: 800; margin-top: 2px; }
     .stat-box.ok .val { color: var(--success); }
     .stat-box.over .val { color: var(--danger); }
     .stat-box.warn .val { color: var(--amber); }
 
-    /* LEGO brick palette */
-    .brick-palette {
+    /* Combine workbench */
+    .combine-box {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .lego-btn {
-      flex: 1 1 58px;
-      padding: 10px 6px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
       border-radius: 10px;
-      color: #fff;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+    }
+    .slot {
+      flex: 1;
+      text-align: center;
+      padding: 7px 4px;
+      border-radius: 8px;
+      border: 2px dashed var(--border);
       font-size: 15px;
       font-weight: 800;
-      border: none;
-      box-shadow: inset 0 3px 0 rgba(255,255,255,0.28), 0 3px 8px rgba(0,0,0,0.18);
-      position: relative;
+      cursor: pointer;
+      min-height: 36px;
+      display: grid;
+      place-items: center;
     }
-    .lego-btn small {
-      display: block;
-      font-size: 10px;
-      font-weight: 600;
-      opacity: 0.9;
+    .slot.filled {
+      border-style: solid;
+      border-color: var(--primary);
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--primary);
+    }
+    .slot.result {
+      border-style: solid;
+      border-color: var(--success);
+      background: var(--success-bg);
+      color: var(--success);
+      cursor: default;
+    }
+    .op-sym { font-size: 16px; font-weight: 800; color: var(--muted); }
+
+    /* Chain pieces palette */
+    .pieces-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .piece-btn {
+      min-width: 52px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      color: #fff;
+      font-size: 14px;
+      font-weight: 800;
+      border: 2px solid transparent;
+      box-shadow: inset 0 3px 0 rgba(255,255,255,0.28), 0 2px 6px rgba(0,0,0,0.16);
+    }
+    .piece-btn.selected {
+      border-color: #facc15;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45);
     }
 
     .action-row {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 8px;
+      gap: 7px;
       margin-top: 8px;
-    }
-    .decision-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 6px;
     }
 
     .feedback {
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 12.5px;
-      line-height: 1.45;
-      border: 1px solid var(--border);
-      background: var(--panel);
+      border-radius: 10px; padding: 9px 11px;
+      font-size: 12.5px; line-height: 1.45;
+      border: 1px solid var(--border); background: var(--panel);
     }
-    .feedback.ok { background: var(--success-bg); border-color: var(--success); color: var(--text); }
-    .feedback.err { background: var(--danger-bg); border-color: var(--danger); color: var(--text); }
-    .feedback.info { background: var(--amber-bg); border-color: var(--amber); color: var(--text); }
+    .feedback.ok { background: var(--success-bg); border-color: var(--success); }
+    .feedback.err { background: var(--danger-bg); border-color: var(--danger); }
+    .feedback.info { background: var(--amber-bg); border-color: var(--amber); }
 
-    /* 3D Viewport */
+    /* 3D stage */
     .stage-wrap {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
+      position: relative; width: 100%; height: 100%; overflow: hidden;
     }
-    #canvas-container {
-      width: 100%;
-      height: 100%;
-    }
+    #canvas-container { width: 100%; height: 100%; }
+
     .hud-top {
-      position: absolute;
-      top: 14px;
-      left: 14px;
-      right: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      pointer-events: none;
-      gap: 10px;
+      position: absolute; top: 14px; left: 14px; right: 14px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; gap: 10px; flex-wrap: wrap;
     }
     .hud-pill {
       pointer-events: auto;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      border-radius: 12px;
-      padding: 9px 14px;
-      font-size: 13px;
-      max-width: 520px;
+      background: var(--panel); border: 1px solid var(--border);
+      box-shadow: var(--shadow); border-radius: 12px;
+      padding: 9px 13px; font-size: 12.8px; max-width: 540px;
     }
     .hud-pill strong { color: var(--primary); }
+    .hud-pill.kutu-ok { border-color: var(--success); }
+    .hud-pill.kutu-prune { border-color: var(--danger); background: var(--danger-bg); }
+
     .hud-bottom {
-      position: absolute;
-      bottom: 14px;
-      left: 14px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 7px 12px;
-      font-size: 12px;
-      color: var(--muted);
-      box-shadow: var(--shadow);
+      position: absolute; bottom: 14px; left: 14px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 12px; font-size: 12px;
+      color: var(--muted); box-shadow: var(--shadow);
     }
 
     /* Rules modal */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.62);
+      display: none; align-items: center; justify-content: center;
+      z-index: 100; padding: 16px;
     }
     .modal-backdrop.open { display: flex; }
     .modal {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      max-width: 620px;
-      width: 100%;
-      max-height: 85vh;
-      overflow-y: auto;
-      padding: 20px 22px;
+      background: var(--panel); border: 1px solid var(--border);
+      border-radius: 16px; max-width: 640px; width: 100%;
+      max-height: 86vh; overflow-y: auto; padding: 20px 22px;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
     }
     .modal h2 { font-size: 18px; margin-bottom: 10px; }
-    .modal ol { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; line-height: 1.5; }
+    .modal ol { padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13.8px; line-height: 1.5; }
     .modal .rule-box {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      font-size: 13px;
-      line-height: 1.5;
+      margin-top: 12px; padding: 10px 12px; border-radius: 10px;
+      background: var(--panel-2); border: 1px solid var(--border);
+      font-size: 13px; line-height: 1.5;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 880px) {
       body { height: auto; overflow: auto; }
       .main { grid-template-columns: 1fr; }
       .stage-wrap { height: 56vh; min-height: 360px; }
@@ -355,10 +293,10 @@
 <body>
   <header>
     <div class="brand">
-      <div class="brand-badge">3D</div>
+      <div class="brand-badge">LEGO</div>
       <div>
-        <h1>Kutu–Parça 3D LEGO Oyunu</h1>
-        <p>Toplama Zincirlerinde En Az Parça Sayısıyla Dal Budama</p>
+        <h1>3D LEGO Toplama Zinciri Oyunu</h1>
+        <p>Tekli LEGO Bloklarını Birleştirerek En Az Hamlede Hedefe Ulaş</p>
       </div>
     </div>
     <div class="hdr-actions">
@@ -371,66 +309,72 @@
   <div class="main">
     <aside class="sidebar">
       <div class="card">
-        <div class="card-title"><span>1. Görev Seç</span><span id="score-badge">Puan: 0 / 5</span></div>
-        <div class="missions" id="mission-list"></div>
+        <div class="card-title"><span>1. Hedef Seç</span><span id="score-badge">Çözülen: 0 / 5</span></div>
+        <div class="levels" id="level-list"></div>
+        <div class="custom-row">
+          <input type="number" id="custom-target" min="3" max="127" placeholder="Özel hedef (3–127)" />
+          <button id="btn-custom">Başla</button>
+        </div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>2. Kule ve Kutu Durumu</span><span id="rule-type-badge">Genel Kutu</span></div>
+        <div class="card-title"><span>2. Durum</span><span id="opt-badge">En Kısa Hedef: 5 hamle</span></div>
         <div class="stats-grid">
-          <div class="stat-box" id="box-sum">
-            <div class="lbl">Toplam / Hedef</div>
-            <div class="val" id="val-sum">0 / 15</div>
+          <div class="stat-box" id="stat-max">
+            <div class="lbl">En Büyük Blok</div>
+            <div class="val" id="val-max">1 / 15</div>
           </div>
-          <div class="stat-box" id="box-count">
-            <div class="lbl">Tuğla (Parça)</div>
-            <div class="val" id="val-count">0</div>
+          <div class="stat-box" id="stat-moves">
+            <div class="lbl">Hamle</div>
+            <div class="val" id="val-moves">0</div>
           </div>
-          <div class="stat-box" id="box-cap">
-            <div class="lbl">Kutu Kapasitesi</div>
-            <div class="val" id="val-cap">4</div>
+          <div class="stat-box" id="stat-rem">
+            <div class="lbl">Kalan Bütçe</div>
+            <div class="val" id="val-rem">5</div>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>3. LEGO Parçası Ekle</span><span id="chain-label">C: 1 → 2 → 3</span></div>
-        <div class="brick-palette" id="brick-palette"></div>
+        <div class="card-title"><span>3. İki Bütün Bloğu Birleştir (1 Hamle)</span><span style="font-size:10.5px;">Aynı blok 2 kez seçilebilir</span></div>
+        <div class="combine-box">
+          <div class="slot" id="slot-a" title="Temizlemek için tıkla">Blok A</div>
+          <span class="op-sym">+</span>
+          <div class="slot" id="slot-b" title="Temizlemek için tıkla">Blok B</div>
+          <span class="op-sym">=</span>
+          <div class="slot result" id="slot-res">?</div>
+        </div>
+        <div style="font-size: 11.5px; color: var(--muted); margin-bottom: 6px;">
+          Daha önce ürettiğin bloklardan iki tane seç (veya 3D sahnede bloklara tıkla):
+        </div>
+        <div class="pieces-grid" id="pieces-grid"></div>
         <div class="action-row">
-          <button id="btn-undo">Son Tuğlayı Çıkar</button>
-          <button id="btn-clear" class="danger">Kuleyi Temizle</button>
+          <button id="btn-combine" class="primary" disabled>Birleştir (+1 Hamle)</button>
+          <button id="btn-double" class="amber">Son Bloğu Katla</button>
         </div>
         <div class="action-row">
-          <button id="btn-merge" class="amber" title="Önerme 5: İki eş küçük parçayı bir üst parçayla birleştir">Eş Parçaları Birleştir</button>
-          <button id="btn-hint">En Az Parçayı Diz</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-title"><span>4. Dal Budama Kararını Ver</span></div>
-        <div class="decision-row">
-          <button id="btn-decide-prune" class="danger">Dal Elenir (Q &gt; P)</button>
-          <button id="btn-decide-open" class="success">Dal Açık Kalır (Q ≤ P)</button>
+          <button id="btn-undo">Geri Al</button>
+          <button id="btn-reset" class="danger">Baştan Başla</button>
         </div>
       </div>
 
       <div class="feedback" id="feedback">
-        <strong>Nasıl oynanır?</strong> Soldan LEGO tuğlalarını ekleyerek hedef sayıya <strong>en az sayıda tuğlayla</strong> ulaş. Tuğlalar şeffaf kutu çerçevesinden taşıyorsa dal elenir!
+        <strong>Başlangıç:</strong> Elinde sadece <strong>1’lik tekli LEGO bloğu</strong> var. İki bloğu seçip birleştirerek bütün bloklar üret ve <strong>15</strong> bloğuna en az hamlede ulaş!
       </div>
     </aside>
 
     <section class="stage-wrap">
       <div id="canvas-container"></div>
       <div class="hud-top">
-        <div class="hud-pill" id="hud-mission-desc">
-          <strong>Görev 1:</strong> C = 1 → 2 → 3 kısmi zincirinde 2 hamle kaldı (P = 4 kutu). Hedef 15’i kur!
+        <div class="hud-pill" id="hud-chain">
+          <strong>Zincir:</strong> 1
         </div>
-        <div class="hud-pill" id="hud-tower-expr" style="font-family: Consolas, monospace; font-size: 12.5px;">
-          Kule: (boş)
+        <div class="hud-pill" id="hud-kutu">
+          <strong>Kutu Kontrolü:</strong> Hesaplanıyor…
         </div>
       </div>
       <div class="hud-bottom">
-        Fare ile sürükle: 3D döndür • Tekerlek: Yakınlaştır • Sağ tık: Kaydır
+        3D Bloklara tıkla: Seç • Sürükle: Döndür • Tekerlek: Yakınlaştır
       </div>
     </section>
   </div>
@@ -438,24 +382,21 @@
   <!-- Rules Modal -->
   <div class="modal-backdrop" id="rules-modal">
     <div class="modal">
-      <h2>Kutu–Parça 3D LEGO Oyunu Kuralları</h2>
+      <h2>3D LEGO Toplama Zinciri Oyunu Kuralları</h2>
       <ol>
-        <li><strong>Amaç:</strong> Verilen kısmi toplama zincirindeki (<em>C</em>) LEGO sayı tuğlalarını kullanarak hedef sayıya (<em>n</em>) <strong>tam olarak</strong> ve <strong>en az sayıda tuğlayla</strong> ulaşmaktır.</li>
-        <li><strong>Kutu Çerçevesi (Kapasite P):</strong> Şeffaf 3D çerçeve, kalan <em>r</em> hamlede birleştirilebilecek en fazla parça sayısını gösterir:
-          <br>• Genel durumda <strong>P = 2ʳ</strong> (ör. 2 hamlede 4 kutu, 3 hamlede 8 kutu),
-          <br>• Tek hedeflerde son hamle katlama olamayacağı için <strong>P = 3 × 2ʳ⁻²</strong> (ör. 3 hamlede 6 kutu).
+        <li><strong>Tekli LEGO Başlangıcı:</strong> Oyuna yalnızca <strong>1 birimlik tekli LEGO bloğu</strong> ile başlarsın (0 hamle).</li>
+        <li><strong>Bütün Olarak Kullanma Kuralı:</strong> Her hamlede, o ana kadar elde ettiğin bloklardan herhangi <strong>iki bloğu</strong> seçip uç uca birleştirirsin ve <strong>yeni bir bütün blok</strong> elde edersin. Aynı bloğu kendisiyle birleştirebilirsin (<strong>katlama</strong>, ör. <code>3 + 3 = 6</code>).</li>
+        <li><strong>Artan Zincir Kuralı:</strong> Yeni ürettiğin bütün blok, tezgahtaki en büyük bloktan daha büyük olmalı ve hedef sayıyı aşmamalıdır.</li>
+        <li><strong>Amaç (En Az Hamle):</strong> Hedef uzunluktaki LEGO bloğuna (örneğin <strong>15 birimlik</strong> bütün bloğa) <strong>en az hamleyle</strong> ulaşmaktır.
+          <br><em>Örnek (Hedef 15 — 5 hamle):</em> <code>1 → 2 → 3 → 6 → 12 → 15</code> (Son hamlede <code>12 + 3 = 15</code>).
         </li>
-        <li><strong>Eş Parçaları Birleştirme (Önerme 5):</strong> Ardışık 2 kuvveti zincirlerinde (<code>1, 2, 4, 8, 16</code>) iki eş küçük tuğla (ör. <code>8 + 8</code>) bir üst tuğlayla (<code>16</code>) birleşir; toplam değişmeden tuğla sayısı 1 azalır.</li>
-        <li><strong>Dal Budama Kararı:</strong> Hedefi en az tuğla ile kurduğunda:
-          <br>• Tuğlalar şeffaf kutu çerçevesinden <strong>kırmızı renkle taşıyorsa (Q &gt; P)</strong> → <strong>Dal Elenir!</strong>
-          <br>• Tüm tuğlalar çerçevenin <strong>içine sığıyorsa (Q ≤ P)</strong> → <strong>Dal Açık Kalır!</strong>
-        </li>
+        <li><strong>Canlı Kutu Budama Kontrolü:</strong> Sağ üstteki panel, kalan bütçe içinde eldeki blokların <strong>en az parça sayısını (Q)</strong> ve <strong>kutu kapasitesini (P)</strong> anlık hesaplar. Yanlış bir dala girip <code>Q &gt; P</code> durumuna düşersen sistem seni anında uyarır!</li>
       </ol>
       <div class="rule-box">
-        <strong>İpucu:</strong> Hedefe ulaşmadan veya gereğinden fazla tuğlayla (birleştirilebilir durumdayken) karar verirsen sistem seni uyarır. Önce en az parçalı dizilişi bul, sonra kararını ver!
+        <strong>İpucu:</strong> <code>1 → 2 → 4 → 8 → 12 → 14 → 15</code> yolu 6 hamle sürer; oysa <code>1 → 2 → 3 → 6 → 12 → 15</code> yolu yalnızca <strong>5 hamlede</strong> 15 bloğuna ulaşır!
       </div>
       <div style="margin-top: 14px; text-align: right;">
-        <button id="btn-close-rules" class="primary">Anladım, Oyuna Dön</button>
+        <button id="btn-close-rules" class="primary">Anladım, Oyuna Başla</button>
       </div>
     </div>
   </div>
@@ -464,126 +405,87 @@
     import * as THREE from "three";
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-    // --- Missions matching the project report 1-to-1 ---
-    const MISSIONS = [
-      {
-        id: 1,
-        title: "Görev 1: Keşif (Hedef 15)",
-        tag: "P = 4",
-        chain: [1, 2, 3],
-        target: 15,
-        rem: 2,
-        capacity: 4,
-        ruleType: "Genel Kutu (2² = 4)",
-        isPowerOf2: false,
-        expectedPruned: true,
-        desc: "C = 1 → 2 → 3 zincirinde r = 2 hamle kaldı (4 kutu). Hedef 15’i en az tuğlayla kur ve karar ver!"
-      },
-      {
-        id: 2,
-        title: "Görev 2: Genel Kural (Hedef 95)",
-        tag: "P = 8",
-        chain: [1, 2, 4, 8, 16],
-        target: 95,
-        rem: 3,
-        capacity: 8,
-        ruleType: "Genel Kutu (2³ = 8)",
-        isPowerOf2: true,
-        expectedPruned: true,
-        desc: "C = 1 → 2 → 4 → 8 → 16, r = 3 hamle (8 kutu). 95 klasik 128 ve iki terim 96 sınırını geçer; bakalım 8 kutuya sığacak mı?"
-      },
-      {
-        id: 3,
-        title: "Görev 3: Tek Hedef (Hedef 91)",
-        tag: "Tek P = 6",
-        chain: [1, 2, 4, 8, 16],
-        target: 91,
-        rem: 3,
-        capacity: 6,
-        generalCap: 8,
-        ruleType: "Tek Hedef Kutusu (3×2¹ = 6)",
-        isPowerOf2: true,
-        expectedPruned: true,
-        desc: "91 tek sayı! Genel 8 kutuya sığar ama son hamle katlama olamadığından tek hedef çerçevesi 6 kutudur. 91’i kur!"
-      },
-      {
-        id: 4,
-        title: "Görev 4: Sığan Tek Hedef (81)",
-        tag: "Tek P = 6",
-        chain: [1, 2, 4, 8, 16],
-        target: 81,
-        rem: 3,
-        capacity: 6,
-        generalCap: 8,
-        ruleType: "Tek Hedef Kutusu (3×2¹ = 6)",
-        isPowerOf2: true,
-        expectedPruned: false,
-        desc: "Her dal elenmez! C = 1 → 2 → 4 → 8 → 16 ve tek hedef kutusu P = 6 için 81 hedefini en az tuğlayla kur."
-      },
-      {
-        id: 5,
-        title: "Görev 5: Genel Zincir (Hedef 71)",
-        tag: "Tek P = 6",
-        chain: [1, 2, 3, 6, 12],
-        target: 71,
-        rem: 3,
-        capacity: 6,
-        generalCap: 8,
-        ruleType: "Tek Hedef Kutusu (3×2¹ = 6)",
-        isPowerOf2: false,
-        expectedPruned: true,
-        desc: "2’nin kuvveti olmayan zincir: C = 1 → 2 → 3 → 6 → 12, r = 3 (tek hedef P = 6). 71 hedefini kur ve karar ver!"
-      }
+    // Known exact shortest lengths for preset levels
+    const PRESETS = [
+      { target: 15, opt: 5, label: "Hedef 15" },
+      { target: 23, opt: 6, label: "Hedef 23" },
+      { target: 31, opt: 7, label: "Hedef 31" },
+      { target: 45, opt: 7, label: "Hedef 45" },
+      { target: 95, opt: 9, label: "Hedef 95" }
     ];
 
-    const BRICK_COLORS = {
-      1:  "#dc2626", // Red
-      2:  "#ea580c", // Orange
-      3:  "#ca8a04", // Yellow-gold
-      4:  "#16a34a", // Green
-      6:  "#0d9488", // Teal
-      8:  "#2563eb", // Blue
-      12: "#7c3aed", // Purple
-      16: "#1e3a8a"  // Navy
-    };
+    const PALETTE = [
+      "#dc2626", "#ea580c", "#ca8a04", "#16a34a",
+      "#0d9488", "#2563eb", "#7c3aed", "#db2777",
+      "#1e3a8a", "#059669", "#9333ea", "#b91c1c"
+    ];
 
-    // Exact minimum parts DP (for hint & decision validation)
+    // Exact minimum parts Q(C, n) via DP
     function minPartsExact(chain, target) {
       const INF = target + 1;
       const dp = new Array(target + 1).fill(INF);
-      const prev = new Array(target + 1).fill(-1);
       dp[0] = 0;
       for (const c of chain) {
+        if (c > target) continue;
         for (let x = c; x <= target; x++) {
-          if (dp[x - c] + 1 < dp[x]) {
-            dp[x] = dp[x - c] + 1;
-            prev[x] = c;
-          }
+          if (dp[x - c] + 1 < dp[x]) dp[x] = dp[x - c] + 1;
         }
       }
-      const sol = [];
-      let cur = target;
-      while (cur > 0 && prev[cur] !== -1) {
-        sol.push(prev[cur]);
-        cur -= prev[cur];
-      }
-      sol.sort((a, b) => b - a);
-      return { count: dp[target], bricks: sol };
+      return dp[target];
     }
 
-    // --- State ---
-    let currentMissionIdx = 0;
-    let tower = []; // array of numbers
-    let solvedMissions = new Set();
+    // Exact shortest addition chain length for custom targets (3..127)
+    function computeShortestLen(n) {
+      const preset = PRESETS.find(p => p.target === n);
+      if (preset) return preset.opt;
+      let b = 0;
+      while ((1 << b) < n) b++;
+      function dfs(C, r) {
+        const M = C[C.length - 1];
+        if (M === n) return true;
+        if (r === 0 || n > (M << r)) return false;
+        if (C.length >= 2 && n !== (M << r)) {
+          const S = C[C.length - 2];
+          if (n > ((M + S) << (r - 1))) return false;
+        }
+        const cands = new Set();
+        for (let i = 0; i < C.length; i++) {
+          for (let j = i; j < C.length; j++) {
+            const y = C[i] + C[j];
+            if (y > M && y <= n) cands.add(y);
+          }
+        }
+        const sorted = Array.from(cands).sort((a, b) => b - a);
+        for (const y of sorted) {
+          C.push(y);
+          if (dfs(C, r - 1)) return true;
+          C.pop();
+        }
+        return false;
+      }
+      while (true) {
+        if (dfs([1], b)) return b;
+        b++;
+      }
+    }
+
+    // --- Game State ---
+    let target = 15;
+    let optMoves = 5;
+    let chain = [1];      // Produced whole LEGO blocks
+    let history = [];     // [{a, b, sum}]
+    let selA = null;
+    let selB = null;
+    let solvedTargets = new Set();
     let isDark = false;
 
-    // --- Three.js Scene Setup ---
+    // --- Three.js Scene ---
     const container = document.getElementById("canvas-container");
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0xeef2f7);
 
-    const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 100);
-    camera.position.set(7.5, 8.0, 11.5);
+    const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 200);
+    camera.position.set(10, 12, 16);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -595,424 +497,387 @@
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.target.set(0, 3.2, 0);
+    controls.target.set(0, 0.6, 0);
     controls.minDistance = 5;
-    controls.maxDistance = 24;
+    controls.maxDistance = 55;
     controls.maxPolarAngle = Math.PI / 2 - 0.04;
 
-    // Lighting
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.9);
-    scene.add(hemiLight);
-
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.05);
-    dirLight.position.set(8, 16, 10);
+    // Lights
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.92));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.0);
+    dirLight.position.set(12, 22, 14);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.set(1024, 1024);
-    dirLight.shadow.camera.near = 2;
-    dirLight.shadow.camera.far = 35;
-    dirLight.shadow.camera.left = -8;
-    dirLight.shadow.camera.right = 8;
-    dirLight.shadow.camera.top = 12;
-    dirLight.shadow.camera.bottom = -4;
+    dirLight.shadow.camera.left = -20;
+    dirLight.shadow.camera.right = 20;
+    dirLight.shadow.camera.top = 20;
+    dirLight.shadow.camera.bottom = -20;
     scene.add(dirLight);
 
-    // Baseplate (Green LEGO plate with studs)
-    const baseGroup = new THREE.Group();
-    const plateGeo = new THREE.BoxGeometry(10, 0.35, 10);
-    const plateMat = new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.45, metalness: 0.05 });
-    const plate = new THREE.Mesh(plateGeo, plateMat);
-    plate.position.y = -0.175;
-    plate.receiveShadow = true;
-    baseGroup.add(plate);
+    // LEGO Workbench Baseplate
+    const basePlate = new THREE.Mesh(
+      new THREE.BoxGeometry(34, 0.4, 24),
+      new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.48, metalness: 0.05 })
+    );
+    basePlate.position.y = -0.2;
+    basePlate.receiveShadow = true;
+    scene.add(basePlate);
 
-    // Baseplate studs (8x8 subtle studs)
-    const studSmallGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.12, 16);
-    const studBaseMat = new THREE.MeshStandardMaterial({ color: 0x16a34a, roughness: 0.45 });
-    for (let gx = -3.5; gx <= 3.5; gx += 1.0) {
-      for (let gz = -3.5; gz <= 3.5; gz += 1.0) {
-        const s = new THREE.Mesh(studSmallGeo, studBaseMat);
-        s.position.set(gx, 0.06, gz);
-        s.receiveShadow = true;
-        baseGroup.add(s);
-      }
-    }
-    scene.add(baseGroup);
+    // Subtle grid lines on baseplate
+    const gridHelper = new THREE.GridHelper(32, 32, 0x15803d, 0x16a34a);
+    gridHelper.position.y = 0.01;
+    scene.add(gridHelper);
 
-    // Dynamic groups
-    const cageGroup = new THREE.Group();
-    scene.add(cageGroup);
-    const bricksGroup = new THREE.Group();
-    scene.add(bricksGroup);
+    const blocksGroup = new THREE.Group();
+    scene.add(blocksGroup);
+    const targetGhostGroup = new THREE.Group();
+    scene.add(targetGhostGroup);
 
-    const BRICK_W = 2.6;
-    const BRICK_H = 0.78;
-    const BRICK_D = 1.6;
-    const BRICK_STEP = BRICK_H + 0.02;
-
-    // Texture cache for brick numbers
-    const labelCache = new Map();
-    function getNumberTexture(num, bgHex, isOverflow) {
-      const key = `${num}_${bgHex}_${isOverflow}`;
-      if (labelCache.has(key)) return labelCache.get(key);
-      const canvas = document.createElement("canvas");
-      canvas.width = 256;
-      canvas.height = 128;
-      const ctx = canvas.getContext("2d");
-      ctx.fillStyle = isOverflow ? "#dc2626" : bgHex;
-      ctx.fillRect(0, 0, 256, 128);
-      // Subtle top gloss
-      ctx.fillStyle = "rgba(255,255,255,0.16)";
-      ctx.fillRect(0, 0, 256, 22);
-      // Crisp border
-      ctx.strokeStyle = isOverflow ? "#fef2f2" : "rgba(255,255,255,0.35)";
-      ctx.lineWidth = 6;
-      ctx.strokeRect(4, 4, 248, 120);
-      // Number text
+    // Helper: create label sprite for each whole block
+    function makeBadgeSprite(text, bgHex) {
+      const c = document.createElement("canvas");
+      c.width = 256; c.height = 96;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = bgHex;
+      ctx.beginPath();
+      ctx.roundRect(10, 10, 236, 76, 18);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 5;
+      ctx.stroke();
       ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 70px Segoe UI, sans-serif";
+      ctx.font = "bold 46px Segoe UI, sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(String(num), 128, 66);
-      const tex = new THREE.CanvasTexture(canvas);
+      ctx.fillText(text, 128, 50);
+      const tex = new THREE.CanvasTexture(c);
       tex.colorSpace = THREE.SRGBColorSpace;
-      labelCache.set(key, tex);
-      return tex;
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+      const sp = new THREE.Sprite(mat);
+      sp.scale.set(2.1, 0.78, 1);
+      return sp;
     }
 
-    // Build 3D Capacity Cage ("Kutu Çerçevesi")
-    function rebuildCage(mission) {
-      while (cageGroup.children.length) cageGroup.remove(cageGroup.children[0]);
+    // Build a whole LEGO bar made of `val` unit 1x1 LEGO blocks joined seamlessly!
+    // For large values (> 20), wrap cleanly into rows of 10 or 15 so it stays compact and legible in 3D.
+    const UNIT = 0.72;
+    const BRICK_H = 0.62;
+    const studGeo = new THREE.CylinderGeometry(0.18, 0.18, 0.13, 14);
+    const unitBoxGeo = new THREE.BoxGeometry(UNIT - 0.04, BRICK_H, UNIT - 0.04);
 
-      const capH = mission.capacity * BRICK_STEP + 0.08;
-      const cageW = BRICK_W + 0.42;
-      const cageD = BRICK_D + 0.42;
-      const isOddRule = mission.ruleType.includes("Tek Hedef");
-      const cageColor = isOddRule ? 0xd97706 : 0x2563eb;
-
-      // Translucent walls
-      const boxGeo = new THREE.BoxGeometry(cageW, capH, cageD);
-      const boxMat = new THREE.MeshPhysicalMaterial({
-        color: cageColor,
-        transparent: true,
-        opacity: 0.13,
-        roughness: 0.15,
-        depthWrite: false
-      });
-      const boxMesh = new THREE.Mesh(boxGeo, boxMat);
-      boxMesh.position.y = capH / 2;
-      cageGroup.add(boxMesh);
-
-      // Wireframe edges
-      const edges = new THREE.EdgesGeometry(boxGeo);
-      const lineMat = new THREE.LineBasicMaterial({ color: cageColor, linewidth: 2 });
-      const wire = new THREE.LineSegments(edges, lineMat);
-      wire.position.y = capH / 2;
-      cageGroup.add(wire);
-
-      // Horizontal slot markers (each box level)
-      const slotMat = new THREE.LineBasicMaterial({ color: cageColor, transparent: true, opacity: 0.35 });
-      for (let i = 1; i < mission.capacity; i++) {
-        const y = i * BRICK_STEP;
-        const pts = [
-          new THREE.Vector3(-cageW/2, y, cageD/2),
-          new THREE.Vector3(cageW/2, y, cageD/2),
-          new THREE.Vector3(cageW/2, y, -cageD/2),
-          new THREE.Vector3(-cageW/2, y, -cageD/2),
-          new THREE.Vector3(-cageW/2, y, cageD/2)
-        ];
-        const g = new THREE.BufferGeometry().setFromPoints(pts);
-        cageGroup.add(new THREE.Line(g, slotMat));
-      }
-
-      // Top rim highlight bar (capacity limit line)
-      const rimGeo = new THREE.BoxGeometry(cageW + 0.12, 0.07, cageD + 0.12);
-      const rimMat = new THREE.MeshStandardMaterial({ color: cageColor, emissive: cageColor, emissiveIntensity: 0.25 });
-      const rim = new THREE.Mesh(rimGeo, rimMat);
-      rim.position.y = capH;
-      cageGroup.add(rim);
-
-      // If odd-target mission also has generalCap (8), show subtle blue dashed reference at P=8
-      if (mission.generalCap && mission.generalCap > mission.capacity) {
-        const genH = mission.generalCap * BRICK_STEP + 0.08;
-        const pts = [
-          new THREE.Vector3(-cageW/2 - 0.12, genH, cageD/2 + 0.12),
-          new THREE.Vector3(cageW/2 + 0.12, genH, cageD/2 + 0.12),
-          new THREE.Vector3(cageW/2 + 0.12, genH, -cageD/2 - 0.12),
-          new THREE.Vector3(-cageW/2 - 0.12, genH, -cageD/2 - 0.12),
-          new THREE.Vector3(-cageW/2 - 0.12, genH, cageD/2 + 0.12)
-        ];
-        const genGeo = new THREE.BufferGeometry().setFromPoints(pts);
-        const genLine = new THREE.Line(genGeo, new THREE.LineBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.65 }));
-        cageGroup.add(genLine);
-      }
-    }
-
-    // Create single 3D LEGO brick with 6 studs on top
-    function createLegoBrick(val, index, isOverflow) {
+    function createWholeLegoBlock(val, chainIndex, isTargetReached) {
       const group = new THREE.Group();
-      const baseHex = BRICK_COLORS[val] || "#334155";
-      const mainColor = isOverflow ? 0xdc2626 : new THREE.Color(baseHex).getHex();
-      const sideMat = new THREE.MeshStandardMaterial({
-        color: mainColor,
-        roughness: 0.32,
-        metalness: 0.06,
-        emissive: isOverflow ? 0x7f1d1d : 0x000000,
-        emissiveIntensity: isOverflow ? 0.35 : 0
-      });
-      const frontTex = getNumberTexture(val, baseHex, isOverflow);
-      const frontMat = new THREE.MeshStandardMaterial({
-        map: frontTex,
-        roughness: 0.32,
-        metalness: 0.05,
-        emissive: isOverflow ? 0x450a0a : 0x000000,
-        emissiveIntensity: isOverflow ? 0.25 : 0
+      const colorHex = isTargetReached ? "#15803d" : PALETTE[chainIndex % PALETTE.length];
+      const mat = new THREE.MeshStandardMaterial({
+        color: new THREE.Color(colorHex),
+        roughness: 0.30,
+        metalness: 0.07
       });
 
-      const bodyGeo = new THREE.BoxGeometry(BRICK_W, BRICK_H, BRICK_D);
-      const body = new THREE.Mesh(bodyGeo, [sideMat, sideMat, sideMat, sideMat, frontMat, frontMat]);
-      body.castShadow = true;
-      body.receiveShadow = true;
-      group.add(body);
+      // Determine layout: up to 16 units in a single long bar; > 16 wrapped into multi-row slab (10 per row)
+      const cols = val <= 16 ? val : 10;
+      const rows = Math.ceil(val / cols);
 
-      // 2x4 = 8 LEGO studs on top
-      const studGeo = new THREE.CylinderGeometry(0.20, 0.20, 0.14, 18);
-      for (let ix = -1.5; ix <= 1.5; ix += 1.0) {
-        for (let iz = -0.5; iz <= 0.5; iz += 1.0) {
-          const stud = new THREE.Mesh(studGeo, sideMat);
-          stud.position.set(ix * 0.62, BRICK_H / 2 + 0.07, iz * 0.68);
-          stud.castShadow = true;
-          group.add(stud);
-        }
+      for (let u = 0; u < val; u++) {
+        const col = u % cols;
+        const row = Math.floor(u / cols);
+        const ux = (col - (cols - 1) / 2) * UNIT;
+        const uz = (row - (rows - 1) / 2) * UNIT;
+
+        const cube = new THREE.Mesh(unitBoxGeo, mat);
+        cube.position.set(ux, BRICK_H / 2, uz);
+        cube.castShadow = true;
+        cube.receiveShadow = true;
+        cube.userData = { blockVal: val };
+        group.add(cube);
+
+        const stud = new THREE.Mesh(studGeo, mat);
+        stud.position.set(ux, BRICK_H + 0.065, uz);
+        stud.castShadow = true;
+        stud.userData = { blockVal: val };
+        group.add(stud);
       }
 
-      const targetY = index * BRICK_STEP + BRICK_H / 2 + 0.04;
-      group.position.set(0, targetY + 1.8, 0);
-      group.userData = { targetY, val, isOverflow };
+      // Solid thin connector base underneath so it visually reads as ONE welded whole block
+      const baseW = cols * UNIT + 0.04;
+      const baseD = rows * UNIT + 0.04;
+      const plate = new THREE.Mesh(
+        new THREE.BoxGeometry(baseW, 0.10, baseD),
+        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 })
+      );
+      plate.position.y = 0.05;
+      plate.userData = { blockVal: val };
+      group.add(plate);
+
+      // Floating number badge on the left end
+      const badge = makeBadgeSprite(String(val), colorHex);
+      badge.position.set(-baseW / 2 - 1.35, BRICK_H + 0.35, 0);
+      group.add(badge);
+
+      group.userData = { blockVal: val, rows, baseD };
       return group;
     }
 
-    function rebuildBricks(animateLastOnly = false) {
-      const m = MISSIONS[currentMissionIdx];
-      while (bricksGroup.children.length) bricksGroup.remove(bricksGroup.children[0]);
-      tower.forEach((val, idx) => {
-        const isOverflow = idx >= m.capacity;
-        const brick = createLegoBrick(val, idx, isOverflow);
-        if (!animateLastOnly || idx < tower.length - 1) {
-          brick.position.y = brick.userData.targetY;
-        }
-        bricksGroup.add(brick);
+    // Build translucent target ghost bar at the front so player visually sees target length!
+    function rebuildTargetGhost() {
+      while (targetGhostGroup.children.length) targetGhostGroup.remove(targetGhostGroup.children[0]);
+      const cols = target <= 16 ? target : 10;
+      const rows = Math.ceil(target / cols);
+      const w = cols * UNIT + 0.12;
+      const d = rows * UNIT + 0.12;
+      const ghostGeo = new THREE.BoxGeometry(w, BRICK_H + 0.14, d);
+      const ghostMat = new THREE.MeshPhysicalMaterial({
+        color: 0x2563eb, transparent: true, opacity: 0.12, depthWrite: false
+      });
+      const mesh = new THREE.Mesh(ghostGeo, ghostMat);
+      mesh.position.set(0, (BRICK_H + 0.14) / 2, 7.6);
+      targetGhostGroup.add(mesh);
+
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(ghostGeo),
+        new THREE.LineBasicMaterial({ color: 0x2563eb })
+      );
+      edges.position.copy(mesh.position);
+      targetGhostGroup.add(edges);
+
+      const sp = makeBadgeSprite(`HEDEF: ${target}`, "#1e3a8a");
+      sp.scale.set(3.2, 0.9, 1);
+      sp.position.set(0, BRICK_H + 0.85, 7.6);
+      targetGhostGroup.add(sp);
+    }
+
+    function rebuild3DChain(animateNewest = false) {
+      while (blocksGroup.children.length) blocksGroup.remove(blocksGroup.children[0]);
+      let curZ = -8.5;
+      chain.forEach((val, idx) => {
+        const isReached = val === target;
+        const blk = createWholeLegoBlock(val, idx, isReached);
+        const depth = blk.userData.baseD;
+        curZ += depth / 2 + 0.55;
+        blk.position.set(0, animateNewest && idx === chain.length - 1 ? 3.5 : 0, curZ);
+        blk.userData.targetY = 0;
+        blocksGroup.add(blk);
+        curZ += depth / 2 + 0.45;
       });
     }
 
-    // --- UI Wiring ---
-    const missionListEl = document.getElementById("mission-list");
-    const brickPaletteEl = document.getElementById("brick-palette");
-    const valSumEl = document.getElementById("val-sum");
-    const valCountEl = document.getElementById("val-count");
-    const valCapEl = document.getElementById("val-cap");
-    const boxSumEl = document.getElementById("box-sum");
-    const boxCountEl = document.getElementById("box-count");
-    const ruleTypeBadge = document.getElementById("rule-type-badge");
-    const chainLabel = document.getElementById("chain-label");
-    const hudDesc = document.getElementById("hud-mission-desc");
-    const hudExpr = document.getElementById("hud-tower-expr");
+    // Raycaster for clicking 3D LEGO blocks directly!
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener("pointerdown", (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+    renderer.domElement.addEventListener("pointerup", (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist > 6) return; // drag, not click
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(blocksGroup.children, true);
+      if (hits.length > 0) {
+        const v = hits[0].object.userData.blockVal;
+        if (v !== undefined) selectPiece(v);
+      }
+    });
+
+    // --- UI Elements ---
+    const levelListEl = document.getElementById("level-list");
+    const piecesGridEl = document.getElementById("pieces-grid");
+    const slotAEl = document.getElementById("slot-a");
+    const slotBEl = document.getElementById("slot-b");
+    const slotResEl = document.getElementById("slot-res");
+    const btnCombine = document.getElementById("btn-combine");
+    const btnDouble = document.getElementById("btn-double");
     const feedbackEl = document.getElementById("feedback");
+    const hudChainEl = document.getElementById("hud-chain");
+    const hudKutuEl = document.getElementById("hud-kutu");
     const scoreBadge = document.getElementById("score-badge");
-    const btnMerge = document.getElementById("btn-merge");
 
     function setFeedback(html, cls = "") {
       feedbackEl.className = "feedback " + cls;
       feedbackEl.innerHTML = html;
     }
 
-    function canMergeEqual() {
-      const m = MISSIONS[currentMissionIdx];
-      if (!m.isPowerOf2) return false;
-      const maxVal = m.chain[m.chain.length - 1];
-      const counts = {};
-      for (const v of tower) {
-        if (v < maxVal) {
-          counts[v] = (counts[v] || 0) + 1;
-          if (counts[v] >= 2) return true;
-        }
+    function selectPiece(val) {
+      if (chain[chain.length - 1] === target) return;
+      if (selA === null) {
+        selA = val;
+      } else if (selB === null) {
+        selB = val;
+      } else {
+        selA = val;
+        selB = null;
       }
-      return false;
+      updateUI();
+    }
+
+    slotAEl.onclick = () => { selA = null; updateUI(); };
+    slotBEl.onclick = () => { selB = null; updateUI(); };
+
+    function renderLevels() {
+      levelListEl.innerHTML = "";
+      PRESETS.forEach((p) => {
+        const b = document.createElement("button");
+        b.className = "lvl-btn" + (p.target === target ? " active" : "");
+        const chk = solvedTargets.has(p.target) ? "✓ " : "";
+        b.innerHTML = `${chk}${p.label}<small>${p.opt} hamle</small>`;
+        b.onclick = () => startLevel(p.target, p.opt);
+        levelListEl.appendChild(b);
+      });
     }
 
     function updateUI() {
-      const m = MISSIONS[currentMissionIdx];
-      const sum = tower.reduce((a, b) => a + b, 0);
-      const count = tower.length;
+      const maxVal = chain[chain.length - 1];
+      const moves = chain.length - 1;
+      const rem = optMoves - moves;
 
-      valSumEl.textContent = `${sum} / ${m.target}`;
-      valCountEl.textContent = `${count}`;
-      valCapEl.textContent = `${m.capacity}`;
-      ruleTypeBadge.textContent = m.ruleType;
-      chainLabel.textContent = `C: ${m.chain.join(" → ")}`;
-      scoreBadge.textContent = `Tamamlanan: ${solvedMissions.size} / ${MISSIONS.length}`;
+      document.getElementById("opt-badge").textContent = `En Kısa Hedef: ${optMoves} hamle`;
+      document.getElementById("val-max").textContent = `${maxVal} / ${target}`;
+      document.getElementById("val-moves").textContent = `${moves}`;
+      document.getElementById("val-rem").textContent = rem >= 0 ? `${rem}` : `${rem}`;
+      scoreBadge.textContent = `Çözülen: ${solvedTargets.size} / ${PRESETS.length}`;
 
-      boxSumEl.className = "stat-box " + (sum === m.target ? "ok" : sum > m.target ? "over" : "");
-      boxCountEl.className = "stat-box " + (count > m.capacity ? "over" : count > 0 ? "ok" : "");
+      document.getElementById("stat-max").className = "stat-box " + (maxVal === target ? "ok" : "");
+      document.getElementById("stat-rem").className = "stat-box " + (rem < 0 ? "over" : rem === 0 && maxVal < target ? "over" : "");
 
-      if (tower.length === 0) {
-        hudExpr.textContent = "Kule: (boş)";
-      } else {
-        hudExpr.textContent = `Kule (${count} parça): ${tower.join(" + ")} = ${sum}`;
-      }
+      // Combine slots
+      slotAEl.textContent = selA !== null ? selA : "Blok A";
+      slotAEl.className = "slot" + (selA !== null ? " filled" : "");
+      slotBEl.textContent = selB !== null ? selB : "Blok B";
+      slotBEl.className = "slot" + (selB !== null ? " filled" : "");
 
-      btnMerge.disabled = !canMergeEqual();
-      renderMissionList();
-    }
+      const canSum = selA !== null && selB !== null;
+      const sumVal = canSum ? selA + selB : null;
+      slotResEl.textContent = canSum ? sumVal : "?";
+      const validMove = canSum && sumVal > maxVal && sumVal <= target && maxVal < target;
+      btnCombine.disabled = !validMove;
+      btnDouble.disabled = (maxVal * 2 > target) || (maxVal === target);
 
-    function renderMissionList() {
-      missionListEl.innerHTML = "";
-      MISSIONS.forEach((m, idx) => {
+      // Render chain pieces
+      piecesGridEl.innerHTML = "";
+      chain.forEach((v, idx) => {
         const b = document.createElement("button");
-        b.className = "mission-btn" + (idx === currentMissionIdx ? " active" : "");
-        const check = solvedMissions.has(m.id) ? "✓ " : "";
-        b.innerHTML = `<span>${check}${m.title}</span><span class="tag">${m.tag}</span>`;
-        b.onclick = () => loadMission(idx);
-        missionListEl.appendChild(b);
-      });
-    }
-
-    function loadMission(idx) {
-      currentMissionIdx = idx;
-      tower = [];
-      const m = MISSIONS[idx];
-
-      // Build palette buttons
-      brickPaletteEl.innerHTML = "";
-      m.chain.forEach((v) => {
-        const btn = document.createElement("button");
-        btn.className = "lego-btn";
-        btn.style.background = BRICK_COLORS[v] || "#334155";
-        btn.innerHTML = `+${v}<small>tuğla</small>`;
-        btn.onclick = () => addBrick(v);
-        brickPaletteEl.appendChild(btn);
+        b.className = "piece-btn" + (v === selA || v === selB ? " selected" : "");
+        b.style.background = v === target ? "#15803d" : PALETTE[idx % PALETTE.length];
+        b.textContent = v;
+        b.title = `${v} birimlik bütün LEGO bloğu`;
+        b.onclick = () => selectPiece(v);
+        piecesGridEl.appendChild(b);
       });
 
-      hudDesc.innerHTML = `<strong>${m.title}:</strong> ${m.desc}`;
-      rebuildCage(m);
-      rebuildBricks(false);
-      controls.target.set(0, Math.max(2.6, m.capacity * BRICK_STEP * 0.55), 0);
-      setFeedback(`Hedef <strong>${m.target}</strong> sayısını eldeki tuğlalarla <strong>en az sayıda parça</strong> kullanarak kur, ardından dal budama kararını ver.`, "");
-      updateUI();
-    }
+      // HUD Chain
+      hudChainEl.innerHTML = `<strong>Zincir (${moves} hamle):</strong> ${chain.join(" → ")}`;
 
-    function addBrick(v) {
-      const m = MISSIONS[currentMissionIdx];
-      const curSum = tower.reduce((a, b) => a + b, 0);
-      if (curSum + v > m.target) {
-        setFeedback(`<strong>${curSum} + ${v} = ${curSum + v}</strong> hedef <strong>${m.target}</strong> sayısını aşıyor! Daha küçük bir tuğla seç.`, "err");
-        return;
-      }
-      tower.push(v);
-      rebuildBricks(true);
-      updateUI();
-
-      const newSum = curSum + v;
-      if (newSum === m.target) {
-        const opt = minPartsExact(m.chain, m.target);
-        if (tower.length > opt.count) {
-          setFeedback(
-            `Hedef <strong>${m.target}</strong> tutturuldu ama <strong>${tower.length} tuğla</strong> kullandın; bu hedef daha az tuğlayla (<strong>${opt.count}</strong>) kurulabilir! ${canMergeEqual() ? "<strong>Eş Parçaları Birleştir</strong> butonunu kullanabilirsin." : "Daha büyük tuğlalarla tekrar dene."}`,
-            "info"
-          );
-        } else if (tower.length > m.capacity) {
-          setFeedback(
-            `En az parça sayısını buldun (<strong>Q = ${tower.length}</strong>)! Kırmızı tuğlalar <strong>${m.capacity}</strong> kutuluk çerçeveden taştı. Şimdi aşağıdan kararını ver!`,
-            "info"
-          );
+      // Live Kutu (Box-Pruning) Check for remaining optimal budget
+      if (maxVal === target) {
+        hudKutuEl.className = "hud-pill kutu-ok";
+        hudKutuEl.innerHTML = moves === optMoves
+          ? `<strong>Tebrikler!</strong> En kısa uzunlukta (${moves} hamle) ${target} bloğu kuruldu!`
+          : `<strong>Hedefe Ulaşıldı!</strong> (${moves} hamle — en kısası ${optMoves} hamle)`;
+      } else if (rem <= 0) {
+        hudKutuEl.className = "hud-pill kutu-prune";
+        hudKutuEl.innerHTML = `<strong>Bütçe Doldu!</strong> En kısa hedef (${optMoves} hamle) aşıldı. Geri Al ile farklı dal dene!`;
+      } else {
+        const Q = minPartsExact(chain, target);
+        const isOdd = target % 2 === 1;
+        const P = (isOdd && rem >= 2) ? (3 * (1 << (rem - 2))) : (1 << rem);
+        const menzil = maxVal * (1 << rem);
+        if (target > menzil) {
+          hudKutuEl.className = "hud-pill kutu-prune";
+          hudKutuEl.innerHTML = `<strong>Klasik Menzil Eledi!</strong> ${rem} hamlede en fazla ${menzil}’e çıkılabilir (&lt; ${target}). Geri Al!`;
+        } else if (Q > P) {
+          hudKutuEl.className = "hud-pill kutu-prune";
+          hudKutuEl.innerHTML = `<strong>Kutu Kuralı Dalı Eledi!</strong> Gereken parça <strong>Q = ${Q}</strong> &gt; Kutu kapasitesi <strong>P = ${P}</strong> (${isOdd && rem >= 2 ? "tek hedef" : "genel"}). Geri Al!`;
         } else {
-          setFeedback(
-            `En az parça sayısını buldun (<strong>Q = ${tower.length}</strong>) ve tüm tuğlalar <strong>${m.capacity}</strong> kutunun içine sığdı! Şimdi aşağıdan kararını ver!`,
-            "info"
-          );
+          hudKutuEl.className = "hud-pill kutu-ok";
+          hudKutuEl.innerHTML = `<strong>Dal Açık:</strong> Kalan ${rem} hamle | Parça Q = ${Q} ≤ Kutu P = ${P}`;
         }
       }
+
+      renderLevels();
     }
 
-    // Undo / Clear / Merge / Hint
-    document.getElementById("btn-undo").onclick = () => {
-      if (!tower.length) return;
-      tower.pop();
-      rebuildBricks(false);
-      updateUI();
-    };
-    document.getElementById("btn-clear").onclick = () => {
-      tower = [];
-      rebuildBricks(false);
-      setFeedback("Kule temizlendi. Yeni dizilişini kurabilirsin.", "");
-      updateUI();
-    };
-    btnMerge.onclick = () => {
-      const m = MISSIONS[currentMissionIdx];
-      const maxVal = m.chain[m.chain.length - 1];
-      let mergedText = "";
-      for (const v of m.chain) {
-        if (v >= maxVal) continue;
-        const i1 = tower.indexOf(v);
-        const i2 = tower.indexOf(v, i1 + 1);
-        if (i1 !== -1 && i2 !== -1) {
-          tower.splice(i2, 1);
-          tower.splice(i1, 1);
-          tower.push(v * 2);
-          tower.sort((a, b) => b - a);
-          mergedText = `${v} + ${v} → ${v * 2}`;
-          break;
-        }
-      }
-      if (mergedText) {
-        rebuildBricks(false);
-        setFeedback(`<strong>Önerme 5 uygulandı:</strong> ${mergedText} birleştirildi! Toplam değişmedi, tuğla sayısı 1 azaldı.`, "ok");
-        updateUI();
-      }
-    };
-    document.getElementById("btn-hint").onclick = () => {
-      const m = MISSIONS[currentMissionIdx];
-      const opt = minPartsExact(m.chain, m.target);
-      tower = [...opt.bricks];
-      rebuildBricks(false);
-      setFeedback(`En az parçalı diziliş yerleştirildi: <strong>Q = ${opt.count} parça</strong> (${opt.bricks.join(" + ")} = ${m.target}). Şimdi kutu kapasitesi <strong>P = ${m.capacity}</strong> ile kıyaslayıp kararını ver!`, "info");
-      updateUI();
-    };
-
-    // Decision checks
-    function checkDecision(userSaysPruned) {
-      const m = MISSIONS[currentMissionIdx];
-      const sum = tower.reduce((a, b) => a + b, 0);
-      const opt = minPartsExact(m.chain, m.target);
-
-      if (sum !== m.target) {
-        setFeedback(`Karar vermeden önce kulenin toplamını tam olarak <strong>${m.target}</strong> yapmalısın (şu an ${sum}).`, "err");
+    function executeMove(a, b) {
+      const maxVal = chain[chain.length - 1];
+      const nextVal = a + b;
+      if (nextVal <= maxVal) {
+        setFeedback(`Yeni blok (<strong>${nextVal}</strong>), mevcut en büyük bloktan (<strong>${maxVal}</strong>) büyük olmalıdır!`, "err");
         return;
       }
-      if (tower.length > opt.count) {
-        setFeedback(`Dikkat! Şu an <strong>${tower.length}</strong> tuğla kullandın ama kesin en az parça sayısı <strong>${opt.count}</strong>. Daha büyük bir sayı üzerinden dal elenemez; önce en az parçayı bul!`, "err");
+      if (nextVal > target) {
+        setFeedback(`<strong>${a} + ${b} = ${nextVal}</strong> hedef <strong>${target}</strong> sayısını aşıyor!`, "err");
         return;
       }
-      if (userSaysPruned === m.expectedPruned) {
-        solvedMissions.add(m.id);
-        updateUI();
-        if (m.expectedPruned) {
-          setFeedback(`<strong>Doğru karar!</strong> En az parça sayısı <strong>Q = ${opt.count}</strong>, kutu kapasitesi <strong>P = ${m.capacity}</strong>’ten büyük (<strong>${opt.count} &gt; ${m.capacity}</strong>). ${opt.count - m.capacity} tuğla çerçeveden taştığı için bu dal kesin olarak elenir!`, "ok");
+      chain.push(nextVal);
+      history.push({ a, b, sum: nextVal });
+      selA = null;
+      selB = null;
+      rebuild3DChain(true);
+      updateUI();
+
+      const moves = chain.length - 1;
+      if (nextVal === target) {
+        if (moves <= optMoves) {
+          solvedTargets.add(target);
+          updateUI();
+          setFeedback(`<strong>HARİKA!</strong> ${target} birimlik LEGO bloğunu tam <strong>en kısa uzunlukta (${moves} hamle)</strong> kurdun! Zincirin: <code>${chain.join(" → ")}</code>`, "ok");
         } else {
-          setFeedback(`<strong>Doğru karar!</strong> En az parça sayısı <strong>Q = ${opt.count}</strong>, kutu kapasitesi <strong>P = ${m.capacity}</strong> içine sığdı (<strong>${opt.count} ≤ ${m.capacity}</strong>). Bu dal elenmez, açık kalır!`, "ok");
+          setFeedback(`<strong>${target}</strong> bloğuna <strong>${moves} hamlede</strong> ulaştın, ama en kısa çözüm <strong>${optMoves} hamle</strong>! Baştan veya Geri Al ile daha kısa yolu deneyebilirsin.`, "info");
         }
       } else {
-        setFeedback(`<strong>Yanlış karar.</strong> Kulede en az <strong>Q = ${opt.count}</strong> parça var, kutu kapasitesi ise <strong>P = ${m.capacity}</strong>. Parçalar çerçeveden taşıyor mu, içine mi sığıyor tekrar bak!`, "err");
+        const typeTxt = a === b ? "Katlama" : "Katlamasız hamle";
+        setFeedback(`<strong>${typeTxt}:</strong> ${a} + ${b} = <strong>${nextVal}</strong> bütün bloğu zincire eklendi.`, "");
       }
     }
 
-    document.getElementById("btn-decide-prune").onclick = () => checkDecision(true);
-    document.getElementById("btn-decide-open").onclick = () => checkDecision(false);
+    btnCombine.onclick = () => {
+      if (selA !== null && selB !== null) executeMove(selA, selB);
+    };
+    btnDouble.onclick = () => {
+      const m = chain[chain.length - 1];
+      executeMove(m, m);
+    };
+    document.getElementById("btn-undo").onclick = () => {
+      if (chain.length <= 1) return;
+      chain.pop();
+      history.pop();
+      selA = null; selB = null;
+      rebuild3DChain(false);
+      setFeedback("Son hamle geri alındı.", "");
+      updateUI();
+    };
+    document.getElementById("btn-reset").onclick = () => startLevel(target, optMoves);
 
-    // Camera reset, Theme toggle, Rules modal
+    document.getElementById("btn-custom").onclick = () => {
+      const v = parseInt(document.getElementById("custom-target").value, 10);
+      if (isNaN(v) || v < 3 || v > 127) {
+        setFeedback("Lütfen <strong>3 ile 127</strong> arasında bir hedef tam sayı gir.", "err");
+        return;
+      }
+      const opt = computeShortestLen(v);
+      startLevel(v, opt);
+    };
+
+    function startLevel(newTarget, newOpt) {
+      target = newTarget;
+      optMoves = newOpt;
+      chain = [1];
+      history = [];
+      selA = null;
+      selB = null;
+      rebuildTargetGhost();
+      rebuild3DChain(false);
+      setFeedback(`<strong>Hedef ${target}</strong> (en kısa: <strong>${optMoves} hamle</strong>). Elinde tekli <strong>1</strong> LEGO bloğu var; daha önce ürettiğin blokları bütün olarak birleştirip hedefe ulaş!`, "");
+      updateUI();
+    }
+
+    // Camera, Theme, Rules
     document.getElementById("btn-cam").onclick = () => {
-      const m = MISSIONS[currentMissionIdx];
-      camera.position.set(7.5, 8.0, 11.5);
-      controls.target.set(0, Math.max(2.6, m.capacity * BRICK_STEP * 0.55), 0);
+      camera.position.set(10, 12, 16);
+      controls.target.set(0, 0.6, 0);
     };
     document.getElementById("btn-theme").onclick = (e) => {
       isDark = !isDark;
@@ -1025,7 +890,6 @@
     document.getElementById("btn-close-rules").onclick = () => rulesModal.classList.remove("open");
     rulesModal.onclick = (e) => { if (e.target === rulesModal) rulesModal.classList.remove("open"); };
 
-    // Resize & Animation loop
     window.addEventListener("resize", () => {
       camera.aspect = container.clientWidth / container.clientHeight;
       camera.updateProjectionMatrix();
@@ -1034,18 +898,17 @@
 
     function animate() {
       requestAnimationFrame(animate);
-      for (const b of bricksGroup.children) {
-        const ty = b.userData.targetY;
-        if (b.position.y > ty) {
-          b.position.y += (ty - b.position.y) * 0.22;
-          if (Math.abs(b.position.y - ty) < 0.005) b.position.y = ty;
+      for (const blk of blocksGroup.children) {
+        if (blk.position.y > 0.005) {
+          blk.position.y += (0 - blk.position.y) * 0.2;
+          if (blk.position.y < 0.005) blk.position.y = 0;
         }
       }
       controls.update();
       renderer.render(scene, camera);
     }
 
-    loadMission(0);
+    startLevel(15, 5);
     animate();
   </script>
 </body>
