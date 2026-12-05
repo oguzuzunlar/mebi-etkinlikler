@@ -226,6 +226,23 @@
       color: var(--primary);
     }
 
+    .ctrl-select {
+      max-width: 240px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .ctrl-select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
     .badge-cnt {
       display: inline-flex;
       align-items: center;
@@ -480,14 +497,20 @@
       <div class="brand-group">
         <div class="mebi-logo">MEBİ · SANAL EDT</div>
         <div class="brand-titles">
-          <h1>MAT.11.3.3 Değerlendirme Sınavı</h1>
-          <span>Üstel Fonksiyonlar · 5 Basamak · Toplam 100 Puan</span>
+          <h1 id="portalTitle">MAT.11.3.3 Değerlendirme Sınavı</h1>
+          <span id="portalSubtitle">Üstel Fonksiyonlar · 5 Basamak · Toplam 100 Puan</span>
         </div>
       </div>
 
       <nav class="stepper" id="stepper" aria-label="Basamak seçimi"></nav>
 
       <div class="header-actions">
+        <select id="singleExamSelect" class="ctrl-select" aria-label="Tekil sınav veya 5 basamaklı set seçiniz" title="Herhangi bir sınavı tekil olarak MEBİ içinde test et">
+          <option value="__SET_11_3_3__">📚 5 Basamaklı Set (MAT.11.3.3)</option>
+        </select>
+        <button type="button" class="ctrl-btn" id="backToSetBtn" style="display:none" title="5 basamaklı MAT.11.3.3 setine dön">
+          ⬅ 5 Basamak Seti
+        </button>
         <button type="button" class="ctrl-btn on" id="variantBtn" title="4. ve 5. Basamak görünümünü değiştir (Slayt / Klasik)">
           4–5. Basamak: Slayt
         </button>
@@ -620,7 +643,15 @@
       }
 
       const saved = loadState();
+      const urlParams = new URLSearchParams(window.location.search);
+      const initialSingle = (urlParams.get("sinav") || "").trim();
+
       const state = {
+        mode: initialSingle ? "single" : "set",
+        singleFolder: initialSingle || null,
+        singleTitle: initialSingle || null,
+        singleResult: null,
+        catalog: [],
         currentLevel: (saved && saved.currentLevel) || 1,
         useSlide: saved && typeof saved.useSlide === "boolean" ? saved.useSlide : true,
         sequential: saved && typeof saved.sequential === "boolean" ? saved.sequential : false,
@@ -644,6 +675,10 @@
       }
 
       const stepperEl = document.getElementById("stepper");
+      const portalTitle = document.getElementById("portalTitle");
+      const portalSubtitle = document.getElementById("portalSubtitle");
+      const singleExamSelect = document.getElementById("singleExamSelect");
+      const backToSetBtn = document.getElementById("backToSetBtn");
       const examStage = document.getElementById("examStage");
       const variantBtn = document.getElementById("variantBtn");
       const modeBtn = document.getElementById("modeBtn");
@@ -697,48 +732,88 @@
       }
 
       function renderHeader() {
-        stepperEl.innerHTML = "";
-        LEVELS.forEach((lv) => {
-          const res = state.results[lv.id];
-          const unlocked = isLevelUnlocked(lv.id);
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = "step-btn";
-          if (state.currentLevel === lv.id) btn.classList.add("active");
-          if (res) btn.classList.add("done");
-          btn.disabled = !unlocked;
-          btn.innerHTML = res
-            ? `<span>✓ ${lv.id}. Basamak</span><span class="step-pts">${res.raw}/${lv.max}</span>`
-            : `<span>${unlocked ? "" : "🔒 "}${lv.id}. Basamak</span><span class="step-pts">${lv.max}p</span>`;
-          btn.addEventListener("click", () => loadLevel(lv.id));
-          stepperEl.appendChild(btn);
-        });
+        const isSingle = state.mode === "single";
+        stepperEl.style.display = isSingle ? "none" : "flex";
+        variantBtn.style.display = isSingle ? "none" : "inline-flex";
+        modeBtn.style.display = isSingle ? "none" : "inline-flex";
+        backToSetBtn.style.display = isSingle ? "inline-flex" : "none";
 
-        variantBtn.textContent = state.useSlide ? "4–5. Basamak: Slayt" : "4–5. Basamak: Klasik";
-        variantBtn.classList.toggle("on", state.useSlide);
+        if (isSingle) {
+          portalTitle.textContent = state.singleTitle || state.singleFolder || "Tekil Sınav Testi";
+          portalSubtitle.textContent = `Tekil MEBİ Test Modu · ${state.singleFolder}`;
+          if (state.singleResult) {
+            totalScoreText.textContent = `✓ ${state.singleResult.raw} / ${state.singleResult.max} Puan`;
+          } else {
+            totalScoreText.textContent = "Tekil Test · Bekliyor";
+          }
+          if (singleExamSelect.value !== state.singleFolder) {
+            const exists = Array.from(singleExamSelect.options).some((o) => o.value === state.singleFolder);
+            if (!exists && state.singleFolder) {
+              const opt = document.createElement("option");
+              opt.value = state.singleFolder;
+              opt.textContent = state.singleTitle || state.singleFolder;
+              singleExamSelect.appendChild(opt);
+            }
+            singleExamSelect.value = state.singleFolder || "__SET_11_3_3__";
+          }
+        } else {
+          portalTitle.textContent = "MAT.11.3.3 Değerlendirme Sınavı";
+          portalSubtitle.textContent = "Üstel Fonksiyonlar · 5 Basamak · Toplam 100 Puan";
+          singleExamSelect.value = "__SET_11_3_3__";
+          stepperEl.innerHTML = "";
+          LEVELS.forEach((lv) => {
+            const res = state.results[lv.id];
+            const unlocked = isLevelUnlocked(lv.id);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "step-btn";
+            if (state.currentLevel === lv.id) btn.classList.add("active");
+            if (res) btn.classList.add("done");
+            btn.disabled = !unlocked;
+            btn.innerHTML = res
+              ? `<span>✓ ${lv.id}. Basamak</span><span class="step-pts">${res.raw}/${lv.max}</span>`
+              : `<span>${unlocked ? "" : "🔒 "}${lv.id}. Basamak</span><span class="step-pts">${lv.max}p</span>`;
+            btn.addEventListener("click", () => loadLevel(lv.id));
+            stepperEl.appendChild(btn);
+          });
 
-        modeBtn.textContent = state.sequential ? "Mod: Sıralı MEBİ" : "Mod: Serbest";
-        modeBtn.classList.toggle("on", state.sequential);
+          variantBtn.textContent = state.useSlide ? "4–5. Basamak: Slayt" : "4–5. Basamak: Klasik";
+          variantBtn.classList.toggle("on", state.useSlide);
 
-        totalScoreText.textContent = `${getTotalScore()} / 100 Puan`;
+          modeBtn.textContent = state.sequential ? "Mod: Sıralı MEBİ" : "Mod: Serbest";
+          modeBtn.classList.toggle("on", state.sequential);
+
+          totalScoreText.textContent = `${getTotalScore()} / 100 Puan`;
+        }
+
         document.body.classList.toggle("dark", state.dark);
         portalThemeBtn.textContent = state.dark ? "☀️" : "🌙";
       }
 
       function renderKarne() {
-        karneBody.innerHTML = LEVELS.map((lv) => {
-          const r = state.results[lv.id];
+        if (state.mode === "single") {
+          const r = state.singleResult;
           const chip = r
             ? '<span class="status-chip ok">Tamamlandı</span>'
             : '<span class="status-chip wait">Bekliyor</span>';
-          const pts = r ? `${r.raw} / ${lv.max}` : `— / ${lv.max}`;
+          const pts = r ? `${r.raw} / ${r.max}` : "—";
           const dur = r && r.duration ? r.duration : "—";
-          return `<tr><td><strong>${lv.label}</strong></td><td>${chip}</td><td>${pts}</td><td>${dur}</td></tr>`;
-        }).join("") + `<tr><td><strong>TOPLAM</strong></td><td></td><td><strong>${getTotalScore()} / 100</strong></td><td></td></tr>`;
+          karneBody.innerHTML = `<tr><td><strong>${escapeHtml(state.singleTitle || state.singleFolder)}</strong></td><td>${chip}</td><td>${pts}</td><td>${dur}</td></tr>`;
+        } else {
+          karneBody.innerHTML = LEVELS.map((lv) => {
+            const r = state.results[lv.id];
+            const chip = r
+              ? '<span class="status-chip ok">Tamamlandı</span>'
+              : '<span class="status-chip wait">Bekliyor</span>';
+            const pts = r ? `${r.raw} / ${lv.max}` : `— / ${lv.max}`;
+            const dur = r && r.duration ? r.duration : "—";
+            return `<tr><td><strong>${lv.label}</strong></td><td>${chip}</td><td>${pts}</td><td>${dur}</td></tr>`;
+          }).join("") + `<tr><td><strong>TOPLAM</strong></td><td></td><td><strong>${getTotalScore()} / 100</strong></td><td></td></tr>`;
+        }
 
         lastPayloadView.textContent = state.lastPayload
           ? JSON.stringify(state.lastPayload, null, 2)
-          : "Henüz bir basamak tamamlanmadı.";
+          : "Henüz bir sınav tamamlanmadı.";
       }
 
       function showCompletionBanner(levelId, rec) {
@@ -764,6 +839,34 @@
       }
 
       function recordCompletion(levelId, result, source) {
+        if (state.mode === "single") {
+          const raw = result && result.score ? Number(result.score.raw || 0) : 0;
+          const max = result && result.score ? Number(result.score.max || 100) : 100;
+          const rec = {
+            folder: state.singleFolder,
+            raw,
+            max,
+            scaled: result && result.score ? result.score.scaled : (max ? raw / max : 0),
+            completion: result ? Boolean(result.completion) : true,
+            success: result ? Boolean(result.success) : true,
+            duration: (result && result.duration) || "—",
+            source,
+            timestamp: new Date().toISOString()
+          };
+          state.singleResult = rec;
+          state.lastPayload = { sinav: state.singleFolder, kaynak: source, result };
+          renderHeader();
+          renderKarne();
+          nextBannerText.innerHTML = `✓ Tekil Sınav MEBİ'ye Kaydedildi (${rec.raw} / ${rec.max} Puan)<small>Süre: ${rec.duration} · completion: ${rec.completion} · success: ${rec.success}</small>`;
+          nextBannerAction.textContent = "LMS Sinyallerini Gör";
+          nextBannerAction.onclick = () => {
+            nextBanner.classList.remove("show");
+            openDrawer();
+          };
+          nextBanner.classList.add("show");
+          return;
+        }
+
         const lv = LEVELS.find((x) => x.id === levelId) || LEVELS[state.currentLevel - 1];
         const raw = result && result.score ? Number(result.score.raw || 0) : 0;
         const max = result && result.score ? Number(result.score.max || lv.max) : lv.max;
@@ -787,16 +890,70 @@
         showCompletionBanner(lv.id, rec);
       }
 
+      function updateUrlQuery(folder) {
+        try {
+          const u = new URL(window.location.href);
+          if (folder) u.searchParams.set("sinav", folder);
+          else u.searchParams.delete("sinav");
+          window.history.replaceState({}, "", u.toString());
+        } catch (e) {}
+      }
+
+      function loadSingleExam(folder, title) {
+        const safeFolder = String(folder || "").replace(/^\.?\//, "").replace(/\/$/, "");
+        if (!safeFolder) return;
+        state.mode = "single";
+        state.singleFolder = safeFolder;
+        const found = state.catalog.find((c) => c.folder === safeFolder);
+        state.singleTitle = title || (found ? found.title : safeFolder);
+        state.singleResult = null;
+        nextBanner.classList.remove("show");
+        updateUrlQuery(safeFolder);
+        const targetUrl = `../${encodeURIComponent(safeFolder)}/index.html`;
+        addLog("PORTAL", `Tekil sınav yükleniyor → ${targetUrl}`);
+        examStage.src = targetUrl;
+        renderHeader();
+        renderKarne();
+      }
+
       function loadLevel(levelId) {
         const lv = LEVELS.find((x) => x.id === levelId);
         if (!lv) return;
+        state.mode = "set";
+        state.singleFolder = null;
+        state.singleTitle = null;
         state.currentLevel = lv.id;
         saveState();
+        updateUrlQuery(null);
         nextBanner.classList.remove("show");
         const targetUrl = state.useSlide ? lv.slidePath : lv.classicPath;
         addLog("PORTAL", `${lv.label} yükleniyor → ${targetUrl}`);
         examStage.src = targetUrl;
         renderHeader();
+        renderKarne();
+      }
+
+      async function loadCatalog() {
+        try {
+          const resp = await fetch("../catalog.json", { cache: "no-store" });
+          if (!resp.ok) return;
+          const list = await resp.json();
+          if (!Array.isArray(list)) return;
+          state.catalog = list;
+          singleExamSelect.innerHTML = '<option value="__SET_11_3_3__">📚 5 Basamaklı Set (MAT.11.3.3)</option>';
+          list.forEach((item) => {
+            const opt = document.createElement("option");
+            opt.value = item.folder;
+            opt.textContent = item.title || item.folder;
+            singleExamSelect.appendChild(opt);
+          });
+          if (state.mode === "single" && state.singleFolder) {
+            const match = list.find((c) => c.folder === state.singleFolder);
+            if (match) state.singleTitle = match.title;
+            renderHeader();
+            renderKarne();
+          }
+        } catch (e) {}
       }
 
       // 1. Wire MEBİ V2 frmApp-0 -> contentWindow.onCompleted(result)
@@ -898,6 +1055,16 @@
       });
 
       document.getElementById("resetBtn").addEventListener("click", () => {
+        if (state.mode === "single" && state.singleFolder) {
+          state.singleResult = null;
+          state.lastPayload = null;
+          state.logs = [];
+          logCountEl.textContent = "0";
+          renderKarne();
+          renderLogs();
+          loadSingleExam(state.singleFolder, state.singleTitle);
+          return;
+        }
         state.results = {};
         state.lastPayload = null;
         state.logs = [];
@@ -907,6 +1074,19 @@
         renderKarne();
         renderLogs();
         loadLevel(1);
+      });
+
+      singleExamSelect.addEventListener("change", () => {
+        const val = singleExamSelect.value;
+        if (val === "__SET_11_3_3__") {
+          loadLevel(state.currentLevel || 1);
+        } else {
+          loadSingleExam(val);
+        }
+      });
+
+      backToSetBtn.addEventListener("click", () => {
+        loadLevel(state.currentLevel || 1);
       });
 
       document.getElementById("clearLogsBtn").addEventListener("click", () => {
@@ -935,7 +1115,12 @@
       // Boot
       renderHeader();
       renderKarne();
-      loadLevel(state.currentLevel);
+      loadCatalog();
+      if (state.mode === "single" && state.singleFolder) {
+        loadSingleExam(state.singleFolder);
+      } else {
+        loadLevel(state.currentLevel);
+      }
     })();
   </script>
 </body>
