@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>C Dili &amp; LeetCode — 1. Sınıf Kapsamlı Çalışma Portalı (64 Soru)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-2: #273449;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --accent-2: #0284c7;
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.13);
+    --red: #f87171;
+    --red-bg: rgba(248,113,113,0.14);
+    --code-bg: #0b1120;
+    --shadow: 0 10px 30px rgba(0,0,0,0.3);
+  }
+  body.light {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-2: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --accent: #0284c7;
+    --accent-2: #0369a1;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --code-bg: #0f172a;
+    --shadow: 0 6px 20px rgba(15,23,42,0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    box-shadow: var(--shadow);
+  }
+  .topbar-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 1.18rem;
+    letter-spacing: -0.01em;
+  }
+  .brand span {
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-primary {
+    background: var(--accent-2);
+    color: #fff;
+    border-color: var(--accent-2);
+  }
+  .btn-primary:hover { background: var(--accent); color: #0f172a; }
+
+  .container {
+    max-width: 1200px;
+    margin: 20px auto 60px;
+    padding: 0 18px;
+  }
+
+  /* Progress panel */
+  .progress-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+  }
+  .progress-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .progress-bar-bg {
+    height: 12px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #0284c7, #22c55e);
+    width: 0%;
+    transition: width 0.3s ease;
+  }
+
+  /* Survival guide drawer */
+  .guide-box {
+    display: none;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin-bottom: 18px;
+  }
+  .guide-box.open { display: block; }
+  .guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .guide-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    font-size: 0.88rem;
+  }
+  .guide-item strong { color: var(--accent); display: block; margin-bottom: 4px; }
+  .guide-item code {
+    background: rgba(56,189,248,0.14);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.84rem;
+  }
+
+  /* Filters */
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .search-input {
+    flex: 1 1 240px;
+    padding: 9px 13px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.9rem;
+  }
+  .search-input:focus { outline: none; border-color: var(--accent); }
+  select.filter-select {
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+
+  .module-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+  .pill {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pill:hover { border-color: var(--accent); color: var(--text); }
+  .pill.active {
+    background: var(--accent-2);
+    border-color: var(--accent-2);
+    color: #fff;
+  }
+
+  /* Module header */
+  .module-section { margin-bottom: 28px; }
+  .module-banner {
+    background: var(--surface);
+    border-left: 4px solid var(--accent);
+    border-top: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px 18px;
+    margin-bottom: 14px;
+  }
+  .module-banner h2 { margin: 0 0 4px; font-size: 1.12rem; }
+  .module-banner .sub { font-size: 0.84rem; color: var(--accent); font-weight: 600; margin-bottom: 6px; }
+  .module-banner p { margin: 0; font-size: 0.89rem; color: var(--muted); }
+
+  /* Problem card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    transition: border-color 0.15s ease;
+  }
+  .card.solved { border-color: var(--green); }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .card-title-wrap { display: flex; flex-direction: column; gap: 3px; }
+  .card-title {
+    margin: 0;
+    font-size: 1.04rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lc-id {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 2px 7px;
+    border-radius: 6px;
+    font-family: Consolas, monospace;
+    font-size: 0.82rem;
+    color: var(--accent);
+  }
+  .en-sub { font-size: 0.82rem; color: var(--muted); }
+  .badge {
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .badge-kolay { background: var(--green-bg); color: var(--green); }
+  .badge-orta { background: var(--amber-bg); color: var(--amber); }
+
+  .card-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .solve-btn {
+    padding: 6px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .solve-btn.checked {
+    background: var(--green-bg);
+    border-color: var(--green);
+    color: var(--green);
+  }
+
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .tag {
+    font-size: 0.75rem;
+    background: var(--surface-2);
+    color: var(--muted);
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+
+  .statement { margin: 0 0 10px; font-size: 0.94rem; }
+  .examples {
+    background: var(--surface-2);
+    border-radius: 9px;
+    padding: 10px 13px;
+    margin-bottom: 8px;
+    font-family: Consolas, Monaco, monospace;
+    font-size: 0.84rem;
+  }
+  .examples div { margin: 3px 0; }
+  .constraints { font-size: 0.83rem; color: var(--muted); margin-bottom: 12px; }
+
+  .toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .reveal-box {
+    display: none;
+    margin-top: 8px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-size: 0.9rem;
+  }
+  .reveal-box.open { display: block; }
+  .hint-box {
+    background: rgba(56,189,248,0.1);
+    border: 1px solid rgba(56,189,248,0.35);
+  }
+  .solution-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .code-wrap {
+    position: relative;
+    margin: 8px 0 12px;
+  }
+  pre {
+    margin: 0;
+    background: var(--code-bg);
+    color: #e2e8f0;
+    padding: 14px;
+    border-radius: 9px;
+    overflow-x: auto;
+    font-family: Consolas, Monaco, "Courier New", monospace;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: #334155;
+    color: #f8fafc;
+    border: none;
+    padding: 4px 9px;
+    border-radius: 6px;
+    font-size: 0.76rem;
+    cursor: pointer;
+  }
+  .copy-btn:hover { background: #0284c7; }
+
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 8px 0;
+    font-size: 0.84rem;
+  }
+  .meta-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 7px;
+  }
+  .trap-box {
+    background: var(--amber-bg);
+    border-left: 4px solid var(--amber);
+    padding: 10px 12px;
+    border-radius: 8px;
+    margin-top: 10px;
+    font-size: 0.87rem;
+  }
+  .trap-box strong { color: var(--amber); }
+
+  .note-wrap {
+    margin-top: 10px;
+  }
+  .note-input {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 0.83rem;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--muted);
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1>C Dili &amp; LeetCode — 1. Sınıf Çalışma Portalı</h1>
+      <span>8 Modül · 64 Seçilmiş Klasik Soru · Türkçe Anlatım, Kademeli İpuçları ve C Çözümleri</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-primary" id="toggleGuideBtn">C Başlangıç Rehberi</button>
+      <button class="btn" id="themeBtn">Açık / Koyu Tema</button>
+      <button class="btn" id="resetBtn">İlerlemeyi Sıfırla</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section class="guide-box" id="guideBox">
+    <h3 style="margin-top:0">C Diliyle LeetCode Çözerken Bilmen Gereken 6 Altın Kural</h3>
+    <div class="guide-grid">
+      <div class="guide-item">
+        <strong>1. main() Yazılmaz</strong>
+        LeetCode sana yalnızca fonksiyon gövdesini verir; sadece istenen değeri <code>return</code> etmen yeterlidir.
+      </div>
+      <div class="guide-item">
+        <strong>2. Dizi Döndürme = malloc + *returnSize</strong>
+        <code>int*</code> döndüren sorularda yerel dizi döndürme! <code>malloc(n * sizeof(int))</code> ile yer ayır ve <code>*returnSize = n;</code> yaz.
+      </div>
+      <div class="guide-item">
+        <strong>3. Taşma (Overflow) Koruması</strong>
+        İkili aramada <code>mid = left + (right - left) / 2</code> kullan; <code>INT_MAX</code>/<code>INT_MIN</code> sınırlarında <code>long long</code> veya önceden kontrol uygula.
+      </div>
+      <div class="guide-item">
+        <strong>4. C-String ve '\0' Kuralı</strong>
+        Metinler <code>'\0'</code> ile biter. Döngü koşulunda <code>strlen(s)</code> çağırma; <code>s[i] != '\0'</code> yaz. Yeni metin açarken <code>uzunluk + 1</code> bayt ayır.
+      </div>
+      <div class="guide-item">
+        <strong>5. qsort Karşılaştırıcısı</strong>
+        <code>return x - y;</code> büyük sayılarda taşar! Her zaman <code>return (x &gt; y) - (x &lt; y);</code> kalıbını kullan.
+      </div>
+      <div class="guide-item">
+        <strong>6. 25 Dakika Kuralı</strong>
+        Önce kâğıt-kalemle dene. 25 dakikada takılırsan <em>İpucu 1 → İpucu 2 → C Çözümü</em> sırasını izle, kapatıp sıfırdan kendin yaz.
+      </div>
+    </div>
+  </section>
+
+  <section class="progress-card">
+    <div class="progress-head">
+      <div>
+        <strong id="progressLabel">İlerleme: 0 / 64 soru çözüldü (%0)</strong>
+        <div style="font-size:0.82rem;color:var(--muted)" id="filterSummary">Tüm 64 soru gösteriliyor</div>
+      </div>
+      <div style="font-size:0.82rem;color:var(--muted)">İlerleme ve kişisel notların tarayıcında otomatik saklanır.</div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+  </section>
+
+  <section class="filters">
+    <input type="text" class="search-input" id="searchInput" placeholder="Soru no, Türkçe/İngilizce başlık veya C kavramı ara (ör. malloc, XOR, 206, palindrom)..." />
+    <select class="filter-select" id="diffFilter">
+      <option value="ALL">Zorluk: Tümü</option>
+      <option value="Kolay">Sadece Kolay (53)</option>
+      <option value="Orta">Sadece Orta (11)</option>
+    </select>
+    <select class="filter-select" id="statusFilter">
+      <option value="ALL">Durum: Tümü</option>
+      <option value="TODO">Sadece Kalanlar</option>
+      <option value="DONE">Sadece Çözdüklerim</option>
+    </select>
+  </section>
+
+  <nav class="module-pills" id="modulePills"></nav>
+
+  <div id="contentArea"></div>
+</main>
+
+<script>
+const MODULES = [{"num": 1, "title": "Modül 1: Temel Sözdizimi, Koşullar ve Döngüler", "subtitle": "if/else, while, for, mod (%) ve tamsayı bölmesi — sıfır pointer, saf mantık", "summary": "Bu modülde hiçbir dizi veya gösterici (pointer) kullanmadan yalnızca temel C tipleri (int, long, bool), koşul ifadeleri (if/else) ve döngülerle (for/while) problem çözmeyi öğreneceksin. Özellikle bir sayının basamaklarını ayırmak için x % 10 (son basamak) ve x /= 10 (son basamağı at) kalıbı C'de en sık kullanacağın araçtır."}, {"num": 2, "title": "Modül 2: Fonksiyonlar, Sayı Teorisi ve Bit İşlemleri", "subtitle": "Bit operatörleri (&, |, ^, >>, <<), taşma (overflow) kontrolü ve Eratosthenes Eleği", "summary": "C dilinin donanıma yakın gücünü hissedeceğin modül. Bit düzeyinde VE (&), XOR (^), sağa/sola kaydırma (>>, <<) operatörleriyle çok hızlı çözümler üretecek; INT_MAX/INT_MIN sınırlarında işaretli tamsayı taşmasını (signed integer overflow) nasıl güvenli biçimde önleyeceğini öğreneceksin."}, {"num": 3, "title": "Modül 3: Tek Boyutlu Diziler (Arrays)", "subtitle": "Dizi tarama, kümülatif toplam, XOR hilesi ve Kadane algoritması", "summary": "LeetCode'da diziler fonksiyona her zaman iki parametreyle gelir: int* nums ve int numsSize. Bu modülde tek geçişte en büyük/en küçük takibi yapmayı, dizi sınırlarından taşmamayı (0 .. numsSize-1) ve O(n²) yerine O(n) sürede çalışan şık C çözümleri yazmayı pekiştireceksin."}, {"num": 4, "title": "Modül 4: Göstericiler (Pointers) ve İki Gösterici Tekniği", "subtitle": "Yerinde (in-place) güncelleme, swap, iki indis (left/right, slow/fast)", "summary": "C'nin kalbi olan göstericiler ve ekstra bellek harcamadan dizi üzerinde çalışan İki Gösterici (Two Pointers) tekniği. Bir diziyi baştan ve sondan daraltarak (left/right) veya biri okuyan biri yazan iki indis (slow/fast) kullanarak O(1) ek bellekle temiz çözümler geliştireceksin."}, {"num": 5, "title": "Modül 5: Karakter Dizileri (Strings, char*, ASCII)", "subtitle": "'\\0' sonlandırıcı karakteri, ASCII aritmetiği ve 26'lık frekans dizileri", "summary": "C'de ayrı bir string tipi yoktur; metinler sonunda '\\0' (null karakter) bulunan char dizileridir. Bu modülde strlen, ASCII tablosu ('a'-'z', 'A'-'Z'), ctype.h fonksiyonları ve hash map yerine int freq[26] dizisiyle çok hızlı metin problemleri çözmeyi öğreneceksin."}, {"num": 6, "title": "Modül 6: Dinamik Bellek (malloc, *returnSize) ve Arama/Sıralama", "subtitle": "malloc, *returnSize, ikili arama (Binary Search) ve qsort", "summary": "LeetCode'da dizi döndüren C fonksiyonları mutlaka malloc ile heap belleği ayırmalı ve boyutu *returnSize içine yazmalıdır. Ayrıca bu modülde O(log n) ikili arama kalıbını (mid = left + (right-left)/2) ve C standart kütüphanesindeki qsort() fonksiyonunu karşılaştırıcı (comparator) ile kullanmayı öğreneceksin."}, {"num": 7, "title": "Modül 7: İki Boyutlu Diziler (Matrisler) ve Özyineleme (Recursion)", "subtitle": "int** matrisler, *returnColumnSizes, spiral tarama ve özyinelemeli düşünme", "summary": "Matris sorularında satır sayısı matrixSize, her satırın sütun sayısı ise matrixColSize[i] ile verilir. Yeni bir matris döndürürken hem satır dizisi hem *returnColumnSizes için malloc yapılır. Modülün ikinci yarısında özyinelemeli (recursive) düşünme ile döngüsel (iterative) optimizasyonu karşılaştıracaksın."}, {"num": 8, "title": "Modül 8: Yapılar (struct), Yığın (Stack) ve Bağlı Listeler", "subtitle": "struct ListNode, ok operatörü (->), dummy düğüm ve Floyd döngü tespiti", "summary": "1. sınıfın sonu ile 2. sınıf Veri Yapıları dersine köprü kuran final modülü. Dizi tabanlı yığın (stack) kurmayı, struct ListNode düğümleri arasında -> operatörüyle gezmeyi, NULL kontrolünü ve sahte başlangıç düğümü (dummy node) kullanarak kenar durumlarını tek hamlede temizlemeyi öğreneceksin."}];
+const PROBLEMS = [{"id": 9, "slug": "palindrome-number", "en_title": "Palindrome Number", "tr_title": "Palindrom Sayı", "difficulty": "Kolay", "module": 1, "tags": ["while", "mod (%)", "basamak ayırma"], "statement": "Verilen bir tam sayı x'in palindrom olup olmadığını (soldan sağa ve sağdan sola okunuşunun aynı olup olmadığını) belirle. Palindrom ise true, değilse false döndür. Negatif sayılar başındaki '-' işaretinden dolayı palindrom değildir.", "examples": ["Girdi: x = 121  →  Çıktı: true  (Tersten okunuşu yine 121.)", "Girdi: x = -121  →  Çıktı: false  (Tersten 121- olur.)", "Girdi: x = 10  →  Çıktı: false  (Tersten 01 olur.)"], "constraints": "-2³¹ ≤ x ≤ 2³¹ - 1. Ek olarak sayıyı string'e çevirmeden çözmeyi dene.", "hint1": "Negatif sayılar ve 0 dışında sonu 0 ile biten sayılar (ör. 10, 120) asla palindrom olamaz.", "hint2": "Sayının yalnızca sağ yarısını ters çevirip sol yarısıyla karşılaştırırsan hem daha hızlı çalışır hem de int taşması (overflow) riskini tamamen ortadan kaldırırsın.", "code": "#include <stdbool.h>\n\nbool isPalindrome(int x) {\n    // Negatif sayilar ve 0 haric 0 ile bitenler palindrom olamaz\n    if (x < 0 || (x % 10 == 0 && x != 0)) {\n        return false;\n    }\n\n    int reversedHalf = 0;\n    while (x > reversedHalf) {\n        reversedHalf = reversedHalf * 10 + (x % 10);\n        x /= 10;\n    }\n\n    // Cift basamakli ise x == reversedHalf, tek basamakli ise ortadaki basamak atilir\n    return (x == reversedHalf) || (x == reversedHalf / 10);\n}", "explanation": "Her adımda x'in son basamağını (x % 10) alıp reversedHalf'in sonuna ekliyoruz ve x'i 10'a bölüyoruz. x <= reversedHalf olduğunda sayının tam yarısına ulaşmış oluruz. 1221 için x=12, reversedHalf=12; 12321 için x=12, reversedHalf=123 olur ve 123/10 == 12 kontrolü doğru sonuç verir.", "time_complexity": "O(log₁₀ n)", "space_complexity": "O(1)", "c_trap": "Sayının tamamını int tipinde ters çevirmeye kalkarsan (ör. 2147483647 → 7463847412) signed int taşması (Undefined Behavior) oluşur. Yalnızca yarısını çevirmek veya long long kullanmak gerekir."}, {"id": 258, "slug": "add-digits", "en_title": "Add Digits", "tr_title": "Basamakları Tek Haneye İndirme", "difficulty": "Kolay", "module": 1, "tags": ["while", "mod (%)", "sayısal kök"], "statement": "Negatif olmayan bir tam sayı num veriliyor. Sonuç tek basamaklı (0–9) olana kadar sayının tüm basamaklarını tekrar tekrar topla ve elde edilen tek basamaklı sonucu döndür.", "examples": ["Girdi: num = 38  →  Çıktı: 2  (3 + 8 = 11 → 1 + 1 = 2)", "Girdi: num = 0  →  Çıktı: 0"], "constraints": "0 ≤ num ≤ 2³¹ - 1.", "hint1": "Önce iç içe iki while döngüsüyle çöz: dış döngü num >= 10 iken çalışsın, iç döngü basamakları toplasın.", "hint2": "Matematiksel kısayol (9 ile bölünebilme): 0 dışındaki her sayının sayısal kökü 1 + (num - 1) % 9 formülüyle O(1) sürede bulunur.", "code": "int addDigits(int num) {\n    // Dongulu cozum (temel pratik icin):\n    while (num >= 10) {\n        int sum = 0;\n        while (num > 0) {\n            sum += num % 10;\n            num /= 10;\n        }\n        num = sum;\n    }\n    return num;\n    // O(1) matematiksel alternatif:\n    // return (num == 0) ? 0 : 1 + (num - 1) % 9;\n}", "explanation": "Dış while döngüsü sayı iki veya daha fazla basamaklı olduğu sürece devam eder. İç while döngüsü basamakları sum değişkeninde biriktirir ve ardından num = sum yaparak yeni tura geçer.", "time_complexity": "O(log n) (formülle O(1))", "space_complexity": "O(1)", "c_trap": "O(1) formülünü kullanırken num == 0 durumunu ayrı kontrol etmeyi unutma; C'de (-1) % 9 sonucu -1 olur ve yanlışlıkla 0 yerine farklı değer hesaplama hatasına düşebilirsin."}, {"id": 1281, "slug": "subtract-the-product-and-sum-of-digits-of-an-integer", "en_title": "Subtract the Product and Sum of Digits of an Integer", "tr_title": "Basamak Çarpımı ile Toplamı Farkı", "difficulty": "Kolay", "module": 1, "tags": ["while", "mod (%)", "başlangıç değeri"], "statement": "Pozitif bir tam sayı n veriliyor. n sayısının basamaklarının çarpımı ile basamaklarının toplamı arasındaki farkı (çarpım - toplam) hesaplayıp döndür.", "examples": ["Girdi: n = 234  →  Çıktı: 15  (Çarpım = 2×3×4 = 24, Toplam = 2+3+4 = 9, Fark = 15)", "Girdi: n = 4421  →  Çıktı: 21  (Çarpım = 32, Toplam = 11, Fark = 21)"], "constraints": "1 ≤ n ≤ 10⁵.", "hint1": "Toplama işleminin etkisiz elemanı 0, çarpma işleminin etkisiz elemanı ise 1'dir.", "hint2": "Tek bir while (n > 0) döngüsünde d = n % 10 alıp product *= d ve sum += d güncelle.", "code": "int subtractProductAndSum(int n) {\n    int product = 1;\n    int sum = 0;\n\n    while (n > 0) {\n        int digit = n % 10;\n        product *= digit;\n        sum += digit;\n        n /= 10;\n    }\n\n    return product - sum;\n}", "explanation": "n > 0 olduğu sürece son basamağı (digit) çekip çarpım ve toplam değişkenlerini aynı döngüde güncelliyoruz. Döngü bitince product - sum değerini döndürüyoruz.", "time_complexity": "O(log₁₀ n)", "space_complexity": "O(1)", "c_trap": "C'de yerel değişkenler (int sum;) otomatik olarak 0 ile başlamaz, çöp (garbage) değer içerir! product = 1 ve sum = 0 ilk değer atamasını asla unutma."}, {"id": 1342, "slug": "number-of-steps-to-reduce-a-number-to-zero", "en_title": "Number of Steps to Reduce a Number to Zero", "tr_title": "Sayıyı Sıfıra İndirme Adımları", "difficulty": "Kolay", "module": 1, "tags": ["while", "if/else", "çift-tek"], "statement": "Negatif olmayan bir tam sayı num veriliyor. Sayıyı 0'a indirmek için gereken adım sayısını döndür. Her adımda: sayı çiftse 2'ye böl, tekse 1 çıkar.", "examples": ["Girdi: num = 14  →  Çıktı: 6  (14→7→6→3→2→1→0)", "Girdi: num = 8  →  Çıktı: 4  (8→4→2→1→0)"], "constraints": "0 ≤ num ≤ 10⁶.", "hint1": "num > 0 olduğu sürece her işlemde adım sayacını (steps) 1 artır.", "hint2": "num % 2 == 0 ise num /= 2, değilse num -= 1 yap.", "code": "int numberOfSteps(int num) {\n    int steps = 0;\n    while (num > 0) {\n        if (num % 2 == 0) {\n            num /= 2;\n        } else {\n            num -= 1;\n        }\n        steps++;\n    }\n    return steps;\n}", "explanation": "Kuralları birebir koda aktarıyoruz. Çift sayılar 2'ye bölündüğü için num her en fazla 2 adımda yarıya iner, dolayısıyla döngü en çok 2·log₂(num) kez çalışır.", "time_complexity": "O(log n)", "space_complexity": "O(1)", "c_trap": "num == 0 başlangıç durumunda while (num > 0) hiç çalışmaz ve doğru biçimde 0 döner. do-while kullansaydın 0 için hatalı olarak 1 adım sayardın."}, {"id": 2413, "slug": "smallest-even-multiple", "en_title": "Smallest Even Multiple", "tr_title": "En Küçük Çift Kat", "difficulty": "Kolay", "module": 1, "tags": ["if/else", "mod (%)", "üçlü operatör"], "statement": "Pozitif bir tam sayı n veriliyor. Hem 2'nin hem de n'nin tam katı olan en küçük pozitif tam sayıyı (EKOK(2, n)) döndür.", "examples": ["Girdi: n = 5  →  Çıktı: 10", "Girdi: n = 6  →  Çıktı: 6"], "constraints": "1 ≤ n ≤ 150.", "hint1": "Eğer n zaten çiftse cevap nedir?", "hint2": "n çiftse kendisi (n), tekse 2 katı (2 * n) cevaptır.", "code": "int smallestEvenMultiple(int n) {\n    if (n % 2 == 0) {\n        return n;\n    }\n    return 2 * n;\n}", "explanation": "2 asal bir sayı olduğundan bir sayının 2 ile EKOK'u, sayı çiftse kendisi, tekse 2 katıdır. Tek satırda (n % 2 == 0) ? n : 2 * n şeklinde de yazılabilir.", "time_complexity": "O(1)", "space_complexity": "O(1)", "c_trap": "Koşulda eşitlik kontrolü için tek '=' değil çift '==' kullan; if (n % 2 = 0) derleme hatası verir."}, {"id": 2427, "slug": "number-of-common-factors", "en_title": "Number of Common Factors", "tr_title": "Ortak Bölen Sayısı", "difficulty": "Kolay", "module": 1, "tags": ["for", "mod (%)", "bölünebilme"], "statement": "İki pozitif tam sayı a ve b veriliyor. Hem a'yı hem de b'yi kalansız bölen pozitif tam sayıların (ortak bölenlerin) adedini döndür.", "examples": ["Girdi: a = 12, b = 6  →  Çıktı: 4  (1, 2, 3, 6)", "Girdi: a = 25, b = 30  →  Çıktı: 2  (1, 5)"], "constraints": "1 ≤ a, b ≤ 1000.", "hint1": "Ortak bir bölen, a ve b'den küçük olanından daha büyük olamaz.", "hint2": "limit = (a < b) ? a : b belirle; 1'den limit'e kadar her i için (a % i == 0 && b % i == 0) kontrolü yap.", "code": "int commonFactors(int a, int b) {\n    int limit = (a < b) ? a : b;\n    int count = 0;\n\n    for (int i = 1; i <= limit; i++) {\n        if (a % i == 0 && b % i == 0) {\n            count++;\n        }\n    }\n    return count;\n}", "explanation": "1'den min(a, b)'ye kadar tüm tam sayıları deneyip her ikisini de kalansız bölenleri sayıyoruz. Sınır 1000 olduğu için en fazla 1000 adımda anında biter.", "time_complexity": "O(min(a, b))", "space_complexity": "O(1)", "c_trap": "Döngüyü i = 0'dan başlatırsan a % 0 işlemi 'Division by Zero' (sıfıra bölme) çalışma zamanı hatası (SIGFPE) üretir; bölen döngüleri her zaman 1'den başlamalıdır."}, {"id": 2652, "slug": "sum-multiples", "en_title": "Sum Multiples", "tr_title": "3, 5 veya 7'nin Katları Toplamı", "difficulty": "Kolay", "module": 1, "tags": ["for", "mantıksal VEYA (||)", "mod (%)"], "statement": "Pozitif bir tam sayı n veriliyor. [1, n] aralığındaki 3'e, 5'e veya 7'ye tam bölünebilen tüm tam sayıların toplamını döndür.", "examples": ["Girdi: n = 7  →  Çıktı: 21  (3 + 5 + 6 + 7 = 21)", "Girdi: n = 10  →  Çıktı: 40  (3 + 5 + 6 + 7 + 9 + 10 = 40)"], "constraints": "1 ≤ n ≤ 10³.", "hint1": "15 gibi hem 3'e hem 5'e bölünen sayıları iki kez toplamamaya dikkat et.", "hint2": "Tek bir if içinde || (VEYA) operatörü kullanırsan her sayı en fazla bir kez toplanır.", "code": "int sumOfMultiples(int n) {\n    int sum = 0;\n    for (int i = 1; i <= n; i++) {\n        if (i % 3 == 0 || i % 5 == 0 || i % 7 == 0) {\n            sum += i;\n        }\n    }\n    return sum;\n}", "explanation": "1'den n'e kadar her sayıyı tarıyoruz. Üç koşul tek if içinde || ile birleştirildiği için 15, 21 veya 105 gibi ortak katlar yalnızca bir kez sum değişkenine eklenir.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "Mantıksal VEYA için '||' kullan; tek '|' bit düzeyinde VEYA operatörüdür ve kısa devre (short-circuit) yapmaz."}, {"id": 507, "slug": "perfect-number", "en_title": "Perfect Number", "tr_title": "Mükemmel Sayı", "difficulty": "Kolay", "module": 1, "tags": ["for", "karekök optimizasyonu", "bölenler"], "statement": "Kendisi hariç pozitif bölenlerinin toplamı kendisine eşit olan sayılara mükemmel sayı denir (ör. 6 = 1+2+3, 28 = 1+2+4+7+14). Verilen num sayısı mükemmel sayı ise true, değilse false döndür.", "examples": ["Girdi: num = 28  →  Çıktı: true  (1 + 2 + 4 + 7 + 14 = 28)", "Girdi: num = 7  →  Çıktı: false"], "constraints": "1 ≤ num ≤ 10⁸.", "hint1": "num = 10⁸ olabileceği için 1'den num-1'e kadar tek tek gitmek Zaman Aşımı (TLE) verir!", "hint2": "Bölenler çift hâlinde gelir (i ve num / i). Bu yüzden yalnızca i * i <= num sınırına kadar dönmek yeterlidir.", "code": "#include <stdbool.h>\n\nbool checkPerfectNumber(int num) {\n    if (num <= 1) return false;\n\n    int sum = 1; // 1 her zaman bolendir (num > 1 iken)\n    for (int i = 2; i * i <= num; i++) {\n        if (num % i == 0) {\n            sum += i;\n            if (i != num / i) {\n                sum += num / i;\n            }\n        }\n    }\n    return sum == num;\n}", "explanation": "num > 1 iken 1 kesinlikle öz bölendir, bu yüzden sum = 1 ile başlıyoruz. i = 2'den √num'a kadar her i böleni için hem i'yi hem eşleniği num/i'yi ekliyoruz (tam kare sayılarda i == num/i ise iki kez eklememek için if kontrolü koyuyoruz).", "time_complexity": "O(√n)", "space_complexity": "O(1)", "c_trap": "num = 10⁸ için i ≤ 10000 olduğundan i * i taşmaz (10⁸ < 2×10⁹). Daha büyük sayılarda (ör. 2×10⁹) i <= num / i yazmak int taşmasını tamamen önler."}, {"id": 231, "slug": "power-of-two", "en_title": "Power of Two", "tr_title": "2'nin Kuvveti mi?", "difficulty": "Kolay", "module": 2, "tags": ["bit işlemleri", "& operatörü", "while"], "statement": "Bir tam sayı n veriliyor. n = 2ˣ olacak şekilde bir x tam sayısı varsa true, yoksa false döndür.", "examples": ["Girdi: n = 1  →  Çıktı: true  (2⁰ = 1)", "Girdi: n = 16  →  Çıktı: true  (2⁴ = 16)", "Girdi: n = 3  →  Çıktı: false"], "constraints": "-2³¹ ≤ n ≤ 2³¹ - 1.", "hint1": "2'nin kuvveti olan pozitif bir sayının ikili (taban 2) yazılışında tam olarak kaç tane '1' biti vardır?", "hint2": "Yalnızca tek '1' biti olan n için n & (n - 1) ifadesi her zaman 0 verir! (Ör: 8 = 1000, 7 = 0111 → 1000 & 0111 = 0000).", "code": "#include <stdbool.h>\n\nbool isPowerOfTwo(int n) {\n    return (n > 0) && ((n & (n - 1)) == 0);\n}", "explanation": "n > 0 koşulu 0 ve negatif sayıları eler. Pozitif bir sayı 2'nin kuvveti ise ikili sistemde tek bir '1' bitine sahiptir. n - 1 bu biti 0'a, sağındaki tüm 0'ları 1'e çevirir; dolayısıyla bit düzeyinde VE (&) sonucu tam olarak 0 olur.", "time_complexity": "O(1)", "space_complexity": "O(1)", "c_trap": "C'de '==' operatörünün önceliği '&' operatöründen YÜKSEKTİR! Parantez koymadan n & (n - 1) == 0 yazarsan derleyici bunu n & ((n - 1) == 0) olarak yorumlar ve yanlış çalışır."}, {"id": 326, "slug": "power-of-three", "en_title": "Power of Three", "tr_title": "3'ün Kuvveti mi?", "difficulty": "Kolay", "module": 2, "tags": ["while", "bölme", "sayı teorisi"], "statement": "Bir tam sayı n veriliyor. n = 3ˣ olacak şekilde bir x tam sayısı varsa true, yoksa false döndür.", "examples": ["Girdi: n = 27  →  Çıktı: true  (3³ = 27)", "Girdi: n = 0  →  Çıktı: false", "Girdi: n = -1  →  Çıktı: false"], "constraints": "-2³¹ ≤ n ≤ 2³¹ - 1.", "hint1": "n pozitifse 3'e tam bölünebildiği sürece 3'e böl; sonunda elde kalan sayı ne olmalıdır?", "hint2": "Döngü bittiğinde n == 1 kalıyorsa 3'ün kuvvetidir. (Bonus: 32-bit int içine sığan en büyük 3 kuvveti 3¹⁹ = 1162261467'dir; n > 0 && 1162261467 % n == 0 da O(1) çözümdür.)", "code": "#include <stdbool.h>\n\nbool isPowerOfThree(int n) {\n    if (n <= 0) return false;\n    while (n % 3 == 0) {\n        n /= 3;\n    }\n    return n == 1;\n}", "explanation": "Sayı 3'e bölünebildiği sürece sürekli 3'e bölüyoruz. Eğer sayı yalnızca 3 çarpanlarından oluşuyorsa tüm 3'ler sadeleşir ve sonunda tam olarak 1 kalır.", "time_complexity": "O(log₃ n)", "space_complexity": "O(1)", "c_trap": "n == 0 kontrolünü başa koymazsan 0 % 3 == 0 doğru olacağı için while döngüsü sonsuz döngüye (Time Limit Exceeded) girer!"}, {"id": 191, "slug": "number-of-1-bits", "en_title": "Number of 1 Bits", "tr_title": "İkili Yazılıştaki 1 Sayısı (Hamming Ağırlığı)", "difficulty": "Kolay", "module": 2, "tags": ["bit işlemleri", "Brian Kernighan", "unsigned"], "statement": "Pozitif bir tam sayı n veriliyor. n sayısının ikili (taban 2) gösterimindeki '1' bitlerinin sayısını (Hamming ağırlığını) döndür.", "examples": ["Girdi: n = 11  →  Çıktı: 3  (11 = 1011₂ → üç tane 1)", "Girdi: n = 128  →  Çıktı: 1  (128 = 10000000₂ → bir tane 1)"], "constraints": "1 ≤ n ≤ 2³¹ - 1.", "hint1": "Basit yöntem: n > 0 iken count += (n & 1); n >>= 1; ile en sağdaki biti kontrol et.", "hint2": "Daha şık yöntem (Brian Kernighan): n = n & (n - 1) işlemi her adımda en sağdaki '1' bitini siler; döngü sadece '1' biti sayısı kadar çalışır!", "code": "int hammingWeight(int n) {\n    int count = 0;\n    while (n != 0) {\n        n &= (n - 1); // En sagdaki 1 bitini sifirlar\n        count++;\n    }\n    return count;\n}", "explanation": "n &= (n - 1) her adımda sayının ikili yazılışındaki en sağdaki 1 bitini 0'a çevirir. Dolayısıyla n sıfır olana kadar kaç adım atıldıysa o kadar 1 biti vardır.", "time_complexity": "O(k) (k: 1 bitlerinin sayısı, en fazla 32)", "space_complexity": "O(1)", "c_trap": "Eğer n negatif olabilecek bir int olsaydı sağa kaydırma (n >>= 1) C'de işaret bitini koruyabilir (arithmetic shift). Bit kaydırma yaparken unsigned int kullanmak en güvenli alışkanlıktır."}, {"id": 190, "slug": "reverse-bits", "en_title": "Reverse Bits", "tr_title": "Bitleri Tersine Çevirme", "difficulty": "Kolay", "module": 2, "tags": ["bit işlemleri", "uint32_t", "kaydırma (<<, >>)"], "statement": "32 bitlik işaretsiz bir tam sayının (uint32_t) tüm 32 bitini tersine çevirip yeni 32 bitlik tam sayıyı döndür.", "examples": ["Girdi: n = 43261596 (00000010100101000001111010011100₂)  →  Çıktı: 964176192", "Girdi: n = 0  →  Çıktı: 0"], "constraints": "Girdi tam olarak 32 bitlik işaretsiz tam sayıdır.", "hint1": "Tam olarak 32 kez dönen bir for döngüsü kur (n sıfır olsa bile baştaki sıfırlar ters çevrilince sona geçer!).", "hint2": "Her adımda result'ı 1 bit sola kaydır (result <<= 1), n'nin son bitini ekle (result |= (n & 1)), sonra n'yi 1 bit sağa kaydır (n >>= 1).", "code": "#include <stdint.h>\n\nuint32_t reverseBits(uint32_t n) {\n    uint32_t result = 0;\n    for (int i = 0; i < 32; i++) {\n        result = (result << 1) | (n & 1u);\n        n >>= 1;\n    }\n    return result;\n}", "explanation": "32 adımın her birinde n'nin en sağdaki bitini çekip result'ın en sağına ekliyoruz; bir sonraki adımda result sola kaydığı için ilk eklenen bitler en sola taşınır.", "time_complexity": "O(1) (sabit 32 adım)", "space_complexity": "O(1)", "c_trap": "while (n > 0) kullanırsan baştaki sıfır bitleri işlenmez ve sonuç yanlış çıkar; mutlaka 32 kez dönen for döngüsü ve unsigned (uint32_t) tip kullan."}, {"id": 461, "slug": "hamming-distance", "en_title": "Hamming Distance", "tr_title": "Hamming Uzaklığı", "difficulty": "Kolay", "module": 2, "tags": ["XOR (^)", "bit işlemleri"], "statement": "İki tam sayı x ve y arasındaki Hamming uzaklığı, ikili yazılışlarında karşılık gelen bitlerin farklı olduğu konum sayısıdır. Verilen x ve y için Hamming uzaklığını döndür.", "examples": ["Girdi: x = 1 (0001), y = 4 (0100)  →  Çıktı: 2", "Girdi: x = 3 (11), y = 1 (01)  →  Çıktı: 1"], "constraints": "0 ≤ x, y ≤ 2³¹ - 1.", "hint1": "İki bit farklıysa 1, aynıysa 0 üreten bit operatörü hangisidir?", "hint2": "diff = x ^ y hesapla; ardından diff içindeki '1' bitlerini say (191. soruyla aynı!).", "code": "int hammingDistance(int x, int y) {\n    int diff = x ^ y;\n    int dist = 0;\n    while (diff != 0) {\n        diff &= (diff - 1);\n        dist++;\n    }\n    return dist;\n}", "explanation": "XOR (^) operatörü yalnızca bitlerin farklı olduğu konumlarda 1 üretir. Dolayısıyla x ^ y sayısındaki 1 bitlerinin sayısı doğrudan Hamming uzaklığıdır.", "time_complexity": "O(1) (en fazla 32 adım)", "space_complexity": "O(1)", "c_trap": "C'de '^' operatörü üs alma DEĞİLDİR, bit düzeyinde XOR'dur! Üs almak için math.h'deki pow() veya çarpma kullanılır."}, {"id": 69, "slug": "sqrtx", "en_title": "Sqrt(x)", "tr_title": "Tam Sayı Karekökü", "difficulty": "Kolay", "module": 2, "tags": ["ikili arama", "long long", "overflow"], "statement": "Negatif olmayan bir tam sayı x veriliyor. x'in karekökünü aşağı yuvarlanmış tam sayı olarak döndür. Hazır sqrt() veya pow() fonksiyonlarını kullanma.", "examples": ["Girdi: x = 4  →  Çıktı: 2", "Girdi: x = 8  →  Çıktı: 2  (√8 ≈ 2.828 → aşağı yuvarlanınca 2)"], "constraints": "0 ≤ x ≤ 2³¹ - 1.", "hint1": "Aranan cevap [1, x] aralığındadır. Her mid değeri için mid * mid ≤ x olup olmadığını kontrol edebilirsin.", "hint2": "İkili arama (Binary Search) uygula ve mid * mid taşmasın diye long long kullan (veya mid <= x / mid karşılaştırması yap).", "code": "int mySqrt(int x) {\n    if (x < 2) return x;\n\n    int left = 1, right = x / 2;\n    int ans = 1;\n    while (left <= right) {\n        int mid = left + (right - left) / 2;\n        if (mid <= x / mid) {\n            ans = mid;\n            left = mid + 1;\n        } else {\n            right = mid - 1;\n        }\n    }\n    return ans;\n}", "explanation": "x ≥ 2 için √x her zaman x/2'den küçük veya eşittir. İkili aramada mid <= x / mid doğruysa mid geçerli bir adaydır (ans = mid) ve daha büyüğünü bulmak için sağa gideriz; aksi hâlde sola gideriz.", "time_complexity": "O(log x)", "space_complexity": "O(1)", "c_trap": "int mid için mid * mid hesabı x = 2147395599 olduğunda int sınırını aşar (overflow)! mid <= x / mid yazmak hem long long gerektirmez hem de %100 taşmasızdır."}, {"id": 7, "slug": "reverse-integer", "en_title": "Reverse Integer", "tr_title": "Tam Sayıyı Ters Çevirme", "difficulty": "Orta", "module": 2, "tags": ["INT_MAX", "INT_MIN", "overflow kontrolü"], "statement": "32 bitlik işaretli bir tam sayı x veriliyor. Basamaklarını ters çevirip döndür. Eğer ters çevrilen sayı 32 bit işaretli tam sayı aralığının [-2³¹, 2³¹ - 1] dışına taşıyorsa 0 döndür. (64 bit tam sayı kullanmadan taşma kontrolü yapmayı öğren.)", "examples": ["Girdi: x = 123  →  Çıktı: 321", "Girdi: x = -123  →  Çıktı: -321", "Girdi: x = 120  →  Çıktı: 21"], "constraints": "-2³¹ ≤ x ≤ 2³¹ - 1.", "hint1": "INT_MAX = 2147483647 (son basamak 7) ve INT_MIN = -2147483648 (son basamak -8) değerlerini limits.h'den al.", "hint2": "rev = rev * 10 + digit yapmadan ÖNCE rev > INT_MAX / 10 veya rev < INT_MIN / 10 (veya eşitlikte son basamak kontrolü) yap.", "code": "#include <limits.h>\n\nint reverse(int x) {\n    int rev = 0;\n    while (x != 0) {\n        int pop = x % 10;\n        x /= 10;\n\n        if (rev > INT_MAX / 10 || (rev == INT_MAX / 10 && pop > 7)) {\n            return 0;\n        }\n        if (rev < INT_MIN / 10 || (rev == INT_MIN / 10 && pop < -8)) {\n            return 0;\n        }\n        rev = rev * 10 + pop;\n    }\n    return rev;\n}", "explanation": "C'de negatif sayıların mod'u negatif çıkar (ör. -123 % 10 == -3), bu yüzden aynı döngü negatif sayıları da otomatik işler. Çarpma ve toplama yapılmadan hemen önce INT_MAX/10 ve INT_MIN/10 kontrolüyle taşma oluşmadan yakalanır.", "time_complexity": "O(log₁₀ |x|)", "space_complexity": "O(1)", "c_trap": "Taşma gerçekleştikten SONRA (rev < 0 gibi) kontrol yapmak C'de geçersizdir çünkü işaretli int taşması Tanımsız Davranış (Undefined Behavior) üretir; kontrol mutlaka işlemden ÖNCE yapılmalıdır."}, {"id": 204, "slug": "count-primes", "en_title": "Count Primes", "tr_title": "Asal Sayıları Sayma (Eratosthenes Eleği)", "difficulty": "Orta", "module": 2, "tags": ["Eratosthenes eleği", "calloc", "bool dizisi"], "statement": "Verilen bir tam sayı n'den kesinlikle küçük olan (2 ≤ p < n) asal sayıların adedini döndür.", "examples": ["Girdi: n = 10  →  Çıktı: 4  (2, 3, 5, 7)", "Girdi: n = 0  →  Çıktı: 0", "Girdi: n = 1  →  Çıktı: 0"], "constraints": "0 ≤ n ≤ 5 × 10⁶.", "hint1": "Her sayıyı tek tek √k'ya kadar bölerek kontrol etmek n = 5×10⁶ için çok yavaştır.", "hint2": "Eratosthenes Eleği: n boyutlu bir isComposite dizisi (calloc ile 0'lı) aç; i asal ise i*i'den başlayarak i'nin tüm katlarını işaretle.", "code": "#include <stdlib.h>\n#include <stdbool.h>\n\nint countPrimes(int n) {\n    if (n <= 2) return 0;\n\n    bool* isComposite = (bool*)calloc(n, sizeof(bool));\n    int count = 0;\n\n    for (int i = 2; i < n; i++) {\n        if (!isComposite[i]) {\n            count++;\n            if ((long long)i * i < n) {\n                for (int j = i * i; j < n; j += i) {\n                    isComposite[j] = true;\n                }\n            }\n        }\n    }\n\n    free(isComposite);\n    return count;\n}", "explanation": "calloc tüm elemanları false (0) olarak başlatır. 2'den n-1'e kadar işaretlenmemiş her i asaldır; sayacı artırır ve i*i'den itibaren i'nin tüm katlarını bileşik (true) olarak işaretleriz.", "time_complexity": "O(n log log n)", "space_complexity": "O(n)", "c_trap": "5 milyonluk bir bool dizisini stack üzerinde (bool arr[5000000];) tanımlarsan Stack Overflow çökmesi alırsın! Büyük diziler mutlaka calloc/malloc ile heap'te açılmalı ve iş bitince free() edilmelidir."}, {"id": 1480, "slug": "running-sum-of-1d-array", "en_title": "Running Sum of 1d Array", "tr_title": "Bir Boyutlu Dizinin Kümülatif Toplamı", "difficulty": "Kolay", "module": 3, "tags": ["dizi", "prefix sum", "malloc", "*returnSize"], "statement": "Bir tam sayı dizisi nums veriliyor. runningSum[i] = nums[0] + nums[1] + ... + nums[i] olacak şekilde kümülatif toplam dizisini hesaplayıp döndür.", "examples": ["Girdi: nums = [1, 2, 3, 4]  →  Çıktı: [1, 3, 6, 10]", "Girdi: nums = [1, 1, 1, 1, 1]  →  Çıktı: [1, 2, 3, 4, 5]"], "constraints": "1 ≤ numsSize ≤ 1000, -10⁶ ≤ nums[i] ≤ 10⁶.", "hint1": "Her eleman için baştan toplamak yerine bir önceki toplamın üzerine şimdiki elemanı ekle: res[i] = res[i-1] + nums[i].", "hint2": "Sonuç dizisini malloc(numsSize * sizeof(int)) ile oluştur ve *returnSize = numsSize; atamasını yap.", "code": "#include <stdlib.h>\n\nint* runningSum(int* nums, int numsSize, int* returnSize) {\n    int* res = (int*)malloc(numsSize * sizeof(int));\n    *returnSize = numsSize;\n\n    res[0] = nums[0];\n    for (int i = 1; i < numsSize; i++) {\n        res[i] = res[i - 1] + nums[i];\n    }\n    return res;\n}", "explanation": "İlk eleman res[0] = nums[0] olarak kopyalanır. i = 1'den itibaren her yeni eleman bir önceki kümülatif toplam ile nums[i]'nin toplamıdır.", "time_complexity": "O(n)", "space_complexity": "O(n) (çıktı dizisi)", "c_trap": "Fonksiyon içinde int res[1000]; tanımlayıp return res; yaparsan yerel dizi fonksiyon bitince yok olur (dangling pointer) ve program çöker. Dönen diziler her zaman malloc ile ayrılmalıdır."}, {"id": 1929, "slug": "concatenation-of-array", "en_title": "Concatenation of Array", "tr_title": "Diziyi Kendisiyle Birleştirme", "difficulty": "Kolay", "module": 3, "tags": ["dizi", "indis aritmetiği", "malloc"], "statement": "Uzunluğu n olan bir tam sayı dizisi nums veriliyor. Uzunluğu 2n olan ve ans[i] = nums[i] ile ans[i + n] = nums[i] (0 ≤ i < n) koşulunu sağlayan ans dizisini oluşturup döndür.", "examples": ["Girdi: nums = [1, 2, 1]  →  Çıktı: [1, 2, 1, 1, 2, 1]", "Girdi: nums = [1, 3, 2, 1]  →  Çıktı: [1, 3, 2, 1, 1, 3, 2, 1]"], "constraints": "1 ≤ numsSize ≤ 1000.", "hint1": "Sonuç dizisinin boyutu 2 * numsSize olmalıdır.", "hint2": "Tek bir for (int i = 0; i < numsSize; i++) döngüsünde hem ans[i] hem ans[i + numsSize] elemanlarını aynı anda doldur.", "code": "#include <stdlib.h>\n\nint* getConcatenation(int* nums, int numsSize, int* returnSize) {\n    int* ans = (int*)malloc(2 * numsSize * sizeof(int));\n    *returnSize = 2 * numsSize;\n\n    for (int i = 0; i < numsSize; i++) {\n        ans[i] = nums[i];\n        ans[i + numsSize] = nums[i];\n    }\n    return ans;\n}", "explanation": "2 * numsSize boyutlu dinamik dizi açıyoruz ve tek döngüde her elemanı hem kendi konumuna hem de numsSize kadar ilerisine kopyalıyoruz.", "time_complexity": "O(n)", "space_complexity": "O(n)", "c_trap": "*returnSize = numsSize; unutulup 2 ile çarpılmazsa LeetCode çıktının yalnızca ilk yarısını okur ve Wrong Answer verir."}, {"id": 1920, "slug": "build-array-from-permutation", "en_title": "Build Array from Permutation", "tr_title": "Permütasyondan Dizi Oluşturma", "difficulty": "Kolay", "module": 3, "tags": ["dizi", "iç içe indeksleme"], "statement": "0'dan n-1'e kadar tüm tam sayıları tam olarak bir kez içeren (permütasyon) bir nums dizisi veriliyor. Her i için ans[i] = nums[nums[i]] olacak şekilde ans dizisini oluşturup döndür.", "examples": ["Girdi: nums = [0, 2, 1, 5, 3, 4]  →  Çıktı: [0, 1, 2, 4, 5, 3]", "Girdi: nums = [5, 0, 1, 2, 3, 4]  →  Çıktı: [4, 5, 0, 1, 2, 3]"], "constraints": "1 ≤ numsSize ≤ 1000, 0 ≤ nums[i] < numsSize.", "hint1": "nums[i] değeri her zaman geçerli bir dizi indisi (0 ile numsSize - 1 arası) garantilidir.", "hint2": "ans dizisi için yer ayırıp döngüde ans[i] = nums[nums[i]] yaz.", "code": "#include <stdlib.h>\n\nint* buildArray(int* nums, int numsSize, int* returnSize) {\n    int* ans = (int*)malloc(numsSize * sizeof(int));\n    *returnSize = numsSize;\n\n    for (int i = 0; i < numsSize; i++) {\n        ans[i] = nums[nums[i]];\n    }\n    return ans;\n}", "explanation": "İç içe indeksleme (nums[nums[i]]) C'de bir dizi elemanının başka bir elemana indis olarak nasıl verileceğini gösteren en temiz alıştırmadır.", "time_complexity": "O(n)", "space_complexity": "O(n)", "c_trap": "Aynı dizi üzerinde doğrudan nums[i] = nums[nums[i]] yazarsan önceki değerlerin üzerine yazmış olursun ve sonraki adımlar bozulur; ayrı ans dizisi kullan."}, {"id": 268, "slug": "missing-number", "en_title": "Missing Number", "tr_title": "Eksik Sayıyı Bulma", "difficulty": "Kolay", "module": 3, "tags": ["dizi", "Gauss toplamı", "XOR"], "statement": "[0, n] aralığındaki n + 1 farklı sayıdan tam olarak n tanesini içeren nums dizisi veriliyor. Dizide eksik olan tek sayıyı bulup döndür.", "examples": ["Girdi: nums = [3, 0, 1]  →  Çıktı: 2", "Girdi: nums = [0, 1]  →  Çıktı: 2", "Girdi: nums = [9, 6, 4, 2, 3, 5, 7, 0, 1]  →  Çıktı: 8"], "constraints": "1 ≤ numsSize ≤ 10⁴, tüm elemanlar birbirinden farklıdır.", "hint1": "0'dan n'e kadar olan sayıların toplamı Gauss formülüyle n * (n + 1) / 2'dir.", "hint2": "Beklenen toplamdan dizideki elemanların toplamını çıkarırsan doğrudan eksik sayıyı elde edersin.", "code": "int missingNumber(int* nums, int numsSize) {\n    int expectedSum = numsSize * (numsSize + 1) / 2;\n    int actualSum = 0;\n\n    for (int i = 0; i < numsSize; i++) {\n        actualSum += nums[i];\n    }\n    return expectedSum - actualSum;\n}", "explanation": "n = numsSize iken 0..n toplamı n(n+1)/2'dir. Dizideki elemanların gerçek toplamını bu değerden çıkardığımızda eksik sayı tek geçişte ve O(1) ek bellekle bulunur.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "n ≤ 10⁴ iken n*(n+1)/2 ≈ 5×10⁷ int'e sığar; ancak n = 10⁵ olsaydı int taşardı. Büyük n'lerde long long veya XOR yöntemi (ans ^= i ^ nums[i]) taşma riskini sıfırlar."}, {"id": 136, "slug": "single-number", "en_title": "Single Number", "tr_title": "Tek Kalan Sayıyı Bulma", "difficulty": "Kolay", "module": 3, "tags": ["dizi", "XOR (^)", "O(1) bellek"], "statement": "Boş olmayan bir tam sayı dizisi nums veriliyor. Bir eleman hariç tüm elemanlar tam olarak iki kez geçmektedir. Yalnızca bir kez geçen o elemanı O(n) sürede ve O(1) ek bellekle bul.", "examples": ["Girdi: nums = [2, 2, 1]  →  Çıktı: 1", "Girdi: nums = [4, 1, 2, 1, 2]  →  Çıktı: 4"], "constraints": "1 ≤ numsSize ≤ 3 × 10⁴, -3×10⁴ ≤ nums[i] ≤ 3×10⁴.", "hint1": "XOR operatörünün iki altın özelliği: a ^ a = 0 ve a ^ 0 = a (ayrıca sıra önemli değildir).", "hint2": "Dizideki tüm elemanları birbirleriyle XOR'larsan çift olanların hepsi birbirini sıfırlar ve geriye tek sayı kalır!", "code": "int singleNumber(int* nums, int numsSize) {\n    int ans = 0;\n    for (int i = 0; i < numsSize; i++) {\n        ans ^= nums[i];\n    }\n    return ans;\n}", "explanation": "Örneğin 4 ^ 1 ^ 2 ^ 1 ^ 2 = 4 ^ (1 ^ 1) ^ (2 ^ 2) = 4 ^ 0 ^ 0 = 4. Ek dizi veya sıralama gerekmeden tek döngüde kesin sonuç verir.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "ans değişkenini mutlaka 0 ile başlat; 0 XOR işleminin etkisiz elemanıdır."}, {"id": 485, "slug": "max-consecutive-ones", "en_title": "Max Consecutive Ones", "tr_title": "En Uzun Ardışık 1 Dizisi", "difficulty": "Kolay", "module": 3, "tags": ["dizi", "sayaç", "maksimum takibi"], "statement": "Yalnızca 0 ve 1 değerlerinden oluşan bir nums dizisi veriliyor. Dizide yan yana (ardışık) bulunan en fazla 1 sayısını döndür.", "examples": ["Girdi: nums = [1, 1, 0, 1, 1, 1]  →  Çıktı: 3", "Girdi: nums = [1, 0, 1, 1, 0, 1]  →  Çıktı: 2"], "constraints": "1 ≤ numsSize ≤ 10⁵.", "hint1": "İki sayaç tut: anlık seri uzunluğu (curr) ve şimdiye kadar görülen en uzun seri (best).", "hint2": "1 gördükçe curr++ yap ve best'i güncelle; 0 gördüğünde curr = 0 yap.", "code": "int findMaxConsecutiveOnes(int* nums, int numsSize) {\n    int curr = 0, best = 0;\n    for (int i = 0; i < numsSize; i++) {\n        if (nums[i] == 1) {\n            curr++;\n            if (curr > best) {\n                best = curr;\n            }\n        } else {\n            curr = 0;\n        }\n    }\n    return best;\n}", "explanation": "Her 1'de mevcut seriyi 1 artırıp rekorla karşılaştırıyoruz. 0 geldiğinde mevcut seri sıfırlanır ama best rekoru saklanır.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "Eğer best güncellemesini sadece else (0 geldiğinde) bloğunda yapsaydın, dizinin sonu 1'lerle bittiğinde son seriyi kaçırırdın!"}, {"id": 121, "slug": "best-time-to-buy-and-sell-stock", "en_title": "Best Time to Buy and Sell Stock", "tr_title": "Hisse Alım-Satımından En Yüksek Kâr", "difficulty": "Kolay", "module": 3, "tags": ["dizi", "açgözlü (greedy)", "min-max takibi"], "statement": "prices[i], bir hissenin i'nci gündeki fiyatını göstermektedir. Bir gün hisseyi alıp daha sonraki bir günde satarak elde edebileceğin en yüksek kârı döndür. Kâr edilemiyorsa 0 döndür.", "examples": ["Girdi: prices = [7, 1, 5, 3, 6, 4]  →  Çıktı: 5  (2. gün 1'den al, 5. gün 6'dan sat)", "Girdi: prices = [7, 6, 4, 3, 1]  →  Çıktı: 0  (Fiyat sürekli düşüyor)"], "constraints": "1 ≤ pricesSize ≤ 10⁵, 0 ≤ prices[i] ≤ 10⁴.", "hint1": "İç içe iki for döngüsü (tüm gün çiftlerini denemek) O(n²) olduğu için 10⁵ elemanda Zaman Aşımı verir.", "hint2": "Diziyi soldan sağa gezerken o güne kadar gördüğün en düşük fiyatı (minPrice) hatırla; bugün satsaydın kârın prices[i] - minPrice olurdu.", "code": "int maxProfit(int* prices, int pricesSize) {\n    int minPrice = prices[0];\n    int maxProf = 0;\n\n    for (int i = 1; i < pricesSize; i++) {\n        if (prices[i] < minPrice) {\n            minPrice = prices[i];\n        } else if (prices[i] - minPrice > maxProf) {\n            maxProf = prices[i] - minPrice;\n        }\n    }\n    return maxProf;\n}", "explanation": "Her gün ya yeni bir en düşük alış fiyatı yakalarız ya da o ana kadarki en düşük fiyattan alıp bugün satmanın kârını en iyi kârla karşılaştırırız.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "minPrice = 0 ile başlarsan tüm fiyatlar 0'dan büyük olduğu için minPrice hiç güncellenmez! İlk elemanla (prices[0]) veya INT_MAX ile başlat."}, {"id": 53, "slug": "maximum-subarray", "en_title": "Maximum Subarray", "tr_title": "En Büyük Alt Dizi Toplamı (Kadane)", "difficulty": "Orta", "module": 3, "tags": ["dizi", "Kadane algoritması", "dinamik programlama"], "statement": "Pozitif ve negatif sayılar içerebilen bir tam sayı dizisi nums veriliyor. En az bir elemandan oluşan bitişik alt diziler (subarray) içinde toplamı en büyük olanın toplamını döndür.", "examples": ["Girdi: nums = [-2, 1, -3, 4, -1, 2, 1, -5, 4]  →  Çıktı: 6  ([4, -1, 2, 1])", "Girdi: nums = [-3, -2, -5]  →  Çıktı: -2  (Hepsi negatifse en büyük tek eleman)"], "constraints": "1 ≤ numsSize ≤ 10⁵, -10⁴ ≤ nums[i] ≤ 10⁴.", "hint1": "Şimdiye kadar biriktirdiğin alt dizi toplamı negatifse, onu sonraki elemana taşımak toplamı düşürür — yeni bir başlangıç yap!", "hint2": "Kadane kuralı: currSum = max(nums[i], currSum + nums[i]) ve bestSum = max(bestSum, currSum).", "code": "int maxSubArray(int* nums, int numsSize) {\n    int currSum = nums[0];\n    int bestSum = nums[0];\n\n    for (int i = 1; i < numsSize; i++) {\n        if (currSum + nums[i] > nums[i]) {\n            currSum = currSum + nums[i];\n        } else {\n            currSum = nums[i];\n        }\n        if (currSum > bestSum) {\n            bestSum = currSum;\n        }\n    }\n    return bestSum;\n}", "explanation": "Her adımda iki seçenek vardır: ya önceki alt diziyi uzatırız (currSum + nums[i]) ya da nums[i]'den sıfırdan yeni bir alt dizi başlatırız. Hangisi büyükse onu seçeriz.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "bestSum = 0 ile başlarsan tüm elemanları negatif olan dizilerde (ör. [-3, -2]) yanlışlıkla 0 dönersin! Mutlaka nums[0] ile başlat."}, {"id": 344, "slug": "reverse-string", "en_title": "Reverse String", "tr_title": "Karakter Dizisini Yerinde Ters Çevirme", "difficulty": "Kolay", "module": 4, "tags": ["pointer", "two pointers", "swap"], "statement": "Bir karakter dizisi s ve uzunluğu sSize veriliyor. Yeni bir dizi oluşturmadan, O(1) ek bellekle karakter dizisini yerinde (in-place) tersine çevir.", "examples": ["Girdi: s = ['h','e','l','l','o']  →  Çıktı: ['o','l','l','e','h']", "Girdi: s = ['H','a','n','n','a','h']  →  Çıktı: ['h','a','n','n','a','H']"], "constraints": "1 ≤ sSize ≤ 10⁵.", "hint1": "Dizinin en başından (left = 0) ve en sonundan (right = sSize - 1) ortaya doğru yürü.", "hint2": "left < right olduğu sürece s[left] ile s[right] karakterlerini geçici bir char tmp kullanarak yer değiştir.", "code": "void reverseString(char* s, int sSize) {\n    int left = 0, right = sSize - 1;\n    while (left < right) {\n        char tmp = s[left];\n        s[left] = s[right];\n        s[right] = tmp;\n        left++;\n        right--;\n    }\n}", "explanation": "İki gösterici (left ve right) uçlardan ortaya doğru yaklaşarak karşılıklı karakterleri takas eder. Pointer aritmetiğiyle char *p = s, *q = s + sSize - 1 şeklinde de yazılabilir.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "Bu soruda s bir C-string değildir, sonunda '\\0' olmayabilir! Uzunluğu strlen(s) ile değil mutlaka verilen sSize parametresiyle al."}, {"id": 283, "slug": "move-zeroes", "en_title": "Move Zeroes", "tr_title": "Sıfırları Sona Taşıma", "difficulty": "Kolay", "module": 4, "tags": ["two pointers", "slow/fast", "in-place"], "statement": "Bir tam sayı dizisi nums veriliyor. Sıfır olmayan elemanların göreli sırasını bozmadan tüm 0'ları dizinin sonuna taşı. İşlemi yeni bir dizi kopyalamadan yerinde (in-place) yap.", "examples": ["Girdi: nums = [0, 1, 0, 3, 12]  →  Çıktı: [1, 3, 12, 0, 0]", "Girdi: nums = [0]  →  Çıktı: [0]"], "constraints": "1 ≤ numsSize ≤ 10⁴.", "hint1": "İki indis kullan: read tüm diziyi okusun, write ise bir sonraki sıfır olmayan elemanın yazılacağı konumu tutsun.", "hint2": "nums[read] != 0 ise nums[write++] = nums[read] yap. Döngü bitince write'tan sona kadar kalan yerleri 0 ile doldur.", "code": "void moveZeroes(int* nums, int numsSize) {\n    int write = 0;\n    for (int read = 0; read < numsSize; read++) {\n        if (nums[read] != 0) {\n            nums[write++] = nums[read];\n        }\n    }\n    while (write < numsSize) {\n        nums[write++] = 0;\n    }\n}", "explanation": "İlk döngü tüm sıfır olmayan elemanları sırasını bozmadan dizinin başına sıkıştırır. İkinci döngü ise geriye kalan boşlukları 0 ile doldurur.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "nums[write++] ifadesi önce nums[write]'a yazar, SONRA write değerini 1 artırır (post-increment). ++write yazarsan 0. indisi atlarsın!"}, {"id": 27, "slug": "remove-element", "en_title": "Remove Element", "tr_title": "Belirli Elemanı Yerinde Silme", "difficulty": "Kolay", "module": 4, "tags": ["two pointers", "slow/fast", "in-place"], "statement": "Bir tam sayı dizisi nums ve bir tam sayı val veriliyor. Değeri val'e eşit olan tüm elemanları yerinde (in-place) çıkar ve geriye kalan eleman sayısını k olarak döndür. Dizinin ilk k elemanı val dışındaki değerleri içermelidir (sıra önemli değildir).", "examples": ["Girdi: nums = [3, 2, 2, 3], val = 3  →  Çıktı: 2, nums = [2, 2, _, _]", "Girdi: nums = [0, 1, 2, 2, 3, 0, 4, 2], val = 2  →  Çıktı: 5"], "constraints": "0 ≤ numsSize ≤ 100.", "hint1": "283. sorudaki (Move Zeroes) slow/fast kalıbının neredeyse aynısı!", "hint2": "nums[read] != val ise nums[write++] = nums[read] yap ve sonunda write değerini döndür.", "code": "int removeElement(int* nums, int numsSize, int val) {\n    int k = 0;\n    for (int i = 0; i < numsSize; i++) {\n        if (nums[i] != val) {\n            nums[k++] = nums[i];\n        }\n    }\n    return k;\n}", "explanation": "C'de bir dizinin boyutunu fiziksel olarak küçültemeyiz; onun yerine geçerli elemanları dizinin ilk k hücresine toplar ve yeni mantıksal uzunluğu (k) döndürürüz.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "numsSize == 0 (boş dizi) gelebilir; for (int i = 0; i < 0; i++) hiç çalışmaz ve güvenli biçimde 0 döner."}, {"id": 26, "slug": "remove-duplicates-from-sorted-array", "en_title": "Remove Duplicates from Sorted Array", "tr_title": "Sıralı Diziden Tekrarları Kaldırma", "difficulty": "Kolay", "module": 4, "tags": ["two pointers", "sıralı dizi", "in-place"], "statement": "Küçükten büyüğe sıralı bir nums dizisi veriliyor. Tekrarlayan elemanları yerinde (in-place) kaldır ki her benzersiz eleman yalnızca bir kez görünsün. Benzersiz eleman sayısını (k) döndür.", "examples": ["Girdi: nums = [1, 1, 2]  →  Çıktı: 2, nums = [1, 2, _]", "Girdi: nums = [0, 0, 1, 1, 1, 2, 2, 3, 3, 4]  →  Çıktı: 5"], "constraints": "1 ≤ numsSize ≤ 3 × 10⁴, dizi sıralıdır.", "hint1": "Dizi sıralı olduğu için aynı değerler her zaman yan yanadır.", "hint2": "write = 1 ile başla. read = 1'den itibaren nums[read] != nums[write - 1] ise yeni bir benzersiz eleman bulmuşsundur: nums[write++] = nums[read].", "code": "int removeDuplicates(int* nums, int numsSize) {\n    if (numsSize == 0) return 0;\n\n    int write = 1;\n    for (int read = 1; read < numsSize; read++) {\n        if (nums[read] != nums[write - 1]) {\n            nums[write++] = nums[read];\n        }\n    }\n    return write;\n}", "explanation": "İlk eleman (nums[0]) her zaman benzersizdir. Sonraki her elemanı en son yazdığımız benzersiz elemanla (nums[write - 1]) kıyaslıyoruz; farklıysa bir sonraki konuma yazıp write'ı artırıyoruz.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "nums[read] != nums[read + 1] gibi ileriye bakan karşılaştırmalarda read == numsSize - 1 iken dizi dışına taşma (heap-buffer-overflow) riski doğar; geriye bakmak (write - 1) her zaman daha güvenlidir."}, {"id": 88, "slug": "merge-sorted-array", "en_title": "Merge Sorted Array", "tr_title": "İki Sıralı Diziyi Birleştirme", "difficulty": "Kolay", "module": 4, "tags": ["two pointers", "sondan doldurma", "sıralı dizi"], "statement": "Sıralı iki dizi nums1 (ilk m elemanı dolu, toplam boyutu m + n, son n hücresi 0) ve nums2 (n elemanlı) veriliyor. nums2'yi nums1'in içine sıralı biçimde birleştir (sonuç nums1 içinde saklanmalıdır).", "examples": ["Girdi: nums1 = [1,2,3,0,0,0], m=3, nums2 = [2,5,6], n=3  →  Çıktı: [1,2,2,3,5,6]", "Girdi: nums1 = [0], m=0, nums2 = [1], n=1  →  Çıktı: [1]"], "constraints": "0 ≤ m, n ≤ 200, nums1Size = m + n.", "hint1": "Baştan doldurmaya kalkarsan nums1'deki elemanların üzerine yazarsın. Peki dizinin SONUNDAN (boş 0'ların olduğu yerden) başlarsan ne olur?", "hint2": "Üç indis tut: i = m - 1, j = n - 1, k = m + n - 1. Hangisi büyükse nums1[k--] içine koy!", "code": "void merge(int* nums1, int nums1Size, int m, int* nums2, int nums2Size, int n) {\n    int i = m - 1;\n    int j = n - 1;\n    int k = m + n - 1;\n\n    while (i >= 0 && j >= 0) {\n        if (nums1[i] > nums2[j]) {\n            nums1[k--] = nums1[i--];\n        } else {\n            nums1[k--] = nums2[j--];\n        }\n    }\n    // nums2'de kalan eleman varsa kopyala (nums1'dekiler zaten yerindedir)\n    while (j >= 0) {\n        nums1[k--] = nums2[j--];\n    }\n}", "explanation": "En büyük elemanları dizinin en sonundan başlayarak yerleştirdiğimiz için henüz okumadığımız nums1 elemanlarının üzerine asla yazmayız. İlk döngü bittiğinde nums2'de kalan varsa başa kopyalarız.", "time_complexity": "O(m + n)", "space_complexity": "O(1)", "c_trap": "m == 0 olduğunda i = -1 başlar; bu yüzden ilk while (i >= 0 && j >= 0) hiç çalışmaz, ikinci while (j >= 0) tüm nums2'yi kopyalar. i veya j için size_t (unsigned) kullanırsan -1 devasa pozitif sayıya dönüşüp çöker; mutlaka int kullan!"}, {"id": 977, "slug": "squares-of-a-sorted-array", "en_title": "Squares of a Sorted Array", "tr_title": "Sıralı Dizinin Kareleri", "difficulty": "Kolay", "module": 4, "tags": ["two pointers", "malloc", "negatif kareler"], "statement": "Küçükten büyüğe sıralı (negatif sayılar içerebilen) bir nums dizisi veriliyor. Her elemanın karesini alıp yine küçükten büyüğe sıralı bir yeni dizi olarak döndür. O(n) sürede çöz.", "examples": ["Girdi: nums = [-4, -1, 0, 3, 10]  →  Çıktı: [0, 1, 9, 16, 100]", "Girdi: nums = [-7, -3, 2, 3, 11]  →  Çıktı: [4, 9, 9, 49, 121]"], "constraints": "1 ≤ numsSize ≤ 10⁴, -10⁴ ≤ nums[i] ≤ 10⁴.", "hint1": "Negatif sayıların karesi büyük pozitif olabilir; dolayısıyla en büyük kare her zaman dizinin EN SOLUNDA veya EN SAĞINDADIR!", "hint2": "left = 0, right = numsSize - 1, pos = numsSize - 1 tut. İki uçtan hangisinin karesi büyükse res[pos--] içine yaz.", "code": "#include <stdlib.h>\n\nint* sortedSquares(int* nums, int numsSize, int* returnSize) {\n    int* res = (int*)malloc(numsSize * sizeof(int));\n    *returnSize = numsSize;\n\n    int left = 0, right = numsSize - 1;\n    int pos = numsSize - 1;\n\n    while (left <= right) {\n        int lSq = nums[left] * nums[left];\n        int rSq = nums[right] * nums[right];\n        if (lSq > rSq) {\n            res[pos--] = lSq;\n            left++;\n        } else {\n            res[pos--] = rSq;\n            right--;\n        }\n    }\n    return res;\n}", "explanation": "Sıralı dizide mutlak değeri en büyük sayı mutlaka uçlardadır. Sonuç dizisini sondan başa doldurarak hiç sıralama (qsort) çağırmadan O(n) sürede çözüyoruz.", "time_complexity": "O(n)", "space_complexity": "O(n)", "c_trap": "while (left < right) yazarsan son ortadaki tek eleman işlenmeden kalır! Mutlaka left <= right kullan."}, {"id": 167, "slug": "two-sum-ii-input-array-is-sorted", "en_title": "Two Sum II - Input Array Is Sorted", "tr_title": "Sıralı Dizide İki Sayının Toplamı", "difficulty": "Orta", "module": 4, "tags": ["two pointers", "sıralı dizi", "1-tabanlı indis"], "statement": "Küçükten büyüğe sıralı bir numbers dizisi ve bir target hedefi veriliyor. Toplamı target olan iki elemanın 1-tabanlı (1'den başlayan) indislerini [index1, index2] olarak döndür. Kesin olarak tek çözüm olduğu garantilidir.", "examples": ["Girdi: numbers = [2, 7, 11, 15], target = 9  →  Çıktı: [1, 2]", "Girdi: numbers = [2, 3, 4], target = 6  →  Çıktı: [1, 3]"], "constraints": "2 ≤ numbersSize ≤ 3 × 10⁴.", "hint1": "left = 0 ve right = numbersSize - 1 ile başla; toplam target'tan küçükse toplamı nasıl büyütürsün?", "hint2": "sum < target ise left++, sum > target ise right--, sum == target ise [left + 1, right + 1] döndür.", "code": "#include <stdlib.h>\n\nint* twoSum(int* numbers, int numbersSize, int target, int* returnSize) {\n    int* res = (int*)malloc(2 * sizeof(int));\n    *returnSize = 2;\n\n    int left = 0, right = numbersSize - 1;\n    while (left < right) {\n        int sum = numbers[left] + numbers[right];\n        if (sum == target) {\n            res[0] = left + 1;\n            res[1] = right + 1;\n            return res;\n        } else if (sum < target) {\n            left++;\n        } else {\n            right--;\n        }\n    }\n    return res;\n}", "explanation": "Dizi sıralı olduğu için left'i artırmak toplamı kesinlikle büyütür, right'ı azaltmak ise küçültür. İki gösterici birbirine yaklaşırken tek geçişte hedef çifti bulur.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "Soru 1-tabanlı indis istediği için res[0] = left + 1 ve res[1] = right + 1 döndürmeyi unutma; C dizileri 0'dan başlar."}, {"id": 11, "slug": "container-with-most-water", "en_title": "Container With Most Water", "tr_title": "En Çok Su Tutan Kap", "difficulty": "Orta", "module": 4, "tags": ["two pointers", "açgözlü (greedy)", "alan hesabı"], "statement": "Uzunluğu n olan height dizisi dikey duvarların yüksekliklerini göstermektedir. İki duvar seçip x ekseniyle birlikte bir kap oluşturduğunda tutabileceği en büyük su miktarını (alanı) döndür.", "examples": ["Girdi: height = [1, 8, 6, 2, 5, 4, 8, 3, 7]  →  Çıktı: 49  (8 ve 7 duvarları arası: 7 × 7 = 49)", "Girdi: height = [1, 1]  →  Çıktı: 1"], "constraints": "2 ≤ heightSize ≤ 10⁵, 0 ≤ height[i] ≤ 10⁴.", "hint1": "İki duvar arası alan = (right - left) × min(height[left], height[right]). En geniş aralıktan (uçlardan) başla.", "hint2": "Genişlik her adımda daralacağı için alanı büyütme şansı yalnızca DAHA KISA olan duvarı içeri kaydırmaktır!", "code": "int maxArea(int* height, int heightSize) {\n    int left = 0, right = heightSize - 1;\n    int best = 0;\n\n    while (left < right) {\n        int h = (height[left] < height[right]) ? height[left] : height[right];\n        int area = h * (right - left);\n        if (area > best) {\n            best = area;\n        }\n        if (height[left] < height[right]) {\n            left++;\n        } else {\n            right--;\n        }\n    }\n    return best;\n}", "explanation": "Suyu sınırlayan her zaman kısa duvardır. Uzun duvarı hareket ettirirsen hem genişlik azalır hem de yükseklik kısa duvarı geçemez; dolayısıyla her adımda kısa duvarı içeri çekmek en iyi çözümü garantiler.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "Max alan 10⁴ × 10⁵ = 10⁹ olduğundan 32-bit int'e (2.1×10⁹) sığar; ancak yükseklikler 10⁵ olsaydı long long gerekirdi. Her zaman maksimum çarpımı kafadan kontrol et."}, {"id": 709, "slug": "to-lower-case", "en_title": "To Lower Case", "tr_title": "Küçük Harfe Çevirme", "difficulty": "Kolay", "module": 5, "tags": ["char*", "ASCII", "'\\0' sonlandırıcı"], "statement": "Bir karakter dizisi s veriliyor. İçindeki tüm büyük İngilizce harfleri ('A'–'Z') karşılık gelen küçük harflere ('a'–'z') çevirip aynı karakter dizisini döndür.", "examples": ["Girdi: s = \"Hello\"  →  Çıktı: \"hello\"", "Girdi: s = \"LOVELY\"  →  Çıktı: \"lovely\""], "constraints": "1 ≤ strlen(s) ≤ 100, yazdırılabilir ASCII karakterleri.", "hint1": "ASCII tablosunda 'A' = 65, 'a' = 97'dir; aradaki fark her harf için 32'dir ('a' - 'A').", "hint2": "s[i] != '\\0' olduğu sürece eğer s[i] >= 'A' && s[i] <= 'Z' ise s[i] += ('a' - 'A') yap.", "code": "char* toLowerCase(char* s) {\n    for (int i = 0; s[i] != '\\0'; i++) {\n        if (s[i] >= 'A' && s[i] <= 'Z') {\n            s[i] = s[i] + ('a' - 'A');\n        }\n    }\n    return s;\n}", "explanation": "C-string'ler '\\0' karakteriyle biter. Döngü boyunca her büyük harfe ('a' - 'A') = 32 ekleyerek ekstra bellek ayırmadan yerinde küçük harfe çeviriyoruz.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "for (int i = 0; i < strlen(s); i++) yazmak C'de çok yaygın bir performans hatasıdır: strlen her turda baştan saydığı için O(n) döngüyü O(n²) yapar! s[i] != '\\0' kullan veya uzunluğu döngüden önce bir değişkene al."}, {"id": 58, "slug": "length-of-last-word", "en_title": "Length of Last Word", "tr_title": "Son Kelimenin Uzunluğu", "difficulty": "Kolay", "module": 5, "tags": ["char*", "sondan tarama", "strlen"], "statement": "Kelimeler ve boşluklardan oluşan bir s metni veriliyor. Metindeki son kelimenin uzunluğunu döndür. Metnin sonunda birden fazla boşluk bulunabilir.", "examples": ["Girdi: s = \"Hello World\"  →  Çıktı: 5", "Girdi: s = \"   fly me   to   the moon  \"  →  Çıktı: 4  (\"moon\")"], "constraints": "1 ≤ strlen(s) ≤ 10⁴, en az bir kelime vardır.", "hint1": "Baştan başlamak yerine metnin EN SONUNDAN geriye doğru yürümek çok daha kolaydır.", "hint2": "Önce sondaki tüm boşlukları atla (while (i >= 0 && s[i] == ' ') i--), sonra boşluk görene kadar karakterleri say.", "code": "#include <string.h>\n\nint lengthOfLastWord(char* s) {\n    int i = (int)strlen(s) - 1;\n    while (i >= 0 && s[i] == ' ') {\n        i--;\n    }\n\n    int len = 0;\n    while (i >= 0 && s[i] != ' ') {\n        len++;\n        i--;\n    }\n    return len;\n}", "explanation": "İlk while döngüsü sondaki fazladan boşlukları geçer. İkinci while döngüsü ise son kelimenin harflerini geriye doğru sayarak boşluğa veya dizinin başına (i < 0) geldiğinde durur.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "strlen() dönüş tipi size_t (işaretsiz) olduğu için i'yi size_t tanımlarsan i = 0'da i-- yapıldığında devasa pozitif sayıya döner ve sonsuz döngüye girer! Mutlaka int'e çevir."}, {"id": 125, "slug": "valid-palindrome", "en_title": "Valid Palindrome", "tr_title": "Geçerli Palindrom Cümle", "difficulty": "Kolay", "module": 5, "tags": ["char*", "two pointers", "ctype.h"], "statement": "Bir s cümlesi veriliyor. Büyük harfleri küçük harfe çevirip harf ve rakam (alfanümerik) dışındaki tüm noktalama/boşluk karakterlerini yok saydığında metin palindrom oluyorsa true, değilse false döndür.", "examples": ["Girdi: s = \"A man, a plan, a canal: Panama\"  →  Çıktı: true  (\"amanaplanacanalpanama\")", "Girdi: s = \"race a car\"  →  Çıktı: false"], "constraints": "1 ≤ strlen(s) ≤ 2 × 10⁵.", "hint1": "Yeni bir temizlenmiş string oluşturmaya gerek yok; two pointers ile baştan ve sondan ilerleyip alfanümerik olmayanları atla.", "hint2": "ctype.h içindeki isalnum() ve tolower() fonksiyonlarını kullan (güvenli olması için (unsigned char) cast et).", "code": "#include <stdbool.h>\n#include <string.h>\n#include <ctype.h>\n\nbool isPalindrome(char* s) {\n    int left = 0;\n    int right = (int)strlen(s) - 1;\n\n    while (left < right) {\n        while (left < right && !isalnum((unsigned char)s[left])) {\n            left++;\n        }\n        while (left < right && !isalnum((unsigned char)s[right])) {\n            right--;\n        }\n        if (tolower((unsigned char)s[left]) != tolower((unsigned char)s[right])) {\n            return false;\n        }\n        left++;\n        right--;\n    }\n    return true;\n}", "explanation": "left ve right göstergeleri yalnızca harf veya rakam olan karakterlerde durur, küçük harfe çevrilip karşılaştırılır. Tüm eşleşmeler tutarsa true döner.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "C standardına göre isalnum/tolower fonksiyonlarına doğrudan signed char vermek negatif karakterlerde Undefined Behavior oluşturabilir; (unsigned char)s[i] cast'i profesyonel C alışkanlığıdır."}, {"id": 242, "slug": "valid-anagram", "en_title": "Valid Anagram", "tr_title": "Geçerli Anagram", "difficulty": "Kolay", "module": 5, "tags": ["char*", "frekans dizisi", "ASCII"], "statement": "Yalnızca küçük İngilizce harflerden oluşan s ve t metinleri veriliyor. t, s'nin harflerinin yeri değiştirilerek oluşturulabiliyorsa (anagram ise) true, değilse false döndür.", "examples": ["Girdi: s = \"anagram\", t = \"nagaram\"  →  Çıktı: true", "Girdi: s = \"rat\", t = \"car\"  →  Çıktı: false"], "constraints": "1 ≤ strlen(s), strlen(t) ≤ 5 × 10⁴.", "hint1": "C'de hash map yerine 26 elemanlı int count[26] = {0}; dizisi kullan! Her harfin indisi c - 'a' olur.", "hint2": "Uzunluklar farklıysa hemen false dön. Tek döngüde s[i] için sayacı 1 artır, t[i] için 1 azalt. Sonunda tüm 26 hücre 0 mı kontrol et.", "code": "#include <stdbool.h>\n#include <string.h>\n\nbool isAnagram(char* s, char* t) {\n    int n = (int)strlen(s);\n    if (n != (int)strlen(t)) return false;\n\n    int count[26] = {0};\n    for (int i = 0; i < n; i++) {\n        count[s[i] - 'a']++;\n        count[t[i] - 'a']--;\n    }\n    for (int i = 0; i < 26; i++) {\n        if (count[i] != 0) return false;\n    }\n    return true;\n}", "explanation": "26 harf için frekans farkı tutuyoruz. Eğer iki metin aynı harfleri aynı sayıda içeriyorsa artırmalar ve azaltmalar birbirini tamamen sıfırlar.", "time_complexity": "O(n)", "space_complexity": "O(1) (sabit 26 eleman)", "c_trap": "int count[26] = {0}; yazarak tüm diziyi sıfırlamayı unutma; {0} olmadan yerel dizi rastgele çöp sayılar içerir."}, {"id": 387, "slug": "first-unique-character-in-a-string", "en_title": "First Unique Character in a String", "tr_title": "İlk Tekrarsız Karakter", "difficulty": "Kolay", "module": 5, "tags": ["char*", "frekans dizisi", "iki geçiş"], "statement": "Küçük İngilizce harflerden oluşan bir s metni veriliyor. Metinde yalnızca bir kez geçen ilk karakterin indisini döndür. Böyle bir karakter yoksa -1 döndür.", "examples": ["Girdi: s = \"leetcode\"  →  Çıktı: 0  ('l' harfi)", "Girdi: s = \"loveleetcode\"  →  Çıktı: 2  ('v' harfi)", "Girdi: s = \"aabb\"  →  Çıktı: -1"], "constraints": "1 ≤ strlen(s) ≤ 10⁵.", "hint1": "İlk geçişte her harfin kaç kez geçtiğini freq[26] dizisine say.", "hint2": "İkinci geçişte metni soldan sağa gez; freq[s[i] - 'a'] == 1 olan ilk i değerini döndür.", "code": "int firstUniqChar(char* s) {\n    int freq[26] = {0};\n    for (int i = 0; s[i] != '\\0'; i++) {\n        freq[s[i] - 'a']++;\n    }\n    for (int i = 0; s[i] != '\\0'; i++) {\n        if (freq[s[i] - 'a'] == 1) {\n            return i;\n        }\n    }\n    return -1;\n}", "explanation": "İki geçişli frekans sayımı O(n) sürede çalışır. İkinci döngü metnin kendi sırasını takip ettiği için bulunan ilk tekil karakter kesinlikle en soldakidir.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "İkinci döngüde freq dizisini 0..25 arasında gezersen alfabetik ilk harfi bulursun, metindeki ilk harfi değil! Mutlaka s[i] üzerinden gez."}, {"id": 14, "slug": "longest-common-prefix", "en_title": "Longest Common Prefix", "tr_title": "En Uzun Ortak Önek", "difficulty": "Kolay", "module": 5, "tags": ["char**", "dikey tarama", "malloc"], "statement": "Bir metin dizisi strs (strsSize adet kelime) veriliyor. Tüm kelimelerin paylaştığı en uzun ortak öneki (başlangıç parçasını) döndür. Ortak önek yoksa boş metin \"\" döndür.", "examples": ["Girdi: strs = [\"flower\",\"flow\",\"flight\"]  →  Çıktı: \"fl\"", "Girdi: strs = [\"dog\",\"racecar\",\"car\"]  →  Çıktı: \"\""], "constraints": "1 ≤ strsSize ≤ 200, 0 ≤ strlen(strs[i]) ≤ 200.", "hint1": "İlk kelimenin (strs[0]) her j'nci harfini diğer tüm kelimelerin j'nci harfiyle karşılaştır (dikey tarama).", "hint2": "Herhangi bir kelime j'de bitiyorsa (strs[i][j] == '\\0') veya harf uyuşmuyorsa ortak önek uzunluğu j'dir; ilk j karakteri kopyalayıp sonuna '\\0' koy.", "code": "#include <stdlib.h>\n#include <string.h>\n\nchar* longestCommonPrefix(char** strs, int strsSize) {\n    int j = 0;\n    while (strs[0][j] != '\\0') {\n        char ch = strs[0][j];\n        for (int i = 1; i < strsSize; i++) {\n            if (strs[i][j] != ch) {\n                char* res = (char*)malloc((j + 1) * sizeof(char));\n                memcpy(res, strs[0], j);\n                res[j] = '\\0';\n                return res;\n            }\n        }\n        j++;\n    }\n    char* res = (char*)malloc((j + 1) * sizeof(char));\n    memcpy(res, strs[0], j);\n    res[j] = '\\0';\n    return res;\n}", "explanation": "strs[0][j] karakteri '\\0' olmadığı için başka bir kelime daha kısaysa strs[i][j] == '\\0' != ch koşulu otomatik olarak uyuşmazlığı yakalar. Sonunda j + 1 bayt ayırıp null karakteriyle kapatıyoruz.", "time_complexity": "O(S) (S: tüm karakterlerin toplam sayısı)", "space_complexity": "O(L) (L: ortak önek uzunluğu)", "c_trap": "Yeni C-string ayırırken her zaman (uzunluk + 1) bayt ayır ve res[j] = '\\0' koy! '\\0' unutulursa printf/LeetCode bellekte rastgele baytlar okuyup çöker."}, {"id": 28, "slug": "find-the-index-of-the-first-occurrence-in-a-string", "en_title": "Find the Index of the First Occurrence in a String", "tr_title": "Alt Metnin İlk Konumu (strstr Mantığı)", "difficulty": "Kolay", "module": 5, "tags": ["char*", "alt metin arama", "iç içe döngü"], "statement": "İki metin haystack (samanlık) ve needle (iğne) veriliyor. needle metninin haystack içinde ilk geçtiği başlangıç indisini döndür; hiç geçmiyorsa -1 döndür. (Hazır strstr() kullanmadan kendin yaz.)", "examples": ["Girdi: haystack = \"sadbutsad\", needle = \"sad\"  →  Çıktı: 0", "Girdi: haystack = \"leetcode\", needle = \"leeto\"  →  Çıktı: -1"], "constraints": "1 ≤ strlen(haystack), strlen(needle) ≤ 10⁴.", "hint1": "Başlangıç indisi i en fazla n - m olabilir (n = haystack uzunluğu, m = needle uzunluğu).", "hint2": "Her i için iç döngüde j = 0..m-1 boyunca haystack[i + j] == needle[j] kontrolü yap; hepsi eşleşirse i döndür.", "code": "#include <string.h>\n\nint strStr(char* haystack, char* needle) {\n    int n = (int)strlen(haystack);\n    int m = (int)strlen(needle);\n    if (m > n) return -1;\n\n    for (int i = 0; i <= n - m; i++) {\n        int j = 0;\n        while (j < m && haystack[i + j] == needle[j]) {\n            j++;\n        }\n        if (j == m) {\n            return i;\n        }\n    }\n    return -1;\n}", "explanation": "C standart kütüphanesindeki strstr() fonksiyonunun temel mantığını kendimiz yazmış olduk. i <= n - m sınırı sayesinde haystack[i + j] asla dizi dışına taşmaz.", "time_complexity": "O(n · m)", "space_complexity": "O(1)", "c_trap": "m > n kontrolünü koymazsan (veya n, m unsigned size_t olursa) n - m negatif yerine devasa pozitif sayıya dönüşür ve bellek dışına okuma hatası alırsın."}, {"id": 151, "slug": "reverse-words-in-a-string", "en_title": "Reverse Words in a String", "tr_title": "Cümledeki Kelimeleri Ters Çevirme", "difficulty": "Orta", "module": 5, "tags": ["char*", "in-place", "iki aşamalı ters çevirme"], "statement": "Bir s cümlesi veriliyor. Kelimelerin sırasını tersine çevir. Başta/sonda fazladan boşluklar veya kelimeler arasında birden fazla boşluk olabilir; çıktıdaki kelimeler yalnızca TEK boşlukla ayrılmalıdır.", "examples": ["Girdi: s = \"the sky is blue\"  →  Çıktı: \"blue is sky the\"", "Girdi: s = \"  hello world  \"  →  Çıktı: \"world hello\"", "Girdi: s = \"a good   example\"  →  Çıktı: \"example good a\""], "constraints": "1 ≤ strlen(s) ≤ 10⁴.", "hint1": "3 adımlı klasik C tekniği: (1) Fazla boşlukları yerinde temizle, (2) Tüm cümleyi ters çevir, (3) Her kelimeyi kendi içinde tekrar ters çevir!", "hint2": "Yardımcı bir reverseRange(char* s, int l, int r) fonksiyonu yazmak kodu çok temiz hâle getirir.", "code": "#include <string.h>\n\nstatic void reverseRange(char* s, int l, int r) {\n    while (l < r) {\n        char tmp = s[l];\n        s[l++] = s[r];\n        s[r--] = tmp;\n    }\n}\n\nchar* reverseWords(char* s) {\n    int n = (int)strlen(s);\n    // 1. Fazla bosluklari yerinde temizle\n    int write = 0, read = 0;\n    while (read < n) {\n        while (read < n && s[read] == ' ') read++;\n        if (read >= n) break;\n        if (write > 0) s[write++] = ' ';\n        while (read < n && s[read] != ' ') {\n            s[write++] = s[read++];\n        }\n    }\n    s[write] = '\\0';\n\n    // 2. Tum cumleyi ters cevir\n    reverseRange(s, 0, write - 1);\n\n    // 3. Her kelimeyi kendi icinde ters cevir\n    int start = 0;\n    for (int i = 0; i <= write; i++) {\n        if (s[i] == ' ' || s[i] == '\\0') {\n            reverseRange(s, start, i - 1);\n            start = i + 1;\n        }\n    }\n    return s;\n}", "explanation": "\"the sky\" önce \"yks eht\" olur, sonra her kelime tek tek çevrilince \"sky the\" elde edilir. Hiç ek bellek (malloc) harcamadan O(1) bellekle çalışan mükemmel bir C pratiğidir.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "Boşluk temizleme bitince s[write] = '\\0' koymazsan eski uzun cümlenin kalıntı karakterleri sonda görünmeye devam eder!"}, {"id": 1, "slug": "two-sum", "en_title": "Two Sum", "tr_title": "İki Sayının Toplamı", "difficulty": "Kolay", "module": 6, "tags": ["malloc", "*returnSize", "iç içe döngü"], "statement": "Bir tam sayı dizisi nums ve bir hedef tam sayı target veriliyor. Toplamları target'a eşit olan iki farklı elemanın indislerini 2 elemanlı bir dizi olarak döndür. Tam olarak bir çözüm olduğu garantilidir.", "examples": ["Girdi: nums = [2, 7, 11, 15], target = 9  →  Çıktı: [0, 1]", "Girdi: nums = [3, 2, 4], target = 6  →  Çıktı: [1, 2]"], "constraints": "2 ≤ numsSize ≤ 10⁴.", "hint1": "C'de 1. sınıfta önce iç içe iki for döngüsüyle (j = i + 1'den başlayarak) doğru çalışan çözümü kur.", "hint2": "Sonuç için malloc(2 * sizeof(int)) ayır ve *returnSize = 2; atamasını yap. (2. sınıfta bunu Hash Table ile O(n)'e indireceksin.)", "code": "#include <stdlib.h>\n\nint* twoSum(int* nums, int numsSize, int target, int* returnSize) {\n    int* res = (int*)malloc(2 * sizeof(int));\n    *returnSize = 2;\n\n    for (int i = 0; i < numsSize; i++) {\n        for (int j = i + 1; j < numsSize; j++) {\n            if (nums[i] + nums[j] == target) {\n                res[0] = i;\n                res[1] = j;\n                return res;\n            }\n        }\n    }\n    *returnSize = 0;\n    return res;\n}", "explanation": "j = i + 1'den başlayarak aynı elemanı kendisiyle toplamayı engelliyoruz. Eşleşen ilk çiftte dinamik diziye indisleri yazıp döndürüyoruz.", "time_complexity": "O(n²)", "space_complexity": "O(1)", "c_trap": "Fonksiyon sonunda her yoldan bir değer döndürüldüğünden emin ol; aksi hâlde -Werror=return-type derleme hatası alırsın."}, {"id": 66, "slug": "plus-one", "en_title": "Plus One", "tr_title": "Diziyle Temsil Edilen Sayıya 1 Ekleme", "difficulty": "Kolay", "module": 6, "tags": ["malloc", "elde (carry)", "kenar durum (999)"], "statement": "Büyük bir pozitif tam sayı, her hücresinde bir basamak olacak şekilde digits dizisinde tutulmaktadır (en anlamlı basamak solda). Bu sayıya 1 ekleyip sonucu yeni bir basamak dizisi olarak döndür.", "examples": ["Girdi: digits = [1, 2, 3]  →  Çıktı: [1, 2, 4]", "Girdi: digits = [9, 9, 9]  →  Çıktı: [1, 0, 0, 0]"], "constraints": "1 ≤ digitsSize ≤ 100.", "hint1": "Sondan başa doğru git: basamak 9'dan küçükse 1 artır ve iş bitti! 9 ise 0 yapıp soldaki basamağa elde taşı.", "hint2": "Eğer TÜM basamaklar 9 ise (ör. [9,9,9]) sonuç 1 basamak daha uzun olur: calloc(digitsSize + 1, sizeof(int)) ile 0'lı açıp res[0] = 1 yap!", "code": "#include <stdlib.h>\n#include <string.h>\n\nint* plusOne(int* digits, int digitsSize, int* returnSize) {\n    for (int i = digitsSize - 1; i >= 0; i--) {\n        if (digits[i] < 9) {\n            int* res = (int*)malloc(digitsSize * sizeof(int));\n            memcpy(res, digits, digitsSize * sizeof(int));\n            res[i]++;\n            *returnSize = digitsSize;\n            return res;\n        }\n        digits[i] = 0;\n    }\n\n    // Tum basamaklar 9 idi: 1000...0\n    int* res = (int*)calloc(digitsSize + 1, sizeof(int));\n    res[0] = 1;\n    *returnSize = digitsSize + 1;\n    return res;\n}", "explanation": "Sondan sola 9 olan basamakları 0'a çeviriyoruz. 9'dan küçük ilk basamağı 1 artırdığımız anda sonuç hazırdır. Döngü tamamen biterse sayı tamamen 9'lardan oluşuyordur; calloc ile digitsSize + 1 boyutlu sıfır dizisi açıp başına 1 koyuyoruz.", "time_complexity": "O(n)", "space_complexity": "O(n)", "c_trap": "100 basamaklı bir sayıyı long long'a çevirmeye çalışmak taşmaya yol açar (long long en fazla ~19 basamak tutar). Basamak bazlı dizi aritmetiği şarttır."}, {"id": 412, "slug": "fizz-buzz", "en_title": "Fizz Buzz", "tr_title": "Fizz Buzz (char** Dinamik Dizi)", "difficulty": "Kolay", "module": 6, "tags": ["char**", "malloc", "sprintf"], "statement": "Pozitif bir tam sayı n veriliyor. 1'den n'e kadar her sayı için bir string dizisi (char**) oluştur: hem 3'e hem 5'e bölünüyorsa \"FizzBuzz\", yalnızca 3'e bölünüyorsa \"Fizz\", yalnızca 5'e bölünüyorsa \"Buzz\", aksi hâlde sayının kendisini string olarak yaz.", "examples": ["Girdi: n = 5  →  Çıktı: [\"1\", \"2\", \"Fizz\", \"4\", \"Buzz\"]", "Girdi: n = 3  →  Çıktı: [\"1\", \"2\", \"Fizz\"]"], "constraints": "1 ≤ n ≤ 10⁴.", "hint1": "Önce n adet char* tutacak ana diziyi malloc(n * sizeof(char*)) ile ayır.", "hint2": "Her satır için en fazla 9 bayt (\"FizzBuzz\" + '\\0') ayırıp sprintf() ile metni içine yaz.", "code": "#include <stdlib.h>\n#include <stdio.h>\n\nchar** fizzBuzz(int n, int* returnSize) {\n    char** res = (char**)malloc(n * sizeof(char*));\n    *returnSize = n;\n\n    for (int i = 1; i <= n; i++) {\n        res[i - 1] = (char*)malloc(12 * sizeof(char));\n        if (i % 15 == 0) {\n            sprintf(res[i - 1], \"FizzBuzz\");\n        } else if (i % 3 == 0) {\n            sprintf(res[i - 1], \"Fizz\");\n        } else if (i % 5 == 0) {\n            sprintf(res[i - 1], \"Buzz\");\n        } else {\n            sprintf(res[i - 1], \"%d\", i);\n        }\n    }\n    return res;\n}", "explanation": "char** yapısı bir 'string dizisi'dir. Önce dış pointer dizisini, sonra her eleman için ayrı bir char tamponu ayırıp sprintf ile biçimli metni yazıyoruz.", "time_complexity": "O(n)", "space_complexity": "O(n)", "c_trap": "res[i - 1] = \"Fizz\"; gibi string literal atarsan LeetCode iş bitince tüm satırlara free() çağırdığında program çöker! Her satır mutlaka malloc ile ayrılmalıdır."}, {"id": 704, "slug": "binary-search", "en_title": "Binary Search", "tr_title": "İkili Arama (Binary Search)", "difficulty": "Kolay", "module": 6, "tags": ["ikili arama", "O(log n)", "sıralı dizi"], "statement": "Küçükten büyüğe sıralı bir nums dizisi ve target sayısı veriliyor. target dizide varsa indisini, yoksa -1 döndür. Çözüm O(log n) sürede çalışmalıdır.", "examples": ["Girdi: nums = [-1, 0, 3, 5, 9, 12], target = 9  →  Çıktı: 4", "Girdi: nums = [-1, 0, 3, 5, 9, 12], target = 2  →  Çıktı: -1"], "constraints": "1 ≤ numsSize ≤ 10⁴, tüm elemanlar farklı ve sıralıdır.", "hint1": "Arama aralığını [left, right] olarak tut ve her adımda ortadaki elemanı (mid) kontrol et.", "hint2": "nums[mid] < target ise left = mid + 1, büyükse right = mid - 1 yap. Döngü koşulu left <= right olsun.", "code": "int search(int* nums, int numsSize, int target) {\n    int left = 0, right = numsSize - 1;\n\n    while (left <= right) {\n        int mid = left + (right - left) / 2;\n        if (nums[mid] == target) {\n            return mid;\n        } else if (nums[mid] < target) {\n            left = mid + 1;\n        } else {\n            right = mid - 1;\n        }\n    }\n    return -1;\n}", "explanation": "Her karşılaştırmada arama alanının yarısını elediğimiz için 10.000 elemanlı dizide en fazla 14 adımda sonuca ulaşırız.", "time_complexity": "O(log n)", "space_complexity": "O(1)", "c_trap": "mid = (left + right) / 2 yazmak büyük dizilerde left + right toplamının int sınırını aşmasına yol açabilir! Her zaman mid = left + (right - left) / 2 kalıbını kullan."}, {"id": 35, "slug": "search-insert-position", "en_title": "Search Insert Position", "tr_title": "Sıralı Dizide Ekleme Konumu", "difficulty": "Kolay", "module": 6, "tags": ["ikili arama", "lower bound"], "statement": "Farklı elemanlardan oluşan sıralı bir nums dizisi ve target değeri veriliyor. target dizide varsa indisini, yoksa sırayı bozmadan eklenmesi gereken indisi O(log n) sürede döndür.", "examples": ["Girdi: nums = [1, 3, 5, 6], target = 5  →  Çıktı: 2", "Girdi: nums = [1, 3, 5, 6], target = 2  →  Çıktı: 1", "Girdi: nums = [1, 3, 5, 6], target = 7  →  Çıktı: 4"], "constraints": "1 ≤ numsSize ≤ 10⁴.", "hint1": "704. sorudaki ikili aramayı aynen uygula; target bulunamadığında while (left <= right) bittiği anda left hangi konumu gösterir?", "hint2": "Döngü bittiğinde left tam olarak target'ın eklenmesi gereken konumdur (lower bound)!", "code": "int searchInsert(int* nums, int numsSize, int target) {\n    int left = 0, right = numsSize - 1;\n\n    while (left <= right) {\n        int mid = left + (right - left) / 2;\n        if (nums[mid] == target) {\n            return mid;\n        } else if (nums[mid] < target) {\n            left = mid + 1;\n        } else {\n            right = mid - 1;\n        }\n    }\n    return left;\n}", "explanation": "Döngü boyunca left'in solundaki tüm elemanlar target'tan küçüktür, right'ın sağındakiler ise büyüktür. left > right olduğunda target'ın yerleşeceği tam yer left olur.", "time_complexity": "O(log n)", "space_complexity": "O(1)", "c_trap": "target tüm elemanlardan küçükse right = -1, left = 0 olur; tüm elemanlardan büyükse left = numsSize olur. Her iki uç durum da otomatik çalışır."}, {"id": 278, "slug": "first-bad-version", "en_title": "First Bad Version", "tr_title": "İlk Hatalı Sürüm", "difficulty": "Kolay", "module": 6, "tags": ["ikili arama", "overflow", "API çağrısı"], "statement": "1'den n'e kadar numaralandırılmış yazılım sürümlerinden birinde hata oluştuğu için o sürümden sonraki tüm sürümler de hatalıdır. Sana hazır verilen bool isBadVersion(int version) fonksiyonunu en az kez çağırarak İLK hatalı sürümün numarasını bul.", "examples": ["Girdi: n = 5, ilk hatalı = 4  →  Çıktı: 4  (isBadVersion(3)=false, isBadVersion(4)=true)", "Girdi: n = 1, ilk hatalı = 1  →  Çıktı: 1"], "constraints": "1 ≤ bad ≤ n ≤ 2³¹ - 1.", "hint1": "Sürümler [false, false, ..., true, true] şeklinde sıralıdır; ilk true'yu arıyoruz.", "hint2": "isBadVersion(mid) true ise cevap mid veya daha soldadır (right = mid); false ise kesinlikle sağdadır (left = mid + 1).", "code": "// LeetCode tarafindan saglanan hazir API:\n// bool isBadVersion(int version);\n\nint firstBadVersion(int n) {\n    int left = 1, right = n;\n    while (left < right) {\n        int mid = left + (right - left) / 2;\n        if (isBadVersion(mid)) {\n            right = mid;\n        } else {\n            left = mid + 1;\n        }\n    }\n    return left;\n}", "explanation": "left < right koşuluyla aralık tek bir elemana (left == right) daralana kadar yarıya indirilir. n = 2³¹ - 1 bile olsa en fazla 31 API çağrısıyla ilk hatalı sürümü bulur.", "time_complexity": "O(log n)", "space_complexity": "O(1)", "c_trap": "Bu soruda n = 2147483647 olabilir! (left + right) / 2 yazarsan KESİNLİKLE int taşması (overflow) ile hata alırsın; left + (right - left) / 2 zorunludur."}, {"id": 217, "slug": "contains-duplicate", "en_title": "Contains Duplicate", "tr_title": "Tekrarlayan Eleman Var mı? (qsort)", "difficulty": "Kolay", "module": 6, "tags": ["qsort", "fonksiyon göstericisi", "void*"], "statement": "Bir tam sayı dizisi nums veriliyor. Dizide herhangi bir değer en az iki kez geçiyorsa true, tüm elemanlar birbirinden farklıysa false döndür.", "examples": ["Girdi: nums = [1, 2, 3, 1]  →  Çıktı: true", "Girdi: nums = [1, 2, 3, 4]  →  Çıktı: false"], "constraints": "1 ≤ numsSize ≤ 10⁵, -10⁹ ≤ nums[i] ≤ 10⁹.", "hint1": "Diziyi sıralarsan aynı elemanlar yan yana gelir!", "hint2": "C standart kütüphanesindeki qsort(nums, numsSize, sizeof(int), cmp) fonksiyonunu kullan; sonra komşu elemanları (nums[i] == nums[i-1]) kontrol et.", "code": "#include <stdlib.h>\n#include <stdbool.h>\n\nstatic int cmpInt(const void* a, const void* b) {\n    int x = *(const int*)a;\n    int y = *(const int*)b;\n    return (x > y) - (x < y);\n}\n\nbool containsDuplicate(int* nums, int numsSize) {\n    qsort(nums, numsSize, sizeof(int), cmpInt);\n    for (int i = 1; i < numsSize; i++) {\n        if (nums[i] == nums[i - 1]) {\n            return true;\n        }\n    }\n    return false;\n}", "explanation": "qsort, C'de hazır O(n log n) sıralama fonksiyonudur. Karşılaştırıcı fonksiyon iki const void* alır; sıralama sonrası tek bir döngüde yan yana eşit eleman ararız.", "time_complexity": "O(n log n)", "space_complexity": "O(log n)", "c_trap": "qsort karşılaştırıcısında return x - y; yazmak çok tehlikelidir: x = -2×10⁹ ve y = +2×10⁹ iken x - y int taşması yapar! Her zaman (x > y) - (x < y) kullan."}, {"id": 75, "slug": "sort-colors", "en_title": "Sort Colors", "tr_title": "Renkleri Sıralama (Hollanda Bayrağı)", "difficulty": "Orta", "module": 6, "tags": ["three pointers", "in-place", "sıralama"], "statement": "Yalnızca 0 (kırmızı), 1 (beyaz) ve 2 (mavi) değerlerinden oluşan nums dizisini hazır sıralama fonksiyonu kullanmadan, tek geçişte ve yerinde (in-place) 0'lar, 1'ler, 2'ler sırasına diz.", "examples": ["Girdi: nums = [2, 0, 2, 1, 1, 0]  →  Çıktı: [0, 0, 1, 1, 2, 2]", "Girdi: nums = [2, 0, 1]  →  Çıktı: [0, 1, 2]"], "constraints": "1 ≤ numsSize ≤ 300.", "hint1": "Dijkstra'nın Hollanda Bayrağı algoritması: üç gösterici tut (low = 0, mid = 0, high = numsSize - 1).", "hint2": "nums[mid] == 0 ise low ile takas edip low++, mid++; == 1 ise mid++; == 2 ise high ile takas edip sadece high-- yap (mid'i artırma!).", "code": "void sortColors(int* nums, int numsSize) {\n    int low = 0, mid = 0, high = numsSize - 1;\n\n    while (mid <= high) {\n        if (nums[mid] == 0) {\n            int tmp = nums[low];\n            nums[low] = nums[mid];\n            nums[mid] = tmp;\n            low++;\n            mid++;\n        } else if (nums[mid] == 1) {\n            mid++;\n        } else {\n            int tmp = nums[mid];\n            nums[mid] = nums[high];\n            nums[high] = tmp;\n            high--;\n        }\n    }\n}", "explanation": "low'un solunda hep 0'lar, high'ın sağında hep 2'ler, [low..mid-1] arasında ise 1'ler birikir. Tek geçişte O(n) sürede ve O(1) bellekle sıralama tamamlanır.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "nums[mid] == 2 iken high ile takas ettikten sonra mid++ YAPMA! Çünkü high'dan yeni gelen eleman henüz incelenmedi (0 veya 2 olabilir)."}, {"id": 1672, "slug": "richest-customer-wealth", "en_title": "Richest Customer Wealth", "tr_title": "En Zengin Müşterinin Serveti", "difficulty": "Kolay", "module": 7, "tags": ["2D dizi", "int**", "accountsColSize"], "statement": "m × n boyutlu accounts matrisinde accounts[i][j], i'nci müşterinin j'nci bankadaki parasını gösterir. Bir müşterinin serveti tüm bankalardaki paralarının toplamıdır. En zengin müşterinin servetini döndür.", "examples": ["Girdi: accounts = [[1,2,3],[3,2,1]]  →  Çıktı: 6", "Girdi: accounts = [[1,5],[7,3],[3,5]]  →  Çıktı: 10"], "constraints": "1 ≤ m, n ≤ 50.", "hint1": "Dış döngü satırları (0..accountsSize-1), iç döngü sütunları (0..accountsColSize[i]-1) gezsin.", "hint2": "Her satırın toplamını hesaplayıp best ile karşılaştır.", "code": "int maximumWealth(int** accounts, int accountsSize, int* accountsColSize) {\n    int best = 0;\n    for (int i = 0; i < accountsSize; i++) {\n        int sum = 0;\n        for (int j = 0; j < accountsColSize[i]; j++) {\n            sum += accounts[i][j];\n        }\n        if (sum > best) {\n            best = sum;\n        }\n    }\n    return best;\n}", "explanation": "LeetCode'da 2D diziler int** olarak gelir; satır sayısı accountsSize, her satırın sütun sayısı ise accountsColSize[i] dizisinden okunur.", "time_complexity": "O(m · n)", "space_complexity": "O(1)", "c_trap": "sum = 0 sıfırlamasını dış döngünün İÇİNDE yap; dışarıda bırakırsan tüm müşterilerin parasını üst üste toplarsın."}, {"id": 1572, "slug": "matrix-diagonal-sum", "en_title": "Matrix Diagonal Sum", "tr_title": "Matris Köşegenleri Toplamı", "difficulty": "Kolay", "module": 7, "tags": ["kare matris", "köşegen", "tek boyut"], "statement": "n × n boyutlu bir kare matris mat veriliyor. Ana köşegen (mat[i][i]) ve yan köşegen (mat[i][n - 1 - i]) üzerindeki tüm elemanların toplamını döndür. n tek ise tam ortadaki kesişim elemanını yalnızca BİR kez topla.", "examples": ["Girdi: mat = [[1,2,3],[4,5,6],[7,8,9]]  →  Çıktı: 25  (1+5+9 + 3+7 = 25, 5 tek kez)", "Girdi: mat = [[1,1,1,1],[1,1,1,1],[1,1,1,1],[1,1,1,1]]  →  Çıktı: 8"], "constraints": "1 ≤ n ≤ 100.", "hint1": "İki iç içe döngüye gerek yok! Tek bir for (int i = 0; i < n; i++) döngüsüyle her iki köşegeni aynı anda toplayabilirsin.", "hint2": "n tek ise (n % 2 == 1) ortadaki mat[n/2][n/2] elemanı iki kez toplandığı için sonunda bir kez çıkar.", "code": "int diagonalSum(int** mat, int matSize, int* matColSize) {\n    int n = matSize;\n    int sum = 0;\n    for (int i = 0; i < n; i++) {\n        sum += mat[i][i];\n        sum += mat[i][n - 1 - i];\n    }\n    if (n % 2 == 1) {\n        sum -= mat[n / 2][n / 2];\n    }\n    return sum;\n}", "explanation": "Tek döngüde hem ana köşegeni (i, i) hem yan köşegeni (i, n-1-i) topluyoruz. Boyut tekse merkez elemanı bir kez çıkararak çift sayımı düzeltiyoruz.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "1×1 matriste n = 1 tek olduğu için mat[0][0] iki kez toplanıp bir kez çıkarılır ve doğru sonucu verir."}, {"id": 867, "slug": "transpose-matrix", "en_title": "Transpose Matrix", "tr_title": "Matrisin Transpozunu Alma (int** malloc)", "difficulty": "Kolay", "module": 7, "tags": ["int**", "malloc", "*returnColumnSizes"], "statement": "m × n boyutlu bir matrix veriliyor. Satırları sütun, sütunları satır yaparak n × m boyutlu transpoz matrisini oluşturup döndür (res[j][i] = matrix[i][j]).", "examples": ["Girdi: matrix = [[1,2,3],[4,5,6]] (2×3)  →  Çıktı: [[1,4],[2,5],[3,6]] (3×2)", "Girdi: matrix = [[1,2],[3,4]]  →  Çıktı: [[1,3],[2,4]]"], "constraints": "1 ≤ m, n ≤ 1000.", "hint1": "Yeni matrisin satır sayısı eski sütun sayısıdır (cols = matrixColSize[0]), sütun sayısı ise eski satır sayısıdır (rows = matrixSize).", "hint2": "Hem res (int**) hem her satır res[j] (int*) hem de (*returnColumnSizes) dizisi için ayrı ayrı malloc yapmalısın!", "code": "#include <stdlib.h>\n\nint** transpose(int** matrix, int matrixSize, int* matrixColSize,\n                int* returnSize, int** returnColumnSizes) {\n    int rows = matrixSize;\n    int cols = matrixColSize[0];\n\n    *returnSize = cols;\n    *returnColumnSizes = (int*)malloc(cols * sizeof(int));\n    int** res = (int**)malloc(cols * sizeof(int*));\n\n    for (int j = 0; j < cols; j++) {\n        (*returnColumnSizes)[j] = rows;\n        res[j] = (int*)malloc(rows * sizeof(int));\n        for (int i = 0; i < rows; i++) {\n            res[j][i] = matrix[i][j];\n        }\n    }\n    return res;\n}", "explanation": "LeetCode'da 2D dizi döndürmenin standart C kalıbını öğreniyoruz: *returnSize satır sayısını, *returnColumnSizes ise her satırın sütun sayısını tutan dinamik bir int dizisini gösterir.", "time_complexity": "O(m · n)", "space_complexity": "O(m · n)", "c_trap": "(*returnColumnSizes)[j] yazarken parantez hayati önemdedir! *returnColumnSizes[j] yazarsan [] operatörü *'dan önce çalışır ve yanlış bellek adresine yazıp çöker."}, {"id": 48, "slug": "rotate-image", "en_title": "Rotate Image", "tr_title": "Matrisi 90° Saat Yönünde Döndürme", "difficulty": "Orta", "module": 7, "tags": ["kare matris", "in-place", "transpoz + ayna"], "statement": "n × n boyutlu bir kare matris matrix veriliyor. Yeni bir matris oluşturmadan (in-place) matrisi 90 derece saat yönünde döndür.", "examples": ["Girdi: [[1,2,3],[4,5,6],[7,8,9]]  →  Çıktı: [[7,4,1],[8,5,2],[9,6,3]]", "Girdi: [[1,2],[3,4]]  →  Çıktı: [[3,1],[4,2]]"], "constraints": "1 ≤ n ≤ 20.", "hint1": "90° saat yönünde döndürme = (1) Matrisin yerinde transpozunu al, (2) Her satırı soldan sağa ters çevir!", "hint2": "Transpoz alırken iç döngüyü j = i + 1'den başlat (j = 0'dan başlarsan her çifti iki kez takas edip matrisi eski hâline döndürürsün!).", "code": "void rotate(int** matrix, int matrixSize, int* matrixColSize) {\n    int n = matrixSize;\n\n    // 1. Yerinde transpoz\n    for (int i = 0; i < n; i++) {\n        for (int j = i + 1; j < n; j++) {\n            int tmp = matrix[i][j];\n            matrix[i][j] = matrix[j][i];\n            matrix[j][i] = tmp;\n        }\n    }\n\n    // 2. Her satiri ters cevir\n    for (int i = 0; i < n; i++) {\n        int l = 0, r = n - 1;\n        while (l < r) {\n            int tmp = matrix[i][l];\n            matrix[i][l++] = matrix[i][r];\n            matrix[i][r--] = tmp;\n        }\n    }\n}", "explanation": "Transpoz (i, j) → (j, i) yapar; satırı ters çevirmek ise (j, i) → (j, n - 1 - i) yapar ki bu tam olarak 90° saat yönü dönüşüm formülüdür.", "time_complexity": "O(n²)", "space_complexity": "O(1)", "c_trap": "Transpoz döngüsünde j = 0'dan başlama! Yalnızca üst üçgeni (j = i + 1 .. n-1) alt üçgenle takas et."}, {"id": 54, "slug": "spiral-matrix", "en_title": "Spiral Matrix", "tr_title": "Matrisi Spiral Sırada Gezme", "difficulty": "Orta", "module": 7, "tags": ["matris", "4 sınır değişkeni", "malloc"], "statement": "m × n boyutlu bir matrix veriliyor. Tüm elemanlarını saat yönünde spiral sırayla (sağa, aşağı, sola, yukarı) gezerek tek boyutlu bir dizi olarak döndür.", "examples": ["Girdi: [[1,2,3],[4,5,6],[7,8,9]]  →  Çıktı: [1,2,3,6,9,8,7,4,5]", "Girdi: [[1,2,3,4],[5,6,7,8],[9,10,11,12]]  →  Çıktı: [1,2,3,4,8,12,11,10,9,5,6,7]"], "constraints": "1 ≤ m, n ≤ 10.", "hint1": "Dört sınır tut: top = 0, bottom = m - 1, left = 0, right = n - 1.", "hint2": "Her kenarı gezdikten sonra ilgili sınırı daralt (top++, right--, bottom--, left++). Sola ve yukarı gitmeden önce top <= bottom ve left <= right kontrolünü unutma!", "code": "#include <stdlib.h>\n\nint* spiralOrder(int** matrix, int matrixSize, int* matrixColSize, int* returnSize) {\n    int rows = matrixSize;\n    int cols = matrixColSize[0];\n    int* res = (int*)malloc(rows * cols * sizeof(int));\n    *returnSize = rows * cols;\n\n    int top = 0, bottom = rows - 1;\n    int left = 0, right = cols - 1;\n    int k = 0;\n\n    while (top <= bottom && left <= right) {\n        for (int c = left; c <= right; c++) res[k++] = matrix[top][c];\n        top++;\n\n        for (int r = top; r <= bottom; r++) res[k++] = matrix[r][right];\n        right--;\n\n        if (top <= bottom) {\n            for (int c = right; c >= left; c--) res[k++] = matrix[bottom][c];\n            bottom--;\n        }\n        if (left <= right) {\n            for (int r = bottom; r >= top; r--) res[k++] = matrix[r][left];\n            left++;\n        }\n    }\n    return res;\n}", "explanation": "Dört duvar (top, bottom, left, right) her turda içeri doğru daralır. Tek satırlı veya tek sütunlu kalan son katmanlarda aynı elemanları tekrar yazmamak için if (top <= bottom) ve if (left <= right) koruması koyuyoruz.", "time_complexity": "O(m · n)", "space_complexity": "O(m · n) (çıktı dizisi)", "c_trap": "Dikdörtgen matrislerde (ör. 3×4) if (top <= bottom) ve if (left <= right) kontrolleri unutulursa res[k++] ayrılan bellek boyutunu aşar (heap-buffer-overflow)!"}, {"id": 509, "slug": "fibonacci-number", "en_title": "Fibonacci Number", "tr_title": "Fibonacci Sayısı (Özyineleme vs Döngü)", "difficulty": "Kolay", "module": 7, "tags": ["özyineleme (recursion)", "döngü", "optimizasyon"], "statement": "F(0) = 0, F(1) = 1 ve n > 1 için F(n) = F(n - 1) + F(n - 2) olarak tanımlanan Fibonacci dizisinin n'inci elemanını döndür.", "examples": ["Girdi: n = 2  →  Çıktı: 1", "Girdi: n = 4  →  Çıktı: 3  (0, 1, 1, 2, 3)"], "constraints": "0 ≤ n ≤ 30.", "hint1": "Saf özyineleme (return fib(n-1) + fib(n-2)) O(2ⁿ) sürede çalışır ve aynı değerleri defalarca hesaplar.", "hint2": "Yalnızca son iki değeri (prev2, prev1) tutan basit bir for döngüsü O(n) sürede ve O(1) bellekle çalışır!", "code": "int fib(int n) {\n    if (n <= 1) return n;\n\n    int prev2 = 0, prev1 = 1;\n    for (int i = 2; i <= n; i++) {\n        int curr = prev1 + prev2;\n        prev2 = prev1;\n        prev1 = curr;\n    }\n    return prev1;\n}", "explanation": "Özyinelemeyi kavramak için önce fib(n-1) + fib(n-2) yazıp denemek harikadır; ardından bu 2 değişkenli döngüsel sürümle O(2ⁿ) → O(n) hızlanma farkını doğrudan görürsün.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "Özyinelemeli fonksiyonda taban koşulunu (if (n <= 1) return n;) unutursan çağrı yığını dolar ve Stack Overflow çökmesi olur."}, {"id": 70, "slug": "climbing-stairs", "en_title": "Climbing Stairs", "tr_title": "Merdiven Çıkma", "difficulty": "Kolay", "module": 7, "tags": ["Fibonacci", "dinamik programlama", "döngü"], "statement": "n basamaklı bir merdiveni çıkıyorsun. Her adımda ya 1 basamak ya da 2 basamak çıkabilirsin. En tepeye kaç farklı yoldan ulaşabileceğini döndür.", "examples": ["Girdi: n = 2  →  Çıktı: 2  (1+1 veya 2)", "Girdi: n = 3  →  Çıktı: 3  (1+1+1, 1+2, 2+1)"], "constraints": "1 ≤ n ≤ 45.", "hint1": "n'inci basamağa son adımda ya (n-1)'den 1 adım atarak ya da (n-2)'den 2 adım atarak gelebilirsin!", "hint2": "Bu yüzden yol(n) = yol(n-1) + yol(n-2) — yani tam olarak Fibonacci dizisi! (yol(1)=1, yol(2)=2).", "code": "int climbStairs(int n) {\n    if (n <= 2) return n;\n\n    int prev2 = 1, prev1 = 2;\n    for (int i = 3; i <= n; i++) {\n        int curr = prev1 + prev2;\n        prev2 = prev1;\n        prev1 = curr;\n    }\n    return prev1;\n}", "explanation": "n = 45 için saf özyineleme milyarlarca çağrı yapıp Zaman Aşımı (TLE) verir; ancak 2 değişkenli döngü yalnızca 43 adımda biter ve n = 45 için 1.836.311.903 sonucu 32-bit int'e tam sığar.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "n = 46 olsaydı sonuç 2.971.215.073 olur ve 32-bit signed int taşardı; bu yüzden soru sınırı özellikle n ≤ 45 seçilmiştir."}, {"id": 50, "slug": "powx-n", "en_title": "Pow(x, n)", "tr_title": "Hızlı Üs Alma — pow(x, n)", "difficulty": "Orta", "module": 7, "tags": ["hızlı üs alma", "long long", "INT_MIN tuzağı"], "statement": "Gerçel sayı x ve tam sayı n veriliyor. xⁿ değerini hesaplayıp double olarak döndür. (n negatif de olabilir; O(log |n|) hızlı üs alma ile çöz.)", "examples": ["Girdi: x = 2.0, n = 10  →  Çıktı: 1024.0", "Girdi: x = 2.0, n = -2  →  Çıktı: 0.25"], "constraints": "-2³¹ ≤ n ≤ 2³¹ - 1.", "hint1": "İkili üs alma (Binary Exponentiation): n tekse result *= x; sonra her adımda x *= x ve n /= 2 yap.", "hint2": "n = -2³¹ (INT_MIN) olduğunda -n ifadesi 32-bit int'e sığmaz! Önce long long exp = n; yapıp negatifse exp = -exp ve x = 1.0 / x çevir.", "code": "double myPow(double x, int n) {\n    long long exp = n;\n    if (exp < 0) {\n        x = 1.0 / x;\n        exp = -exp;\n    }\n\n    double result = 1.0;\n    while (exp > 0) {\n        if (exp % 2 == 1) {\n            result *= x;\n        }\n        x *= x;\n        exp /= 2;\n    }\n    return result;\n}", "explanation": "Örneğin x¹⁰ = (x²)⁵ = x² · (x⁴)² şeklinde üssü her adımda yarıya indiriyoruz. 2 milyarlık üs bile yalnızca 31 çarpma adımında hesaplanır.", "time_complexity": "O(log |n|)", "space_complexity": "O(1)", "c_trap": "C'de int n = INT_MIN (-2147483648) iken -n yazmak int taşması (Undefined Behavior) oluşturur! Mutlaka önce long long'a aktarıp işaret değiştir."}, {"id": 20, "slug": "valid-parentheses", "en_title": "Valid Parentheses", "tr_title": "Geçerli Parantezler (Diziyle Yığın / Stack)", "difficulty": "Kolay", "module": 8, "tags": ["stack (yığın)", "char*", "malloc"], "statement": "Yalnızca '(', ')', '{', '}', '[' ve ']' karakterlerinden oluşan bir s metni veriliyor. Açılan her parantez aynı türden parantezle ve doğru sırada kapatılıyorsa true, değilse false döndür.", "examples": ["Girdi: s = \"()[]{}\"  →  Çıktı: true", "Girdi: s = \"(]\"  →  Çıktı: false", "Girdi: s = \"([)]\"  →  Çıktı: false"], "constraints": "1 ≤ strlen(s) ≤ 10⁴.", "hint1": "Son açılan parantez ilk kapanmalıdır (LIFO — Yığın / Stack mantığı).", "hint2": "C'de bir char* stack dizisi ve int top = -1; tut. Açılış parantezinde stack[++top] = c; kapanışta yığının tepesiyle eşleşiyor mu bak!", "code": "#include <stdlib.h>\n#include <stdbool.h>\n#include <string.h>\n\nbool isValid(char* s) {\n    int n = (int)strlen(s);\n    char* stack = (char*)malloc(n * sizeof(char));\n    int top = -1;\n\n    for (int i = 0; i < n; i++) {\n        char c = s[i];\n        if (c == '(' || c == '{' || c == '[') {\n            stack[++top] = c;\n        } else {\n            if (top < 0) {\n                free(stack);\n                return false;\n            }\n            char open = stack[top--];\n            if ((c == ')' && open != '(') ||\n                (c == '}' && open != '{') ||\n                (c == ']' && open != '[')) {\n                free(stack);\n                return false;\n            }\n        }\n    }\n    bool ok = (top == -1);\n    free(stack);\n    return ok;\n}", "explanation": "Açılış karakterlerini yığına itiyoruz (push). Kapanış geldiğinde yığın boşsa veya tepedeki karakter (pop) eşleşmiyorsa false dönüyoruz. Metin bittiğinde yığın tamamen boşsa (top == -1) geçerlidir.", "time_complexity": "O(n)", "space_complexity": "O(n)", "c_trap": "Erken return false yapmadan önce free(stack); çağırmayı alışkanlık hâline getir (bellek sızıntısı / memory leak önlemi). Ayrıca top < 0 kontrolü olmadan stack[top--] yaparsan stack[-1] okuyup çökersin."}, {"id": 206, "slug": "reverse-linked-list", "en_title": "Reverse Linked List", "tr_title": "Bağlı Listeyi Ters Çevirme", "difficulty": "Kolay", "module": 8, "tags": ["struct ListNode", "pointer", "-> operatörü"], "statement": "Tek yönlü bir bağlı listenin başlangıç düğümü head veriliyor. Listenin bağlantı yönlerini tersine çevir ve yeni başlangıç düğümünü döndür.", "examples": ["Girdi: head = [1, 2, 3, 4, 5]  →  Çıktı: [5, 4, 3, 2, 1]", "Girdi: head = []  →  Çıktı: []"], "constraints": "0 ≤ düğüm sayısı ≤ 5000.", "hint1": "Üç gösterici kullan: prev = NULL, curr = head ve döngü içinde nextTemp = curr->next.", "hint2": "curr->next = prev diyerek oku ters çevir, sonra prev = curr ve curr = nextTemp ile bir adım ilerle.", "code": "#include <stddef.h>\n\n// LeetCode tarafindan tanimli yapi:\n// struct ListNode { int val; struct ListNode *next; };\n\nstruct ListNode* reverseList(struct ListNode* head) {\n    struct ListNode* prev = NULL;\n    struct ListNode* curr = head;\n\n    while (curr != NULL) {\n        struct ListNode* nextTemp = curr->next;\n        curr->next = prev;\n        prev = curr;\n        curr = nextTemp;\n    }\n    return prev;\n}", "explanation": "Her düğümün next okunu bir önceki düğüme (prev) çevirmeden önce sıradaki düğümü nextTemp içinde yedekliyoruz ki listenin geri kalanını kaybetmeyelim. Döngü bitince prev yeni baş (head) olur.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "curr->next = prev; satırından önce nextTemp'i kaydetmezsen listenin geri kalanına ulaşan tek bağı koparmış olursun!"}, {"id": 21, "slug": "merge-two-sorted-lists", "en_title": "Merge Two Sorted Lists", "tr_title": "İki Sıralı Bağlı Listeyi Birleştirme", "difficulty": "Kolay", "module": 8, "tags": ["struct ListNode", "dummy düğüm", "sıralı birleştirme"], "statement": "Küçükten büyüğe sıralı iki bağlı listenin başlangıç düğümleri list1 ve list2 veriliyor. İki listeyi tek bir sıralı bağlı liste olarak birleştirip yeni başlangıç düğümünü döndür.", "examples": ["Girdi: list1 = [1, 2, 4], list2 = [1, 3, 4]  →  Çıktı: [1, 1, 2, 3, 4, 4]", "Girdi: list1 = [], list2 = [0]  →  Çıktı: [0]"], "constraints": "0 ≤ her listenin uzunluğu ≤ 50.", "hint1": "İlk düğümü seçmek için karmaşık if-else yazmak yerine yığında sahte bir başlangıç düğümü (struct ListNode dummy;) oluştur!", "hint2": "tail = &dummy tut; hangisinin val değeri küçükse tail->next'e bağla. Döngü bitince kalan listeyi doğrudan tail->next'e ekle ve dummy.next döndür.", "code": "#include <stddef.h>\n\nstruct ListNode* mergeTwoLists(struct ListNode* list1, struct ListNode* list2) {\n    struct ListNode dummy;\n    dummy.next = NULL;\n    struct ListNode* tail = &dummy;\n\n    while (list1 != NULL && list2 != NULL) {\n        if (list1->val <= list2->val) {\n            tail->next = list1;\n            list1 = list1->next;\n        } else {\n            tail->next = list2;\n            list2 = list2->next;\n        }\n        tail = tail->next;\n    }\n\n    tail->next = (list1 != NULL) ? list1 : list2;\n    return dummy.next;\n}", "explanation": "dummy düğümü stack üzerinde açıldığı için malloc/free gerektirmez. Dönen değer dummy.next (gerçek ilk düğüm) olduğu için dummy yok olsa bile liste sağlam kalır.", "time_complexity": "O(n + m)", "space_complexity": "O(1)", "c_trap": "Asla return &dummy; yapma (stack adresini döndürmek yasaktır); her zaman return dummy.next; döndür!"}, {"id": 141, "slug": "linked-list-cycle", "en_title": "Linked List Cycle", "tr_title": "Bağlı Listede Döngü Tespiti (Floyd)", "difficulty": "Kolay", "module": 8, "tags": ["struct ListNode", "slow/fast pointer", "Floyd"], "statement": "Bir bağlı listenin başlangıç düğümü head veriliyor. Listedeki bir düğümün next göstericisi önceki bir düğüme dönerek sonsuz bir döngü (cycle) oluşturuyorsa true, liste NULL ile bitiyorsa false döndür.", "examples": ["Girdi: head = [3, 2, 0, -4] (-4 → 2'ye bağlı)  →  Çıktı: true", "Girdi: head = [1, 2] (döngü yok)  →  Çıktı: false"], "constraints": "0 ≤ düğüm sayısı ≤ 10⁴.", "hint1": "Kaplumbağa ve Tavşan (Floyd) algoritması: slow her adımda 1 düğüm, fast ise 2 düğüm ilerlesin.", "hint2": "Döngü varsa hızlı gösterici eninde sonunda yavaş göstericiye yetişir (slow == fast). Döngü yoksa fast NULL'a ulaşır.", "code": "#include <stdbool.h>\n#include <stddef.h>\n\nbool hasCycle(struct ListNode* head) {\n    struct ListNode* slow = head;\n    struct ListNode* fast = head;\n\n    while (fast != NULL && fast->next != NULL) {\n        slow = slow->next;\n        fast = fast->next->next;\n        if (slow == fast) {\n            return true;\n        }\n    }\n    return false;\n}", "explanation": "Eğer dairesel bir pistte iki koşucu farklı hızlarla (1 ve 2) koşuyorsa hızlı koşucu mutlaka yavaş koşucuya tur bindirir. Ek bellek (O(1)) ile kesin sonuç verir.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "while (fast != NULL && fast->next != NULL) sırası çok önemlidir! fast->next != NULL'ı önce yazarsan fast == NULL iken NULL pointer dereference (Segmentation Fault) çökmesi alırsın."}, {"id": 876, "slug": "middle-of-the-linked-list", "en_title": "Middle of the Linked List", "tr_title": "Bağlı Listenin Orta Düğümü", "difficulty": "Kolay", "module": 8, "tags": ["struct ListNode", "slow/fast pointer"], "statement": "Boş olmayan tek yönlü bir bağlı listenin başlangıç düğümü head veriliyor. Listenin tam ortasındaki düğümü döndür. İki orta düğüm varsa (çift uzunlukta) İKİNCİ orta düğümü döndür.", "examples": ["Girdi: head = [1, 2, 3, 4, 5]  →  Çıktı: 3 düğümü", "Girdi: head = [1, 2, 3, 4, 5, 6]  →  Çıktı: 4 düğümü"], "constraints": "1 ≤ düğüm sayısı ≤ 100.", "hint1": "fast ikişer ikişer, slow birer birer ilerlerse fast sona ulaştığında slow nerededir?", "hint2": "fast == NULL veya fast->next == NULL olduğunda slow tam olarak orta düğümdedir!", "code": "#include <stddef.h>\n\nstruct ListNode* middleNode(struct ListNode* head) {\n    struct ListNode* slow = head;\n    struct ListNode* fast = head;\n\n    while (fast != NULL && fast->next != NULL) {\n        slow = slow->next;\n        fast = fast->next->next;\n    }\n    return slow;\n}", "explanation": "Listenin uzunluğunu önce sayıp ikinci kez dönmek yerine tek geçişte orta noktayı buluyoruz. 6 elemanlı listede adımlar: (1,1) → (2,3) → (3,5) → (4,NULL) ve sonuç 4 olur.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "Tek düğümlü listede (head->next == NULL) döngü hiç çalışmaz ve doğrudan head döner; fast != NULL && fast->next != NULL tüm durumları korur."}, {"id": 83, "slug": "remove-duplicates-from-sorted-list", "en_title": "Remove Duplicates from Sorted List", "tr_title": "Sıralı Bağlı Listeden Tekrarları Silme", "difficulty": "Kolay", "module": 8, "tags": ["struct ListNode", "bağlantı atlama"], "statement": "Küçükten büyüğe sıralı bir bağlı listenin başı head veriliyor. Tekrarlayan düğümleri silerek her değerin yalnızca bir kez görünmesini sağla ve sıralı listeyi döndür.", "examples": ["Girdi: head = [1, 1, 2]  →  Çıktı: [1, 2]", "Girdi: head = [1, 1, 2, 3, 3]  →  Çıktı: [1, 2, 3]"], "constraints": "0 ≤ düğüm sayısı ≤ 300.", "hint1": "Liste sıralı olduğu için aynı değerler yan yanadır.", "hint2": "curr->val == curr->next->val ise curr->next = curr->next->next diyerek tekrarlayan düğümü atla (ancak curr'ı hemen ilerletme; 3 tane aynı sayı yan yana olabilir!).", "code": "#include <stddef.h>\n\nstruct ListNode* deleteDuplicates(struct ListNode* head) {\n    struct ListNode* curr = head;\n\n    while (curr != NULL && curr->next != NULL) {\n        if (curr->val == curr->next->val) {\n            curr->next = curr->next->next;\n        } else {\n            curr = curr->next;\n        }\n    }\n    return head;\n}", "explanation": "Eşitlik bulduğumuzda curr->next'i bir ileri kaydırıp curr'ı sabit tutuyoruz; böylece [1, 1, 1] gibi üçlü veya daha uzun tekrarlar da eksiksiz temizlenir.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "if bloğu içinde de curr = curr->next yaparsan [1, 1, 1] listesinde ikinci 1 silinir ama üçüncü 1 kalır! curr yalnızca else kolunda ilerlemelidir."}, {"id": 203, "slug": "remove-linked-list-elements", "en_title": "Remove Linked List Elements", "tr_title": "Belirli Değerli Düğümleri Silme", "difficulty": "Kolay", "module": 8, "tags": ["struct ListNode", "dummy düğüm", "silme"], "statement": "Bir bağlı listenin başı head ve bir tam sayı val veriliyor. Değeri val'e eşit olan tüm düğümleri listeden çıkar ve yeni başlangıç düğümünü döndür.", "examples": ["Girdi: head = [1, 2, 6, 3, 4, 5, 6], val = 6  →  Çıktı: [1, 2, 3, 4, 5]", "Girdi: head = [7, 7, 7, 7], val = 7  →  Çıktı: []"], "constraints": "0 ≤ düğüm sayısı ≤ 10⁴.", "hint1": "Silinecek düğüm en başta (head) olursa ne olur? dummy.next = head; kullanarak baş düğümü de sıradan bir düğüm hâline getir!", "hint2": "curr = &dummy ile başla; curr->next->val == val ise curr->next = curr->next->next yap, değilse curr = curr->next ile ilerle.", "code": "#include <stddef.h>\n\nstruct ListNode* removeElements(struct ListNode* head, int val) {\n    struct ListNode dummy;\n    dummy.next = head;\n    struct ListNode* curr = &dummy;\n\n    while (curr->next != NULL) {\n        if (curr->next->val == val) {\n            curr->next = curr->next->next;\n        } else {\n            curr = curr->next;\n        }\n    }\n    return dummy.next;\n}", "explanation": "dummy düğümü sayesinde [7, 7, 7] gibi tüm düğümleri silinen veya başı değişen listelerde hiçbir özel if bloğuna ihtiyaç kalmaz.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "Bağlı listede bir düğümü silmek için o düğümün kendisine değil, BİR ÖNCEKİ düğüme ihtiyacın vardır; bu yüzden curr->next->val kontrolü yapılır."}, {"id": 19, "slug": "remove-nth-node-from-end-of-list", "en_title": "Remove Nth Node From End of List", "tr_title": "Sondan n'inci Düğümü Silme", "difficulty": "Orta", "module": 8, "tags": ["struct ListNode", "two pointers", "dummy düğüm"], "statement": "Bir bağlı listenin başı head ve pozitif bir tam sayı n veriliyor. Listenin SONUNDAN n'inci düğümü tek geçişte sil ve yeni başlangıç düğümünü döndür.", "examples": ["Girdi: head = [1, 2, 3, 4, 5], n = 2  →  Çıktı: [1, 2, 3, 5]  (4 silindi)", "Girdi: head = [1], n = 1  →  Çıktı: []"], "constraints": "1 ≤ liste uzunluğu ≤ 30, 1 ≤ n ≤ liste uzunluğu.", "hint1": "İki gösterici (fast ve slow) arasında tam olarak n düğümlük sabit bir mesafe bırak!", "hint2": "dummy.next = head; slow = fast = &dummy. Önce fast'i n + 1 adım ilerlet; sonra fast NULL olana kadar ikisini birlikte ilerlet. slow tam silinecek düğümün öncesinde durur!", "code": "#include <stddef.h>\n\nstruct ListNode* removeNthFromEnd(struct ListNode* head, int n) {\n    struct ListNode dummy;\n    dummy.next = head;\n    struct ListNode* fast = &dummy;\n    struct ListNode* slow = &dummy;\n\n    // fast'i n + 1 adim one al\n    for (int i = 0; i <= n; i++) {\n        fast = fast->next;\n    }\n\n    // Ikisini birlikte sona kadar yurut\n    while (fast != NULL) {\n        fast = fast->next;\n        slow = slow->next;\n    }\n\n    // slow->next silinecek dugumdur\n    slow->next = slow->next->next;\n    return dummy.next;\n}", "explanation": "fast ile slow arasında n + 1 adım fark bıraktığımızda, fast NULL'a ulaştığı anda slow silinecek düğümün hemen bir önündeki düğümde durur. Tek geçişte (O(n)) hem baştaki hem ortadaki düğümleri güvenle siler.", "time_complexity": "O(n)", "space_complexity": "O(1)", "c_trap": "head = [1], n = 1 durumunda baş düğümün kendisi silinir; dummy düğümü kullanmasaydın bu durumu ayrı if ile yakalaman gerekirdi."}];
+
+const STORAGE_SOLVED = "c_leetcode_64_solved_v1";
+const STORAGE_NOTES  = "c_leetcode_64_notes_v1";
+const STORAGE_THEME  = "c_leetcode_64_theme_v1";
+
+let solvedSet = new Set(JSON.parse(localStorage.getItem(STORAGE_SOLVED) || "[]"));
+let notesMap  = JSON.parse(localStorage.getItem(STORAGE_NOTES) || "{}");
+let activeModule = 0; // 0 = All
+
+if (localStorage.getItem(STORAGE_THEME) === "light") {
+  document.body.classList.add("light");
+}
+
+function saveSolved() {
+  localStorage.setItem(STORAGE_SOLVED, JSON.stringify([...solvedSet]));
+}
+function saveNotes() {
+  localStorage.setItem(STORAGE_NOTES, JSON.stringify(notesMap));
+}
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+function updateProgress() {
+  const done = solvedSet.size;
+  const total = PROBLEMS.length;
+  const pct = Math.round((done / total) * 100);
+  document.getElementById("progressLabel").textContent =
+    `İlerleme: ${done} / ${total} soru çözüldü (%${pct})`;
+  document.getElementById("progressFill").style.width = pct + "%";
+}
+
+function renderPills() {
+  const wrap = document.getElementById("modulePills");
+  let html = `<button class="pill ${activeModule === 0 ? "active" : ""}" data-mod="0">Tümü (${PROBLEMS.length})</button>`;
+  for (const m of MODULES) {
+    const modProbs = PROBLEMS.filter(p => p.module === m.num);
+    const doneCnt = modProbs.filter(p => solvedSet.has(p.id)).length;
+    html += `<button class="pill ${activeModule === m.num ? "active" : ""}" data-mod="${m.num}">Modül ${m.num} (${doneCnt}/${modProbs.length})</button>`;
+  }
+  wrap.innerHTML = html;
+  wrap.querySelectorAll(".pill").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeModule = Number(btn.dataset.mod);
+      renderPills();
+      renderContent();
+    });
+  });
+}
+
+function renderContent() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const diff = document.getElementById("diffFilter").value;
+  const status = document.getElementById("statusFilter").value;
+
+  const filtered = PROBLEMS.filter(p => {
+    if (activeModule !== 0 && p.module !== activeModule) return false;
+    if (diff !== "ALL" && p.difficulty !== diff) return false;
+    const isDone = solvedSet.has(p.id);
+    if (status === "DONE" && !isDone) return false;
+    if (status === "TODO" && isDone) return false;
+    if (q) {
+      const hay = `${p.id} ${p.tr_title} ${p.en_title} ${p.tags.join(" ")} ${p.statement}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  document.getElementById("filterSummary").textContent =
+    `${filtered.length} / ${PROBLEMS.length} soru listeleniyor`;
+
+  const area = document.getElementById("contentArea");
+  if (filtered.length === 0) {
+    area.innerHTML = `<div class="empty-state">Arama veya filtre kriterlerine uyan soru bulunamadı.</div>`;
+    return;
+  }
+
+  let html = "";
+  for (const m of MODULES) {
+    const mProbs = filtered.filter(p => p.module === m.num);
+    if (mProbs.length === 0) continue;
+
+    html += `
+      <section class="module-section">
+        <div class="module-banner">
+          <h2>${escHtml(m.title)}</h2>
+          <div class="sub">${escHtml(m.subtitle)}</div>
+          <p>${escHtml(m.summary)}</p>
+        </div>
+    `;
+
+    for (const p of mProbs) {
+      const isDone = solvedSet.has(p.id);
+      const badgeCls = p.difficulty === "Kolay" ? "badge-kolay" : "badge-orta";
+      const lcUrl = `https://leetcode.com/problems/${p.slug}/`;
+      const noteVal = notesMap[p.id] || "";
+
+      html += `
+        <article class="card ${isDone ? "solved" : ""}" id="card-${p.id}">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <h3 class="card-title">
+                <span class="lc-id">#${p.id}</span>
+                <span>${escHtml(p.tr_title)}</span>
+                <span class="badge ${badgeCls}">${escHtml(p.difficulty)}</span>
+              </h3>
+              <span class="en-sub">LeetCode: ${escHtml(p.en_title)}</span>
+            </div>
+            <div class="card-controls">
+              <a class="btn" href="${lcUrl}" target="_blank" rel="noopener noreferrer">LeetCode'da Aç ↗</a>
+              <button class="solve-btn ${isDone ? "checked" : ""}" data-solve="${p.id}">
+                ${isDone ? "✓ Çözdüm" : "○ Çözülmedi"}
+              </button>
+            </div>
+          </div>
+
+          <div class="tags">
+            ${p.tags.map(t => `<span class="tag">${escHtml(t)}</span>`).join("")}
+          </div>
+
+          <p class="statement">${escHtml(p.statement)}</p>
+
+          <div class="examples">
+            ${p.examples.map(ex => `<div>${escHtml(ex)}</div>`).join("")}
+          </div>
+          <div class="constraints"><strong>Kısıtlar:</strong> ${escHtml(p.constraints)}</div>
+
+          <div class="toggle-row">
+            <button class="btn" data-toggle="h1-${p.id}">İpucu 1 (Sezgi)</button>
+            <button class="btn" data-toggle="h2-${p.id}">İpucu 2 (Algoritma)</button>
+            <button class="btn btn-primary" data-toggle="sol-${p.id}">C Çözümü &amp; Analiz</button>
+          </div>
+
+          <div class="reveal-box hint-box" id="h1-${p.id}">
+            <strong>İpucu 1:</strong> ${escHtml(p.hint1)}
+          </div>
+          <div class="reveal-box hint-box" id="h2-${p.id}">
+            <strong>İpucu 2:</strong> ${escHtml(p.hint2)}
+          </div>
+          <div class="reveal-box solution-box" id="sol-${p.id}">
+            <div class="code-wrap">
+              <button class="copy-btn" data-copy="${p.id}">Kopyala</button>
+              <pre><code id="code-${p.id}">${escHtml(p.code)}</code></pre>
+            </div>
+            <p style="margin:6px 0"><strong>Açıklama:</strong> ${escHtml(p.explanation)}</p>
+            <div class="meta-row">
+              <span class="meta-chip"><strong>Zaman:</strong> ${escHtml(p.time_complexity)}</span>
+              <span class="meta-chip"><strong>Bellek:</strong> ${escHtml(p.space_complexity)}</span>
+            </div>
+            <div class="trap-box">
+              <strong>C Tuzağı / Dikkat:</strong> ${escHtml(p.c_trap)}
+            </div>
+          </div>
+
+          <div class="note-wrap">
+            <input type="text" class="note-input" data-note="${p.id}" value="${escHtml(noteVal)}" placeholder="Bu soruyla ilgili kendi notun (otomatik kaydedilir)..." />
+          </div>
+        </article>
+      `;
+    }
+    html += `</section>`;
+  }
+
+  area.innerHTML = html;
+
+  // Bind buttons
+  area.querySelectorAll("[data-toggle]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const box = document.getElementById(btn.dataset.toggle);
+      if (box) box.classList.toggle("open");
+    });
+  });
+
+  area.querySelectorAll("[data-solve]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const pid = Number(btn.dataset.solve);
+      if (solvedSet.has(pid)) solvedSet.delete(pid);
+      else solvedSet.add(pid);
+      saveSolved();
+      updateProgress();
+      renderPills();
+      renderContent();
+    });
+  });
+
+  area.querySelectorAll("[data-copy]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const codeEl = document.getElementById("code-" + btn.dataset.copy);
+      if (!codeEl) return;
+      navigator.clipboard.writeText(codeEl.textContent).then(() => {
+        btn.textContent = "Kopyalandı ✓";
+        setTimeout(() => (btn.textContent = "Kopyala"), 1500);
+      });
+    });
+  });
+
+  area.querySelectorAll("[data-note]").forEach(inp => {
+    inp.addEventListener("input", () => {
+      notesMap[inp.dataset.note] = inp.value;
+      saveNotes();
+    });
+  });
+}
+
+document.getElementById("searchInput").addEventListener("input", renderContent);
+document.getElementById("diffFilter").addEventListener("change", renderContent);
+document.getElementById("statusFilter").addEventListener("change", renderContent);
+document.getElementById("toggleGuideBtn").addEventListener("click", () => {
+  document.getElementById("guideBox").classList.toggle("open");
+});
+document.getElementById("themeBtn").addEventListener("click", () => {
+  document.body.classList.toggle("light");
+  localStorage.setItem(STORAGE_THEME, document.body.classList.contains("light") ? "light" : "dark");
+});
+document.getElementById("resetBtn").addEventListener("click", () => {
+  if (confirm("Tüm çözüldü işaretleri ve notlar sıfırlansın mı?")) {
+    solvedSet.clear();
+    notesMap = {};
+    saveSolved();
+    saveNotes();
+    updateProgress();
+    renderPills();
+    renderContent();
+  }
+});
+
+updateProgress();
+renderPills();
+renderContent();
+</script>
+</body>
+</html>
