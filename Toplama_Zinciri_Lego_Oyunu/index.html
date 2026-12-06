@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>3D LEGO Toplama Zinciri Oyunu | En Az Hamlede Hedefe Ulaş</title>
   <style>
     :root {
@@ -45,6 +45,7 @@
       background: var(--bg);
       color: var(--text);
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
@@ -76,7 +77,10 @@
       border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
       border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 600;
       transition: all 0.15s ease;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
     }
+    .lbl-short { display: none; }
     button:hover { filter: brightness(0.96); transform: translateY(-1px); }
     button:active { transform: translateY(0); }
     button.primary { background: var(--primary); color: #fff; border-color: transparent; }
@@ -231,6 +235,7 @@
       position: relative; width: 100%; height: 100%; overflow: hidden;
     }
     #canvas-container { width: 100%; height: 100%; }
+    #canvas-container canvas { display: block; touch-action: none; }
 
     .hud-top {
       position: absolute; top: 14px; left: 14px; right: 14px;
@@ -276,9 +281,113 @@
     }
 
     @media (max-width: 880px) {
-      body { height: auto; overflow: auto; }
-      .main { grid-template-columns: 1fr; }
-      .stage-wrap { height: 56vh; min-height: 360px; }
+      body {
+        height: 100vh;
+        height: 100dvh;
+        overflow: hidden;
+      }
+      header {
+        padding: 7px 10px;
+        gap: 8px;
+      }
+      .brand { gap: 7px; min-width: 0; }
+      .brand-badge {
+        width: 28px; height: 28px; border-radius: 7px; font-size: 10.5px; flex-shrink: 0;
+      }
+      .brand h1 {
+        font-size: 13.5px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .brand p { display: none; }
+      .hdr-actions { gap: 5px; flex-shrink: 0; }
+      .hdr-actions button {
+        padding: 6px 9px;
+        font-size: 12px;
+        min-height: 34px;
+      }
+      .lbl-full { display: none; }
+      .lbl-short { display: inline; }
+
+      .main {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+      }
+      /* 3D game area pinned at the top on mobile */
+      .stage-wrap {
+        order: 1;
+        flex: 0 0 42dvh;
+        min-height: 220px;
+        max-height: 46dvh;
+        height: auto;
+        border-bottom: 1px solid var(--border);
+      }
+      .hud-top {
+        top: 8px;
+        left: 8px;
+        right: 8px;
+        gap: 6px;
+        flex-wrap: nowrap;
+        align-items: stretch;
+      }
+      .hud-pill {
+        padding: 5px 8px;
+        font-size: 11px;
+        line-height: 1.3;
+        border-radius: 9px;
+        max-width: 50%;
+      }
+      .hud-bottom { display: none; }
+
+      /* Scrollable controls panel directly below the 3D stage */
+      .sidebar {
+        order: 2;
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        border-right: none;
+        padding: 10px 11px calc(16px + env(safe-area-inset-bottom));
+        gap: 9px;
+      }
+      /* Prioritize play controls immediately under the 3D canvas */
+      .card-combine { order: 1; }
+      .card-feedback { order: 2; }
+      .card-stats { order: 3; }
+      .card-levels { order: 4; }
+
+      .card { padding: 10px; border-radius: 11px; }
+      .card-title { font-size: 11px; margin-bottom: 6px; }
+      .combine-hint { display: none; }
+
+      .combine-box { padding: 6px 8px; margin-bottom: 7px; }
+      .slot { min-height: 42px; font-size: 15px; touch-action: manipulation; }
+
+      .pieces-grid { gap: 7px; }
+      .piece-btn {
+        min-width: 52px;
+        min-height: 44px;
+        padding: 8px 12px;
+        font-size: 15px;
+      }
+      .action-row { gap: 7px; margin-top: 8px; }
+      .action-row button {
+        min-height: 44px;
+        font-size: 13.5px;
+        padding: 9px 10px;
+      }
+      .stat-box { padding: 6px 4px; }
+      .stat-box .val { font-size: 15.5px; }
+      .lvl-btn { min-height: 44px; padding: 6px 4px; font-size: 12px; }
+      .custom-row input { font-size: 16px; min-height: 42px; }
+      .custom-row button { min-height: 42px; padding: 8px 14px; }
+      .feedback { font-size: 12.5px; padding: 8px 10px; }
+      .modal { padding: 16px; max-height: 88dvh; }
+      .modal h2 { font-size: 16px; }
+      .modal ol { font-size: 13px; }
     }
   </style>
   <script type="importmap">
@@ -300,15 +409,15 @@
       </div>
     </div>
     <div class="hdr-actions">
-      <button id="btn-rules" class="primary">Oyun Kuralları</button>
-      <button id="btn-cam">Kamerayı Sıfırla</button>
-      <button id="btn-theme">Gece Modu</button>
+      <button id="btn-rules" class="primary"><span class="lbl-full">Oyun Kuralları</span><span class="lbl-short">Kurallar</span></button>
+      <button id="btn-cam"><span class="lbl-full">Kamerayı Sıfırla</span><span class="lbl-short">Kamera</span></button>
+      <button id="btn-theme"><span class="lbl-full">Gece Modu</span><span class="lbl-short">Gece</span></button>
     </div>
   </header>
 
   <div class="main">
     <aside class="sidebar">
-      <div class="card">
+      <div class="card card-levels">
         <div class="card-title"><span>1. Hedef Seç</span><span id="score-badge">Çözülen: 0 / 5</span></div>
         <div class="levels" id="level-list"></div>
         <div class="custom-row">
@@ -317,7 +426,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card card-stats">
         <div class="card-title"><span>2. Durum</span><span id="opt-badge">En Kısa Hedef: 5 hamle</span></div>
         <div class="stats-grid">
           <div class="stat-box" id="stat-max">
@@ -335,7 +444,7 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card card-combine">
         <div class="card-title"><span>3. İki Bütün Bloğu Birleştir (1 Hamle)</span><span style="font-size:10.5px;">Aynı blok 2 kez seçilebilir</span></div>
         <div class="combine-box">
           <div class="slot" id="slot-a" title="Temizlemek için tıkla">Blok A</div>
@@ -344,7 +453,7 @@
           <span class="op-sym">=</span>
           <div class="slot result" id="slot-res">?</div>
         </div>
-        <div style="font-size: 11.5px; color: var(--muted); margin-bottom: 6px;">
+        <div class="combine-hint" style="font-size: 11.5px; color: var(--muted); margin-bottom: 6px;">
           Daha önce ürettiğin bloklardan iki tane seç (veya 3D sahnede bloklara tıkla):
         </div>
         <div class="pieces-grid" id="pieces-grid"></div>
@@ -358,7 +467,7 @@
         </div>
       </div>
 
-      <div class="feedback" id="feedback">
+      <div class="feedback card-feedback" id="feedback">
         <strong>Başlangıç:</strong> Elinde sadece <strong>1’lik tekli LEGO bloğu</strong> var. İki bloğu seçip birleştirerek bütün bloklar üret ve <strong>15</strong> bloğuna en az hamlede ulaş!
       </div>
     </aside>
@@ -485,7 +594,6 @@
     scene.background = new THREE.Color(0xeef2f7);
 
     const camera = new THREE.PerspectiveCamera(42, container.clientWidth / container.clientHeight, 0.1, 200);
-    camera.position.set(10, 12, 16);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -497,10 +605,29 @@
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
-    controls.target.set(0, 0.6, 0);
     controls.minDistance = 5;
     controls.maxDistance = 55;
     controls.maxPolarAngle = Math.PI / 2 - 0.04;
+
+    function resetCameraPose() {
+      const w = container.clientWidth || window.innerWidth;
+      const h = container.clientHeight || 300;
+      const aspect = w / h;
+      if (window.innerWidth <= 880) {
+        camera.fov = aspect < 1.05 ? 48 : 44;
+        const distScale = aspect < 1.1 ? Math.min(1.45, 1.15 / Math.max(aspect, 0.72)) : 1.05;
+        camera.position.set(7.5 * distScale, 13.5 * distScale, 18.5 * distScale);
+        controls.target.set(0, 0.4, -0.4);
+      } else {
+        camera.fov = 42;
+        camera.position.set(10, 12, 16);
+        controls.target.set(0, 0.6, 0);
+      }
+      camera.aspect = aspect;
+      camera.updateProjectionMatrix();
+      controls.update();
+    }
+    resetCameraPose();
 
     // Lights
     scene.add(new THREE.HemisphereLight(0xffffff, 0x94a3b8, 0.92));
@@ -671,7 +798,8 @@
     });
     renderer.domElement.addEventListener("pointerup", (e) => {
       const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
-      if (dist > 6) return; // drag, not click
+      const maxTapDist = e.pointerType === "touch" ? 12 : 6;
+      if (dist > maxTapDist) return; // drag, not click
       const rect = renderer.domElement.getBoundingClientRect();
       pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
@@ -872,29 +1000,40 @@
       rebuild3DChain(false);
       setFeedback(`<strong>Hedef ${target}</strong> (en kısa: <strong>${optMoves} hamle</strong>). Elinde tekli <strong>1</strong> LEGO bloğu var; daha önce ürettiğin blokları bütün olarak birleştirip hedefe ulaş!`, "");
       updateUI();
+      const sb = document.querySelector(".sidebar");
+      if (sb && window.innerWidth <= 880) sb.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     // Camera, Theme, Rules
     document.getElementById("btn-cam").onclick = () => {
-      camera.position.set(10, 12, 16);
-      controls.target.set(0, 0.6, 0);
+      resetCameraPose();
     };
-    document.getElementById("btn-theme").onclick = (e) => {
+    const btnTheme = document.getElementById("btn-theme");
+    btnTheme.onclick = () => {
       isDark = !isDark;
       document.body.classList.toggle("dark", isDark);
       scene.background = new THREE.Color(isDark ? 0x0f172a : 0xeef2f7);
-      e.target.textContent = isDark ? "Gündüz Modu" : "Gece Modu";
+      btnTheme.innerHTML = isDark
+        ? '<span class="lbl-full">Gündüz Modu</span><span class="lbl-short">Gündüz</span>'
+        : '<span class="lbl-full">Gece Modu</span><span class="lbl-short">Gece</span>';
     };
     const rulesModal = document.getElementById("rules-modal");
     document.getElementById("btn-rules").onclick = () => rulesModal.classList.add("open");
     document.getElementById("btn-close-rules").onclick = () => rulesModal.classList.remove("open");
     rulesModal.onclick = (e) => { if (e.target === rulesModal) rulesModal.classList.remove("open"); };
 
-    window.addEventListener("resize", () => {
-      camera.aspect = container.clientWidth / container.clientHeight;
+    function resizeStage() {
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
-    });
+      renderer.setSize(w, h);
+    }
+    window.addEventListener("resize", resizeStage);
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(resizeStage).observe(container);
+    }
 
     function animate() {
       requestAnimationFrame(animate);
