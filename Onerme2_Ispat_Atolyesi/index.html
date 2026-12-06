@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Önerme 2 İspat Atölyesi — Klasik Menzil ve En Büyük İki Terim</title>
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']]
+  },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --soft: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+  header {
+    background: #1e3a5f;
+    color: #fff;
+    padding: 18px 20px;
+    border-bottom: 4px solid #f59e0b;
+  }
+  .head-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.3rem; }
+  header p { margin: 4px 0 0; font-size: 0.9rem; color: #cbd5e1; }
+  .theorem-pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-size: 1.02rem;
+    color: #fef3c7;
+  }
+
+  .stepper {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 10px 16px;
+  }
+  .stepper-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .step-tab {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .step-tab:hover { border-color: var(--blue); color: var(--blue); }
+  .step-tab.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  main { max-width: 1080px; margin: 22px auto 60px; padding: 0 18px; }
+  .stage { display: none; }
+  .stage.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+  }
+  .card h2 { margin: 0 0 8px; font-size: 1.18rem; color: #1e3a5f; }
+  .card h3 { margin: 14px 0 8px; font-size: 1.02rem; color: #1e3a5f; }
+  .lead { color: var(--muted); font-size: 0.94rem; margin: 0 0 14px; }
+
+  .teacher-tip {
+    background: var(--amber-bg);
+    border-left: 4px solid var(--amber);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+  }
+  .teacher-tip strong { color: var(--amber); }
+
+  .btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--soft);
+    color: var(--text);
+    font-size: 0.87rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-blue:hover { background: #1e40af; color: #fff; }
+  .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+
+  .stage-canvas {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    overflow-x: auto;
+  }
+  .chain-flex {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    padding: 10px 4px;
+    flex-wrap: nowrap;
+  }
+  .chain-node { display: flex; flex-direction: column; align-items: center; min-width: 70px; }
+  .red-grid {
+    display: grid;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .red-box {
+    min-width: 36px;
+    height: 24px;
+    padding: 0 5px;
+    border: 2px solid var(--red);
+    background: #fff;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .red-box.b2 {
+    background: var(--amber-bg);
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+  .veq { color: var(--red); font-weight: 800; font-size: 0.9rem; line-height: 1; margin: 2px 0; }
+  .blue-box {
+    min-width: 64px;
+    height: 36px;
+    padding: 0 10px;
+    border: 2px solid var(--blue);
+    background: var(--blue-bg);
+    color: var(--text);
+    font-weight: 800;
+    font-size: 0.98rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .chain-dash { width: 22px; height: 2px; background: var(--blue); margin-bottom: 34px; flex-shrink: 0; }
+  .node-cap { margin-top: 4px; font-size: 0.76rem; color: var(--muted); text-align: center; }
+
+  /* Race comparison cards */
+  .race-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+  .race-card {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    background: #fff;
+  }
+  .race-card.winner { border-color: var(--amber); background: #fffbeb; }
+  .race-card.top { border-color: var(--blue); background: var(--blue-bg); }
+  .race-card h4 { margin: 0 0 6px; font-size: 0.95rem; color: #1e3a5f; }
+  .race-val { font-size: 1.35rem; font-weight: 800; margin: 6px 0; }
+
+  /* Number line dead-zone bar */
+  .zone-bar {
+    display: flex;
+    height: 46px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 2px solid var(--border);
+    margin: 14px 0;
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+  .zone-ok { background: var(--green-bg); color: var(--green); display: flex; align-items: center; justify-content: center; }
+  .zone-dead { background: var(--amber-bg); color: var(--amber); display: flex; align-items: center; justify-content: center; border-left: 2px dashed var(--amber); border-right: 2px dashed var(--amber); }
+  .zone-dot { background: var(--blue); color: #fff; min-width: 52px; display: flex; align-items: center; justify-content: center; }
+  .zone-out { background: var(--red-bg); color: var(--red); display: flex; align-items: center; justify-content: center; }
+
+  .proof-step {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 0.94rem;
+  }
+  .proof-select {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 2px solid var(--blue);
+    background: #fff;
+    font-weight: 700;
+    color: var(--blue);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .proof-select.ok { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+  .proof-select.err { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+  .qed-banner {
+    display: none;
+    background: var(--green-bg);
+    border: 2px solid var(--green);
+    color: var(--green);
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    margin-top: 12px;
+    text-align: center;
+  }
+  .qed-banner.show { display: block; }
+
+  .verdict {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.94rem;
+    margin-top: 10px;
+  }
+  .verdict.dead { background: var(--amber-bg); border: 1.5px solid var(--amber); color: var(--amber); }
+  .verdict.out { background: var(--red-bg); border: 1.5px solid var(--red); color: var(--red); }
+  .verdict.ok { background: var(--green-bg); border: 1.5px solid var(--green); color: var(--green); }
+  .verdict.exact { background: var(--blue-bg); border: 1.5px solid var(--blue); color: var(--blue); }
+
+  .nav-footer { display: flex; justify-content: space-between; margin-top: 18px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div>
+      <h1>Önerme 2 İspat Atölyesi — Klasik Menzil ve En Büyük İki Terim</h1>
+      <p>Kutu kuralının klasik menzili kapsaması ve aralıksız katlama dışındaki ölü bölge ispatı</p>
+    </div>
+    <div class="theorem-pill">\( n \neq B_1 \cdot 2^h \implies n \le (B_1 + B_2) \cdot 2^{h-1} \)</div>
+  </div>
+</header>
+
+<nav class="stepper">
+  <div class="stepper-inner">
+    <button class="step-tab active" data-stage="1">1. Analoji: En Ağır Ağırlık</button>
+    <button class="step-tab" data-stage="2">2. Ne Zaman Ayrılmalı?</button>
+    <button class="step-tab" data-stage="3">3. Adım Adım İspat</button>
+    <button class="step-tab" data-stage="4">4. Ölü Bölge Laboratuvarı</button>
+    <button class="step-tab" data-stage="5">5. Yanlış Anlamalar &amp; SSS</button>
+  </div>
+</nav>
+
+<main>
+  <!-- ==================== AŞAMA 1 ==================== -->
+  <section class="stage active" id="stage-1">
+    <div class="card">
+      <h2>1. Analoji: Tüm Kutuları En Büyük Ağırlıkla (\(B_1\)) Doldurursak Ne Olur?</h2>
+      <div class="teacher-tip">
+        <strong>Öğretmen Sorusu:</strong> "Elimizde \(K = 2^h\) tane kırmızı kutu var ve her kutuya koyabileceğimiz en büyük sayı \(B_1\). Kutuların tamamını ağzına kadar \(B_1\) ile doldurursak toplam en fazla kaç olabilir? Peki hedef \(n\) bu toplamı aşarsa \(P(Z, n)\) neden kesinlikle \(2^h\)'den büyük olur?"
+      </div>
+
+      <div class="btn-row">
+        <label><strong>Örnek seç:</strong></label>
+        <button class="btn btn-blue" onclick="setS1(16, 8, 3)">\(Z=(1,2,4,8,16),\; h=3\)</button>
+        <button class="btn" onclick="setS1(12, 6, 3)">\(Z=(1,2,3,6,12),\; h=3\)</button>
+        <button class="btn" onclick="setS1(3, 2, 2)">\(Z=(1,2,3),\; h=2\)</button>
+      </div>
+
+      <div class="stage-canvas" id="s1Visual"></div>
+      <div id="s1Explain" style="margin-top:12px;font-size:0.93rem"></div>
+    </div>
+
+    <div class="nav-footer">
+      <span></span>
+      <button class="btn btn-blue" onclick="goStage(2)">Sonraki: Aralıksız Katlamadan Ne Zaman Ayrılmalı? →</button>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 2 ==================== -->
+  <section class="stage" id="stage-2">
+    <div class="card">
+      <h2>2. Kritik Keşif: Katlamadan İlk Hamlede mi, Yoksa Sonraki Hamlede mi Ayrılmak Daha Büyük Sonuç Verir?</h2>
+      <div class="teacher-tip">
+        <strong>Öğretmen Sorusu:</strong> "Eğer hedefimiz tam aralıksız katlama noktası (\(B_1 \cdot 2^h\)) <em>değilse</em>, kalan \(h\) hamlenin en az birinde katlama yapamayız. Peki katlamadan <strong>1. hamlede</strong> mi ayrılsak daha büyük sayıya ulaşırız, yoksa <strong>2. hamlede</strong> mi? Aşağıda iki farklı zincirde yarıştıralım!"
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-blue" id="rBtn1" onclick="renderRace('123')">Zincir A: \(Z = (1, 2, 3)\), \(B_1=3, B_2=2\), \(h=2\)</button>
+        <button class="btn" id="rBtn2" onclick="renderRace('pow2')">Zincir B: \(Z = (1, 2, 4, 8, 16)\), \(B_1=16, B_2=8\), \(h=3\)</button>
+        <button class="btn" id="rBtn3" onclick="renderRace('fib')">Zincir C: \(Z = (1, 2, 3, 5, 8)\), \(B_1=8, B_2=5\), \(h=3\)</button>
+      </div>
+
+      <div class="race-grid" id="raceGrid"></div>
+      <div id="raceTakeaway" style="margin-top:14px;padding:12px 15px;background:var(--blue-bg);border:1px solid var(--blue);border-radius:10px;font-size:0.93rem"></div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn" onclick="goStage(1)">← Analoji</button>
+      <button class="btn btn-blue" onclick="goStage(3)">Sonraki: Adım Adım İspat →</button>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 3 ==================== -->
+  <section class="stage" id="stage-3">
+    <div class="card">
+      <h2>3. Önerme 2'nin Adım Adım İspatı (Birlikte Tamamlayalım)</h2>
+      <p class="lead">Önerme 2 iki bölümden oluşur: <strong>(I)</strong> Kutu kuralının klasik menzili kapsaması ve <strong>(II)</strong> aralıksız katlama dışındaki en büyük iki terim sınırı.</p>
+
+      <h3>Bölüm I — Klasik Menzilin Kapsanması</h3>
+      <div class="proof-step">
+        <strong>Adım 1:</strong> Kısmi zincir \(Z\)'deki her parça en fazla \(B_1\) değerinde olduğundan, \(p\) parçanın toplamı en fazla
+        <select class="proof-select" id="p2_1" onchange="checkP2()">
+          <option value="">— seç —</option>
+          <option value="pB1">p · B₁</option>
+          <option value="pPlusB1">p + B₁</option>
+          <option value="B1pow">B₁^p</option>
+        </select>
+        olabilir. Dolayısıyla \(n \le P(Z, n) \cdot B_1\), yani \(P(Z, n) \ge \lceil n / B_1 \rceil\) olur.
+      </div>
+      <div class="proof-step">
+        <strong>Adım 2:</strong> Hedef klasik menzili aştığında, yani \(n > B_1 \cdot 2^h\) olduğunda, her iki yanı \(B_1\)'e bölersek
+        <select class="proof-select" id="p2_2" onchange="checkP2()">
+          <option value="">— seç —</option>
+          <option value="gt2h">P(Z, n) ≥ n / B₁ > 2ʰ</option>
+          <option value="lt2h">P(Z, n) < 2ʰ</option>
+          <option value="eq2h">P(Z, n) = 2ʰ</option>
+        </select>
+        elde edilir. Yani klasik menzilin kapattığı her dalı Önerme 1 (kutu kuralı) de mutlaka kapatır!
+      </div>
+
+      <h3>Bölüm II — En Büyük İki Terim Sınırı (\(n \neq B_1 \cdot 2^h\))</h3>
+      <div class="proof-step">
+        <strong>Adım 3 (Kritik Eşitsizlik):</strong> \(B_1\) sayısı, \(Z\)'deki önceki iki terimin toplamı olduğundan (\(B_1 = a + b\) ve \(a, b \le B_2\)), daima \(B_1 \le 2 B_2\), yani
+        <select class="proof-select" id="p2_3" onchange="checkP2()">
+          <option value="">— seç —</option>
+          <option value="geHalf">B₂ ≥ B₁ / 2</option>
+          <option value="leHalf">B₂ ≤ B₁ / 2</option>
+          <option value="eqHalf">B₂ = B₁</option>
+        </select>
+        sağlanır!
+      </div>
+      <div class="proof-step">
+        <strong>Adım 4 (Ayrılma Anı):</strong> Aralıksız katlama \(B_1 \cdot 2^h\) verir. Bu yoldan ilk kez \(1.\) hamlede ayrılırsak en büyük yeni terim \(B_1 + B_2\) olur ve kalan \(h - 1\) hamlede sürekli katlanarak en fazla
+        <select class="proof-select" id="p2_4" onchange="checkP2()">
+          <option value="">— seç —</option>
+          <option value="b1b2">(B₁ + B₂) · 2^(h−1)</option>
+          <option value="b1only">B₁ · 2^(h−1)</option>
+          <option value="b2only">B₂ · 2^h</option>
+        </select>
+        değerine ulaşılır. Daha geç bir \(t.\) hamlede (\(t \ge 2\)) ayrılırsak yeni terim en fazla \(B_1 \cdot 2^{t-1} + B_1 \cdot 2^{t-2} = 3 B_1 \cdot 2^{t-2}\) olur ve kalan katlamalarla \(3 B_1 \cdot 2^{h-2}\) verir; oysa \(B_2 \ge B_1 / 2\) olduğundan \((B_1 + B_2) \cdot 2^{h-1} \ge \frac{3}{2} B_1 \cdot 2^{h-1} = 3 B_1 \cdot 2^{h-2}\) daima daha büyük veya eşittir!
+      </div>
+
+      <div class="qed-banner" id="qed2">
+        ✓ Önerme 2 İspatı Tamamlandı! (Q.E.D. ∎) — Hem klasik menzil kapsandı hem de \(n \neq B_1 \cdot 2^h\) için \(n \le (B_1 + B_2) \cdot 2^{h-1}\) kanıtlandı.
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn" onclick="goStage(2)">← Ayrılma Yarışı</button>
+      <button class="btn btn-blue" onclick="goStage(4)">Sonraki: Ölü Bölge Laboratuvarı →</button>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 4 ==================== -->
+  <section class="stage" id="stage-4">
+    <div class="card">
+      <h2>4. Canlı "Ölü Bölge" Laboratuvarı</h2>
+      <p class="lead">Bir zincir \(Z\), kalan hamle \(h\) ve hedef \(n\) seç; hedefin hangi bölgeye düştüğünü sayı doğrusu üzerinde anında gör!</p>
+
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:12px 14px;background:var(--soft);border-radius:10px;border:1px solid var(--border)">
+        <div>
+          <label><strong>Zincir \(Z\):</strong></label>
+          <select id="lChain" onchange="runZoneLab()" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border)">
+            <option value="16,8" selected>1 → 2 → 4 → 8 → 16  (B₁=16, B₂=8)</option>
+            <option value="12,6">1 → 2 → 3 → 6 → 12  (B₁=12, B₂=6)</option>
+            <option value="8,5">1 → 2 → 3 → 5 → 8  (B₁=8, B₂=5)</option>
+            <option value="3,2">1 → 2 → 3  (B₁=3, B₂=2)</option>
+          </select>
+        </div>
+        <div>
+          <label><strong>Kalan hamle (\(h\)):</strong></label>
+          <select id="lH" onchange="runZoneLab()" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border)">
+            <option value="2">h = 2</option>
+            <option value="3" selected>h = 3</option>
+            <option value="4">h = 4</option>
+          </select>
+        </div>
+        <div>
+          <label><strong>Hedef \(n\):</strong></label>
+          <input type="number" id="lN" value="110" min="2" max="500" oninput="runZoneLab()" style="width:80px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);font-weight:700" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" onclick="presetZone('16,8',3,95)">n = 95 (96'dan küçük!)</button>
+        <button class="btn btn-blue" onclick="presetZone('16,8',3,110)">n = 110 (97–127 ölü bölge)</button>
+        <button class="btn" onclick="presetZone('16,8',3,128)">n = 128 (tam katlama)</button>
+        <button class="btn" onclick="presetZone('3,2',2,11)">Z=(1,2,3), h=2, n = 11</button>
+      </div>
+
+      <div id="zoneOut"></div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn" onclick="goStage(3)">← Adım Adım İspat</button>
+      <button class="btn btn-blue" onclick="goStage(5)">Sonraki: Yanlış Anlamalar &amp; SSS →</button>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 5 ==================== -->
+  <section class="stage" id="stage-5">
+    <div class="card">
+      <h2>5. Önerme 2 Hakkında Yanlış Anlamalar ve Jüri Soruları</h2>
+
+      <div class="proof-step" style="background:#fff;border-left:4px solid var(--blue)">
+        <h3 style="margin-top:0;color:var(--blue)">Soru 1: "Neden her toplama zincirinde \(B_2 \ge B_1 / 2\) olmak zorundadır?"</h3>
+        <p style="margin:6px 0;font-size:0.92rem">Çünkü zincir küçükten büyüğe sıralıdır ve en büyük terim \(B_1\), kendisinden önceki iki terimin toplamıyla elde edilmiştir: \(B_1 = x + y\). Bu iki terimin her biri en fazla ikinci en büyük terim olan \(B_2\) olabilir (\(x \le B_2\) ve \(y \le B_2\)). Taraf tarafa toplarsak \(B_1 = x + y \le 2 B_2\), yani \(B_2 \ge \dfrac{B_1}{2}\) her toplama zincirinde kesinlikle doğrudur!</p>
+      </div>
+
+      <div class="proof-step" style="background:#fff;border-left:4px solid var(--amber)">
+        <h3 style="margin-top:0;color:var(--amber)">Soru 2: "97–127 arası eleniyorsa 128 neden elenmiyor?"</h3>
+        <p style="margin:6px 0;font-size:0.92rem">Çünkü \(128\), tüm kalan hamlelerde <em>hiç ayrılmadan</em> aralıksız katlama yaparak (\(16 \to 32 \to 64 \to 128\)) ulaşılabilen tek noktadır. Önerme 2 özellikle <strong>\(n \neq B_1 \cdot 2^h\)</strong> koşulunu koyar; yani 128 dışındaki tüm hedeflerde en az bir kez katlamadan ayrılmak zorunda olduğumuz için tavan bir anda \(128\)'den \(96\)'ya düşer!</p>
+      </div>
+
+      <div class="proof-step" style="background:#fff;border-left:4px solid var(--red)">
+        <h3 style="margin-top:0;color:var(--red)">Soru 3: "Önerme 2, \(97\)–\(127\) arasını zaten eliyorsa bizim Kutu Kuralımıza (Önerme 1 &amp; 3) ne gerek kalıyor?"</h3>
+        <p style="margin:6px 0;font-size:0.92rem">İşte projenin en parlak noktası burada! Önerme 2 yalnızca \(96\)'nın <em>üstündeki</em> sayıları (\(97\)–\(127\)) eler; \(96\)'nın <strong>altındaki</strong> sayılara (örneğin <strong>95</strong> ve <strong>91</strong>) hiçbir şey söyleyemez. Oysa <strong>95</strong> sayısı \(96\)'dan küçük olduğu hâlde \(P(Z, 95) = 9 > 8\) olduğu için genel kutu kuralıyla, <strong>91</strong> ise \(P(Z, 91) = 8 > 6\) olduğu için tek hedef kutu kuralıyla (Önerme 3) elenir!</p>
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn" onclick="goStage(4)">← Ölü Bölge Laboratuvarı</button>
+      <button class="btn btn-green" onclick="goStage(1)">Başa Dön ↺</button>
+    </div>
+  </section>
+</main>
+
+<script>
+function typeset(el) {
+  if (window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise(el ? [el] : undefined).catch(() => {});
+  }
+}
+
+function goStage(num) {
+  document.querySelectorAll(".stage").forEach(s => s.classList.remove("active"));
+  const target = document.getElementById("stage-" + num);
+  target.classList.add("active");
+  document.querySelectorAll(".step-tab").forEach(t => {
+    t.classList.toggle("active", Number(t.dataset.stage) === num);
+  });
+  typeset(target);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll(".step-tab").forEach(btn => {
+  btn.addEventListener("click", () => goStage(Number(btn.dataset.stage)));
+});
+
+// ================= STAGE 1 =================
+function setS1(B1, B2, h) {
+  const K = Math.pow(2, h);
+  const classic = B1 * K;
+  const twoTerm = (B1 + B2) * Math.pow(2, h - 1);
+
+  const cols = K <= 4 ? K : 4;
+  let b1Boxes = `<div class="red-grid" style="grid-template-columns:repeat(${cols}, auto)">`;
+  for (let i = 0; i < K; i++) b1Boxes += `<div class="red-box">${B1}</div>`;
+  b1Boxes += `</div>`;
+
+  let pairBoxes = `<div class="red-grid" style="grid-template-columns:repeat(${cols}, auto)">`;
+  for (let i = 0; i < K / 2; i++) {
+    pairBoxes += `<div class="red-box">${B1}</div><div class="red-box b2">${B2}</div>`;
+  }
+  pairBoxes += `</div>`;
+
+  const vis = document.getElementById("s1Visual");
+  vis.innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;gap:28px;justify-content:space-around;align-items:flex-end">
+      <div class="chain-node">
+        ${b1Boxes}
+        <div class="veq">||</div>
+        <div class="blue-box">${classic}</div>
+        <div class="node-cap"><strong>Aralıksız katlama</strong><br/>\\(${K} \\times ${B1} = ${classic}\\)</div>
+      </div>
+      <div class="chain-node">
+        ${pairBoxes}
+        <div class="veq">||</div>
+        <div class="blue-box" style="border-color:var(--amber);background:var(--amber-bg)">${twoTerm}</div>
+        <div class="node-cap"><strong>İlk ayrılışta en fazla</strong><br/>\\(${K/2} \\times (${B1} + ${B2}) = ${twoTerm}\\)</div>
+      </div>
+    </div>
+  `;
+
+  const ex = document.getElementById("s1Explain");
+  ex.innerHTML =
+    `<strong>Klasik menzil kapsanır:</strong> Her kırmızı kutuya en fazla \\(B_1 = ${B1}\\) konabildiğinden, \\(K = 2^{${h}} = ${K}\\) kutunun toplamı en fazla \\(${K} \\times ${B1} = ${classic}\\) olur. Hedef \\(n > ${classic}\\) ise \\(P(Z, n) \\ge \\lceil n / ${B1} \\rceil > ${K}\\) olacağından kutu kuralı bu dalı mutlaka eler.<br/>` +
+    `<strong>Ölü bölge:</strong> Hedef \\(${classic}\\) değilse en az bir kez katlamadan ayrılmak gerekir ve üst sınır bir anda \\(${twoTerm}\\)'a düşer — yani <strong>\\(${twoTerm + 1}\\) ile \\(${classic - 1}\\) arasındaki hiçbir sayıya</strong> \\(${h}\\) hamlede ulaşılamaz!`;
+  typeset(vis);
+  typeset(ex);
+}
+
+// ================= STAGE 2: DEVIATION RACE =================
+function renderRace(key) {
+  document.getElementById("rBtn1").className = key === "123" ? "btn btn-blue" : "btn";
+  document.getElementById("rBtn2").className = key === "pow2" ? "btn btn-blue" : "btn";
+  document.getElementById("rBtn3").className = key === "fib" ? "btn btn-blue" : "btn";
+
+  let B1, B2, h, chainStr;
+  if (key === "123") { B1 = 3; B2 = 2; h = 2; chainStr = "1 \\to 2 \\to 3"; }
+  else if (key === "pow2") { B1 = 16; B2 = 8; h = 3; chainStr = "1 \\to 2 \\to 4 \\to 8 \\to 16"; }
+  else { B1 = 8; B2 = 5; h = 3; chainStr = "1 \\to 2 \\to 3 \\to 5 \\to 8"; }
+
+  const full = B1 * Math.pow(2, h);
+  const dev1 = (B1 + B2) * Math.pow(2, h - 1);
+  const dev2 = (2 * B1 + B1) * Math.pow(2, h - 2); // 3 * B1 * 2^(h-2)
+
+  let cards = `
+    <div class="race-card top">
+      <h4>Aralıksız Katlama</h4>
+      <div class="race-val" style="color:var(--blue)">${full}</div>
+      <div style="font-size:0.86rem;color:var(--muted)">Hiç ayrılmadan her adımda katlama: \\(B_1 \\cdot 2^h = ${B1} \\cdot 2^{${h}} = ${full}\\)</div>
+    </div>
+    <div class="race-card winner">
+      <h4>1. Hamlede Ayrılma (En Büyük!)</h4>
+      <div class="race-val" style="color:var(--amber)">${dev1}</div>
+      <div style="font-size:0.86rem;color:var(--muted)">İlk adım \\(${B1} + ${B2} = ${B1 + B2}\\), sonra katlama:<br/>\\((B_1 + B_2) \\cdot 2^{${h-1}} = ${dev1}\\)</div>
+    </div>
+    <div class="race-card">
+      <h4>2. Hamlede Ayrılma</h4>
+      <div class="race-val" style="color:var(--text)">${dev2}</div>
+      <div style="font-size:0.86rem;color:var(--muted)">1. adım \\(${2*B1}\\), 2. adım \\(${2*B1} + ${B1} = ${3*B1}\\), sonra katlama:<br/>\\(3 B_1 \\cdot 2^{${h-2}} = ${dev2}\\)</div>
+    </div>
+  `;
+  const rg = document.getElementById("raceGrid");
+  rg.innerHTML = cards;
+
+  const tk = document.getElementById("raceTakeaway");
+  if (dev1 > dev2) {
+    tk.innerHTML = `<strong>Gözlem (\\(${chainStr}\\)):</strong> Burada \\(B_2 = ${B2} > \\frac{B_1}{2} = ${B1/2}\\) olduğu için <strong>1. hamlede ayrılmak (${dev1})</strong>, 2. hamlede ayrılmaktan (<strong>${dev2}</strong>) <em>kesinlikle daha büyüktür!</em> Bu yüzden geçerli genel üst sınır \\((B_1 + B_2) \\cdot 2^{h-1} = ${dev1}\\) olur.`;
+  } else {
+    tk.innerHTML = `<strong>Gözlem (\\(${chainStr}\\)):</strong> Burada \\(B_2 = ${B2} = \\frac{B_1}{2}\\) olduğu için 1. hamlede ayrılmak (<strong>${dev1}</strong>) ile 2. veya 3. hamlede ayrılmak (<strong>${dev2}</strong>) tam olarak <strong>birbirine eşittir!</strong> Yine en büyük sınır \\((B_1 + B_2) \\cdot 2^{h-1} = ${dev1}\\) olur.`;
+  }
+  typeset(rg);
+  typeset(tk);
+}
+
+// ================= STAGE 3: PROOF CHECK =================
+function checkP2() {
+  const ans = { p2_1: "pB1", p2_2: "gt2h", p2_3: "geHalf", p2_4: "b1b2" };
+  let ok = true;
+  for (const [id, want] of Object.entries(ans)) {
+    const el = document.getElementById(id);
+    el.classList.remove("ok", "err");
+    if (el.value === "") ok = false;
+    else if (el.value === want) el.classList.add("ok");
+    else { el.classList.add("err"); ok = false; }
+  }
+  const qed = document.getElementById("qed2");
+  qed.classList.toggle("show", ok);
+  if (ok) typeset(qed);
+}
+
+// ================= STAGE 4: ZONE LAB =================
+function presetZone(ch, h, n) {
+  document.getElementById("lChain").value = ch;
+  document.getElementById("lH").value = String(h);
+  document.getElementById("lN").value = String(n);
+  runZoneLab();
+}
+
+function runZoneLab() {
+  const [B1, B2] = document.getElementById("lChain").value.split(",").map(Number);
+  const h = Number(document.getElementById("lH").value);
+  const n = Math.max(2, Number(document.getElementById("lN").value) || 2);
+
+  const classic = B1 * Math.pow(2, h);
+  const twoTerm = (B1 + B2) * Math.pow(2, h - 1);
+
+  const wOk = Math.round((twoTerm / (classic * 1.18)) * 100);
+  const wDead = Math.max(14, Math.round(((classic - twoTerm) / (classic * 1.18)) * 100));
+  const wOut = Math.max(14, 100 - wOk - wDead - 8);
+
+  let verdictHtml = "";
+  if (n > classic) {
+    verdictHtml = `<div class="verdict out">✕ KLASİK MENZİL DIŞI! — \\(n = ${n} > B_1 \\cdot 2^h = ${classic}\\). Ayrıca \\(P(Z, ${n}) \\ge \\lceil ${n}/${B1} \\rceil = ${Math.ceil(n/B1)} > ${Math.pow(2,h)}\\) olduğundan kutu kuralı da eler!</div>`;
+  } else if (n === classic) {
+    verdictHtml = `<div class="verdict exact">● TEK ARALIKSIZ KATLAMA NOKTASI — \\(n = ${classic} = B_1 \\cdot 2^h\\). Yalnızca her hamlede sürekli katlayarak ulaşılabilir.</div>`;
+  } else if (n > twoTerm) {
+    verdictHtml = `<div class="verdict dead">✕ ÖLÜ BÖLGE (ÖNERME 2 İLE ELENİR!) — \\(${twoTerm} < n = ${n} < ${classic}\\). Katlamadan en az bir kez ayrılmak zorunlu olduğundan en fazla \\((B_1 + B_2) \\cdot 2^{h-1} = ${twoTerm}\\) elde edilebilir; <strong>${n}</strong>'e ulaşılamaz!</div>`;
+  } else {
+    verdictHtml = `<div class="verdict ok">✓ Sayısal Menzilden Geçti — \\(n = ${n} \\le ${twoTerm}\\). Bu bölgedeki hedefleri elemek için <strong>Önerme 1 (genel kutu sayısı)</strong> ve <strong>Önerme 3 (tek hedef kutu sayısı)</strong> devreye girer!</div>`;
+  }
+
+  const out = document.getElementById("zoneOut");
+  out.innerHTML = `
+    <div style="margin-top:10px;font-size:0.92rem">
+      <strong>Sınırlar:</strong> En büyük iki terim sınırı = \\((${B1} + ${B2}) \\cdot 2^{${h-1}} = ${twoTerm}\\) &nbsp;|&nbsp; Klasik menzil = \\(${B1} \\cdot 2^{${h}} = ${classic}\\)
+    </div>
+    <div class="zone-bar">
+      <div class="zone-ok" style="width:${wOk}%">≤ ${twoTerm} (Geçer)</div>
+      <div class="zone-dead" style="width:${wDead}%">${twoTerm + 1}–${classic - 1} Ölü Bölge</div>
+      <div class="zone-dot">${classic}</div>
+      <div class="zone-out" style="width:${wOut}%">&gt; ${classic}</div>
+    </div>
+    ${verdictHtml}
+  `;
+  typeset(out);
+}
+
+// Init
+setS1(16, 8, 3);
+renderRace("123");
+runZoneLab();
+</script>
+</body>
+</html>
