@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Önerme 1 İspat Atölyesi — Genel Kutu Kapasitesi (P(T, n) ≤ 2ʰ)</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --soft: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  header {
+    background: #1e3a5f;
+    color: #fff;
+    padding: 18px 20px;
+    border-bottom: 4px solid #38bdf8;
+  }
+  .head-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.32rem; }
+  header p { margin: 4px 0 0; font-size: 0.9rem; color: #cbd5e1; }
+  .theorem-pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-family: "Cambria Math", Georgia, serif;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: #e0f2fe;
+  }
+
+  .stepper {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 10px 16px;
+  }
+  .stepper-inner {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .step-tab {
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .step-tab:hover { border-color: var(--blue); color: var(--blue); }
+  .step-tab.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+
+  main {
+    max-width: 1080px;
+    margin: 22px auto 60px;
+    padding: 0 18px;
+  }
+
+  .stage { display: none; }
+  .stage.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+  }
+  .card h2 { margin: 0 0 8px; font-size: 1.18rem; color: #1e3a5f; }
+  .card h3 { margin: 14px 0 8px; font-size: 1.02rem; color: #1e3a5f; }
+  .lead { color: var(--muted); font-size: 0.94rem; margin: 0 0 14px; }
+
+  .teacher-tip {
+    background: var(--amber-bg);
+    border-left: 4px solid var(--amber);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.89rem;
+    margin-bottom: 14px;
+  }
+  .teacher-tip strong { color: var(--amber); }
+
+  .btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--soft);
+    color: var(--text);
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-blue:hover { background: #1e40af; color: #fff; }
+  .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+  .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+
+  /* Analogy cards */
+  .analogy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+    margin: 12px 0 18px;
+  }
+  .analogy-box {
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--card);
+  }
+  .analogy-box.selected {
+    border-color: var(--blue);
+    background: var(--blue-bg);
+  }
+  .analogy-box h4 { margin: 0 0 6px; color: #1e3a5f; font-size: 1rem; }
+  .analogy-box p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+
+  /* Interactive chain & vertical red box stacks */
+  .stage-canvas {
+    background: #ffffff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    overflow-x: auto;
+  }
+  .chain-flex {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+    min-height: 220px;
+    padding: 12px 6px 6px;
+    flex-wrap: nowrap;
+  }
+  .chain-node {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 72px;
+  }
+  .red-stack {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: 3px;
+    margin-bottom: 4px;
+  }
+  .red-box {
+    width: 52px;
+    height: 24px;
+    border: 2px solid var(--red);
+    background: #fff;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.82rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: popIn 0.2s ease;
+  }
+  .red-box.overflow {
+    background: var(--red-bg);
+    border-style: dashed;
+    color: var(--red);
+  }
+  @keyframes popIn { from { transform: scale(0.75); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .plus-mini {
+    color: var(--red);
+    font-weight: 800;
+    font-size: 0.85rem;
+    line-height: 0.8;
+  }
+  .veq {
+    color: var(--red);
+    font-weight: 800;
+    font-size: 0.9rem;
+    line-height: 1;
+    margin: 2px 0;
+  }
+  .blue-box {
+    min-width: 64px;
+    height: 38px;
+    padding: 0 10px;
+    border: 2px solid var(--blue);
+    background: var(--blue-bg);
+    color: var(--text);
+    font-weight: 800;
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.15s;
+  }
+  .blue-box:hover { transform: translateY(-2px); box-shadow: 0 4px 10px rgba(29,78,216,0.18); }
+  .blue-box.picked {
+    background: var(--blue);
+    color: #fff;
+  }
+  .node-cap {
+    margin-top: 5px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    text-align: center;
+  }
+  .chain-dash {
+    width: 24px;
+    height: 2px;
+    background: var(--blue);
+    margin-bottom: 36px;
+    flex-shrink: 0;
+  }
+
+  /* Two-column proof layout */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 780px) {
+    .two-col { grid-template-columns: 1fr; }
+  }
+
+  /* Induction cards */
+  .ind-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-around;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 16px 8px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .ind-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+  }
+  .ind-col.current {
+    background: var(--blue-bg);
+    border-color: var(--blue);
+  }
+  .mini-grid {
+    display: grid;
+    gap: 3px;
+    margin-bottom: 6px;
+  }
+  .mini-red {
+    width: 22px;
+    height: 14px;
+    border: 1.5px solid var(--red);
+    background: #fff;
+  }
+  .formula-badge {
+    display: inline-block;
+    background: var(--blue-bg);
+    color: var(--blue);
+    border: 1px solid var(--blue);
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    font-size: 0.86rem;
+    margin-top: 6px;
+  }
+
+  /* Proof fill-in-the-blank */
+  .proof-step {
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    font-size: 0.94rem;
+  }
+  .proof-select {
+    padding: 4px 8px;
+    border-radius: 6px;
+    border: 2px solid var(--blue);
+    background: #fff;
+    font-weight: 700;
+    color: var(--blue);
+    font-size: 0.9rem;
+    cursor: pointer;
+  }
+  .proof-select.ok { border-color: var(--green); color: var(--green); background: var(--green-bg); }
+  .proof-select.err { border-color: var(--red); color: var(--red); background: var(--red-bg); }
+
+  .qed-banner {
+    display: none;
+    background: var(--green-bg);
+    border: 2px solid var(--green);
+    color: var(--green);
+    padding: 14px 18px;
+    border-radius: 12px;
+    font-weight: 700;
+    margin-top: 12px;
+    text-align: center;
+  }
+  .qed-banner.show { display: block; }
+
+  /* Stage 4 packing box */
+  .pack-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .cap-frame {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 12px;
+    border: 2.5px solid var(--blue);
+    background: var(--blue-bg);
+    border-radius: 8px;
+  }
+  .overflow-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 12px;
+    border: 2px dashed var(--red);
+    background: var(--red-bg);
+    border-radius: 8px;
+  }
+  .verdict {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.96rem;
+    margin-top: 10px;
+  }
+  .verdict.pruned { background: var(--red-bg); border: 1.5px solid var(--red); color: var(--red); }
+  .verdict.open { background: var(--green-bg); border: 1.5px solid var(--green); color: var(--green); }
+
+  .nav-footer {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 18px;
+  }
+  .quiz-feedback {
+    margin-top: 8px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.89rem;
+    font-weight: 600;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: var(--green-bg); color: var(--green); }
+  .quiz-feedback.err { background: var(--red-bg); color: var(--red); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div>
+      <h1>Önerme 1 İspat Atölyesi — Genel Kutu Kapasitesi</h1>
+      <p>Öğretmen ve öğrenci birlikte adım adım keşif, analoji ve görsel ispat ortamı</p>
+    </div>
+    <div class="theorem-pill">P(T, n) ≤ K = 2ʰ</div>
+  </div>
+</header>
+
+<nav class="stepper">
+  <div class="stepper-inner">
+    <button class="step-tab active" data-stage="1">1. Analoji &amp; Keşif</button>
+    <button class="step-tab" data-stage="2">2. Somut Gözlem (15)</button>
+    <button class="step-tab" data-stage="3">3. Adım Adım İspat (2ʰ)</button>
+    <button class="step-tab" data-stage="4">4. Canlı Budama Laboratuvarı</button>
+  </div>
+</nav>
+
+<main>
+  <!-- ==================== AŞAMA 1 ==================== -->
+  <section class="stage active" id="stage-1">
+    <div class="card">
+      <h2>1. Analoji: Her Yeni Sayı, Eski Parçaların Birleşimidir</h2>
+      <p class="lead">İspata geçmeden önce öğrenciyle şu benzetmelerden birini seçip somut sezgiyi kuralım:</p>
+
+      <div class="analogy-grid">
+        <div class="analogy-box selected" id="ana-coin" onclick="selectAnalogy('coin')">
+          <h4>Analoji A: Madeni Para ve Paketleme</h4>
+          <p>Elinde <strong>T = {1, 2, 3}</strong> TL'lik madeni paralar var. Başlangıçta her para <strong>1 kırmızı kutu</strong> (1 parça) demektir. Her hamlede elindeki herhangi iki paketi tek bir pakette birleştiriyorsun (aynı paketin kopyasını kendisiyle birleştirmek serbest!).</p>
+        </div>
+        <div class="analogy-box" id="ana-lego" onclick="selectAnalogy('lego')">
+          <h4>Analoji B: LEGO Bloklarını Birleştirme</h4>
+          <p>Başlangıçtaki <strong>1, 2, 3</strong> bloklarının her biri temel parça (1 kırmızı kutu) olsun. Her hamlede elindeki iki bloğu uç uca taktığında, yeni bloğun içinde kaç temel parça (kırmızı kutu) birikmiş olur?</p>
+        </div>
+      </div>
+
+      <div class="teacher-tip" id="analogyTip">
+        <strong>Öğretmen Sorusu:</strong> "1, 2 ve 3 TL'lik paralar başlangıçta 1'er kutuluk paketler. 3 + 3 = 6 yaptığımda 6'nın içinde kaç kırmızı kutu olur? Peki sonra 6 + 6 = 12 yaptığımda 12'nin içinde kaç kırmızı kutu birikir?"
+      </div>
+
+      <h3>Kendin Dene: İki Mavi Kutuya Tıkla ve Birleştir!</h3>
+      <p class="lead">Aşağıdaki zincirden herhangi <strong>iki mavi kutuya</strong> tıkla (aynı kutuya iki kez tıklayarak katlama yapabilirsin). Üstteki <strong>kırmızı kutuların</strong> nasıl toplandığını izle:</p>
+
+      <div class="btn-row">
+        <span id="pickStatus" style="font-weight:700;color:var(--blue)">Seçim: 1. mavi kutuyu seç...</span>
+        <button class="btn" onclick="resetPlayground()">Zinciri Sıfırla (1 – 2 – 3)</button>
+      </div>
+
+      <div class="stage-canvas">
+        <div class="chain-flex" id="playgroundChain"></div>
+      </div>
+      <div id="playgroundInfo" style="margin-top:10px;font-size:0.9rem;color:var(--muted)"></div>
+    </div>
+
+    <div class="nav-footer">
+      <span></span>
+      <button class="btn btn-blue" onclick="goStage(2)">Sonraki: Somut Gözlem (15 Örneği) →</button>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 2 ==================== -->
+  <section class="stage" id="stage-2">
+    <div class="card">
+      <h2>2. Kutu Fikrinin Doğuşu: T = (1, 2, 3) ve Hedef 15 (h = 2 Hamle)</h2>
+      <div class="teacher-tip">
+        <strong>Öğretmen Sorusu:</strong> "Elimizde <code>1 — 2 — 3</code> var ve yalnızca <strong>h = 2</strong> hamlemiz kaldı. 5. adımda <strong>15</strong>'e ulaşabilir miyiz? Tüm dalları tek tek denemeden bunu sadece <em>kırmızı kutu sayısıyla</em> kanıtlayabilir miyiz?"
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-blue" id="btnBranchA" onclick="setBranch('A')">Dal (a): Katlama (a₅ = a₄ + a₄) → 4 Kutu</button>
+        <button class="btn" id="btnBranchB" onclick="setBranch('B')">Dal (b): Eski Terimle Toplam (a₅ = a₄ + eski) → 3 Kutu</button>
+      </div>
+
+      <div class="two-col">
+        <div class="stage-canvas">
+          <div class="chain-flex" id="obsChain" style="justify-content:center"></div>
+        </div>
+        <div style="padding:10px 4px">
+          <h3 id="obsTitle" style="margin-top:0">Dal (a): 5. adım katlama ise</h3>
+          <p id="obsDesc" style="font-size:0.92rem;color:var(--muted)"></p>
+          <div style="margin:12px 0;padding:12px;background:var(--soft);border-radius:10px;border:1px solid var(--border)">
+            <strong style="font-size:0.9rem">15'i {1, 2, 3} ile en az kaç parçada yazarız?</strong>
+            <div style="margin-top:8px;display:flex;align-items:center;gap:6px;flex-wrap:wrap" id="obs15Pack"></div>
+            <div id="obsVerdict" style="margin-top:8px;font-weight:700;color:var(--red);font-size:0.9rem"></div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Mini Kontrol (Öğrenciye Sor)</h3>
+      <p style="margin:4px 0 8px;font-size:0.92rem">Eğer 5. adımda 4. terim (a₄) <strong>hiç kullanılmasaydı</strong> (yalnızca {1, 2, 3}'ten iki eski terim toplansaydı), en fazla kaç kırmızı kutu oluşurdu?</p>
+      <div class="btn-row">
+        <button class="btn" onclick="checkQuiz2(2)">2 kırmızı kutu</button>
+        <button class="btn" onclick="checkQuiz2(3)">3 kırmızı kutu</button>
+        <button class="btn" onclick="checkQuiz2(5)">5 kırmızı kutu</button>
+      </div>
+      <div class="quiz-feedback" id="quiz2Fb"></div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn" onclick="goStage(1)">← Analoji &amp; Keşif</button>
+      <button class="btn btn-blue" onclick="goStage(3)">Sonraki: Genel İspat (2ʰ) →</button>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 3 ==================== -->
+  <section class="stage" id="stage-3">
+    <div class="card">
+      <h2>3. Önerme 1'in Adım Adım İspatı: Neden Her Hamlede 2 Katına Çıkar?</h2>
+      <div class="teacher-tip">
+        <strong>Öğretmen Rehberi:</strong> Önce aşağıdaki kaydırıcıyla <strong>h = 0, 1, 2, 3, 4</strong> hamlelerini tek tek açın ve öğrenciye şu soruyu sorun: <em>"Bir önceki adımda her sayının içinde en fazla K kutu varsa, bu sayılardan ikisini topladığımda yeni sayının içinde en fazla kaç kutu olabilir?"</em>
+      </div>
+
+      <div class="btn-row" style="justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <label for="hSlider"><strong>Kalan hamle sayısı (h):</strong></label>
+          <input type="range" id="hSlider" min="0" max="4" value="3" oninput="renderInduction()" />
+          <span class="formula-badge" id="hBadge">h = 3 → K = 2³ = 8 kutu</span>
+        </div>
+        <button class="btn btn-blue" onclick="animateInduction()">Adım Adım Oynat ▶</button>
+      </div>
+
+      <div class="ind-row" id="indRow"></div>
+
+      <div style="margin-top:14px;padding:12px 16px;background:var(--blue-bg);border:1px solid var(--blue);border-radius:10px;text-align:center;font-size:0.95rem">
+        <strong>Genel İki Katlama Kuralı (Tümevarım Adımı):</strong><br/>
+        <span style="font-family:Consolas,monospace;font-weight:700;color:var(--blue)">
+          [En fazla 2^(j−1) kırmızı kutu]  +  [En fazla 2^(j−1) kırmızı kutu]  =  [En fazla 2^j kırmızı kutu]
+        </span>
+      </div>
+
+      <h3 style="margin-top:20px">Birlikte İspatı Tamamlayalım (Boşlukları Seçin)</h3>
+      <p class="lead">Öğrenciyle birlikte aşağıdaki 4 ispat adımındaki boşlukları doğru seçerek Önerme 1'in ispatını tamamlayın:</p>
+
+      <div class="proof-step">
+        <strong>1. Başlangıç (h = 0 hamle):</strong> Kısmi zincir T'deki her sayı kendisidir; yani her biri en fazla
+        <select class="proof-select" id="ps1" onchange="checkProof()">
+          <option value="">— seç —</option>
+          <option value="0">0</option>
+          <option value="1">1 (2⁰)</option>
+          <option value="2">2</option>
+        </select>
+        kırmızı kutu (parça) içerir.
+      </div>
+
+      <div class="proof-step">
+        <strong>2. Birinci hamle (h = 1):</strong> T'deki iki sayı toplandığında oluşan yeni sayı en fazla
+        <select class="proof-select" id="ps2" onchange="checkProof()">
+          <option value="">— seç —</option>
+          <option value="2">1 + 1 = 2 (2¹)</option>
+          <option value="3">1 + 2 = 3</option>
+          <option value="4">2 + 2 = 4</option>
+        </select>
+        kırmızı kutu içerir.
+      </div>
+
+      <div class="proof-step">
+        <strong>3. Her yeni hamlede ikiye katlanma (j − 1 → j):</strong> Bir hamleden önce her sayı en fazla 2^(j−1) kutu içeriyorsa, bunlardan ikisi toplandığında en fazla
+        <select class="proof-select" id="ps3" onchange="checkProof()">
+          <option value="">— seç —</option>
+          <option value="add1">2^(j−1) + 1</option>
+          <option value="double">2^(j−1) + 2^(j−1) = 2^j</option>
+          <option value="sq">(2^(j−1))²</option>
+        </select>
+        kutu elde edilir.
+      </div>
+
+      <div class="proof-step">
+        <strong>4. Sonuç ve Budama Kuralı:</strong> h hamle sonunda hedef n en fazla <strong>K = 2ʰ</strong> parçanın toplamı olabileceğinden
+        <select class="proof-select" id="ps4" onchange="checkProof()">
+          <option value="">— seç —</option>
+          <option value="le">P(T, n) ≤ 2ʰ</option>
+          <option value="ge">P(T, n) ≥ 2ʰ</option>
+          <option value="eq">P(T, n) = 2ʰ</option>
+        </select>
+        olmalıdır. Aksi hâlde (<strong>P(T, n) &gt; K</strong>) parçalar kutulara sığmaz ve dal elenir!
+      </div>
+
+      <div class="qed-banner" id="qedBanner">
+        ✓ İspat Tamamlandı! (Q.E.D. ∎) — Her kısmi zincir T ve kalan h hamle için hedef n'ye ulaşılabiliyorsa P(T, n) ≤ 2ʰ olmak zorundadır.
+      </div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn" onclick="goStage(2)">← Somut Gözlem</button>
+      <button class="btn btn-blue" onclick="goStage(4)">Sonraki: Canlı Budama Laboratuvarı →</button>
+    </div>
+  </section>
+
+  <!-- ==================== AŞAMA 4 ==================== -->
+  <section class="stage" id="stage-4">
+    <div class="card">
+      <h2>4. Canlı Budama Laboratuvarı: Parçalar Kutulara Sığıyor mu?</h2>
+      <p class="lead">Bir kısmi zincir <strong>T</strong>, kalan hamle sayısı <strong>h</strong> ve hedef <strong>n</strong> seç. Program en az parça sayısını <strong>P(T, n)</strong> hesaplayıp parçaları <strong>K = 2ʰ</strong> kutuya yerleştirsin!</p>
+
+      <div class="btn-row">
+        <button class="btn btn-blue" onclick="loadPreset([1,2,3], 2, 15)">Örnek 1: T=(1,2,3), h=2, n=15</button>
+        <button class="btn" onclick="loadPreset([1,2,4,8,16], 3, 95)">Örnek 2: T=(1,2,4,8,16), h=3, n=95</button>
+        <button class="btn" onclick="loadPreset([1,2,4,8,16], 3, 91)">Örnek 3: T=(1,2,4,8,16), h=3, n=91</button>
+        <button class="btn" onclick="loadPreset([1,2,4,8,16], 1, 26)">Örnek 4: T=(1,2,4,8,16), h=1, n=26</button>
+        <button class="btn" onclick="loadPreset([1,2,3,6,12], 3, 71)">Örnek 5: T=(1,2,3,6,12), h=3, n=71</button>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:14px 0;padding:12px 14px;background:var(--soft);border-radius:10px;border:1px solid var(--border)">
+        <div>
+          <label><strong>Zincir T:</strong></label>
+          <select id="labChain" onchange="runLab()" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border)">
+            <option value="1,2,3">1 → 2 → 3</option>
+            <option value="1,2,4,8,16" selected>1 → 2 → 4 → 8 → 16</option>
+            <option value="1,2,3,6,12">1 → 2 → 3 → 6 → 12</option>
+          </select>
+        </div>
+        <div>
+          <label><strong>Kalan hamle (h):</strong></label>
+          <select id="labH" onchange="runLab()" style="padding:5px 8px;border-radius:6px;border:1px solid var(--border)">
+            <option value="1">h = 1 (K = 2)</option>
+            <option value="2">h = 2 (K = 4)</option>
+            <option value="3" selected>h = 3 (K = 8)</option>
+            <option value="4">h = 4 (K = 16)</option>
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <label for="labN"><strong>Hedef n:</strong></label>
+          <input type="number" id="labN" value="95" min="2" max="250" oninput="runLab()" style="width:78px;padding:5px 8px;border-radius:6px;border:1px solid var(--border);font-weight:700" />
+        </div>
+      </div>
+
+      <div id="labOutput"></div>
+    </div>
+
+    <div class="nav-footer">
+      <button class="btn" onclick="goStage(3)">← Adım Adım İspat</button>
+      <button class="btn btn-green" onclick="goStage(1)">Başa Dön ↺</button>
+    </div>
+  </section>
+</main>
+
+<script>
+// ================= STAGE NAVIGATION =================
+function goStage(num) {
+  document.querySelectorAll(".stage").forEach(s => s.classList.remove("active"));
+  document.getElementById("stage-" + num).classList.add("active");
+  document.querySelectorAll(".step-tab").forEach(t => {
+    t.classList.toggle("active", Number(t.dataset.stage) === num);
+  });
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll(".step-tab").forEach(btn => {
+  btn.addEventListener("click", () => goStage(Number(btn.dataset.stage)));
+});
+
+// ================= STAGE 1: ANALOGY & PLAYGROUND =================
+let analogyMode = "coin";
+let pgChain = [
+  { val: 1, pieces: [1], step: 0 },
+  { val: 2, pieces: [2], step: 0 },
+  { val: 3, pieces: [3], step: 0 },
+];
+let pickedIdx = [];
+
+function selectAnalogy(mode) {
+  analogyMode = mode;
+  document.getElementById("ana-coin").classList.toggle("selected", mode === "coin");
+  document.getElementById("ana-lego").classList.toggle("selected", mode === "lego");
+  document.getElementById("analogyTip").innerHTML = mode === "coin"
+    ? '<strong>Öğretmen Sorusu (Para Analojisi):</strong> "1, 2 ve 3 TL\'lik paralar başlangıçta 1\'er kutuluk paketler. 3 + 3 = 6 yaptığımda 6\'nın içinde kaç kırmızı kutu olur? Peki sonra 6 + 6 = 12 yaptığımda 12\'nin içinde kaç kırmızı kutu birikir?"'
+    : '<strong>Öğretmen Sorusu (LEGO Analojisi):</strong> "Başlangıçtaki 1, 2 ve 3 blokları birer temel parça. İki bloğu uç uca taktığında yeni bloğun içindeki kırmızı kutu sayısı ne olur? Her katlamada neden iki katına çıkar?"';
+}
+
+function resetPlayground() {
+  pgChain = [
+    { val: 1, pieces: [1], step: 0 },
+    { val: 2, pieces: [2], step: 0 },
+    { val: 3, pieces: [3], step: 0 },
+  ];
+  pickedIdx = [];
+  renderPlayground();
+}
+
+function renderPlayground() {
+  const wrap = document.getElementById("playgroundChain");
+  let html = "";
+  pgChain.forEach((node, idx) => {
+    if (idx > 0) html += `<div class="chain-dash"></div>`;
+    const isPicked = pickedIdx.includes(idx);
+    let stackHtml = "";
+    if (node.step > 0) {
+      stackHtml = `<div class="red-stack">`;
+      node.pieces.forEach((p, pi) => {
+        stackHtml += `<div class="red-box">${p}</div>`;
+        if (pi < node.pieces.length - 1) stackHtml += `<div class="plus-mini">+</div>`;
+      });
+      stackHtml += `</div><div class="veq">||</div>`;
+    } else {
+      stackHtml = `<div class="red-stack"><div class="red-box" style="opacity:0.55">${node.val}</div></div><div class="veq" style="opacity:0.45">||</div>`;
+    }
+
+    html += `
+      <div class="chain-node">
+        ${stackHtml}
+        <div class="blue-box ${isPicked ? "picked" : ""}" onclick="pickPg(${idx})">${node.val}</div>
+        <div class="node-cap">${node.step === 0 ? "Önek (1 kutu)" : node.step + ". hamle (" + node.pieces.length + " kutu)"}</div>
+      </div>
+    `;
+  });
+  wrap.innerHTML = html;
+
+  const status = document.getElementById("pickStatus");
+  if (pickedIdx.length === 0) {
+    status.textContent = "Seçim: 1. mavi kutuyu seç...";
+  } else {
+    status.textContent = `1. seçim: ${pgChain[pickedIdx[0]].val} — Şimdi 2. mavi kutuyu seç (kendisi de olabilir!)`;
+  }
+}
+
+function pickPg(idx) {
+  if (pgChain.length >= 7) {
+    document.getElementById("playgroundInfo").innerHTML =
+      '<strong style="color:var(--amber)">4 yeni hamleye ulaştın!</strong> Sıfırlayıp farklı bir kombinasyon deneyebilirsin.';
+    return;
+  }
+  pickedIdx.push(idx);
+  if (pickedIdx.length === 2) {
+    const a = pgChain[pickedIdx[0]];
+    const b = pgChain[pickedIdx[1]];
+    const newVal = a.val + b.val;
+    const newPieces = [...a.pieces, ...b.pieces];
+    const stepNum = pgChain.length - 2;
+    pgChain.push({ val: newVal, pieces: newPieces, step: stepNum });
+    document.getElementById("playgroundInfo").innerHTML =
+      `<strong>${a.val} + ${b.val} = ${newVal}</strong> → İçindeki kırmızı kutular: <strong>${a.pieces.length} + ${b.pieces.length} = ${newPieces.length} kutu</strong> (${newPieces.join(" + ")}). ` +
+      `Bu adımda teorik üst sınır: <strong>2^${stepNum} = ${Math.pow(2, stepNum)} kutu</strong>.`;
+    pickedIdx = [];
+  }
+  renderPlayground();
+}
+
+// ================= STAGE 2: OBSERVATION (15) =================
+let obsBranch = "A";
+function setBranch(br) {
+  obsBranch = br;
+  document.getElementById("btnBranchA").className = br === "A" ? "btn btn-blue" : "btn";
+  document.getElementById("btnBranchB").className = br === "B" ? "btn btn-blue" : "btn";
+
+  const count5 = br === "A" ? 4 : 3;
+  const wrap = document.getElementById("obsChain");
+  const stackOf = (n) => {
+    let s = `<div class="red-stack">`;
+    for (let i = 0; i < n; i++) {
+      s += `<div class="red-box"></div>`;
+      if (i < n - 1) s += `<div class="plus-mini">+</div>`;
+    }
+    return s + `</div><div class="veq">||</div>`;
+  };
+
+  wrap.innerHTML = `
+    <div class="chain-node"><div class="blue-box" style="cursor:default">1</div><div class="node-cap">Önek</div></div>
+    <div class="chain-dash"></div>
+    <div class="chain-node"><div class="blue-box" style="cursor:default">2</div><div class="node-cap">Önek</div></div>
+    <div class="chain-dash"></div>
+    <div class="chain-node"><div class="blue-box" style="cursor:default">3</div><div class="node-cap">Önek</div></div>
+    <div class="chain-dash"></div>
+    <div class="chain-node">${stackOf(2)}<div class="blue-box" style="cursor:default">a₄</div><div class="node-cap">1. kalan hamle (2 kutu)</div></div>
+    <div class="chain-dash"></div>
+    <div class="chain-node">${stackOf(count5)}<div class="blue-box" style="cursor:default">15</div><div class="node-cap">2. kalan hamle (${count5} kutu)</div></div>
+  `;
+
+  if (br === "A") {
+    document.getElementById("obsTitle").textContent = "Dal (a): 5. adım katlama ise (a₅ = a₄ + a₄)";
+    document.getElementById("obsDesc").innerHTML =
+      "4. adımda en fazla <strong>2 kırmızı kutu</strong> vardı. 5. adımda bunu kendisiyle topladığımızda <strong>2 + 2 = 4 kırmızı kutu</strong> (K = 4) oluşur. En büyük parçamız 3 olduğundan 4 kutuya sığabilecek en büyük toplam bile <strong>4 × 3 = 12 &lt; 15</strong> olur! (Üstelik 2a₄ daima çifttir.)";
+  } else {
+    document.getElementById("obsTitle").textContent = "Dal (b): 5. adım eski terimle toplam ise (a₅ = a₄ + eski)";
+    document.getElementById("obsDesc").innerHTML =
+      "4. adım (2 kutu) ile önekteki bir sayı (1 kutu) toplandığında <strong>2 + 1 = 3 kırmızı kutu</strong> oluşur. Tek sayı üretebilir ama toplam en fazla <strong>3 × 3 = 9 &lt; 15</strong> olur!";
+  }
+
+  let packHtml = `<div class="cap-frame">`;
+  for (let i = 0; i < count5; i++) packHtml += `<div class="red-box">3</div>`;
+  packHtml += `</div><div class="overflow-group">`;
+  for (let i = count5; i < 5; i++) packHtml += `<div class="red-box overflow">3</div>`;
+  packHtml += `</div>`;
+  document.getElementById("obs15Pack").innerHTML = packHtml;
+  document.getElementById("obsVerdict").textContent =
+    `15 için en az P(T, 15) = 5 parça gerekir. ${count5} kutu dolduğunda ${5 - count5} parça dışarıda kalır ⇒ Dal kesinlikle elenir!`;
+}
+
+function checkQuiz2(ans) {
+  const fb = document.getElementById("quiz2Fb");
+  fb.classList.add("show");
+  if (ans === 2) {
+    fb.className = "quiz-feedback show ok";
+    fb.textContent = "Doğru! İki eski terimin her biri 1 kutu olduğundan toplam yalnızca 1 + 1 = 2 kırmızı kutu olur (en fazla 3+3 = 6 < 15). Bu da 4 kutu sınırının içinde kalır!";
+  } else {
+    fb.className = "quiz-feedback show err";
+    fb.textContent = "Tekrar düşün: {1, 2, 3} içindeki her eski terim kaç kırmızı kutudan oluşuyor? (1 kutu + 1 kutu = ?)";
+  }
+}
+
+// ================= STAGE 3: INDUCTION PROOF =================
+function renderInduction() {
+  const h = Number(document.getElementById("hSlider").value);
+  const K = Math.pow(2, h);
+  document.getElementById("hBadge").textContent = `h = ${h} → K = 2^${h} = ${K} kutu`;
+
+  const row = document.getElementById("indRow");
+  let html = "";
+  for (let j = 0; j <= h; j++) {
+    const cap = Math.pow(2, j);
+    const cols = cap <= 2 ? 1 : (cap === 4 ? 2 : 4);
+    let boxes = `<div class="mini-grid" style="grid-template-columns:repeat(${cols}, 22px)">`;
+    for (let k = 0; k < cap; k++) boxes += `<div class="mini-red"></div>`;
+    boxes += `</div>`;
+
+    html += `
+      <div class="ind-col ${j === h ? "current" : ""}">
+        ${boxes}
+        <div class="veq">||</div>
+        <div class="blue-box" style="cursor:default;min-width:56px;height:32px;font-size:0.86rem">${j === 0 ? "T" : "a_" + j}</div>
+        <div class="node-cap"><strong>${j}. hamle</strong><br/>2^${j} = <strong>${cap} kutu</strong></div>
+      </div>
+    `;
+  }
+  row.innerHTML = html;
+}
+
+let animTimer = null;
+function animateInduction() {
+  if (animTimer) clearInterval(animTimer);
+  const slider = document.getElementById("hSlider");
+  let v = 0;
+  slider.value = 0;
+  renderInduction();
+  animTimer = setInterval(() => {
+    v++;
+    if (v > 4) { clearInterval(animTimer); return; }
+    slider.value = v;
+    renderInduction();
+  }, 850);
+}
+
+function checkProof() {
+  const answers = { ps1: "1", ps2: "2", ps3: "double", ps4: "le" };
+  let allOk = true;
+  for (const [id, want] of Object.entries(answers)) {
+    const el = document.getElementById(id);
+    el.classList.remove("ok", "err");
+    if (el.value === "") {
+      allOk = false;
+    } else if (el.value === want) {
+      el.classList.add("ok");
+    } else {
+      el.classList.add("err");
+      allOk = false;
+    }
+  }
+  document.getElementById("qedBanner").classList.toggle("show", allOk);
+}
+
+// ================= STAGE 4: LIVE PRUNING LAB =================
+function minPiecesDP(coins, target) {
+  const INF = 1e9;
+  const dp = new Array(target + 1).fill(INF);
+  const prev = new Array(target + 1).fill(-1);
+  dp[0] = 0;
+  for (let x = 1; x <= target; x++) {
+    for (const c of coins) {
+      if (c <= x && dp[x - c] + 1 < dp[x]) {
+        dp[x] = dp[x - c] + 1;
+        prev[x] = c;
+      }
+    }
+  }
+  const pieces = [];
+  let cur = target;
+  while (cur > 0 && prev[cur] !== -1) {
+    pieces.push(prev[cur]);
+    cur -= prev[cur];
+  }
+  pieces.sort((a, b) => b - a);
+  return pieces;
+}
+
+function loadPreset(chain, h, n) {
+  document.getElementById("labChain").value = chain.join(",");
+  document.getElementById("labH").value = String(h);
+  document.getElementById("labN").value = String(n);
+  runLab();
+}
+
+function runLab() {
+  const coins = document.getElementById("labChain").value.split(",").map(Number);
+  const h = Number(document.getElementById("labH").value);
+  let n = Number(document.getElementById("labN").value);
+  if (!Number.isFinite(n) || n < 2) n = 2;
+  if (n > 250) n = 250;
+
+  const K = Math.pow(2, h);
+  const B1 = coins[coins.length - 1];
+  const classicRange = B1 * K;
+  const pieces = minPiecesDP(coins, n);
+  const P = pieces.length;
+  const pruned = P > K;
+
+  const inside = pieces.slice(0, K);
+  const overflow = pieces.slice(K);
+
+  let html = `
+    <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;font-size:0.9rem">
+      <span class="formula-badge">Kutu kapasitesi: K = 2^${h} = ${K}</span>
+      <span class="formula-badge" style="color:var(--red);border-color:var(--red);background:var(--red-bg)">En az parça: P(T, ${n}) = ${P}</span>
+      <span class="formula-badge" style="color:var(--muted);border-color:var(--border);background:var(--soft)">Klasik menzil: ${B1} × ${K} = ${classicRange}</span>
+    </div>
+    <p style="margin:6px 0;font-size:0.92rem"><strong>En az parçalı yazılış:</strong> ${n} = ${pieces.join(" + ")}</p>
+    <div class="pack-row">
+      <div class="blue-box" style="cursor:default">${n}</div>
+      <strong style="font-size:1.1rem">=</strong>
+      <div class="cap-frame">
+        ${inside.map(v => `<div class="red-box">${v}</div>`).join("")}
+        ${inside.length < K ? `<span style="font-size:0.8rem;color:var(--blue);align-self:center;padding:0 4px">(+${K - inside.length} boş kutu)</span>` : ""}
+      </div>
+      ${overflow.length > 0 ? `<div class="overflow-group">${overflow.map(v => `<div class="red-box overflow">${v}</div>`).join("")}</div>` : ""}
+    </div>
+  `;
+
+  if (pruned) {
+    const extraNote = n <= classicRange
+      ? ` Dikkat: Hedef (${n}) klasik menzil (${classicRange}) içinde kalsa bile, <strong>Önerme 1'in kutu kuralı bu dalı erkenden yakalayıp eler!</strong>`
+      : ` Hedef zaten klasik menzili (${classicRange}) de aşıyor.`;
+    html += `<div class="verdict pruned">✕ DAL ELENİR! — P(T, ${n}) = ${P} &gt; K = ${K} (${overflow.length} parça dışarıda kaldı).${extraNote}</div>`;
+  } else {
+    html += `<div class="verdict open">✓ Dal Genel Kutu Kuralından Geçti — P(T, ${n}) = ${P} ≤ K = ${K} (tüm parçalar ${K} kutuya sığdı).` +
+      (n % 2 === 1 && h >= 2 && P > 3 * Math.pow(2, h - 2)
+        ? `<br/><span style="color:var(--amber)">İpucu (Önerme 3'e köprü): Hedef ${n} TEK sayı! Tek hedef kapasitesi K_tek = 3 × 2^${h - 2} = ${3 * Math.pow(2, h - 2)} olduğundan, Önerme 3 bu dalı yine de eler!</span>`
+        : "") +
+      `</div>`;
+  }
+
+  document.getElementById("labOutput").innerHTML = html;
+}
+
+// Init all stages
+renderPlayground();
+setBranch("A");
+renderInduction();
+runLab();
+</script>
+</body>
+</html>
