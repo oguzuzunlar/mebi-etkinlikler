@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Kutularla İspat Çalışma Atölyesi — Tümevarım ve 5 Önerme Simülasyonu</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --soft: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.58;
+  }
+  header {
+    background: #1e3a5f;
+    color: #fff;
+    padding: 18px 20px;
+    border-bottom: 4px solid #38bdf8;
+  }
+  .head-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 1.32rem; }
+  header p { margin: 4px 0 0; font-size: 0.9rem; color: #cbd5e1; }
+
+  .nav-bar {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    padding: 10px 14px;
+  }
+  .nav-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .tab-btn {
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn:hover { border-color: var(--blue); color: var(--blue); }
+  .tab-btn.active { background: var(--blue); border-color: var(--blue); color: #fff; }
+
+  main { max-width: 1100px; margin: 20px auto 60px; padding: 0 18px; }
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn 0.2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+  }
+  .card h2 { margin: 0 0 8px; font-size: 1.18rem; color: #1e3a5f; }
+  .card h3 { margin: 14px 0 8px; font-size: 1.02rem; color: #1e3a5f; }
+  .lead { color: var(--muted); font-size: 0.93rem; margin: 0 0 12px; }
+
+  .tip {
+    background: var(--amber-bg);
+    border-left: 4px solid var(--amber);
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    margin-bottom: 14px;
+  }
+  .tip strong { color: var(--amber); }
+
+  .btn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--soft);
+    color: var(--text);
+    font-size: 0.87rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .btn-blue:hover { background: #1e40af; color: #fff; }
+  .btn-red { background: var(--red); color: #fff; border-color: var(--red); }
+  .btn-green { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+
+  /* Domino Simulator */
+  .domino-stage {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px 16px 20px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 14px;
+    min-height: 170px;
+    overflow-x: auto;
+  }
+  .domino-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: margin 0.3s;
+  }
+  .domino-wrap.gap-after { margin-right: 52px; }
+  .domino {
+    width: 24px;
+    height: 82px;
+    border: 2.5px solid var(--blue);
+    background: var(--blue-bg);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: var(--blue);
+    transform-origin: bottom right;
+    transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1), background 0.3s;
+  }
+  .domino.fallen {
+    transform: rotate(68deg);
+    background: var(--green-bg);
+    border-color: var(--green);
+    color: var(--green);
+  }
+  .domino-lbl { margin-top: 8px; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+
+  .toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 12px;
+    border-radius: 9px;
+    border: 1.5px solid var(--border);
+    background: var(--soft);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-pill.on { border-color: var(--green); background: var(--green-bg); color: var(--green); }
+  .toggle-pill.off { border-color: var(--red); background: var(--red-bg); color: var(--red); }
+
+  /* 3-Panel Visual Box Proof Grid */
+  .proof3 {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 14px 0;
+  }
+  @media (max-width: 780px) { .proof3 { grid-template-columns: 1fr; } }
+  .p3-col {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .p3-col h4 { margin: 0 0 10px; font-size: 0.94rem; color: #1e3a5f; }
+  .p3-note { margin-top: 8px; font-size: 0.82rem; color: var(--muted); }
+
+  .red-box {
+    min-width: 36px;
+    height: 22px;
+    padding: 0 5px;
+    border: 2px solid var(--red);
+    background: #fff;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.82rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  .red-box.hl { background: var(--red-bg); border-style: dashed; color: var(--red); }
+  .red-box.b2 { background: var(--amber-bg); border-color: var(--amber); color: var(--amber); }
+  .blue-box {
+    min-width: 68px;
+    height: 34px;
+    padding: 0 10px;
+    border: 2px solid var(--blue);
+    background: var(--blue-bg);
+    color: var(--text);
+    font-weight: 800;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .veq { color: var(--red); font-weight: 800; font-size: 0.9rem; line-height: 1; margin: 3px 0; }
+
+  .sim-box {
+    background: #fff;
+    border: 1.5px solid var(--blue);
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 12px;
+  }
+  .status-bar {
+    margin-top: 10px;
+    padding: 10px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+  .status-ok { background: var(--green-bg); color: var(--green); border: 1px solid var(--green); }
+  .status-err { background: var(--red-bg); color: var(--red); border: 1px solid var(--red); }
+  .status-info { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue); }
+
+  .pile-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px;
+    background: var(--soft);
+    border-radius: 10px;
+    min-height: 54px;
+    align-items: center;
+  }
+  .pile-piece {
+    min-width: 40px;
+    height: 32px;
+    padding: 0 8px;
+    border: 2px solid var(--red);
+    background: #fff;
+    font-weight: 800;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    animation: pop 0.22s ease;
+  }
+  .pile-piece.mergeable {
+    background: var(--amber-bg);
+    border-color: var(--amber);
+    color: var(--amber);
+    box-shadow: 0 0 0 2px rgba(245,158,11,0.25);
+  }
+  .pile-piece.maxp {
+    background: var(--blue-bg);
+    border-color: var(--blue);
+    color: var(--blue);
+  }
+  @keyframes pop { from { transform: scale(0.7); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
+
+  .nav-footer { display: flex; justify-content: space-between; margin-top: 16px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div>
+      <h1>Kutularla İspat Çalışma Atölyesi</h1>
+      <p>Tümevarımın Felsefesi + 5 Önermenin Tamamının Etkileşimli Kutu Simülasyonları</p>
+    </div>
+  </div>
+</header>
+
+<nav class="nav-bar">
+  <div class="nav-inner">
+    <button class="tab-btn active" data-tab="0">0. Tümevarım Felsefesi (Domino)</button>
+    <button class="tab-btn" data-tab="1">1. Önerme 1 (\(2^h\))</button>
+    <button class="tab-btn" data-tab="2">2. Önerme 2 (Menzil &amp; \(B_1+B_2\))</button>
+    <button class="tab-btn" data-tab="3">3. Önerme 3 (Tek: \(3\cdot 2^{h-2}\))</button>
+    <button class="tab-btn" data-tab="4">4. Önerme 4 (Fibonacci \(F_{h+2}\))</button>
+    <button class="tab-btn" data-tab="5">5. Önerme 5 (Birleştirme \(m+\nu(t)\))</button>
+  </div>
+</nav>
+
+<main>
+  <!-- ==================== TAB 0: DOMINO INDUCTION ==================== -->
+  <section class="panel active" id="tab-0">
+    <div class="card">
+      <h2>0. Tümevarımın Felsefesi: Sonsuz Tane Durumu Nasıl Tek Seferde İspatlarız?</h2>
+      <p class="lead">Öğrenciler tümevarımı çoğu zaman ezber bir kalıp sanır. Oysa arkasındaki fikir çok basittir: <strong>Sonsuz sayıda domino taşını tek tek deviremeyiz; ama yalnızca 2 şeyi garanti edersek hepsi kendiliğinden devrilir!</strong></p>
+
+      <div class="tip">
+        <strong>Tümevarımın 2 Şartı:</strong><br/>
+        1) <strong>Temel Adım (\(h = 0\)):</strong> İlk domino taşı gerçekten devrilir.<br/>
+        2) <strong>Tümevarım Adımı (\(k \to k+1\)):</strong> Herhangi bir \(k\). taş devrildiğinde, hemen yanındaki \((k+1)\). taşı da mutlaka devirir.
+      </div>
+
+      <h3>Domino Simülasyonu: Şartlardan Birini Kapatıp Ne Olduğunu Gör!</h3>
+      <div class="btn-row">
+        <label class="toggle-pill on" id="lblBase" onclick="toggleDomino('base')">
+          <span id="baseIcon">✓</span> 1. Şart: İlk taşı it (\(h = 0\) doğru)
+        </label>
+        <label class="toggle-pill on" id="lblStep" onclick="toggleDomino('step')">
+          <span id="stepIcon">✓</span> 2. Şart: Taşlar arası kopukluk yok (\(k \to k+1\) doğru)
+        </label>
+        <button class="btn btn-blue" onclick="runDomino()">Simülasyonu Başlat ▶</button>
+        <button class="btn" onclick="resetDomino()">Sıfırla ↺</button>
+      </div>
+
+      <div class="domino-stage" id="dominoStage"></div>
+      <div class="status-bar status-info" id="dominoStatus">Her iki şart da açık. "Simülasyonu Başlat" butonuna basıp domino etkisini izle!</div>
+
+      <h3>Projemizde Domino Taşları Ne Demek?</h3>
+      <p style="font-size:0.93rem">Projede her domino taşı bir <strong>kalan hamle sayısını</strong> (\(h = 0, 1, 2, 3, \dots\)) temsil eder. Önerme 1'de \(h = 0\)'da \(1 = 2^0\) kutu olduğunu (1. taş), sonra her hamlede kutuların en fazla ikiye katlandığını (\(2^k + 2^k = 2^{k+1}\), yani \(k \to k+1\) geçişi) kanıtladığımız anda, \(h = 100\) olsa bile \(2^{100}\) kutuyu aşamayacağı <strong>kesin olarak ispatlanmış</strong> olur!</p>
+    </div>
+    <div class="nav-footer"><span></span><button class="btn btn-blue" onclick="goTab(1)">Önerme 1'e Geç →</button></div>
+  </section>
+
+  <!-- ==================== TAB 1: ÖNERME 1 ==================== -->
+  <section class="panel" id="tab-1">
+    <div class="card">
+      <h2>Önerme 1 — Genel Kutu Kapasitesi: \( P(Z, n) \le 2^h \)</h2>
+      <p class="lead">Tümevarımı doğrudan kırmızı kutu kuleleriyle görelim:</p>
+
+      <div class="proof3">
+        <div class="p3-col">
+          <h4>1. Temel Adım (\(h = 0\))</h4>
+          <div style="color:var(--red);font-weight:700;font-size:0.86rem;margin-bottom:4px">\(1 = 2^0\) kutu</div>
+          <div class="red-box"></div>
+          <div class="veq">||</div>
+          <div class="blue-box">\(Z\)'deki sayı</div>
+          <div class="p3-note">Başlangıçta her sayı tek bir kırmızı kutudur.</div>
+        </div>
+        <div class="p3-col">
+          <h4>2. Varsayım (\(h = k\))</h4>
+          <div style="display:flex;gap:16px;align-items:flex-end">
+            <div><div style="color:var(--red);font-weight:700;font-size:0.82rem">\(\le 2^k\)</div><div class="red-box">⋮</div><div class="veq">||</div><div class="blue-box" style="min-width:44px">\(x\)</div></div>
+            <div><div style="color:var(--red);font-weight:700;font-size:0.82rem">\(\le 2^k\)</div><div class="red-box">⋮</div><div class="veq">||</div><div class="blue-box" style="min-width:44px">\(y\)</div></div>
+          </div>
+          <div class="p3-note">\(k\) hamlede her terim en fazla \(2^k\) kutudur.</div>
+        </div>
+        <div class="p3-col">
+          <h4>3. Gösterim (\(h = k + 1\))</h4>
+          <div style="color:var(--red);font-weight:700;font-size:0.86rem;margin-bottom:4px">\(\le 2^k + 2^k = 2^{k+1}\)</div>
+          <div style="display:flex;gap:6px;padding:6px;border:1.5px dashed var(--red)">
+            <div class="red-box hl">\(2^k\)</div><strong style="color:var(--red)">+</strong><div class="red-box hl">\(2^k\)</div>
+          </div>
+          <div class="veq">||</div>
+          <div class="blue-box">\(x + y\)</div>
+          <div class="p3-note">İki kule birleşince kutu sayısı en fazla ikiye katlanır \(\blacksquare\)</div>
+        </div>
+      </div>
+
+      <div class="sim-box">
+        <h3 style="margin-top:0">Canlı Simülasyon: Her Hamlede Kutu Kulesinin İkiye Katlanması</h3>
+        <div class="btn-row">
+          <label><strong>Hamle (\(h\)):</strong></label>
+          <input type="range" id="o1Slider" min="0" max="4" value="2" oninput="renderO1Sim()" />
+          <button class="btn btn-blue" onclick="animO1()">Adım Adım Oynat ▶</button>
+        </div>
+        <div id="o1SimOut"></div>
+      </div>
+    </div>
+    <div class="nav-footer"><button class="btn" onclick="goTab(0)">← Domino</button><button class="btn btn-blue" onclick="goTab(2)">Önerme 2'ye Geç →</button></div>
+  </section>
+
+  <!-- ==================== TAB 2: ÖNERME 2 ==================== -->
+  <section class="panel" id="tab-2">
+    <div class="card">
+      <h2>Önerme 2 — Klasik Menzil ve En Büyük İki Terim</h2>
+      <p class="lead">Her kutuya en fazla \(B_1\) konabilir (\(\le B_1 \cdot 2^h\)). Hedef \(n \neq B_1 \cdot 2^h\) ise katlamadan en az bir kez ayrılmak zorundayız ve \(B_2 \ge B_1 / 2\) olduğu için en büyük üst sınır <strong>1. hamlede ayrılışta</strong> çıkar: \(n \le (B_1 + B_2) \cdot 2^{h-1}\).</p>
+
+      <div class="sim-box">
+        <h3 style="margin-top:0">Canlı Simülasyon: Hangi Hamlede Katlamadan Ayrılmak Daha Büyük Sonuç Verir?</h3>
+        <div class="btn-row">
+          <button class="btn btn-blue" onclick="runO2Sim(16, 8, 3)">\(Z=(1,2,4,8,16),\; h=3\)</button>
+          <button class="btn" onclick="runO2Sim(3, 2, 2)">\(Z=(1,2,3),\; h=2\)</button>
+          <button class="btn" onclick="runO2Sim(8, 5, 3)">\(Z=(1,2,3,5,8),\; h=3\)</button>
+        </div>
+        <div id="o2SimOut"></div>
+      </div>
+    </div>
+    <div class="nav-footer"><button class="btn" onclick="goTab(1)">← Önerme 1</button><button class="btn btn-blue" onclick="goTab(3)">Önerme 3'e Geç →</button></div>
+  </section>
+
+  <!-- ==================== TAB 3: ÖNERME 3 ==================== -->
+  <section class="panel" id="tab-3">
+    <div class="card">
+      <h2>Önerme 3 — Tek Hedefte Kutu Kapasitesi: \( P(Z, n) \le 3 \cdot 2^{h-2} \)</h2>
+      <p class="lead">Hedef \(n\) <strong>tek sayı</strong> ise son hamlede aynı sayıyı kendisiyle toplayamayız (\(x + x = 2x\) daima çifttir!).</p>
+
+      <div class="proof3">
+        <div class="p3-col">
+          <h4>1. Katlama Elenir</h4>
+          <div style="color:var(--red);font-weight:700;font-size:0.86rem">✕ Tek hedef olamaz!</div>
+          <div style="text-decoration:line-through;color:var(--red);font-weight:800;margin:8px 0">\(2^{h-1} + 2^{h-1} = 2^h\)</div>
+          <div class="blue-box" style="border-color:var(--red);background:#fff;color:var(--red)">\(x + x = 2x\) (ÇİFT)</div>
+          <div class="p3-note">İki eş kule her zaman çift toplam verir.</div>
+        </div>
+        <div class="p3-col">
+          <h4>2. İki Farklı Terim</h4>
+          <div style="display:flex;gap:14px;align-items:flex-end">
+            <div><div style="color:var(--red);font-weight:700;font-size:0.8rem">\(\le 2^{h-1}\)</div><div class="red-box">⋮</div><div class="veq">||</div><div class="blue-box" style="min-width:44px">\(x\)</div></div>
+            <div><div style="color:var(--red);font-weight:700;font-size:0.8rem">\(\le 2^{h-2}\)</div><div class="red-box">·</div><div class="veq">||</div><div class="blue-box" style="min-width:44px">\(y\)</div></div>
+          </div>
+          <div class="p3-note">Farklı iki terimden küçük olanı en geç \((h-2)\). hamledendir.</div>
+        </div>
+        <div class="p3-col">
+          <h4>3. Kulelerin Birleşimi</h4>
+          <div style="color:var(--red);font-weight:700;font-size:0.84rem;margin-bottom:4px">\(2^{h-1} + 2^{h-2} = 3 \cdot 2^{h-2}\)</div>
+          <div style="display:flex;gap:6px;padding:6px;border:1.5px dashed var(--red)">
+            <div class="red-box hl">\(2^{h-1}\)</div><strong style="color:var(--red)">+</strong><div class="red-box hl">\(2^{h-2}\)</div>
+          </div>
+          <div class="veq">||</div>
+          <div class="blue-box">Tek hedef \(n\)</div>
+          <div class="p3-note">\(h=2 \to 3\) kutu, \(h=3 \to 6\) kutu \(\blacksquare\)</div>
+        </div>
+      </div>
+
+      <div class="sim-box">
+        <h3 style="margin-top:0">Canlı Simülasyon: Son Hamleyi Seç ve Parite (Çift/Tek) Testini Gör</h3>
+        <div class="btn-row">
+          <label><strong>Kalan hamle (\(h\)):</strong></label>
+          <select id="o3H" onchange="renderO3Sim('diff')" style="padding:6px 10px;border-radius:6px;border:1px solid var(--border)">
+            <option value="2">h = 2</option>
+            <option value="3" selected>h = 3</option>
+            <option value="4">h = 4</option>
+          </select>
+          <button class="btn btn-red" onclick="renderO3Sim('double')">Son Hamlede Katlama Dene (\(x + x\))</button>
+          <button class="btn btn-blue" onclick="renderO3Sim('diff')">İki Farklı Terim Topla (\(x + y\))</button>
+        </div>
+        <div id="o3SimOut"></div>
+      </div>
+    </div>
+    <div class="nav-footer"><button class="btn" onclick="goTab(2)">← Önerme 2</button><button class="btn btn-blue" onclick="goTab(4)">Önerme 4'e Geç →</button></div>
+  </section>
+
+  <!-- ==================== TAB 4: ÖNERME 4 ==================== -->
+  <section class="panel" id="tab-4">
+    <div class="card">
+      <h2>Önerme 4 — Katlamasız Devamlar (Fibonacci): \( P(Z, n) \le F_{h+2} \)</h2>
+      <p class="lead">Kalan hamlelerin <strong>hiçbirinde</strong> katlama yapılmazsa, her adımda en büyük iki <em>farklı</em> kule birleşir ve kutu sayısı güçlü tümevarımla <strong>Fibonacci dizisini</strong> izler!</p>
+
+      <div class="sim-box">
+        <h3 style="margin-top:0">Canlı Fibonacci Kutu Kulesi Simülasyonu (Katlama Yasak!)</h3>
+        <div class="btn-row">
+          <label><strong>Katlamasız hamle (\(h\)):</strong></label>
+          <input type="range" id="o4Slider" min="0" max="5" value="3" oninput="renderO4Sim()" />
+          <button class="btn btn-blue" onclick="animO4()">Adım Adım Oynat ▶</button>
+        </div>
+        <div id="o4SimOut"></div>
+      </div>
+    </div>
+    <div class="nav-footer"><button class="btn" onclick="goTab(3)">← Önerme 3</button><button class="btn btn-blue" onclick="goTab(5)">Önerme 5'e Geç →</button></div>
+  </section>
+
+  <!-- ==================== TAB 5: ÖNERME 5 ==================== -->
+  <section class="panel" id="tab-5">
+    <div class="card">
+      <h2>Önerme 5 — Ardışık 2 Kuvvetlerinde Kapalı Formül: \( P(Z, n) = m + \nu(t) \)</h2>
+      <p class="lead">\(Z = (1, 2, 4, 8, 16)\) gibi ardışık 2 kuvveti zincirlerinde iki eş küçük kutuyu (\(2^i + 2^i \to 2^{i+1}\)) her birleştirdiğimizde toplam değişmez ama <strong>kutu sayısı 1 azalır</strong>. Birleştirmeler bittiğinde \(16\)'dan küçük her parça en fazla 1 kez kalır (\(t \le 15 < 16\))!</p>
+
+      <div class="sim-box">
+        <h3 style="margin-top:0">Canlı "Eş Kutuları Birleştir" Simülasyonu (2048 Mantığı!)</h3>
+        <p style="font-size:0.88rem;color:var(--muted);margin:0 0 8px">Aşağıda hedef sayı için gereksiz çok parçalı bir başlangıç yığını verilmiştir. <strong>"Birleştir ▶"</strong> butonuna bastıkça sarı vurgulu iki eş küçük kutunun bir üst kutuya dönüşüp toplam parça sayısını nasıl en aza indirdiğini izle!</p>
+        <div class="btn-row">
+          <button class="btn" onclick="initO5(95)">Hedef n = 95</button>
+          <button class="btn" onclick="initO5(91)">Hedef n = 91</button>
+          <button class="btn" onclick="initO5(53)">Hedef n = 53</button>
+          <button class="btn btn-blue" id="btnMergeOne" onclick="mergeStepO5()">Eş İki Kutuyu Birleştir ▶</button>
+          <button class="btn btn-green" onclick="mergeAllO5()">Hepsini Birleştir ⏭</button>
+        </div>
+        <div id="o5Stats" style="font-size:0.9rem;margin:8px 0;font-weight:700"></div>
+        <div class="pile-wrap" id="o5Pile"></div>
+        <div id="o5Status" class="status-bar status-info" style="margin-top:10px"></div>
+      </div>
+    </div>
+    <div class="nav-footer"><button class="btn" onclick="goTab(4)">← Önerme 4</button><button class="btn btn-green" onclick="goTab(0)">Başa Dön (Domino) ↺</button></div>
+  </section>
+</main>
+
+<script>
+function typeset(el) {
+  if (window.MathJax && window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise(el ? [el] : undefined).catch(() => {});
+  }
+}
+function goTab(idx) {
+  document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+  const target = document.getElementById("tab-" + idx);
+  target.classList.add("active");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", Number(b.dataset.tab) === idx));
+  typeset(target);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+document.querySelectorAll(".tab-btn").forEach(b => b.addEventListener("click", () => goTab(Number(b.dataset.tab))));
+
+// ==================== TAB 0: DOMINO SIM ====================
+let domBase = true, domStep = true, domTimer = null;
+function toggleDomino(which) {
+  if (which === "base") domBase = !domBase;
+  else domStep = !domStep;
+  const lb = document.getElementById("lblBase"), ls = document.getElementById("lblStep");
+  lb.className = "toggle-pill " + (domBase ? "on" : "off");
+  ls.className = "toggle-pill " + (domStep ? "on" : "off");
+  document.getElementById("baseIcon").textContent = domBase ? "✓" : "✕";
+  document.getElementById("stepIcon").textContent = domStep ? "✓" : "✕";
+  resetDomino();
+}
+function resetDomino() {
+  if (domTimer) clearInterval(domTimer);
+  const st = document.getElementById("dominoStage");
+  let html = "";
+  for (let i = 0; i <= 7; i++) {
+    const gapCls = (!domStep && i === 2) ? "gap-after" : "";
+    html += `<div class="domino-wrap ${gapCls}"><div class="domino" id="dom-${i}">${i}</div><div class="domino-lbl">h=${i}</div></div>`;
+  }
+  html += `<div style="font-size:1.5rem;font-weight:800;color:var(--blue);margin-bottom:26px">… ∞</div>`;
+  st.innerHTML = html;
+  const msg = document.getElementById("dominoStatus");
+  msg.className = "status-bar status-info";
+  msg.textContent = (!domBase)
+    ? "1. Şart (Temel Adım) kapalı! Başlatınca ilk taş itilmeyecek."
+    : (!domStep ? "2. Şart (Geçiş Adımı) kapalı! h=2 ile h=3 arasında kopukluk var." : "Her iki şart da açık. 'Simülasyonu Başlat'a bas!");
+}
+function runDomino() {
+  resetDomino();
+  const msg = document.getElementById("dominoStatus");
+  if (!domBase) {
+    msg.className = "status-bar status-err";
+    msg.textContent = "✕ HİÇBİR TAŞ DEVRİLMEDİ! Temel adım (h = 0) kanıtlanmazsa tümevarım zinciri hiç başlamaz.";
+    return;
+  }
+  const limit = domStep ? 7 : 2;
+  let cur = 0;
+  domTimer = setInterval(() => {
+    const el = document.getElementById("dom-" + cur);
+    if (el) el.classList.add("fallen");
+    cur++;
+    if (cur > limit) {
+      clearInterval(domTimer);
+      if (domStep) {
+        msg.className = "status-bar status-ok";
+        msg.textContent = "✓ TÜM TAŞLAR SONSUZA KADAR DEVRİLDİ! Temel adım + geçiş adımı = Tüm h ≥ 0 için kesin ispat.";
+      } else {
+        msg.className = "status-bar status-err";
+        msg.textContent = "✕ ZİNCİR h = 2'DE DURDU! k → k + 1 geçişi kopuk olduğu için sonraki taşlar devrilemedi.";
+      }
+    }
+  }, 240);
+}
+
+// ==================== TAB 1: ÖNERME 1 SIM ====================
+let o1Timer = null;
+function renderO1Sim() {
+  const h = Number(document.getElementById("o1Slider").value);
+  let html = `<div style="display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:center;padding:12px 4px">`;
+  for (let j = 0; j <= h; j++) {
+    const cap = Math.pow(2, j);
+    const cols = cap <= 2 ? 1 : (cap === 4 ? 2 : 4);
+    let g = `<div style="display:grid;grid-template-columns:repeat(${cols},22px);gap:3px;margin-bottom:4px">`;
+    for (let c = 0; c < cap; c++) g += `<div style="width:22px;height:13px;border:1.5px solid var(--red);background:${j===h?'var(--red-bg)':'#fff'}"></div>`;
+    g += `</div>`;
+    html += `<div style="display:flex;flex-direction:column;align-items:center">
+      <div style="font-size:0.82rem;font-weight:700;color:var(--red);margin-bottom:4px">\\(2^{${j}}=${cap}\\)</div>
+      ${g}<div class="veq">||</div>
+      <div class="blue-box" style="min-width:52px;height:30px;font-size:0.84rem">${j===0?'Z':'a_'+j}</div>
+    </div>`;
+  }
+  html += `</div><div class="status-bar status-ok">h = ${h} kalan hamlede en fazla \\(K = 2^{${h}} = ${Math.pow(2,h)}\\) kırmızı kutu açılır ⇒ \\(P(Z, n) \\le ${Math.pow(2,h)}\\).</div>`;
+  const out = document.getElementById("o1SimOut");
+  out.innerHTML = html;
+  typeset(out);
+}
+function animO1() {
+  if (o1Timer) clearInterval(o1Timer);
+  const sl = document.getElementById("o1Slider");
+  let v = 0; sl.value = 0; renderO1Sim();
+  o1Timer = setInterval(() => { v++; if (v > 4) { clearInterval(o1Timer); return; } sl.value = v; renderO1Sim(); }, 700);
+}
+
+// ==================== TAB 2: ÖNERME 2 SIM ====================
+function runO2Sim(B1, B2, h) {
+  const full = B1 * Math.pow(2, h);
+  const d1 = (B1 + B2) * Math.pow(2, h - 1);
+  const d2 = 3 * B1 * Math.pow(2, h - 2);
+  const out = document.getElementById("o2SimOut");
+  out.innerHTML = `
+    <div class="proof3">
+      <div class="p3-col" style="border-color:var(--blue)">
+        <h4>Aralıksız Katlama</h4>
+        <div style="font-size:1.3rem;font-weight:800;color:var(--blue)">${full}</div>
+        <div class="p3-note">\\(${Math.pow(2,h)}\\) kutunun hepsi \\(B_1=${B1}\\)<br/>\\(B_1 \\cdot 2^h = ${full}\\)</div>
+      </div>
+      <div class="p3-col" style="border-color:var(--amber);background:#fffbeb">
+        <h4>1. Hamlede Ayrılma (En Büyük!)</h4>
+        <div style="font-size:1.3rem;font-weight:800;color:var(--amber)">${d1}</div>
+        <div class="p3-note">\\(${Math.pow(2,h-1)}\\) çift \\((${B1}+${B2})\\)<br/>\\((B_1+B_2)\\cdot 2^{${h-1}} = ${d1}\\)</div>
+      </div>
+      <div class="p3-col">
+        <h4>2. Hamlede Ayrılma</h4>
+        <div style="font-size:1.3rem;font-weight:800">${d2}</div>
+        <div class="p3-note">\\(3 B_1 \\cdot 2^{${h-2}} = ${d2}\\)<br/>(${d1 >= d2 ? '1. hamle ayrılışı ≥ 2. hamle!' : ''})</div>
+      </div>
+    </div>
+    <div class="status-bar status-info">Ölü bölge: <strong>${d1 + 1} – ${full - 1}</strong> arasındaki hiçbir sayıya ${h} hamlede ulaşılamaz! (Çünkü \\(B_2 = ${B2} \\ge \\frac{B_1}{2} = ${B1/2}\\).)</div>
+  `;
+  typeset(out);
+}
+
+// ==================== TAB 3: ÖNERME 3 SIM ====================
+function renderO3Sim(mode) {
+  const h = Number(document.getElementById("o3H").value);
+  const a = Math.pow(2, h - 1), b = Math.pow(2, h - 2);
+  const out = document.getElementById("o3SimOut");
+  if (mode === "double") {
+    out.innerHTML = `<div class="status-bar status-err">✕ GEÇERSİZ! Son hamlede katlama yaparsan \\(${a} + ${a} = ${a*2}\\) kutu oluşur ama \\(x + x = 2x\\) <strong>DAİMA ÇİFTTİR</strong>. Tek hedef bu daldan üretilemez!</div>`;
+  } else {
+    out.innerHTML = `<div class="status-bar status-ok">✓ GEÇERLİ! İki farklı terim toplandığında en fazla \\(${a}\\) kutu + \\(${b}\\) kutu = <strong>${a + b} kırmızı kutu</strong> (\\(3 \\cdot 2^{${h-2}} = ${a+b}\\)) elde edilir!</div>`;
+  }
+  typeset(out);
+}
+
+// ==================== TAB 4: ÖNERME 4 SIM ====================
+let o4Timer = null;
+function renderO4Sim() {
+  const h = Number(document.getElementById("o4Slider").value);
+  const fibs = [1, 2, 3, 5, 8, 13, 21];
+  let html = `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:center;padding:12px 4px">`;
+  for (let j = 0; j <= h; j++) {
+    const val = fibs[j];
+    const cols = val <= 3 ? 1 : (val <= 8 ? 2 : 3);
+    let g = `<div style="display:grid;grid-template-columns:repeat(${cols},20px);gap:3px;margin-bottom:4px">`;
+    for (let c = 0; c < val; c++) g += `<div style="width:20px;height:12px;border:1.5px solid var(--red);background:${j===h?'var(--red-bg)':'#fff'}"></div>`;
+    g += `</div>`;
+    const eqNote = j >= 2 ? ` (${fibs[j-1]}+${fibs[j-2]})` : "";
+    html += `<div style="display:flex;flex-direction:column;align-items:center">
+      <div style="font-size:0.8rem;font-weight:700;color:var(--red);margin-bottom:4px">\\(F_{${j+2}}=${val}\\)${eqNote}</div>
+      ${g}<div class="veq">||</div>
+      <div class="blue-box" style="min-width:50px;height:30px;font-size:0.82rem">h=${j}</div>
+    </div>`;
+  }
+  html += `</div><div class="status-bar status-ok">Katlamasız h = ${h} hamlede kapasite \\(2^{${h}}=${Math.pow(2,h)}\\) yerine yalnızca \\(F_{${h+2}} = ${fibs[h]}\\) kutudur!</div>`;
+  const out = document.getElementById("o4SimOut");
+  out.innerHTML = html;
+  typeset(out);
+}
+function animO4() {
+  if (o4Timer) clearInterval(o4Timer);
+  const sl = document.getElementById("o4Slider");
+  let v = 0; sl.value = 0; renderO4Sim();
+  o4Timer = setInterval(() => { v++; if (v > 5) { clearInterval(o4Timer); return; } sl.value = v; renderO4Sim(); }, 700);
+}
+
+// ==================== TAB 5: ÖNERME 5 BOX-MERGING SIM ====================
+let o5Target = 95, o5Pile = [], o5Moves = 0;
+function initO5(target) {
+  o5Target = target;
+  o5Moves = 0;
+  // Build an unmerged starting pile summing to target using pieces from {1, 2, 4, 8, 16}
+  o5Pile = [];
+  let rem = target;
+  const max16 = Math.max(0, Math.floor(rem / 16) - 2);
+  for (let i = 0; i < max16; i++) { o5Pile.push(16); rem -= 16; }
+  while (rem >= 8) { o5Pile.push(8); rem -= 8; }
+  while (rem >= 4) { o5Pile.push(4); rem -= 4; }
+  while (rem >= 2) { o5Pile.push(2); rem -= 2; }
+  while (rem >= 1) { o5Pile.push(1); rem -= 1; }
+  // Split one 8 into two 4s and one 4 into two 2s so user sees multiple merges!
+  const i8 = o5Pile.indexOf(8);
+  if (i8 !== -1) { o5Pile.splice(i8, 1, 4, 4); }
+  const i4 = o5Pile.indexOf(4);
+  if (i4 !== -1) { o5Pile.splice(i4, 1, 2, 2); }
+  o5Pile.sort((a, b) => b - a);
+  renderO5();
+}
+function findMergePair() {
+  for (const val of [1, 2, 4, 8]) {
+    const idxs = [];
+    o5Pile.forEach((p, i) => { if (p === val) idxs.push(i); });
+    if (idxs.length >= 2) return [idxs[0], idxs[1], val];
+  }
+  return null;
+}
+function mergeStepO5() {
+  const pair = findMergePair();
+  if (!pair) return;
+  const [i1, i2, val] = pair;
+  o5Pile.splice(i2, 1);
+  o5Pile.splice(i1, 1, val * 2);
+  o5Pile.sort((a, b) => b - a);
+  o5Moves++;
+  renderO5();
+}
+function mergeAllO5() {
+  while (findMergePair()) mergeStepO5();
+}
+function renderO5() {
+  const pair = findMergePair();
+  const sum = o5Pile.reduce((a, b) => a + b, 0);
+  const m = Math.floor(o5Target / 16), t = o5Target % 16;
+  const nu = t.toString(2).split("1").length - 1;
+
+  document.getElementById("o5Stats").innerHTML =
+    `Hedef: <span style="color:var(--blue)">${sum}</span> (sabit!) &nbsp;|&nbsp; Şu anki kutu sayısı: <span style="color:var(--red)">${o5Pile.length}</span> &nbsp;|&nbsp; Yapılan birleştirme: ${o5Moves}`;
+
+  const wrap = document.getElementById("o5Pile");
+  wrap.innerHTML = o5Pile.map((v, idx) => {
+    let cls = "pile-piece";
+    if (pair && (idx === pair[0] || idx === pair[1])) cls += " mergeable";
+    else if (v === 16) cls += " maxp";
+    return `<div class="${cls}">${v}</div>`;
+  }).join("");
+
+  const st = document.getElementById("o5Status");
+  document.getElementById("btnMergeOne").disabled = !pair;
+  if (pair) {
+    st.className = "status-bar status-info";
+    st.innerHTML = `Sıradaki birleştirme: <strong>${pair[2]} + ${pair[2]} → ${pair[2]*2}</strong> (toplam ${sum} değişmez, kutu sayısı 1 azalır!).`;
+  } else {
+    st.className = "status-bar status-ok";
+    st.innerHTML = `✓ BİRLEŞTİRME BİTTİ! 16'dan küçük her parça en fazla 1 kez kaldı (kalan \\(t = ${t}\\), \\(\\nu(${t}) = ${nu}\\)). En az parça sayısı: \\(P(Z, ${o5Target}) = m + \\nu(t) = ${m} + ${nu} = ${m + nu}\\) kutu ■`;
+    typeset(st);
+  }
+}
+
+// Init all tabs
+resetDomino();
+renderO1Sim();
+runO2Sim(16, 8, 3);
+renderO3Sim("diff");
+renderO4Sim();
+initO5(95);
+</script>
+</body>
+</html>
