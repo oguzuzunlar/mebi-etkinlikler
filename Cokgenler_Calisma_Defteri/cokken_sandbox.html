@@ -475,8 +475,8 @@
       <button class="tool-btn" data-tool="pen" title="Kalem — Serbest Çizim (P)">
         <span>✏️</span><small>Kalem</small>
       </button>
-      <button class="tool-btn" data-tool="line" title="Düz Çizgi / Cetvel — Köşelere Yapışır ve Uzunluk Ölçer (L)">
-        <span>📏</span><small>Düz Çizgi</small>
+      <button class="tool-btn" data-tool="line" title="İki Noktaya Tıklayarak veya Sürükleyerek Doğru Parçası Çiz (L)">
+        <span>📏</span><small>Doğru P.</small>
       </button>
       <button class="tool-btn" data-tool="highlighter" title="Fosforlu Vurgulayıcı (H)">
         <span>🖍️</span><small>Vurgula</small>
@@ -584,16 +584,17 @@
           <span>📐 Açı &amp; Alan Katmanları</span>
         </div>
         <div class="toggle-list">
-          <label class="layer-toggle on"><input type="checkbox" id="chkCenterTri" checked> Merkez Üçgenler</label>
+          <label class="layer-toggle"><input type="checkbox" id="chkCenterTri"> Merkez Üçgenler</label>
           <label class="layer-toggle"><input type="checkbox" id="chkVertexTri"> $(n-2)$ Üçgenleme</label>
-          <label class="layer-toggle on"><input type="checkbox" id="chkApothem" checked> Apotem ($h$)</label>
-          <label class="layer-toggle on"><input type="checkbox" id="chkAngles" checked> İç Açılar</label>
+          <label class="layer-toggle"><input type="checkbox" id="chkApothem"> Apotem ($h$)</label>
+          <label class="layer-toggle"><input type="checkbox" id="chkAngles"> İç Açılar</label>
           <label class="layer-toggle"><input type="checkbox" id="chkExtAngles"> Dış Açılar</label>
           <label class="layer-toggle"><input type="checkbox" id="chkAllDiag"> Tüm Köşegenler</label>
           <label class="layer-toggle"><input type="checkbox" id="chkCircum"> Çevrel Çember</label>
           <label class="layer-toggle"><input type="checkbox" id="chkIncircle"> İç Teğet Çember</label>
-          <label class="layer-toggle on"><input type="checkbox" id="chkEdgeLen" checked> Kenar Uzunluğu</label>
-          <label class="layer-toggle"><input type="checkbox" id="chkSymmetry"> Simetri Ekseni</label>
+          <label class="layer-toggle"><input type="checkbox" id="chkEdgeLen"> Kenar Uzunluğu</label>
+          <label class="layer-toggle"><input type="checkbox" id="chkSymmetry"> Ana Simetri Eks.</label>
+          <label class="layer-toggle" style="grid-column: span 2;"><input type="checkbox" id="chkAllSymmetry"> Tüm Simetri Eksenleri ($n$ Adet)</label>
         </div>
       </section>
 
@@ -670,20 +671,23 @@
         showGrid: true,
         snapToGrid: true,
         layers: {
-          centerTri: true,
+          centerTri: false,
           vertexTri: false,
-          apothem: true,
-          angles: true,
+          apothem: false,
+          angles: false,
           extAngles: false,
           allDiag: false,
           circum: false,
           incircle: false,
-          edgeLen: true,
-          symmetry: false
+          edgeLen: false,
+          symmetry: false,
+          allSymmetry: false
         },
         // Drawing objects: { type: 'pen'|'highlighter'|'line'|'circle', color, width, points/x1,y1,x2,y2 }
         drawings: [],
         activeStroke: null,
+        pendingLineStart: null,
+        hoverSnap: null,
         draggingVertex: -1,
         hoverVertex: -1,
         mousePos: { x: 0, y: 0 }
@@ -820,12 +824,19 @@
       }
 
       function snapPoint(x, y) {
-        // First snap to any polygon vertex or center within 14px
+        // First snap to any polygon vertex, edge midpoint, or center
         const pts = state.vertices;
         const c = polygonCentroid(pts);
         for (let i = 0; i < pts.length; i++) {
           if (Math.hypot(x - pts[i].x, y - pts[i].y) < 14) {
             return { x: pts[i].x, y: pts[i].y, snappedTo: 'vertex' };
+          }
+        }
+        for (let i = 0; i < pts.length; i++) {
+          const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+          const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+          if (Math.hypot(x - mx, y - my) < 11) {
+            return { x: mx, y: my, snappedTo: 'midpoint' };
           }
         }
         if (Math.hypot(x - c.x, y - c.y) < 14) {
@@ -961,19 +972,54 @@
           ctx.restore();
         }
 
-        // 6. Symmetry axis
-        if (state.layers.symmetry && state.isRegular) {
+        // 6. Symmetry axes (Primary or All n axes)
+        if ((state.layers.symmetry || state.layers.allSymmetry) && state.isRegular) {
           ctx.save();
-          const pTop = pts[0];
-          const dx = pTop.x - center.x;
-          const dy = pTop.y - center.y;
-          ctx.beginPath();
-          ctx.moveTo(center.x - dx * 1.25, center.y - dy * 1.25);
-          ctx.lineTo(center.x + dx * 1.25, center.y + dy * 1.25);
-          ctx.strokeStyle = '#ec4899';
-          ctx.lineWidth = 1.8;
-          ctx.setLineDash([7, 5]);
-          ctx.stroke();
+          if (state.layers.allSymmetry) {
+            const count = n % 2 === 0 ? n / 2 : n;
+            // Vertex-based axes
+            ctx.strokeStyle = 'rgba(236, 72, 153, 0.78)';
+            ctx.lineWidth = 1.6;
+            ctx.setLineDash([6, 4]);
+            for (let i = 0; i < count; i++) {
+              const p = pts[i];
+              const dx = p.x - center.x;
+              const dy = p.y - center.y;
+              ctx.beginPath();
+              ctx.moveTo(center.x - dx * 1.22, center.y - dy * 1.22);
+              ctx.lineTo(center.x + dx * 1.22, center.y + dy * 1.22);
+              ctx.stroke();
+            }
+            // For even n, also draw n/2 midpoint-to-midpoint axes
+            if (n % 2 === 0) {
+              ctx.strokeStyle = 'rgba(244, 114, 182, 0.65)';
+              ctx.lineWidth = 1.5;
+              ctx.setLineDash([4, 4]);
+              for (let i = 0; i < n / 2; i++) {
+                const p1 = pts[i];
+                const p2 = pts[(i + 1) % n];
+                const mx = (p1.x + p2.x) / 2;
+                const my = (p1.y + p2.y) / 2;
+                const dx = mx - center.x;
+                const dy = my - center.y;
+                ctx.beginPath();
+                ctx.moveTo(center.x - dx * 1.32, center.y - dy * 1.32);
+                ctx.lineTo(center.x + dx * 1.32, center.y + dy * 1.32);
+                ctx.stroke();
+              }
+            }
+          } else if (state.layers.symmetry) {
+            const pTop = pts[0];
+            const dx = pTop.x - center.x;
+            const dy = pTop.y - center.y;
+            ctx.beginPath();
+            ctx.moveTo(center.x - dx * 1.25, center.y - dy * 1.25);
+            ctx.lineTo(center.x + dx * 1.25, center.y + dy * 1.25);
+            ctx.strokeStyle = '#ec4899';
+            ctx.lineWidth = 1.9;
+            ctx.setLineDash([7, 5]);
+            ctx.stroke();
+          }
           ctx.restore();
         }
 
@@ -1117,18 +1163,21 @@
           }
         }
 
-        // 11. Center dot & Vertices
-        ctx.save();
-        ctx.beginPath();
-        ctx.arc(center.x, center.y, 3.8, 0, Math.PI * 2);
-        ctx.fillStyle = '#f59e0b';
-        ctx.fill();
-        ctx.font = '700 11px "Outfit", sans-serif';
-        ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'top';
-        ctx.fillText('O', center.x - 6, center.y + 5);
-        ctx.restore();
+        // 11. Center dot (only when center-related layer is active) & Vertices
+        const showCenter = state.layers.centerTri || state.layers.apothem || state.layers.circum || state.layers.incircle || state.layers.symmetry || state.layers.allSymmetry;
+        if (showCenter) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(center.x, center.y, 3.8, 0, Math.PI * 2);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fill();
+          ctx.font = '700 11px "Outfit", sans-serif';
+          ctx.fillStyle = isDark ? '#fbbf24' : '#b45309';
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'top';
+          ctx.fillText('O', center.x - 6, center.y + 5);
+          ctx.restore();
+        }
 
         pts.forEach((p, i) => {
           const isHover = i === state.hoverVertex || i === state.draggingVertex;
@@ -1153,8 +1202,41 @@
           ctx.restore();
         });
 
-        // 12. User Drawings Layer (Pen, Line, Highlighter, Circle)
+        // 12. User Drawings Layer (Pen, Line, Highlighter, Circle) + 2-Click Segment Preview
         drawAllUserStrokes(isDark);
+
+        // Snap indicator ring & pending 2-click first-point marker
+        if ((state.tool === 'line' || state.tool === 'circle') && state.hoverSnap && state.hoverSnap.snappedTo && state.hoverSnap.snappedTo !== 'grid') {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(state.hoverSnap.x, state.hoverSnap.y, 9, 0, Math.PI * 2);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (state.tool === 'line' && state.pendingLineStart) {
+          const p1 = state.pendingLineStart;
+          const p2 = state.hoverSnap || state.mousePos;
+          ctx.save();
+          // Live preview segment
+          drawSingleStroke({
+            type: 'line',
+            color: state.color,
+            width: state.strokeWidth,
+            x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y
+          }, isDark);
+          // Highlight start anchor dot
+          ctx.beginPath();
+          ctx.arc(p1.x, p1.y, 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#f59e0b';
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
       function drawGrid(isDark) {
@@ -1360,10 +1442,36 @@
             width: state.strokeWidth,
             points: [pt]
           };
-        } else if (state.tool === 'line' || state.tool === 'circle') {
+        } else if (state.tool === 'line') {
+          const sp = snapPoint(pt.x, pt.y);
+          if (state.pendingLineStart) {
+            // Second click completes the segment!
+            const p1 = state.pendingLineStart;
+            if (Math.hypot(sp.x - p1.x, sp.y - p1.y) > 4) {
+              state.drawings.push({
+                type: 'line',
+                color: state.color,
+                width: state.strokeWidth,
+                x1: p1.x, y1: p1.y, x2: sp.x, y2: sp.y
+              });
+            }
+            state.pendingLineStart = null;
+            state.activeStroke = null;
+            isPointerDown = false;
+            statusHint.textContent = toolHints.line;
+          } else {
+            // First click: start either a drag-line or a 2-click segment
+            state.activeStroke = {
+              type: 'line',
+              color: state.color,
+              width: state.strokeWidth,
+              x1: sp.x, y1: sp.y, x2: sp.x, y2: sp.y
+            };
+          }
+        } else if (state.tool === 'circle') {
           const sp = snapPoint(pt.x, pt.y);
           state.activeStroke = {
-            type: state.tool,
+            type: 'circle',
             color: state.color,
             width: state.strokeWidth,
             x1: sp.x, y1: sp.y, x2: sp.x, y2: sp.y
@@ -1389,6 +1497,9 @@
               canvas.style.cursor = hitIdx !== -1 ? 'grab' : 'default';
               render();
             }
+          } else if (state.tool === 'line' || state.tool === 'circle') {
+            state.hoverSnap = snapPoint(pt.x, pt.y);
+            render();
           }
           return;
         }
@@ -1409,6 +1520,7 @@
           render();
         } else if (state.activeStroke && (state.tool === 'line' || state.tool === 'circle')) {
           const sp = snapPoint(pt.x, pt.y);
+          state.hoverSnap = sp;
           state.activeStroke.x2 = sp.x;
           state.activeStroke.y2 = sp.y;
           render();
@@ -1434,8 +1546,22 @@
         }
 
         if (state.activeStroke) {
-          state.drawings.push(state.activeStroke);
-          state.activeStroke = null;
+          if (state.activeStroke.type === 'line') {
+            const dLen = Math.hypot(state.activeStroke.x2 - state.activeStroke.x1, state.activeStroke.y2 - state.activeStroke.y1);
+            if (dLen < 8) {
+              // Treated as first click of 2-click segment mode!
+              state.pendingLineStart = { x: state.activeStroke.x1, y: state.activeStroke.y1 };
+              state.activeStroke = null;
+              statusHint.textContent = '📏 1. nokta seçildi — Doğru parçasını tamamlamak için 2. noktaya tıklayın (İptal: Esc).';
+            } else {
+              // Completed via drag
+              state.drawings.push(state.activeStroke);
+              state.activeStroke = null;
+            }
+          } else {
+            state.drawings.push(state.activeStroke);
+            state.activeStroke = null;
+          }
           render();
         }
         isPointerDown = false;
@@ -1447,19 +1573,23 @@
       const toolHints = {
         select: '🖐️ Taşı Modu: Köşeleri sürükleyerek çokgeni deforme edin veya üçgen bölgelere tıklayarak taralı alan oranını keşfedin.',
         pen: '✏️ Kalem Modu: Tahta üzerinde serbest çizim ve not alma.',
-        line: '📏 Düz Çizgi (Cetvel): İki nokta arasında düz çizgi çizin; köşelere otomatik yapışır ve uzunluğu br cinsinden ölçer.',
+        line: '📏 Doğru Parçası: İki noktaya sırayla tıklayın (veya sürükleyin). Köşelere, orta noktalara ve merkeze otomatik yapışır.',
         highlighter: '🖍️ Vurgulayıcı: Yarı saydam fosforlu kalem ile önemli kenar/açıları vurgulayın.',
         circle: '⭕ Çember Aracı: Merkezden dışa sürükleyerek yarıçap ölçülü yardımcı çember çizin.',
-        eraser: '🧹 Silgi Modu: Sürükleyerek çizdiğiniz kalem, düz çizgi veya çemberleri silin.'
+        eraser: '🧹 Silgi Modu: Sürükleyerek çizdiğiniz kalem, doğru parçası veya çemberleri silin.'
       };
 
       function selectTool(toolName) {
         state.tool = toolName;
+        state.pendingLineStart = null;
+        state.activeStroke = null;
+        state.hoverSnap = null;
         document.querySelectorAll('.tool-btn[data-tool]').forEach(b => {
           b.classList.toggle('active', b.dataset.tool === toolName);
         });
         canvas.style.cursor = toolName === 'select' ? 'default' : 'crosshair';
         statusHint.textContent = toolHints[toolName] || '';
+        render();
       }
 
       document.querySelectorAll('.tool-btn[data-tool]').forEach(btn => {
@@ -1491,7 +1621,11 @@
 
       // Keyboard shortcuts
       window.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        if (e.key === 'Escape' && state.pendingLineStart) {
+          state.pendingLineStart = null;
+          statusHint.textContent = toolHints[state.tool] || '';
+          render();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
           e.preventDefault();
           state.drawings.pop();
           render();
@@ -1570,7 +1704,8 @@
         chkCircum: 'circum',
         chkIncircle: 'incircle',
         chkEdgeLen: 'edgeLen',
-        chkSymmetry: 'symmetry'
+        chkSymmetry: 'symmetry',
+        chkAllSymmetry: 'allSymmetry'
       };
 
       function syncLayerCheckboxes() {
@@ -1606,21 +1741,21 @@
           state.drawings = [];
           state.shadedSlices.clear();
           if (p === 'hex6') {
-            state.layers = { centerTri: true, vertexTri: false, apothem: true, angles: true, extAngles: false, allDiag: false, circum: false, incircle: false, edgeLen: true, symmetry: false };
+            state.layers = { centerTri: true, vertexTri: false, apothem: true, angles: true, extAngles: false, allDiag: false, circum: false, incircle: false, edgeLen: true, symmetry: false, allSymmetry: false };
             setN(6);
             state.shadedSlices.add(0);
             state.shadedSlices.add(3);
           } else if (p === 'triangulate') {
-            state.layers = { centerTri: false, vertexTri: true, apothem: false, angles: true, extAngles: false, allDiag: false, circum: false, incircle: false, edgeLen: false, symmetry: false };
+            state.layers = { centerTri: false, vertexTri: true, apothem: false, angles: true, extAngles: false, allDiag: false, circum: false, incircle: false, edgeLen: false, symmetry: false, allSymmetry: false };
             setN(7);
             state.shadedSlices.add(0);
           } else if (p === 'octRatio') {
-            state.layers = { centerTri: true, vertexTri: false, apothem: true, angles: false, extAngles: true, allDiag: false, circum: false, incircle: false, edgeLen: true, symmetry: true };
+            state.layers = { centerTri: true, vertexTri: false, apothem: true, angles: false, extAngles: true, allDiag: false, circum: false, incircle: false, edgeLen: true, symmetry: true, allSymmetry: false };
             setN(8);
             state.shadedSlices.add(0);
             state.shadedSlices.add(1);
           } else if (p === 'circum12') {
-            state.layers = { centerTri: true, vertexTri: false, apothem: false, angles: false, extAngles: false, allDiag: false, circum: true, incircle: false, edgeLen: false, symmetry: false };
+            state.layers = { centerTri: true, vertexTri: false, apothem: false, angles: false, extAngles: false, allDiag: false, circum: true, incircle: false, edgeLen: false, symmetry: false, allSymmetry: false };
             setN(12);
             state.shadedSlices.add(0);
           }
