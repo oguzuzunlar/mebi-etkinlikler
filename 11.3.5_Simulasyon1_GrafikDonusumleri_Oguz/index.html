@@ -14,12 +14,9 @@
   <header id="material-header">
     <div class="header-title-wrap">
       <h1 class="material-title">Logaritmik Fonksiyonların Grafik Dönüşümleri</h1>
-      <span class="material-subtitle">GeoGebra Benzeri Etkileşimli Grafik Motoru · Nitel Özellik Keşif Ortamı</span>
+      <span class="material-subtitle">Logaritmik Referans Fonksiyondan Türetilen Fonksiyonlar ve Nitel Özellikleri</span>
     </div>
     <div class="top-floating-actions">
-      <button type="button" class="pill-toggle-btn" id="btnFocusCanvas" title="Sol ve sağ panelleri gizleyerek grafiği tam ekrana yay">
-        ◫ Panelleri Gizle
-      </button>
       <button type="button" class="icon-circle-btn" id="btnHelp" title="Yönerge" aria-label="Yönergeyi aç">?</button>
       <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
       <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Tema değiştir">🌙</button>
@@ -28,22 +25,22 @@
   </header>
 
   <main class="workspace-3col">
-    <!-- 1. SÜTUN (SOL): Parametre Kontrolleri ve Dönüşüm Özeti -->
-    <aside class="side-col" id="leftPanel" aria-label="Parametre kontrolleri">
+    <!-- 1. SÜTUN (SOL): Sürgü Kontrolleri ve Dönüşüm Özeti -->
+    <aside class="side-col" id="leftPanel" aria-label="Sürgü kontrolleri">
       <div class="col-scroll">
         <div class="section-head">
-          <span>Parametreler</span>
-          <span class="section-hint">f → g dönüşümü</span>
+          <span>Sürgüler (a, k, m, r, s)</span>
+          <button type="button" class="panel-icon-btn" id="btnHideLeft" title="Sol paneli gizle" aria-label="Sol paneli gizle">◀</button>
         </div>
         <div id="ctrlStrip"></div>
         <div class="transform-box" id="transformDesc" aria-live="polite"></div>
       </div>
       <div class="col-footer">
-        <button type="button" class="btn-secondary" id="btnReset">Parametreleri Sıfırla</button>
+        <button type="button" class="btn-secondary" id="btnReset">Sürgüleri Sıfırla</button>
       </div>
     </aside>
 
-    <!-- 2. SÜTUN (ORTA): Etkileşimli Grafik Motoru (Pan, Zoom, Etkileşimli Katmanlar) -->
+    <!-- 2. SÜTUN (ORTA): Etkileşimli Grafik Alanı -->
     <section class="stage-col" id="centerStage" aria-label="Etkileşimli grafik ekranı">
       <div class="stage-bar">
         <div class="formula-banner" id="formulaLive" aria-live="polite"></div>
@@ -53,11 +50,14 @@
       <div class="canvas-stage" id="canvasStage">
         <canvas id="graphCanvas" aria-label="Logaritmik fonksiyon etkileşimli koordinat düzlemi"></canvas>
 
+        <button type="button" class="edge-restore-btn" id="btnShowLeft" title="Sürgü panelini göster" aria-label="Sürgü panelini göster">▶</button>
+        <button type="button" class="edge-restore-btn" id="btnShowRight" title="Nitel özellikler panelini göster" aria-label="Nitel özellikler panelini göster">◀</button>
+
         <div class="float-legend" aria-label="Grafik açıklaması">
           <span class="leg-item"><span class="leg-line ref"></span> y = f(x) = log<sub>a</sub>(x)</span>
           <span class="leg-item"><span class="leg-line tr"></span> y = g(x)</span>
-          <span class="leg-item"><span class="leg-line asym"></span> Sınır doğrusu</span>
-          <span class="leg-item"><span class="leg-dot"></span> Sıfır</span>
+          <span class="leg-item"><span class="leg-line asym"></span> x = −r/m doğrusu</span>
+          <span class="leg-item"><span class="leg-dot"></span> Sıfırı</span>
         </div>
 
         <div class="float-zoom" aria-label="Grafik görünüm kontrolleri">
@@ -87,9 +87,9 @@
         <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Tema değiştir" aria-label="Tema değiştir">🌙</button>
       </div>
       <ul class="modal-list">
-        <li><strong>Sol sütundan</strong> <strong>a, k, m, r, s</strong> parametrelerini değiştirerek <strong>g(x) = k · log<sub>a</sub>(mx + r) + s</strong> fonksiyonunun grafiğindeki dönüşümleri inceleyiniz.</li>
-        <li><strong>Orta grafik ekranını</strong> fare ile sürükleyip kaydırabilir, fare tekerleği veya sağ alttaki <strong>+ / −</strong> düğmeleriyle yakınlaştırabilirsiniz. Üstteki <strong>◫ Panelleri Gizle</strong> düğmesi grafiği tüm ekrana yayar.</li>
-        <li><strong>Sağ sütundaki her bir nitel özellik kartına tıklayarak</strong> (Tanım Kümesi, Görüntü Kümesi, Artanlık-Azalanlık, Sıfır ve İşaret, Bire Birlik / Örtenlik, Teklik-Çiftlik) o özelliğin grafik üzerindeki etkileşimli gösterimini açabilirsiniz.</li>
+        <li><strong>Sol sütundaki</strong> <strong>a, k, m, r ve s sürgülerini</strong> değiştirerek <strong>g(x) = k · log<sub>a</sub>(mx + r) + s</strong> logaritmik fonksiyonunun grafiğindeki dönüşümleri inceleyiniz.</li>
+        <li><strong>Orta grafik ekranını</strong> fare ile sürükleyip kaydırabilir, fare tekerleği veya sağ alttaki <strong>+ / −</strong> düğmeleriyle yakınlaştırabilirsiniz. Sol ve sağ panellerin üzerindeki <strong>◀ / ▶</strong> simgeleriyle panelleri ayrı ayrı gizleyip grafiği genişletebilirsiniz.</li>
+        <li><strong>Sağ sütundaki her bir nitel özellik kartına tıklayarak</strong> (Tanım Kümesi, Görüntü Kümesi, Artanlık-Azalanlık, Sıfırı ve İşareti, Bire Birlik / Örtenlik, Teklik-Çiftlik) o özelliğin grafik üzerindeki gösterimini açabilirsiniz.</li>
         <li>Alt bölümdeki <strong>Sayısal Doğrulama</strong> maddelerini grafikten yararlanarak tamamlayınız.</li>
       </ul>
       <div class="modal-actions">

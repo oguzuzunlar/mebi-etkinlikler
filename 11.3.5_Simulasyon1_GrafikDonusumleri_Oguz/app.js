@@ -4,7 +4,8 @@
   const st = {
     sound: true,
     theme: "light",
-    canvasFocus: false,
+    hideLeft: false,
+    hideRight: false,
     started: false,
     // g(x) = k * log_a(m*x + r) + s
     a: 2,
@@ -65,7 +66,6 @@
   const overlayHud = document.getElementById("overlayHud");
   const introModal = document.getElementById("introModal");
   const doneModal = document.getElementById("doneModal");
-  const btnFocusCanvas = document.getElementById("btnFocusCanvas");
 
   function typeset(el) {
     if (window.MathJax && window.MathJax.typesetPromise) {
@@ -559,35 +559,36 @@
     let ctrlHtml = "";
 
     if (st.activeProp === "domain") {
-      title = "En Geniş Tanım Kümesi Etkileşimi";
+      title = "Tanım Kümesi İncelemesi";
+      const side = st.m > 0 ? "sağında" : "solunda";
       const ineq = st.m > 0 ? `x > ${boundStr}` : `x < ${boundStr}`;
-      body = `Logaritmanın içi pozitif olmalıdır (mx + r > 0 ⇒ <strong>${ineq}</strong>). Yeşil bölge tanımlı, kırmızı taralı bölge tanımsızdır.`;
+      body = `Fonksiyonun tanımlı olması için mx + r > 0 (<strong>${ineq}</strong>) olmalıdır. Grafik <strong>x = ${boundStr}</strong> doğrusunun ${side} tanımlıdır.`;
     } else if (st.activeProp === "range") {
-      title = "Görüntü Kümesi (ℝ) Etkileşimi";
+      title = "Görüntü Kümesi (ℝ) İncelemesi";
       const px = getAsymX() + dir * st.rangeOffset;
       const py = evalG(px);
-      body = `Nokta P(${fmt(px)}, ${fmt(py)}) → y ekseni izdüşümü <strong>${fmt(py)}</strong>. Eğri y eksenindeki tüm gerçek sayıları alır.`;
+      body = `P(${fmt(px)}, ${fmt(py)}) noktasının y eksenindeki görüntüsü <strong>${fmt(py)}</strong> olur. g fonksiyonu tüm gerçek sayı değerlerini alır.`;
       ctrlHtml = `<div class="hud-ctrl"><label>Noktayı kaydır: <input type="range" id="hudRangeSlider" min="0.1" max="6" step="0.1" value="${st.rangeOffset}"></label></div>`;
     } else if (st.activeProp === "mono") {
-      title = `Artanlık-Azalanlık Etkileşimi (${inc ? "Artan" : "Azalan"})`;
+      title = `Artanlık-Azalanlık İncelemesi (${inc ? "Artan" : "Azalan"})`;
       const baseX = getAsymX() + dir * st.monoOffset;
       const otherX = getAsymX() + dir * (st.monoOffset + st.monoDx);
       const x1 = Math.min(baseX, otherX), x2 = Math.max(baseX, otherX);
       const y1 = evalG(x1), y2 = evalG(x2);
       const cmp = y2 > y1 ? "<" : ">";
-      body = `x₁ = ${fmt(x1)} < x₂ = ${fmt(x2)} iken g(x₁) = ${fmt(y1)} <strong>${cmp}</strong> g(x₂) = ${fmt(y2)} olduğundan <strong>${inc ? "artan" : "azalan"}</strong> fonksiyondur.`;
+      body = `x₁ = ${fmt(x1)} < x₂ = ${fmt(x2)} iken g(x₁) = ${fmt(y1)} <strong>${cmp}</strong> g(x₂) = ${fmt(y2)} olduğundan g fonksiyonu <strong>${inc ? "artan" : "azalan"}</strong>dır.`;
       ctrlHtml = `<div class="hud-ctrl"><label>Başlangıç: <input type="range" id="hudMonoOff" min="0.2" max="4" step="0.2" value="${st.monoOffset}"></label><label>Aralık (Δx): <input type="range" id="hudMonoDx" min="0.5" max="4" step="0.5" value="${st.monoDx}"></label></div>`;
     } else if (st.activeProp === "zero") {
-      title = "Fonksiyonun Sıfırı ve İşaret İncelemesi";
+      title = "Fonksiyonun Sıfırı ve İşareti";
       const posRange = inc ? `(${fmt(zeroX)}, ∞)` : (st.m > 0 ? `(${boundStr}, ${fmt(zeroX)})` : `(−∞, ${fmt(zeroX)})`);
-      body = `Grafik x eksenini <strong>x = ${fmt(zeroX)}</strong> noktasında keser (sıfırı). Yeşil üst bölge g(x) > 0, alt bölge g(x) < 0 aralığıdır (pozitif aralık: ${posRange}).`;
+      body = `g(x) = 0 eşitliğini sağlayan <strong>x = ${fmt(zeroX)}</strong> değeri fonksiyonun sıfırıdır. Üst bölge pozitif (+), alt bölge negatif (−) değerlidir (pozitif aralık: ${posRange}).`;
     } else if (st.activeProp === "bijective") {
-      title = "Yatay Doğru Testi (Bire Birlik ve Örtenlik)";
-      body = `<strong>y = ${fmt(st.hlineY)}</strong> yatay doğrusunu sürükleyiniz. Her c ∈ ℝ için grafikle <strong>yalnızca 1 kesişim</strong> olduğundan bire bir ve örtendir.`;
-      ctrlHtml = `<div class="hud-ctrl"><label>y = c seviyesi: <input type="range" id="hudHline" min="-4" max="5" step="0.1" value="${st.hlineY}"></label></div>`;
+      title = "Bire Birlik ve Örtenlik İncelemesi";
+      body = `<strong>y = ${fmt(st.hlineY)}</strong> doğrusunu yukarı-aşağı sürükleyiniz. Her y değeri için tanım kümesinde yalnızca 1 x değeri bulunduğundan g <strong>bire bir ve örten</strong>dir.`;
+      ctrlHtml = `<div class="hud-ctrl"><label>y değeri: <input type="range" id="hudHline" min="-4" max="5" step="0.1" value="${st.hlineY}"></label></div>`;
     } else if (st.activeProp === "parity") {
-      title = "Teklik-Çiftlik Simetri Testi";
-      body = `Mor kesikli <strong>g(−x)</strong> (y eksenine simetri) ve camgöbeği <strong>−g(−x)</strong> (orijine simetri) eğrileri g(x) ile çakışmadığından <strong>ne tek ne çift</strong>tir.`;
+      title = "Teklik-Çiftlik İncelemesi";
+      body = `Mor kesikli <strong>g(−x)</strong> (y eksenine göre yansıma) ve camgöbeği <strong>−g(−x)</strong> (orijine göre yansıma) grafikleri g ile çakışmadığından g <strong>tek veya çift fonksiyon değildir</strong>.`;
     }
 
     overlayHud.innerHTML = `
@@ -630,31 +631,31 @@
 
     ctrlStrip.innerHTML = `
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">Taban (a)</span><span class="ctrl-sub">a &gt; 0, a ≠ 1</span></div>
+        <div class="ctrl-top"><span class="ctrl-label">a sürgüsü (taban)</span><span class="ctrl-sub">a &gt; 0, a ≠ 1</span></div>
         <div class="chip-row">
           <button type="button" class="chip-btn ${st.a === 2 ? "active" : ""}" data-a="2">2</button>
           <button type="button" class="chip-btn ${st.a === 0.5 ? "active" : ""}" data-a="0.5">1/2</button>
         </div>
       </div>
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">Dikey Çarpan (k)</span><span class="ctrl-sub">k ≠ 0</span></div>
+        <div class="ctrl-top"><span class="ctrl-label">k sürgüsü (dikey)</span><span class="ctrl-sub">k ≠ 0</span></div>
         <div class="chip-row">
           ${[-2, -1, 1, 2].map(v => `<button type="button" class="chip-btn ${st.k === v ? "active" : ""}" data-k="${v}">${fmt(v)}</button>`).join("")}
         </div>
       </div>
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">Yatay Çarpan (m)</span><span class="ctrl-sub">m ≠ 0</span></div>
+        <div class="ctrl-top"><span class="ctrl-label">m sürgüsü (yatay)</span><span class="ctrl-sub">m ≠ 0</span></div>
         <div class="chip-row">
           ${[-2, -1, 1, 2].map(v => `<button type="button" class="chip-btn ${st.m === v ? "active" : ""}" data-m="${v}">${fmt(v)}</button>`).join("")}
         </div>
       </div>
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">Yatay Kaydırma (r)</span><span class="ctrl-val">${fmt(st.r)}</span></div>
-        <input type="range" id="rr" min="-4" max="4" step="1" value="${st.r}" aria-label="r parametresi">
+        <div class="ctrl-top"><span class="ctrl-label">r sürgüsü (x öteleme)</span><span class="ctrl-val">${fmt(st.r)}</span></div>
+        <input type="range" id="rr" min="-4" max="4" step="1" value="${st.r}" aria-label="r sürgüsü">
       </div>
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">Dikey Öteleme (s)</span><span class="ctrl-val">${fmt(st.s)}</span></div>
-        <input type="range" id="rs" min="-3" max="3" step="1" value="${st.s}" aria-label="s parametresi">
+        <div class="ctrl-top"><span class="ctrl-label">s sürgüsü (y öteleme)</span><span class="ctrl-val">${fmt(st.s)}</span></div>
+        <input type="range" id="rs" min="-3" max="3" step="1" value="${st.s}" aria-label="s sürgüsü">
       </div>
     `;
 
@@ -684,7 +685,7 @@
     taskHost.innerHTML = `
       <div class="section-head">
         <span>Nitel Özellikler</span>
-        <span class="section-hint">Grafikte görmek için tıklayınız</span>
+        <button type="button" class="panel-icon-btn" id="btnHideRight" title="Sağ paneli gizle" aria-label="Sağ paneli gizle">▶</button>
       </div>
       <div class="prop-grid">
         ${props.map(p => `
@@ -714,6 +715,9 @@
     `;
     typeset(taskHost);
 
+    const hideRightBtn = document.getElementById("btnHideRight");
+    if (hideRightBtn) hideRightBtn.onclick = () => setPanelHidden("right", true);
+
     taskHost.querySelectorAll("[data-prop]").forEach(btn => {
       btn.onclick = () => {
         clkSfx();
@@ -739,7 +743,7 @@
           errSfx();
           st.qState[i] = "err";
           document.getElementById("row" + i).className = "num-row err";
-          document.getElementById("fb").innerHTML = `<div class="feedback-box err">Sol panelden parametreleri ayarlayıp grafikten yeniden kontrol ediniz.</div>`;
+          document.getElementById("fb").innerHTML = `<div class="feedback-box err">Sol sütundaki sürgüleri ilgili fonksiyon değerlerine ayarlayıp grafikten yeniden kontrol ediniz.</div>`;
         }
       };
       taskHost.querySelector(`[data-chk="${i}"]`).onclick = check;
@@ -826,15 +830,22 @@
   document.getElementById("btnZoomOut").onclick = () => { clkSfx(); st.scale = Math.max(16, st.scale / 1.25); drawGraph(); };
   document.getElementById("btnZoomReset").onclick = () => { clkSfx(); st.cx = 1.5; st.cy = 0.5; st.scale = 46; drawGraph(); };
 
-  // ── Panelleri Gizle / Tam Grafik Sahnesi ───────────────────────
-  btnFocusCanvas.onclick = () => {
+  // ── Sol ve Sağ Panelleri Ayrı Ayrı Gizleme / Gösterme ──────────
+  function setPanelHidden(side, hidden) {
     clkSfx();
-    st.canvasFocus = !st.canvasFocus;
-    document.body.classList.toggle("canvas-focus", st.canvasFocus);
-    btnFocusCanvas.classList.toggle("active", st.canvasFocus);
-    btnFocusCanvas.textContent = st.canvasFocus ? "◫ Panelleri Göster" : "◫ Panelleri Gizle";
+    if (side === "left") {
+      st.hideLeft = hidden;
+      document.body.classList.toggle("hide-left", st.hideLeft);
+    } else {
+      st.hideRight = hidden;
+      document.body.classList.toggle("hide-right", st.hideRight);
+    }
     requestAnimationFrame(resizeCanvas);
-  };
+  }
+
+  document.getElementById("btnHideLeft").onclick = () => setPanelHidden("left", true);
+  document.getElementById("btnShowLeft").onclick = () => setPanelHidden("left", false);
+  document.getElementById("btnShowRight").onclick = () => setPanelHidden("right", false);
 
   function toggleTheme() {
     st.theme = st.theme === "light" ? "dark" : "light";
