@@ -61,8 +61,6 @@
   const canvasStage = document.getElementById("canvasStage");
   const formulaLive = document.getElementById("formulaLive");
   const stageRefRule = document.getElementById("stageRefRule");
-  const panelRefRule = document.getElementById("panelRefRule");
-  const panelLiveRule = document.getElementById("panelLiveRule");
   const ctrlStrip = document.getElementById("ctrlStrip");
   const transformDesc = document.getElementById("transformDesc");
   const taskHost = document.getElementById("taskHost");
@@ -819,8 +817,6 @@
 
     stageRefRule.innerHTML = `Referans: f(x) = ${refSub}`;
     formulaLive.innerHTML = liveGHtml;
-    panelRefRule.innerHTML = `f(x) = ${refSub}`;
-    panelLiveRule.innerHTML = liveGHtml;
 
     transformDesc.innerHTML = buildTransformSummary();
 
