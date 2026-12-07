@@ -566,12 +566,26 @@ input[type="range"]::-moz-range-thumb {
   font-variant-numeric: tabular-nums;
 }
 
-#transformDesc {
-  height: 112px;
-  min-height: 112px;
-  max-height: 112px;
+.stage-bottom-bar {
+  flex: 0 0 54px;
+  height: 54px;
+  min-height: 54px;
+  max-height: 54px;
   overflow-y: auto;
-  flex-shrink: 0;
+  padding: 8px 14px;
+  border-top: 1px solid var(--ms-divider);
+  border-left: 4px solid var(--ms-primary);
+  background: var(--ms-info-bg);
+  color: var(--ms-text);
+  font-size: 12.5px;
+  line-height: 1.45;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-bottom-bar strong {
+  color: var(--ms-info-text);
+  margin-right: 4px;
 }
 
 .transform-box strong { color: var(--ms-info-text); }
@@ -827,86 +841,155 @@ sub {
   min-height: 22px;
 }
 
-/* ── Sağ Sütun: Etkileşimli Nitel Özellik Kartları ────────────── */
-.prop-grid {
+/* ── Sağ Sütun: Akordiyon Nitel Özellikler Menüsü ─────────────── */
+.acc-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
 }
 
-.prop-btn {
-  text-align: left;
+.acc-item {
   background: var(--ms-surface-alt);
   border: 1.5px solid var(--ms-divider);
   border-radius: 11px;
-  padding: 10px 11px;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
+  overflow: hidden;
   transition: border-color 0.14s, background 0.14s, box-shadow 0.14s;
 }
 
-.prop-btn:hover {
+.acc-item.open {
   border-color: var(--ms-primary);
+  background: var(--ms-surface);
+}
+
+.acc-item.graph-active {
+  border-color: var(--ms-primary);
+  background: var(--ms-info-bg);
+  box-shadow: 0 0 0 2px rgba(40, 92, 209, 0.16);
+}
+
+.acc-head {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 10px 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  color: var(--ms-text);
+  transition: background 0.14s;
+}
+
+.acc-head:hover {
   background: var(--ms-select-bg);
 }
 
-.prop-btn.active {
-  border-color: var(--ms-primary);
-  background: var(--ms-info-bg);
-  box-shadow: 0 0 0 2px rgba(40, 92, 209, 0.18);
+.acc-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
-.prop-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px;
+.acc-active-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ms-primary);
+  flex: 0 0 7px;
+  display: none;
+}
+
+.acc-item.graph-active .acc-active-dot {
+  display: inline-block;
 }
 
 .prop-k {
-  font-size: 12.5px;
+  font-size: 12.3px;
   font-weight: 800;
   color: var(--ms-text);
+  line-height: 1.25;
+}
+
+.acc-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .prop-v {
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 800;
   color: var(--ms-primary);
   white-space: nowrap;
-  flex: 0 0 124px;
-  width: 124px;
+  flex: 0 0 122px;
+  width: 122px;
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
+.acc-chevron {
+  width: 16px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 900;
+  color: var(--ms-text-muted);
+  transition: transform 0.18s ease;
+  flex: 0 0 16px;
+}
+
+.acc-item.open .acc-chevron {
+  transform: rotate(180deg);
+  color: var(--ms-primary);
+}
+
+.acc-body {
+  display: none;
+  padding: 0 11px 10px;
+  border-top: 1px dashed var(--ms-divider);
+  padding-top: 8px;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.acc-item.open .acc-body {
+  display: flex;
+}
+
 .prop-desc {
   font-size: 11.8px;
-  line-height: 1.45;
+  line-height: 1.48;
   color: var(--ms-text-muted);
   font-weight: 600;
 }
 
-.prop-action {
+.acc-action-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   align-self: flex-start;
-  margin-top: 2px;
-  padding: 4px 10px;
-  border-radius: 7px;
+  padding: 6px 11px;
+  border-radius: 8px;
   background: var(--ms-surface);
-  border: 1px solid var(--ms-border);
-  font-size: 11.5px;
+  border: 1.5px solid var(--ms-primary);
+  font-size: 11.8px;
   font-weight: 800;
   color: var(--ms-primary);
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s;
 }
 
-.prop-btn.active .prop-action {
+.acc-action-btn:hover {
+  background: var(--ms-select-bg);
+}
+
+.acc-item.graph-active .acc-action-btn {
   background: var(--ms-primary);
   border-color: var(--ms-primary);
   color: var(--ms-primary-text);

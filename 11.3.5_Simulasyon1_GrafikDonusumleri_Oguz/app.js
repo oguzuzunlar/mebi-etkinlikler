@@ -21,6 +21,7 @@
     // Aktif nitel özellik görselleştirme modu:
     // null | "domain" | "range" | "mono" | "zero" | "bijective" | "parity" | "inverse"
     activeProp: null,
+    openAccordion: null,
     // Etkileşimli katman değerleri
     hlineY: 1.5,
     monoDx: 2.0,
@@ -958,16 +959,24 @@
         <span>Fonksiyonun Nitel Özellikleri</span>
         <button type="button" class="panel-icon-btn" id="btnHideRight" title="Nitel özellikler panelini gizle" aria-label="Nitel özellikler panelini gizle">▶</button>
       </div>
-      <div class="prop-grid">
+      <div class="acc-list" id="accList">
         ${PROP_DEFS.map(p => `
-          <button type="button" class="prop-btn" data-prop="${p.id}" aria-pressed="false">
-            <span class="prop-top">
-              <span class="prop-k" id="propK_${p.id}">${p.k}</span>
-              <span class="prop-v" id="propV_${p.id}">${p.staticVal || ""}</span>
-            </span>
-            <span class="prop-desc">${p.desc}</span>
-            <span class="prop-action" id="propAct_${p.id}">${p.openText}</span>
-          </button>
+          <div class="acc-item" data-acc-item="${p.id}">
+            <button type="button" class="acc-head" data-acc-head="${p.id}" aria-expanded="false" aria-controls="accBody_${p.id}">
+              <span class="acc-title-wrap">
+                <span class="acc-active-dot" aria-hidden="true"></span>
+                <span class="prop-k" id="propK_${p.id}">${p.k}</span>
+              </span>
+              <span class="acc-right">
+                <span class="prop-v" id="propV_${p.id}">${p.staticVal || ""}</span>
+                <span class="acc-chevron" aria-hidden="true">▾</span>
+              </span>
+            </button>
+            <div class="acc-body" id="accBody_${p.id}">
+              <div class="prop-desc">${p.desc}</div>
+              <button type="button" class="acc-action-btn" data-prop-action="${p.id}" aria-pressed="false" id="propAct_${p.id}">${p.openText}</button>
+            </div>
+          </div>
         `).join("")}
       </div>
       <div class="transform-box" style="margin-top:4px;">
@@ -978,12 +987,24 @@
     const hideRightBtn = document.getElementById("btnHideRight");
     if (hideRightBtn) hideRightBtn.onclick = () => setPanelHidden("right", true);
 
-    taskHost.querySelectorAll("[data-prop]").forEach(btn => {
+    taskHost.querySelectorAll("[data-acc-head]").forEach(btn => {
       btn.onclick = () => {
         clkSfx();
-        const pid = btn.dataset.prop;
+        const pid = btn.dataset.accHead;
+        st.openAccordion = st.openAccordion === pid ? null : pid;
+        renderPanel();
+      };
+    });
+
+    taskHost.querySelectorAll("[data-prop-action]").forEach(btn => {
+      btn.onclick = () => {
+        clkSfx();
+        const pid = btn.dataset.propAction;
         st.activeProp = st.activeProp === pid ? null : pid;
-        if (st.activeProp) st.exploredProps.add(pid);
+        if (st.activeProp) {
+          st.exploredProps.add(pid);
+          st.openAccordion = pid;
+        }
         renderOverlayHud();
         renderPanel();
         drawGraph();
@@ -1005,17 +1026,23 @@
     document.getElementById("exploredCount").textContent = String(st.exploredProps.size);
 
     for (const p of PROP_DEFS) {
-      const btn = taskHost.querySelector(`[data-prop="${p.id}"]`);
-      const isOpen = st.activeProp === p.id;
-      const doneMark = st.exploredProps.has(p.id) && !isOpen ? " ✓" : "";
-      if (btn) {
-        btn.classList.toggle("active", isOpen);
-        btn.setAttribute("aria-pressed", String(isOpen));
+      const item = taskHost.querySelector(`[data-acc-item="${p.id}"]`);
+      const head = taskHost.querySelector(`[data-acc-head="${p.id}"]`);
+      const actEl = document.getElementById(`propAct_${p.id}`);
+      const isAccOpen = st.openAccordion === p.id;
+      const isGraphOpen = st.activeProp === p.id;
+      const doneMark = st.exploredProps.has(p.id) && !isGraphOpen ? " ✓" : "";
+      if (item) {
+        item.classList.toggle("open", isAccOpen);
+        item.classList.toggle("graph-active", isGraphOpen);
       }
+      if (head) head.setAttribute("aria-expanded", String(isAccOpen));
       const kEl = document.getElementById(`propK_${p.id}`);
       if (kEl) kEl.textContent = `${p.k}${doneMark}`;
-      const actEl = document.getElementById(`propAct_${p.id}`);
-      if (actEl) actEl.textContent = isOpen ? p.closeText : p.openText;
+      if (actEl) {
+        actEl.textContent = isGraphOpen ? p.closeText : p.openText;
+        actEl.setAttribute("aria-pressed", String(isGraphOpen));
+      }
     }
   }
 
