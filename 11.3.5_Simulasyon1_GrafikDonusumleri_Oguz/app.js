@@ -718,7 +718,8 @@
 
     ctrlStrip.innerHTML = `
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">a sürgüsü (taban)</span><span class="ctrl-sub">a &gt; 0, a ≠ 1</span></div>
+        <div class="ctrl-top"><span class="ctrl-label">a sürgüsü (Taban)</span><span class="ctrl-sub">a &gt; 0, a ≠ 1</span></div>
+        <div class="ctrl-sub">Referans fonksiyonun tabanını belirler.</div>
         <div class="chip-row">
           <button type="button" class="chip-btn ${st.aMode === "0.5" ? "active" : ""}" data-a="0.5">1/2</button>
           <button type="button" class="chip-btn ${st.aMode === "2" ? "active" : ""}" data-a="2">2</button>
@@ -727,23 +728,27 @@
         </div>
       </div>
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">k sürgüsü (dikey)</span><span class="ctrl-sub">k ≠ 0</span></div>
+        <div class="ctrl-top"><span class="ctrl-label">k sürgüsü</span><span class="ctrl-sub">k ≠ 0</span></div>
+        <div class="ctrl-sub">Dikey gerilme-sıkıştırma ve x eksenine göre yansıma uygular.</div>
         <div class="chip-row">
           ${kVals.map(o => `<button type="button" class="chip-btn ${st.k === o.v ? "active" : ""}" data-k="${o.v}">${o.lbl}</button>`).join("")}
         </div>
       </div>
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">m sürgüsü (yatay)</span><span class="ctrl-sub">m ≠ 0</span></div>
+        <div class="ctrl-top"><span class="ctrl-label">m sürgüsü</span><span class="ctrl-sub">m ≠ 0</span></div>
+        <div class="ctrl-sub">Yatay sıkıştırma-gerilme ve y eksenine göre yansıma uygular.</div>
         <div class="chip-row">
           ${mVals.map(o => `<button type="button" class="chip-btn ${st.m === o.v ? "active" : ""}" data-m="${o.v}">${o.lbl}</button>`).join("")}
         </div>
       </div>
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">r sürgüsü (x öteleme)</span><span class="ctrl-val">${fmt(st.r)}</span></div>
+        <div class="ctrl-top"><span class="ctrl-label">r sürgüsü</span><span class="ctrl-val">${fmt(st.r)}</span></div>
+        <div class="ctrl-sub">Grafiği x ekseni boyunca öteler.</div>
         <input type="range" id="rr" min="-4" max="4" step="1" value="${st.r}" aria-label="r sürgüsü">
       </div>
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">s sürgüsü (y öteleme)</span><span class="ctrl-val">${fmt(st.s)}</span></div>
+        <div class="ctrl-top"><span class="ctrl-label">s sürgüsü</span><span class="ctrl-val">${fmt(st.s)}</span></div>
+        <div class="ctrl-sub">Grafiği y ekseni boyunca öteler.</div>
         <input type="range" id="rs" min="-3" max="3" step="1" value="${st.s}" aria-label="s sürgüsü">
       </div>
     `;
@@ -768,30 +773,87 @@
     const zeroX = getZeroX();
 
     const props = [
-      { id: "domain", k: "En Geniş Tanım Kümesi", v: domainStr },
-      { id: "range", k: "Görüntü Kümesi", v: "ℝ" },
-      { id: "mono", k: "Artanlık-Azalanlık", v: inc ? "Artan" : "Azalan" },
-      { id: "zero", k: "Sıfırı ve İşareti", v: `x = ${fmt(zeroX)}` },
-      { id: "bijective", k: "Bire Birlik / Örtenlik", v: "Bire bir ve örten" },
-      { id: "parity", k: "Teklik-Çiftlik", v: "Ne tek ne çift" },
-      { id: "inverse", k: "Ters Fonksiyon (g⁻¹)", v: "y = x simetrisi", full: true }
+      {
+        id: "domain",
+        k: "En Geniş Tanım Kümesi",
+        v: domainStr,
+        desc: "mx + r > 0 koşulunu sağlayan x değerlerinin oluşturduğu aralıktır.",
+        openText: "Tanımlı Bölgeyi Grafikte İncele",
+        closeText: "Tanımlı Bölge Gösterimini Kapat"
+      },
+      {
+        id: "range",
+        k: "Görüntü Kümesi",
+        v: "ℝ",
+        desc: "Fonksiyonun y ekseni üzerinde aldığı tüm gerçek sayı değerleridir.",
+        openText: "y Ekseni İzdüşümünü Grafikte İncele",
+        closeText: "y Ekseni İzdüşümünü Kapat"
+      },
+      {
+        id: "mono",
+        k: "Artanlık-Azalanlık",
+        v: inc ? "Artan" : "Azalan",
+        desc: "x₁ < x₂ için g(x₁) ile g(x₂) değerlerinin değişim yönünü gösterir.",
+        openText: "İki Nokta Karşılaştırmasını İncele",
+        closeText: "İki Nokta Karşılaştırmasını Kapat"
+      },
+      {
+        id: "zero",
+        k: "Sıfırı ve İşareti",
+        v: `x = ${fmt(zeroX)}`,
+        desc: "Grafiğin x eksenini kestiği nokta ile pozitif ve negatif olduğu aralıklardır.",
+        openText: "Sıfır Noktası ve İşaret Bölgelerini İncele",
+        closeText: "Sıfır ve İşaret Gösterimini Kapat"
+      },
+      {
+        id: "bijective",
+        k: "Bire Birlik ve Örtenlik",
+        v: "Bire bir ve örten",
+        desc: "Her y değerine tanım kümesinde tam olarak bir x değerinin karşılık gelmesidir.",
+        openText: "y = c Doğrusu ile Kesişimi İncele",
+        closeText: "y = c Doğrusu Gösterimini Kapat"
+      },
+      {
+        id: "parity",
+        k: "Teklik-Çiftlik",
+        v: "Tek veya çift değil",
+        desc: "Grafiğin y eksenine veya orijine göre simetrik olup olmadığını inceler.",
+        openText: "Eksen ve Orijin Yansımalarını İncele",
+        closeText: "Yansıma Grafiklerini Kapat"
+      },
+      {
+        id: "inverse",
+        k: "Ters Fonksiyon (g⁻¹)",
+        v: "y = x simetrisi",
+        desc: "Logaritmik fonksiyon ile tersi olan üstel fonksiyonun y = x simetrisidir.",
+        openText: "y = x Doğrusuna Göre Simetriyi İncele",
+        closeText: "Ters Fonksiyon Grafiğini Kapat"
+      }
     ];
 
     taskHost.innerHTML = `
       <div class="section-head">
-        <span>Nitel Özellikler</span>
-        <button type="button" class="panel-icon-btn" id="btnHideRight" title="Sağ paneli gizle" aria-label="Sağ paneli gizle">▶</button>
+        <span>Fonksiyonun Nitel Özellikleri</span>
+        <button type="button" class="panel-icon-btn" id="btnHideRight" title="Nitel özellikler panelini gizle" aria-label="Nitel özellikler panelini gizle">▶</button>
       </div>
       <div class="prop-grid">
-        ${props.map(p => `
-          <button type="button" class="prop-btn ${st.activeProp === p.id ? "active" : ""}" style="${p.full ? "grid-column:1 / -1;" : ""}" data-prop="${p.id}" aria-pressed="${st.activeProp === p.id}">
-            <span class="prop-k"><span>${p.k}</span><span class="prop-tag">${st.activeProp === p.id ? "● Açık" : (st.exploredProps.has(p.id) ? "✓" : "Göster")}</span></span>
-            <span class="prop-v">${p.v}</span>
-          </button>
-        `).join("")}
+        ${props.map(p => {
+          const isOpen = st.activeProp === p.id;
+          const doneMark = st.exploredProps.has(p.id) && !isOpen ? " ✓" : "";
+          return `
+            <button type="button" class="prop-btn ${isOpen ? "active" : ""}" data-prop="${p.id}" aria-pressed="${isOpen}">
+              <span class="prop-top">
+                <span class="prop-k">${p.k}${doneMark}</span>
+                <span class="prop-v">${p.v}</span>
+              </span>
+              <span class="prop-desc">${p.desc}</span>
+              <span class="prop-action">${isOpen ? p.closeText : p.openText}</span>
+            </button>
+          `;
+        }).join("")}
       </div>
       <div class="transform-box" style="margin-top:4px;">
-        <strong>Grafik Üstü İnceleme:</strong> Bir nitel özellik kartına tıklayarak o özelliğin grafik üzerindeki etkileşimli gösterimini açabilirsiniz (${st.exploredProps.size} / 7 incelendi).
+        <strong>İnceleme Durumu:</strong> ${st.exploredProps.size} / 7 nitel özellik grafik üzerinde incelendi.
       </div>
     `;
 
