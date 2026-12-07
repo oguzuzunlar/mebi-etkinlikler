@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logaritmik Fonksiyonların Grafik Dönüşümleri Simülasyonu</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]] }, svg: { fontCache: "none" }, startup: { typeset: false } };
+  </script>
+  <script src="vendor/mathjax/tex-svg-full.js"></script>
+</head>
+<body>
+  <header id="material-header">
+    <div class="header-title-wrap">
+      <h1 class="material-title">Logaritmik Fonksiyonların Grafik Dönüşümleri</h1>
+      <span class="material-subtitle">Logaritmik Referans Fonksiyonundan Türetilen Fonksiyonlar ve Nitel Özellikleri</span>
+    </div>
+    <div class="top-floating-actions">
+      <button type="button" class="icon-circle-btn" id="btnHelp" title="Yönerge" aria-label="Yönergeyi aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
+      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Tema değiştir">🌙</button>
+      <button type="button" class="icon-circle-btn" id="btnFs" title="Tam Ekran" aria-label="Tam ekran">⛶</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="surface-card" aria-label="Etkileşimli grafik alanı">
+      <div class="stage-head">
+        <div class="formula-banner" id="formulaLive" aria-live="polite"></div>
+        <div class="domain-note">a ∈ ℝ⁺ \ {1}, &nbsp;k, m ∈ ℝ \ {0}, &nbsp;r, s ∈ ℝ</div>
+      </div>
+
+      <div class="canvas-wrap">
+        <div class="graph-legend" aria-label="Grafik açıklaması">
+          <span class="leg-item"><span class="leg-line ref"></span> Referans: y = f(x) = log<sub>a</sub>(x)</span>
+          <span class="leg-item"><span class="leg-line tr"></span> Dönüştürülmüş: y = g(x)</span>
+          <span class="leg-item"><span class="leg-line asym"></span> Tanım sınırı doğrusu</span>
+          <span class="leg-item"><span class="leg-dot"></span> Fonksiyonun sıfırı</span>
+        </div>
+        <svg id="svg" viewBox="0 0 640 420" role="img" aria-label="Logaritmik referans ve dönüştürülmüş fonksiyon grafiği"></svg>
+      </div>
+
+      <div class="control-grid" id="ctrlStrip"></div>
+
+      <div class="transform-box" id="transformDesc" aria-live="polite"></div>
+    </section>
+
+    <aside class="surface-card" aria-label="Nitel özellikler ve sayısal doğrulama">
+      <div id="taskHost"></div>
+      <div class="panel-footer">
+        <button type="button" class="btn-secondary" id="btnReset">Parametreleri Sıfırla</button>
+        <button type="button" class="btn-primary" id="btnDone">Simülasyonu Tamamla ✓</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Giriş / Yönerge Penceresi -->
+  <div class="modal-backdrop" id="introModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="modal-head">
+        <h2 id="introTitle" tabindex="-1">Logaritmik Grafik Dönüşümleri</h2>
+        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Tema değiştir" aria-label="Tema değiştir">🌙</button>
+      </div>
+      <ul class="modal-list">
+        <li>Bu simülasyonda <strong>a ∈ ℝ⁺ \ {1}</strong>, <strong>k, m ∈ ℝ \ {0}</strong> ve <strong>r, s ∈ ℝ</strong> olmak üzere <strong>g(x) = k · log<sub>a</sub>(mx + r) + s</strong> fonksiyonunun grafiği ile <strong>f(x) = log<sub>a</sub>(x)</strong> referans fonksiyonunun grafiğini karşılaştırabilirsiniz.</li>
+        <li><strong>a, k, m, r, s</strong> değerlerini değiştirerek öteleme, dikey/yatay gerilme-sıkıştırma ve eksenlere göre yansıma dönüşümlerinin tanım kümesi, artanlık-azalanlık ve sıfır üzerindeki etkisini inceleyiniz.</li>
+        <li>Sağ paneldeki <strong>Sayısal Doğrulama</strong> maddelerini grafikten yararlanarak yanıtlayıp <strong>Kontrol</strong> düğmesiyle doğrulayınız.</li>
+        <li>Üst çubuktaki <strong>?</strong> simgesinden bu yönergeye, <strong>🌙</strong> simgesinden gece/gündüz moduna her zaman ulaşabilirsiniz.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnStart">Başla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tamamlama Penceresi -->
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <div class="modal-head">
+        <h2 id="doneTitle" tabindex="-1">Simülasyon Tamamlandı</h2>
+      </div>
+      <p id="doneText" style="font-size:15px;margin-bottom:14px;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
