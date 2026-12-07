@@ -121,21 +121,21 @@
     const parts = [];
     if (st.r !== 0) {
       const dir = st.r > 0 ? "negatif" : "pozitif";
-      parts.push(`x ekseni boyunca ${dir} yönde ${Math.abs(st.r)} birim öteleme`);
+      parts.push(`x ekseni boyunca ${dir} yönde ${fmt(Math.abs(st.r))} birim öteleme`);
     }
     if (st.m < 0) parts.push("y eksenine göre yansıma");
-    if (Math.abs(st.m) > 1) parts.push(`${Math.abs(st.m)} kat yatay sıkıştırma`);
-    else if (Math.abs(st.m) < 1) parts.push(`${Math.round(1 / Math.abs(st.m))} kat yatay gerilme`);
+    if (Math.abs(st.m) > 1) parts.push(`${fmt(Math.abs(st.m))} kat yatay sıkıştırma`);
+    else if (Math.abs(st.m) < 1) parts.push(`${fmt(1 / Math.abs(st.m))} kat yatay gerilme`);
 
     if (st.k < 0) parts.push("x eksenine göre yansıma");
-    if (Math.abs(st.k) > 1) parts.push(`${Math.abs(st.k)} kat dikey gerilme`);
-    else if (Math.abs(st.k) < 1) parts.push(`${Math.round(1 / Math.abs(st.k))} kat dikey sıkıştırma`);
+    if (Math.abs(st.k) > 1) parts.push(`${fmt(Math.abs(st.k))} kat dikey gerilme`);
+    else if (Math.abs(st.k) < 1) parts.push(`${fmt(1 / Math.abs(st.k))} kat dikey sıkıştırma`);
 
     if (st.s !== 0) {
       const dirY = st.s > 0 ? "pozitif" : "negatif";
-      parts.push(`y ekseni boyunca ${dirY} yönde ${Math.abs(st.s)} birim öteleme`);
+      parts.push(`y ekseni boyunca ${dirY} yönde ${fmt(Math.abs(st.s))} birim öteleme`);
     }
-    const refLabel = st.aMode === "e" ? "ln(x)" : st.aMode === "10" ? "log(x)" : `log<sub>${st.aMode === "0.5" ? "1/2" : st.aMode}</sub>(x)`;
+    const refLabel = st.aMode === "e" ? "ln(x)" : st.aMode === "10" ? "log(x)" : `log<sub>${fmt(st.a)}</sub>(x)`;
     if (parts.length === 0) {
       return `<strong>Uygulanan Dönüşüm:</strong> g(x), f(x) = ${refLabel} logaritmik referans fonksiyonunun kendisidir.`;
     }
@@ -695,13 +695,115 @@
     if (invSl) invSl.oninput = e => { st.invOffset = Number(e.target.value); renderOverlayHud(); drawGraph(); };
   }
 
-  // ── Sol Sütun Kontrolleri ve Canlı Formül ──────────────────────
+  // ── Sol Sütun Kontrolleri (5 Sürgü: a, k, m, r, s) ve Canlı Formül ──
+  let controlsMounted = false;
+
+  function fmtTexCoef(val, withDot) {
+    if (val === 1) return "";
+    if (val === -1) return "-";
+    if (val === 0.5) return withDot ? "\\tfrac{1}{2} \\cdot " : "\\tfrac{1}{2}";
+    if (val === -0.5) return withDot ? "-\\tfrac{1}{2} \\cdot " : "-\\tfrac{1}{2}";
+    const s = String(val).replace(".", "{,}");
+    return withDot ? `${s} \\cdot ` : s;
+  }
+
+  function mountControlsOnce() {
+    if (controlsMounted) return;
+    controlsMounted = true;
+
+    ctrlStrip.innerHTML = `
+      <div class="ctrl-card">
+        <div class="ctrl-top"><span class="ctrl-label">a sürgüsü (Taban)</span><span class="ctrl-val" id="valA"></span></div>
+        <div class="ctrl-sub">Referans fonksiyonun tabanını belirler (a &gt; 0, a ≠ 1).</div>
+        <input type="range" id="ra" min="0.25" max="10" step="0.25" value="${st.a}" aria-label="a sürgüsü">
+        <div class="chip-row">
+          <button type="button" class="chip-btn" data-a="0.5">1/2</button>
+          <button type="button" class="chip-btn" data-a="2">2</button>
+          <button type="button" class="chip-btn" data-a="e">e (ln)</button>
+          <button type="button" class="chip-btn" data-a="10">10</button>
+        </div>
+      </div>
+      <div class="ctrl-card">
+        <div class="ctrl-top"><span class="ctrl-label">k sürgüsü</span><span class="ctrl-val" id="valK"></span></div>
+        <div class="ctrl-sub">Dikey gerilme-sıkıştırma ve x eksenine göre yansıma uygular (k ≠ 0).</div>
+        <input type="range" id="rk" min="-5" max="5" step="0.5" value="${st.k}" aria-label="k sürgüsü">
+      </div>
+      <div class="ctrl-card">
+        <div class="ctrl-top"><span class="ctrl-label">m sürgüsü</span><span class="ctrl-val" id="valM"></span></div>
+        <div class="ctrl-sub">Yatay sıkıştırma-gerilme ve y eksenine göre yansıma uygular (m ≠ 0).</div>
+        <input type="range" id="rm" min="-5" max="5" step="0.5" value="${st.m}" aria-label="m sürgüsü">
+      </div>
+      <div class="ctrl-card">
+        <div class="ctrl-top"><span class="ctrl-label">r sürgüsü</span><span class="ctrl-val" id="valR"></span></div>
+        <div class="ctrl-sub">Grafiği x ekseni boyunca öteler (−5 ile 5).</div>
+        <input type="range" id="rr" min="-5" max="5" step="0.5" value="${st.r}" aria-label="r sürgüsü">
+      </div>
+      <div class="ctrl-card">
+        <div class="ctrl-top"><span class="ctrl-label">s sürgüsü</span><span class="ctrl-val" id="valS"></span></div>
+        <div class="ctrl-sub">Grafiği y ekseni boyunca öteler (−5 ile 5).</div>
+        <input type="range" id="rs" min="-5" max="5" step="0.5" value="${st.s}" aria-label="s sürgüsü">
+      </div>
+    `;
+
+    const ra = document.getElementById("ra");
+    const rk = document.getElementById("rk");
+    const rm = document.getElementById("rm");
+    const rr = document.getElementById("rr");
+    const rs = document.getElementById("rs");
+
+    ra.oninput = e => {
+      let v = Number(e.target.value);
+      if (Math.abs(v - 1) < 1e-6) {
+        v = st.a > 1 ? 0.75 : 1.25;
+        ra.value = String(v);
+      }
+      st.a = v;
+      st.aMode = Math.abs(v - 0.5) < 1e-6 ? "0.5" : Math.abs(v - 2) < 1e-6 ? "2" : Math.abs(v - 10) < 1e-6 ? "10" : "custom";
+      syncAll();
+    };
+
+    ctrlStrip.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+      clkSfx();
+      st.aMode = b.dataset.a;
+      st.a = st.aMode === "e" ? Math.E : Number(st.aMode);
+      ra.value = st.aMode === "e" ? "2.75" : String(st.a);
+      syncAll();
+    });
+
+    rk.oninput = e => {
+      let v = Number(e.target.value);
+      if (Math.abs(v) < 1e-6) {
+        v = st.k > 0 ? -0.5 : 0.5;
+        rk.value = String(v);
+      }
+      st.k = v;
+      syncAll();
+    };
+
+    rm.oninput = e => {
+      let v = Number(e.target.value);
+      if (Math.abs(v) < 1e-6) {
+        v = st.m > 0 ? -0.5 : 0.5;
+        rm.value = String(v);
+      }
+      st.m = v;
+      syncAll();
+    };
+
+    rr.oninput = e => { st.r = Number(e.target.value); syncAll(); };
+    rs.oninput = e => { st.s = Number(e.target.value); syncAll(); };
+  }
+
   function renderControls() {
-    const kTex = st.k === 1 ? "" : st.k === -1 ? "-" : st.k === 0.5 ? "\\tfrac{1}{2} \\cdot " : st.k === -0.5 ? "-\\tfrac{1}{2} \\cdot " : `${st.k} \\cdot `;
-    const mTex = st.m === 1 ? "\\mathrm{x}" : st.m === -1 ? "-\\mathrm{x}" : st.m === 0.5 ? "\\tfrac{1}{2}\\mathrm{x}" : st.m === -0.5 ? "-\\tfrac{1}{2}\\mathrm{x}" : `${st.m}\\mathrm{x}`;
-    const rTex = st.r === 0 ? mTex : st.r > 0 ? `${mTex} + ${st.r}` : `${mTex} - ${Math.abs(st.r)}`;
-    const sTex = st.s === 0 ? "" : st.s > 0 ? ` + ${st.s}` : ` - ${Math.abs(st.s)}`;
-    let logHead = `\\mathrm{log}_{2}`;
+    mountControlsOnce();
+
+    const kTex = fmtTexCoef(st.k, true);
+    const mTex = fmtTexCoef(st.m, false) + "\\mathrm{x}";
+    const rAbs = fmt(Math.abs(st.r)).replace(",", "{,}");
+    const rTex = st.r === 0 ? mTex : st.r > 0 ? `${mTex} + ${rAbs}` : `${mTex} - ${rAbs}`;
+    const sAbs = fmt(Math.abs(st.s)).replace(",", "{,}");
+    const sTex = st.s === 0 ? "" : st.s > 0 ? ` + ${sAbs}` : ` - ${sAbs}`;
+    let logHead = `\\mathrm{log}_{${fmt(st.a).replace(",", "{,}")}}`;
     if (st.aMode === "0.5") logHead = `\\mathrm{log}_{\\tfrac{1}{2}}`;
     else if (st.aMode === "e") logHead = `\\mathrm{ln}`;
     else if (st.aMode === "10") logHead = `\\mathrm{log}`;
@@ -710,59 +812,26 @@
 
     transformDesc.innerHTML = buildTransformSummary();
 
-    const kVals = [
-      { v: -2, lbl: "−2" }, { v: -1, lbl: "−1" }, { v: -0.5, lbl: "−1/2" },
-      { v: 0.5, lbl: "1/2" }, { v: 1, lbl: "1" }, { v: 2, lbl: "2" }
-    ];
-    const mVals = kVals;
+    document.getElementById("valA").textContent = st.aMode === "e" ? "e" : st.aMode === "0.5" ? "1/2" : fmt(st.a);
+    document.getElementById("valK").textContent = fmt(st.k);
+    document.getElementById("valM").textContent = fmt(st.m);
+    document.getElementById("valR").textContent = fmt(st.r);
+    document.getElementById("valS").textContent = fmt(st.s);
 
-    ctrlStrip.innerHTML = `
-      <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">a sürgüsü (Taban)</span><span class="ctrl-sub">a &gt; 0, a ≠ 1</span></div>
-        <div class="ctrl-sub">Referans fonksiyonun tabanını belirler.</div>
-        <div class="chip-row">
-          <button type="button" class="chip-btn ${st.aMode === "0.5" ? "active" : ""}" data-a="0.5">1/2</button>
-          <button type="button" class="chip-btn ${st.aMode === "2" ? "active" : ""}" data-a="2">2</button>
-          <button type="button" class="chip-btn ${st.aMode === "e" ? "active" : ""}" data-a="e">e (ln)</button>
-          <button type="button" class="chip-btn ${st.aMode === "10" ? "active" : ""}" data-a="10">10</button>
-        </div>
-      </div>
-      <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">k sürgüsü</span><span class="ctrl-sub">k ≠ 0</span></div>
-        <div class="ctrl-sub">Dikey gerilme-sıkıştırma ve x eksenine göre yansıma uygular.</div>
-        <div class="chip-row">
-          ${kVals.map(o => `<button type="button" class="chip-btn ${st.k === o.v ? "active" : ""}" data-k="${o.v}">${o.lbl}</button>`).join("")}
-        </div>
-      </div>
-      <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">m sürgüsü</span><span class="ctrl-sub">m ≠ 0</span></div>
-        <div class="ctrl-sub">Yatay sıkıştırma-gerilme ve y eksenine göre yansıma uygular.</div>
-        <div class="chip-row">
-          ${mVals.map(o => `<button type="button" class="chip-btn ${st.m === o.v ? "active" : ""}" data-m="${o.v}">${o.lbl}</button>`).join("")}
-        </div>
-      </div>
-      <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">r sürgüsü</span><span class="ctrl-val">${fmt(st.r)}</span></div>
-        <div class="ctrl-sub">Grafiği x ekseni boyunca öteler.</div>
-        <input type="range" id="rr" min="-4" max="4" step="1" value="${st.r}" aria-label="r sürgüsü">
-      </div>
-      <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">s sürgüsü</span><span class="ctrl-val">${fmt(st.s)}</span></div>
-        <div class="ctrl-sub">Grafiği y ekseni boyunca öteler.</div>
-        <input type="range" id="rs" min="-3" max="3" step="1" value="${st.s}" aria-label="s sürgüsü">
-      </div>
-    `;
+    const ra = document.getElementById("ra");
+    if (document.activeElement !== ra) ra.value = st.aMode === "e" ? "2.75" : String(st.a);
+    const rk = document.getElementById("rk");
+    if (document.activeElement !== rk) rk.value = String(st.k);
+    const rm = document.getElementById("rm");
+    if (document.activeElement !== rm) rm.value = String(st.m);
+    const rr = document.getElementById("rr");
+    if (document.activeElement !== rr) rr.value = String(st.r);
+    const rs = document.getElementById("rs");
+    if (document.activeElement !== rs) rs.value = String(st.s);
 
-    ctrlStrip.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
-      clkSfx();
-      st.aMode = b.dataset.a;
-      st.a = st.aMode === "e" ? Math.E : Number(st.aMode);
-      syncAll();
+    ctrlStrip.querySelectorAll("[data-a]").forEach(b => {
+      b.classList.toggle("active", b.dataset.a === st.aMode);
     });
-    ctrlStrip.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { clkSfx(); st.k = Number(b.dataset.k); syncAll(); });
-    ctrlStrip.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { clkSfx(); st.m = Number(b.dataset.m); syncAll(); });
-    document.getElementById("rr").oninput = e => { st.r = Number(e.target.value); syncAll(); };
-    document.getElementById("rs").oninput = e => { st.s = Number(e.target.value); syncAll(); };
   }
 
   // ── Sağ Sütun: Etkileşimli Nitel Özellik Kartları + Doğrulama ──
