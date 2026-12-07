@@ -8,23 +8,25 @@
     hideRight: false,
     started: false,
     // g(x) = k * log_a(m*x + r) + s
+    aMode: "2", // "0.5" | "2" | "e" | "10"
     a: 2,
     k: 1,
     m: 1,
     r: -2,
     s: 1,
-    // GeoGebra-benzeri kamera (dünya koordinatları)
+    // Kamera (dünya koordinatları)
     cx: 1.5,
     cy: 0.5,
     scale: 46, // piksel / birim
     // Aktif nitel özellik görselleştirme modu:
-    // null | "domain" | "range" | "mono" | "zero" | "bijective" | "parity"
+    // null | "domain" | "range" | "mono" | "zero" | "bijective" | "parity" | "inverse"
     activeProp: null,
-    // Etkileşimli katman parametreleri
-    hlineY: 1.5,     // Bire birlik / örtenlik yatay doğru y = c
-    monoDx: 2.0,     // Artanlık-azalanlık karşılaştırma aralığı
-    monoOffset: 1.0, // Sınır doğrusundan uzaklık
-    rangeOffset: 2.0,// Görüntü kümesi izdüşüm noktası
+    // Etkileşimli katman değerleri
+    hlineY: 1.5,
+    monoDx: 2.0,
+    monoOffset: 1.0,
+    rangeOffset: 2.0,
+    invOffset: 2.0,
     hoverWorldX: null,
     exploredProps: new Set()
   };
@@ -79,6 +81,11 @@
   }
 
   function fmtFrac(num, den) {
+    // Handle half-integers (e.g. m = 0.5 or -0.5) cleanly by scaling by 2
+    if (Math.abs(den - Math.round(den)) > 1e-6 || Math.abs(num - Math.round(num)) > 1e-6) {
+      num = Math.round(num * 2);
+      den = Math.round(den * 2);
+    }
     if (den < 0) { num = -num; den = -den; }
     const gcd = (a, b) => (b === 0 ? Math.abs(a) : gcd(b, a % b));
     const g = gcd(num, den);
@@ -87,6 +94,11 @@
     if (den === 1) return fmt(num);
     const sign = num < 0 ? "−" : "";
     return `${sign}${Math.abs(num)}/${den}`;
+  }
+
+  function evalInvG(x) {
+    const val = (Math.pow(st.a, (x - st.s) / st.k) - st.r) / st.m;
+    return Number.isFinite(val) ? val : NaN;
   }
 
   // Matematiksel değerlendirme
@@ -113,15 +125,19 @@
     }
     if (st.m < 0) parts.push("y eksenine göre yansıma");
     if (Math.abs(st.m) > 1) parts.push(`${Math.abs(st.m)} kat yatay sıkıştırma`);
+    else if (Math.abs(st.m) < 1) parts.push(`${Math.round(1 / Math.abs(st.m))} kat yatay gerilme`);
+
     if (st.k < 0) parts.push("x eksenine göre yansıma");
     if (Math.abs(st.k) > 1) parts.push(`${Math.abs(st.k)} kat dikey gerilme`);
+    else if (Math.abs(st.k) < 1) parts.push(`${Math.round(1 / Math.abs(st.k))} kat dikey sıkıştırma`);
+
     if (st.s !== 0) {
       const dirY = st.s > 0 ? "pozitif" : "negatif";
       parts.push(`y ekseni boyunca ${dirY} yönde ${Math.abs(st.s)} birim öteleme`);
     }
-    const baseTxt = st.a === 0.5 ? "1/2" : String(st.a);
+    const refLabel = st.aMode === "e" ? "ln(x)" : st.aMode === "10" ? "log(x)" : `log<sub>${st.aMode === "0.5" ? "1/2" : st.aMode}</sub>(x)`;
     if (parts.length === 0) {
-      return `<strong>Uygulanan Dönüşüm:</strong> g(x), f(x) = log<sub>${baseTxt}</sub>(x) referans fonksiyonunun kendisidir.`;
+      return `<strong>Uygulanan Dönüşüm:</strong> g(x), f(x) = ${refLabel} logaritmik referans fonksiyonunun kendisidir.`;
     }
     return `<strong>Uygulanan Dönüşümler (f → g):</strong> ${parts.join(" · ")}.`;
   }
@@ -511,6 +527,68 @@
       const ptOdd = drawLogPath(x => -evalG(-x), -asymX, -dir, col.ghost2, 2.2, [2, 4]);
       if (ptEven) drawPillTag(ptEven.sx, ptEven.sy - 20, "g(−x) [Çift testi]", col.ghost1, "#ffffff");
       if (ptOdd) drawPillTag(ptOdd.sx, ptOdd.sy + 10, "−g(−x) [Tek testi]", col.ghost2, "#ffffff");
+    } else if (st.activeProp === "inverse") {
+      // y = x simetri doğrusu
+      const dMin = Math.min(xMin, yMin) - 2;
+      const dMax = Math.max(xMax, yMax) + 2;
+      ctx.save();
+      ctx.strokeStyle = col.ghost1;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(w2sX(dMin), w2sY(dMin));
+      ctx.lineTo(w2sX(dMax), w2sY(dMax));
+      ctx.stroke();
+      ctx.restore();
+      const yxPos = Math.min(xMax - 1.2, yMax - 1.2);
+      drawPillTag(w2sX(yxPos) - 42, w2sY(yxPos) - 10, "y = x", col.ghost1, "#ffffff");
+
+      // Ters üstel fonksiyon y = g^(-1)(x)
+      ctx.save();
+      ctx.strokeStyle = col.ghost2;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      let started = false;
+      let invLabelPt = null;
+      const steps = Math.max(240, Math.min(480, Math.floor(W * 0.7)));
+      for (let i = 0; i <= steps; i++) {
+        const x = xMin + (i / steps) * (xMax - xMin);
+        const y = evalInvG(x);
+        if (!Number.isFinite(y) || y < yMin - 20 || y > yMax + 20) {
+          started = false;
+          continue;
+        }
+        const sx = w2sX(x), sy = w2sY(y);
+        if (!started) { ctx.moveTo(sx, sy); started = true; }
+        else ctx.lineTo(sx, sy);
+        if (sx > 60 && sx < W - 100 && sy > 55 && sy < H - 70) invLabelPt = { sx, sy };
+      }
+      ctx.stroke();
+      ctx.restore();
+      if (invLabelPt) drawPillTag(invLabelPt.sx + 6, invLabelPt.sy - 22, "y = g⁻¹(x)", col.ghost2, "#ffffff");
+
+      // Simetrik nokta çifti P(x0, y0) ve P'(y0, x0)
+      const px0 = asymX + dir * st.invOffset;
+      const py0 = evalG(px0);
+      if (Number.isFinite(py0)) {
+        const psx = w2sX(px0), psy = w2sY(py0);
+        const qsx = w2sX(py0), qsy = w2sY(px0);
+        ctx.save();
+        ctx.strokeStyle = col.ghost1;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(psx, psy);
+        ctx.lineTo(qsx, qsy);
+        ctx.stroke();
+        ctx.fillStyle = col.tr;
+        ctx.beginPath(); ctx.arc(psx, psy, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = col.ghost2;
+        ctx.beginPath(); ctx.arc(qsx, qsy, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawPillTag(psx + 8, psy - 24, `P(${fmt(px0)}, ${fmt(py0)})`, col.tr, "#ffffff");
+        drawPillTag(qsx + 8, qsy + 8, `P'(${fmt(py0)}, ${fmt(px0)})`, col.ghost2, "#ffffff");
+      }
     }
 
     // ── Fare Üzerinde Canlı Koordinat İmleci ───────────────────
@@ -581,6 +659,12 @@
     } else if (st.activeProp === "parity") {
       title = "Teklik-Çiftlik İncelemesi";
       body = `Mor kesikli <strong>g(−x)</strong> (y eksenine göre yansıma) ve camgöbeği <strong>−g(−x)</strong> (orijine göre yansıma) grafikleri g ile çakışmadığından g <strong>tek veya çift fonksiyon değildir</strong>.`;
+    } else if (st.activeProp === "inverse") {
+      title = "Ters Fonksiyon (g⁻¹) ve y = x Simetrisi";
+      const px0 = getAsymX() + dir * st.invOffset;
+      const py0 = evalG(px0);
+      body = `g logaritmik fonksiyonu ile <strong>g⁻¹</strong> üstel fonksiyonunun grafikleri <strong>y = x</strong> doğrusuna göre simetriktir: P(${fmt(px0)}, ${fmt(py0)}) ↔ P'(${fmt(py0)}, ${fmt(px0)}).`;
+      ctrlHtml = `<div class="hud-ctrl"><label>Simetrik noktayı kaydır: <input type="range" id="hudInvSlider" min="0.2" max="6" step="0.1" value="${st.invOffset}"></label></div>`;
     }
 
     overlayHud.innerHTML = `
@@ -607,38 +691,51 @@
     if (mDx) mDx.oninput = e => { st.monoDx = Number(e.target.value); renderOverlayHud(); drawGraph(); };
     const hl = document.getElementById("hudHline");
     if (hl) hl.oninput = e => { st.hlineY = Number(e.target.value); renderOverlayHud(); drawGraph(); };
+    const invSl = document.getElementById("hudInvSlider");
+    if (invSl) invSl.oninput = e => { st.invOffset = Number(e.target.value); renderOverlayHud(); drawGraph(); };
   }
 
   // ── Sol Sütun Kontrolleri ve Canlı Formül ──────────────────────
   function renderControls() {
-    const aTex = st.a === 0.5 ? "\\tfrac{1}{2}" : String(st.a);
-    const kTex = st.k === 1 ? "" : st.k === -1 ? "-" : `${st.k} \\cdot `;
-    const mTex = st.m === 1 ? "\\mathrm{x}" : st.m === -1 ? "-\\mathrm{x}" : `${st.m}\\mathrm{x}`;
+    const kTex = st.k === 1 ? "" : st.k === -1 ? "-" : st.k === 0.5 ? "\\tfrac{1}{2} \\cdot " : st.k === -0.5 ? "-\\tfrac{1}{2} \\cdot " : `${st.k} \\cdot `;
+    const mTex = st.m === 1 ? "\\mathrm{x}" : st.m === -1 ? "-\\mathrm{x}" : st.m === 0.5 ? "\\tfrac{1}{2}\\mathrm{x}" : st.m === -0.5 ? "-\\tfrac{1}{2}\\mathrm{x}" : `${st.m}\\mathrm{x}`;
     const rTex = st.r === 0 ? mTex : st.r > 0 ? `${mTex} + ${st.r}` : `${mTex} - ${Math.abs(st.r)}`;
     const sTex = st.s === 0 ? "" : st.s > 0 ? ` + ${st.s}` : ` - ${Math.abs(st.s)}`;
-    formulaLive.innerHTML = `\\(\\mathrm{g}(\\mathrm{x}) = ${kTex}\\mathrm{log}_{${aTex}}(${rTex})${sTex}\\)`;
+    let logHead = `\\mathrm{log}_{2}`;
+    if (st.aMode === "0.5") logHead = `\\mathrm{log}_{\\tfrac{1}{2}}`;
+    else if (st.aMode === "e") logHead = `\\mathrm{ln}`;
+    else if (st.aMode === "10") logHead = `\\mathrm{log}`;
+    formulaLive.innerHTML = `\\(\\mathrm{g}(\\mathrm{x}) = ${kTex}${logHead}(${rTex})${sTex}\\)`;
     typeset(formulaLive);
 
     transformDesc.innerHTML = buildTransformSummary();
+
+    const kVals = [
+      { v: -2, lbl: "−2" }, { v: -1, lbl: "−1" }, { v: -0.5, lbl: "−1/2" },
+      { v: 0.5, lbl: "1/2" }, { v: 1, lbl: "1" }, { v: 2, lbl: "2" }
+    ];
+    const mVals = kVals;
 
     ctrlStrip.innerHTML = `
       <div class="ctrl-card">
         <div class="ctrl-top"><span class="ctrl-label">a sürgüsü (taban)</span><span class="ctrl-sub">a &gt; 0, a ≠ 1</span></div>
         <div class="chip-row">
-          <button type="button" class="chip-btn ${st.a === 2 ? "active" : ""}" data-a="2">2</button>
-          <button type="button" class="chip-btn ${st.a === 0.5 ? "active" : ""}" data-a="0.5">1/2</button>
+          <button type="button" class="chip-btn ${st.aMode === "0.5" ? "active" : ""}" data-a="0.5">1/2</button>
+          <button type="button" class="chip-btn ${st.aMode === "2" ? "active" : ""}" data-a="2">2</button>
+          <button type="button" class="chip-btn ${st.aMode === "e" ? "active" : ""}" data-a="e">e (ln)</button>
+          <button type="button" class="chip-btn ${st.aMode === "10" ? "active" : ""}" data-a="10">10</button>
         </div>
       </div>
       <div class="ctrl-card">
         <div class="ctrl-top"><span class="ctrl-label">k sürgüsü (dikey)</span><span class="ctrl-sub">k ≠ 0</span></div>
         <div class="chip-row">
-          ${[-2, -1, 1, 2].map(v => `<button type="button" class="chip-btn ${st.k === v ? "active" : ""}" data-k="${v}">${fmt(v)}</button>`).join("")}
+          ${kVals.map(o => `<button type="button" class="chip-btn ${st.k === o.v ? "active" : ""}" data-k="${o.v}">${o.lbl}</button>`).join("")}
         </div>
       </div>
       <div class="ctrl-card">
         <div class="ctrl-top"><span class="ctrl-label">m sürgüsü (yatay)</span><span class="ctrl-sub">m ≠ 0</span></div>
         <div class="chip-row">
-          ${[-2, -1, 1, 2].map(v => `<button type="button" class="chip-btn ${st.m === v ? "active" : ""}" data-m="${v}">${fmt(v)}</button>`).join("")}
+          ${mVals.map(o => `<button type="button" class="chip-btn ${st.m === o.v ? "active" : ""}" data-m="${o.v}">${o.lbl}</button>`).join("")}
         </div>
       </div>
       <div class="ctrl-card">
@@ -651,7 +748,12 @@
       </div>
     `;
 
-    ctrlStrip.querySelectorAll("[data-a]").forEach(b => b.onclick = () => { clkSfx(); st.a = Number(b.dataset.a); syncAll(); });
+    ctrlStrip.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+      clkSfx();
+      st.aMode = b.dataset.a;
+      st.a = st.aMode === "e" ? Math.E : Number(st.aMode);
+      syncAll();
+    });
     ctrlStrip.querySelectorAll("[data-k]").forEach(b => b.onclick = () => { clkSfx(); st.k = Number(b.dataset.k); syncAll(); });
     ctrlStrip.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { clkSfx(); st.m = Number(b.dataset.m); syncAll(); });
     document.getElementById("rr").oninput = e => { st.r = Number(e.target.value); syncAll(); };
@@ -671,7 +773,8 @@
       { id: "mono", k: "Artanlık-Azalanlık", v: inc ? "Artan" : "Azalan" },
       { id: "zero", k: "Sıfırı ve İşareti", v: `x = ${fmt(zeroX)}` },
       { id: "bijective", k: "Bire Birlik / Örtenlik", v: "Bire bir ve örten" },
-      { id: "parity", k: "Teklik-Çiftlik", v: "Ne tek ne çift" }
+      { id: "parity", k: "Teklik-Çiftlik", v: "Ne tek ne çift" },
+      { id: "inverse", k: "Ters Fonksiyon (g⁻¹)", v: "y = x simetrisi", full: true }
     ];
 
     taskHost.innerHTML = `
@@ -681,14 +784,14 @@
       </div>
       <div class="prop-grid">
         ${props.map(p => `
-          <button type="button" class="prop-btn ${st.activeProp === p.id ? "active" : ""}" data-prop="${p.id}" aria-pressed="${st.activeProp === p.id}">
+          <button type="button" class="prop-btn ${st.activeProp === p.id ? "active" : ""}" style="${p.full ? "grid-column:1 / -1;" : ""}" data-prop="${p.id}" aria-pressed="${st.activeProp === p.id}">
             <span class="prop-k"><span>${p.k}</span><span class="prop-tag">${st.activeProp === p.id ? "● Açık" : (st.exploredProps.has(p.id) ? "✓" : "Göster")}</span></span>
             <span class="prop-v">${p.v}</span>
           </button>
         `).join("")}
       </div>
       <div class="transform-box" style="margin-top:4px;">
-        <strong>Grafik Üstü İnceleme:</strong> Bir nitel özellik kartına tıklayarak o özelliğin grafik üzerindeki etkileşimli gösterimini açabilirsiniz (${st.exploredProps.size} / 6 incelendi).
+        <strong>Grafik Üstü İnceleme:</strong> Bir nitel özellik kartına tıklayarak o özelliğin grafik üzerindeki etkileşimli gösterimini açabilirsiniz (${st.exploredProps.size} / 7 incelendi).
       </div>
     `;
 
@@ -833,13 +936,13 @@
   };
   document.getElementById("btnReset").onclick = () => {
     clkSfx();
-    st.a = 2; st.k = 1; st.m = 1; st.r = -2; st.s = 1;
+    st.aMode = "2"; st.a = 2; st.k = 1; st.m = 1; st.r = -2; st.s = 1;
     st.cx = 1.5; st.cy = 0.5; st.scale = 46;
     syncAll();
   };
   document.getElementById("btnDone").onclick = () => {
     okSfx();
-    document.getElementById("doneText").textContent = `6 nitel özellikten ${st.exploredProps.size} tanesini grafik üzerinde incelediniz.`;
+    document.getElementById("doneText").textContent = `7 nitel özellikten ${st.exploredProps.size} tanesini grafik üzerinde incelediniz.`;
     doneModal.hidden = false;
     document.getElementById("btnCloseDone").focus();
     if (typeof sinyalYolla === "function") sinyalYolla();
