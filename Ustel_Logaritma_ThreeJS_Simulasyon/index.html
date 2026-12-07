@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Üstel ve Logaritmik Fonksiyonların Anatomisi — Three.js Simülasyonu</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f9;
+      --border: #d7e0ee;
+      --text: #182235;
+      --muted: #5b6b84;
+      --primary: #2563eb;
+      --primary-soft: rgba(37, 99, 235, 0.1);
+      --accent: #0ea5e9;
+      --inv: #7c3aed;
+      --inv-soft: rgba(124, 58, 237, 0.12);
+      --asym: #ef4444;
+      --mirror: #10b981;
+      --warn: #d97706;
+      --ok: #059669;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --canvas-bg: #f8fafc;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111a2e;
+      --surface-2: #18243e;
+      --border: #273654;
+      --text: #e8eef9;
+      --muted: #94a6c4;
+      --primary: #60a5fa;
+      --primary-soft: rgba(96, 165, 250, 0.14);
+      --accent: #38bdf8;
+      --inv: #a78bfa;
+      --inv-soft: rgba(167, 139, 250, 0.14);
+      --asym: #f87171;
+      --mirror: #34d399;
+      --warn: #fbbf24;
+      --ok: #34d399;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      --canvas-bg: #080d1a;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .math, .math * {
+      font-style: normal !important;
+      font-family: "Cambria Math", "Segoe UI", system-ui, sans-serif;
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--primary), var(--inv));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 12px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 340px 1fr 330px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel {
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .panel-right {
+      border-right: none;
+      border-left: 1px solid var(--border);
+    }
+
+    .card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0 0 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .formula-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      color: var(--primary);
+      line-height: 1.5;
+    }
+
+    .formula-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--inv);
+      font-weight: 600;
+    }
+
+    /* Presets */
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .preset-chip:hover, .preset-chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Sliders */
+    .slider-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .slider-row:last-child { margin-bottom: 0; }
+
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .slider-val {
+      color: var(--primary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .toggle-item input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* Stage */
+    .stage-wrap {
+      position: relative;
+      background: var(--canvas-bg);
+      overflow: hidden;
+      min-height: 360px;
+    }
+
+    #three-container {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .stage-hud-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      pointer-events: none;
+      gap: 10px;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12px;
+      box-shadow: var(--shadow);
+      color: var(--text);
+    }
+
+    [data-theme="dark"] .hud-pill {
+      background: rgba(17, 26, 46, 0.86);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+      font-size: 11.5px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .stage-hud-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      pointer-events: none;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .coord-readout {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-weight: 600;
+    }
+
+    /* Properties table */
+    .prop-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    .prop-table tr {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .prop-table tr:last-child {
+      border-bottom: none;
+    }
+
+    .prop-table td {
+      padding: 7px 4px;
+      vertical-align: top;
+    }
+
+    .prop-table td:first-child {
+      color: var(--muted);
+      font-weight: 600;
+      width: 42%;
+    }
+
+    .prop-table td:last-child {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .badge-inc { background: rgba(5, 150, 105, 0.14); color: var(--ok); }
+    .badge-dec { background: rgba(217, 119, 6, 0.14); color: var(--warn); }
+
+    /* Point swap table */
+    .swap-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .swap-table th, .swap-table td {
+      padding: 5px 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .swap-table th {
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    /* Anatomy Quiz */
+    .quiz-q {
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .quiz-opts {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quiz-opt {
+      text-align: left;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .quiz-opt.correct {
+      border-color: var(--ok);
+      background: rgba(5, 150, 105, 0.12);
+      color: var(--ok);
+    }
+
+    .quiz-opt.wrong {
+      border-color: var(--asym);
+      background: rgba(239, 68, 68, 0.12);
+      color: var(--asym);
+    }
+
+    .quiz-feedback {
+      margin-top: 8px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      place-items: center;
+      z-index: 50;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: grid; }
+
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 560px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .modal h2 {
+      margin: 0 0 10px 0;
+      font-size: 17px;
+    }
+
+    .modal p, .modal li {
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 440px auto;
+        overflow-y: auto;
+      }
+      .app-shell { height: auto; overflow: auto; }
+      .panel { border-right: none; border-bottom: 1px solid var(--border); }
+      .panel-right { border-left: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge math">aˣ</div>
+        <div>
+          <div class="brand-title">Üstel ve Logaritmik Fonksiyonların Anatomisi</div>
+          <div class="brand-sub">MEB TYMM 4.1 – 4.2 – 4.3 Etkileşimli Three.js Simülasyonu</div>
+        </div>
+      </div>
+
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab active" data-mode="exp">4.1 Üstel Fonksiyon</button>
+        <button class="mode-tab" data-mode="inv">4.2 Ters &amp; Simetri</button>
+        <button class="mode-tab" data-mode="log">4.3 Logaritmik Fonksiyon</button>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn" id="btnViewMode">3B Perspektif</button>
+        <button class="btn" id="btnResetCam">Görünümü Sıfırla</button>
+        <button class="btn" id="btnTheme">Koyu Tema</button>
+        <button class="btn" id="btnHelp">?</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <!-- Left Panel: Controls -->
+      <aside class="panel">
+        <div class="card">
+          <div class="card-title">
+            <span>Fonksiyon Kuralı</span>
+            <button class="btn btn-sm" id="btnResetParams">Sıfırla</button>
+          </div>
+          <div class="formula-box math" id="formulaDisplay">g(x) = 2ˣ</div>
+          <div class="formula-box formula-sub math" id="inverseDisplay" style="display:none;">f⁻¹(x) = log₂(x)</div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Hazır Örnekler</span></div>
+          <div class="preset-grid" id="presetGrid"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Parametreler</span></div>
+          <div class="slider-row">
+            <div class="slider-head"><span class="math">Taban (a)</span><span class="slider-val math" id="valA">2.00</span></div>
+            <input type="range" id="sliderA" min="0.2" max="4" step="0.05" value="2" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span class="math">Dikey Ölçek / Yansıma (k)</span><span class="slider-val math" id="valK">1.00</span></div>
+            <input type="range" id="sliderK" min="-3" max="3" step="0.25" value="1" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span class="math">Yatay Ölçek / Yansıma (m)</span><span class="slider-val math" id="valM">1.00</span></div>
+            <input type="range" id="sliderM" min="-2" max="2" step="0.25" value="1" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span class="math">Yatay Öteleme (r)</span><span class="slider-val math" id="valR">0.00</span></div>
+            <input type="range" id="sliderR" min="-4" max="4" step="0.5" value="0" />
+          </div>
+          <div class="slider-row">
+            <div class="slider-head"><span class="math">Dikey Öteleme (s)</span><span class="slider-val math" id="valS">0.00</span></div>
+            <input type="range" id="sliderS" min="-4" max="4" step="0.5" value="0" />
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>Test Noktası ve Görünüm</span></div>
+          <div class="slider-row">
+            <div class="slider-head"><span class="math">Test Noktası x₀ (Sürüklenebilir)</span><span class="slider-val math" id="valX0">1.00</span></div>
+            <input type="range" id="sliderX0" min="-4" max="6" step="0.1" value="1" />
+          </div>
+          <div class="toggle-list" style="margin-top:8px;">
+            <label class="toggle-item">
+              <span>Referans Fonksiyonu Göster</span>
+              <input type="checkbox" id="chkRef" checked />
+            </label>
+            <label class="toggle-item">
+              <span>Asimptot Doğrusunu Göster</span>
+              <input type="checkbox" id="chkAsym" checked />
+            </label>
+            <label class="toggle-item">
+              <span class="math">y = x Simetri Doğrusunu Göster</span>
+              <input type="checkbox" id="chkMirror" />
+            </label>
+            <label class="toggle-item">
+              <span class="math">Ters Fonksiyonu (f⁻¹) Göster</span>
+              <input type="checkbox" id="chkInv" />
+            </label>
+          </div>
+          <button class="btn btn-primary" id="btnAnimateReflect" style="width:100%; justify-content:center; margin-top:10px;">
+            y = x Yansıma Animasyonu
+          </button>
+        </div>
+      </aside>
+
+      <!-- Center: Three.js 3D/2D Canvas -->
+      <section class="stage-wrap">
+        <div id="three-container"></div>
+
+        <div class="stage-hud-top">
+          <div class="hud-pill">
+            <div class="legend-row">
+              <span class="legend-item"><span class="dot" style="background:var(--primary)"></span><span class="math" id="legMain">g(x)</span></span>
+              <span class="legend-item" id="legRefWrap"><span class="dot" style="background:#94a3b8"></span><span class="math" id="legRef">Referans</span></span>
+              <span class="legend-item" id="legInvWrap" style="display:none;"><span class="dot" style="background:var(--inv)"></span><span class="math">f⁻¹(x)</span></span>
+              <span class="legend-item" id="legAsymWrap"><span class="dot" style="background:var(--asym)"></span><span>Asimptot</span></span>
+              <span class="legend-item" id="legMirrorWrap" style="display:none;"><span class="dot" style="background:var(--mirror)"></span><span class="math">y = x</span></span>
+            </div>
+          </div>
+          <div class="hud-pill" id="hintPill">
+            Sarı noktayı grafik üzerinde sürükleyebilir veya 3B modda sahneyi döndürebilirsiniz.
+          </div>
+        </div>
+
+        <div class="stage-hud-bottom">
+          <div class="hud-pill coord-readout math" id="pointReadout">
+            P(1.00, 2.00)
+          </div>
+          <div class="hud-pill math" id="cameraInfo">
+            Görünüm: 2B Ön Düzlem
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Panel: Qualitative Properties & Anatomy Quiz -->
+      <aside class="panel panel-right">
+        <div class="card">
+          <div class="card-title"><span>Nitel Özellikler Tablosu</span></div>
+          <table class="prop-table" id="propTable">
+            <tr><td>Tanım Kümesi</td><td class="math" id="propDomain">ℝ</td></tr>
+            <tr><td>Görüntü Kümesi</td><td class="math" id="propRange">(0, ∞)</td></tr>
+            <tr><td>Asimptot</td><td class="math" id="propAsym">y = 0</td></tr>
+            <tr><td>Artanlık / Azalanlık</td><td id="propMono"><span class="badge badge-inc">Artan</span></td></tr>
+            <tr><td>Fonksiyonun Sıfırı</td><td class="math" id="propZero">Yok</td></tr>
+            <tr><td>İşaret (g(x) &gt; 0)</td><td class="math" id="propPos">ℝ</td></tr>
+            <tr><td>İşaret (g(x) &lt; 0)</td><td class="math" id="propNeg">∅</td></tr>
+            <tr><td>Bire Bir / Örten</td><td id="propBij">Bire bir ve örten</td></tr>
+          </table>
+        </div>
+
+        <div class="card" id="swapCard">
+          <div class="card-title"><span>(x, y) ↔ (y, x) Koordinat Eşleşmesi</span></div>
+          <table class="swap-table math" id="swapTable">
+            <thead>
+              <tr><th>x</th><th>g(x) = y</th><th>Simetri (y, x)</th></tr>
+            </thead>
+            <tbody id="swapBody"></tbody>
+          </table>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Anatomi Kontrolü</span>
+            <button class="btn btn-sm" id="btnNextQuiz">Sonraki Soru</button>
+          </div>
+          <div class="quiz-q" id="quizQuestion"></div>
+          <div class="quiz-opts" id="quizOptions"></div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Help Modal -->
+  <div class="modal-backdrop" id="helpModal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+        <h2>Simülasyon Rehberi</h2>
+        <button class="btn btn-sm" id="btnCloseHelp">Kapat</button>
+      </div>
+      <p>Bu uygulama, GeoGebra <em>Exponential Functions Anatomy</em> yaklaşımını MEB TYMM 11. Sınıf <strong>4.1 Üstel Fonksiyonlar</strong>, <strong>4.2 Üstel Fonksiyonların Ters Fonksiyonları</strong> ve <strong>4.3 Logaritmik Fonksiyonlar</strong> kazanımlarıyla birleştiren etkileşimli bir <strong>Three.js</strong> simülasyonudur.</p>
+      <ul>
+        <li><strong>Etkileşimli Nokta Sürükleme:</strong> Sahnedeki altın renkli <span class="math">P(x₀, y₀)</span> noktasını doğrudan sürükleyerek fonksiyon değerlerini ve <span class="math">y = x</span> simetriğini inceleyebilirsiniz.</li>
+        <li><strong>2B / 3B Görünüm Geçişi:</strong> Sağ üstteki <em>3B Perspektif</em> düğmesiyle sahneyi 3 boyutlu eksenlere çevirip fare ile döndürebilir, eğrileri ve yansıma yayını uzayda inceleyebilirsiniz.</li>
+        <li><strong>Parametre Analizi:</strong> <span class="math">a, k, m, r, s</span> sürgülerini değiştirdiğinizde asimptot, tanım/görüntü kümesi, sıfır ve artanlık-azalanlık tablosu anlık olarak güncellenir.</li>
+        <li><strong>y = x Yansıma Animasyonu:</strong> Seçili noktanın <span class="math">y = x</span> doğrusu üzerinden ters fonksiyona nasıl taşındığını 3B yay ile izleyin.</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Three.js UMD (works cleanly on file:// and https://) -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+  <script>
+    (function () {
+      "use strict";
+
+      if (typeof THREE === "undefined") {
+        document.getElementById("three-container").innerHTML =
+          '<div style="padding:32px;text-align:center;color:#ef4444;font-weight:600;">Three.js kütüphanesi yüklenemedi. Lütfen internet bağlantınızı kontrol edin.</div>';
+        return;
+      }
+
+      // ---- State ----
+      const state = {
+        mode: "exp", // "exp" | "inv" | "log"
+        a: 2,
+        k: 1,
+        m: 1,
+        r: 0,
+        s: 0,
+        x0: 1,
+        showRef: true,
+        showAsym: true,
+        showMirror: false,
+        showInv: false,
+        is3D: false,
+        theme: "light",
+        animatingReflect: false,
+        reflectT: 0,
+        quizIndex: 0
+      };
+
+      const PRESETS = {
+        exp: [
+          { label: "2ˣ", a: 2, k: 1, m: 1, r: 0, s: 0, x0: 1 },
+          { label: "(1/2)ˣ", a: 0.5, k: 1, m: 1, r: 0, s: 0, x0: -1 },
+          { label: "eˣ", a: 2.72, k: 1, m: 1, r: 0, s: 0, x0: 1 },
+          { label: "2·3ˣ⁻¹ - 2", a: 3, k: 2, m: 1, r: -1, s: -2, x0: 1 },
+          { label: "-2ˣ + 4", a: 2, k: -1, m: 1, r: 0, s: 4, x0: 2 }
+        ],
+        inv: [
+          { label: "2ˣ ↔ log₂(x)", a: 2, k: 1, m: 1, r: 0, s: 0, x0: 1 },
+          { label: "(1/2)ˣ ↔ log₁/₂(x)", a: 0.5, k: 1, m: 1, r: 0, s: 0, x0: -1 },
+          { label: "eˣ ↔ ln(x)", a: 2.72, k: 1, m: 1, r: 0, s: 0, x0: 1 },
+          { label: "2·2ˣ - 1 ↔ tersi", a: 2, k: 2, m: 1, r: 0, s: -1, x0: 1 }
+        ],
+        log: [
+          { label: "log₂(x)", a: 2, k: 1, m: 1, r: 0, s: 0, x0: 2 },
+          { label: "log₁/₂(x)", a: 0.5, k: 1, m: 1, r: 0, s: 0, x0: 2 },
+          { label: "ln(x)", a: 2.72, k: 1, m: 1, r: 0, s: 0, x0: 2.72 },
+          { label: "2·log₂(x-1) - 2", a: 2, k: 2, m: 1, r: -1, s: -2, x0: 3 },
+          { label: "-log₂(4-x) + 1", a: 2, k: -1, m: -1, r: 4, s: 1, x0: 2 }
+        ]
+      };
+
+      const QUIZZES = [
+        {
+          q: "f(x) = 2ˣ fonksiyonunun yatay asimptotu ve görüntü kümesi nedir?",
+          opts: ["y = 0 ve (0, ∞)", "x = 0 ve ℝ", "y = 1 ve (1, ∞)", "y = 0 ve ℝ"],
+          ans: 0,
+          exp: "a > 1 iken aˣ daima pozitiftir ve x → -∞ iken 0'a yaklaşır; yatay asimptot y = 0, görüntü kümesi (0, ∞)'dur.",
+          apply: { mode: "exp", a: 2, k: 1, m: 1, r: 0, s: 0, x0: 1 }
+        },
+        {
+          q: "g(x) = -2ˣ + 4 fonksiyonunun sıfırı ve artanlık durumu nedir?",
+          opts: ["x = 2, daima artan", "x = 2, daima azalan", "x = 4, daima azalan", "Sıfırı yoktur"],
+          ans: 1,
+          exp: "-2ˣ + 4 = 0 ⇒ 2ˣ = 4 ⇒ x = 2'dir. Taban a > 1, k < 0 ve m > 0 olduğundan g(x) daima azalandır.",
+          apply: { mode: "exp", a: 2, k: -1, m: 1, r: 0, s: 4, x0: 2 }
+        },
+        {
+          q: "f(x) = (1/2)ˣ ile ters fonksiyonu f⁻¹(x) = log₁/₂(x) grafikleri hangi doğruya göre simetriktir?",
+          opts: ["x = 0 doğrusu", "y = 0 doğrusu", "y = x doğrusu", "y = -x doğrusu"],
+          ans: 2,
+          exp: "Bir fonksiyon ile tersinin grafikleri y = x doğrusuna göre simetriktir; (x, y) noktası (y, x) noktasına gider.",
+          apply: { mode: "inv", a: 0.5, k: 1, m: 1, r: 0, s: 0, x0: -1 }
+        },
+        {
+          q: "g(x) = 2·log₂(x - 1) - 2 fonksiyonunun dikey asimptotu ve tanım kümesi nedir?",
+          opts: ["x = 1 ve (1, ∞)", "x = -1 ve (-1, ∞)", "y = -2 ve ℝ", "x = 2 ve (2, ∞)"],
+          ans: 0,
+          exp: "Logaritmanın içi x - 1 > 0 olmalıdır; bu nedenle tanım kümesi (1, ∞) ve dikey asimptot x = 1 doğrusudur.",
+          apply: { mode: "log", a: 2, k: 2, m: 1, r: -1, s: -2, x0: 3 }
+        }
+      ];
+
+      // ---- Math Helpers ----
+      function safeBase(a) {
+        if (Math.abs(a - 1) < 0.06) return a >= 1 ? 1.08 : 0.92;
+        return Math.max(0.15, a);
+      }
+      function safeNZ(v, fallback = 0.25) {
+        return Math.abs(v) < 0.05 ? (v >= 0 ? fallback : -fallback) : v;
+      }
+
+      function evalMain(x) {
+        const a = safeBase(state.a);
+        const k = safeNZ(state.k);
+        const m = safeNZ(state.m);
+        if (state.mode === "log") {
+          const arg = m * x + state.r;
+          if (arg <= 1e-6) return NaN;
+          return k * (Math.log(arg) / Math.log(a)) + state.s;
+        } else {
+          return k * Math.pow(a, m * x + state.r) + state.s;
+        }
+      }
+
+      function evalRef(x) {
+        const a = safeBase(state.a);
+        if (state.mode === "log") {
+          if (x <= 1e-6) return NaN;
+          return Math.log(x) / Math.log(a);
+        }
+        return Math.pow(a, x);
+      }
+
+      function evalInverse(x) {
+        const a = safeBase(state.a);
+        const k = safeNZ(state.k);
+        const m = safeNZ(state.m);
+        if (state.mode === "log") {
+          // Inverse of k*log_a(m*x+r)+s is (a^((x-s)/k) - r) / m
+          return (Math.pow(a, (x - state.s) / k) - state.r) / m;
+        } else {
+          // Inverse of k*a^(m*x+r)+s is (log_a((x-s)/k) - r) / m
+          const ratio = (x - state.s) / k;
+          if (ratio <= 1e-6) return NaN;
+          return (Math.log(ratio) / Math.log(a) - state.r) / m;
+        }
+      }
+
+      function fmtNum(n) {
+        if (!Number.isFinite(n)) return "Tanımsız";
+        const r = Math.round(n * 100) / 100;
+        return Number.isInteger(r) ? String(r) : r.toFixed(2);
+      }
+
+      function fmtBase(a) {
+        if (Math.abs(a - 2.72) < 0.03) return "e";
+        if (Math.abs(a - 0.5) < 0.02) return "(1/2)";
+        if (Math.abs(a - 0.25) < 0.02) return "(1/4)";
+        return fmtNum(a);
+      }
+
+      // ---- Three.js Scene Setup ----
+      const container = document.getElementById("three-container");
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 200);
+      camera.position.set(0, 0, 22);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(container.clientWidth, container.clientHeight);
+      container.appendChild(renderer.domElement);
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.08;
+      controls.enableRotate = false; // 2D mode initially
+      controls.target.set(0, 0, 0);
+
+      // Lighting for 3D tubes & spheres
+      const ambientLight = new THREE.AmbientLight(0xffffff, 0.85);
+      scene.add(ambientLight);
+      const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+      dirLight.position.set(8, 14, 16);
+      scene.add(dirLight);
+
+      // Groups
+      const gridGroup = new THREE.Group();
+      const plotGroup = new THREE.Group();
+      const markerGroup = new THREE.Group();
+      scene.add(gridGroup, plotGroup, markerGroup);
+
+      const BOUND = 10;
+
+      function makeTextSprite(text, colorStr, size = 0.55) {
+        const canvas = document.createElement("canvas");
+        canvas.width = 256;
+        canvas.height = 128;
+        const ctx = canvas.getContext("2d");
+        ctx.font = "700 44px Segoe UI, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = colorStr;
+        ctx.fillText(text, 128, 64);
+        const tex = new THREE.CanvasTexture(canvas);
+        const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+        const sp = new THREE.Sprite(mat);
+        sp.scale.set(size * 2, size, 1);
+        return sp;
+      }
+
+      function buildGrid() {
+        while (gridGroup.children.length) gridGroup.remove(gridGroup.children[0]);
+        const isDark = state.theme === "dark";
+        const gridColor = isDark ? 0x1f2d47 : 0xdbe3f0;
+        const axisColor = isDark ? 0x94a6c4 : 0x334155;
+        const labelColor = isDark ? "#94a6c4" : "#475569";
+
+        // Grid lines on z = 0
+        const gridMat = new THREE.LineBasicMaterial({ color: gridColor, transparent: true, opacity: 0.75 });
+        for (let i = -BOUND; i <= BOUND; i++) {
+          if (i === 0) continue;
+          const vGeo = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(i, -BOUND, -0.02),
+            new THREE.Vector3(i, BOUND, -0.02)
+          ]);
+          gridGroup.add(new THREE.Line(vGeo, gridMat));
+          const hGeo = new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(-BOUND, i, -0.02),
+            new THREE.Vector3(BOUND, i, -0.02)
+          ]);
+          gridGroup.add(new THREE.Line(hGeo, gridMat));
+        }
+
+        // X and Y axes
+        const axMat = new THREE.LineBasicMaterial({ color: axisColor });
+        gridGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-BOUND, 0, 0), new THREE.Vector3(BOUND, 0, 0)]),
+          axMat
+        ));
+        gridGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -BOUND, 0), new THREE.Vector3(0, BOUND, 0)]),
+          axMat
+        ));
+
+        // Subtle Z axis in 3D
+        const zMat = new THREE.LineBasicMaterial({ color: axisColor, transparent: true, opacity: 0.25 });
+        gridGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, 0, -4), new THREE.Vector3(0, 0, 4)]),
+          zMat
+        ));
+
+        // Axis tick labels
+        for (let i = -8; i <= 8; i += 2) {
+          if (i === 0) continue;
+          const sx = makeTextSprite(String(i), labelColor, 0.48);
+          sx.position.set(i, -0.45, 0.05);
+          gridGroup.add(sx);
+          const sy = makeTextSprite(String(i), labelColor, 0.48);
+          sy.position.set(-0.5, i, 0.05);
+          gridGroup.add(sy);
+        }
+
+        const xLbl = makeTextSprite("x", labelColor, 0.55);
+        xLbl.position.set(BOUND - 0.3, -0.5, 0.05);
+        gridGroup.add(xLbl);
+
+        const yLbl = makeTextSprite("y", labelColor, 0.55);
+        yLbl.position.set(-0.5, BOUND - 0.3, 0.05);
+        gridGroup.add(yLbl);
+      }
+
+      function addTubeCurve(pts, colorHex, radius = 0.075, opacity = 1) {
+        if (pts.length < 2) return;
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const geo = new THREE.TubeGeometry(curve, Math.min(220, pts.length * 2), radius, 8, false);
+        const mat = new THREE.MeshStandardMaterial({
+          color: colorHex,
+          roughness: 0.35,
+          metalness: 0.1,
+          transparent: opacity < 1,
+          opacity
+        });
+        plotGroup.add(new THREE.Mesh(geo, mat));
+      }
+
+      function sampleFunctionSegments(fn, xMin, xMax, zOffset = 0) {
+        const segments = [];
+        let curr = [];
+        const steps = 360;
+        for (let i = 0; i <= steps; i++) {
+          const x = xMin + ((xMax - xMin) * i) / steps;
+          const y = fn(x);
+          if (Number.isFinite(y) && Math.abs(y) <= BOUND + 0.5) {
+            curr.push(new THREE.Vector3(x, y, zOffset));
+          } else {
+            if (curr.length >= 2) segments.push(curr);
+            curr = [];
+          }
+        }
+        if (curr.length >= 2) segments.push(curr);
+        return segments;
+      }
+
+      function addDashedLine(p1, p2, colorHex) {
+        const geo = new THREE.BufferGeometry().setFromPoints([p1, p2]);
+        const mat = new THREE.LineDashedMaterial({
+          color: colorHex,
+          dashSize: 0.35,
+          gapSize: 0.22
+        });
+        const line = new THREE.Line(geo, mat);
+        line.computeLineDistances();
+        plotGroup.add(line);
+      }
+
+      // Draggable point meshes
+      const sphereGeo = new THREE.SphereGeometry(0.24, 24, 24);
+      const mainPointMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.35 });
+      const invPointMat = new THREE.MeshStandardMaterial({ color: 0x8b5cf6, emissive: 0x5b21b6, emissiveIntensity: 0.35 });
+      const animPointMat = new THREE.MeshStandardMaterial({ color: 0x10b981, emissive: 0x047857, emissiveIntensity: 0.5 });
+
+      const mainPointMesh = new THREE.Mesh(sphereGeo, mainPointMat);
+      const invPointMesh = new THREE.Mesh(sphereGeo, invPointMat);
+      const animPointMesh = new THREE.Mesh(new THREE.SphereGeometry(0.2, 20, 20), animPointMat);
+      animPointMesh.visible = false;
+
+      markerGroup.add(mainPointMesh, invPointMesh, animPointMesh);
+
+      let bridgeLine = null;
+      let pointLabelSprite = null;
+      let invLabelSprite = null;
+
+      function rebuildScene() {
+        while (plotGroup.children.length) plotGroup.remove(plotGroup.children[0]);
+
+        const isDark = state.theme === "dark";
+        const mainColor = isDark ? 0x60a5fa : 0x2563eb;
+        const invColor = isDark ? 0xa78bfa : 0x7c3aed;
+        const asymColor = isDark ? 0xf87171 : 0xef4444;
+        const mirrorColor = isDark ? 0x34d399 : 0x10b981;
+        const refColor = 0x94a3b8;
+
+        // Reference curve
+        if (state.showRef) {
+          sampleFunctionSegments(evalRef, -BOUND, BOUND, -0.05).forEach(seg => {
+            addTubeCurve(seg, refColor, 0.045, 0.55);
+          });
+        }
+
+        // Main curve
+        sampleFunctionSegments(evalMain, -BOUND, BOUND, 0.02).forEach(seg => {
+          addTubeCurve(seg, mainColor, 0.085, 1);
+        });
+
+        // Inverse curve
+        if (state.showInv) {
+          sampleFunctionSegments(evalInverse, -BOUND, BOUND, 0.02).forEach(seg => {
+            addTubeCurve(seg, invColor, 0.075, 0.95);
+          });
+        }
+
+        // Mirror y = x
+        if (state.showMirror) {
+          addDashedLine(
+            new THREE.Vector3(-BOUND, -BOUND, 0),
+            new THREE.Vector3(BOUND, BOUND, 0),
+            mirrorColor
+          );
+          if (state.is3D) {
+            // Translucent mirror plane in 3D
+            const planeGeo = new THREE.PlaneGeometry(BOUND * 2 * Math.SQRT2, 3.2);
+            const planeMat = new THREE.MeshBasicMaterial({
+              color: mirrorColor,
+              transparent: true,
+              opacity: 0.12,
+              side: THREE.DoubleSide
+            });
+            const plane = new THREE.Mesh(planeGeo, planeMat);
+            plane.rotation.z = Math.PI / 4;
+            plane.rotation.x = Math.PI / 2;
+            plotGroup.add(plane);
+          }
+        }
+
+        // Asymptotes
+        if (state.showAsym) {
+          const m = safeNZ(state.m);
+          if (state.mode === "log") {
+            const xAsym = -state.r / m;
+            if (Math.abs(xAsym) <= BOUND) {
+              addDashedLine(
+                new THREE.Vector3(xAsym, -BOUND, 0),
+                new THREE.Vector3(xAsym, BOUND, 0),
+                asymColor
+              );
+            }
+          } else {
+            const yAsym = state.s;
+            if (Math.abs(yAsym) <= BOUND) {
+              addDashedLine(
+                new THREE.Vector3(-BOUND, yAsym, 0),
+                new THREE.Vector3(BOUND, yAsym, 0),
+                asymColor
+              );
+            }
+            if (state.showInv && Math.abs(state.s) <= BOUND) {
+              addDashedLine(
+                new THREE.Vector3(state.s, -BOUND, 0),
+                new THREE.Vector3(state.s, BOUND, 0),
+                invColor
+              );
+            }
+          }
+        }
+
+        updatePointMarkers();
+      }
+
+      function updatePointMarkers() {
+        if (bridgeLine) {
+          markerGroup.remove(bridgeLine);
+          bridgeLine = null;
+        }
+        if (pointLabelSprite) {
+          markerGroup.remove(pointLabelSprite);
+          pointLabelSprite = null;
+        }
+        if (invLabelSprite) {
+          markerGroup.remove(invLabelSprite);
+          invLabelSprite = null;
+        }
+
+        // Clamp x0 into domain if log
+        const m = safeNZ(state.m);
+        if (state.mode === "log") {
+          const asym = -state.r / m;
+          if (m > 0 && state.x0 <= asym + 0.05) state.x0 = asym + 0.25;
+          if (m < 0 && state.x0 >= asym - 0.05) state.x0 = asym - 0.25;
+        }
+
+        const y0 = evalMain(state.x0);
+        const valid = Number.isFinite(y0) && Math.abs(y0) <= BOUND + 2;
+        mainPointMesh.visible = valid;
+
+        const isDark = state.theme === "dark";
+        if (valid) {
+          const cy = Math.max(-BOUND, Math.min(BOUND, y0));
+          mainPointMesh.position.set(state.x0, cy, 0.08);
+          pointLabelSprite = makeTextSprite(
+            `P(${fmtNum(state.x0)}, ${fmtNum(y0)})`,
+            isDark ? "#fbbf24" : "#b45309",
+            0.46
+          );
+          pointLabelSprite.position.set(state.x0, cy + 0.55, 0.15);
+          markerGroup.add(pointLabelSprite);
+        }
+
+        const showPair = valid && (state.showInv || state.showMirror);
+        invPointMesh.visible = showPair;
+        if (showPair) {
+          const ix = Math.max(-BOUND, Math.min(BOUND, y0));
+          const iy = Math.max(-BOUND, Math.min(BOUND, state.x0));
+          invPointMesh.position.set(ix, iy, 0.08);
+
+          invLabelSprite = makeTextSprite(
+            `P'(${fmtNum(y0)}, ${fmtNum(state.x0)})`,
+            isDark ? "#c4b5fd" : "#6d28d9",
+            0.46
+          );
+          invLabelSprite.position.set(ix, iy - 0.55, 0.15);
+          markerGroup.add(invLabelSprite);
+
+          const bridgeGeo = new THREE.BufferGeometry().setFromPoints([
+            mainPointMesh.position.clone(),
+            invPointMesh.position.clone()
+          ]);
+          const bridgeMat = new THREE.LineDashedMaterial({
+            color: isDark ? 0x34d399 : 0x10b981,
+            dashSize: 0.2,
+            gapSize: 0.15
+          });
+          bridgeLine = new THREE.Line(bridgeGeo, bridgeMat);
+          bridgeLine.computeLineDistances();
+          markerGroup.add(bridgeLine);
+        }
+
+        // Readout
+        const readout = document.getElementById("pointReadout");
+        if (valid) {
+          readout.textContent = showPair
+            ? `P(${fmtNum(state.x0)}, ${fmtNum(y0)})  ↔  P'(${fmtNum(y0)}, ${fmtNum(state.x0)})`
+            : `P(${fmtNum(state.x0)}, ${fmtNum(y0)})`;
+        } else {
+          readout.textContent = `x₀ = ${fmtNum(state.x0)} (Tanım aralığı dışında)`;
+        }
+      }
+
+      // ---- Raycasting for dragging P(x0, y0) directly on canvas ----
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+      let draggingPoint = false;
+
+      function setPointerFromEvent(e) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      }
+
+      renderer.domElement.addEventListener("pointerdown", (e) => {
+        if (!mainPointMesh.visible) return;
+        setPointerFromEvent(e);
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObject(mainPointMesh);
+        if (hits.length > 0) {
+          draggingPoint = true;
+          controls.enabled = false;
+          renderer.domElement.style.cursor = "grabbing";
+        }
+      });
+
+      window.addEventListener("pointermove", (e) => {
+        if (!draggingPoint) return;
+        setPointerFromEvent(e);
+        raycaster.setFromCamera(pointer, camera);
+        const hitPt = new THREE.Vector3();
+        if (raycaster.ray.intersectPlane(zPlane, hitPt)) {
+          let nx = Math.max(-8, Math.min(8, hitPt.x));
+          const m = safeNZ(state.m);
+          if (state.mode === "log") {
+            const asym = -state.r / m;
+            if (m > 0 && nx <= asym + 0.08) nx = asym + 0.08;
+            if (m < 0 && nx >= asym - 0.08) nx = asym - 0.08;
+          }
+          state.x0 = Math.round(nx * 20) / 20;
+          document.getElementById("sliderX0").value = Math.max(-4, Math.min(6, state.x0));
+          document.getElementById("valX0").textContent = fmtNum(state.x0);
+          updatePointMarkers();
+          updateSwapTable();
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (draggingPoint) {
+          draggingPoint = false;
+          controls.enabled = true;
+          renderer.domElement.style.cursor = "default";
+        }
+      });
+
+      // ---- Qualitative Properties & Formula Display (PDF 4.1 - 4.3) ----
+      function updateFormulaAndProps() {
+        const a = safeBase(state.a);
+        const k = safeNZ(state.k);
+        const m = safeNZ(state.m);
+        const r = state.r;
+        const s = state.s;
+
+        const aStr = fmtBase(a);
+        const kStr = k === 1 ? "" : k === -1 ? "-" : `${fmtNum(k)} · `;
+        const sStr = s === 0 ? "" : s > 0 ? ` + ${fmtNum(s)}` : ` - ${fmtNum(Math.abs(s))}`;
+
+        let inner = "";
+        const mStr = m === 1 ? "x" : m === -1 ? "-x" : `${fmtNum(m)}x`;
+        const rStr = r === 0 ? "" : r > 0 ? ` + ${fmtNum(r)}` : ` - ${fmtNum(Math.abs(r))}`;
+        inner = `${mStr}${rStr}`;
+
+        const fDisplay = document.getElementById("formulaDisplay");
+        const invDisplay = document.getElementById("inverseDisplay");
+
+        if (state.mode === "log") {
+          const logName = aStr === "e" ? "ln" : `log_${aStr}`;
+          fDisplay.textContent = `g(x) = ${kStr}${logName}(${inner})${sStr}`;
+          document.getElementById("legRef").textContent = `${logName}(x)`;
+          invDisplay.style.display = state.showInv ? "block" : "none";
+          invDisplay.textContent = `g⁻¹(x) = (${aStr}^((x${s >= 0 ? " - " + fmtNum(s) : " + " + fmtNum(Math.abs(s))})/${fmtNum(k)}) ${r >= 0 ? "- " + fmtNum(r) : "+ " + fmtNum(Math.abs(r))}) / ${fmtNum(m)}`;
+        } else {
+          fDisplay.textContent = `g(x) = ${kStr}${aStr}^(${inner})${sStr}`;
+          document.getElementById("legRef").textContent = `${aStr}ˣ`;
+          invDisplay.style.display = state.showInv ? "block" : "none";
+          const logName = aStr === "e" ? "ln" : `log_${aStr}`;
+          invDisplay.textContent = `g⁻¹(x) = (${logName}((x${s >= 0 ? " - " + fmtNum(s) : " + " + fmtNum(Math.abs(s))})/${fmtNum(k)}) ${r >= 0 ? "- " + fmtNum(r) : "+ " + fmtNum(Math.abs(r))}) / ${fmtNum(m)}`;
+        }
+
+        // Properties
+        const propDomain = document.getElementById("propDomain");
+        const propRange = document.getElementById("propRange");
+        const propAsym = document.getElementById("propAsym");
+        const propMono = document.getElementById("propMono");
+        const propZero = document.getElementById("propZero");
+        const propPos = document.getElementById("propPos");
+        const propNeg = document.getElementById("propNeg");
+
+        // Monotonicity matrix (matches PDF p. 265 & p. 301)
+        const baseInc = a > 1;
+        const expInc = baseInc ? (m > 0) : (m < 0);
+        const totalInc = k > 0 ? expInc : !expInc;
+
+        propMono.innerHTML = totalInc
+          ? '<span class="badge badge-inc">Daima Artan</span>'
+          : '<span class="badge badge-dec">Daima Azalan</span>';
+
+        if (state.mode === "log") {
+          const asymX = -r / m;
+          propDomain.textContent = m > 0 ? `(${fmtNum(asymX)}, ∞)` : `(-∞, ${fmtNum(asymX)})`;
+          propRange.textContent = "ℝ";
+          propAsym.textContent = `x = ${fmtNum(asymX)} (Dikey)`;
+
+          // Zero: k*log_a(mx+r)+s = 0 => mx+r = a^(-s/k) => x = (a^(-s/k) - r)/m
+          const root = (Math.pow(a, -s / k) - r) / m;
+          propZero.textContent = `x = ${fmtNum(root)}`;
+
+          if (totalInc) {
+            propPos.textContent = m > 0 ? `(${fmtNum(root)}, ∞)` : `(${fmtNum(root)}, ${fmtNum(asymX)})`;
+            propNeg.textContent = m > 0 ? `(${fmtNum(asymX)}, ${fmtNum(root)})` : `(-∞, ${fmtNum(root)})`;
+          } else {
+            propPos.textContent = m > 0 ? `(${fmtNum(asymX)}, ${fmtNum(root)})` : `(-∞, ${fmtNum(root)})`;
+            propNeg.textContent = m > 0 ? `(${fmtNum(root)}, ∞)` : `(${fmtNum(root)}, ${fmtNum(asymX)})`;
+          }
+        } else {
+          propDomain.textContent = "ℝ";
+          propRange.textContent = k > 0 ? `(${fmtNum(s)}, ∞)` : `(-∞, ${fmtNum(s)})`;
+          propAsym.textContent = `y = ${fmtNum(s)} (Yatay)`;
+
+          const ratio = -s / k;
+          if (ratio > 0) {
+            const root = (Math.log(ratio) / Math.log(a) - r) / m;
+            propZero.textContent = `x = ${fmtNum(root)}`;
+            if (totalInc) {
+              propPos.textContent = `(${fmtNum(root)}, ∞)`;
+              propNeg.textContent = `(-∞, ${fmtNum(root)})`;
+            } else {
+              propPos.textContent = `(-∞, ${fmtNum(root)})`;
+              propNeg.textContent = `(${fmtNum(root)}, ∞)`;
+            }
+          } else {
+            propZero.textContent = "Yok";
+            propPos.textContent = k > 0 ? "ℝ" : "∅";
+            propNeg.textContent = k > 0 ? "∅" : "ℝ";
+          }
+        }
+      }
+
+      function updateSwapTable() {
+        const body = document.getElementById("swapBody");
+        const m = safeNZ(state.m);
+        const xs = state.mode === "log"
+          ? [0.25, 0.5, 1, 2, 4].map(d => (-state.r + (m > 0 ? d : -d)) / m)
+          : [-2, -1, 0, 1, 2];
+
+        body.innerHTML = xs.map(x => {
+          const y = evalMain(x);
+          return `<tr>
+            <td>${fmtNum(x)}</td>
+            <td>${fmtNum(y)}</td>
+            <td>(${fmtNum(y)}, ${fmtNum(x)})</td>
+          </tr>`;
+        }).join("");
+      }
+
+      // ---- Presets & Modes ----
+      function renderPresets() {
+        const grid = document.getElementById("presetGrid");
+        const list = PRESETS[state.mode];
+        grid.innerHTML = "";
+        list.forEach((p, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "preset-chip math";
+          btn.textContent = p.label;
+          btn.addEventListener("click", () => {
+            state.a = p.a; state.k = p.k; state.m = p.m; state.r = p.r; state.s = p.s; state.x0 = p.x0;
+            syncSlidersFromState();
+            updateAll();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        document.querySelectorAll(".mode-tab").forEach(t => {
+          t.classList.toggle("active", t.dataset.mode === mode);
+        });
+        if (mode === "inv") {
+          state.showMirror = true;
+          state.showInv = true;
+          state.k = 1; state.m = 1; state.r = 0; state.s = 0;
+        } else if (mode === "log") {
+          state.showMirror = false;
+          state.showInv = false;
+          state.x0 = Math.max(1, state.x0);
+        } else {
+          state.showMirror = false;
+          state.showInv = false;
+        }
+        syncSlidersFromState();
+        renderPresets();
+        updateAll();
+      }
+
+      function syncSlidersFromState() {
+        document.getElementById("sliderA").value = state.a;
+        document.getElementById("sliderK").value = state.k;
+        document.getElementById("sliderM").value = state.m;
+        document.getElementById("sliderR").value = state.r;
+        document.getElementById("sliderS").value = state.s;
+        document.getElementById("sliderX0").value = Math.max(-4, Math.min(6, state.x0));
+
+        document.getElementById("valA").textContent = fmtNum(safeBase(state.a));
+        document.getElementById("valK").textContent = fmtNum(safeNZ(state.k));
+        document.getElementById("valM").textContent = fmtNum(safeNZ(state.m));
+        document.getElementById("valR").textContent = fmtNum(state.r);
+        document.getElementById("valS").textContent = fmtNum(state.s);
+        document.getElementById("valX0").textContent = fmtNum(state.x0);
+
+        document.getElementById("chkRef").checked = state.showRef;
+        document.getElementById("chkAsym").checked = state.showAsym;
+        document.getElementById("chkMirror").checked = state.showMirror;
+        document.getElementById("chkInv").checked = state.showInv;
+
+        document.getElementById("legRefWrap").style.display = state.showRef ? "inline-flex" : "none";
+        document.getElementById("legInvWrap").style.display = state.showInv ? "inline-flex" : "none";
+        document.getElementById("legAsymWrap").style.display = state.showAsym ? "inline-flex" : "none";
+        document.getElementById("legMirrorWrap").style.display = state.showMirror ? "inline-flex" : "none";
+      }
+
+      function updateAll() {
+        syncSlidersFromState();
+        updateFormulaAndProps();
+        updateSwapTable();
+        rebuildScene();
+      }
+
+      // ---- Quiz ----
+      function renderQuiz() {
+        const q = QUIZZES[state.quizIndex % QUIZZES.length];
+        document.getElementById("quizQuestion").textContent = q.q;
+        document.getElementById("quizFeedback").textContent = "";
+        const optsWrap = document.getElementById("quizOptions");
+        optsWrap.innerHTML = "";
+        q.opts.forEach((opt, i) => {
+          const b = document.createElement("button");
+          b.className = "quiz-opt math";
+          b.textContent = opt;
+          b.addEventListener("click", () => {
+            optsWrap.querySelectorAll(".quiz-opt").forEach((el, j) => {
+              el.disabled = true;
+              if (j === q.ans) el.classList.add("correct");
+              else if (j === i) el.classList.add("wrong");
+            });
+            document.getElementById("quizFeedback").textContent = q.exp;
+            // Apply to Three.js stage so student sees it live
+            const p = q.apply;
+            state.mode = p.mode;
+            state.a = p.a; state.k = p.k; state.m = p.m; state.r = p.r; state.s = p.s; state.x0 = p.x0;
+            state.showMirror = p.mode === "inv";
+            state.showInv = p.mode === "inv";
+            document.querySelectorAll(".mode-tab").forEach(t => t.classList.toggle("active", t.dataset.mode === state.mode));
+            renderPresets();
+            updateAll();
+          });
+          optsWrap.appendChild(b);
+        });
+      }
+
+      // ---- Event Bindings ----
+      document.querySelectorAll(".mode-tab").forEach(btn => {
+        btn.addEventListener("click", () => setMode(btn.dataset.mode));
+      });
+
+      [
+        ["sliderA", "a"],
+        ["sliderK", "k"],
+        ["sliderM", "m"],
+        ["sliderR", "r"],
+        ["sliderS", "s"],
+        ["sliderX0", "x0"]
+      ].forEach(([id, key]) => {
+        document.getElementById(id).addEventListener("input", (e) => {
+          state[key] = parseFloat(e.target.value);
+          updateAll();
+        });
+      });
+
+      document.getElementById("chkRef").addEventListener("change", (e) => { state.showRef = e.target.checked; updateAll(); });
+      document.getElementById("chkAsym").addEventListener("change", (e) => { state.showAsym = e.target.checked; updateAll(); });
+      document.getElementById("chkMirror").addEventListener("change", (e) => { state.showMirror = e.target.checked; updateAll(); });
+      document.getElementById("chkInv").addEventListener("change", (e) => { state.showInv = e.target.checked; updateAll(); });
+
+      document.getElementById("btnResetParams").addEventListener("click", () => {
+        state.a = 2; state.k = 1; state.m = 1; state.r = 0; state.s = 0; state.x0 = state.mode === "log" ? 2 : 1;
+        updateAll();
+      });
+
+      document.getElementById("btnViewMode").addEventListener("click", () => {
+        state.is3D = !state.is3D;
+        controls.enableRotate = state.is3D;
+        if (state.is3D) {
+          camera.position.set(8, -10, 16);
+          controls.target.set(0, 0, 0);
+          document.getElementById("btnViewMode").textContent = "2B Ön Görünüm";
+          document.getElementById("cameraInfo").textContent = "Görünüm: 3B Perspektif (Sürükleyerek Döndür)";
+        } else {
+          camera.position.set(0, 0, 22);
+          controls.target.set(0, 0, 0);
+          document.getElementById("btnViewMode").textContent = "3B Perspektif";
+          document.getElementById("cameraInfo").textContent = "Görünüm: 2B Ön Düzlem";
+        }
+        controls.update();
+        rebuildScene();
+      });
+
+      document.getElementById("btnResetCam").addEventListener("click", () => {
+        if (state.is3D) camera.position.set(8, -10, 16);
+        else camera.position.set(0, 0, 22);
+        controls.target.set(0, 0, 0);
+        controls.update();
+      });
+
+      document.getElementById("btnTheme").addEventListener("click", () => {
+        state.theme = state.theme === "light" ? "dark" : "light";
+        document.documentElement.setAttribute("data-theme", state.theme);
+        document.getElementById("btnTheme").textContent = state.theme === "light" ? "Koyu Tema" : "Açık Tema";
+        buildGrid();
+        rebuildScene();
+      });
+
+      document.getElementById("btnAnimateReflect").addEventListener("click", () => {
+        if (!state.showMirror || !state.showInv) {
+          state.showMirror = true;
+          state.showInv = true;
+          updateAll();
+        }
+        state.animatingReflect = true;
+        state.reflectT = 0;
+        animPointMesh.visible = true;
+      });
+
+      document.getElementById("btnNextQuiz").addEventListener("click", () => {
+        state.quizIndex++;
+        renderQuiz();
+      });
+
+      document.getElementById("btnHelp").addEventListener("click", () => {
+        document.getElementById("helpModal").classList.add("open");
+      });
+      document.getElementById("btnCloseHelp").addEventListener("click", () => {
+        document.getElementById("helpModal").classList.remove("open");
+      });
+      document.getElementById("helpModal").addEventListener("click", (e) => {
+        if (e.target.id === "helpModal") e.target.classList.remove("open");
+      });
+
+      window.addEventListener("resize", () => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (w > 0 && h > 0) {
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+        }
+      });
+
+      // ---- Animation Loop ----
+      function animate() {
+        requestAnimationFrame(animate);
+        if (state.animatingReflect && mainPointMesh.visible) {
+          state.reflectT += 0.02;
+          const t = Math.min(1, state.reflectT);
+          const p1 = mainPointMesh.position;
+          const p2 = invPointMesh.position;
+          const x = THREE.MathUtils.lerp(p1.x, p2.x, t);
+          const y = THREE.MathUtils.lerp(p1.y, p2.y, t);
+          const z = 0.08 + Math.sin(t * Math.PI) * 2.2;
+          animPointMesh.position.set(x, y, z);
+          if (t >= 1) {
+            state.animatingReflect = false;
+            setTimeout(() => { animPointMesh.visible = false; }, 700);
+          }
+        }
+        controls.update();
+        renderer.render(scene, camera);
+      }
+
+      // ---- Init ----
+      buildGrid();
+      renderPresets();
+      renderQuiz();
+      updateAll();
+      animate();
+    })();
+  </script>
+</body>
+</html>
