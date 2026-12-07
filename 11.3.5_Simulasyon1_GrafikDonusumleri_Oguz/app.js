@@ -60,6 +60,9 @@
   const ctx = canvas.getContext("2d");
   const canvasStage = document.getElementById("canvasStage");
   const formulaLive = document.getElementById("formulaLive");
+  const stageRefRule = document.getElementById("stageRefRule");
+  const panelRefRule = document.getElementById("panelRefRule");
+  const panelLiveRule = document.getElementById("panelLiveRule");
   const ctrlStrip = document.getElementById("ctrlStrip");
   const transformDesc = document.getElementById("transformDesc");
   const taskHost = document.getElementById("taskHost");
@@ -797,18 +800,27 @@
   function renderControls() {
     mountControlsOnce();
 
-    const kTex = fmtTexCoef(st.k, true);
-    const mTex = fmtTexCoef(st.m, false) + "\\mathrm{x}";
-    const rAbs = fmt(Math.abs(st.r)).replace(",", "{,}");
-    const rTex = st.r === 0 ? mTex : st.r > 0 ? `${mTex} + ${rAbs}` : `${mTex} - ${rAbs}`;
-    const sAbs = fmt(Math.abs(st.s)).replace(",", "{,}");
-    const sTex = st.s === 0 ? "" : st.s > 0 ? ` + ${sAbs}` : ` - ${sAbs}`;
-    let logHead = `\\mathrm{log}_{${fmt(st.a).replace(",", "{,}")}}`;
-    if (st.aMode === "0.5") logHead = `\\mathrm{log}_{\\tfrac{1}{2}}`;
-    else if (st.aMode === "e") logHead = `\\mathrm{ln}`;
-    else if (st.aMode === "10") logHead = `\\mathrm{log}`;
-    formulaLive.innerHTML = `\\(\\mathrm{g}(\\mathrm{x}) = ${kTex}${logHead}(${rTex})${sTex}\\)`;
-    typeset(formulaLive);
+    // Sabit, titreşimsiz HTML semantik matematiksel gösterim (sürüklerken sıfır MathJax gecikmesi ve sıfır kayma)
+    const fmtCoefHtml = (val, withDot) => {
+      if (val === 1) return "";
+      if (val === -1) return "−";
+      if (val === 0.5) return withDot ? "(1/2) · " : "(1/2)";
+      if (val === -0.5) return withDot ? "−(1/2) · " : "−(1/2)";
+      return withDot ? `${fmt(val)} · ` : fmt(val);
+    };
+
+    const refSub = st.aMode === "e" ? "ln(x)" : st.aMode === "10" ? "log(x)" : `log<sub>${st.aMode === "0.5" ? "1/2" : fmt(st.a)}</sub>(x)`;
+    const logHeadHtml = st.aMode === "e" ? "ln" : st.aMode === "10" ? "log" : `log<sub>${st.aMode === "0.5" ? "1/2" : fmt(st.a)}</sub>`;
+    const kHtml = fmtCoefHtml(st.k, true);
+    const mHtml = fmtCoefHtml(st.m, false) + "x";
+    const rHtml = st.r === 0 ? mHtml : st.r > 0 ? `${mHtml} + ${fmt(st.r)}` : `${mHtml} − ${fmt(Math.abs(st.r))}`;
+    const sHtml = st.s === 0 ? "" : st.s > 0 ? ` + ${fmt(st.s)}` : ` − ${fmt(Math.abs(st.s))}`;
+    const liveGHtml = `g(x) = ${kHtml}${logHeadHtml}(${rHtml})${sHtml}`;
+
+    stageRefRule.innerHTML = `Referans: f(x) = ${refSub}`;
+    formulaLive.innerHTML = liveGHtml;
+    panelRefRule.innerHTML = `f(x) = ${refSub}`;
+    panelLiveRule.innerHTML = liveGHtml;
 
     transformDesc.innerHTML = buildTransformSummary();
 

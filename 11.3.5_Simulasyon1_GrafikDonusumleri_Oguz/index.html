@@ -29,9 +29,25 @@
     <aside class="side-col" id="leftPanel" aria-label="Sürgü kontrolleri">
       <div class="col-scroll">
         <div class="section-head">
-          <span>Sürgü Değerleri</span>
+          <span>Fonksiyon Kuralları ve Sürgüler</span>
           <button type="button" class="panel-icon-btn" id="btnHideLeft" title="Sürgü panelini gizle" aria-label="Sürgü panelini gizle">◀</button>
         </div>
+
+        <div class="rules-card" aria-label="Referans ve türetilen fonksiyon kuralları">
+          <div class="rule-row rule-ref">
+            <span class="rule-label">Referans Fonksiyon</span>
+            <span class="rule-expr" id="panelRefRule"></span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-label">Türetilen Genel Kural</span>
+            <span class="rule-expr" id="panelGenRule">g(x) = k · log<sub>a</sub>(mx + r) + s</span>
+          </div>
+          <div class="rule-row rule-live">
+            <span class="rule-label">Sürgülere Göre g(x) Kuralı</span>
+            <span class="rule-expr" id="panelLiveRule"></span>
+          </div>
+        </div>
+
         <div id="ctrlStrip"></div>
         <div class="transform-box" id="transformDesc" aria-live="polite"></div>
       </div>
@@ -43,8 +59,11 @@
     <!-- 2. SÜTUN (ORTA): Etkileşimli Grafik Alanı -->
     <section class="stage-col" id="centerStage" aria-label="Etkileşimli grafik ekranı">
       <div class="stage-bar">
-        <div class="formula-banner" id="formulaLive" aria-live="polite"></div>
-        <div class="domain-note">a ∈ ℝ⁺ \ {1}, &nbsp;k, m ∈ ℝ \ {0}, &nbsp;r, s ∈ ℝ</div>
+        <div class="stage-rules-wrap">
+          <div class="ref-pill" id="stageRefRule">Referans: f(x) = log<sub>a</sub>(x)</div>
+          <div class="formula-banner" id="formulaLive" aria-live="polite"></div>
+        </div>
+        <div class="domain-note">Genel: g(x) = k · log<sub>a</sub>(mx + r) + s &nbsp;|&nbsp; a ∈ ℝ⁺\{1}, k, m ∈ ℝ\{0}, r, s ∈ ℝ</div>
       </div>
 
       <div class="canvas-stage" id="canvasStage">
