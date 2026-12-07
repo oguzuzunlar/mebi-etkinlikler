@@ -26,9 +26,7 @@
     monoOffset: 1.0, // Sınır doğrusundan uzaklık
     rangeOffset: 2.0,// Görüntü kümesi izdüşüm noktası
     hoverWorldX: null,
-    // Sayısal doğrulama
-    qVals: ["", "", ""],
-    qState: ["", "", ""]
+    exploredProps: new Set()
   };
 
   let ac = null;
@@ -90,12 +88,6 @@
     const sign = num < 0 ? "−" : "";
     return `${sign}${Math.abs(num)}/${den}`;
   }
-
-  const QS = [
-    { label: "\\(\\mathrm{f}(\\mathrm{x}) = \\mathrm{log}_{2}(\\mathrm{x} - 3)\\) en geniş tanım kümesi \\((\\mathrm{c}, \\infty)\\) ise \\(\\mathrm{c} =\\)", ans: 3 },
-    { label: "\\(\\mathrm{g}(\\mathrm{x}) = \\mathrm{log}_{2}(\\mathrm{x} - 2) + 1\\) için \\(\\mathrm{g}(4) =\\)", ans: 2 },
-    { label: "\\(\\mathrm{h}(\\mathrm{x}) = \\mathrm{log}_{2}(\\mathrm{x} + 1)\\) fonksiyonunun sıfırı \\(\\mathrm{x} =\\)", ans: 0 }
-  ];
 
   // Matematiksel değerlendirme
   function evalF(x) {
@@ -690,30 +682,15 @@
       <div class="prop-grid">
         ${props.map(p => `
           <button type="button" class="prop-btn ${st.activeProp === p.id ? "active" : ""}" data-prop="${p.id}" aria-pressed="${st.activeProp === p.id}">
-            <span class="prop-k"><span>${p.k}</span><span class="prop-tag">${st.activeProp === p.id ? "● Açık" : "Göster"}</span></span>
+            <span class="prop-k"><span>${p.k}</span><span class="prop-tag">${st.activeProp === p.id ? "● Açık" : (st.exploredProps.has(p.id) ? "✓" : "Göster")}</span></span>
             <span class="prop-v">${p.v}</span>
           </button>
         `).join("")}
       </div>
-
-      <div class="section-head" style="margin-top:4px;">
-        <span>Sayısal Doğrulama</span>
-        <span class="section-hint">${st.qState.filter(x => x === "ok").length}/3</span>
+      <div class="transform-box" style="margin-top:4px;">
+        <strong>Grafik Üstü İnceleme:</strong> Bir nitel özellik kartına tıklayarak o özelliğin grafik üzerindeki etkileşimli gösterimini açabilirsiniz (${st.exploredProps.size} / 6 incelendi).
       </div>
-      <div class="num-q-list">
-        ${QS.map((q, i) => `
-          <div class="num-row ${st.qState[i]}" id="row${i}">
-            <span class="num-prompt">${q.label}</span>
-            <div class="num-input-wrap">
-              <input type="text" inputmode="decimal" class="num-input" id="inp${i}" value="${st.qVals[i]}" aria-label="Sayısal doğrulama ${i + 1}" placeholder="?">
-              <button type="button" class="check-mini" data-chk="${i}">Kontrol</button>
-            </div>
-          </div>
-        `).join("")}
-      </div>
-      <div id="fb" role="status" aria-live="polite"></div>
     `;
-    typeset(taskHost);
 
     const hideRightBtn = document.getElementById("btnHideRight");
     if (hideRightBtn) hideRightBtn.onclick = () => setPanelHidden("right", true);
@@ -723,31 +700,11 @@
         clkSfx();
         const pid = btn.dataset.prop;
         st.activeProp = st.activeProp === pid ? null : pid;
+        if (st.activeProp) st.exploredProps.add(pid);
         renderOverlayHud();
         renderPanel();
         drawGraph();
       };
-    });
-
-    QS.forEach((q, i) => {
-      const inp = document.getElementById("inp" + i);
-      const check = () => {
-        st.qVals[i] = inp.value.trim();
-        const num = Number(st.qVals[i].replace("−", "-").replace(",", "."));
-        if (st.qVals[i] !== "" && Number.isFinite(num) && Math.abs(num - q.ans) < 1e-6) {
-          okSfx();
-          st.qState[i] = "ok";
-          renderPanel();
-          document.getElementById("fb").innerHTML = `<div class="feedback-box ok">Doğru yanıt! Grafik üzerindeki karşılığını da inceleyebilirsiniz.</div>`;
-        } else {
-          errSfx();
-          st.qState[i] = "err";
-          document.getElementById("row" + i).className = "num-row err";
-          document.getElementById("fb").innerHTML = `<div class="feedback-box err">Sol sütundaki sürgüleri ilgili fonksiyon değerlerine ayarlayıp grafikten yeniden kontrol ediniz.</div>`;
-        }
-      };
-      taskHost.querySelector(`[data-chk="${i}"]`).onclick = check;
-      inp.onkeydown = e => { if (e.key === "Enter") check(); };
     });
   }
 
@@ -882,8 +839,7 @@
   };
   document.getElementById("btnDone").onclick = () => {
     okSfx();
-    const okCnt = st.qState.filter(x => x === "ok").length;
-    document.getElementById("doneText").textContent = `3 sayısal doğrulamadan ${okCnt} tanesini doğru tamamladınız.`;
+    document.getElementById("doneText").textContent = `6 nitel özellikten ${st.exploredProps.size} tanesini grafik üzerinde incelediniz.`;
     doneModal.hidden = false;
     document.getElementById("btnCloseDone").focus();
     if (typeof sinyalYolla === "function") sinyalYolla();
