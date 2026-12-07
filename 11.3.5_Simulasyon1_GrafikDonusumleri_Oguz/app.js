@@ -81,6 +81,18 @@
     return n.toFixed(2).replace(/\.?0+$/, "").replace(".", ",").replace("-", "−");
   }
 
+  function fmtCompact(n) {
+    if (!Number.isFinite(n)) return "—";
+    if (Math.abs(n) >= 10000 || (Math.abs(n) > 0 && Math.abs(n) < 0.005)) {
+      const exp = Math.floor(Math.log10(Math.abs(n)));
+      const mant = n / Math.pow(10, exp);
+      const supMap = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+      const expStr = String(exp).split("").map(c => supMap[c] || c).join("");
+      return `${fmt(Number(mant.toFixed(1)))}×10${expStr}`;
+    }
+    return fmt(n);
+  }
+
   function fmtFrac(num, den) {
     // Handle half-integers (e.g. m = 0.5 or -0.5) cleanly by scaling by 2
     if (Math.abs(den - Math.round(den)) > 1e-6 || Math.abs(num - Math.round(num)) > 1e-6) {
@@ -708,15 +720,40 @@
     return withDot ? `${s} \\cdot ` : s;
   }
 
+  function buildTicksHtml(min, max, tickStep, majorList, labelSet, zeroVal) {
+    const items = [];
+    const span = max - min;
+    const count = Math.round(span / tickStep);
+    for (let i = 0; i <= count; i++) {
+      const val = Number((min + i * tickStep).toFixed(4));
+      const pct = ((val - min) / span) * 100;
+      const isZero = zeroVal !== null && Math.abs(val - zeroVal) < 1e-6;
+      const isMajor = isZero || majorList.some(m => Math.abs(m - val) < 1e-6);
+      const hasLabel = labelSet.some(l => Math.abs(l - val) < 1e-6);
+      const cls = isZero ? "slider-tick major zero" : isMajor ? "slider-tick major" : "slider-tick";
+      const lblText = hasLabel ? (Math.abs(val - 0.5) < 1e-6 && min > 0 ? "0,5" : fmt(val)) : "";
+      items.push(
+        `<span class="${cls}" style="left:${pct.toFixed(3)}%"><span class="tick-mark"></span>${lblText ? `<span class="tick-lbl">${lblText}</span>` : ""}</span>`
+      );
+    }
+    return `<div class="slider-ticks" aria-hidden="true">${items.join("")}</div>`;
+  }
+
   function mountControlsOnce() {
     if (controlsMounted) return;
     controlsMounted = true;
+
+    const symTicks = buildTicksHtml(-5, 5, 0.5, [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], [-5, -2.5, 0, 2.5, 5], 0);
+    const aTicks = buildTicksHtml(0.25, 10, 0.25, [0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0.5, 2, 4, 6, 8, 10], null);
 
     ctrlStrip.innerHTML = `
       <div class="ctrl-card">
         <div class="ctrl-top"><span class="ctrl-label">a sürgüsü (Taban)</span><span class="ctrl-val" id="valA"></span></div>
         <div class="ctrl-sub">Referans fonksiyonun tabanını belirler (a &gt; 0, a ≠ 1).</div>
-        <input type="range" id="ra" min="0.25" max="10" step="0.25" value="${st.a}" aria-label="a sürgüsü">
+        <div class="slider-wrap">
+          <input type="range" id="ra" min="0.25" max="10" step="0.25" value="${st.a}" aria-label="a sürgüsü">
+          ${aTicks}
+        </div>
         <div class="chip-row">
           <button type="button" class="chip-btn" data-a="0.5">1/2</button>
           <button type="button" class="chip-btn" data-a="2">2</button>
@@ -727,22 +764,34 @@
       <div class="ctrl-card">
         <div class="ctrl-top"><span class="ctrl-label">k sürgüsü</span><span class="ctrl-val" id="valK"></span></div>
         <div class="ctrl-sub">Dikey gerilme-sıkıştırma ve x eksenine göre yansıma uygular (k ≠ 0).</div>
-        <input type="range" id="rk" min="-5" max="5" step="0.5" value="${st.k}" aria-label="k sürgüsü">
+        <div class="slider-wrap">
+          <input type="range" id="rk" min="-5" max="5" step="0.5" value="${st.k}" aria-label="k sürgüsü">
+          ${symTicks}
+        </div>
       </div>
       <div class="ctrl-card">
         <div class="ctrl-top"><span class="ctrl-label">m sürgüsü</span><span class="ctrl-val" id="valM"></span></div>
         <div class="ctrl-sub">Yatay sıkıştırma-gerilme ve y eksenine göre yansıma uygular (m ≠ 0).</div>
-        <input type="range" id="rm" min="-5" max="5" step="0.5" value="${st.m}" aria-label="m sürgüsü">
+        <div class="slider-wrap">
+          <input type="range" id="rm" min="-5" max="5" step="0.5" value="${st.m}" aria-label="m sürgüsü">
+          ${symTicks}
+        </div>
       </div>
       <div class="ctrl-card">
         <div class="ctrl-top"><span class="ctrl-label">r sürgüsü</span><span class="ctrl-val" id="valR"></span></div>
         <div class="ctrl-sub">Grafiği x ekseni boyunca öteler (−5 ile 5).</div>
-        <input type="range" id="rr" min="-5" max="5" step="0.5" value="${st.r}" aria-label="r sürgüsü">
+        <div class="slider-wrap">
+          <input type="range" id="rr" min="-5" max="5" step="0.5" value="${st.r}" aria-label="r sürgüsü">
+          ${symTicks}
+        </div>
       </div>
       <div class="ctrl-card">
         <div class="ctrl-top"><span class="ctrl-label">s sürgüsü</span><span class="ctrl-val" id="valS"></span></div>
         <div class="ctrl-sub">Grafiği y ekseni boyunca öteler (−5 ile 5).</div>
-        <input type="range" id="rs" min="-5" max="5" step="0.5" value="${st.s}" aria-label="s sürgüsü">
+        <div class="slider-wrap">
+          <input type="range" id="rs" min="-5" max="5" step="0.5" value="${st.s}" aria-label="s sürgüsü">
+          ${symTicks}
+        </div>
       </div>
     `;
 
@@ -842,71 +891,67 @@
     });
   }
 
-  // ── Sağ Sütun: Etkileşimli Nitel Özellik Kartları + Doğrulama ──
-  function renderPanel() {
-    const inc = isIncreasing();
-    const boundStr = fmtFrac(-st.r, st.m);
-    const domainStr = st.m > 0 ? `(${boundStr}, ∞)` : `(−∞, ${boundStr})`;
-    const zeroX = getZeroX();
+  // ── Sağ Sütun: Etkileşimli Nitel Özellik Kartları (Bir kez bağlanır, sürüklerken yeniden oluşturulmaz) ──
+  let panelMounted = false;
+  const PROP_DEFS = [
+    {
+      id: "domain",
+      k: "En Geniş Tanım Kümesi",
+      desc: "mx + r > 0 koşulunu sağlayan x değerlerinin oluşturduğu aralıktır.",
+      openText: "Tanımlı Bölgeyi Grafikte İncele",
+      closeText: "Tanımlı Bölge Gösterimini Kapat"
+    },
+    {
+      id: "range",
+      k: "Görüntü Kümesi",
+      staticVal: "ℝ",
+      desc: "Fonksiyonun y ekseni üzerinde aldığı tüm gerçek sayı değerleridir.",
+      openText: "y Ekseni İzdüşümünü Grafikte İncele",
+      closeText: "y Ekseni İzdüşümünü Kapat"
+    },
+    {
+      id: "mono",
+      k: "Artanlık-Azalanlık",
+      desc: "x₁ < x₂ için g(x₁) ile g(x₂) değerlerinin değişim yönünü gösterir.",
+      openText: "İki Nokta Karşılaştırmasını İncele",
+      closeText: "İki Nokta Karşılaştırmasını Kapat"
+    },
+    {
+      id: "zero",
+      k: "Sıfırı ve İşareti",
+      desc: "Grafiğin x eksenini kestiği nokta ile pozitif ve negatif olduğu aralıklardır.",
+      openText: "Sıfır Noktası ve İşaret Bölgelerini İncele",
+      closeText: "Sıfır ve İşaret Gösterimini Kapat"
+    },
+    {
+      id: "bijective",
+      k: "Bire Birlik ve Örtenlik",
+      staticVal: "Bire bir ve örten",
+      desc: "Her y değerine tanım kümesinde tam olarak bir x değerinin karşılık gelmesidir.",
+      openText: "y = c Doğrusu ile Kesişimi İncele",
+      closeText: "y = c Doğrusu Gösterimini Kapat"
+    },
+    {
+      id: "parity",
+      k: "Teklik-Çiftlik",
+      staticVal: "Tek veya çift değil",
+      desc: "Grafiğin y eksenine veya orijine göre simetrik olup olmadığını inceler.",
+      openText: "Eksen ve Orijin Yansımalarını İncele",
+      closeText: "Yansıma Grafiklerini Kapat"
+    },
+    {
+      id: "inverse",
+      k: "Ters Fonksiyon (g⁻¹)",
+      staticVal: "y = x simetrisi",
+      desc: "Logaritmik fonksiyon ile tersi olan üstel fonksiyonun y = x simetrisidir.",
+      openText: "y = x Doğrusuna Göre Simetriyi İncele",
+      closeText: "Ters Fonksiyon Grafiğini Kapat"
+    }
+  ];
 
-    const props = [
-      {
-        id: "domain",
-        k: "En Geniş Tanım Kümesi",
-        v: domainStr,
-        desc: "mx + r > 0 koşulunu sağlayan x değerlerinin oluşturduğu aralıktır.",
-        openText: "Tanımlı Bölgeyi Grafikte İncele",
-        closeText: "Tanımlı Bölge Gösterimini Kapat"
-      },
-      {
-        id: "range",
-        k: "Görüntü Kümesi",
-        v: "ℝ",
-        desc: "Fonksiyonun y ekseni üzerinde aldığı tüm gerçek sayı değerleridir.",
-        openText: "y Ekseni İzdüşümünü Grafikte İncele",
-        closeText: "y Ekseni İzdüşümünü Kapat"
-      },
-      {
-        id: "mono",
-        k: "Artanlık-Azalanlık",
-        v: inc ? "Artan" : "Azalan",
-        desc: "x₁ < x₂ için g(x₁) ile g(x₂) değerlerinin değişim yönünü gösterir.",
-        openText: "İki Nokta Karşılaştırmasını İncele",
-        closeText: "İki Nokta Karşılaştırmasını Kapat"
-      },
-      {
-        id: "zero",
-        k: "Sıfırı ve İşareti",
-        v: `x = ${fmt(zeroX)}`,
-        desc: "Grafiğin x eksenini kestiği nokta ile pozitif ve negatif olduğu aralıklardır.",
-        openText: "Sıfır Noktası ve İşaret Bölgelerini İncele",
-        closeText: "Sıfır ve İşaret Gösterimini Kapat"
-      },
-      {
-        id: "bijective",
-        k: "Bire Birlik ve Örtenlik",
-        v: "Bire bir ve örten",
-        desc: "Her y değerine tanım kümesinde tam olarak bir x değerinin karşılık gelmesidir.",
-        openText: "y = c Doğrusu ile Kesişimi İncele",
-        closeText: "y = c Doğrusu Gösterimini Kapat"
-      },
-      {
-        id: "parity",
-        k: "Teklik-Çiftlik",
-        v: "Tek veya çift değil",
-        desc: "Grafiğin y eksenine veya orijine göre simetrik olup olmadığını inceler.",
-        openText: "Eksen ve Orijin Yansımalarını İncele",
-        closeText: "Yansıma Grafiklerini Kapat"
-      },
-      {
-        id: "inverse",
-        k: "Ters Fonksiyon (g⁻¹)",
-        v: "y = x simetrisi",
-        desc: "Logaritmik fonksiyon ile tersi olan üstel fonksiyonun y = x simetrisidir.",
-        openText: "y = x Doğrusuna Göre Simetriyi İncele",
-        closeText: "Ters Fonksiyon Grafiğini Kapat"
-      }
-    ];
+  function mountPanelOnce() {
+    if (panelMounted) return;
+    panelMounted = true;
 
     taskHost.innerHTML = `
       <div class="section-head">
@@ -914,23 +959,19 @@
         <button type="button" class="panel-icon-btn" id="btnHideRight" title="Nitel özellikler panelini gizle" aria-label="Nitel özellikler panelini gizle">▶</button>
       </div>
       <div class="prop-grid">
-        ${props.map(p => {
-          const isOpen = st.activeProp === p.id;
-          const doneMark = st.exploredProps.has(p.id) && !isOpen ? " ✓" : "";
-          return `
-            <button type="button" class="prop-btn ${isOpen ? "active" : ""}" data-prop="${p.id}" aria-pressed="${isOpen}">
-              <span class="prop-top">
-                <span class="prop-k">${p.k}${doneMark}</span>
-                <span class="prop-v">${p.v}</span>
-              </span>
-              <span class="prop-desc">${p.desc}</span>
-              <span class="prop-action">${isOpen ? p.closeText : p.openText}</span>
-            </button>
-          `;
-        }).join("")}
+        ${PROP_DEFS.map(p => `
+          <button type="button" class="prop-btn" data-prop="${p.id}" aria-pressed="false">
+            <span class="prop-top">
+              <span class="prop-k" id="propK_${p.id}">${p.k}</span>
+              <span class="prop-v" id="propV_${p.id}">${p.staticVal || ""}</span>
+            </span>
+            <span class="prop-desc">${p.desc}</span>
+            <span class="prop-action" id="propAct_${p.id}">${p.openText}</span>
+          </button>
+        `).join("")}
       </div>
       <div class="transform-box" style="margin-top:4px;">
-        <strong>İnceleme Durumu:</strong> ${st.exploredProps.size} / 7 nitel özellik grafik üzerinde incelendi.
+        <strong>İnceleme Durumu:</strong> <span id="exploredCount">0</span> / 7 nitel özellik grafik üzerinde incelendi.
       </div>
     `;
 
@@ -948,6 +989,34 @@
         drawGraph();
       };
     });
+  }
+
+  function renderPanel() {
+    mountPanelOnce();
+
+    const inc = isIncreasing();
+    const boundStr = fmtFrac(-st.r, st.m);
+    const domainStr = st.m > 0 ? `(${boundStr}, ∞)` : `(−∞, ${boundStr})`;
+    const zeroX = getZeroX();
+
+    document.getElementById("propV_domain").textContent = domainStr;
+    document.getElementById("propV_mono").textContent = inc ? "Artan" : "Azalan";
+    document.getElementById("propV_zero").textContent = `x = ${fmtCompact(zeroX)}`;
+    document.getElementById("exploredCount").textContent = String(st.exploredProps.size);
+
+    for (const p of PROP_DEFS) {
+      const btn = taskHost.querySelector(`[data-prop="${p.id}"]`);
+      const isOpen = st.activeProp === p.id;
+      const doneMark = st.exploredProps.has(p.id) && !isOpen ? " ✓" : "";
+      if (btn) {
+        btn.classList.toggle("active", isOpen);
+        btn.setAttribute("aria-pressed", String(isOpen));
+      }
+      const kEl = document.getElementById(`propK_${p.id}`);
+      if (kEl) kEl.textContent = `${p.k}${doneMark}`;
+      const actEl = document.getElementById(`propAct_${p.id}`);
+      if (actEl) actEl.textContent = isOpen ? p.closeText : p.openText;
+    }
   }
 
   function syncAll() {

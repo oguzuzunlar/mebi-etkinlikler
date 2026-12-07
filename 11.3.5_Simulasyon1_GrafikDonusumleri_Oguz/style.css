@@ -297,6 +297,7 @@ body.hide-right #btnShowRight { display: grid; }
 .col-scroll {
   flex: 1 1 auto;
   overflow-y: auto;
+  scrollbar-gutter: stable;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -444,11 +445,113 @@ body.hide-right #btnShowRight { display: grid; }
   border-color: var(--ms-primary);
 }
 
+.slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
 input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
   width: 100%;
-  min-height: 28px;
-  accent-color: var(--ms-primary);
+  height: 22px;
+  background: transparent;
   cursor: pointer;
+  margin: 0;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ms-border);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ms-primary);
+  border: 2px solid var(--ms-surface);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+  margin-top: -5px;
+  transition: transform 0.1s ease;
+}
+
+input[type="range"]:hover::-webkit-slider-thumb,
+input[type="range"]:focus-visible::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ms-border);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ms-primary);
+  border: 2px solid var(--ms-surface);
+  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
+}
+
+.slider-ticks {
+  position: relative;
+  height: 19px;
+  margin: 0 8px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.slider-tick {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.slider-tick .tick-mark {
+  width: 1px;
+  height: 4px;
+  background: var(--ms-text-muted);
+  opacity: 0.45;
+  border-radius: 1px;
+}
+
+.slider-tick.major .tick-mark {
+  width: 1.5px;
+  height: 7px;
+  background: var(--ms-text-muted);
+  opacity: 0.85;
+}
+
+.slider-tick.zero .tick-mark {
+  width: 2px;
+  height: 8px;
+  background: var(--ms-primary);
+  opacity: 1;
+}
+
+.slider-tick .tick-lbl {
+  margin-top: 1px;
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ms-text-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.slider-tick.zero .tick-lbl {
+  color: var(--ms-primary);
+  font-weight: 800;
 }
 
 .transform-box {
@@ -458,10 +561,17 @@ input[type="range"] {
   border: 1px solid var(--ms-divider);
   border-left: 4px solid var(--ms-primary);
   color: var(--ms-text);
-  font-size: 12.3px;
-  line-height: 1.5;
-  min-height: 78px;
+  font-size: 12.2px;
+  line-height: 1.48;
   font-variant-numeric: tabular-nums;
+}
+
+#transformDesc {
+  height: 112px;
+  min-height: 112px;
+  max-height: 112px;
+  overflow-y: auto;
+  flex-shrink: 0;
 }
 
 .transform-box strong { color: var(--ms-info-text); }
@@ -512,7 +622,8 @@ sub {
 .formula-banner {
   display: inline-flex;
   align-items: center;
-  min-width: 280px;
+  width: 348px;
+  flex: 0 0 348px;
   min-height: 38px;
   padding: 5px 13px;
   border-radius: 9px;
@@ -520,14 +631,19 @@ sub {
   border: 1px solid var(--ms-divider);
   border-left: 4px solid var(--col-tr);
   color: var(--ms-text);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .ref-pill {
   display: inline-flex;
   align-items: center;
+  width: 204px;
+  flex: 0 0 204px;
   min-height: 38px;
   padding: 5px 12px;
   border-radius: 9px;
@@ -538,6 +654,9 @@ sub {
   font-weight: 800;
   color: var(--ms-text);
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .domain-note {
@@ -757,7 +876,10 @@ sub {
   font-weight: 800;
   color: var(--ms-primary);
   white-space: nowrap;
-  min-width: 112px;
+  flex: 0 0 124px;
+  width: 124px;
+  overflow: hidden;
+  text-overflow: ellipsis;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
