@@ -1,0 +1,1201 @@
+(function () {
+  "use strict";
+
+  const st = {
+    sound: true,
+    theme: "light",
+    hideLeft: false,
+    hideRight: false,
+    started: false,
+    // g(x) = k * log_a(m*x + r) + s
+    aMode: "2", // "0.5" | "2" | "e" | "10"
+    a: 2,
+    k: 1,
+    m: 1,
+    r: -2,
+    s: 1,
+    // Kamera (dünya koordinatları)
+    cx: 1.5,
+    cy: 0.5,
+    scale: 46, // piksel / birim
+    // Aktif nitel özellik görselleştirme modu:
+    // null | "domain" | "range" | "mono" | "zero" | "bijective" | "parity" | "inverse"
+    activeProp: null,
+    openAccordion: null,
+    // Etkileşimli katman değerleri
+    hlineY: 1.5,
+    monoDx: 2.0,
+    monoOffset: 1.0,
+    rangeOffset: 2.0,
+    invOffset: 2.0,
+    hoverWorldX: null,
+    exploredProps: new Set()
+  };
+
+  let ac = null;
+  function beep(f, d, t) {
+    if (!st.sound) return;
+    try {
+      if (!ac) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (C) ac = new C();
+      }
+      if (!ac) return;
+      if (ac.state === "suspended") ac.resume();
+      const o = ac.createOscillator(), g = ac.createGain();
+      o.type = t || "sine";
+      o.frequency.setValueAtTime(f, ac.currentTime);
+      g.gain.setValueAtTime(0.05, ac.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + (d || 0.11));
+      o.connect(g);
+      g.connect(ac.destination);
+      o.start();
+      o.stop(ac.currentTime + (d || 0.11));
+    } catch (e) {}
+  }
+  const okSfx = () => { beep(523, 0.1, "triangle"); setTimeout(() => beep(659, 0.14, "triangle"), 80); };
+  const errSfx = () => beep(220, 0.16, "sawtooth");
+  const clkSfx = () => beep(420, 0.045, "sine");
+
+  const canvas = document.getElementById("graphCanvas");
+  const ctx = canvas.getContext("2d");
+  const canvasStage = document.getElementById("canvasStage");
+  const formulaLive = document.getElementById("formulaLive");
+  const stageRefRule = document.getElementById("stageRefRule");
+  const ctrlStrip = document.getElementById("ctrlStrip");
+  const transformDesc = document.getElementById("transformDesc");
+  const taskHost = document.getElementById("taskHost");
+  const overlayHud = document.getElementById("overlayHud");
+  const introModal = document.getElementById("introModal");
+  const doneModal = document.getElementById("doneModal");
+
+  function typeset(el) {
+    if (window.MathJax && window.MathJax.typesetPromise) {
+      window.MathJax.typesetClear && window.MathJax.typesetClear([el]);
+      window.MathJax.typesetPromise([el]).catch(() => {});
+    }
+  }
+
+  function fmt(n) {
+    if (!Number.isFinite(n)) return "—";
+    if (Math.abs(n - Math.round(n)) < 1e-6) return String(Math.round(n)).replace("-", "−");
+    return n.toFixed(2).replace(/\.?0+$/, "").replace(".", ",").replace("-", "−");
+  }
+
+  function fmtCompact(n) {
+    if (!Number.isFinite(n)) return "—";
+    if (Math.abs(n) >= 10000 || (Math.abs(n) > 0 && Math.abs(n) < 0.005)) {
+      const exp = Math.floor(Math.log10(Math.abs(n)));
+      const mant = n / Math.pow(10, exp);
+      const supMap = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+      const expStr = String(exp).split("").map(c => supMap[c] || c).join("");
+      return `${fmt(Number(mant.toFixed(1)))}×10${expStr}`;
+    }
+    return fmt(n);
+  }
+
+  function fmtFrac(num, den) {
+    // Handle half-integers (e.g. m = 0.5 or -0.5) cleanly by scaling by 2
+    if (Math.abs(den - Math.round(den)) > 1e-6 || Math.abs(num - Math.round(num)) > 1e-6) {
+      num = Math.round(num * 2);
+      den = Math.round(den * 2);
+    }
+    if (den < 0) { num = -num; den = -den; }
+    const gcd = (a, b) => (b === 0 ? Math.abs(a) : gcd(b, a % b));
+    const g = gcd(num, den);
+    num /= g;
+    den /= g;
+    if (den === 1) return fmt(num);
+    const sign = num < 0 ? "−" : "";
+    return `${sign}${Math.abs(num)}/${den}`;
+  }
+
+  function evalInvG(x) {
+    const val = (Math.pow(st.a, (x - st.s) / st.k) - st.r) / st.m;
+    return Number.isFinite(val) ? val : NaN;
+  }
+
+  // Matematiksel değerlendirme
+  function evalF(x) {
+    if (x <= 0) return NaN;
+    return Math.log(x) / Math.log(st.a);
+  }
+
+  function evalG(x) {
+    const arg = st.m * x + st.r;
+    if (arg <= 0) return NaN;
+    return st.k * (Math.log(arg) / Math.log(st.a)) + st.s;
+  }
+
+  function getAsymX() { return -st.r / st.m; }
+  function getZeroX() { return (Math.pow(st.a, -st.s / st.k) - st.r) / st.m; }
+  function isIncreasing() { return st.a > 1 ? (st.k * st.m > 0) : (st.k * st.m < 0); }
+
+  function buildTransformSummary() {
+    const parts = [];
+    if (st.r !== 0) {
+      const dir = st.r > 0 ? "negatif" : "pozitif";
+      parts.push(`x ekseni boyunca ${dir} yönde ${fmt(Math.abs(st.r))} birim öteleme`);
+    }
+    if (st.m < 0) parts.push("y eksenine göre yansıma");
+    if (Math.abs(st.m) > 1) parts.push(`${fmt(Math.abs(st.m))} kat yatay sıkıştırma`);
+    else if (Math.abs(st.m) < 1) parts.push(`${fmt(1 / Math.abs(st.m))} kat yatay gerilme`);
+
+    if (st.k < 0) parts.push("x eksenine göre yansıma");
+    if (Math.abs(st.k) > 1) parts.push(`${fmt(Math.abs(st.k))} kat dikey gerilme`);
+    else if (Math.abs(st.k) < 1) parts.push(`${fmt(1 / Math.abs(st.k))} kat dikey sıkıştırma`);
+
+    if (st.s !== 0) {
+      const dirY = st.s > 0 ? "pozitif" : "negatif";
+      parts.push(`y ekseni boyunca ${dirY} yönde ${fmt(Math.abs(st.s))} birim öteleme`);
+    }
+    const refLabel = st.aMode === "e" ? "ln(x)" : st.aMode === "10" ? "log(x)" : `log<sub>${fmt(st.a)}</sub>(x)`;
+    if (parts.length === 0) {
+      return `<strong>Uygulanan Dönüşüm:</strong> g(x), f(x) = ${refLabel} logaritmik referans fonksiyonunun kendisidir.`;
+    }
+    return `<strong>Uygulanan Dönüşümler (f → g):</strong> ${parts.join(" · ")}.`;
+  }
+
+  // ── GeoGebra-Benzeri Yüksek-DPI Canvas Grafik Motoru ───────────
+  let W = 640, H = 420;
+  function resizeCanvas() {
+    const rect = canvasStage.getBoundingClientRect();
+    W = Math.max(280, Math.floor(rect.width));
+    H = Math.max(240, Math.floor(rect.height));
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.floor(W * dpr);
+    canvas.height = Math.floor(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawGraph();
+  }
+
+  const w2sX = x => W / 2 + (x - st.cx) * st.scale;
+  const w2sY = y => H / 2 - (y - st.cy) * st.scale;
+  const s2wX = sx => st.cx + (sx - W / 2) / st.scale;
+  const s2wY = sy => st.cy - (sy - H / 2) / st.scale;
+
+  function niceStep(scale) {
+    const targetPx = 68;
+    const raw = targetPx / scale;
+    const pow = Math.pow(10, Math.floor(Math.log10(raw)));
+    const norm = raw / pow;
+    if (norm < 1.5) return 1 * pow;
+    if (norm < 3.5) return 2 * pow;
+    if (norm < 7.5) return 5 * pow;
+    return 10 * pow;
+  }
+
+  function drawArrow(x1, y1, x2, y2, color, lw) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = lw || 2;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    const hl = 8;
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - hl * Math.cos(ang - 0.42), y2 - hl * Math.sin(ang - 0.42));
+    ctx.lineTo(x2 - hl * Math.cos(ang + 0.42), y2 - hl * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawLogPath(evalFn, boundaryX, dir, color, lw, dashed) {
+    const xMin = s2wX(0), xMax = s2wX(W);
+    const yMin = s2wY(H) - 2, yMax = s2wY(0) + 2;
+    const xs = [];
+    for (let e = -4.5; e <= 0.2; e += 0.07) {
+      const x = boundaryX + dir * Math.pow(10, e);
+      if (x >= xMin - 1 && x <= xMax + 1) xs.push(x);
+    }
+    const steps = Math.max(240, Math.min(480, Math.floor(W * 0.7)));
+    for (let i = 0; i <= steps; i++) {
+      const x = xMin + (i / steps) * (xMax - xMin);
+      if ((dir > 0 && x > boundaryX + 1e-5) || (dir < 0 && x < boundaryX - 1e-5)) {
+        xs.push(x);
+      }
+    }
+    xs.sort((u, v) => u - v);
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (dashed) ctx.setLineDash(dashed);
+
+    ctx.beginPath();
+    let started = false;
+    let labelPt = null;
+    for (let i = 0; i < xs.length; i++) {
+      const x = xs[i];
+      const y = evalFn(x);
+      if (!Number.isFinite(y) || y < yMin - 20 || y > yMax + 20) {
+        started = false;
+        continue;
+      }
+      const sx = w2sX(x);
+      const sy = w2sY(y);
+      if (!started) {
+        ctx.moveTo(sx, sy);
+        started = true;
+      } else {
+        ctx.lineTo(sx, sy);
+      }
+      if (sx > 60 && sx < W - 90 && sy > 55 && sy < H - 70) {
+        labelPt = { sx, sy };
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+    return labelPt;
+  }
+
+  function drawPillTag(sx, sy, text, bg, fg) {
+    ctx.save();
+    ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
+    const padX = 7;
+    const tw = ctx.measureText(text).width;
+    const bx = Math.max(8, Math.min(W - tw - padX * 2 - 8, sx));
+    const by = Math.max(8, Math.min(H - 26, sy));
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, tw + padX * 2, 22, 6);
+    ctx.fill();
+    ctx.fillStyle = fg;
+    ctx.fillText(text, bx + padX, by + 15);
+    ctx.restore();
+  }
+
+  function drawGraph() {
+    const cs = getComputedStyle(document.documentElement);
+    const col = {
+      bg: cs.getPropertyValue("--ms-preview-bg").trim() || "#F4F6F9",
+      grid: cs.getPropertyValue("--col-grid").trim() || "#DCE4F4",
+      subgrid: cs.getPropertyValue("--col-subgrid").trim() || "#EBF0FA",
+      axis: cs.getPropertyValue("--col-axis").trim() || "#142448",
+      ref: cs.getPropertyValue("--col-ref").trim() || "#285CD1",
+      tr: cs.getPropertyValue("--col-tr").trim() || "#EA580C",
+      asym: cs.getPropertyValue("--col-asym").trim() || "#BE123C",
+      zero: cs.getPropertyValue("--col-zero").trim() || "#096D60",
+      muted: cs.getPropertyValue("--ms-text-muted").trim() || "#596786",
+      surface: cs.getPropertyValue("--ms-surface").trim() || "#FFFFFF",
+      ghost1: cs.getPropertyValue("--col-ghost1").trim() || "#7C3AED",
+      ghost2: cs.getPropertyValue("--col-ghost2").trim() || "#0891B2",
+      dark: st.theme === "dark"
+    };
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = col.bg;
+    ctx.fillRect(0, 0, W, H);
+
+    const xMin = s2wX(0), xMax = s2wX(W);
+    const yMin = s2wY(H), yMax = s2wY(0);
+    const asymX = getAsymX();
+    const zeroX = getZeroX();
+    const dir = st.m > 0 ? 1 : -1;
+
+    // ── ETKİLEŞİMLİ ARKA PLAN KATMANI: Tanım Kümesi veya İşaret ──
+    if (st.activeProp === "domain") {
+      const ax = w2sX(asymX);
+      // Tanımlı bölge (yeşilimsi yumuşak dolgu)
+      ctx.save();
+      ctx.fillStyle = col.dark ? "rgba(52, 211, 153, 0.10)" : "rgba(9, 109, 96, 0.08)";
+      if (dir > 0) ctx.fillRect(Math.max(0, ax), 0, W - Math.max(0, ax), H);
+      else ctx.fillRect(0, 0, Math.min(W, ax), H);
+
+      // Tanımsız bölge (kırmızımsı/gri çapraz tarama)
+      const ux0 = dir > 0 ? 0 : Math.max(0, ax);
+      const uw = dir > 0 ? Math.min(W, ax) : W - Math.max(0, ax);
+      if (uw > 0) {
+        ctx.fillStyle = col.dark ? "rgba(251, 113, 133, 0.09)" : "rgba(190, 18, 60, 0.06)";
+        ctx.fillRect(ux0, 0, uw, H);
+        ctx.strokeStyle = col.dark ? "rgba(251, 113, 133, 0.22)" : "rgba(190, 18, 60, 0.14)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let k = -H; k < uw + H; k += 18) {
+          ctx.moveTo(ux0 + k, 0);
+          ctx.lineTo(ux0 + k - H, H);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    } else if (st.activeProp === "zero") {
+      // Pozitif (y > 0) ve Negatif (y < 0) şeritler tanımlı bölgede
+      const oy = w2sY(0);
+      const ax = w2sX(asymX);
+      const dx0 = dir > 0 ? Math.max(0, ax) : 0;
+      const dw = dir > 0 ? W - dx0 : Math.min(W, ax);
+      if (dw > 0) {
+        ctx.save();
+        ctx.fillStyle = col.dark ? "rgba(52, 211, 153, 0.08)" : "rgba(9, 109, 96, 0.06)";
+        ctx.fillRect(dx0, 0, dw, Math.max(0, oy));
+        ctx.fillStyle = col.dark ? "rgba(251, 113, 133, 0.08)" : "rgba(190, 18, 60, 0.05)";
+        ctx.fillRect(dx0, Math.max(0, oy), dw, H - Math.max(0, oy));
+        ctx.restore();
+      }
+    }
+
+    // ── Dinamik GeoGebra Izgarası ───────────────────────────────
+    const step = niceStep(st.scale);
+    const subStep = step / 2;
+
+    ctx.strokeStyle = col.subgrid;
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = Math.floor(xMin / subStep) * subStep; x <= xMax; x += subStep) {
+      const sx = Math.round(w2sX(x)) + 0.5;
+      ctx.moveTo(sx, 0); ctx.lineTo(sx, H);
+    }
+    for (let y = Math.floor(yMin / subStep) * subStep; y <= yMax; y += subStep) {
+      const sy = Math.round(w2sY(y)) + 0.5;
+      ctx.moveTo(0, sy); ctx.lineTo(W, sy);
+    }
+    ctx.stroke();
+
+    ctx.strokeStyle = col.grid;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    for (let x = Math.floor(xMin / step) * step; x <= xMax; x += step) {
+      const sx = Math.round(w2sX(x)) + 0.5;
+      ctx.moveTo(sx, 0); ctx.lineTo(sx, H);
+    }
+    for (let y = Math.floor(yMin / step) * step; y <= yMax; y += step) {
+      const sy = Math.round(w2sY(y)) + 0.5;
+      ctx.moveTo(0, sy); ctx.lineTo(W, sy);
+    }
+    ctx.stroke();
+
+    // ── Koordinat Eksenleri ─────────────────────────────────────
+    const ox = w2sX(0), oy = w2sY(0);
+    if (oy >= -20 && oy <= H + 20) {
+      drawArrow(12, oy, W - 12, oy, col.axis, 2);
+      drawArrow(W - 12, oy, 12, oy, col.axis, 2);
+      ctx.fillStyle = col.axis;
+      ctx.font = "800 13.5px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillText("x", W - 22, oy - 10);
+    }
+    if (ox >= -20 && ox <= W + 20) {
+      drawArrow(ox, H - 12, ox, 12, col.axis, 2);
+      drawArrow(ox, 12, ox, H - 12, col.axis, 2);
+      ctx.fillStyle = col.axis;
+      ctx.font = "800 13.5px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillText("y", ox + 10, 22);
+    }
+
+    // Eksen sayıları
+    ctx.fillStyle = col.muted;
+    ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
+    ctx.textAlign = "center";
+    const labelY = Math.max(16, Math.min(H - 12, oy + 16));
+    for (let x = Math.floor(xMin / step) * step; x <= xMax; x += step) {
+      if (Math.abs(x) < 1e-6) continue;
+      const sx = w2sX(x);
+      if (sx > 24 && sx < W - 24) ctx.fillText(fmt(x), sx, labelY);
+    }
+    ctx.textAlign = "right";
+    const labelX = Math.max(30, Math.min(W - 10, ox - 8));
+    for (let y = Math.floor(yMin / step) * step; y <= yMax; y += step) {
+      if (Math.abs(y) < 1e-6) continue;
+      const sy = w2sY(y);
+      if (sy > 20 && sy < H - 18) ctx.fillText(fmt(y), labelX, sy + 4);
+    }
+    if (ox > 18 && ox < W - 18 && oy > 18 && oy < H - 18) {
+      ctx.fillText("O", ox - 7, oy + 15);
+    }
+    ctx.textAlign = "left";
+
+    // ── Düşey Sınır Doğrusu x = -r/m ────────────────────────────
+    const ax = w2sX(asymX);
+    if (ax >= -5 && ax <= W + 5) {
+      ctx.save();
+      ctx.strokeStyle = col.asym;
+      ctx.lineWidth = st.activeProp === "domain" ? 3 : 2;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(ax, 0);
+      ctx.lineTo(ax, H);
+      ctx.stroke();
+      ctx.restore();
+      const asymText = `x = ${fmtFrac(-st.r, st.m)}`;
+      drawPillTag(ax > W - 100 ? ax - 76 : ax + 7, 46, asymText, col.asym, "#ffffff");
+    }
+
+    // ── Referans f(x) ve Dönüştürülmüş g(x) Eğrileri ────────────
+    const refPt = drawLogPath(evalF, 0, 1, col.ref, 2.3, [7, 5]);
+    const trPt = drawLogPath(evalG, asymX, dir, col.tr, 3.2, null);
+
+    if (refPt) {
+      ctx.fillStyle = col.ref;
+      ctx.font = "800 13px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillText("y = f(x)", refPt.sx + 6, refPt.sy - 8);
+    }
+    if (trPt) {
+      ctx.fillStyle = col.tr;
+      ctx.font = "800 13.5px 'Segoe UI', system-ui, sans-serif";
+      ctx.fillText("y = g(x)", trPt.sx + 6, trPt.sy + 18);
+    }
+
+    // ── Fonksiyonun Sıfırı Noktası ──────────────────────────────
+    if (Number.isFinite(zeroX)) {
+      const zx = w2sX(zeroX);
+      if (zx >= -10 && zx <= W + 10 && oy >= -10 && oy <= H + 10) {
+        ctx.save();
+        ctx.fillStyle = col.zero;
+        ctx.strokeStyle = col.surface;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.arc(zx, oy, st.activeProp === "zero" ? 7.5 : 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        if (st.activeProp === "zero") {
+          drawPillTag(zx + 8, oy - 28, `Sıfır: (${fmt(zeroX)}, 0)`, col.zero, "#ffffff");
+        }
+      }
+    }
+
+    // ── ÖN PLAN ETKİLEŞİMLİ NİTEL ÖZELLİK KATMANLARI ────────────
+    if (st.activeProp === "range") {
+      // y ekseni boyunca çift yönlü (-∞, +∞) görüntü kümesi oku + izdüşüm noktası
+      const px = asymX + dir * st.rangeOffset;
+      const py = evalG(px);
+      if (ox >= 10 && ox <= W - 10) {
+        drawArrow(ox, H / 2, ox, 26, col.zero, 4);
+        drawArrow(ox, H / 2, ox, H - 26, col.zero, 4);
+        drawPillTag(ox + 10, 34, "Görüntü Kümesi: ℝ = (−∞, +∞)", col.zero, "#ffffff");
+      }
+      if (Number.isFinite(py)) {
+        const sx = w2sX(px), sy = w2sY(py);
+        ctx.save();
+        ctx.strokeStyle = col.zero;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy); ctx.lineTo(ox, sy);
+        ctx.stroke();
+        ctx.fillStyle = col.tr;
+        ctx.beginPath(); ctx.arc(sx, sy, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = col.zero;
+        ctx.beginPath(); ctx.arc(ox, sy, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawPillTag(sx + 8, sy - 26, `P(${fmt(px)}, ${fmt(py)})`, col.tr, "#ffffff");
+      }
+    } else if (st.activeProp === "mono") {
+      // İki nokta karşılaştırması: x1 < x2 iken g(x1) ile g(x2)
+      const baseX = asymX + dir * st.monoOffset;
+      const otherX = asymX + dir * (st.monoOffset + st.monoDx);
+      const x1 = Math.min(baseX, otherX);
+      const x2 = Math.max(baseX, otherX);
+      const y1 = evalG(x1), y2 = evalG(x2);
+      if (Number.isFinite(y1) && Number.isFinite(y2)) {
+        const s1x = w2sX(x1), s1y = w2sY(y1);
+        const s2x = w2sX(x2), s2y = w2sY(y2);
+        // Yatay artış oku (Δx > 0) ve dikey değişim oku (Δy)
+        drawArrow(s1x, s1y, s2x, s1y, col.ref, 2.6);
+        drawArrow(s2x, s1y, s2x, s2y, y2 > y1 ? col.zero : col.asym, 3);
+        ctx.save();
+        ctx.fillStyle = col.ref;
+        ctx.beginPath(); ctx.arc(s1x, s1y, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = y2 > y1 ? col.zero : col.asym;
+        ctx.beginPath(); ctx.arc(s2x, s2y, 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawPillTag(s1x - 10, s1y + 10, `A(${fmt(x1)}, ${fmt(y1)})`, col.ref, "#ffffff");
+        drawPillTag(s2x + 8, s2y - 24, `B(${fmt(x2)}, ${fmt(y2)})`, y2 > y1 ? col.zero : col.asym, "#ffffff");
+      }
+    } else if (st.activeProp === "bijective") {
+      // Yatay doğru testi y = c (sürüklenebilir!)
+      const sy = w2sY(st.hlineY);
+      ctx.save();
+      ctx.strokeStyle = col.ghost1;
+      ctx.lineWidth = 2.6;
+      ctx.setLineDash([8, 4]);
+      ctx.beginPath();
+      ctx.moveTo(0, sy);
+      ctx.lineTo(W, sy);
+      ctx.stroke();
+      ctx.restore();
+      const ix = (Math.pow(st.a, (st.hlineY - st.s) / st.k) - st.r) / st.m;
+      if (Number.isFinite(ix)) {
+        const isx = w2sX(ix);
+        ctx.save();
+        ctx.fillStyle = col.ghost1;
+        ctx.strokeStyle = col.surface;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(isx, sy, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        drawPillTag(isx + 10, sy - 28, `Tek kesişim: (${fmt(ix)}, ${fmt(st.hlineY)})`, col.ghost1, "#ffffff");
+      }
+      drawPillTag(14, sy - 26, `y = ${fmt(st.hlineY)} (sürükleyin)`, col.ghost1, "#ffffff");
+    } else if (st.activeProp === "parity") {
+      // g(-x) (y eksenine yansıma - çift testi) ve -g(-x) (orijine yansıma - tek testi)
+      const ptEven = drawLogPath(x => evalG(-x), -asymX, -dir, col.ghost1, 2.2, [5, 5]);
+      const ptOdd = drawLogPath(x => -evalG(-x), -asymX, -dir, col.ghost2, 2.2, [2, 4]);
+      if (ptEven) drawPillTag(ptEven.sx, ptEven.sy - 20, "g(−x) [Çift testi]", col.ghost1, "#ffffff");
+      if (ptOdd) drawPillTag(ptOdd.sx, ptOdd.sy + 10, "−g(−x) [Tek testi]", col.ghost2, "#ffffff");
+    } else if (st.activeProp === "inverse") {
+      // y = x simetri doğrusu
+      const dMin = Math.min(xMin, yMin) - 2;
+      const dMax = Math.max(xMax, yMax) + 2;
+      ctx.save();
+      ctx.strokeStyle = col.ghost1;
+      ctx.lineWidth = 2;
+      ctx.setLineDash([7, 5]);
+      ctx.beginPath();
+      ctx.moveTo(w2sX(dMin), w2sY(dMin));
+      ctx.lineTo(w2sX(dMax), w2sY(dMax));
+      ctx.stroke();
+      ctx.restore();
+      const yxPos = Math.min(xMax - 1.2, yMax - 1.2);
+      drawPillTag(w2sX(yxPos) - 42, w2sY(yxPos) - 10, "y = x", col.ghost1, "#ffffff");
+
+      // Ters üstel fonksiyon y = g^(-1)(x)
+      ctx.save();
+      ctx.strokeStyle = col.ghost2;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      let started = false;
+      let invLabelPt = null;
+      const steps = Math.max(240, Math.min(480, Math.floor(W * 0.7)));
+      for (let i = 0; i <= steps; i++) {
+        const x = xMin + (i / steps) * (xMax - xMin);
+        const y = evalInvG(x);
+        if (!Number.isFinite(y) || y < yMin - 20 || y > yMax + 20) {
+          started = false;
+          continue;
+        }
+        const sx = w2sX(x), sy = w2sY(y);
+        if (!started) { ctx.moveTo(sx, sy); started = true; }
+        else ctx.lineTo(sx, sy);
+        if (sx > 60 && sx < W - 100 && sy > 55 && sy < H - 70) invLabelPt = { sx, sy };
+      }
+      ctx.stroke();
+      ctx.restore();
+      if (invLabelPt) drawPillTag(invLabelPt.sx + 6, invLabelPt.sy - 22, "y = g⁻¹(x)", col.ghost2, "#ffffff");
+
+      // Simetrik nokta çifti P(x0, y0) ve P'(y0, x0)
+      const px0 = asymX + dir * st.invOffset;
+      const py0 = evalG(px0);
+      if (Number.isFinite(py0)) {
+        const psx = w2sX(px0), psy = w2sY(py0);
+        const qsx = w2sX(py0), qsy = w2sY(px0);
+        ctx.save();
+        ctx.strokeStyle = col.ghost1;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(psx, psy);
+        ctx.lineTo(qsx, qsy);
+        ctx.stroke();
+        ctx.fillStyle = col.tr;
+        ctx.beginPath(); ctx.arc(psx, psy, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = col.ghost2;
+        ctx.beginPath(); ctx.arc(qsx, qsy, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        drawPillTag(psx + 8, psy - 24, `P(${fmt(px0)}, ${fmt(py0)})`, col.tr, "#ffffff");
+        drawPillTag(qsx + 8, qsy + 8, `P'(${fmt(py0)}, ${fmt(px0)})`, col.ghost2, "#ffffff");
+      }
+    }
+
+    // ── Fare Üzerinde Canlı Koordinat İmleci ───────────────────
+    if (st.hoverWorldX !== null && !isDragging) {
+      const hy = evalG(st.hoverWorldX);
+      if (Number.isFinite(hy)) {
+        const hsx = w2sX(st.hoverWorldX), hsy = w2sY(hy);
+        if (hsy >= 0 && hsy <= H) {
+          ctx.save();
+          ctx.fillStyle = col.tr;
+          ctx.strokeStyle = col.surface;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(hsx, hsy, 5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          drawPillTag(hsx + 10, hsy - 26, `(${fmt(st.hoverWorldX)}, ${fmt(hy)})`, col.axis, col.surface);
+        }
+      }
+    }
+  }
+
+  // ── Grafik Üstü Etkileşimli HUD Çubuğu ─────────────────────────
+  function renderOverlayHud() {
+    if (!st.activeProp) {
+      overlayHud.hidden = true;
+      return;
+    }
+    overlayHud.hidden = false;
+    const boundStr = fmtFrac(-st.r, st.m);
+    const dir = st.m > 0 ? 1 : -1;
+    const zeroX = getZeroX();
+    const inc = isIncreasing();
+
+    let title = "";
+    let body = "";
+    let ctrlHtml = "";
+
+    if (st.activeProp === "domain") {
+      title = "Tanım Kümesi İncelemesi";
+      const side = st.m > 0 ? "sağında" : "solunda";
+      const ineq = st.m > 0 ? `x > ${boundStr}` : `x < ${boundStr}`;
+      body = `Fonksiyonun tanımlı olması için mx + r > 0 (<strong>${ineq}</strong>) olmalıdır. Grafik <strong>x = ${boundStr}</strong> doğrusunun ${side} tanımlıdır.`;
+    } else if (st.activeProp === "range") {
+      title = "Görüntü Kümesi (ℝ) İncelemesi";
+      const px = getAsymX() + dir * st.rangeOffset;
+      const py = evalG(px);
+      body = `P(${fmt(px)}, ${fmt(py)}) noktasının y eksenindeki görüntüsü <strong>${fmt(py)}</strong> olur. g fonksiyonu tüm gerçek sayı değerlerini alır.`;
+      ctrlHtml = `<div class="hud-ctrl"><label>Noktayı kaydır: <input type="range" id="hudRangeSlider" min="0.1" max="6" step="0.1" value="${st.rangeOffset}"></label></div>`;
+    } else if (st.activeProp === "mono") {
+      title = `Artanlık-Azalanlık İncelemesi (${inc ? "Artan" : "Azalan"})`;
+      const baseX = getAsymX() + dir * st.monoOffset;
+      const otherX = getAsymX() + dir * (st.monoOffset + st.monoDx);
+      const x1 = Math.min(baseX, otherX), x2 = Math.max(baseX, otherX);
+      const y1 = evalG(x1), y2 = evalG(x2);
+      const cmp = y2 > y1 ? "<" : ">";
+      body = `x₁ = ${fmt(x1)} < x₂ = ${fmt(x2)} iken g(x₁) = ${fmt(y1)} <strong>${cmp}</strong> g(x₂) = ${fmt(y2)} olduğundan g fonksiyonu <strong>${inc ? "artan" : "azalan"}</strong>dır.`;
+      ctrlHtml = `<div class="hud-ctrl"><label>Başlangıç: <input type="range" id="hudMonoOff" min="0.2" max="4" step="0.2" value="${st.monoOffset}"></label><label>Aralık (Δx): <input type="range" id="hudMonoDx" min="0.5" max="4" step="0.5" value="${st.monoDx}"></label></div>`;
+    } else if (st.activeProp === "zero") {
+      title = "Fonksiyonun Sıfırı ve İşareti";
+      const posRange = inc ? `(${fmt(zeroX)}, ∞)` : (st.m > 0 ? `(${boundStr}, ${fmt(zeroX)})` : `(−∞, ${fmt(zeroX)})`);
+      body = `g(x) = 0 eşitliğini sağlayan <strong>x = ${fmt(zeroX)}</strong> değeri fonksiyonun sıfırıdır. Üst bölge pozitif (+), alt bölge negatif (−) değerlidir (pozitif aralık: ${posRange}).`;
+    } else if (st.activeProp === "bijective") {
+      title = "Bire Birlik ve Örtenlik İncelemesi";
+      body = `<strong>y = ${fmt(st.hlineY)}</strong> doğrusunu yukarı-aşağı sürükleyiniz. Her y değeri için tanım kümesinde yalnızca 1 x değeri bulunduğundan g <strong>bire bir ve örten</strong>dir.`;
+      ctrlHtml = `<div class="hud-ctrl"><label>y değeri: <input type="range" id="hudHline" min="-4" max="5" step="0.1" value="${st.hlineY}"></label></div>`;
+    } else if (st.activeProp === "parity") {
+      title = "Teklik-Çiftlik İncelemesi";
+      body = `Mor kesikli <strong>g(−x)</strong> (y eksenine göre yansıma) ve camgöbeği <strong>−g(−x)</strong> (orijine göre yansıma) grafikleri g ile çakışmadığından g <strong>tek veya çift fonksiyon değildir</strong>.`;
+    } else if (st.activeProp === "inverse") {
+      title = "Ters Fonksiyon (g⁻¹) ve y = x Simetrisi";
+      const px0 = getAsymX() + dir * st.invOffset;
+      const py0 = evalG(px0);
+      body = `g logaritmik fonksiyonu ile <strong>g⁻¹</strong> üstel fonksiyonunun grafikleri <strong>y = x</strong> doğrusuna göre simetriktir: P(${fmt(px0)}, ${fmt(py0)}) ↔ P'(${fmt(py0)}, ${fmt(px0)}).`;
+      ctrlHtml = `<div class="hud-ctrl"><label>Simetrik noktayı kaydır: <input type="range" id="hudInvSlider" min="0.2" max="6" step="0.1" value="${st.invOffset}"></label></div>`;
+    }
+
+    overlayHud.innerHTML = `
+      <div class="hud-top">
+        <span class="hud-title">${title}</span>
+        <button type="button" class="hud-close" id="btnCloseHud">Kapat ✕</button>
+      </div>
+      <div>${body}</div>
+      ${ctrlHtml}
+    `;
+
+    document.getElementById("btnCloseHud").onclick = () => {
+      clkSfx();
+      st.activeProp = null;
+      renderOverlayHud();
+      renderPanel();
+      drawGraph();
+    };
+    const rSl = document.getElementById("hudRangeSlider");
+    if (rSl) rSl.oninput = e => { st.rangeOffset = Number(e.target.value); renderOverlayHud(); drawGraph(); };
+    const mOff = document.getElementById("hudMonoOff");
+    if (mOff) mOff.oninput = e => { st.monoOffset = Number(e.target.value); renderOverlayHud(); drawGraph(); };
+    const mDx = document.getElementById("hudMonoDx");
+    if (mDx) mDx.oninput = e => { st.monoDx = Number(e.target.value); renderOverlayHud(); drawGraph(); };
+    const hl = document.getElementById("hudHline");
+    if (hl) hl.oninput = e => { st.hlineY = Number(e.target.value); renderOverlayHud(); drawGraph(); };
+    const invSl = document.getElementById("hudInvSlider");
+    if (invSl) invSl.oninput = e => { st.invOffset = Number(e.target.value); renderOverlayHud(); drawGraph(); };
+  }
+
+  // ── Sol Sütun Kontrolleri (5 Sürgü: a, k, m, r, s) ve Canlı Formül ──
+  let controlsMounted = false;
+
+  function fmtTexCoef(val, withDot) {
+    if (val === 1) return "";
+    if (val === -1) return "-";
+    if (val === 0.5) return withDot ? "\\tfrac{1}{2} \\cdot " : "\\tfrac{1}{2}";
+    if (val === -0.5) return withDot ? "-\\tfrac{1}{2} \\cdot " : "-\\tfrac{1}{2}";
+    const s = String(val).replace(".", "{,}");
+    return withDot ? `${s} \\cdot ` : s;
+  }
+
+  function buildTicksHtml(min, max, tickStep, majorList, labelSet, zeroVal) {
+    const items = [];
+    const span = max - min;
+    const count = Math.round(span / tickStep);
+    for (let i = 0; i <= count; i++) {
+      const val = Number((min + i * tickStep).toFixed(4));
+      const pct = ((val - min) / span) * 100;
+      const isZero = zeroVal !== null && Math.abs(val - zeroVal) < 1e-6;
+      const isMajor = isZero || majorList.some(m => Math.abs(m - val) < 1e-6);
+      const hasLabel = labelSet.some(l => Math.abs(l - val) < 1e-6);
+      const cls = isZero ? "slider-tick major zero" : isMajor ? "slider-tick major" : "slider-tick";
+      const lblText = hasLabel ? (Math.abs(val - 0.5) < 1e-6 && min > 0 ? "0,5" : fmt(val)) : "";
+      items.push(
+        `<span class="${cls}" style="left:${pct.toFixed(3)}%"><span class="tick-mark"></span>${lblText ? `<span class="tick-lbl">${lblText}</span>` : ""}</span>`
+      );
+    }
+    return `<div class="slider-ticks" aria-hidden="true">${items.join("")}</div>`;
+  }
+
+  function mountControlsOnce() {
+    if (controlsMounted) return;
+    controlsMounted = true;
+
+    const symTicks = buildTicksHtml(-5, 5, 0.5, [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], [-5, -2.5, 0, 2.5, 5], 0);
+    const aTicks = buildTicksHtml(0.25, 10, 0.25, [0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0.5, 2, 4, 6, 8, 10], null);
+
+    ctrlStrip.innerHTML = `
+      <div class="ctrl-card ctrl-a">
+        <div class="ctrl-top"><span class="ctrl-label">a sürgüsü (Taban)</span><span class="ctrl-val" id="valA"></span></div>
+        <div class="ctrl-sub">Referans fonksiyonun tabanını belirler (a &gt; 0, a ≠ 1).</div>
+        <div class="slider-wrap">
+          <input type="range" id="ra" min="0.25" max="10" step="0.25" value="${st.a}" aria-label="a sürgüsü">
+          ${aTicks}
+        </div>
+        <div class="chip-row">
+          <button type="button" class="chip-btn" data-a="0.5">1/2</button>
+          <button type="button" class="chip-btn" data-a="2">2</button>
+          <button type="button" class="chip-btn" data-a="e">e (ln)</button>
+          <button type="button" class="chip-btn" data-a="10">10</button>
+        </div>
+      </div>
+      <div class="ctrl-card ctrl-k">
+        <div class="ctrl-top"><span class="ctrl-label">k sürgüsü</span><span class="ctrl-val" id="valK"></span></div>
+        <div class="ctrl-sub">Dikey gerilme-sıkıştırma ve x eksenine göre yansıma uygular (k ≠ 0).</div>
+        <div class="slider-wrap">
+          <input type="range" id="rk" min="-5" max="5" step="0.5" value="${st.k}" aria-label="k sürgüsü">
+          ${symTicks}
+        </div>
+      </div>
+      <div class="ctrl-card ctrl-m">
+        <div class="ctrl-top"><span class="ctrl-label">m sürgüsü</span><span class="ctrl-val" id="valM"></span></div>
+        <div class="ctrl-sub">Yatay sıkıştırma-gerilme ve y eksenine göre yansıma uygular (m ≠ 0).</div>
+        <div class="slider-wrap">
+          <input type="range" id="rm" min="-5" max="5" step="0.5" value="${st.m}" aria-label="m sürgüsü">
+          ${symTicks}
+        </div>
+      </div>
+      <div class="ctrl-card ctrl-r">
+        <div class="ctrl-top"><span class="ctrl-label">r sürgüsü</span><span class="ctrl-val" id="valR"></span></div>
+        <div class="ctrl-sub">Grafiği x ekseni boyunca öteler (−5 ile 5).</div>
+        <div class="slider-wrap">
+          <input type="range" id="rr" min="-5" max="5" step="0.5" value="${st.r}" aria-label="r sürgüsü">
+          ${symTicks}
+        </div>
+      </div>
+      <div class="ctrl-card ctrl-s">
+        <div class="ctrl-top"><span class="ctrl-label">s sürgüsü</span><span class="ctrl-val" id="valS"></span></div>
+        <div class="ctrl-sub">Grafiği y ekseni boyunca öteler (−5 ile 5).</div>
+        <div class="slider-wrap">
+          <input type="range" id="rs" min="-5" max="5" step="0.5" value="${st.s}" aria-label="s sürgüsü">
+          ${symTicks}
+        </div>
+      </div>
+    `;
+
+    const ra = document.getElementById("ra");
+    const rk = document.getElementById("rk");
+    const rm = document.getElementById("rm");
+    const rr = document.getElementById("rr");
+    const rs = document.getElementById("rs");
+
+    ra.oninput = e => {
+      let v = Number(e.target.value);
+      if (Math.abs(v - 1) < 1e-6) {
+        v = st.a > 1 ? 0.75 : 1.25;
+        ra.value = String(v);
+      }
+      st.a = v;
+      st.aMode = Math.abs(v - 0.5) < 1e-6 ? "0.5" : Math.abs(v - 2) < 1e-6 ? "2" : Math.abs(v - 10) < 1e-6 ? "10" : "custom";
+      syncAll();
+    };
+
+    ctrlStrip.querySelectorAll("[data-a]").forEach(b => b.onclick = () => {
+      clkSfx();
+      st.aMode = b.dataset.a;
+      st.a = st.aMode === "e" ? Math.E : Number(st.aMode);
+      ra.value = st.aMode === "e" ? "2.75" : String(st.a);
+      syncAll();
+    });
+
+    rk.oninput = e => {
+      let v = Number(e.target.value);
+      if (Math.abs(v) < 1e-6) {
+        v = st.k > 0 ? -0.5 : 0.5;
+        rk.value = String(v);
+      }
+      st.k = v;
+      syncAll();
+    };
+
+    rm.oninput = e => {
+      let v = Number(e.target.value);
+      if (Math.abs(v) < 1e-6) {
+        v = st.m > 0 ? -0.5 : 0.5;
+        rm.value = String(v);
+      }
+      st.m = v;
+      syncAll();
+    };
+
+    rr.oninput = e => { st.r = Number(e.target.value); syncAll(); };
+    rs.oninput = e => { st.s = Number(e.target.value); syncAll(); };
+  }
+
+  function renderControls() {
+    mountControlsOnce();
+
+    // Sabit, titreşimsiz HTML semantik matematiksel gösterim (sürüklerken sıfır MathJax gecikmesi ve sıfır kayma)
+    const fmtCoefHtml = (val, withDot) => {
+      if (val === 1) return "";
+      if (val === -1) return "−";
+      if (val === 0.5) return withDot ? "(1/2) · " : "(1/2)";
+      if (val === -0.5) return withDot ? "−(1/2) · " : "−(1/2)";
+      return withDot ? `${fmt(val)} · ` : fmt(val);
+    };
+
+    const refSub = st.aMode === "e" ? "ln(x)" : st.aMode === "10" ? "log(x)" : `log<sub>${st.aMode === "0.5" ? "1/2" : fmt(st.a)}</sub>(x)`;
+    const logHeadHtml = st.aMode === "e" ? "ln" : st.aMode === "10" ? "log" : `log<sub>${st.aMode === "0.5" ? "1/2" : fmt(st.a)}</sub>`;
+    const kHtml = fmtCoefHtml(st.k, true);
+    const mHtml = fmtCoefHtml(st.m, false) + "x";
+    const rHtml = st.r === 0 ? mHtml : st.r > 0 ? `${mHtml} + ${fmt(st.r)}` : `${mHtml} − ${fmt(Math.abs(st.r))}`;
+    const sHtml = st.s === 0 ? "" : st.s > 0 ? ` + ${fmt(st.s)}` : ` − ${fmt(Math.abs(st.s))}`;
+    const liveGHtml = `g(x) = ${kHtml}${logHeadHtml}(${rHtml})${sHtml}`;
+
+    stageRefRule.innerHTML = `Referans: f(x) = ${refSub}`;
+    formulaLive.innerHTML = liveGHtml;
+
+    transformDesc.innerHTML = buildTransformSummary();
+
+    document.getElementById("valA").textContent = st.aMode === "e" ? "e" : st.aMode === "0.5" ? "1/2" : fmt(st.a);
+    document.getElementById("valK").textContent = fmt(st.k);
+    document.getElementById("valM").textContent = fmt(st.m);
+    document.getElementById("valR").textContent = fmt(st.r);
+    document.getElementById("valS").textContent = fmt(st.s);
+
+    const ra = document.getElementById("ra");
+    if (document.activeElement !== ra) ra.value = st.aMode === "e" ? "2.75" : String(st.a);
+    const rk = document.getElementById("rk");
+    if (document.activeElement !== rk) rk.value = String(st.k);
+    const rm = document.getElementById("rm");
+    if (document.activeElement !== rm) rm.value = String(st.m);
+    const rr = document.getElementById("rr");
+    if (document.activeElement !== rr) rr.value = String(st.r);
+    const rs = document.getElementById("rs");
+    if (document.activeElement !== rs) rs.value = String(st.s);
+
+    ctrlStrip.querySelectorAll("[data-a]").forEach(b => {
+      b.classList.toggle("active", b.dataset.a === st.aMode);
+    });
+  }
+
+  // ── Sağ Sütun: Etkileşimli Nitel Özellik Kartları (Bir kez bağlanır, sürüklerken yeniden oluşturulmaz) ──
+  let panelMounted = false;
+  const PROP_DEFS = [
+    {
+      id: "domain",
+      k: "En Geniş Tanım Kümesi",
+      desc: "mx + r > 0 koşulunu sağlayan x değerlerinin oluşturduğu aralıktır.",
+      openText: "Tanımlı Bölgeyi Grafikte İncele",
+      closeText: "Tanımlı Bölge Gösterimini Kapat"
+    },
+    {
+      id: "range",
+      k: "Görüntü Kümesi",
+      staticVal: "ℝ",
+      desc: "Fonksiyonun y ekseni üzerinde aldığı tüm gerçek sayı değerleridir.",
+      openText: "y Ekseni İzdüşümünü Grafikte İncele",
+      closeText: "y Ekseni İzdüşümünü Kapat"
+    },
+    {
+      id: "mono",
+      k: "Artanlık-Azalanlık",
+      desc: "x₁ < x₂ için g(x₁) ile g(x₂) değerlerinin değişim yönünü gösterir.",
+      openText: "İki Nokta Karşılaştırmasını İncele",
+      closeText: "İki Nokta Karşılaştırmasını Kapat"
+    },
+    {
+      id: "zero",
+      k: "Sıfırı ve İşareti",
+      desc: "Grafiğin x eksenini kestiği nokta ile pozitif ve negatif olduğu aralıklardır.",
+      openText: "Sıfır Noktası ve İşaret Bölgelerini İncele",
+      closeText: "Sıfır ve İşaret Gösterimini Kapat"
+    },
+    {
+      id: "bijective",
+      k: "Bire Birlik ve Örtenlik",
+      staticVal: "Bire bir ve örten",
+      desc: "Her y değerine tanım kümesinde tam olarak bir x değerinin karşılık gelmesidir.",
+      openText: "y = c Doğrusu ile Kesişimi İncele",
+      closeText: "y = c Doğrusu Gösterimini Kapat"
+    },
+    {
+      id: "parity",
+      k: "Teklik-Çiftlik",
+      staticVal: "Tek veya çift değil",
+      desc: "Grafiğin y eksenine veya orijine göre simetrik olup olmadığını inceler.",
+      openText: "Eksen ve Orijin Yansımalarını İncele",
+      closeText: "Yansıma Grafiklerini Kapat"
+    },
+    {
+      id: "inverse",
+      k: "Ters Fonksiyon (g⁻¹)",
+      staticVal: "y = x simetrisi",
+      desc: "Logaritmik fonksiyon ile tersi olan üstel fonksiyonun y = x simetrisidir.",
+      openText: "y = x Doğrusuna Göre Simetriyi İncele",
+      closeText: "Ters Fonksiyon Grafiğini Kapat"
+    }
+  ];
+
+  function mountPanelOnce() {
+    if (panelMounted) return;
+    panelMounted = true;
+
+    taskHost.innerHTML = `
+      <div class="section-head">
+        <span>Fonksiyonun Nitel Özellikleri</span>
+        <button type="button" class="panel-icon-btn" id="btnHideRight" title="Nitel özellikler panelini gizle" aria-label="Nitel özellikler panelini gizle">▶</button>
+      </div>
+      <div class="acc-list" id="accList">
+        ${PROP_DEFS.map(p => `
+          <div class="acc-item" data-acc-item="${p.id}">
+            <button type="button" class="acc-head" data-acc-head="${p.id}" aria-expanded="false" aria-controls="accBody_${p.id}">
+              <span class="acc-title-wrap">
+                <span class="acc-active-dot" aria-hidden="true"></span>
+                <span class="prop-k" id="propK_${p.id}">${p.k}</span>
+              </span>
+              <span class="acc-right">
+                <span class="prop-v" id="propV_${p.id}">${p.staticVal || ""}</span>
+                <span class="acc-chevron" aria-hidden="true">▾</span>
+              </span>
+            </button>
+            <div class="acc-body" id="accBody_${p.id}">
+              <div class="prop-desc">${p.desc}</div>
+              <button type="button" class="acc-action-btn" data-prop-action="${p.id}" aria-pressed="false" id="propAct_${p.id}">${p.openText}</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+      <div class="transform-box" style="margin-top:4px;">
+        <strong>İnceleme Durumu:</strong> <span id="exploredCount">0</span> / 7 nitel özellik grafik üzerinde incelendi.
+      </div>
+    `;
+
+    const hideRightBtn = document.getElementById("btnHideRight");
+    if (hideRightBtn) hideRightBtn.onclick = () => setPanelHidden("right", true);
+
+    taskHost.querySelectorAll("[data-acc-head]").forEach(btn => {
+      btn.onclick = () => {
+        clkSfx();
+        const pid = btn.dataset.accHead;
+        st.openAccordion = st.openAccordion === pid ? null : pid;
+        renderPanel();
+      };
+    });
+
+    taskHost.querySelectorAll("[data-prop-action]").forEach(btn => {
+      btn.onclick = () => {
+        clkSfx();
+        const pid = btn.dataset.propAction;
+        st.activeProp = st.activeProp === pid ? null : pid;
+        if (st.activeProp) {
+          st.exploredProps.add(pid);
+          st.openAccordion = pid;
+        }
+        renderOverlayHud();
+        renderPanel();
+        drawGraph();
+      };
+    });
+  }
+
+  function renderPanel() {
+    mountPanelOnce();
+
+    const inc = isIncreasing();
+    const boundStr = fmtFrac(-st.r, st.m);
+    const domainStr = st.m > 0 ? `(${boundStr}, ∞)` : `(−∞, ${boundStr})`;
+    const zeroX = getZeroX();
+
+    document.getElementById("propV_domain").textContent = domainStr;
+    document.getElementById("propV_mono").textContent = inc ? "Artan" : "Azalan";
+    document.getElementById("propV_zero").textContent = `x = ${fmtCompact(zeroX)}`;
+    document.getElementById("exploredCount").textContent = String(st.exploredProps.size);
+
+    for (const p of PROP_DEFS) {
+      const item = taskHost.querySelector(`[data-acc-item="${p.id}"]`);
+      const head = taskHost.querySelector(`[data-acc-head="${p.id}"]`);
+      const actEl = document.getElementById(`propAct_${p.id}`);
+      const isAccOpen = st.openAccordion === p.id;
+      const isGraphOpen = st.activeProp === p.id;
+      const doneMark = st.exploredProps.has(p.id) && !isGraphOpen ? " ✓" : "";
+      if (item) {
+        item.classList.toggle("open", isAccOpen);
+        item.classList.toggle("graph-active", isGraphOpen);
+      }
+      if (head) head.setAttribute("aria-expanded", String(isAccOpen));
+      const kEl = document.getElementById(`propK_${p.id}`);
+      if (kEl) kEl.textContent = `${p.k}${doneMark}`;
+      if (actEl) {
+        actEl.textContent = isGraphOpen ? p.closeText : p.openText;
+        actEl.setAttribute("aria-pressed", String(isGraphOpen));
+      }
+    }
+  }
+
+  function syncAll() {
+    renderControls();
+    renderPanel();
+    renderOverlayHud();
+    drawGraph();
+  }
+
+  // ── Fare / Dokunmatik Pan, Zoom ve Yatay Doğru Sürükleme ───────
+  let isDragging = false;
+  let dragMode = "pan"; // "pan" | "hline"
+  let lastX = 0, lastY = 0;
+
+  canvas.addEventListener("pointerdown", e => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    if (st.activeProp === "bijective" && Math.abs(sy - w2sY(st.hlineY)) < 16) {
+      dragMode = "hline";
+      canvas.classList.add("dragging-hline");
+    } else {
+      dragMode = "pan";
+      canvas.classList.add("dragging");
+    }
+    isDragging = true;
+    lastX = sx;
+    lastY = sy;
+    canvas.setPointerCapture(e.pointerId);
+  });
+
+  canvas.addEventListener("pointermove", e => {
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    if (isDragging) {
+      if (dragMode === "hline") {
+        st.hlineY = Math.max(-6, Math.min(6, Math.round(s2wY(sy) * 10) / 10));
+        renderOverlayHud();
+        drawGraph();
+      } else {
+        st.cx -= (sx - lastX) / st.scale;
+        st.cy += (sy - lastY) / st.scale;
+        lastX = sx;
+        lastY = sy;
+        drawGraph();
+      }
+      return;
+    }
+    st.hoverWorldX = s2wX(sx);
+    drawGraph();
+  });
+
+  const endDrag = () => {
+    isDragging = false;
+    canvas.classList.remove("dragging", "dragging-hline");
+  };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("pointerleave", () => {
+    st.hoverWorldX = null;
+    if (!isDragging) drawGraph();
+  });
+
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const sx = e.clientX - rect.left;
+    const sy = e.clientY - rect.top;
+    const wxBefore = s2wX(sx), wyBefore = s2wY(sy);
+    const factor = e.deltaY < 0 ? 1.14 : 1 / 1.14;
+    st.scale = Math.max(16, Math.min(180, st.scale * factor));
+    st.cx = wxBefore - (sx - W / 2) / st.scale;
+    st.cy = wyBefore + (sy - H / 2) / st.scale;
+    drawGraph();
+  }, { passive: false });
+
+  document.getElementById("btnZoomIn").onclick = () => { clkSfx(); st.scale = Math.min(180, st.scale * 1.25); drawGraph(); };
+  document.getElementById("btnZoomOut").onclick = () => { clkSfx(); st.scale = Math.max(16, st.scale / 1.25); drawGraph(); };
+  document.getElementById("btnZoomReset").onclick = () => { clkSfx(); st.cx = 1.5; st.cy = 0.5; st.scale = 46; drawGraph(); };
+
+  // ── Sol ve Sağ Panelleri Ayrı Ayrı Gizleme / Gösterme ──────────
+  function setPanelHidden(side, hidden) {
+    clkSfx();
+    if (side === "left") {
+      st.hideLeft = hidden;
+      document.body.classList.toggle("hide-left", st.hideLeft);
+    } else {
+      st.hideRight = hidden;
+      document.body.classList.toggle("hide-right", st.hideRight);
+    }
+    requestAnimationFrame(resizeCanvas);
+  }
+
+  document.getElementById("btnHideLeft").onclick = () => setPanelHidden("left", true);
+  document.getElementById("btnShowLeft").onclick = () => setPanelHidden("left", false);
+  document.getElementById("btnShowRight").onclick = () => setPanelHidden("right", false);
+
+  function toggleTheme() {
+    st.theme = st.theme === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", st.theme);
+    const icon = st.theme === "light" ? "🌙" : "☀️";
+    document.getElementById("btnTheme").textContent = icon;
+    document.getElementById("btnModalTheme").textContent = icon;
+    drawGraph();
+  }
+
+  document.getElementById("btnTheme").onclick = toggleTheme;
+  document.getElementById("btnModalTheme").onclick = toggleTheme;
+  document.getElementById("btnSound").onclick = e => { st.sound = !st.sound; e.target.textContent = st.sound ? "🔊" : "🔇"; };
+  document.getElementById("btnFs").onclick = () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+    else document.exitFullscreen && document.exitFullscreen();
+  };
+  document.getElementById("btnHelp").onclick = () => {
+    document.getElementById("btnStart").textContent = st.started ? "Devam Et" : "Başla";
+    introModal.hidden = false;
+    document.getElementById("btnStart").focus();
+  };
+  document.getElementById("btnStart").onclick = () => {
+    clkSfx();
+    st.started = true;
+    introModal.hidden = true;
+    requestAnimationFrame(resizeCanvas);
+  };
+  document.getElementById("btnReset").onclick = () => {
+    clkSfx();
+    st.aMode = "2"; st.a = 2; st.k = 1; st.m = 1; st.r = -2; st.s = 1;
+    st.cx = 1.5; st.cy = 0.5; st.scale = 46;
+    syncAll();
+  };
+  document.getElementById("btnDone").onclick = () => {
+    okSfx();
+    document.getElementById("doneText").textContent = `7 nitel özellikten ${st.exploredProps.size} tanesini grafik üzerinde incelediniz.`;
+    doneModal.hidden = false;
+    document.getElementById("btnCloseDone").focus();
+    if (typeof sinyalYolla === "function") sinyalYolla();
+  };
+  document.getElementById("btnCloseDone").onclick = () => { clkSfx(); doneModal.hidden = true; };
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") {
+      if (!doneModal.hidden) doneModal.hidden = true;
+      else if (!introModal.hidden && st.started) introModal.hidden = true;
+    }
+  });
+
+  if (typeof ResizeObserver !== "undefined") {
+    new ResizeObserver(() => resizeCanvas()).observe(canvasStage);
+  }
+  window.addEventListener("resize", resizeCanvas);
+
+  syncAll();
+  resizeCanvas();
+  document.getElementById("btnStart").focus();
+})();

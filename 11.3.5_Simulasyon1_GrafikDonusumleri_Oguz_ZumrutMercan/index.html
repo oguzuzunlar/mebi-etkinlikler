@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logaritmik Fonksiyonların Grafik Dönüşümleri Simülasyonu</title>
+  <link rel="stylesheet" href="style.css">
+  <script>
+    window.MathJax = { tex: { inlineMath: [["\\(", "\\)"]] }, svg: { fontCache: "none" }, startup: { typeset: false } };
+  </script>
+  <script src="vendor/mathjax/tex-svg-full.js"></script>
+</head>
+
+<body>
+  <header id="material-header">
+    <div class="header-title-wrap">
+      <h1 class="material-title">Logaritmik Fonksiyonların Grafik Dönüşümleri</h1>
+      <span class="material-subtitle">Logaritmik Referans Fonksiyondan Türetilen Fonksiyonlar ve Nitel
+        Özellikleri</span>
+    </div>
+    <div class="top-floating-actions">
+      <button type="button" class="icon-circle-btn" id="btnHelp" title="Yönerge" aria-label="Yönergeyi aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses"
+        aria-label="Sesi aç veya kapat">🔊</button>
+      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu"
+        aria-label="Tema değiştir">🌙</button>
+      <button type="button" class="icon-circle-btn" id="btnFs" title="Tam Ekran" aria-label="Tam ekran">⛶</button>
+    </div>
+  </header>
+
+  <main class="workspace-3col">
+    <!-- 1. SÜTUN (SOL): Sürgü Kontrolleri ve Dönüşüm Özeti -->
+    <aside class="side-col" id="leftPanel" aria-label="Sürgü kontrolleri">
+      <div class="col-scroll">
+        <div class="section-head">
+          <span>Sürgü Değerleri</span>
+          <button type="button" class="panel-icon-btn" id="btnHideLeft" title="Sürgü panelini gizle"
+            aria-label="Sürgü panelini gizle">◀</button>
+        </div>
+
+        <div id="ctrlStrip"></div>
+      </div>
+      <div class="col-footer">
+        <button type="button" class="btn-secondary" id="btnReset">Sürgüleri Başlangıç Değerine Al</button>
+      </div>
+    </aside>
+
+    <!-- 2. SÜTUN (ORTA): Etkileşimli Grafik Alanı -->
+    <section class="stage-col" id="centerStage" aria-label="Etkileşimli grafik ekranı">
+      <div class="stage-bar">
+        <div class="stage-rules-wrap">
+          <div class="ref-pill"><span id="stageRefRule">Referans: f(x) = log<sub>a</sub>(x)</span></div>
+          <div class="formula-banner" aria-live="polite"><span id="formulaLive"></span></div>
+        </div>
+        <div class="domain-note"><span><span class="gen-tag">Genel:</span> g(x) = k · log<sub>a</sub>(mx + r) + s &nbsp;|&nbsp; a ∈ ℝ⁺\{1}, k, m ∈ ℝ\{0}, r, s ∈ ℝ</span></div>
+      </div>
+
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="graphCanvas" aria-label="Logaritmik fonksiyon etkileşimli koordinat düzlemi"></canvas>
+
+        <button type="button" class="edge-restore-btn" id="btnShowLeft" title="Sürgü panelini göster"
+          aria-label="Sürgü panelini göster">▶</button>
+        <button type="button" class="edge-restore-btn" id="btnShowRight" title="Nitel özellikler panelini göster"
+          aria-label="Nitel özellikler panelini göster">◀</button>
+
+        <div class="float-legend" aria-label="Grafik açıklaması">
+          <span class="leg-item"><span class="leg-line ref"></span><span>y = f(x) = log<sub>a</sub>(x)</span></span>
+          <span class="leg-item"><span class="leg-line tr"></span><span>y = g(x)</span></span>
+          <span class="leg-item"><span class="leg-line asym"></span><span>x = −r/m doğrusu</span></span>
+          <span class="leg-item"><span class="leg-dot"></span><span>Sıfırı</span></span>
+        </div>
+
+        <div class="float-zoom" aria-label="Grafik görünüm kontrolleri">
+          <button type="button" class="zoom-btn" id="btnZoomIn" title="Yakınlaştır" aria-label="Yakınlaştır">+</button>
+          <button type="button" class="zoom-btn" id="btnZoomOut" title="Uzaklaştır" aria-label="Uzaklaştır">−</button>
+          <button type="button" class="zoom-btn" id="btnZoomReset" title="Görünümü sıfırla"
+            aria-label="Görünümü sıfırla">⌖</button>
+        </div>
+
+        <div class="overlay-hud" id="overlayHud" hidden aria-live="polite"></div>
+      </div>
+
+      <div class="stage-bottom-bar" id="transformDesc" aria-live="polite"></div>
+    </section>
+
+    <!-- 3. SÜTUN (SAĞ): Etkileşimli Nitel Özellikler ve Sayısal Doğrulama -->
+    <aside class="side-col" id="rightPanel" aria-label="Nitel özellikler ve doğrulama">
+      <div class="col-scroll" id="taskHost"></div>
+      <div class="col-footer">
+        <button type="button" class="btn-primary" id="btnDone">Simülasyonu Tamamla ✓</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Giriş / Yönerge Penceresi -->
+  <div class="modal-backdrop" id="introModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="modal-head">
+        <h2 id="introTitle" tabindex="-1">Logaritmik Grafik Dönüşümleri</h2>
+        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Tema değiştir"
+          aria-label="Tema değiştir">🌙</button>
+      </div>
+      <ul class="modal-list">
+        <li><strong>Sol sütundaki</strong> <strong>a, k, m, r ve s sürgülerini</strong> değiştirerek <strong>g(x) = k ·
+            log<sub>a</sub>(mx + r) + s</strong> logaritmik fonksiyonunun grafiğindeki dönüşümleri inceleyiniz.</li>
+        <li><strong>Orta grafik ekranını</strong> fare ile sürükleyip kaydırabilir, fare tekerleği veya sağ alttaki
+          <strong>+ / −</strong> düğmeleriyle yakınlaştırabilirsiniz. Sol ve sağ panellerin üzerindeki <strong>◀ /
+            ▶</strong> simgeleriyle panelleri ayrı ayrı gizleyip grafiği genişletebilirsiniz.</li>
+        <li><strong>Sağ sütundaki her bir nitel özellik kartına tıklayarak</strong> (Tanım Kümesi, Görüntü Kümesi,
+          Artanlık-Azalanlık, Sıfırı ve İşareti, Bire Birlik / Örtenlik, Teklik-Çiftlik) o özelliğin grafik üzerindeki
+          gösterimini açabilirsiniz.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnStart">Başla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tamamlama Penceresi -->
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <div class="modal-head">
+        <h2 id="doneTitle" tabindex="-1">Simülasyon Tamamlandı</h2>
+      </div>
+      <p id="doneText" style="font-size:15px;margin-bottom:14px;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
