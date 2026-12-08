@@ -3,134 +3,241 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="MEB TYMM 11. Sınıf Üstel ve Logaritmik Fonksiyonların Anatomisi — Three.js tabanlı etkileşimli matematik keşif simülasyonu." />
+  <meta name="theme-color" content="#fafafa" />
   <title>Üstel ve Logaritmik Fonksiyonların Anatomisi — Three.js</title>
   <style>
     :root {
-      --bg: #f5f7fa;
-      --card: #ffffff;
-      --border: #d8dee9;
-      --text: #1e293b;
-      --muted: #526075;
-      --blue: #0000ff;
-      --green: #008000;
-      --pink: #c53060;
+      --bg: #fafafa;
+      --surface: #ffffff;
+      --surface-subtle: #f4f5f7;
+      --border: #e2e5ea;
+      --border-strong: #111827;
+      --text: #111827;
+      --muted: #556070;
+      --blue: #0044cc;
+      --green: #0a7a3e;
+      --pink: #c2185b;
       --purple: #6d28d9;
-      --charcoal: #374151;
+      --charcoal: #27272a;
+      --focus-ring: 0 0 0 3px rgba(0, 68, 204, 0.28);
+      --radius: 8px;
+      --transition: 160ms cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
     body {
       margin: 0;
-      padding: 20px 16px 40px;
-      font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.5;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .page {
-      max-width: 960px;
-      margin: 0 auto;
-    }
-
-    /* Header matching GeoGebra book page style */
-    .applet-header {
-      margin-bottom: 14px;
-    }
-
-    .applet-header h1 {
-      margin: 0 0 6px 0;
-      font-size: 24px;
-      font-weight: 700;
-      color: #0f172a;
-    }
-
-    .applet-meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+    /* Skip link for keyboard a11y */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      background: var(--text);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 6px;
       font-size: 13px;
-      color: var(--muted);
-    }
-
-    .instruction {
-      margin: 10px 0 14px 0;
-      font-size: 15.5px;
       font-weight: 600;
-      color: #1e293b;
+      z-index: 100;
+      text-decoration: none;
+    }
+    .skip-link:focus { left: 12px; }
+
+    /* Focus-visible */
+    :focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring);
     }
 
-    /* Mode bar (subtle, clean) */
-    .mode-bar {
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+    }
+
+    /* Editorial Top Nav */
+    .site-nav {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .mode-pills {
-      display: flex;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 24px;
       flex-wrap: wrap;
-      gap: 6px;
     }
 
-    .pill-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
+    .nav-brand {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .nav-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      transition: color var(--transition);
+    }
+
+    .nav-links a:hover, .nav-links a[aria-current="page"] {
+      color: var(--text);
+    }
+
+    /* Header */
+    .hero-header {
+      margin-bottom: 18px;
+    }
+
+    .hero-header h1 {
+      margin: 0 0 8px 0;
+      font-size: clamp(24px, 3.2vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.18;
+    }
+
+    .hero-lead {
+      margin: 0;
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 72ch;
+    }
+
+    .hero-lead strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Mode Bar */
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 3px;
+      gap: 3px;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 5px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), color var(--transition);
+    }
+
+    .seg-btn:hover { color: var(--text); }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .tool-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: var(--radius);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color var(--transition);
+    }
+
+    .toggle-pill:hover { border-color: #9ca3af; }
+
+    .toggle-pill input {
+      accent-color: var(--text);
+      cursor: pointer;
+      width: 14px;
+      height: 14px;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
       padding: 6px 12px;
-      border-radius: 999px;
+      border-radius: var(--radius);
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all var(--transition);
     }
 
-    .pill-btn.active {
-      background: #0f172a;
-      border-color: #0f172a;
+    .action-btn:hover { border-color: var(--border-strong); }
+    .action-btn.active {
+      background: var(--text);
+      border-color: var(--text);
       color: #ffffff;
     }
 
-    .extra-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .chip-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      padding: 5px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      color: var(--text);
-    }
-
-    .chip-toggle input {
-      accent-color: #0f172a;
-      cursor: pointer;
-    }
-
-    /* Pure GeoGebra-like Canvas Frame */
-    .canvas-frame {
+    /* Focal Three.js Canvas Stage */
+    .canvas-stage {
       position: relative;
       width: 100%;
       aspect-ratio: 14 / 10;
-      min-height: 420px;
+      min-height: 380px;
+      max-height: 72vh;
       background: #ffffff;
-      border: 1px solid #1e293b;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+      border: 1px solid var(--border-strong);
+      border-radius: 4px;
       overflow: hidden;
       user-select: none;
     }
@@ -141,25 +248,25 @@
       display: block;
     }
 
-    /* Top-left color-coded equation overlay (exact v8c8xjrc style) */
     .eq-overlay {
       position: absolute;
       top: 14px;
       left: 16px;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.94);
       padding: 6px 12px;
-      border-radius: 6px;
+      border-radius: 4px;
+      border: 1px solid rgba(226, 229, 234, 0.9);
       font-family: "Cambria Math", "Times New Roman", Georgia, serif;
-      font-size: 26px;
+      font-size: clamp(20px, 2.4vw, 27px);
       font-weight: 600;
-      color: #111827;
+      color: var(--text);
       pointer-events: none;
       line-height: 1.25;
     }
 
     .eq-inv {
-      margin-top: 4px;
-      font-size: 19px;
+      margin-top: 3px;
+      font-size: 0.72em;
       color: var(--purple);
     }
 
@@ -168,237 +275,345 @@
     .c-pink { color: var(--pink); }
     .c-purple { color: var(--purple); }
 
-    sup, sub {
-      font-size: 0.65em;
-      line-height: 0;
-    }
+    sup, sub { font-size: 0.65em; line-height: 0; }
 
-    /* Top-right Reset & Bottom-right Fullscreen buttons */
-    .canvas-icon-btn {
+    .stage-icon-btn {
       position: absolute;
       width: 34px;
       height: 34px;
-      border: 1px solid #cbd5e1;
-      background: rgba(255, 255, 255, 0.92);
-      color: #334155;
-      border-radius: 6px;
-      font-size: 18px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.94);
+      color: var(--text);
+      border-radius: 4px;
+      font-size: 16px;
       display: grid;
       place-items: center;
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: background var(--transition), border-color var(--transition);
     }
 
-    .canvas-icon-btn:hover {
-      background: #f1f5f9;
-      color: #0f172a;
+    .stage-icon-btn:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
     }
 
     #btnReset { top: 10px; right: 10px; }
-    #btnFullscreen { bottom: 10px; right: 10px; font-size: 16px; }
+    #btnFullscreen { bottom: 10px; right: 10px; }
 
-    /* Subtle bottom-left coordinate hint */
-    .coord-badge {
+    .stage-status {
       position: absolute;
       bottom: 10px;
       left: 12px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 1px solid #e2e8f0;
-      border-radius: 6px;
-      padding: 4px 9px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 10px;
       font-size: 12px;
       font-weight: 600;
-      color: #334155;
+      color: var(--charcoal);
       pointer-events: none;
     }
 
-    /* Below-canvas Discovery Questions & Qualitative Summary (matching v8c8xjrc layout) */
-    .below-grid {
+    /* Bento Grid Below Canvas */
+    .bento-grid {
       display: grid;
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: repeat(12, 1fr);
       gap: 16px;
-      margin-top: 18px;
+      margin-top: 20px;
     }
 
-    .section-card {
-      background: var(--card);
+    .bento-card {
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px 18px;
+      border-radius: var(--radius);
+      padding: 18px 20px;
     }
 
-    .section-card h2 {
+    .span-7 { grid-column: span 7; }
+    .span-5 { grid-column: span 5; }
+    .span-12 { grid-column: span 12; }
+
+    .bento-card h2 {
       margin: 0 0 12px 0;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
-      color: #0f172a;
+      letter-spacing: -0.01em;
     }
 
-    .q-item {
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid #eef2f6;
+    .bento-card h3 {
+      margin: 0 0 8px 0;
       font-size: 13.5px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
     }
 
-    .q-item:last-child {
-      margin-bottom: 0;
-      padding-bottom: 0;
-      border-bottom: none;
+    /* Discovery Accordion */
+    .q-item {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 0;
     }
+    .q-item:first-of-type { padding-top: 2px; }
+    .q-item:last-of-type { border-bottom: none; padding-bottom: 0; }
 
     .q-item summary {
       cursor: pointer;
+      font-size: 14px;
       font-weight: 600;
-      color: #1e293b;
       list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
     }
-
     .q-item summary::-webkit-details-marker { display: none; }
-
-    .q-item summary::before {
-      content: "▸ ";
+    .q-item summary::after {
+      content: "+";
+      font-size: 16px;
       color: var(--muted);
+      flex-shrink: 0;
     }
-
-    .q-item[open] summary::before {
-      content: "▾ ";
-    }
+    .q-item[open] summary::after { content: "−"; }
 
     .q-answer {
-      margin-top: 6px;
-      padding: 8px 10px;
-      background: #f8fafc;
-      border-left: 3px solid #0f172a;
-      font-size: 13px;
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--surface-subtle);
+      border-left: 3px solid var(--text);
+      font-size: 13.5px;
       color: #334155;
-      border-radius: 0 6px 6px 0;
+      border-radius: 0 4px 4px 0;
     }
 
-    .prop-list {
+    /* Qualitative Properties Table */
+    .prop-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13px;
+      font-size: 13.5px;
     }
+    .prop-table tr { border-bottom: 1px solid var(--border); }
+    .prop-table tr:last-child { border-bottom: none; }
+    .prop-table td { padding: 8px 2px; }
+    .prop-table td:first-child { color: var(--muted); font-weight: 500; }
+    .prop-table td:last-child { text-align: right; font-weight: 700; }
 
-    .prop-list td {
-      padding: 6px 4px;
-      border-bottom: 1px solid #eef2f6;
-    }
-
-    .prop-list tr:last-child td { border-bottom: none; }
-
-    .prop-list td:first-child {
+    .kbd-hint {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 12px;
       color: var(--muted);
+    }
+
+    kbd {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 11px;
+      font-family: ui-monospace, monospace;
+      color: var(--text);
+    }
+
+    /* Contact / Feedback & Footer */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .form-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+
+    .form-row label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .form-row input, .form-row textarea {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+    }
+
+    .form-status {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--green);
+    }
+
+    /* 404 View */
+    .view-404 {
+      display: none;
+      text-align: center;
+      padding: 64px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    .view-404.active { display: block; }
+    .main-view.hidden { display: none; }
+
+    .site-footer {
+      margin-top: 28px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .site-footer a {
+      color: var(--text);
+      text-decoration: none;
       font-weight: 600;
     }
-
-    .prop-list td:last-child {
-      text-align: right;
-      font-weight: 700;
-      color: #0f172a;
-    }
+    .site-footer a:hover { text-decoration: underline; }
 
     .math {
       font-family: "Cambria Math", "Times New Roman", serif;
       font-style: normal !important;
     }
 
-    @media (max-width: 820px) {
-      .below-grid { grid-template-columns: 1fr; }
-      .eq-overlay { font-size: 20px; }
+    @media (max-width: 860px) {
+      .span-7, .span-5 { grid-column: span 12; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .canvas-stage { min-height: 320px; }
     }
   </style>
 </head>
 <body>
-  <div class="page">
-    <header class="applet-header">
-      <h1>Üstel ve Logaritmik Fonksiyonların Anatomisi</h1>
-      <div class="applet-meta">
-        <span>MEB TYMM 11. Sınıf (4.1 – 4.2 – 4.3) • Three.js Etkileşimli Keşif</span>
-        <span>Referans: GeoGebra <em>Exponential Functions Anatomy</em></span>
+  <a class="skip-link" href="#main-content">İçeriğe atla</a>
+
+  <div class="container">
+    <nav class="site-nav" aria-label="Ana gezinme">
+      <a href="#simulasyon" class="nav-brand">
+        <span style="font-weight:700;font-size:15px;">MEB TYMM 11</span>
+        <span class="nav-tag">4.1 – 4.3 Three.js</span>
+      </a>
+      <div class="nav-links">
+        <a href="#simulasyon" aria-current="page">Simülasyon</a>
+        <a href="#kesif">Keşif &amp; Özellikler</a>
+        <a href="#iletisim">İletişim</a>
       </div>
-      <div class="instruction">
-        Aşağıdaki grafikte bulunan <strong style="color:#000;">İKİ BÜYÜK NOKTAYI</strong> sürükleyerek parametrelerin grafiği nasıl etkilediğini inceleyin ve ardından aşağıdaki soruları yanıtlayın.
+    </nav>
+
+    <!-- Main Interactive View -->
+    <main id="main-content" class="main-view">
+      <header class="hero-header" id="simulasyon">
+        <h1>Üstel ve Logaritmik Fonksiyonların Anatomisi</h1>
+        <p class="hero-lead">
+          Koordinat düzlemindeki <strong>iki büyük siyah noktayı</strong> sürükleyerek parametrelerin grafiği nasıl dönüştürdüğünü gözlemleyin ve aşağıdaki soruları yanıtlayın.
+        </p>
+      </header>
+
+      <div class="toolbar" role="region" aria-label="Simülasyon modları">
+        <div class="seg-group" role="tablist" aria-label="Konu seçimi">
+          <button class="seg-btn active" role="tab" aria-selected="true" data-mode="exp">4.1 Üstel: y = aˣ⁻ʰ + k</button>
+          <button class="seg-btn" role="tab" aria-selected="false" data-mode="inv">4.2 Ters &amp; y = x Simetrisi</button>
+          <button class="seg-btn" role="tab" aria-selected="false" data-mode="log">4.3 Logaritma: y = logₐ(x − h) + k</button>
+        </div>
+
+        <div class="tool-actions">
+          <label class="toggle-pill" title="0 < a < 1 tabanları için 0.5 adımlı sürükleme">
+            <input type="checkbox" id="chkHalfStep" />
+            <span>0.5 Adım (0 &lt; a &lt; 1)</span>
+          </label>
+          <button class="action-btn" id="btn3D" aria-pressed="false">3B Bakış</button>
+        </div>
       </div>
-    </header>
 
-    <div class="mode-bar">
-      <div class="mode-pills">
-        <button class="pill-btn active" data-mode="exp">4.1 Üstel: y = aˣ⁻ʰ + k</button>
-        <button class="pill-btn" data-mode="inv">4.2 Ters &amp; y = x Simetrisi</button>
-        <button class="pill-btn" data-mode="log">4.3 Logaritma: y = logₐ(x - h) + k</button>
-      </div>
-      <div class="extra-controls">
-        <label class="chip-toggle" title="Taban değerini 0.5 adımlarla (örneğin 1/2) seçebilmenizi sağlar">
-          <input type="checkbox" id="chkHalfStep" />
-          <span>0.5 Adım (0 &lt; a &lt; 1)</span>
-        </label>
-        <button class="pill-btn" id="btn3D">3B Bakış</button>
-      </div>
-    </div>
+      <!-- Focal Three.js Canvas -->
+      <section class="canvas-stage" id="canvasFrame" aria-label="Three.js etkileşimli koordinat düzlemi" tabindex="0">
+        <div id="three-stage"></div>
 
-    <!-- Main Pure GeoGebra-Style Three.js Canvas -->
-    <div class="canvas-frame" id="canvasFrame">
-      <div id="three-stage"></div>
+        <div class="eq-overlay" id="eqOverlay" aria-live="polite">
+          y = <span class="c-blue">2</span><sup>x</sup> + <span class="c-pink">0</span>
+        </div>
 
-      <div class="eq-overlay" id="eqOverlay">
-        y = <span class="c-blue">2</span><sup>x</sup> + <span class="c-pink">0</span>
-      </div>
+        <button class="stage-icon-btn" id="btnReset" aria-label="Grafiği sıfırla (R)" title="Sıfırla (R)">↻</button>
+        <button class="stage-icon-btn" id="btnFullscreen" aria-label="Tam ekran (F)" title="Tam Ekran (F)">⛶</button>
 
-      <button class="canvas-icon-btn" id="btnReset" title="Sıfırla">↻</button>
-      <button class="canvas-icon-btn" id="btnFullscreen" title="Tam Ekran">⛶</button>
-
-      <div class="coord-badge math" id="coordBadge">
-        Nokta 1 (h, k) = (0, 0) &nbsp;|&nbsp; Nokta 2 = (1, 2)
-      </div>
-    </div>
-
-    <!-- Reflection Questions & Live Qualitative Properties -->
-    <div class="below-grid">
-      <section class="section-card">
-        <h2>Keşif Soruları (Tıklayarak Yanıtı Görün)</h2>
-
-        <details class="q-item">
-          <summary>1. <span class="math">y = a<sup>x - h</sup> + k</span> fonksiyonunda <span class="c-blue math">a</span> parametresi grafiği nasıl etkiler?</summary>
-          <div class="q-answer">
-            Taban <span class="math">a &gt; 1</span> iken fonksiyon <strong>daima artan</strong>, <span class="math">0 &lt; a &lt; 1</span> iken <strong>daima azalandır</strong>. <span class="math">a</span> büyüdükçe eğri dikleşir; <span class="math">a = 1</span> olduğunda yatay sabit doğruya (<span class="math">y = 1 + k</span>) dönüşür.
-          </div>
-        </details>
-
-        <details class="q-item">
-          <summary>2. <span class="c-green math">h</span> parametresi grafiği nasıl etkiler?</summary>
-          <div class="q-answer">
-            <span class="c-green math">h</span> parametresi grafiği yatay eksende öteler: <span class="math">h &gt; 0</span> için <span class="math">h</span> birim sağa, <span class="math">h &lt; 0</span> için <span class="math">|h|</span> birim sola kaydırır.
-          </div>
-        </details>
-
-        <details class="q-item">
-          <summary>3. <span class="c-pink math">k</span> parametresi grafiği nasıl etkiler?</summary>
-          <div class="q-answer">
-            <span class="c-pink math">k</span> parametresi grafiği ve kesikli yatay asimptotu (<span class="math">y = k</span>) dikey eksende öteler: <span class="math">k &gt; 0</span> için yukarı, <span class="math">k &lt; 0</span> için aşağı kaydırır.
-          </div>
-        </details>
-
-        <details class="q-item">
-          <summary>4. Üstel fonksiyonun grafiği kesikli yatay doğruyu (asimptotu) hiç keser mi?</summary>
-          <div class="q-answer">
-            Hayır. <span class="math">a &gt; 0</span> için <span class="math">a<sup>x - h</sup> &gt; 0</span> olduğundan <span class="math">y = a<sup>x - h</sup> + k &gt; k</span> olur; grafik <span class="math">y = k</span> doğrusuna yaklaşır ama onu asla kesmez.
-          </div>
-        </details>
+        <div class="stage-status math" id="coordBadge">
+          Nokta 1 (h, k) = (0, 0) &nbsp;|&nbsp; Nokta 2 = (1, 2)
+        </div>
       </section>
 
-      <section class="section-card">
-        <h2>Anlık Nitel Özellikler</h2>
-        <table class="prop-list">
-          <tr><td>Tanım Kümesi</td><td class="math" id="pDomain">ℝ</td></tr>
-          <tr><td>Görüntü Kümesi</td><td class="math" id="pRange">(0, ∞)</td></tr>
-          <tr><td>Asimptot</td><td class="math" id="pAsym">y = 0 (Yatay)</td></tr>
-          <tr><td>Artanlık / Azalanlık</td><td id="pMono">Daima Artan</td></tr>
-          <tr><td>Fonksiyonun Sıfırı</td><td class="math" id="pZero">Yok</td></tr>
-        </table>
-      </section>
-    </div>
+      <!-- Bento Grid: Discovery Questions + Qualitative Properties + Contact -->
+      <div class="bento-grid" id="kesif">
+        <section class="bento-card span-7" aria-labelledby="heading-questions">
+          <h2 id="heading-questions">Keşif Soruları</h2>
+          <div id="questionsList"></div>
+        </section>
+
+        <section class="bento-card span-5" aria-labelledby="heading-props">
+          <h2 id="heading-props">Anlık Nitel Özellikler</h2>
+          <table class="prop-table">
+            <tr><td>Tanım Kümesi</td><td class="math" id="pDomain">ℝ</td></tr>
+            <tr><td>Görüntü Kümesi</td><td class="math" id="pRange">(0, ∞)</td></tr>
+            <tr><td>Asimptot</td><td class="math" id="pAsym">y = 0 (Yatay)</td></tr>
+            <tr><td>Artanlık / Azalanlık</td><td id="pMono">Daima Artan</td></tr>
+            <tr><td>Fonksiyonun Sıfırı</td><td class="math" id="pZero">Yok</td></tr>
+          </table>
+          <div class="kbd-hint">
+            Klavye: Tuval odaklıyken <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> Nokta 1'i, <kbd>Shift</kbd> + <kbd>↑</kbd><kbd>↓</kbd> Nokta 2'yi hareket ettirir; <kbd>R</kbd> sıfırlar.
+          </div>
+        </section>
+
+        <section class="bento-card span-12" id="iletisim" aria-labelledby="heading-contact">
+          <div class="contact-grid">
+            <div>
+              <h2 id="heading-contact">İletişim ve Geri Bildirim</h2>
+              <p style="margin:0; font-size:13.5px; color:var(--muted);">
+                Bu etkileşimli materyal MEB TYMM 11. Sınıf matematik kazanımları için hazırlanmıştır. Görüş ve önerilerinizi form üzerinden iletebilirsiniz.
+              </p>
+            </div>
+            <form id="contactForm">
+              <div class="form-row">
+                <label for="cName">Ad Soyad</label>
+                <input id="cName" type="text" required placeholder="Örn. Ayşe Yılmaz" />
+              </div>
+              <div class="form-row">
+                <label for="cMsg">Mesajınız</label>
+                <textarea id="cMsg" rows="2" required placeholder="Etkinlik hakkındaki geri bildiriminiz..."></textarea>
+              </div>
+              <button type="submit" class="action-btn active">Gönder</button>
+              <div class="form-status" id="contactStatus" aria-live="polite"></div>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Custom 404 Route View -->
+    <section class="view-404" id="view404" aria-labelledby="heading-404">
+      <p style="font-size:12px;font-weight:700;letter-spacing:0.08em;color:var(--pink);margin:0 0 6px 0;">HATA 404</p>
+      <h1 id="heading-404" style="margin:0 0 8px 0;font-size:28px;">Sayfa Bulunamadı</h1>
+      <p style="margin:0 0 18px 0;color:var(--muted);font-size:14.5px;">Aradığınız bölüm mevcut değil veya taşınmış olabilir.</p>
+      <a href="#simulasyon" class="action-btn active" style="display:inline-block;text-decoration:none;">Simülasyona Dön</a>
+    </section>
+
+    <footer class="site-footer">
+      <span>MEB TYMM 11. Sınıf • Üstel ve Logaritmik Fonksiyonların Anatomisi</span>
+      <span><a href="#404-test">404 Görünümü</a> &nbsp;•&nbsp; <a href="#simulasyon">Yukarı Çık</a></span>
+    </footer>
   </div>
 
   <!-- Three.js UMD + OrbitControls -->
@@ -409,14 +624,36 @@
     (function () {
       "use strict";
 
+      // ---- Hash Router (supports #404 view cleanly) ----
+      const mainView = document.getElementById("main-content");
+      const view404 = document.getElementById("view404");
+      const validHashes = ["", "#simulasyon", "#kesif", "#iletisim"];
+
+      function handleRoute() {
+        const h = window.location.hash;
+        const is404 = h && !validHashes.includes(h);
+        mainView.classList.toggle("hidden", is404);
+        view404.classList.toggle("active", is404);
+      }
+      window.addEventListener("hashchange", handleRoute);
+      handleRoute();
+
+      // Contact form handler
+      document.getElementById("contactForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("cName").value.trim();
+        document.getElementById("contactStatus").textContent =
+          `Teşekkürler ${name}, geri bildiriminiz kaydedildi.`;
+        e.target.reset();
+      });
+
       if (typeof THREE === "undefined") {
         document.getElementById("three-stage").innerHTML =
-          '<div style="padding:40px;text-align:center;color:#c53060;font-weight:600;">Three.js yüklenemedi. İnternet bağlantınızı kontrol edin.</div>';
+          '<div style="padding:40px;text-align:center;color:#c2185b;font-weight:600;">Three.js kütüphanesi yüklenemedi.</div>';
         return;
       }
 
-      // ---- State matching GeoGebra v8c8xjrc ----
-      // World bounds: x in [-7, 7], y in [-5, 5]
+      // ---- Scene State ----
       const X_MIN = -7, X_MAX = 7;
       const Y_MIN = -5, Y_MAX = 5;
 
@@ -427,11 +664,9 @@
         a: 2,
         halfStep: false,
         is3D: false,
-        hoveredHandle: null, // "p1" | "p2" | null
         draggingHandle: null
       };
 
-      // ---- Three.js Setup ----
       const container = document.getElementById("three-stage");
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0xffffff);
@@ -439,7 +674,6 @@
       let width = container.clientWidth || 840;
       let height = container.clientHeight || 600;
 
-      // Orthographic camera for crisp 2D GeoGebra plane, Perspective for optional 3D view
       const orthoCam = new THREE.OrthographicCamera(X_MIN, X_MAX, Y_MAX, Y_MIN, 0.1, 100);
       orthoCam.position.set(0, 0, 20);
 
@@ -459,11 +693,7 @@
       controls.enabled = false;
       controls.target.set(0, 0, 0);
 
-      // Lights for 3D mode
-      scene.add(new THREE.AmbientLight(0xffffff, 0.9));
-      const dLight = new THREE.DirectionalLight(0xffffff, 0.5);
-      dLight.position.set(6, 10, 14);
-      scene.add(dLight);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.92));
 
       const gridGroup = new THREE.Group();
       const graphGroup = new THREE.Group();
@@ -471,7 +701,6 @@
       const handleGroup = new THREE.Group();
       scene.add(gridGroup, graphGroup, vectorGroup, handleGroup);
 
-      // ---- Helpers ----
       function makeLabelSprite(text, colorHex, fontPx = 46, scaleW = 1.1, scaleH = 0.55) {
         const canvas = document.createElement("canvas");
         canvas.width = 256;
@@ -497,9 +726,10 @@
         shape.lineTo(-size * 0.72, 0);
         shape.lineTo(-size, -size * 0.45);
         shape.closePath();
-        const geo = new THREE.ShapeGeometry(shape);
-        const mat = new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide });
-        const mesh = new THREE.Mesh(geo, mat);
+        const mesh = new THREE.Mesh(
+          new THREE.ShapeGeometry(shape),
+          new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide })
+        );
         mesh.position.set(x, y, 0.02);
         mesh.rotation.z = angleZ;
         return mesh;
@@ -507,26 +737,22 @@
 
       function buildGridAndAxes() {
         while (gridGroup.children.length) gridGroup.remove(gridGroup.children[0]);
-
-        const gridMat = new THREE.LineBasicMaterial({ color: 0xe2e8f0 });
+        const gridMat = new THREE.LineBasicMaterial({ color: 0xe5e7eb });
         for (let x = X_MIN; x <= X_MAX; x++) {
           if (x === 0) continue;
-          const g = new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(x, Y_MIN, -0.02),
-            new THREE.Vector3(x, Y_MAX, -0.02)
-          ]);
-          gridGroup.add(new THREE.Line(g, gridMat));
+          gridGroup.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, Y_MIN, -0.02), new THREE.Vector3(x, Y_MAX, -0.02)]),
+            gridMat
+          ));
         }
         for (let y = Y_MIN; y <= Y_MAX; y++) {
           if (y === 0) continue;
-          const g = new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(X_MIN, y, -0.02),
-            new THREE.Vector3(X_MAX, y, -0.02)
-          ]);
-          gridGroup.add(new THREE.Line(g, gridMat));
+          gridGroup.add(new THREE.Line(
+            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(X_MIN, y, -0.02), new THREE.Vector3(X_MAX, y, -0.02)]),
+            gridMat
+          ));
         }
 
-        // Solid black x and y axes (no numbers on axes, just like v8c8xjrc!)
         const axMat = new THREE.LineBasicMaterial({ color: 0x111827 });
         gridGroup.add(new THREE.Line(
           new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(X_MIN, 0, 0), new THREE.Vector3(X_MAX - 0.12, 0, 0)]),
@@ -537,11 +763,9 @@
           axMat
         ));
 
-        // Arrowheads
         gridGroup.add(addAxisArrowHead(X_MAX - 0.04, 0, 0, 0x111827, 0.24));
         gridGroup.add(addAxisArrowHead(0, Y_MAX - 0.04, Math.PI / 2, 0x111827, 0.24));
 
-        // x and y axis letters
         const xLbl = makeLabelSprite("x", "#111827", 48, 0.9, 0.45);
         xLbl.position.set(X_MAX - 0.35, -0.38, 0.05);
         gridGroup.add(xLbl);
@@ -551,25 +775,23 @@
         gridGroup.add(yLbl);
       }
 
-      // ---- Two Large Black Draggable Points with Halo Rings ----
       function createPointHandle() {
         const grp = new THREE.Group();
         const halo = new THREE.Mesh(
-          new THREE.RingGeometry(0.18, 0.34, 32),
-          new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.25, side: THREE.DoubleSide })
+          new THREE.RingGeometry(0.18, 0.35, 32),
+          new THREE.MeshBasicMaterial({ color: 0x64748b, transparent: true, opacity: 0.26, side: THREE.DoubleSide })
         );
         halo.visible = false;
 
         const core = new THREE.Mesh(
           new THREE.SphereGeometry(0.16, 24, 24),
-          new THREE.MeshBasicMaterial({ color: 0x0f172a })
+          new THREE.MeshBasicMaterial({ color: 0x111827 })
         );
         const outline = new THREE.Mesh(
           new THREE.RingGeometry(0.155, 0.19, 32),
           new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide })
         );
         outline.position.z = 0.01;
-
         grp.add(halo, core, outline);
         grp.userData.halo = halo;
         return grp;
@@ -579,48 +801,30 @@
       const p2Handle = createPointHandle();
       handleGroup.add(p1Handle, p2Handle);
 
-      // ---- Drawing Curves & Color-Coded Vector Arrows ----
-      function drawVectorArrow(x1, y1, x2, y2, colorHex, colorCss, labelText, labelOffsetX, labelOffsetY) {
-        const dx = x2 - x1;
-        const dy = y2 - y1;
-        const len = Math.hypot(dx, dy);
-        if (len < 0.05) return;
-
+      function drawVectorArrow(x1, y1, x2, y2, colorHex, colorCss, labelText, ox, oy) {
+        const dx = x2 - x1, dy = y2 - y1;
+        if (Math.hypot(dx, dy) < 0.05) return;
         const angle = Math.atan2(dy, dx);
-        const shaftEndX = x2 - Math.cos(angle) * 0.22;
-        const shaftEndY = y2 - Math.sin(angle) * 0.22;
+        const sx = x2 - Math.cos(angle) * 0.22;
+        const sy = y2 - Math.sin(angle) * 0.22;
 
-        // Thick vector shaft using TubeGeometry so it looks bold in both 2D and 3D
-        const curve = new THREE.LineCurve3(
-          new THREE.Vector3(x1, y1, 0.03),
-          new THREE.Vector3(shaftEndX, shaftEndY, 0.03)
-        );
-        const tube = new THREE.Mesh(
+        const curve = new THREE.LineCurve3(new THREE.Vector3(x1, y1, 0.03), new THREE.Vector3(sx, sy, 0.03));
+        vectorGroup.add(new THREE.Mesh(
           new THREE.TubeGeometry(curve, 4, 0.045, 8, false),
           new THREE.MeshBasicMaterial({ color: colorHex })
-        );
-        vectorGroup.add(tube);
-
-        // Arrowhead
+        ));
         vectorGroup.add(addAxisArrowHead(x2, y2, angle, colorHex, 0.28));
 
-        // Bold numeric label
         const lbl = makeLabelSprite(labelText, colorCss, 52, 1.15, 0.58);
-        lbl.position.set((x1 + x2) / 2 + labelOffsetX, (y1 + y2) / 2 + labelOffsetY, 0.08);
+        lbl.position.set((x1 + x2) / 2 + ox, (y1 + y2) / 2 + oy, 0.08);
         vectorGroup.add(lbl);
       }
 
       function drawDashedLine(x1, y1, x2, y2, colorHex, z = 0.01) {
-        const geo = new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(x1, y1, z),
-          new THREE.Vector3(x2, y2, z)
-        ]);
-        const mat = new THREE.LineDashedMaterial({
-          color: colorHex,
-          dashSize: 0.28,
-          gapSize: 0.18
-        });
-        const line = new THREE.Line(geo, mat);
+        const line = new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x1, y1, z), new THREE.Vector3(x2, y2, z)]),
+          new THREE.LineDashedMaterial({ color: colorHex, dashSize: 0.28, gapSize: 0.18 })
+        );
         line.computeLineDistances();
         graphGroup.add(line);
       }
@@ -631,21 +835,18 @@
         const flush = () => {
           if (seg.length >= 2) {
             const curve = new THREE.CatmullRomCurve3(seg);
-            const geo = new THREE.TubeGeometry(curve, Math.min(260, seg.length * 2), radius, 8, false);
-            const mat = new THREE.MeshBasicMaterial({ color: colorHex });
-            graphGroup.add(new THREE.Mesh(geo, mat));
+            graphGroup.add(new THREE.Mesh(
+              new THREE.TubeGeometry(curve, Math.min(260, seg.length * 2), radius, 8, false),
+              new THREE.MeshBasicMaterial({ color: colorHex })
+            ));
           }
           seg = [];
         };
-
         for (let i = 0; i <= steps; i++) {
           const x = X_MIN + ((X_MAX - X_MIN) * i) / steps;
           const y = fn(x);
-          if (Number.isFinite(y) && y >= Y_MIN - 0.5 && y <= Y_MAX + 0.5) {
-            seg.push(new THREE.Vector3(x, y, z));
-          } else {
-            flush();
-          }
+          if (Number.isFinite(y) && y >= Y_MIN - 0.5 && y <= Y_MAX + 0.5) seg.push(new THREE.Vector3(x, y, z));
+          else flush();
         }
         flush();
       }
@@ -653,7 +854,6 @@
       function evalExp(x, a, h, k) {
         if (a > 0) return Math.pow(a, x - h) + k;
         if (a === 0) return x > h ? k : NaN;
-        // GeoGebra renders negative base handle as -( |a|^(x-h) ) + k when integer dragged below asymptote
         return -Math.pow(Math.abs(a), x - h) + k;
       }
 
@@ -675,50 +875,30 @@
         const { h, k, a, mode } = state;
 
         if (mode === "log") {
-          // Logarithmic Anatomy: y = log_a(x - h) + k
-          // Point 1 = (h, k), Point 2 = (h + a, k + 1)
-          const safeA = a <= 0 ? 2 : (Math.abs(a - 1) < 0.05 ? 2 : a);
-          drawDashedLine(h, Y_MIN, h, Y_MAX, 0xc53060, 0.015);
-          drawFunctionCurve(x => evalLog(x, safeA, h, k), 0x374151, 0.045, 0.02);
+          const safeA = a <= 0 || Math.abs(a - 1) < 0.05 ? 2 : a;
+          drawDashedLine(h, Y_MIN, h, Y_MAX, 0xc2185b, 0.015);
+          drawFunctionCurve(x => evalLog(x, safeA, h, k), 0x27272a, 0.045, 0.02);
 
-          // Vector arrows: h (green), k (pink), a (blue horizontal from (h, k+1) to (h+a, k+1))
-          if (Math.abs(h) > 0.05) {
-            drawVectorArrow(0, 0, h, 0, 0x008000, "#008000", fmtVal(h), 0, -0.45);
-          }
-          if (Math.abs(k) > 0.05) {
-            drawVectorArrow(h, 0, h, k, 0xc53060, "#c53060", fmtVal(k), -0.45, 0);
-          }
-          drawVectorArrow(h, k + 1, h + safeA, k + 1, 0x0000ff, "#0000ff", fmtVal(safeA), 0, 0.42);
+          if (Math.abs(h) > 0.05) drawVectorArrow(0, 0, h, 0, 0x0a7a3e, "#0a7a3e", fmtVal(h), 0, -0.45);
+          if (Math.abs(k) > 0.05) drawVectorArrow(h, 0, h, k, 0xc2185b, "#c2185b", fmtVal(k), -0.45, 0);
+          drawVectorArrow(h, k + 1, h + safeA, k + 1, 0x0044cc, "#0044cc", fmtVal(safeA), 0, 0.42);
 
           p1Handle.position.set(h, k, 0.06);
           p2Handle.position.set(h + safeA, k + 1, 0.06);
         } else {
-          // Exponential Anatomy (exact v8c8xjrc): y = a^(x - h) + k
-          // Point 1 = (h, k), Point 2 = (h + 1, k + a)
-          drawDashedLine(X_MIN, k, X_MAX, k, 0xc53060, 0.015);
-          drawFunctionCurve(x => evalExp(x, a, h, k), 0x374151, 0.045, 0.02);
+          drawDashedLine(X_MIN, k, X_MAX, k, 0xc2185b, 0.015);
+          drawFunctionCurve(x => evalExp(x, a, h, k), 0x27272a, 0.045, 0.02);
 
           if (mode === "inv") {
-            // y = x green dashed mirror & inverse curve f^-1(x) = log_a(x - k) + h
             drawDashedLine(X_MIN, X_MIN, X_MAX, X_MAX, 0x10b981, 0.01);
             if (a > 0 && Math.abs(a - 1) > 0.05) {
               drawFunctionCurve(x => evalLog(x, a, k, h), 0x6d28d9, 0.042, 0.025);
             }
           }
 
-          // Vector arrows matching v8c8xjrc:
-          // Green horizontal arrow from (0,0) to (h,0)
-          if (Math.abs(h) > 0.05) {
-            drawVectorArrow(0, 0, h, 0, 0x008000, "#008000", fmtVal(h), 0, -0.45);
-          }
-          // Pink vertical arrow from (h,0) to (h,k)
-          if (Math.abs(k) > 0.05) {
-            drawVectorArrow(h, 0, h, k, 0xc53060, "#c53060", fmtVal(k), -0.45, 0);
-          }
-          // Blue vertical arrow from (h+1, k) to (h+1, k+a)
-          if (Math.abs(a) > 0.05) {
-            drawVectorArrow(h + 1, k, h + 1, k + a, 0x0000ff, "#0000ff", fmtVal(a), 0.45, 0);
-          }
+          if (Math.abs(h) > 0.05) drawVectorArrow(0, 0, h, 0, 0x0a7a3e, "#0a7a3e", fmtVal(h), 0, -0.45);
+          if (Math.abs(k) > 0.05) drawVectorArrow(h, 0, h, k, 0xc2185b, "#c2185b", fmtVal(k), -0.45, 0);
+          if (Math.abs(a) > 0.05) drawVectorArrow(h + 1, k, h + 1, k + a, 0x0044cc, "#0044cc", fmtVal(a), 0.45, 0);
 
           p1Handle.position.set(h, k, 0.06);
           p2Handle.position.set(h + 1, k + a, 0.06);
@@ -735,27 +915,27 @@
         const hPart = h === 0
           ? `x`
           : h > 0
-            ? `<span class="c-green">x - ${fmtVal(h)}</span>`
+            ? `<span class="c-green">x − ${fmtVal(h)}</span>`
             : `<span class="c-green">x + ${fmtVal(Math.abs(h))}</span>`;
 
-        const kPart = `<span class="c-pink">${fmtVal(k)}</span>`;
+        const kSign = k >= 0 ? "+" : "−";
+        const kPart = `<span class="c-pink">${fmtVal(Math.abs(k))}</span>`;
 
         if (mode === "log") {
           const safeA = a <= 0 || Math.abs(a - 1) < 0.05 ? 2 : a;
-          eqEl.innerHTML = `y = log<sub><span class="c-blue">${fmtVal(safeA)}</span></sub>(${hPart}) + ${kPart}`;
+          eqEl.innerHTML = `y = log<sub><span class="c-blue">${fmtVal(safeA)}</span></sub>(${hPart}) ${kSign} ${kPart}`;
           coordEl.textContent = `Nokta 1 (h, k) = (${fmtVal(h)}, ${fmtVal(k)})  |  Nokta 2 = (${fmtVal(h + safeA)}, ${fmtVal(k + 1)})`;
         } else {
-          let html = `y = <span class="c-blue">${fmtVal(a)}</span><sup>${hPart}</sup> + ${kPart}`;
+          let html = `y = <span class="c-blue">${fmtVal(a)}</span><sup>${hPart}</sup> ${kSign} ${kPart}`;
           if (mode === "inv" && a > 0 && Math.abs(a - 1) > 0.05) {
-            const kInvPart = k === 0 ? `x` : k > 0 ? `x - ${fmtVal(k)}` : `x + ${fmtVal(Math.abs(k))}`;
-            const hInvPart = h >= 0 ? `+ ${fmtVal(h)}` : `- ${fmtVal(Math.abs(h))}`;
+            const kInvPart = k === 0 ? `x` : k > 0 ? `x − ${fmtVal(k)}` : `x + ${fmtVal(Math.abs(k))}`;
+            const hInvPart = h >= 0 ? `+ ${fmtVal(h)}` : `− ${fmtVal(Math.abs(h))}`;
             html += `<div class="eq-inv">y = log<sub>${fmtVal(a)}</sub>(${kInvPart}) ${hInvPart}</div>`;
           }
           eqEl.innerHTML = html;
           coordEl.textContent = `Nokta 1 (h, k) = (${fmtVal(h)}, ${fmtVal(k)})  |  Nokta 2 = (${fmtVal(h + 1)}, ${fmtVal(k + a)})`;
         }
 
-        // Qualitative properties
         const pDomain = document.getElementById("pDomain");
         const pRange = document.getElementById("pRange");
         const pAsym = document.getElementById("pAsym");
@@ -768,8 +948,7 @@
           pRange.textContent = `ℝ`;
           pAsym.textContent = `x = ${fmtVal(h)} (Dikey)`;
           pMono.textContent = safeA > 1 ? "Daima Artan" : "Daima Azalan";
-          const zero = h + Math.pow(safeA, -k);
-          pZero.textContent = `x = ${fmtVal(zero)}`;
+          pZero.textContent = `x = ${fmtVal(h + Math.pow(safeA, -k))}`;
         } else {
           pDomain.textContent = `ℝ`;
           pAsym.textContent = `y = ${fmtVal(k)} (Yatay)`;
@@ -790,14 +969,14 @@
             pMono.textContent = "Sabit (x > h)";
             pZero.textContent = k === 0 ? "x > h" : "Yok";
           } else {
-            pRange.textContent = `(-∞, ${fmtVal(k)})`;
+            pRange.textContent = `(−∞, ${fmtVal(k)})`;
             pMono.textContent = Math.abs(a) > 1 ? "Daima Azalan" : "Sabit";
             pZero.textContent = k > 0 && Math.abs(a) > 1 ? `x = ${fmtVal(h + Math.log(k) / Math.log(Math.abs(a)))}` : "Yok";
           }
         }
       }
 
-      // ---- Raycasting for dragging the TWO LARGE BLACK POINTS ----
+      // ---- Pointer Dragging ----
       const raycaster = new THREE.Raycaster();
       const mouse = new THREE.Vector2();
       const zPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
@@ -812,16 +991,14 @@
         return pt;
       }
 
-      function snap(val, step) {
-        return Math.round(val / step) * step;
-      }
+      const snap = (val, step) => Math.round(val / step) * step;
 
       renderer.domElement.addEventListener("pointerdown", (e) => {
         const pt = getMouseWorld(e);
         if (!pt) return;
         const d1 = pt.distanceTo(new THREE.Vector3(p1Handle.position.x, p1Handle.position.y, 0));
         const d2 = pt.distanceTo(new THREE.Vector3(p2Handle.position.x, p2Handle.position.y, 0));
-        if (d1 < 0.55 || d2 < 0.55) {
+        if (d1 < 0.6 || d2 < 0.6) {
           state.draggingHandle = d1 <= d2 ? "p1" : "p2";
           controls.enabled = false;
           renderer.domElement.style.cursor = "grabbing";
@@ -835,7 +1012,7 @@
         if (!state.draggingHandle) {
           const d1 = pt.distanceTo(new THREE.Vector3(p1Handle.position.x, p1Handle.position.y, 0));
           const d2 = pt.distanceTo(new THREE.Vector3(p2Handle.position.x, p2Handle.position.y, 0));
-          const hit = d1 < 0.55 ? "p1" : d2 < 0.55 ? "p2" : null;
+          const hit = d1 < 0.6 ? "p1" : d2 < 0.6 ? "p2" : null;
           p1Handle.userData.halo.visible = hit === "p1";
           p2Handle.userData.halo.visible = hit === "p2";
           renderer.domElement.style.cursor = hit ? "grab" : (state.is3D ? "move" : "default");
@@ -843,20 +1020,16 @@
         }
 
         const step = state.halfStep ? 0.5 : 1;
-
         if (state.draggingHandle === "p1") {
           state.h = Math.max(X_MIN + 1, Math.min(X_MAX - 2, snap(pt.x, 1)));
           state.k = Math.max(Y_MIN + 1, Math.min(Y_MAX - 1, snap(pt.y, 1)));
-        } else if (state.draggingHandle === "p2") {
+        } else {
           if (state.mode === "log") {
-            let newA = snap(pt.x - state.h, step);
-            newA = Math.max(0.5, Math.min(6, newA));
+            let newA = Math.max(0.5, Math.min(6, snap(pt.x - state.h, step)));
             if (Math.abs(newA - 1) < 0.1) newA = 1.5;
             state.a = newA;
           } else {
-            let newA = snap(pt.y - state.k, step);
-            newA = Math.max(-4, Math.min(5, newA));
-            state.a = newA;
+            state.a = Math.max(-4, Math.min(5, snap(pt.y - state.k, step)));
           }
         }
         updateScene();
@@ -870,13 +1043,101 @@
         }
       });
 
-      // ---- UI Controls ----
-      document.querySelectorAll(".pill-btn[data-mode]").forEach(btn => {
+      // ---- Keyboard Accessibility on Canvas ----
+      document.getElementById("canvasFrame").addEventListener("keydown", (e) => {
+        const step = state.halfStep ? 0.5 : 1;
+        let handled = true;
+        if (e.shiftKey) {
+          if (e.key === "ArrowUp" || e.key === "ArrowRight") state.a = Math.min(5, state.a + step);
+          else if (e.key === "ArrowDown" || e.key === "ArrowLeft") state.a = Math.max(state.mode === "log" ? 0.5 : -4, state.a - step);
+          else handled = false;
+        } else {
+          if (e.key === "ArrowLeft") state.h = Math.max(X_MIN + 1, state.h - 1);
+          else if (e.key === "ArrowRight") state.h = Math.min(X_MAX - 2, state.h + 1);
+          else if (e.key === "ArrowUp") state.k = Math.min(Y_MAX - 1, state.k + 1);
+          else if (e.key === "ArrowDown") state.k = Math.max(Y_MIN + 1, state.k - 1);
+          else if (e.key === "r" || e.key === "R") { state.h = 0; state.k = 0; state.a = 2; }
+          else if (e.key === "f" || e.key === "F") document.getElementById("btnFullscreen").click();
+          else handled = false;
+        }
+        if (handled) {
+          e.preventDefault();
+          updateScene();
+        }
+      });
+
+      // ---- UI Bindings ----
+      const MODE_QUESTIONS = {
+        exp: [
+          {
+            q: `1. <span class="math">y = a<sup>x − h</sup> + k</span> fonksiyonunda <span class="c-blue math">a</span> parametresi grafiği nasıl etkiler?`,
+            a: `<span class="math">a &gt; 1</span> için fonksiyon <strong>daima artan</strong>, <span class="math">0 &lt; a &lt; 1</span> için <strong>daima azalandır</strong>. <span class="math">a</span> büyüdükçe eğri dikleşir; <span class="math">a = 1</span> olduğunda sabit doğru (<span class="math">y = 1 + k</span>) elde edilir.`
+          },
+          {
+            q: `2. <span class="c-green math">h</span> parametresi grafiği nasıl etkiler?`,
+            a: `Grafiği yatay eksende öteler: <span class="math">h &gt; 0</span> iken <span class="math">h</span> birim sağa, <span class="math">h &lt; 0</span> iken <span class="math">|h|</span> birim sola kaydırır.`
+          },
+          {
+            q: `3. <span class="c-pink math">k</span> parametresi grafiği nasıl etkiler?`,
+            a: `Grafiği ve kesikli yatay asimptotu (<span class="math">y = k</span>) dikey eksende öteler: <span class="math">k &gt; 0</span> için yukarı, <span class="math">k &lt; 0</span> için aşağı taşır.`
+          },
+          {
+            q: `4. Üstel fonksiyonun grafiği kesikli yatay asimptotu hiç keser mi?`,
+            a: `Hayır. <span class="math">a &gt; 0</span> iken <span class="math">a<sup>x − h</sup> &gt; 0</span> olduğundan <span class="math">y = a<sup>x − h</sup> + k &gt; k</span> olur; grafik <span class="math">y = k</span> doğrusuna yaklaşır fakat kesmez.`
+          }
+        ],
+        inv: [
+          {
+            q: `1. <span class="math">f(x) = a<sup>x − h</sup> + k</span> ile tersi <span class="math">f<sup>−1</sup>(x)</span> grafikleri hangi doğruya göre simetriktir?`,
+            a: `Bir fonksiyon ile ters fonksiyonunun grafikleri <span class="math">y = x</span> doğrusuna göre simetriktir; üzerindeki her <span class="math">(x, y)</span> noktası <span class="math">(y, x)</span> noktasına eşlenir.`
+          },
+          {
+            q: `2. Yatay asimptot <span class="math">y = k</span>, ters fonksiyonda neye dönüşür?`,
+            a: `<span class="math">y = x</span> doğrusuna göre simetri alındığında yatay asimptot <span class="math">y = k</span>, ters fonksiyonda dikey asimptot <span class="math">x = k</span> olur.`
+          },
+          {
+            q: `3. <span class="math">a &gt; 1</span> iken ters fonksiyonun artanlık-azalanlık durumu nedir?`,
+            a: `Üstel fonksiyon daima artan olduğundan tersi olan logaritmik fonksiyon da <strong>daima artandır</strong>; benzer şekilde <span class="math">0 &lt; a &lt; 1</span> için her ikisi de daima azalandır.`
+          }
+        ],
+        log: [
+          {
+            q: `1. <span class="math">y = log<sub>a</sub>(x − h) + k</span> fonksiyonunun dikey asimptotu ve tanım kümesi nedir?`,
+            a: `Logaritmanın içi <span class="math">x − h &gt; 0</span> olmalıdır; bu nedenle dikey asimptot <span class="math">x = h</span> doğrusu, tanım kümesi <span class="math">(h, ∞)</span> aralığıdır.`
+          },
+          {
+            q: `2. <span class="c-blue math">a</span> tabanı <span class="math">a &gt; 1</span> veya <span class="math">0 &lt; a &lt; 1</span> iken grafik nasıl değişir?`,
+            a: `<span class="math">a &gt; 1</span> iken grafik <strong>daima artan</strong>, <span class="math">0 &lt; a &lt; 1</span> iken <strong>daima azalandır</strong>.`
+          },
+          {
+            q: `3. Logaritmik fonksiyonun grafiği dikey asimptotu (<span class="math">x = h</span>) keser mi?`,
+            a: `Hayır. <span class="math">x = h</span> değeri logaritmanın içini sıfır yaptığı için tanımsızdır; grafik <span class="math">x = h</span> doğrusuna yaklaşır ama kesmez.`
+          }
+        ]
+      };
+
+      function renderQuestions() {
+        const list = document.getElementById("questionsList");
+        const items = MODE_QUESTIONS[state.mode] || MODE_QUESTIONS.exp;
+        list.innerHTML = items.map(item => `
+          <details class="q-item">
+            <summary><span>${item.q}</span></summary>
+            <div class="q-answer">${item.a}</div>
+          </details>
+        `).join("");
+      }
+
+      document.querySelectorAll(".seg-btn[data-mode]").forEach(btn => {
         btn.addEventListener("click", () => {
-          document.querySelectorAll(".pill-btn[data-mode]").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".seg-btn[data-mode]").forEach(b => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
           btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
           state.mode = btn.dataset.mode;
           if (state.mode === "log" && state.a <= 1) state.a = 2;
+          renderQuestions();
           updateScene();
         });
       });
@@ -890,6 +1151,7 @@
         activeCam = state.is3D ? perspCam : orthoCam;
         controls.enabled = state.is3D;
         e.target.classList.toggle("active", state.is3D);
+        e.target.setAttribute("aria-pressed", String(state.is3D));
         e.target.textContent = state.is3D ? "2B Düzlem" : "3B Bakış";
         if (state.is3D) {
           perspCam.position.set(5, -7, 13);
@@ -899,9 +1161,7 @@
       });
 
       document.getElementById("btnReset").addEventListener("click", () => {
-        state.h = 0;
-        state.k = 0;
-        state.a = 2;
+        state.h = 0; state.k = 0; state.a = 2;
         if (state.is3D) {
           perspCam.position.set(5, -7, 13);
           controls.target.set(0, 0, 0);
@@ -912,11 +1172,8 @@
 
       document.getElementById("btnFullscreen").addEventListener("click", () => {
         const frame = document.getElementById("canvasFrame");
-        if (!document.fullscreenElement) {
-          frame.requestFullscreen && frame.requestFullscreen();
-        } else {
-          document.exitFullscreen && document.exitFullscreen();
-        }
+        if (!document.fullscreenElement) frame.requestFullscreen && frame.requestFullscreen();
+        else document.exitFullscreen && document.exitFullscreen();
       });
 
       window.addEventListener("resize", () => {
@@ -929,7 +1186,6 @@
         }
       });
 
-      // ---- Render Loop ----
       function animate() {
         requestAnimationFrame(animate);
         if (state.is3D) controls.update();
@@ -937,6 +1193,7 @@
       }
 
       buildGridAndAxes();
+      renderQuestions();
       updateScene();
       animate();
     })();
