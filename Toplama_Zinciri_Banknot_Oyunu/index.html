@@ -8,7 +8,6 @@
   :root {
     --bg: #070b18;
     --panel: #0f172a;
-    --panel2: #16203a;
     --border: #27375e;
     --cyan: #00f5d4;
     --blue: #38bdf8;
@@ -26,13 +25,12 @@
     min-height: 100vh;
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     background:
-      radial-gradient(circle at 18% 12%, rgba(0, 245, 212, 0.12), transparent 36%),
-      radial-gradient(circle at 82% 18%, rgba(255, 46, 136, 0.12), transparent 38%),
+      radial-gradient(circle at 20% 10%, rgba(0, 245, 212, 0.12), transparent 36%),
+      radial-gradient(circle at 80% 15%, rgba(255, 46, 136, 0.12), transparent 38%),
       linear-gradient(180deg, #060914 0%, #0b1224 100%);
     color: var(--text);
     overflow-x: hidden;
   }
-  /* Subtle retro arcade grid background */
   body::before {
     content: "";
     position: fixed;
@@ -44,22 +42,17 @@
     pointer-events: none;
     z-index: 0;
   }
-  #fxCanvas {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    z-index: 999;
-  }
+  #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 999; }
 
   .arcade-shell {
     position: relative;
     z-index: 1;
-    max-width: 1180px;
+    max-width: 980px;
     margin: 0 auto;
     padding: 14px 16px 32px;
   }
 
-  /* Top Arcade HUD */
+  /* Compact Top HUD */
   .hud {
     display: flex;
     justify-content: space-between;
@@ -68,75 +61,112 @@
     gap: 10px;
     background: rgba(15, 23, 42, 0.92);
     border: 2px solid #2a3d6b;
-    border-radius: 16px;
-    padding: 12px 18px;
-    box-shadow: 0 0 24px rgba(0, 245, 212, 0.12), inset 0 0 18px rgba(56, 189, 248, 0.06);
-    margin-bottom: 14px;
+    border-radius: 14px;
+    padding: 10px 16px;
+    box-shadow: 0 0 22px rgba(0, 245, 212, 0.1);
+    margin-bottom: 16px;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
+  .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
   .brand-logo {
-    width: 44px;
-    height: 44px;
-    border-radius: 12px;
+    width: 38px; height: 38px; border-radius: 10px;
     background: linear-gradient(135deg, var(--cyan), #2563eb);
-    display: grid;
-    place-items: center;
-    font-size: 1.45rem;
-    font-weight: 900;
-    color: #06131f;
-    box-shadow: 0 0 16px rgba(0, 245, 212, 0.55);
+    display: grid; place-items: center;
+    font-size: 1.3rem; font-weight: 900; color: #06131f;
+    box-shadow: 0 0 14px rgba(0, 245, 212, 0.5);
   }
   .brand h1 {
-    margin: 0;
-    font-size: 1.25rem;
-    font-weight: 900;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    margin: 0; font-size: 1.12rem; font-weight: 900; letter-spacing: 0.05em;
     background: linear-gradient(90deg, var(--cyan), var(--gold), var(--pink));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
   }
-  .brand .sub {
-    font-size: 0.76rem;
-    color: var(--muted);
-    letter-spacing: 0.03em;
+  .hud-right { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .hud-pill {
+    background: #0a1020; border: 1.5px solid #2c3e66; border-radius: 9px;
+    padding: 4px 10px; text-align: center; min-width: 78px;
   }
+  .hud-pill.p1 { border-color: rgba(0, 245, 212, 0.55); }
+  .hud-pill.p2 { border-color: rgba(255, 46, 136, 0.55); }
+  .hud-pill .hl { font-size: 0.6rem; font-weight: 800; color: var(--muted); letter-spacing: 0.08em; }
+  .hud-pill .hv { font-size: 1rem; font-weight: 900; font-family: "Cascadia Code", monospace; }
+  .hud-pill.p1 .hv { color: var(--cyan); }
+  .hud-pill.p2 .hv { color: var(--pink); }
 
-  .hud-scores {
+  /* Stepper Bar */
+  .stepper {
     display: flex;
+    justify-content: center;
     gap: 8px;
-    align-items: center;
+    margin-bottom: 16px;
     flex-wrap: wrap;
   }
-  .hud-box {
-    background: #0a1020;
-    border: 1.5px solid #2c3e66;
-    border-radius: 10px;
+  .st-dot {
     padding: 5px 12px;
-    text-align: center;
-    min-width: 98px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    background: #0e1629;
+    border: 1.5px solid #24355a;
+    color: #64748b;
   }
-  .hud-box.p1 { border-color: rgba(0, 245, 212, 0.6); box-shadow: 0 0 10px rgba(0, 245, 212, 0.14); }
-  .hud-box.p2 { border-color: rgba(255, 46, 136, 0.6); box-shadow: 0 0 10px rgba(255, 46, 136, 0.14); }
-  .hud-box.hi { border-color: rgba(255, 209, 102, 0.55); }
-  .hud-lbl { font-size: 0.65rem; font-weight: 800; letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
-  .hud-val { font-size: 1.15rem; font-weight: 900; font-family: "Cascadia Code", "Consolas", monospace; }
-  .hud-box.p1 .hud-val { color: var(--cyan); }
-  .hud-box.p2 .hud-val { color: var(--pink); }
-  .hud-box.hi .hud-val { color: var(--gold); }
+  .st-dot.active {
+    background: rgba(0, 245, 212, 0.15);
+    border-color: var(--cyan);
+    color: var(--cyan);
+    box-shadow: 0 0 12px rgba(0, 245, 212, 0.25);
+  }
+  .st-dot.done {
+    background: rgba(34, 197, 94, 0.14);
+    border-color: #22c55e;
+    color: #4ade80;
+  }
 
-  /* Chunky 3D Arcade Buttons */
+  /* Single Focused Stage Card */
+  .stage-card {
+    background: rgba(15, 23, 42, 0.95);
+    border: 2px solid #2d4170;
+    border-radius: 20px;
+    padding: 24px 24px 22px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    animation: cardIn 0.24s cubic-bezier(.22,1,.36,1);
+  }
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .card-head {
+    text-align: center;
+    margin-bottom: 18px;
+  }
+  .card-kicker {
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    color: var(--cyan);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .card-head h2 {
+    margin: 0;
+    font-size: 1.45rem;
+    font-weight: 900;
+    color: #fff;
+  }
+  .card-head p {
+    margin: 6px auto 0;
+    max-width: 560px;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  /* 3D Arcade Buttons */
   .arc-btn {
     border: none;
-    border-radius: 10px;
-    padding: 9px 15px;
+    border-radius: 11px;
+    padding: 10px 18px;
     font-weight: 800;
-    font-size: 0.86rem;
-    letter-spacing: 0.03em;
+    font-size: 0.88rem;
+    letter-spacing: 0.04em;
     cursor: pointer;
     color: #fff;
     background: #243456;
@@ -146,480 +176,387 @@
   }
   .arc-btn:hover:not(:disabled) { filter: brightness(1.14); }
   .arc-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #131d33; }
-  .arc-btn:disabled { opacity: 0.38; cursor: not-allowed; }
-
-  .arc-btn.cyan { background: linear-gradient(180deg, #00f5d4, #00b8a9); color: #051821; box-shadow: 0 4px 0 #00756b; }
+  .arc-btn:disabled { opacity: 0.36; cursor: not-allowed; }
+  .arc-btn.cyan { background: linear-gradient(180deg, #00f5d4, #00b8a9); color: #041820; box-shadow: 0 4px 0 #00756b; }
   .arc-btn.gold { background: linear-gradient(180deg, #ffd166, #f59e0b); color: #1c1002; box-shadow: 0 4px 0 #9a5b04; }
   .arc-btn.pink { background: linear-gradient(180deg, #ff3e96, #d9146c); color: #fff; box-shadow: 0 4px 0 #8a0842; }
   .arc-btn.red { background: linear-gradient(180deg, #ff5263, #dc2626); color: #fff; box-shadow: 0 4px 0 #7f1d1d; }
   .arc-btn.green { background: linear-gradient(180deg, #34d399, #059669); color: #041d15; box-shadow: 0 4px 0 #065f46; }
-  .arc-btn.active { outline: 2.5px solid var(--gold); filter: brightness(1.18); }
+  .arc-btn.sm { padding: 7px 11px; font-size: 0.76rem; }
 
-  /* Panels */
-  .screen {
-    background: rgba(15, 23, 42, 0.94);
-    border: 2px solid var(--border);
-    border-radius: 18px;
-    padding: 18px 20px;
-    margin-bottom: 14px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-  }
-  .screen-title {
+  .card-nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid #1e2d4d;
     flex-wrap: wrap;
     gap: 10px;
-    margin-bottom: 14px;
-  }
-  .screen-title h2 {
-    margin: 0;
-    font-size: 1.05rem;
-    font-weight: 900;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: var(--gold);
   }
 
-  /* Mode Cards */
-  .mode-row {
+  /* Step 1: Big Mode Cards */
+  .mode-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 10px;
-    margin-bottom: 14px;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+    margin: 18px 0 8px;
   }
-  .mode-card {
-    background: #0c1428;
-    border: 2px solid #263659;
-    border-radius: 12px;
-    padding: 12px 14px;
+  .big-mode {
+    background: linear-gradient(160deg, #101b36 0%, #0b1224 100%);
+    border: 2px solid #2b4070;
+    border-radius: 16px;
+    padding: 22px 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.16s;
+  }
+  .big-mode:hover {
+    transform: translateY(-4px);
+    border-color: var(--cyan);
+    box-shadow: 0 0 26px rgba(0, 245, 212, 0.22);
+  }
+  .big-mode.duel:hover {
+    border-color: var(--pink);
+    box-shadow: 0 0 26px rgba(255, 46, 136, 0.22);
+  }
+  .big-mode .bm-icon { font-size: 2.5rem; margin-bottom: 8px; }
+  .big-mode .bm-title { font-size: 1.12rem; font-weight: 900; color: #fff; margin-bottom: 6px; }
+  .big-mode .bm-desc { font-size: 0.84rem; color: var(--muted); }
+
+  /* Step 2: Target Level Grid */
+  .level-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .lvl-card {
+    background: #0b1326;
+    border: 2px solid #253863;
+    border-radius: 13px;
+    padding: 12px 10px;
+    text-align: center;
     cursor: pointer;
     transition: all 0.14s;
   }
-  .mode-card:hover { border-color: var(--blue); transform: translateY(-2px); }
-  .mode-card.active {
-    border-color: var(--cyan);
-    background: linear-gradient(135deg, rgba(0, 245, 212, 0.12), rgba(37, 99, 235, 0.14));
-    box-shadow: 0 0 18px rgba(0, 245, 212, 0.18);
+  .lvl-card:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .lvl-card.selected {
+    border-color: var(--gold);
+    background: linear-gradient(160deg, rgba(255, 209, 102, 0.2), rgba(245, 158, 11, 0.1));
+    box-shadow: 0 0 18px rgba(255, 209, 102, 0.3);
   }
-  .mode-card .mc-title { font-weight: 900; font-size: 0.92rem; color: #fff; margin-bottom: 3px; }
-  .mode-card .mc-desc { font-size: 0.78rem; color: var(--muted); }
+  .lvl-card .lc-lvl { font-size: 0.68rem; font-weight: 800; color: var(--muted); letter-spacing: 0.08em; }
+  .lvl-card .lc-num { font-size: 1.75rem; font-weight: 900; font-family: "Cascadia Code", monospace; color: #fff; line-height: 1.15; }
+  .lvl-card .lc-tag { font-size: 0.72rem; color: var(--cyan); font-weight: 700; margin-top: 3px; }
+  .lvl-card.cleared .lc-lvl::after { content: " ★"; color: #4ade80; }
 
-  /* Level / Target Select */
-  .level-strip {
+  .custom-row {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 14px;
-  }
-  .lvl-chip {
-    background: #101b35;
-    border: 1.5px solid #2c4170;
-    color: #dbeafe;
-    border-radius: 10px;
-    padding: 7px 12px;
-    font-weight: 800;
-    font-size: 0.82rem;
-    cursor: pointer;
-    transition: all 0.12s;
-  }
-  .lvl-chip:hover { border-color: var(--gold); color: var(--gold); }
-  .lvl-chip.selected {
-    background: linear-gradient(135deg, #ffd166, #f59e0b);
-    color: #1c1002;
-    border-color: #fde68a;
-    box-shadow: 0 0 14px rgba(255, 209, 102, 0.45);
-  }
-  .lvl-chip.cleared::after { content: " ★"; color: #22c55e; }
-  .lvl-chip.selected.cleared::after { color: #064e3b; }
-
-  .bid-panel {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .bid-card {
-    background: #0a1122;
-    border: 2px solid #2a3c66;
-    border-radius: 12px;
-    padding: 12px 14px;
-  }
-  .bid-card.p1 { border-color: rgba(0, 245, 212, 0.5); }
-  .bid-card.p2 { border-color: rgba(255, 46, 136, 0.5); }
-  .bid-controls {
-    display: flex;
+    justify-content: center;
     align-items: center;
     gap: 10px;
-    margin-top: 8px;
+    padding: 10px 14px;
+    background: #0a1020;
+    border: 1.5px solid #223359;
+    border-radius: 11px;
+    font-size: 0.84rem;
+    color: var(--muted);
+    flex-wrap: wrap;
   }
-  .bid-val-big {
-    font-family: "Cascadia Code", monospace;
-    font-size: 1.65rem;
-    font-weight: 900;
-    color: var(--gold);
-    min-width: 48px;
-    text-align: center;
+  input[type="number"].arc-input {
+    background: #101b35; color: var(--gold); border: 2px solid #354e85;
+    border-radius: 8px; padding: 6px 10px; width: 82px;
+    font-size: 1rem; font-weight: 900; font-family: "Cascadia Code", monospace; text-align: center;
   }
 
-  /* Gameplay Arena */
-  .vault-banner {
+  /* Step 3: Focused Bid Stepper */
+  .bid-focus-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 14px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .bid-box {
+    background: #0a1122;
+    border: 2px solid #2a3e6e;
+    border-radius: 14px;
+    padding: 18px;
+    text-align: center;
+  }
+  .bid-box.p1 { border-color: rgba(0, 245, 212, 0.55); }
+  .bid-box.p2 { border-color: rgba(255, 46, 136, 0.55); }
+  .bid-stepper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    margin: 12px 0 6px;
+  }
+  .bid-num {
+    font-size: 2.4rem;
+    font-weight: 900;
+    font-family: "Cascadia Code", monospace;
+    color: var(--gold);
+    min-width: 58px;
+  }
+  .hint-pill {
+    display: inline-block;
+    margin: 14px auto 0;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--blue);
+    font-size: 0.82rem;
+    font-weight: 600;
+  }
+
+  /* Step 4: Clean Arena */
+  .vault-bar {
     display: grid;
     grid-template-columns: 1fr auto 1fr;
     gap: 12px;
     align-items: center;
-    background: linear-gradient(90deg, rgba(0, 245, 212, 0.08), rgba(255, 209, 102, 0.11), rgba(255, 46, 136, 0.08));
-    border: 2px solid #334a7d;
+    background: linear-gradient(90deg, rgba(0, 245, 212, 0.07), rgba(255, 209, 102, 0.1), rgba(255, 46, 136, 0.07));
+    border: 2px solid #30467a;
     border-radius: 14px;
     padding: 12px 16px;
     margin-bottom: 14px;
   }
-  @media (max-width: 780px) {
-    .vault-banner { grid-template-columns: 1fr; text-align: center; }
+  @media (max-width: 720px) { .vault-bar { grid-template-columns: 1fr; text-align: center; } }
+  .vt-num {
+    font-size: 2.2rem; font-weight: 900; font-family: "Cascadia Code", monospace;
+    color: #fff; text-shadow: 0 0 16px rgba(255, 209, 102, 0.6); line-height: 1.05;
   }
-  .vault-target {
-    text-align: center;
-  }
-  .vault-target .vt-lbl {
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 0.12em;
-    color: var(--gold);
-    text-transform: uppercase;
-  }
-  .vault-target .vt-num {
-    font-size: 2.35rem;
-    font-weight: 900;
-    font-family: "Cascadia Code", monospace;
-    color: #fff;
-    text-shadow: 0 0 18px rgba(255, 209, 102, 0.6);
-    line-height: 1.05;
-  }
-  .progress-track {
-    height: 10px;
-    background: #0a1020;
-    border-radius: 999px;
-    border: 1px solid #2b3f6b;
-    overflow: hidden;
-    margin-top: 6px;
-  }
-  .progress-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--cyan), var(--gold));
-    width: 0%;
-    transition: width 0.28s cubic-bezier(.22,1,.36,1);
-    box-shadow: 0 0 12px rgba(0, 245, 212, 0.7);
-  }
+  .energy-cells { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 5px; }
+  .cell { width: 22px; height: 13px; border-radius: 4px; background: #1a2744; border: 1px solid #304573; }
+  .cell.alive { background: linear-gradient(180deg, #00f5d4, #0ea5e9); border-color: #7dd3fc; box-shadow: 0 0 8px rgba(0, 245, 212, 0.6); }
+  .cell.danger { background: linear-gradient(180deg, #ff5263, #dc2626); border-color: #fca5a5; box-shadow: 0 0 8px rgba(255, 71, 87, 0.7); }
+  .progress-track { height: 9px; background: #0a1020; border-radius: 999px; border: 1px solid #2b3f6b; overflow: hidden; margin-top: 5px; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--cyan), var(--gold)); width: 0%; transition: width 0.25s; }
 
-  .energy-cells {
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-    margin-top: 5px;
-  }
-  .cell {
-    width: 24px;
-    height: 14px;
-    border-radius: 4px;
-    background: #1b2847;
-    border: 1px solid #314675;
-  }
-  .cell.alive {
-    background: linear-gradient(180deg, #00f5d4, #0ea5e9);
-    border-color: #7dd3fc;
-    box-shadow: 0 0 8px rgba(0, 245, 212, 0.65);
-  }
-  .cell.danger {
-    background: linear-gradient(180deg, #ff5263, #dc2626);
-    border-color: #fca5a5;
-    box-shadow: 0 0 8px rgba(255, 71, 87, 0.75);
-  }
-
-  /* Cyber Banknotes */
   .banknote-arena {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 11px;
-    padding: 16px;
-    background: #090f1f;
-    border: 2px solid #24355a;
-    border-radius: 14px;
-    min-height: 112px;
-    align-items: center;
-    margin-bottom: 14px;
+    display: flex; flex-wrap: wrap; gap: 10px;
+    padding: 16px; background: #090f1f; border: 2px solid #24355a;
+    border-radius: 14px; min-height: 108px; align-items: center; margin-bottom: 14px;
   }
   .bill {
-    position: relative;
-    min-width: 104px;
-    padding: 11px 15px;
-    border-radius: 12px;
-    border: 2px solid var(--cyan);
+    position: relative; min-width: 98px; padding: 10px 14px;
+    border-radius: 12px; border: 2px solid var(--cyan);
     background: linear-gradient(135deg, #0d2b36 0%, #0b192e 100%);
-    color: #e0f2fe;
-    cursor: pointer;
-    user-select: none;
-    text-align: center;
-    box-shadow: 0 5px 0 #071923, 0 0 14px rgba(0, 245, 212, 0.16);
-    transition: transform 0.1s, box-shadow 0.12s, border-color 0.12s;
-    animation: popIn 0.22s cubic-bezier(.22,1.28,.36,1);
+    color: #e0f2fe; cursor: pointer; user-select: none; text-align: center;
+    box-shadow: 0 5px 0 #071923, 0 0 12px rgba(0, 245, 212, 0.15);
+    transition: transform 0.1s, box-shadow 0.12s;
+    animation: cardIn 0.2s ease;
   }
-  @keyframes popIn {
-    from { opacity: 0; transform: scale(0.75) translateY(8px); }
-    to { opacity: 1; transform: scale(1) translateY(0); }
-  }
-  .bill:hover { transform: translateY(-3px); box-shadow: 0 8px 0 #071923, 0 0 20px rgba(0, 245, 212, 0.35); }
-  .bill:active { transform: translateY(2px); }
+  .bill:hover { transform: translateY(-3px); box-shadow: 0 8px 0 #071923, 0 0 18px rgba(0, 245, 212, 0.35); }
   .bill.tier2 { border-color: #38bdf8; background: linear-gradient(135deg, #0e2444 0%, #0b1630 100%); }
   .bill.tier3 { border-color: #a855f7; background: linear-gradient(135deg, #271246 0%, #140d2b 100%); }
   .bill.tier4 { border-color: var(--gold); background: linear-gradient(135deg, #3b2607 0%, #1d1408 100%); }
-  .bill.sel1 { outline: 3px solid var(--gold); box-shadow: 0 0 22px rgba(255, 209, 102, 0.55); transform: translateY(-4px); }
-  .bill.sel2 { outline: 3px solid var(--pink); box-shadow: 0 0 24px rgba(255, 46, 136, 0.65); transform: translateY(-4px); }
-  .bill .b-top { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.1em; color: var(--muted); }
-  .bill .b-val { font-size: 1.65rem; font-weight: 900; font-family: "Cascadia Code", monospace; line-height: 1.1; color: #fff; }
-  .bill .b-sub { font-size: 0.64rem; color: var(--cyan); font-weight: 700; margin-top: 2px; letter-spacing: 0.06em; }
+  .bill.sel1 { outline: 3px solid var(--gold); transform: translateY(-4px); }
+  .bill.sel2 { outline: 3px solid var(--pink); transform: translateY(-4px); }
+  .bill .b-top { font-size: 0.6rem; font-weight: 800; color: var(--muted); }
+  .bill .b-val { font-size: 1.55rem; font-weight: 900; font-family: "Cascadia Code", monospace; color: #fff; }
   .bill .b-tag {
-    position: absolute;
-    top: -9px;
-    right: -8px;
-    background: var(--gold);
-    color: #1c1002;
-    font-size: 0.68rem;
-    font-weight: 900;
-    padding: 2px 7px;
-    border-radius: 999px;
+    position: absolute; top: -9px; right: -8px;
+    background: var(--gold); color: #1c1002;
+    font-size: 0.66rem; font-weight: 900; padding: 2px 7px; border-radius: 999px;
   }
   .bill.sel2 .b-tag { background: var(--pink); color: #fff; }
 
-  /* Mint Press Dock */
   .mint-dock {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-    align-items: center;
-    justify-content: space-between;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
     background: linear-gradient(135deg, #111c38 0%, #19264a 100%);
-    border: 2px solid #354c82;
-    border-radius: 14px;
-    padding: 12px 16px;
+    border: 2px solid #354c82; border-radius: 14px; padding: 12px 16px;
   }
-  .mint-slots {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-family: "Cascadia Code", monospace;
-    font-size: 1.15rem;
-    font-weight: 900;
-  }
+  .mint-slots { display: flex; align-items: center; gap: 8px; font-family: "Cascadia Code", monospace; font-size: 1.1rem; font-weight: 900; }
   .slot-box {
-    min-width: 58px;
-    height: 44px;
-    border-radius: 9px;
-    background: #070d1c;
-    border: 2px dashed #47629e;
-    display: grid;
-    place-items: center;
-    color: var(--muted);
-    padding: 0 8px;
+    min-width: 54px; height: 42px; border-radius: 9px;
+    background: #070d1c; border: 2px dashed #47629e;
+    display: grid; place-items: center; color: var(--muted); padding: 0 8px;
   }
-  .slot-box.filled { border-style: solid; border-color: var(--cyan); color: var(--cyan); box-shadow: 0 0 12px rgba(0, 245, 212, 0.25); }
-  .slot-box.result-ok { border-style: solid; border-color: var(--green); color: #4ade80; box-shadow: 0 0 14px rgba(34, 197, 94, 0.35); }
-  .slot-box.result-bad { border-style: solid; border-color: var(--red); color: #ff6b7a; }
+  .slot-box.filled { border-style: solid; border-color: var(--cyan); color: var(--cyan); }
+  .slot-box.ok { border-style: solid; border-color: var(--green); color: #4ade80; }
+  .slot-box.bad { border-style: solid; border-color: var(--red); color: #ff6b7a; }
 
-  /* Challenge Scanner Overlay Box */
   .scanner-box {
-    margin-top: 14px;
-    border-radius: 14px;
-    padding: 14px 16px;
+    margin-top: 14px; border-radius: 14px; padding: 14px 16px;
     border: 2px solid var(--red);
     background: linear-gradient(135deg, rgba(220, 38, 38, 0.18), rgba(15, 23, 42, 0.96));
-    box-shadow: 0 0 24px rgba(255, 71, 87, 0.28);
-    animation: popIn 0.22s ease;
+    animation: cardIn 0.2s ease;
   }
-  .scanner-box.safe {
-    border-color: var(--green);
-    background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(15, 23, 42, 0.96));
-    box-shadow: 0 0 24px rgba(34, 197, 94, 0.22);
-  }
-  .kutu-rack {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 7px;
-    margin-top: 10px;
-  }
+  .scanner-box.safe { border-color: var(--green); background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(15, 23, 42, 0.96)); }
+  .kutu-rack { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
   .k-slot {
-    min-width: 52px;
-    height: 44px;
-    border-radius: 8px;
-    display: grid;
-    place-items: center;
-    font-family: "Cascadia Code", monospace;
-    font-weight: 900;
-    font-size: 0.95rem;
-    background: #0a1730;
-    border: 2px solid var(--blue);
-    color: #fff;
+    min-width: 48px; height: 40px; border-radius: 8px; display: grid; place-items: center;
+    font-family: "Cascadia Code", monospace; font-weight: 900; font-size: 0.92rem;
+    background: #0a1730; border: 2px solid var(--blue); color: #fff;
   }
-  .k-slot.overflow {
-    background: linear-gradient(180deg, #ff4757, #b91c1c);
-    border-color: #fecaca;
-    box-shadow: 0 0 14px rgba(255, 71, 87, 0.75);
-    animation: pulseErr 0.7s infinite alternate;
+  .k-slot.overflow { background: linear-gradient(180deg, #ff4757, #b91c1c); border-color: #fecaca; }
+  .k-slot.empty { border-style: dashed; border-color: #3b5280; color: #47629e; font-size: 0.7rem; }
+
+  .banner-msg {
+    margin-top: 12px; padding: 10px 14px; border-radius: 10px;
+    font-weight: 700; font-size: 0.88rem;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
   }
-  .k-slot.empty { border-style: dashed; border-color: #3b5280; color: #47629e; font-size: 0.72rem; }
-  @keyframes pulseErr {
-    from { transform: scale(1); }
-    to { transform: scale(1.07); }
+  .banner-msg.ok { background: rgba(34, 197, 94, 0.15); border: 1.5px solid #22c55e; color: #86efac; }
+  .banner-msg.warn { background: rgba(255, 209, 102, 0.15); border: 1.5px solid var(--gold); color: #fde68a; }
+
+  /* Help Modal */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(4, 8, 18, 0.82);
+    display: grid; place-items: center; z-index: 1000; padding: 16px;
   }
+  .modal-box {
+    background: #0f172a; border: 2px solid var(--cyan); border-radius: 18px;
+    max-width: 560px; width: 100%; padding: 20px 22px;
+    box-shadow: 0 0 36px rgba(0, 245, 212, 0.25);
+  }
+  .modal-box h3 { margin: 0 0 10px; color: var(--gold); font-size: 1.1rem; }
+  .guide-step {
+    background: #0a1122; border: 1px solid #24365e; border-radius: 10px;
+    padding: 9px 12px; margin-bottom: 8px; font-size: 0.85rem; color: #cbd5e1;
+  }
+  .guide-step strong { color: var(--cyan); }
   .shake { animation: shakeAnim 0.34s ease; }
   @keyframes shakeAnim {
     0%, 100% { transform: translateX(0); }
-    20% { transform: translateX(-7px); }
-    40% { transform: translateX(7px); }
-    60% { transform: translateX(-5px); }
-    80% { transform: translateX(5px); }
+    25% { transform: translateX(-7px); }
+    50% { transform: translateX(7px); }
+    75% { transform: translateX(-4px); }
   }
-
-  .banner-msg {
-    margin-top: 12px;
-    padding: 10px 14px;
-    border-radius: 10px;
-    font-weight: 700;
-    font-size: 0.9rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .banner-msg.ok { background: rgba(34, 197, 94, 0.16); border: 1.5px solid #22c55e; color: #86efac; }
-  .banner-msg.warn { background: rgba(255, 209, 102, 0.15); border: 1.5px solid var(--gold); color: #fde68a; }
-  .banner-msg.err { background: rgba(255, 71, 87, 0.18); border: 1.5px solid var(--red); color: #fca5a5; }
-
   .hidden { display: none !important; }
-  input[type="number"].arc-input {
-    background: #0a1020;
-    color: var(--gold);
-    border: 2px solid #314675;
-    border-radius: 9px;
-    padding: 6px 10px;
-    width: 80px;
-    font-size: 1rem;
-    font-weight: 900;
-    font-family: "Cascadia Code", monospace;
-  }
-  .footer-rules {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 8px;
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
-  .footer-rules div {
-    background: #0a1122;
-    border: 1px solid #223257;
-    border-radius: 9px;
-    padding: 8px 10px;
-  }
-  .footer-rules strong { color: var(--cyan); }
 </style>
 </head>
 <body>
 <canvas id="fxCanvas"></canvas>
 
 <div class="arcade-shell" id="arcadeShell">
-  <!-- HUD -->
+  <!-- Compact Top HUD -->
   <div class="hud">
-    <div class="brand">
+    <div class="brand" onclick="goStep('mode')" title="Ana Menüye Dön">
       <div class="brand-logo">₺</div>
-      <div>
-        <h1>BANKNOT ARCADE</h1>
-        <div class="sub">Toplama Zinciri Darphanesi &amp; Kutu İtirazı</div>
-      </div>
+      <h1>BANKNOT ARCADE</h1>
     </div>
-
-    <div class="hud-scores">
-      <div class="hud-box p1"><div class="hud-lbl" id="lblP1">P1 SKOR</div><div class="hud-val" id="valP1">0</div></div>
-      <div class="hud-box p2 hidden" id="boxP2"><div class="hud-lbl">P2 SKOR</div><div class="hud-val" id="valP2">0</div></div>
-      <div class="hud-box hi"><div class="hud-lbl">REKOR</div><div class="hud-val" id="valHi">0</div></div>
-      <div class="hud-box"><div class="hud-lbl">SERİ</div><div class="hud-val" id="valCombo" style="color:#a855f7;">×1</div></div>
-      <button class="arc-btn" id="btnSound" onclick="toggleSound()" style="padding:8px 11px;">🔊 SES</button>
+    <div class="hud-right">
+      <div class="hud-pill p1"><div class="hl" id="lblP1">SKOR</div><div class="hv" id="valP1">0</div></div>
+      <div class="hud-pill p2 hidden" id="boxP2"><div class="hl">P2 SKOR</div><div class="hv" id="valP2">0</div></div>
+      <div class="hud-pill"><div class="hl">REKOR</div><div class="hv" id="valHi" style="color:var(--gold);">0</div></div>
+      <div class="hud-pill"><div class="hl">SERİ</div><div class="hv" id="valCombo" style="color:var(--purple);">×1</div></div>
+      <button class="arc-btn sm" onclick="openHelp()">📖 KURALLAR</button>
+      <button class="arc-btn sm" id="btnSound" onclick="toggleSound()">🔊</button>
     </div>
   </div>
 
-  <!-- LOBBY / SETUP SCREEN -->
-  <div class="screen" id="lobbyScreen">
-    <div class="screen-title">
-      <h2>🎮 OYUN MODU &amp; SEVİYE SEÇ</h2>
-      <button class="arc-btn" onclick="resetScores()" style="font-size:0.75rem; padding:6px 10px;">SKORU SIFIRLA</button>
+  <!-- Step Indicator -->
+  <div class="stepper" id="stepper">
+    <span class="st-dot active" id="st_mode">1. MOD</span>
+    <span class="st-dot" id="st_target">2. HEDEF</span>
+    <span class="st-dot" id="st_bid">3. TAHMİN</span>
+    <span class="st-dot" id="st_play">4. OYUN</span>
+    <span class="st-dot" id="st_result">5. SONUÇ</span>
+  </div>
+
+  <!-- CARD 1: MODE SELECT -->
+  <div class="stage-card" id="card_mode">
+    <div class="card-head">
+      <div class="card-kicker">HOŞ GELDİN · ADIM 1</div>
+      <h2>Nasıl Oynamak İstersin?</h2>
+      <p>1 TL banknotla başla, eldeki iki banknotu toplayıp yeni banknot bas. Hedefe en az hamlede ulaş ya da çıkmazı Kutu İtirazı ile yakala!</p>
     </div>
 
-    <div class="mode-row">
-      <div class="mode-card active" id="mcArcade" onclick="setGameMode('arcade')">
-        <div class="mc-title">🕹️ ARCADE KAMPANYA (1P)</div>
-        <div class="mc-desc">7 zorlu seviyeyi sırayla geç, seri çarpanı (×2, ×3) ve rekor kır!</div>
+    <div class="mode-grid">
+      <div class="big-mode" onclick="chooseMode('arcade')">
+        <div class="bm-icon">🕹️</div>
+        <div class="bm-title">1P ARCADE KAMPANYA</div>
+        <div class="bm-desc">7 zorlu seviyeyi sırayla geç, en kısa uzunluğu bul, seri çarpanı (×2, ×3, ×4) ile rekor kır!</div>
       </div>
-      <div class="mode-card" id="mcDuel" onclick="setGameMode('duel')">
-        <div class="mc-title">⚔️ 2P VERSUS DÜELLO</div>
-        <div class="mc-desc">İki oyuncu bütçe tahmini yapar; rakip tuzağa düşerse Kutu İtirazı patlatır!</div>
+      <div class="big-mode duel" onclick="chooseMode('duel')">
+        <div class="bm-icon">⚔️</div>
+        <div class="bm-title">2P VERSUS DÜELLO</div>
+        <div class="bm-desc">İki oyuncu sırayla bütçe tahmini yapar. Rakip tuzağa düşerse Kutu İtirazı patlatıp +800 puan kap!</div>
       </div>
     </div>
 
-    <div style="font-size:0.78rem; font-weight:800; color:var(--muted); margin-bottom:7px; letter-spacing:0.06em;">HEDEF KASA (SEVİYELER):</div>
-    <div class="level-strip" id="levelStrip"></div>
-
-    <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
-      <span style="font-size:0.8rem; color:var(--muted); font-weight:700;">Özel Hedef (5–120):</span>
-      <input type="number" class="arc-input" id="customTarget" min="5" max="120" value="15" onchange="selectCustomTarget()">
-      <span id="bidHint" style="font-size:0.8rem; color:var(--blue);"></span>
-    </div>
-
-    <div class="bid-panel" id="bidPanel"></div>
-
-    <div style="display:flex; justify-content:flex-end;">
-      <button class="arc-btn cyan" onclick="startMatch()" style="font-size:1rem; padding:12px 26px;">⚡ OYUNU BAŞLAT!</button>
+    <div class="card-nav" style="justify-content:center; border-top:none; margin-top:10px;">
+      <button class="arc-btn sm" onclick="openHelp()">📖 Puanlama ve Kuralları Gör</button>
+      <button class="arc-btn sm" onclick="resetScores()">Skoru Sıfırla</button>
     </div>
   </div>
 
-  <!-- GAMEPLAY ARENA -->
-  <div class="screen hidden" id="arenaScreen">
-    <div class="screen-title">
-      <h2 id="arenaTitle">⚡ DARPHANE ARENASI</h2>
-      <button class="arc-btn" onclick="goLobby()" style="font-size:0.75rem; padding:6px 11px;">◀ MENÜYE DÖN</button>
+  <!-- CARD 2: TARGET SELECT -->
+  <div class="stage-card hidden" id="card_target">
+    <div class="card-head">
+      <div class="card-kicker">ADIM 2 · HEDEF KASA</div>
+      <h2>Hangi Hedef Sayıya Ulaşalım?</h2>
+      <p>Rapordaki seviyelerden birini seç veya kendi özel hedefini yaz.</p>
     </div>
 
-    <!-- Target Vault & Energy Bar -->
-    <div class="vault-banner">
+    <div class="level-grid" id="levelGrid"></div>
+
+    <div class="custom-row">
+      <span>veya <strong>Özel Hedef (5–120):</strong></span>
+      <input type="number" class="arc-input" id="customTarget" min="5" max="120" value="15" onchange="setCustomTarget()">
+      <span id="targetFlavor" style="color:var(--cyan); font-weight:700;"></span>
+    </div>
+
+    <div class="card-nav">
+      <button class="arc-btn" onclick="goStep('mode')">◀ MOD SEÇİMİ</button>
+      <button class="arc-btn cyan" onclick="goStep('bid')">BÜTÇE TAHMİNİNE GEÇ ▶</button>
+    </div>
+  </div>
+
+  <!-- CARD 3: BIDDING -->
+  <div class="stage-card hidden" id="card_bid">
+    <div class="card-head">
+      <div class="card-kicker">ADIM 3 · BÜTÇE TAAHHÜDÜ</div>
+      <h2 id="bidTitle">Hedef 15 için Kaç Banknot Basarsın?</h2>
+      <p>Çok yüksek söylersen güvenli oynarsın ama rekabeti kaybedersin; çok düşük söylersen enerji yetmez!</p>
+      <div class="hint-pill" id="bidHint"></div>
+    </div>
+
+    <div class="bid-focus-grid" id="bidFocusGrid"></div>
+
+    <div class="card-nav">
+      <button class="arc-btn" onclick="goStep('target')">◀ HEDEF DEĞİŞTİR</button>
+      <button class="arc-btn green" onclick="startMatch()" style="font-size:0.98rem; padding:11px 24px;">⚡ DARPHANEYİ AÇ!</button>
+    </div>
+  </div>
+
+  <!-- CARD 4: PLAY ARENA -->
+  <div class="stage-card hidden" id="card_play">
+    <div class="vault-bar">
       <div>
-        <div style="font-size:0.72rem; font-weight:800; color:var(--cyan); letter-spacing:0.08em;" id="turnLabel">OYUNCU 1 SIRASI</div>
-        <div style="font-size:0.86rem; font-weight:700; margin-top:2px;" id="bInfo">B₁ = 1</div>
-        <div style="font-size:0.72rem; color:var(--muted); margin-top:6px;">KALAN HAMLE ENERJİSİ (h):</div>
+        <div style="font-size:0.74rem; font-weight:900; letter-spacing:0.08em;" id="turnLabel">OYUNCU 1</div>
+        <div style="font-size:0.84rem; font-weight:700; margin-top:2px;" id="bInfo">B₁ = 1</div>
+        <div style="font-size:0.68rem; color:var(--muted); margin-top:5px;">KALAN HAMLE (h):</div>
         <div class="energy-cells" id="energyCells"></div>
       </div>
 
-      <div class="vault-target">
-        <div class="vt-lbl">HEDEF KASA</div>
+      <div style="text-align:center;">
+        <div style="font-size:0.68rem; font-weight:800; letter-spacing:0.12em; color:var(--gold);">HEDEF KASA</div>
         <div class="vt-num" id="vaultNum">15</div>
-        <div style="font-size:0.74rem; font-weight:800; color:var(--muted);" id="vaultParity">TEK SAYI</div>
+        <div style="font-size:0.7rem; font-weight:800; color:var(--muted);" id="vaultParity">TEK SAYI</div>
       </div>
 
       <div>
-        <div style="display:flex; justify-content:space-between; font-size:0.76rem; font-weight:800; color:var(--muted);">
-          <span>KASAYA İLERLEME</span>
+        <div style="display:flex; justify-content:space-between; font-size:0.72rem; font-weight:800; color:var(--muted);">
+          <span>İLERLEME</span>
           <span id="pctLabel" style="color:var(--gold);">0%</span>
         </div>
         <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
-        <div style="font-size:0.74rem; color:var(--muted); margin-top:8px;" id="budgetLabel">Taahhüt: 5 hamle · Basılan: 0</div>
+        <div style="font-size:0.72rem; color:var(--muted); margin-top:7px;" id="budgetLabel">Taahhüt: 5 · Basılan: 0</div>
       </div>
     </div>
 
-    <!-- Banknote Arena -->
-    <div style="font-size:0.78rem; color:var(--muted); margin-bottom:6px;">
-      İki banknota tıkla <strong style="color:var(--gold);">(katlamak için aynı banknota 2 kez tıkla)</strong> ve darphanede yeni banknot bas:
+    <div style="font-size:0.8rem; color:var(--muted); margin-bottom:7px;">
+      İki banknota tıkla <strong style="color:var(--gold);">(katlamak için aynı banknota 2 kez)</strong> ve yeni banknotunu bas:
     </div>
     <div class="banknote-arena" id="banknoteArena"></div>
 
-    <!-- Mint Dock -->
     <div class="mint-dock">
       <div class="mint-slots">
         <div class="slot-box" id="slotA">?</div>
@@ -629,53 +566,68 @@
         <div class="slot-box" id="slotSum">?</div>
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
-        <button class="arc-btn" onclick="clearSel()">TEMİZLE</button>
+        <button class="arc-btn sm" onclick="clearSel()">TEMİZLE</button>
         <button class="arc-btn green" id="btnMint" onclick="mintBill()" disabled>⚡ BANKNOT BAS</button>
-        <button class="arc-btn gold" id="btnUndo" onclick="undoBill()">↩ GERİ AL</button>
+        <button class="arc-btn gold sm" id="btnUndo" onclick="undoBill()">↩ GERİ</button>
         <button class="arc-btn red" id="btnChallenge" onclick="fireChallenge()">🚨 KUTU İTİRAZI!</button>
       </div>
     </div>
 
     <div id="bannerMsg" class="banner-msg hidden"></div>
     <div id="scannerBox" class="scanner-box hidden"></div>
+
+    <div class="card-nav" style="margin-top:14px;">
+      <button class="arc-btn sm" onclick="goStep('target')">◀ HEDEF DEĞİŞTİR</button>
+      <button class="arc-btn sm" onclick="goStep('mode')">ANA MENÜ</button>
+    </div>
   </div>
 
-  <!-- RESULT MODAL PANEL -->
-  <div class="screen hidden" id="resultScreen">
-    <div class="screen-title">
+  <!-- CARD 5: RESULT -->
+  <div class="stage-card hidden" id="card_result">
+    <div class="card-head">
+      <div class="card-kicker">TUR TAMAMLANDI</div>
       <h2 id="resTitle">🏆 TUR SONUCU</h2>
     </div>
-    <div id="resBody" style="font-size:0.92rem; line-height:1.6;"></div>
-    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
-      <button class="arc-btn cyan" id="btnNextLevel" onclick="nextLevel()">SONRAKİ SEVİYE ▶</button>
-      <button class="arc-btn gold" onclick="replaySame()">TEKRAR OYNA ↻</button>
-      <button class="arc-btn" onclick="goLobby()">MENÜYE DÖN</button>
+    <div id="resBody" style="font-size:0.92rem; line-height:1.65;"></div>
+    <div class="card-nav">
+      <button class="arc-btn" onclick="goStep('mode')">ANA MENÜ</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="arc-btn gold" onclick="startMatch()">TEKRAR OYNA ↻</button>
+        <button class="arc-btn cyan" id="btnNextLevel" onclick="nextLevel()">SONRAKİ SEVİYE ▶</button>
+      </div>
     </div>
   </div>
+</div>
 
-  <!-- Compact Arcade Scoring Strip -->
-  <div class="footer-rules">
-    <div><strong>HEDEF (+1000):</strong> Tahmin ettiğin bütçede hedef banknotu bas.</div>
-    <div><strong>EN KISA BONUS (+500):</strong> Gerçek en kısa uzunluğu tuttur, seri çarpanını büyüt!</div>
-    <div><strong>KUTU İTİRAZI (+800 / −300):</strong> Çıkmaz dalı 1. veya 2. kademede yakala (+800), haksız itiraz (−300).</div>
-    <div><strong>DÜELLO (+500):</strong> İki oyuncu da başarırsa daha az banknotla bitiren +500 kapar!</div>
+<!-- Help Modal -->
+<div class="modal-backdrop hidden" id="helpModal" onclick="if(event.target===this) closeHelp()">
+  <div class="modal-box">
+    <h3>📖 BANKNOT ARCADE — NASIL OYNANIR?</h3>
+    <div class="guide-step"><strong>1. Bütçe Tahmini:</strong> Hedefe en fazla kaç yeni banknot basarak (<code>b</code>) ulaşacağını tahmin et.</div>
+    <div class="guide-step"><strong>2. Banknot Basma:</strong> Masada <code>1</code> banknotuyla başlarsın. Her hamlede masadaki 2 banknotu toplayıp (aynısı 2 kez seçilebilir) yeni banknot basarsın.</div>
+    <div class="guide-step"><strong>3. Kutu İtirazı (+800 / −300):</strong> Kalan <code>h</code> hamlede hedefe ulaşılamayacağını sayısal sınır veya <code>P(Z, n) &gt; K</code> (kutu taşması) ile yakalayan <strong>+800 puan</strong> kapar! Haksız itiraz <strong>−300 puan</strong>.</div>
+    <div class="guide-step"><strong>4. Hedef Ödülleri:</strong> Tahmininde ulaşma <strong>+1000</strong>, gerçek en kısa uzunluğu tutturma <strong>+500</strong> (ve seri çarpanı <code>×2, ×3, ×4</code>), 2P düelloda daha az hamlede bitirme <strong>+500 puan</strong>!</div>
+    <div style="text-align:right; margin-top:12px;">
+      <button class="arc-btn cyan sm" onclick="closeHelp()">ANLADIM, DEVAM ET</button>
+    </div>
   </div>
 </div>
 
 <script>
 const LEVELS = [
-  { n: 15, tag: "LVL 1 · 15", hint: "En kısa: 5" },
-  { n: 23, tag: "LVL 2 · 23", hint: "En kısa: 6" },
-  { n: 31, tag: "LVL 3 · 31", hint: "Ara parça 15" },
-  { n: 47, tag: "LVL 4 · 47", hint: "2 kademe" },
-  { n: 63, tag: "LVL 5 · 63", hint: "Fibonacci!" },
-  { n: 91, tag: "LVL 6 · 91", hint: "Tek hedef" },
-  { n: 95, tag: "LVL 7 · 95", hint: "Boss: 6B₁−1" }
+  { n: 15, tag: "LVL 1", hint: "Tuzak: 6 → En kısa: 5" },
+  { n: 23, tag: "LVL 2", hint: "İkili yol 7 → En kısa: 6" },
+  { n: 31, tag: "LVL 3", hint: "Ortak ara parça: 15" },
+  { n: 47, tag: "LVL 4", hint: "İki kademeli budama" },
+  { n: 63, tag: "LVL 5", hint: "Fibonacci tuzağı!" },
+  { n: 91, tag: "LVL 6", hint: "Tek hedef kutu itirazı" },
+  { n: 95, tag: "BOSS", hint: "6B₁ − 1 sonsuz ailesi" }
 ];
 const FIB = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144];
 const OPT_CACHE = {};
+const STEP_ORDER = ["mode", "target", "bid", "play", "result"];
 
-let gameMode = "arcade"; // 'arcade' (1P) or 'duel' (2P)
+let gameMode = "arcade";
 let scores = [0, 0];
 let highScore = parseInt(localStorage.getItem("banknot_arcade_hi") || "0", 10);
 let combo = 1;
@@ -689,9 +641,9 @@ let turnEnded = false;
 let roundRes = [null, null];
 let soundOn = true;
 
-// --- Retro Chiptune Web Audio Synthesizer ---
+// --- Chiptune SFX ---
 let audioCtx = null;
-function playTone(freq, dur, type = "square", vol = 0.08, delay = 0) {
+function playTone(freq, dur, type = "square", vol = 0.07, delay = 0) {
   if (!soundOn) return;
   try {
     if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -708,38 +660,37 @@ function playTone(freq, dur, type = "square", vol = 0.08, delay = 0) {
   } catch (e) {}
 }
 const SFX = {
-  click: () => playTone(520, 0.06, "square", 0.05),
-  mint: () => { playTone(440, 0.08, "triangle", 0.09, 0); playTone(660, 0.1, "triangle", 0.09, 0.06); playTone(880, 0.14, "square", 0.07, 0.12); },
-  win: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.16, "square", 0.08, i * 0.09)); },
-  pruneOk: () => { playTone(880, 0.1, "sawtooth", 0.08, 0); playTone(1174, 0.18, "square", 0.08, 0.1); },
-  bad: () => { playTone(210, 0.14, "sawtooth", 0.09, 0); playTone(150, 0.22, "sawtooth", 0.09, 0.12); }
+  click: () => playTone(540, 0.055, "square", 0.045),
+  mint: () => { playTone(440, 0.07, "triangle", 0.08, 0); playTone(660, 0.09, "triangle", 0.08, 0.06); playTone(880, 0.13, "square", 0.06, 0.12); },
+  win: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.15, "square", 0.075, i * 0.09)); },
+  pruneOk: () => { playTone(880, 0.1, "sawtooth", 0.07, 0); playTone(1174, 0.18, "square", 0.07, 0.1); },
+  bad: () => { playTone(210, 0.13, "sawtooth", 0.08, 0); playTone(150, 0.2, "sawtooth", 0.08, 0.11); }
 };
 
 function toggleSound() {
   soundOn = !soundOn;
-  document.getElementById("btnSound").textContent = soundOn ? "🔊 SES" : "🔇 SESSİZ";
+  document.getElementById("btnSound").textContent = soundOn ? "🔊" : "🔇";
 }
+function openHelp() { SFX.click(); document.getElementById("helpModal").classList.remove("hidden"); }
+function closeHelp() { SFX.click(); document.getElementById("helpModal").classList.add("hidden"); }
 
-// --- Confetti Particle FX ---
+// --- Confetti ---
 const fxCanvas = document.getElementById("fxCanvas");
 const fxCtx = fxCanvas.getContext("2d");
 let particles = [];
-function resizeCanvas() {
-  fxCanvas.width = window.innerWidth;
-  fxCanvas.height = window.innerHeight;
-}
+function resizeCanvas() { fxCanvas.width = window.innerWidth; fxCanvas.height = window.innerHeight; }
 window.addEventListener("resize", resizeCanvas);
 resizeCanvas();
 
-function spawnConfetti(colorSet = ["#00f5d4", "#ffd166", "#ff2e88", "#38bdf8", "#4ade80"]) {
+function spawnConfetti(colors = ["#00f5d4", "#ffd166", "#ff2e88", "#38bdf8", "#4ade80"]) {
   for (let i = 0; i < 65; i++) {
     particles.push({
       x: window.innerWidth * (0.25 + Math.random() * 0.5),
-      y: window.innerHeight * 0.35,
+      y: window.innerHeight * 0.32,
       vx: (Math.random() - 0.5) * 11,
       vy: -Math.random() * 9 - 2,
       size: 5 + Math.random() * 6,
-      color: colorSet[i % colorSet.length],
+      color: colors[i % colors.length],
       life: 1
     });
   }
@@ -749,10 +700,7 @@ function loopParticles() {
   fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
   particles = particles.filter(p => p.life > 0.02);
   for (const p of particles) {
-    p.x += p.vx;
-    p.y += p.vy;
-    p.vy += 0.28;
-    p.life -= 0.018;
+    p.x += p.vx; p.y += p.vy; p.vy += 0.28; p.life -= 0.018;
     fxCtx.globalAlpha = Math.max(0, p.life);
     fxCtx.fillStyle = p.color;
     fxCtx.fillRect(p.x, p.y, p.size, p.size * 0.65);
@@ -760,12 +708,9 @@ function loopParticles() {
   fxCtx.globalAlpha = 1;
   if (particles.length > 0) requestAnimationFrame(loopParticles);
 }
-
 function shakeScreen() {
   const el = document.getElementById("arcadeShell");
-  el.classList.remove("shake");
-  void el.offsetWidth;
-  el.classList.add("shake");
+  el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
 }
 
 // --- Exact Mathematical Engine ---
@@ -777,18 +722,12 @@ function minPiecesWithCoins(Z, n) {
   for (let t = 1; t <= n; t++) {
     for (let i = Z.length - 1; i >= 0; i--) {
       const z = Z[i];
-      if (z <= t && dp[t - z] + 1 < dp[t]) {
-        dp[t] = dp[t - z] + 1;
-        pick[t] = z;
-      }
+      if (z <= t && dp[t - z] + 1 < dp[t]) { dp[t] = dp[t - z] + 1; pick[t] = z; }
     }
   }
   const coins = [];
   let cur = n;
-  while (cur > 0 && pick[cur] !== -1) {
-    coins.push(pick[cur]);
-    cur -= pick[cur];
-  }
+  while (cur > 0 && pick[cur] !== -1) { coins.push(pick[cur]); cur -= pick[cur]; }
   coins.sort((a, b) => b - a);
   return { count: dp[n], coins };
 }
@@ -849,13 +788,13 @@ function evaluateChallenge(Z, h, n) {
   const classic = B1 * Math.pow(2, h);
   if (n > classic) {
     const p = minPiecesWithCoins(Z, n);
-    return { valid: true, stage: "1. KADEME · KLASİK MENZİL", reason: `${B1} · 2^${h} = ${classic} < ${n}! Tam katlamayla bile hedefe yetişilemez.`, K: Math.pow(2, h), P: p.count, coins: p.coins };
+    return { valid: true, stage: "1. KADEME · KLASİK MENZİL", reason: `${B1} · 2^${h} = ${classic} < ${n}! Tam katlamayla bile ulaşılamaz.`, K: Math.pow(2, h), P: p.count, coins: p.coins };
   }
   if (B2 !== null && n !== classic) {
     const twoB = (B1 + B2) * Math.pow(2, h - 1);
     if (n > twoB) {
       const p = minPiecesWithCoins(Z, n);
-      return { valid: true, stage: "1. KADEME · EN BÜYÜK İKİ TERİM", reason: `(${B1} + ${B2}) · 2^${h - 1} = ${twoB} < ${n}! Tek çarpmayla dal elendi.`, K: Math.pow(2, h), P: p.count, coins: p.coins };
+      return { valid: true, stage: "1. KADEME · EN BÜYÜK İKİ TERİM", reason: `(${B1} + ${B2}) · 2^${h - 1} = ${twoB} < ${n}! Tek çarpmayla elendi.`, K: Math.pow(2, h), P: p.count, coins: p.coins };
     }
   }
   if (isOdd && h >= 2) {
@@ -867,17 +806,11 @@ function evaluateChallenge(Z, h, n) {
   }
 
   let K = Math.pow(2, h);
-  let kTag = `GENEL KUTU (K = 2^${h} = ${K})`;
-  if (isOdd && h >= 2) {
-    K = 3 * Math.pow(2, h - 2);
-    kTag = `TEK HEDEF KUTU (K = 3 · 2^${h - 2} = ${K})`;
-  }
+  let kTag = `GENEL KUTU (K = ${K})`;
+  if (isOdd && h >= 2) { K = 3 * Math.pow(2, h - 2); kTag = `TEK HEDEF KUTU (K = ${K})`; }
   if (B2 !== null && 2 * B2 <= B1 && 2 * B1 > n) {
     const f = FIB[h + 2];
-    if (f < K) {
-      K = f;
-      kTag = `FİBONACCİ KUTU (K = F_${h + 2} = ${K})`;
-    }
+    if (f < K) { K = f; kTag = `FİBONACCİ KUTU (K = F_${h + 2} = ${K})`; }
   }
   const p = minPiecesWithCoins(Z, n);
   if (p.count > K) {
@@ -886,7 +819,21 @@ function evaluateChallenge(Z, h, n) {
   return { valid: false, stage: kTag, reason: `İtiraz haksız! ${p.count} banknot (${p.coins.join(" + ")}) mevcut ${K} kutuya sığıyor.`, K, P: p.count, coins: p.coins };
 }
 
-// --- UI Rendering ---
+// --- Modular Step Navigation ---
+function goStep(stepName) {
+  SFX.click();
+  const idx = STEP_ORDER.indexOf(stepName);
+  STEP_ORDER.forEach((name, i) => {
+    document.getElementById("card_" + name).classList.toggle("hidden", name !== stepName);
+    const dot = document.getElementById("st_" + name);
+    dot.classList.remove("active", "done");
+    if (i < idx) dot.classList.add("done");
+    else if (i === idx) dot.classList.add("active");
+  });
+  if (stepName === "target") renderTargetCard();
+  if (stepName === "bid") renderBidCard();
+}
+
 function updateHUD() {
   document.getElementById("valP1").textContent = scores[0];
   document.getElementById("valP2").textContent = scores[1];
@@ -898,59 +845,64 @@ function updateHUD() {
   document.getElementById("lblP1").textContent = gameMode === "duel" ? "P1 SKOR" : "SKOR";
 }
 
-function setGameMode(m) {
-  SFX.click();
+function chooseMode(m) {
   gameMode = m;
-  document.getElementById("mcArcade").classList.toggle("active", m === "arcade");
-  document.getElementById("mcDuel").classList.toggle("active", m === "duel");
   updateHUD();
-  renderBids();
+  goStep("target");
 }
 
-function renderLevels() {
-  const strip = document.getElementById("levelStrip");
-  strip.innerHTML = LEVELS.map(lv => `
-    <button class="lvl-chip ${lv.n === targetN ? "selected" : ""} ${clearedLevels.has(lv.n) ? "cleared" : ""}" onclick="selectLevel(${lv.n})">
-      ${lv.tag} <span style="opacity:0.75; font-size:0.72rem;">(${lv.hint})</span>
-    </button>
+function resetScores() {
+  SFX.click();
+  scores = [0, 0]; combo = 1; clearedLevels.clear();
+  updateHUD();
+}
+
+function renderTargetCard() {
+  const grid = document.getElementById("levelGrid");
+  grid.innerHTML = LEVELS.map(lv => `
+    <div class="lvl-card ${lv.n === targetN ? "selected" : ""} ${clearedLevels.has(lv.n) ? "cleared" : ""}" onclick="pickLevel(${lv.n})">
+      <div class="lc-lvl">${lv.tag}</div>
+      <div class="lc-num">${lv.n}</div>
+      <div class="lc-tag">${lv.hint}</div>
+    </div>
   `).join("");
+  document.getElementById("customTarget").value = targetN;
+  const lv = LEVELS.find(l => l.n === targetN);
+  document.getElementById("targetFlavor").textContent = lv ? `Seçili: ${lv.tag} (${lv.hint})` : `Özel hedef: ${targetN}`;
 }
 
-function selectLevel(n) {
+function pickLevel(n) {
   SFX.click();
   targetN = n;
-  document.getElementById("customTarget").value = n;
-  renderLevels();
-  renderBids();
+  renderTargetCard();
 }
 
-function selectCustomTarget() {
+function setCustomTarget() {
   const v = parseInt(document.getElementById("customTarget").value, 10);
   if (!Number.isInteger(v) || v < 5 || v > 120) return;
   targetN = v;
-  renderLevels();
-  renderBids();
+  renderTargetCard();
 }
 
-function renderBids() {
+function renderBidCard() {
   const minLog = Math.ceil(Math.log2(targetN));
-  bids[0] = Math.max(minLog, Math.min(minLog + 6, minLog + 1));
-  bids[1] = Math.max(minLog, Math.min(minLog + 6, minLog + 1));
-  document.getElementById("bidHint").innerHTML = `2<sup>${minLog}</sup> = ${Math.pow(2, minLog)} ≥ ${targetN} ⇒ En az <strong>${minLog} hamle</strong> gerekir.`;
+  bids[0] = Math.max(minLog, minLog + 1);
+  bids[1] = Math.max(minLog, minLog + 1);
+  document.getElementById("bidTitle").textContent = `Hedef ${targetN} için Kaç Yeni Banknot Basarsın?`;
+  document.getElementById("bidHint").innerHTML = `İpucu: 2<sup>${minLog}</sup> = ${Math.pow(2, minLog)} ≥ ${targetN} olduğu için en az <strong>${minLog} hamle</strong> gerekir.`;
 
-  const list = gameMode === "duel" ? [0, 1] : [0];
-  document.getElementById("bidPanel").innerHTML = list.map(i => `
-    <div class="bid-card ${i === 0 ? "p1" : "p2"}">
-      <div style="font-weight:900; font-size:0.86rem; color:${i === 0 ? "var(--cyan)" : "var(--pink)"};">
-        ${gameMode === "duel" ? `OYUNCU ${i + 1} BÜTÇE TAAHHÜDÜ` : "HAMLE BÜTÇESİ TAHMİNİN"}
+  const players = gameMode === "duel" ? [0, 1] : [0];
+  document.getElementById("bidFocusGrid").innerHTML = players.map(i => `
+    <div class="bid-box ${i === 0 ? "p1" : "p2"}">
+      <div style="font-weight:900; font-size:0.92rem; color:${i === 0 ? "var(--cyan)" : "var(--pink)"};">
+        ${gameMode === "duel" ? `OYUNCU ${i + 1} TAAHHÜDÜ` : "SENİN BÜTÇE TAHMİNİN"}
       </div>
-      <div style="font-size:0.76rem; color:var(--muted);">Hedef ${targetN} için en fazla kaç yeni banknot basarsın?</div>
-      <div class="bid-controls">
+      <div class="bid-stepper">
         <button class="arc-btn" onclick="adjBid(${i}, -1)">−</button>
-        <div class="bid-val-big" id="bidVal_${i}">${bids[i]}</div>
+        <div class="bid-num" id="bidNum_${i}">${bids[i]}</div>
         <button class="arc-btn" onclick="adjBid(${i}, 1)">+</button>
-        <span style="font-size:0.8rem; color:var(--muted); font-weight:700;">HAMLE</span>
       </div>
+      <div style="font-size:0.76rem; color:var(--muted);">yeni banknot (hamle)</div>
     </div>
   `).join("");
 }
@@ -959,24 +911,13 @@ function adjBid(pIdx, delta) {
   SFX.click();
   const minLog = Math.ceil(Math.log2(targetN));
   bids[pIdx] = Math.max(minLog, Math.min(minLog + 7, bids[pIdx] + delta));
-  document.getElementById("bidVal_" + pIdx).textContent = bids[pIdx];
-}
-
-function resetScores() {
-  SFX.click();
-  scores = [0, 0];
-  combo = 1;
-  clearedLevels.clear();
-  updateHUD();
-  renderLevels();
+  document.getElementById("bidNum_" + pIdx).textContent = bids[pIdx];
 }
 
 function startMatch() {
   SFX.mint();
   roundRes = [null, null];
-  document.getElementById("lobbyScreen").classList.add("hidden");
-  document.getElementById("resultScreen").classList.add("hidden");
-  document.getElementById("arenaScreen").classList.remove("hidden");
+  goStep("play");
   initTurn(0);
 }
 
@@ -1006,27 +947,24 @@ function renderArena() {
   const B2 = chain.length >= 2 ? chain[chain.length - 2] : null;
   const pct = Math.min(100, Math.round((B1 / targetN) * 100));
 
-  const turnLbl = document.getElementById("turnLabel");
-  turnLbl.textContent = gameMode === "duel" ? `⚔️ OYUNCU ${activePlayer + 1} SIRASI` : "🕹️ ARCADE TURU";
-  turnLbl.style.color = activePlayer === 0 ? "var(--cyan)" : "var(--pink)";
+  const tLbl = document.getElementById("turnLabel");
+  tLbl.textContent = gameMode === "duel" ? `⚔️ OYUNCU ${activePlayer + 1} SIRASI` : "🕹️ ARCADE TURU";
+  tLbl.style.color = activePlayer === 0 ? "var(--cyan)" : "var(--pink)";
 
-  document.getElementById("bInfo").textContent = `B₁ = ${B1}${B2 !== null ? `  ·  B₂ = ${B2}` : ""}`;
+  document.getElementById("bInfo").textContent = `B₁ = ${B1}${B2 !== null ? ` · B₂ = ${B2}` : ""}`;
   document.getElementById("vaultNum").textContent = targetN;
-  document.getElementById("vaultParity").textContent = targetN % 2 === 1 ? "TEK SAYI (SON HAMLE KATLANAMAZ)" : "ÇİFT SAYI";
+  document.getElementById("vaultParity").textContent = targetN % 2 === 1 ? "TEK SAYI" : "ÇİFT SAYI";
   document.getElementById("pctLabel").textContent = pct + "%";
   document.getElementById("progressFill").style.width = pct + "%";
-  document.getElementById("budgetLabel").textContent = `Taahhüt: ${budget} hamle · Basılan: ${used} · Kalan h: ${h}`;
+  document.getElementById("budgetLabel").textContent = `Taahhüt: ${budget} · Basılan: ${used} · Kalan h: ${h}`;
 
-  // Energy cells
   let cellsHtml = "";
   for (let i = 0; i < budget; i++) {
     const alive = i < h;
-    const danger = alive && h <= 2;
-    cellsHtml += `<div class="cell ${alive ? (danger ? "danger" : "alive") : ""}"></div>`;
+    cellsHtml += `<div class="cell ${alive ? (h <= 2 ? "danger" : "alive") : ""}"></div>`;
   }
   document.getElementById("energyCells").innerHTML = cellsHtml;
 
-  // Banknotes
   document.getElementById("banknoteArena").innerHTML = chain.map((v, idx) => {
     const c = sel.filter(x => x === idx).length;
     const cls = c === 2 ? "sel2" : (c === 1 ? "sel1" : "");
@@ -1036,64 +974,43 @@ function renderArena() {
         ${tag}
         <div class="b-top">${idx === 0 ? "BAŞLANGIÇ" : `${idx}. HAMLE`}</div>
         <div class="b-val">${v}</div>
-        <div class="b-sub">BANKNOT</div>
       </div>
     `;
   }).join("");
 
-  // Mint slots
-  const sA = document.getElementById("slotA");
-  const sB = document.getElementById("slotB");
-  const sSum = document.getElementById("slotSum");
+  const sA = document.getElementById("slotA"), sB = document.getElementById("slotB"), sSum = document.getElementById("slotSum");
   const btnMint = document.getElementById("btnMint");
-
   sA.className = "slot-box"; sB.className = "slot-box"; sSum.className = "slot-box";
+
   if (sel.length === 0) {
-    sA.textContent = "?"; sB.textContent = "?"; sSum.textContent = "?";
-    btnMint.disabled = true;
+    sA.textContent = "?"; sB.textContent = "?"; sSum.textContent = "?"; btnMint.disabled = true;
   } else if (sel.length === 1) {
-    sA.textContent = chain[sel[0]]; sA.classList.add("filled");
-    sB.textContent = "?"; sSum.textContent = "?";
-    btnMint.disabled = true;
+    sA.textContent = chain[sel[0]]; sA.classList.add("filled"); sB.textContent = "?"; sSum.textContent = "?"; btnMint.disabled = true;
   } else {
     const a = chain[sel[0]], b = chain[sel[1]], sum = a + b;
     sA.textContent = a; sA.classList.add("filled");
     sB.textContent = b; sB.classList.add("filled");
     sSum.textContent = sum;
-    if (sum > B1 && sum <= targetN && !turnEnded) {
-      sSum.classList.add("result-ok");
-      btnMint.disabled = false;
-    } else {
-      sSum.classList.add("result-bad");
-      btnMint.disabled = true;
-    }
+    if (sum > B1 && sum <= targetN && !turnEnded) { sSum.classList.add("ok"); btnMint.disabled = false; }
+    else { sSum.classList.add("bad"); btnMint.disabled = true; }
   }
 
   document.getElementById("btnUndo").disabled = (chain.length <= 1 || turnEnded);
   document.getElementById("btnChallenge").disabled = turnEnded;
   document.getElementById("btnChallenge").textContent =
-    gameMode === "duel" ? `🚨 P${activePlayer === 0 ? 2 : 1} KUTU İTİRAZI!` : "🚨 KUTU İTİRAZI TARA!";
+    gameMode === "duel" ? `🚨 P${activePlayer === 0 ? 2 : 1} KUTU İTİRAZI!` : "🚨 KUTU İTİRAZI!";
 }
 
 function clickBill(idx) {
   if (turnEnded) return;
   SFX.click();
-  if (sel.length < 2) sel.push(idx);
-  else sel = [idx];
+  if (sel.length < 2) sel.push(idx); else sel = [idx];
   renderArena();
 }
-
-function clearSel() {
-  SFX.click();
-  sel = [];
-  renderArena();
-}
-
+function clearSel() { SFX.click(); sel = []; renderArena(); }
 function undoBill() {
   if (chain.length <= 1 || turnEnded) return;
-  SFX.click();
-  chain.pop();
-  sel = [];
+  SFX.click(); chain.pop(); sel = [];
   document.getElementById("scannerBox").classList.add("hidden");
   renderArena();
 }
@@ -1101,30 +1018,15 @@ function undoBill() {
 function mintBill() {
   if (sel.length !== 2 || turnEnded) return;
   const sum = chain[sel[0]] + chain[sel[1]];
-  if (sum <= chain[chain.length - 1] || sum > targetN) {
-    SFX.bad(); shakeScreen(); return;
-  }
-  chain.push(sum);
-  sel = [];
+  if (sum <= chain[chain.length - 1] || sum > targetN) { SFX.bad(); shakeScreen(); return; }
+  chain.push(sum); sel = [];
   document.getElementById("scannerBox").classList.add("hidden");
 
-  const used = chain.length - 1;
-  const budget = bids[activePlayer];
-
-  if (sum === targetN) {
-    SFX.win();
-    spawnConfetti();
-    endTurn("win", `HEDEF KASA AÇILDI! ${used} hamlede ${targetN} banknotu basıldı!`);
-    return;
-  }
-  if (used >= budget) {
-    SFX.bad();
-    shakeScreen();
-    endTurn("fail", `ENERJİ BİTTİ! ${budget} hamle doldu ama ${targetN} basılamadı.`);
-    return;
-  }
+  const used = chain.length - 1, budget = bids[activePlayer];
+  if (sum === targetN) { SFX.win(); spawnConfetti(); endTurn("win", `HEDEF KASA AÇILDI! ${used} hamlede ${targetN} basıldı.`); return; }
+  if (used >= budget) { SFX.bad(); shakeScreen(); endTurn("fail", `ENERJİ BİTTİ! ${budget} hamlede ${targetN} basılamadı.`); return; }
   SFX.mint();
-  showBanner(`⚡ ${sum} BANKNOTU BASILDI! Kalan enerji: ${budget - used} hamle.`, "ok");
+  showBanner(`⚡ ${sum} banknotu basıldı! Kalan hamle: ${budget - used}`, "ok");
   renderArena();
 }
 
@@ -1139,41 +1041,30 @@ function fireChallenge() {
   if (res.coins && res.coins.length > 0 && res.K > 0) {
     const slots = [];
     for (let i = 0; i < Math.max(res.K, res.coins.length); i++) {
-      if (i < res.coins.length) {
-        slots.push(`<div class="k-slot ${i >= res.K ? "overflow" : ""}">${res.coins[i]}</div>`);
-      } else {
-        slots.push(`<div class="k-slot empty">BOŞ</div>`);
-      }
+      slots.push(i < res.coins.length ? `<div class="k-slot ${i >= res.K ? "overflow" : ""}">${res.coins[i]}</div>` : `<div class="k-slot empty">BOŞ</div>`);
     }
-    rackHtml = `<div style="font-size:0.76rem; color:var(--muted); margin-top:8px; font-weight:700;">KUTU TARAYICI (Kapasite K = ${res.K} · Gereken Banknot P = ${res.P}):</div><div class="kutu-rack">${slots.join("")}</div>`;
+    rackHtml = `<div style="font-size:0.75rem; color:var(--muted); margin-top:8px; font-weight:700;">KUTU TARAYICI (Kapasite K = ${res.K} · Gereken Banknot P = ${res.P}):</div><div class="kutu-rack">${slots.join("")}</div>`;
   }
 
   if (res.valid) {
-    SFX.pruneOk();
-    shakeScreen();
-    spawnConfetti(["#ff4757", "#ffd166", "#00f5d4"]);
-    const winnerIdx = gameMode === "duel" ? (activePlayer === 0 ? 1 : 0) : 0;
+    SFX.pruneOk(); shakeScreen(); spawnConfetti(["#ff4757", "#ffd166", "#00f5d4"]);
+    const wIdx = gameMode === "duel" ? (activePlayer === 0 ? 1 : 0) : 0;
     const pts = 800 * (gameMode === "arcade" ? combo : 1);
-    scores[winnerIdx] += pts;
-    updateHUD();
-
+    scores[wIdx] += pts; updateHUD();
     box.innerHTML = `
-      <div style="font-size:1rem; font-weight:900; color:#ff6b7a;">🚨 DAL BUDANDI! — ${res.stage}</div>
-      <div style="font-size:0.86rem; margin-top:4px;">${res.reason}</div>
+      <div style="font-size:0.98rem; font-weight:900; color:#ff6b7a;">🚨 DAL BUDANDI! — ${res.stage}</div>
+      <div style="font-size:0.85rem; margin-top:4px;">${res.reason}</div>
       ${rackHtml}
-      <div style="margin-top:8px; font-weight:900; color:var(--gold);">+${pts} KUTU İTİRAZI PUANI! (${gameMode === "duel" ? `Oyuncu ${winnerIdx + 1}` : "Çıkmazı erken yakaladın"})</div>
+      <div style="margin-top:8px; font-weight:900; color:var(--gold);">+${pts} KUTU İTİRAZI PUANI!</div>
     `;
-    endTurn("pruned", `Kutu İtirazı başarılı (+${pts} puan)!`);
+    endTurn("pruned", `Kutu İtirazı başarılı (+${pts} puan)!`, true);
   } else {
-    SFX.bad();
-    shakeScreen();
-    box.classList.add("safe");
+    SFX.bad(); shakeScreen(); box.classList.add("safe");
     const penIdx = gameMode === "duel" ? (activePlayer === 0 ? 1 : 0) : 0;
-    scores[penIdx] = Math.max(0, scores[penIdx] - 300);
-    updateHUD();
+    scores[penIdx] = Math.max(0, scores[penIdx] - 300); updateHUD();
     box.innerHTML = `
-      <div style="font-size:0.98rem; font-weight:900; color:#4ade80;">✕ İTİRAZ HAKSIZ! — ${res.stage}</div>
-      <div style="font-size:0.86rem; margin-top:4px;">${res.reason}</div>
+      <div style="font-size:0.95rem; font-weight:900; color:#4ade80;">✕ İTİRAZ HAKSIZ! — ${res.stage}</div>
+      <div style="font-size:0.85rem; margin-top:4px;">${res.reason}</div>
       ${rackHtml}
       <div style="margin-top:8px; font-weight:800; color:#fca5a5;">−300 CEZA PUANI! Oyun devam ediyor…</div>
     `;
@@ -1186,23 +1077,22 @@ function showBanner(html, type) {
   b.className = "banner-msg " + type;
 }
 
-function endTurn(status, msg) {
+function endTurn(status, msg, waitForReview = false) {
   turnEnded = true;
   const opt = findOptimalChain(targetN);
   const optLen = opt ? opt.length - 1 : null;
   const used = chain.length - 1;
-  let pts = 0;
   let extra = "";
 
   if (status === "win") {
     const mult = gameMode === "arcade" ? combo : 1;
-    pts += 1000 * mult;
+    let pts = 1000 * mult;
     if (optLen !== null && used === optLen) {
       pts += 500 * mult;
       extra = ` (+${1000 * mult} hedef + ${500 * mult} EN KISA BONUS!)`;
       if (gameMode === "arcade") combo = Math.min(4, combo + 1);
     } else {
-      extra = ` (+${1000 * mult} hedef puanı)`;
+      extra = ` (+${1000 * mult} puan)`;
       if (gameMode === "arcade") combo = 1;
     }
     clearedLevels.add(targetN);
@@ -1210,21 +1100,23 @@ function endTurn(status, msg) {
   } else if (status === "fail" && gameMode === "arcade") {
     combo = 1;
   }
-
   updateHUD();
   roundRes[activePlayer] = { status, used, bid: bids[activePlayer], chain: chain.slice(), msg: msg + extra };
   renderArena();
 
   if (gameMode === "duel" && activePlayer === 0) {
-    showBanner(`<span>${msg}${extra}</span> <button class="arc-btn pink" onclick="initTurn(1)">OYUNCU 2 SIRASI ▶</button>`, status === "win" ? "ok" : "warn");
+    showBanner(`<span>${msg}${extra}</span> <button class="arc-btn pink sm" onclick="initTurn(1)">OYUNCU 2 SIRASI ▶</button>`, status === "win" ? "ok" : "warn");
+  } else if (waitForReview) {
+    showBanner(`<span>${msg}</span> <button class="arc-btn cyan sm" onclick="openResultCard()">SONUÇ KARTINI GÖR ▶</button>`, "warn");
   } else {
-    showFinalResult(opt);
+    openResultCard();
   }
 }
 
-function showFinalResult(opt) {
+function openResultCard() {
+  const opt = findOptimalChain(targetN);
   let duelNote = "";
-  if (gameMode === "duel" && roundRes[0].status === "win" && roundRes[1].status === "win") {
+  if (gameMode === "duel" && roundRes[0] && roundRes[1] && roundRes[0].status === "win" && roundRes[1].status === "win") {
     if (roundRes[0].used < roundRes[1].used) { scores[0] += 500; duelNote = "🏆 Oyuncu 1 daha az hamlede bitirdi: +500 DÜELLO BONUSU!"; }
     else if (roundRes[1].used < roundRes[0].used) { scores[1] += 500; duelNote = "🏆 Oyuncu 2 daha az hamlede bitirdi: +500 DÜELLO BONUSU!"; }
     else duelNote = "🤝 İki oyuncu da aynı hamle sayısında bitirdi!";
@@ -1234,58 +1126,41 @@ function showFinalResult(opt) {
   const list = (gameMode === "duel" ? [0, 1] : [0]).map(i => {
     const r = roundRes[i];
     const name = gameMode === "duel" ? `Oyuncu ${i + 1}` : "Senin Yolun";
-    return `<div style="margin-bottom:6px;"><strong style="color:${i === 0 ? "var(--cyan)" : "var(--pink)"};">${name}</strong> (Taahhüt ${r.bid}): <code>${r.chain.join(" → ")}</code> — ${r.msg}</div>`;
+    return `<div style="margin-bottom:8px; padding:10px 12px; background:#0a1122; border-radius:10px; border:1px solid #24365e;">
+      <strong style="color:${i === 0 ? "var(--cyan)" : "var(--pink)"};">${name}</strong> (Taahhüt: ${r.bid})<br>
+      <code style="color:#fff;">${r.chain.join(" → ")}</code><br>
+      <span style="color:var(--muted); font-size:0.84rem;">${r.msg}</span>
+    </div>`;
   }).join("");
 
   const optBox = opt
-    ? `<div style="margin-top:10px; padding:10px 12px; background:#091226; border:1.5px solid var(--gold); border-radius:10px;">
-         <strong style="color:var(--gold);">★ GERÇEK EN KISA UZUNLUK: ${opt.length - 1} HAMLE</strong><br>
-         <code style="color:var(--cyan); font-size:0.95rem;">${opt.join(" → ")}</code>
+    ? `<div style="margin-top:10px; padding:12px 14px; background:#091226; border:1.5px solid var(--gold); border-radius:12px; text-align:center;">
+         <div style="color:var(--gold); font-weight:900; font-size:0.86rem;">★ GERÇEK EN KISA UZUNLUK: ${opt.length - 1} HAMLE</div>
+         <code style="color:var(--cyan); font-size:1rem; font-weight:700;">${opt.join(" → ")}</code>
        </div>`
     : "";
 
-  document.getElementById("resTitle").textContent = `🏆 TUR ÖZETİ — HEDEF KASA ${targetN}`;
-  document.getElementById("resBody").innerHTML = `${list}${duelNote ? `<div style="color:var(--gold); font-weight:900; margin-top:6px;">${duelNote}</div>` : ""}${optBox}`;
+  document.getElementById("resTitle").textContent = `🏆 TUR ÖZETİ — HEDEF ${targetN}`;
+  document.getElementById("resBody").innerHTML = `${list}${duelNote ? `<div style="color:var(--gold); font-weight:900; text-align:center; margin:8px 0;">${duelNote}</div>` : ""}${optBox}`;
 
   const curIdx = LEVELS.findIndex(l => l.n === targetN);
   const nextBtn = document.getElementById("btnNextLevel");
   if (curIdx >= 0 && curIdx < LEVELS.length - 1) {
     nextBtn.classList.remove("hidden");
-    nextBtn.textContent = `SONRAKİ SEVİYE (HEDEF ${LEVELS[curIdx + 1].n}) ▶`;
+    nextBtn.textContent = `SONRAKİ SEVİYE (${LEVELS[curIdx + 1].n}) ▶`;
   } else {
     nextBtn.classList.add("hidden");
   }
-
-  document.getElementById("resultScreen").classList.remove("hidden");
+  goStep("result");
 }
 
 function nextLevel() {
-  SFX.click();
   const curIdx = LEVELS.findIndex(l => l.n === targetN);
-  if (curIdx >= 0 && curIdx < LEVELS.length - 1) {
-    targetN = LEVELS[curIdx + 1].n;
-    document.getElementById("customTarget").value = targetN;
-  }
-  goLobby();
-}
-
-function replaySame() {
-  SFX.click();
-  startMatch();
-}
-
-function goLobby() {
-  SFX.click();
-  document.getElementById("arenaScreen").classList.add("hidden");
-  document.getElementById("resultScreen").classList.add("hidden");
-  document.getElementById("lobbyScreen").classList.remove("hidden");
-  renderLevels();
-  renderBids();
+  if (curIdx >= 0 && curIdx < LEVELS.length - 1) targetN = LEVELS[curIdx + 1].n;
+  goStep("bid");
 }
 
 updateHUD();
-renderLevels();
-renderBids();
 </script>
 </body>
 </html>
