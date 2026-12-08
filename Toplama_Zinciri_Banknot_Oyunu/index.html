@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toplama Zinciri — Banknot Basma ve Kutu İtirazı Oyunu</title>
+<style>
+  :root {
+    --bg: #f3f6fb;
+    --card: #ffffff;
+    --border: #d8e1ee;
+    --text: #162032;
+    --muted: #5a687f;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --emerald: #047857;
+    --emerald-soft: #ecfdf5;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #1d4ed8 100%);
+    color: #fff;
+    padding: 16px 22px;
+    border-bottom: 3px solid #10b981;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 1.32rem; }
+  header p { margin: 3px 0 0; font-size: 0.88rem; color: #d1fae5; }
+  .scoreboard {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .score-pill {
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 10px;
+    padding: 6px 14px;
+    text-align: center;
+    min-width: 112px;
+  }
+  .score-pill .sp-name { font-size: 0.74rem; color: #d1fae5; font-weight: 600; }
+  .score-pill .sp-val { font-size: 1.2rem; font-weight: 800; }
+
+  .container { max-width: 1220px; margin: 0 auto; padding: 16px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  }
+  .card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0 0 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .btn:hover:not(:disabled) { background: #f1f5f9; transform: translateY(-1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover:not(:disabled) { background: #1e40af; }
+  .btn-emerald { background: var(--emerald); color: #fff; border-color: var(--emerald); }
+  .btn-emerald:hover:not(:disabled) { background: #065f46; }
+  .btn-danger { background: var(--red); color: #fff; border-color: var(--red); }
+  .btn-danger:hover:not(:disabled) { background: #991b1b; }
+  .btn-amber { background: #d97706; color: #fff; border-color: #d97706; }
+  .btn-amber:hover:not(:disabled) { background: #b45309; }
+  .btn.active-mode { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .target-chip {
+    background: var(--emerald-soft);
+    color: #065f46;
+    border: 1px solid #a7f3d0;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .target-chip:hover { background: #d1fae5; }
+  .target-chip.selected { background: #047857; color: #fff; border-color: #047857; }
+
+  input[type="number"] {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    padding: 7px 10px;
+    font-size: 0.92rem;
+    width: 90px;
+    font-weight: 700;
+  }
+
+  /* Banknote visual styling */
+  .banknote-table {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px;
+    background: linear-gradient(180deg, #f8fafc 0%, #eef2f7 100%);
+    border: 2px dashed #cbd5e1;
+    border-radius: 12px;
+    min-height: 92px;
+    align-items: center;
+  }
+  .banknote {
+    position: relative;
+    min-width: 96px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 2px solid #059669;
+    background: linear-gradient(135deg, #ecfdf5 0%, #d1fae5 100%);
+    color: #064e3b;
+    cursor: pointer;
+    user-select: none;
+    text-align: center;
+    box-shadow: 0 3px 6px rgba(6, 78, 59, 0.12);
+    transition: transform 0.12s, box-shadow 0.12s, border-color 0.12s;
+  }
+  .banknote:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(6, 78, 59, 0.18); }
+  .banknote.tier2 { border-color: #2563eb; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%); color: #1e3a8a; }
+  .banknote.tier3 { border-color: #7c3aed; background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%); color: #4c1d95; }
+  .banknote.tier4 { border-color: #d97706; background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); color: #78350f; }
+  .banknote.selected-1 { outline: 3px solid #1d4ed8; transform: translateY(-3px); }
+  .banknote.selected-2 { outline: 3px solid #dc2626; transform: translateY(-3px); }
+  .banknote .bn-corner {
+    font-size: 0.66rem;
+    font-weight: 700;
+    opacity: 0.72;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .banknote .bn-val {
+    font-size: 1.45rem;
+    font-weight: 900;
+    line-height: 1.15;
+  }
+  .banknote .bn-sub {
+    font-size: 0.68rem;
+    opacity: 0.75;
+    margin-top: 2px;
+  }
+  .banknote .bn-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: #1d4ed8;
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 999px;
+  }
+
+  .mint-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: var(--primary-soft);
+    border: 1px solid #bfdbfe;
+    border-radius: 10px;
+  }
+  .mint-preview {
+    font-size: 1rem;
+    font-weight: 700;
+    color: #1e3a8a;
+  }
+
+  .status-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stat-badge {
+    padding: 6px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+  }
+  .stat-badge.target { background: var(--emerald-soft); border-color: #a7f3d0; color: #065f46; }
+  .stat-badge.moves { background: var(--amber-soft); border-color: #fde68a; color: #92400e; }
+  .stat-badge.player { background: var(--purple-soft); border-color: #ddd6fe; color: #5b21b6; }
+
+  /* Box Challenge Modal / Panel */
+  .challenge-panel {
+    border: 2px solid #fca5a5;
+    background: #fff5f5;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-top: 12px;
+  }
+  .challenge-panel.ok {
+    border-color: #86efac;
+    background: var(--emerald-soft);
+  }
+  .kutu-frame {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+    align-items: center;
+  }
+  .kutu-slot {
+    min-width: 48px;
+    height: 40px;
+    border-radius: 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    background: #fff;
+    border: 2px solid #2563eb;
+    color: #1e3a8a;
+  }
+  .kutu-slot.overflow {
+    background: #dc2626;
+    border-color: #991b1b;
+    color: #fff;
+    box-shadow: 0 0 0 2px #fecaca;
+  }
+  .kutu-slot.empty {
+    background: #eff6ff;
+    border-style: dashed;
+    color: #60a5fa;
+    font-weight: 600;
+  }
+
+  .bid-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+    margin-top: 10px;
+  }
+  .bid-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    background: #f8fafc;
+  }
+  .bid-box h4 { margin: 0 0 6px; font-size: 0.94rem; }
+
+  .summary-box {
+    border: 2px solid #34d399;
+    background: var(--emerald-soft);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .rules-mini {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px;
+    font-size: 0.81rem;
+    color: var(--muted);
+  }
+  .rules-mini div {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+  }
+  .hidden { display: none !important; }
+  .msg-toast {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.86rem;
+    font-weight: 600;
+    margin-top: 10px;
+  }
+  .msg-warn { background: var(--amber-soft); color: #92400e; border: 1px solid #fde68a; }
+  .msg-err { background: var(--red-soft); color: #991b1b; border: 1px solid #fecaca; }
+  .msg-ok { background: var(--emerald-soft); color: #065f46; border: 1px solid #a7f3d0; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Toplama Zinciri — Banknot Basma ve Kutu İtirazı Oyunu</h1>
+    <p>Önce bütçeni tahmin et, eldeki banknotları toplayıp yeni banknot bas, rakip tuzağa düşerse Kutu İtirazı ile turu kap!</p>
+  </div>
+  <div class="scoreboard" id="scoreboard"></div>
+</header>
+
+<div class="container">
+  <!-- Setup Card -->
+  <div class="card" id="setupCard">
+    <div class="card-title">
+      <span>1. Tur Ayarları ve Hedef Seçimi</span>
+      <div class="row">
+        <button class="btn active-mode" id="btnMode2" onclick="setPlayers(2)">2 Kişilik Düello</button>
+        <button class="btn" id="btnMode1" onclick="setPlayers(1)">Tek Kişilik Alıştırma</button>
+        <button class="btn" onclick="resetScores()">Puanları Sıfırla</button>
+      </div>
+    </div>
+
+    <div class="row" style="margin-bottom:10px;">
+      <span style="font-size:0.84rem; font-weight:700; color:var(--muted);">Görev Kartı:</span>
+      <button class="target-chip selected" onclick="pickTarget(15, this)">15 (Tuzak: 6 → En kısa: 5)</button>
+      <button class="target-chip" onclick="pickTarget(23, this)">23 (Tuzak: 7 → En kısa: 6)</button>
+      <button class="target-chip" onclick="pickTarget(31, this)">31 (Ara parça: 15)</button>
+      <button class="target-chip" onclick="pickTarget(47, this)">47 (İki kademe)</button>
+      <button class="target-chip" onclick="pickTarget(63, this)">63 (Fibonacci tuzağı)</button>
+      <button class="target-chip" onclick="pickTarget(91, this)">91 (Tek hedef itirazı)</button>
+      <button class="target-chip" onclick="pickTarget(95, this)">95 (Genel kutu itirazı)</button>
+      <span style="font-size:0.82rem; color:var(--muted); margin-left:6px;">Özel hedef:</span>
+      <input type="number" id="customTarget" min="5" max="120" value="15" onchange="pickCustomTarget()">
+    </div>
+
+    <div class="bid-grid" id="bidGrid"></div>
+
+    <div class="row" style="margin-top:12px; justify-content:space-between;">
+      <span id="minBidHint" style="font-size:0.83rem; color:var(--muted);"></span>
+      <button class="btn btn-emerald" onclick="startRound()">Turu Başlat (Banknot Masasını Aç) ▶</button>
+    </div>
+  </div>
+
+  <!-- Play Area -->
+  <div class="card hidden" id="playCard">
+    <div class="card-title">
+      <span id="playHeader">Banknot Basma Masası</span>
+      <div class="row">
+        <button class="btn" onclick="backToSetup()">Yeni Tur / Hedef Değiştir</button>
+      </div>
+    </div>
+
+    <div class="status-strip" id="statusStrip"></div>
+
+    <div style="font-size:0.82rem; color:var(--muted); margin-bottom:6px;">
+      Masadaki banknotlarından <strong>2 tanesine tıkla</strong> (katlamak için aynı banknota 2 kez tıklayabilirsin), sonra yeni banknotunu bas:
+    </div>
+    <div class="banknote-table" id="banknoteTable"></div>
+
+    <div class="mint-bar">
+      <div class="mint-preview" id="mintPreview">İki banknot seçin…</div>
+      <div class="row">
+        <button class="btn" onclick="clearSelection()">Seçimi Temizle</button>
+        <button class="btn btn-emerald" id="btnMint" onclick="mintBanknote()" disabled>Yeni Banknot Bas</button>
+        <button class="btn" id="btnUndo" onclick="undoLast()">↩ Geri Al</button>
+        <button class="btn btn-danger" id="btnChallenge" onclick="triggerChallenge()">🚨 Kutu İtirazı!</button>
+      </div>
+    </div>
+
+    <div id="feedbackBox" class="msg-toast hidden"></div>
+    <div id="challengePanel" class="challenge-panel hidden"></div>
+  </div>
+
+  <!-- Round Summary -->
+  <div class="card hidden" id="summaryCard">
+    <div class="summary-box" id="summaryBox"></div>
+    <div class="row" style="margin-top:12px;">
+      <button class="btn btn-primary" onclick="backToSetup()">Sonraki Tura Geç ▶</button>
+    </div>
+  </div>
+
+  <!-- Mini Rules Reference -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:8px;"><span>Puanlama ve Oyun Kuralları</span></div>
+    <div class="rules-mini">
+      <div><strong>1. Tahmin Et:</strong> Hedefe en fazla kaç yeni banknot basarak (<code>b</code>) ulaşacağını seç.</div>
+      <div><strong>2. Banknot Bas:</strong> Masadaki 2 banknotu topla (aynısı 2 kez seçilebilir) ve yeni banknotunu bas.</div>
+      <div><strong>3. Kutu İtirazı (+8 / −3):</strong> Kalan <code>h</code> hamlede hedefe ulaşılamayacağını sayısal sınır veya <code>P(Z, n) &gt; K</code> ile yakalayan <strong>+8 puan</strong> alır (haksız itiraz <strong>−3</strong>).</div>
+      <div><strong>4. Hedef Ödülleri:</strong> Tahmininde ulaşma <strong>+10</strong>, gerçek en kısa uzunluğu tutturma <strong>+5</strong>, 2 kişilikte daha az hamlede bitirme <strong>+5 puan</strong>!</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FIB = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144];
+const OPTIMAL_CACHE = {};
+
+let numPlayers = 2;
+let scores = [0, 0];
+let targetN = 15;
+let bids = [5, 6];
+let activePlayer = 0; // 0 or 1
+let roundResults = [null, null]; // {status, moves, bid, chain, points, detail}
+let chain = [1];
+let selected = []; // indices in chain (max 2)
+let roundOverForPlayer = false;
+
+function minPiecesWithCoins(Z, n) {
+  const INF = 1e9;
+  const dp = new Array(n + 1).fill(INF);
+  const pick = new Array(n + 1).fill(-1);
+  dp[0] = 0;
+  for (let t = 1; t <= n; t++) {
+    for (let i = Z.length - 1; i >= 0; i--) {
+      const z = Z[i];
+      if (z <= t && dp[t - z] + 1 < dp[t]) {
+        dp[t] = dp[t - z] + 1;
+        pick[t] = z;
+      }
+    }
+  }
+  const coins = [];
+  let cur = n;
+  while (cur > 0 && pick[cur] !== -1) {
+    coins.push(pick[cur]);
+    cur -= pick[cur];
+  }
+  coins.sort((a, b) => b - a);
+  return { count: dp[n], coins };
+}
+
+function generateCandidates(Z, n) {
+  const B1 = Z[Z.length - 1];
+  const s = new Set();
+  for (let i = 0; i < Z.length; i++) {
+    for (let j = i; j < Z.length; j++) {
+      const v = Z[i] + Z[j];
+      if (v > B1 && v <= n) s.add(v);
+    }
+  }
+  return Array.from(s).sort((a, b) => b - a);
+}
+
+// Exact optimal addition chain solver (cached)
+function findOptimalChain(n) {
+  if (OPTIMAL_CACHE[n]) return OPTIMAL_CACHE[n];
+  if (n === 1) return [1];
+
+  function search(Z, h) {
+    const B1 = Z[Z.length - 1];
+    if (B1 === n) return Z.slice();
+    if (h === 0) return null;
+    const classic = B1 * Math.pow(2, h);
+    if (n > classic) return null;
+    const B2 = Z.length >= 2 ? Z[Z.length - 2] : null;
+    if (B2 !== null && n !== classic && n > (B1 + B2) * Math.pow(2, h - 1)) return null;
+    const isOdd = (n % 2 === 1);
+    if (isOdd && h >= 2 && n > 3 * Math.pow(2, h - 2) * B1) return null;
+
+    if (h === 1) {
+      const cands = generateCandidates(Z, n);
+      return cands.includes(n) ? Z.concat([n]) : null;
+    }
+
+    if (h >= 3) {
+      let K = isOdd ? 3 * Math.pow(2, h - 2) : Math.pow(2, h);
+      if (B2 !== null && 2 * B2 <= B1 && 2 * B1 > n) K = Math.min(K, FIB[h + 2]);
+      if (minPiecesWithCoins(Z, n).count > K) return null;
+    }
+
+    const cands = generateCandidates(Z, n);
+    for (const y of cands) {
+      const res = search(Z.concat([y]), h - 1);
+      if (res) return res;
+    }
+    return null;
+  }
+
+  let b = Math.ceil(Math.log2(n));
+  while (b <= 12) {
+    const ans = search([1], b);
+    if (ans) {
+      OPTIMAL_CACHE[n] = ans;
+      return ans;
+    }
+    b++;
+  }
+  return null;
+}
+
+// Evaluate Kutu İtirazı (both Stage 1 numeric and Stage 2 P(Z, n) > K)
+function evaluateChallenge(Z, h, n) {
+  const B1 = Z[Z.length - 1];
+  const B2 = Z.length >= 2 ? Z[Z.length - 2] : null;
+  const isOdd = (n % 2 === 1);
+
+  if (B1 === n) return { valid: false, reason: "Hedefe zaten ulaşılmış." };
+  if (h <= 0) return { valid: true, stage: "Bütçe Bitti", reason: "Kalan hamle h = 0 ve hedefe ulaşılamadı.", K: 0, P: 1, coins: [] };
+
+  // 1. Kademe: Klasik menzil
+  const classic = B1 * Math.pow(2, h);
+  if (n > classic) {
+    return {
+      valid: true,
+      stage: "1. Kademe (Klasik Menzil)",
+      reason: `Kalan ${h} hamlede tam katlamayla bile en fazla ${B1} · 2^${h} = ${classic} elde edilir. Hedef ${n} > ${classic} olduğundan ulaşılamaz!`,
+      K: Math.pow(2, h),
+      P: minPiecesWithCoins(Z, n).count,
+      coins: minPiecesWithCoins(Z, n).coins
+    };
+  }
+
+  // 1. Kademe: En büyük iki terim
+  if (B2 !== null && n !== classic) {
+    const twoBound = (B1 + B2) * Math.pow(2, h - 1);
+    if (n > twoBound) {
+      return {
+        valid: true,
+        stage: "1. Kademe (En Büyük İki Terim)",
+        reason: `Hedef ${n} tam katlama değeri (${classic}) değil. En büyük iki terim sınırı (${B1} + ${B2}) · 2^${h - 1} = ${twoBound} < ${n} olduğundan ulaşılamaz!`,
+        K: Math.pow(2, h),
+        P: minPiecesWithCoins(Z, n).count,
+        coins: minPiecesWithCoins(Z, n).coins
+      };
+    }
+  }
+
+  // 1. Kademe: Tek hedef sayısal sınırı
+  if (isOdd && h >= 2) {
+    const oddBound = 3 * Math.pow(2, h - 2) * B1;
+    if (n > oddBound) {
+      return {
+        valid: true,
+        stage: "1. Kademe (Tek Hedef Sayısal Sınırı)",
+        reason: `Hedef ${n} tek sayı olduğundan son hamle katlama olamaz. Üst sınır 3 · 2^${h - 2} · ${B1} = ${oddBound} < ${n} olduğundan ulaşılamaz!`,
+        K: 3 * Math.pow(2, h - 2),
+        P: minPiecesWithCoins(Z, n).count,
+        coins: minPiecesWithCoins(Z, n).coins
+      };
+    }
+  }
+
+  // 2. Kademe: Kutu kapasitesi K ve En az parça sayısı P(Z, n)
+  let K = Math.pow(2, h);
+  let kLabel = `Genel kutu kapasitesi K = 2^${h} = ${K}`;
+  if (isOdd && h >= 2) {
+    K = 3 * Math.pow(2, h - 2);
+    kLabel = `Tek hedef kutu kapasitesi K = 3 · 2^${h - 2} = ${K}`;
+  }
+  if (B2 !== null && 2 * B2 <= B1 && 2 * B1 > n) {
+    const fVal = FIB[h + 2];
+    if (fVal < K) {
+      K = fVal;
+      kLabel = `Katlama olanaksız (2B₂ ≤ B₁ ve 2B₁ > n) ⇒ Fibonacci kutu kapasitesi K = F_${h + 2} = ${K}`;
+    }
+  }
+
+  const res = minPiecesWithCoins(Z, n);
+  if (res.count > K) {
+    return {
+      valid: true,
+      stage: `2. Kademe (${kLabel})`,
+      reason: `Hedef ${n}, masadaki banknotlarla en az ${res.count} banknotta ödenebilir (${res.coins.join(" + ")}). Kalan ${h} hamlede en fazla ${K} kutu açıldığı için ${res.count - K} banknot dışarı taşar — dal elendi!`,
+      K,
+      P: res.count,
+      coins: res.coins
+    };
+  }
+
+  return {
+    valid: false,
+    stage: kLabel,
+    reason: `İtiraz haksız! Hedef ${n} için gereken ${res.count} banknot (${res.coins.join(" + ")}) mevcut K = ${K} kutuya sığıyor (ve sayısal sınırlar geçildi).`,
+    K,
+    P: res.count,
+    coins: res.coins
+  };
+}
+
+function renderScoreboard() {
+  const sb = document.getElementById("scoreboard");
+  if (numPlayers === 2) {
+    sb.innerHTML = `
+      <div class="score-pill"><div class="sp-name">1. Oyuncu</div><div class="sp-val">${scores[0]} Puan</div></div>
+      <div class="score-pill"><div class="sp-name">2. Oyuncu</div><div class="sp-val">${scores[1]} Puan</div></div>
+    `;
+  } else {
+    sb.innerHTML = `
+      <div class="score-pill"><div class="sp-name">Oyuncu Puanı</div><div class="sp-val">${scores[0]} Puan</div></div>
+    `;
+  }
+}
+
+function setPlayers(count) {
+  numPlayers = count;
+  document.getElementById("btnMode2").classList.toggle("active-mode", count === 2);
+  document.getElementById("btnMode1").classList.toggle("active-mode", count === 1);
+  renderScoreboard();
+  renderBidInputs();
+}
+
+function resetScores() {
+  scores = [0, 0];
+  renderScoreboard();
+}
+
+function pickTarget(n, btnEl) {
+  targetN = n;
+  document.getElementById("customTarget").value = n;
+  document.querySelectorAll(".target-chip").forEach(c => c.classList.remove("selected"));
+  if (btnEl) btnEl.classList.add("selected");
+  renderBidInputs();
+}
+
+function pickCustomTarget() {
+  const val = parseInt(document.getElementById("customTarget").value, 10);
+  if (!Number.isInteger(val) || val < 5 || val > 120) return;
+  targetN = val;
+  document.querySelectorAll(".target-chip").forEach(c => c.classList.remove("selected"));
+  renderBidInputs();
+}
+
+function renderBidInputs() {
+  const minLog = Math.ceil(Math.log2(targetN));
+  const defaultBid = minLog + 1;
+  document.getElementById("minBidHint").innerHTML =
+    `İpucu: 2<sup>${minLog}</sup> = ${Math.pow(2, minLog)} ≥ ${targetN} olduğu için hedefe <strong>${minLog} hamleden daha azında</strong> ulaşmak olanaksızdır.`;
+
+  const grid = document.getElementById("bidGrid");
+  const players = numPlayers === 2 ? [0, 1] : [0];
+  grid.innerHTML = players.map(idx => `
+    <div class="bid-box">
+      <h4>${numPlayers === 2 ? `${idx + 1}. Oyuncu` : "Senin"} Bütçe Tahminin (Hedef: ${targetN})</h4>
+      <div class="row">
+        <span style="font-size:0.84rem; color:var(--muted);">En fazla kaç yeni banknot basarım?</span>
+        <input type="number" id="bid_${idx}" min="${minLog}" max="${minLog + 6}" value="${defaultBid}">
+        <span style="font-size:0.82rem; font-weight:600;">hamle</span>
+      </div>
+    </div>
+  `).join("");
+}
+
+function startRound() {
+  const minLog = Math.ceil(Math.log2(targetN));
+  bids = [0, 0];
+  for (let i = 0; i < numPlayers; i++) {
+    const val = parseInt(document.getElementById("bid_" + i).value, 10);
+    bids[i] = Number.isInteger(val) ? Math.max(minLog, Math.min(minLog + 8, val)) : (minLog + 1);
+  }
+  roundResults = [null, null];
+  activePlayer = 0;
+  document.getElementById("setupCard").classList.add("hidden");
+  document.getElementById("summaryCard").classList.add("hidden");
+  document.getElementById("playCard").classList.remove("hidden");
+  initPlayerTurn(0);
+}
+
+function initPlayerTurn(pIdx) {
+  activePlayer = pIdx;
+  chain = [1];
+  selected = [];
+  roundOverForPlayer = false;
+  document.getElementById("feedbackBox").classList.add("hidden");
+  document.getElementById("challengePanel").classList.add("hidden");
+  document.getElementById("btnUndo").style.display = numPlayers === 1 ? "inline-block" : "none";
+  renderPlayArea();
+}
+
+function getTierClass(val) {
+  if (val >= 32) return "tier4";
+  if (val >= 12) return "tier3";
+  if (val >= 4) return "tier2";
+  return "";
+}
+
+function renderPlayArea() {
+  const used = chain.length - 1;
+  const budget = bids[activePlayer];
+  const h = budget - used;
+  const pName = numPlayers === 2 ? `${activePlayer + 1}. Oyuncu` : "Oyuncu";
+
+  document.getElementById("playHeader").textContent =
+    `${pName} — Banknot Basma Masası (Tahmin: ${budget} hamle)`;
+
+  document.getElementById("statusStrip").innerHTML = `
+    <span class="stat-badge player">Sıra: ${pName}</span>
+    <span class="stat-badge target">Hedef: ${targetN} (${targetN % 2 === 1 ? "Tek" : "Çift"})</span>
+    <span class="stat-badge moves">Basılan: ${used} / ${budget} · Kalan hamle (h): ${h}</span>
+    <span class="stat-badge">B₁ = ${chain[chain.length - 1]}${chain.length >= 2 ? ` · B₂ = ${chain[chain.length - 2]}` : ""}</span>
+  `;
+
+  const table = document.getElementById("banknoteTable");
+  table.innerHTML = chain.map((val, idx) => {
+    const countSel = selected.filter(x => x === idx).length;
+    let selCls = "";
+    let badge = "";
+    if (countSel === 1) { selCls = "selected-1"; badge = `<span class="bn-badge">1×</span>`; }
+    if (countSel === 2) { selCls = "selected-2"; badge = `<span class="bn-badge" style="background:#dc2626;">2×</span>`; }
+    return `
+      <div class="banknote ${getTierClass(val)} ${selCls}" onclick="toggleSelect(${idx})">
+        ${badge}
+        <div class="bn-corner">${idx === 0 ? "BAŞLANGIÇ" : `${idx}. HAMLE`}</div>
+        <div class="bn-val">${val}</div>
+        <div class="bn-sub">BANKNOT</div>
+      </div>
+    `;
+  }).join("");
+
+  const preview = document.getElementById("mintPreview");
+  const btnMint = document.getElementById("btnMint");
+  const B1 = chain[chain.length - 1];
+
+  if (selected.length === 0) {
+    preview.textContent = "Masadan 2 banknot seçin (katlamak için aynı banknota 2 kez tıklayın).";
+    btnMint.disabled = true;
+  } else if (selected.length === 1) {
+    preview.textContent = `Seçilen ilk banknot: ${chain[selected[0]]} + ? (ikinci banknotu seçin)`;
+    btnMint.disabled = true;
+  } else {
+    const a = chain[selected[0]];
+    const b = chain[selected[1]];
+    const sum = a + b;
+    if (sum <= B1) {
+      preview.innerHTML = `<span style="color:var(--red);">${a} + ${b} = ${sum} ≤ B₁ (${B1}) — Yeni banknot en büyükten büyük olmalıdır!</span>`;
+      btnMint.disabled = true;
+    } else if (sum > targetN) {
+      preview.innerHTML = `<span style="color:var(--red);">${a} + ${b} = ${sum} > Hedef (${targetN}) — Hedefi aşamazsınız!</span>`;
+      btnMint.disabled = true;
+    } else {
+      preview.innerHTML = `Yeni banknot: <strong>${a} + ${b} = ${sum}</strong> ${a === b ? "(Katlama)" : "(Katlamasız)"}`;
+      btnMint.disabled = roundOverForPlayer;
+    }
+  }
+
+  document.getElementById("btnUndo").disabled = (chain.length <= 1 || roundOverForPlayer);
+  document.getElementById("btnChallenge").disabled = roundOverForPlayer;
+  document.getElementById("btnChallenge").textContent =
+    numPlayers === 2 ? `🚨 ${activePlayer === 0 ? "2." : "1."} Oyuncu: Kutu İtirazı!` : "🚨 Kutu İtirazı Kontrolü";
+}
+
+function toggleSelect(idx) {
+  if (roundOverForPlayer) return;
+  if (selected.length < 2) {
+    selected.push(idx);
+  } else {
+    selected = [idx];
+  }
+  renderPlayArea();
+}
+
+function clearSelection() {
+  selected = [];
+  renderPlayArea();
+}
+
+function showFeedback(text, cls) {
+  const fb = document.getElementById("feedbackBox");
+  fb.textContent = text;
+  fb.className = "msg-toast " + cls;
+}
+
+function mintBanknote() {
+  if (selected.length !== 2 || roundOverForPlayer) return;
+  const a = chain[selected[0]];
+  const b = chain[selected[1]];
+  const sum = a + b;
+  const B1 = chain[chain.length - 1];
+  if (sum <= B1 || sum > targetN) return;
+
+  chain.push(sum);
+  selected = [];
+  document.getElementById("challengePanel").classList.add("hidden");
+
+  const used = chain.length - 1;
+  const budget = bids[activePlayer];
+
+  if (sum === targetN) {
+    finishPlayerTurn("success", `Tebrikler! ${used} hamlede ${targetN} banknotu basıldı!`);
+    return;
+  }
+
+  if (used >= budget) {
+    finishPlayerTurn("failed", `Hamle bütçesi (${budget}) doldu ancak hedef ${targetN} banknotuna ulaşılamadı.`);
+    return;
+  }
+
+  showFeedback(`${a} + ${b} = ${sum} banknotu basıldı! Kalan hamle: ${budget - used}.`, "msg-ok");
+  renderPlayArea();
+}
+
+function undoLast() {
+  if (chain.length <= 1 || roundOverForPlayer) return;
+  chain.pop();
+  selected = [];
+  document.getElementById("challengePanel").classList.add("hidden");
+  renderPlayArea();
+}
+
+function triggerChallenge() {
+  if (roundOverForPlayer) return;
+  const used = chain.length - 1;
+  const h = bids[activePlayer] - used;
+  const res = evaluateChallenge(chain, h, targetN);
+  const panel = document.getElementById("challengePanel");
+  panel.classList.remove("hidden", "ok");
+
+  // Visual slots for P vs K
+  let boxesHtml = "";
+  if (res.coins && res.coins.length > 0 && res.K > 0) {
+    const slots = [];
+    for (let i = 0; i < Math.max(res.K, res.coins.length); i++) {
+      if (i < res.coins.length) {
+        const isOverflow = i >= res.K;
+        slots.push(`<span class="kutu-slot ${isOverflow ? "overflow" : ""}">${res.coins[i]}</span>`);
+      } else {
+        slots.push(`<span class="kutu-slot empty">Boş</span>`);
+      }
+    }
+    boxesHtml = `
+      <div style="font-size:0.8rem; font-weight:700; margin-top:8px; color:#334155;">
+        Görsel Kutu Çerçevesi (Kapasite K = ${res.K}, Gereken Banknot P = ${res.P}):
+      </div>
+      <div class="kutu-frame">${slots.join("")}</div>
+    `;
+  }
+
+  if (res.valid) {
+    if (numPlayers === 2) {
+      const challenger = activePlayer === 0 ? 1 : 0;
+      scores[challenger] += 8;
+      renderScoreboard();
+      panel.innerHTML = `
+        <div style="font-weight:800; color:var(--red); font-size:0.96rem;">✓ İTİRAZ HAKLI! (${res.stage})</div>
+        <div style="font-size:0.86rem; margin-top:4px;">${res.reason}</div>
+        ${boxesHtml}
+        <div style="margin-top:8px; font-weight:700; color:var(--emerald);">${challenger + 1}. Oyuncu +8 Kutu İtirazı puanı kazandı!</div>
+      `;
+      finishPlayerTurn("pruned", `${challenger + 1}. Oyuncu Kutu İtirazı ile dalı kapattı (+8 puan).`, true);
+    } else {
+      scores[0] += 8;
+      renderScoreboard();
+      panel.innerHTML = `
+        <div style="font-weight:800; color:var(--red); font-size:0.96rem;">✓ ÇIKMAZ YAKALANDI! (${res.stage})</div>
+        <div style="font-size:0.86rem; margin-top:4px;">${res.reason}</div>
+        ${boxesHtml}
+        <div style="margin-top:8px; font-weight:700; color:var(--emerald);">Kendi dalındaki çıkmazı erken yakaladın (+8 Budama Bonusu)!</div>
+      `;
+      finishPlayerTurn("pruned", "Kutu İtirazı ile çıkmaz dal erken yakalandı (+8 puan).", true);
+    }
+  } else {
+    panel.classList.add("ok");
+    if (numPlayers === 2) {
+      const challenger = activePlayer === 0 ? 1 : 0;
+      scores[challenger] -= 3;
+      renderScoreboard();
+      panel.innerHTML = `
+        <div style="font-weight:800; color:var(--emerald); font-size:0.96rem;">✕ İTİRAZ HAKSIZ! (${res.stage})</div>
+        <div style="font-size:0.86rem; margin-top:4px;">${res.reason}</div>
+        ${boxesHtml}
+        <div style="margin-top:8px; font-weight:700; color:var(--red);">${challenger + 1}. Oyuncu −3 puan ceza aldı; oyun devam ediyor!</div>
+      `;
+    } else {
+      scores[0] -= 3;
+      renderScoreboard();
+      panel.innerHTML = `
+        <div style="font-weight:800; color:var(--emerald); font-size:0.96rem;">✕ BU DAL HENÜZ ELENEMEZ! (${res.stage})</div>
+        <div style="font-size:0.86rem; margin-top:4px;">${res.reason}</div>
+        ${boxesHtml}
+        <div style="margin-top:8px; font-weight:700; color:var(--red);">Haksız itiraz (−3 puan); banknot basmaya devam edebilirsin!</div>
+      `;
+    }
+  }
+}
+
+function finishPlayerTurn(status, message, keepChallengeOpen = false) {
+  roundOverForPlayer = true;
+  const opt = findOptimalChain(targetN);
+  const optLen = opt ? opt.length - 1 : null;
+  const used = chain.length - 1;
+  let pts = 0;
+  let detail = message;
+
+  if (status === "success") {
+    pts += 10;
+    if (optLen !== null && used === optLen) {
+      pts += 5;
+      detail += " (+10 hedef + 5 en kısa uzunluk bonusu!)";
+    } else {
+      detail += " (+10 hedef puanı)";
+    }
+    scores[activePlayer] += pts;
+    renderScoreboard();
+  }
+
+  roundResults[activePlayer] = {
+    status,
+    moves: used,
+    bid: bids[activePlayer],
+    chain: chain.slice(),
+    points: pts,
+    detail
+  };
+
+  showFeedback(detail, status === "success" ? "msg-ok" : "msg-warn");
+  renderPlayArea();
+
+  // Next player or round summary
+  if (numPlayers === 2 && activePlayer === 0) {
+    const fb = document.getElementById("feedbackBox");
+    fb.innerHTML = `${detail} <button class="btn btn-primary" style="margin-left:10px; padding:4px 10px;" onclick="initPlayerTurn(1)">2. Oyuncuya Geç ▶</button>`;
+  } else {
+    showRoundSummary(opt);
+  }
+}
+
+function showRoundSummary(opt) {
+  // 2-player fewer moves bonus
+  let bonusNote = "";
+  if (numPlayers === 2 && roundResults[0].status === "success" && roundResults[1].status === "success") {
+    if (roundResults[0].moves < roundResults[1].moves) {
+      scores[0] += 5;
+      bonusNote = "1. Oyuncu daha az banknotla ulaştığı için +5 rekabet bonusu aldı!";
+    } else if (roundResults[1].moves < roundResults[0].moves) {
+      scores[1] += 5;
+      bonusNote = "2. Oyuncu daha az banknotla ulaştığı için +5 rekabet bonusu aldı!";
+    } else {
+      bonusNote = "İki oyuncu da aynı hamle sayısında hedefe ulaştı (berabere).";
+    }
+    renderScoreboard();
+  }
+
+  const rows = (numPlayers === 2 ? [0, 1] : [0]).map(i => {
+    const r = roundResults[i];
+    const lbl = numPlayers === 2 ? `${i + 1}. Oyuncu` : "Oyuncu";
+    return `<li><strong>${lbl}</strong> (Tahmin: ${r.bid}): ${r.chain.join(" → ")} — <em>${r.detail}</em></li>`;
+  }).join("");
+
+  const optHtml = opt
+    ? `<div style="margin-top:8px; padding:8px 10px; background:#fff; border-radius:8px; border:1px solid #a7f3d0;">
+         <strong>Hedef ${targetN} için gerçek en kısa uzunluk: ${opt.length - 1} hamle</strong><br>
+         Örnek en kısa zincir: <code>${opt.join(" → ")}</code>
+       </div>`
+    : "";
+
+  document.getElementById("summaryBox").innerHTML = `
+    <div style="font-size:1.05rem; font-weight:800; color:#065f46; margin-bottom:6px;">Tur Özeti (Hedef: ${targetN})</div>
+    <ul style="margin:6px 0 8px 18px; padding:0; font-size:0.88rem;">${rows}</ul>
+    ${bonusNote ? `<div style="font-weight:700; color:var(--primary); font-size:0.88rem;">${bonusNote}</div>` : ""}
+    ${optHtml}
+  `;
+  document.getElementById("summaryCard").classList.remove("hidden");
+}
+
+function backToSetup() {
+  document.getElementById("playCard").classList.add("hidden");
+  document.getElementById("summaryCard").classList.add("hidden");
+  document.getElementById("setupCard").classList.remove("hidden");
+  renderBidInputs();
+}
+
+renderScoreboard();
+renderBidInputs();
+</script>
+</body>
+</html>
