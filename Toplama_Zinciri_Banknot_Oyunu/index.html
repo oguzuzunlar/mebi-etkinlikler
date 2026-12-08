@@ -515,7 +515,6 @@
       <div class="card-kicker">ADIM 3 · BÜTÇE TAAHHÜDÜ</div>
       <h2 id="bidTitle">Hedef 15 için Kaç Banknot Basarsın?</h2>
       <p>Çok yüksek söylersen güvenli oynarsın ama rekabeti kaybedersin; çok düşük söylersen enerji yetmez!</p>
-      <div class="hint-pill" id="bidHint"></div>
     </div>
 
     <div class="bid-focus-grid" id="bidFocusGrid"></div>
@@ -615,13 +614,13 @@
 
 <script>
 const LEVELS = [
-  { n: 15, tag: "LVL 1", hint: "Tuzak: 6 → En kısa: 5" },
-  { n: 23, tag: "LVL 2", hint: "İkili yol 7 → En kısa: 6" },
-  { n: 31, tag: "LVL 3", hint: "Ortak ara parça: 15" },
-  { n: 47, tag: "LVL 4", hint: "İki kademeli budama" },
-  { n: 63, tag: "LVL 5", hint: "Fibonacci tuzağı!" },
-  { n: 91, tag: "LVL 6", hint: "Tek hedef kutu itirazı" },
-  { n: 95, tag: "BOSS", hint: "6B₁ − 1 sonsuz ailesi" }
+  { n: 15, tag: "LVL 1", hint: "Başlangıç Kasası" },
+  { n: 23, tag: "LVL 2", hint: "İkili Tuzak" },
+  { n: 31, tag: "LVL 3", hint: "Ortak Ara Parça" },
+  { n: 47, tag: "LVL 4", hint: "İki Kademeli" },
+  { n: 63, tag: "LVL 5", hint: "Fibonacci Kasası" },
+  { n: 91, tag: "LVL 6", hint: "Tek Hedef Kasası" },
+  { n: 95, tag: "BOSS", hint: "Sonsuz Aile Boss" }
 ];
 const FIB = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144];
 const OPT_CACHE = {};
@@ -885,11 +884,9 @@ function setCustomTarget() {
 }
 
 function renderBidCard() {
-  const minLog = Math.ceil(Math.log2(targetN));
-  bids[0] = Math.max(minLog, minLog + 1);
-  bids[1] = Math.max(minLog, minLog + 1);
+  bids[0] = 1;
+  bids[1] = 1;
   document.getElementById("bidTitle").textContent = `Hedef ${targetN} için Kaç Yeni Banknot Basarsın?`;
-  document.getElementById("bidHint").innerHTML = `İpucu: 2<sup>${minLog}</sup> = ${Math.pow(2, minLog)} ≥ ${targetN} olduğu için en az <strong>${minLog} hamle</strong> gerekir.`;
 
   const players = gameMode === "duel" ? [0, 1] : [0];
   document.getElementById("bidFocusGrid").innerHTML = players.map(i => `
@@ -909,8 +906,7 @@ function renderBidCard() {
 
 function adjBid(pIdx, delta) {
   SFX.click();
-  const minLog = Math.ceil(Math.log2(targetN));
-  bids[pIdx] = Math.max(minLog, Math.min(minLog + 7, bids[pIdx] + delta));
+  bids[pIdx] = Math.max(1, Math.min(20, bids[pIdx] + delta));
   document.getElementById("bidNum_" + pIdx).textContent = bids[pIdx];
 }
 
