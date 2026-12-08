@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Önerme 4 İspat Atölyesi — Katlamasız Devamda Fibonacci Sınırı</title>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --soft: #f1f5f9;
+    --border: #cbd5e1;
+    --text: #0f172a;
+    --muted: #475569;
+    --navy: #1e3a5f;
+    --blue: #1d4ed8;
+    --blue-bg: #eff6ff;
+    --red: #b91c1c;
+    --red-bg: #fef2f2;
+    --green: #15803d;
+    --green-bg: #dcfce7;
+    --amber: #b45309;
+    --amber-bg: #fef3c7;
+    --purple: #6d28d9;
+    --purple-bg: #f5f3ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  header {
+    background: var(--navy);
+    color: #fff;
+    padding: 18px 20px;
+    border-bottom: 4px solid #10b981;
+  }
+  .head-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  header h1 { margin: 0; font-size: 1.3rem; }
+  header p { margin: 4px 0 0; font-size: 0.9rem; color: #cbd5e1; }
+  .theorem-pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.3);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-family: "Cambria Math", Georgia, serif;
+    font-size: 1.06rem;
+    font-weight: 700;
+    color: #d1fae5;
+  }
+
+  .progress-bar-wrap {
+    background: #0f2540;
+    padding: 8px 20px;
+  }
+  .progress-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #e2e8f0;
+    font-size: 0.85rem;
+  }
+  .progress-track {
+    flex: 1;
+    height: 8px;
+    background: rgba(255,255,255,0.18);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #34d399, #38bdf8);
+    transition: width 0.3s ease;
+  }
+
+  .stepper {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    padding: 10px 16px;
+  }
+  .stepper-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .step-tab {
+    padding: 6px 11px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--soft);
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .step-tab:hover { border-color: var(--blue); color: var(--blue); }
+  .step-tab.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  .step-tab.solved {
+    background: var(--green-bg);
+    border-color: #86efac;
+    color: var(--green);
+  }
+  .step-tab.solved.active {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+  .step-tab.revealed {
+    background: var(--amber-bg);
+    border-color: #fcd34d;
+    color: var(--amber);
+  }
+  .step-tab.revealed.active {
+    background: var(--amber);
+    border-color: var(--amber);
+    color: #fff;
+  }
+
+  main {
+    max-width: 1100px;
+    margin: 22px auto 64px;
+    padding: 0 18px;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+    box-shadow: 0 4px 16px rgba(15,23,42,0.05);
+  }
+  .step-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--soft);
+  }
+  .step-badge {
+    display: inline-block;
+    background: var(--blue-bg);
+    color: var(--blue);
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .card h2 { margin: 0; font-size: 1.22rem; color: var(--navy); }
+  .lead { color: var(--muted); font-size: 0.94rem; margin: 6px 0 0; }
+
+  .attempts-box {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 5px;
+    background: var(--soft);
+    border: 1px solid var(--border);
+    padding: 8px 12px;
+    border-radius: 10px;
+    min-width: 175px;
+  }
+  .attempts-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .attempts-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .attempt-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #10b981;
+    border: 2px solid #059669;
+    transition: all 0.2s;
+  }
+  .attempt-dot.used {
+    background: #fecaca;
+    border-color: #ef4444;
+  }
+
+  .visual-box {
+    background: #f8fafc;
+    border: 1px dashed #94a3b8;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .visual-title {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .boxes-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: flex-end;
+  }
+  .box-col {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    text-align: center;
+    min-width: 120px;
+  }
+  .box-col-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .cube-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    justify-content: center;
+    margin: 6px 0;
+  }
+  .cube {
+    width: 24px;
+    height: 24px;
+    border-radius: 5px;
+    background: #dbeafe;
+    border: 2px solid #2563eb;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: #1e40af;
+  }
+  .cube.green {
+    background: #dcfce7;
+    border-color: #16a34a;
+    color: #166534;
+  }
+  .cube.amber {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #92400e;
+  }
+  .cube.red {
+    background: #fee2e2;
+    border-color: #dc2626;
+    color: #991b1b;
+  }
+  .box-cap {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .proof-area {
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 18px 20px;
+    font-size: 1.03rem;
+    line-height: 2.05;
+  }
+  .proof-line {
+    margin: 6px 0;
+  }
+  .math {
+    font-family: "Cambria Math", Georgia, serif;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  .blank-input {
+    display: inline-block;
+    font-family: "Cambria Math", "Segoe UI", Georgia, serif;
+    font-size: 0.98rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    margin: 0 3px;
+    border: 2px solid #94a3b8;
+    border-radius: 8px;
+    background: #f8fafc;
+    color: var(--navy);
+    text-align: center;
+    outline: none;
+    transition: all 0.15s;
+    vertical-align: middle;
+  }
+  .blank-input:focus {
+    border-color: var(--blue);
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(29,78,216,0.16);
+  }
+  .blank-input.correct {
+    border-color: var(--green);
+    background: var(--green-bg);
+    color: var(--green);
+  }
+  .blank-input.wrong {
+    border-color: var(--red);
+    background: var(--red-bg);
+    color: var(--red);
+  }
+  .blank-input.revealed {
+    border-color: var(--amber);
+    background: var(--amber-bg);
+    color: var(--amber);
+  }
+
+  .palette-wrap {
+    margin-top: 14px;
+    background: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .palette-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .palette-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .chip-btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: var(--navy);
+    border-radius: 8px;
+    padding: 5px 11px;
+    font-family: "Cambria Math", "Segoe UI", sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .chip-btn:hover {
+    border-color: var(--blue);
+    background: var(--blue-bg);
+    color: var(--blue);
+    transform: translateY(-1px);
+  }
+
+  .actions-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .btn {
+    border: none;
+    border-radius: 10px;
+    padding: 10px 18px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--blue);
+    color: #fff;
+  }
+  .btn-primary:hover:not(:disabled) { background: #1e40af; }
+  .btn-secondary {
+    background: var(--soft);
+    color: var(--navy);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover:not(:disabled) { background: #e2e8f0; }
+  .btn-success {
+    background: var(--green);
+    color: #fff;
+  }
+  .btn-success:hover:not(:disabled) { background: #166534; }
+  .btn-danger-soft {
+    background: #fff;
+    color: var(--red);
+    border: 1px solid #fecaca;
+  }
+  .btn-danger-soft:hover:not(:disabled) { background: var(--red-bg); }
+
+  .feedback-box {
+    margin-top: 16px;
+    padding: 13px 16px;
+    border-radius: 10px;
+    font-size: 0.94rem;
+    display: none;
+  }
+  .feedback-box.show { display: block; animation: fadeIn 0.2s ease; }
+  .feedback-box.ok {
+    background: var(--green-bg);
+    border-left: 5px solid var(--green);
+    color: #14532d;
+  }
+  .feedback-box.err {
+    background: var(--red-bg);
+    border-left: 5px solid var(--red);
+    color: #7f1d1d;
+  }
+  .feedback-box.warn {
+    background: var(--amber-bg);
+    border-left: 5px solid var(--amber);
+    color: #78350f;
+  }
+
+  .hints-log {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hint-item {
+    background: var(--amber-bg);
+    border: 1px solid #fde68a;
+    border-left: 4px solid var(--amber);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    color: #78350f;
+    animation: fadeIn 0.2s ease;
+  }
+  .hint-item strong { color: #92400e; }
+
+  .solution-card {
+    margin-top: 14px;
+    background: var(--purple-bg);
+    border: 1px solid #ddd6fe;
+    border-left: 5px solid var(--purple);
+    border-radius: 10px;
+    padding: 14px 16px;
+    color: #3b0764;
+    font-size: 0.93rem;
+    display: none;
+  }
+  .solution-card.show { display: block; animation: fadeIn 0.2s ease; }
+
+  .summary-card {
+    background: #ecfdf5;
+    border: 2px solid #34d399;
+    border-radius: 14px;
+    padding: 20px 22px;
+    margin-top: 18px;
+    display: none;
+  }
+  .summary-card.show { display: block; }
+  .summary-card h3 { margin: 0 0 10px; color: #065f46; }
+  .proof-summary-list {
+    margin: 0;
+    padding-left: 20px;
+    color: #064e3b;
+  }
+  .proof-summary-list li { margin-bottom: 6px; }
+
+  .footer-note {
+    text-align: center;
+    font-size: 0.83rem;
+    color: var(--muted);
+    margin-top: 24px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @media (max-width: 680px) {
+    .attempts-box { align-items: flex-start; width: 100%; }
+    .proof-area { font-size: 0.96rem; padding: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div>
+      <h1>Önerme 4 İspat Atölyesi — Katlamasız Devamda Fibonacci Sınırı</h1>
+      <p>12 Adımlı Etkileşimli Boşluk Doldurma İspatı • Her Adımda 5 Deneme Hakkı ve Kademeli İpucu</p>
+    </div>
+    <div class="theorem-pill">P(Z, n) ≤ F<sub>h+2</sub></div>
+  </div>
+</header>
+
+<div class="progress-bar-wrap">
+  <div class="progress-inner">
+    <span id="progressText">Tamamlanan: 0 / 12 adım</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <button class="btn btn-secondary" style="padding:4px 10px;font-size:0.78rem;" onclick="resetAll()">Tümünü Sıfırla</button>
+  </div>
+</div>
+
+<nav class="stepper">
+  <div class="stepper-inner" id="stepperTabs"></div>
+</nav>
+
+<main>
+  <section class="card" id="stepCard"></section>
+
+  <section class="summary-card" id="finalSummary">
+    <h3>Tebrikler! Önerme 4'ün 12 Adımlı İspatını Tamamladın</h3>
+    <p style="margin:0 0 10px;color:#047857;">Jüri önünde tek nefeste savunabileceğin eksiksiz ispat özeti:</p>
+    <ol class="proof-summary-list">
+      <li><strong>İddia:</strong> <span class="math">Z</span> zincirinden katlamasız olarak <span class="math">h</span> hamlede (veya daha azında) üretilen her <span class="math">n</span> terimi için <span class="math">P(Z, n) ≤ F<sub>h+2</sub></span> sağlanır.</li>
+      <li><strong>Taban Adımları:</strong> <span class="math">h = 0</span> için <span class="math">n ∈ Z ⇒ P(Z, n) = 1 = F<sub>2</sub></span>; <span class="math">h = 1</span> için <span class="math">n = x + y (x, y ∈ Z) ⇒ P(Z, n) ≤ 1 + 1 = 2 = F<sub>3</sub></span>.</li>
+      <li><strong>Güçlü Tümevarım Varsayımı:</strong> <span class="math">0, 1, ..., k</span> hamlelerinin tamamında üretilen her terim için <span class="math">P(Z, m) ≤ F<sub>t+2</sub></span> doğru olsun.</li>
+      <li><strong>Tümevarım Adımı (<span class="math">k + 1</span>):</strong> <span class="math">n = x + y</span> teriminde katlama yasak olduğundan <span class="math">x</span> ve <span class="math">y</span>'nin ikisi birden <span class="math">k.</span> hamleden gelemez. Biri en geç <span class="math">k.</span>, diğeri en geç <span class="math">(k−1).</span> hamledendir. Fibonacci dizisi artan olduğu için <span class="math">P(Z, x) ≤ F<sub>k+2</sub></span> ve <span class="math">P(Z, y) ≤ F<sub>k+1</sub></span>.</li>
+      <li><strong>Alt-Toplanırlık ve Kapanış:</strong> <span class="math">P(Z, n) = P(Z, x + y) ≤ P(Z, x) + P(Z, y) ≤ F<sub>k+2</sub> + F<sub>k+1</sub> = F<sub>k+3</sub> = F<sub>(k+1)+2</sub></span>.</li>
+    </ol>
+  </section>
+
+  <div class="footer-note">
+    Toplama Zincirlerinde En Az Parça Sayısıyla Dal Budama — TÜBİTAK 2204-A Matematik İspat Çalışma Atölyesi
+  </div>
+</main>
+
+<script>
+const MAX_ATTEMPTS = 5;
+const STORAGE_KEY = "onerme4_ispat_atolyesi_v1";
+
+function norm(str) {
+  return String(str || "")
+    .trim()
+    .toLocaleLowerCase("tr-TR")
+    .replace(/<=/g, "≤")
+    .replace(/>=/g, "≥")
+    .replace(/−/g, "-")
+    .replace(/–/g, "-")
+    .replace(/\s+/g, " ");
+}
+
+function normMath(str) {
+  return norm(str)
+    .replace(/\s+/g, "")
+    .replace(/[{}()]/g, "")
+    .replace(/_/g, "");
+}
+
+function matchList(accepted, useMath = true) {
+  return (val) => {
+    const v = useMath ? normMath(val) : norm(val);
+    return accepted.some(a => (useMath ? normMath(a) : norm(a)) === v);
+  };
+}
+
+const STEPS = [
+  {
+    id: 1,
+    shortTitle: "1. İddia & Yön",
+    title: "Adım 1: İddiayı ve Eşitsizlik Yönünü Doğru Kurma",
+    lead: "İspatta yapılan en yaygın hata eşitsizliğin yönünü ters (≥) yazmaktır. Önerme 4 bir ÜST SINIR verir.",
+    visual: `
+      <div class="visual-title">Neden ≥ Değil, ≤ Olmalı?</div>
+      <div style="font-size:0.9rem;color:#334155;">
+        Örnek: <span class="math">Z = (1, 2, 4)</span> olsun. Katlamasız 2 hamlede <span class="math">1 + 2 = 3</span> ve <span class="math">2 + 3 = 5</span> üretilir.
+        Ancak <span class="math">5 = 4 + 1</span> olduğundan <strong>en az parça sayısı</strong> <span class="math">P(Z, 5) = 2</span>'dir.
+        Yani 2 hamlede üretilen bir terim için <span class="math">P(Z, n) ≥ 3</span> <strong>yanlıştır</strong>; doğrusu <span class="math">P(Z, n) ≤ 3</span>'tür.
+      </div>
+    `,
+    palette: ["≤", "≥", ">", "<", "F_{h+2}", "F_h", "2^h"],
+    template: `
+      <div class="proof-line">
+        <strong>Önerme 4 (İddia):</strong> <span class="math">Z</span> kısmi zincirinden <em>katlamasız</em> olarak <span class="math">h</span> hamlede (veya daha azında) üretilen her <span class="math">n</span> terimi için
+      </div>
+      <div class="proof-line" style="padding-left:14px;">
+        <span class="math">P(Z, n)</span> {0} {1}
+      </div>
+      <div class="proof-line">
+        eşitsizliği sağlanır. Bu nedenle arama sırasında <span class="math">P(Z, n)</span> {2} <span class="math">F<sub>h+2</sub></span> olduğu anda, bu dalın <span class="math">h</span> hamlede hedefe ulaşamayacağı kesinleşir ve dal budanır.
+      </div>
+    `,
+    blanks: [
+      { width: 64, placeholder: "?", display: "≤", check: matchList(["≤", "<="], true) },
+      { width: 100, placeholder: "F_...", display: "F_{h+2}", check: matchList(["F_{h+2}", "F_h+2", "F(h+2)", "Fh+2"], true) },
+      { width: 64, placeholder: "?", display: ">", check: matchList([">"], true) }
+    ],
+    hints: [
+      "İpucu 1: P(Z, n) 'en az parça sayısı'dır. Kutu sayısı en fazla kapasite kadar olabilir; yani üstten sınırlıdır.",
+      "İpucu 2: Üst sınır demek 'küçük veya eşit' (≤) demektir. İkinci boşlukta Fibonacci sayısının indisi h değil, 2 kaydırılmış hâlidir.",
+      "İpucu 3: h = 0 için 1, h = 1 için 2, h = 2 için 3 çıktığından üst sınır F_{h+2} olur. Budama ise bu sınır aşıldığında gerçekleşir.",
+      "İpucu 4: 1. boşluk ≤, 2. boşluk F_{h+2}. Üçüncü boşlukta 'sınır aşılırsa' anlamını veren kesin eşitsizlik sembolünü yaz (>).",
+      "İpucu 5 (Son İpucu): Sırasıyla boşluklar: ≤ , F_{h+2} , > olmalıdır."
+    ],
+    explanation: "Önerme 4, katlamasız h hamlede üretilen her terimin P(Z, n) ≤ F_{h+2} sağladığını söyler. Tersi gerçekleştiğinde (P(Z, n) > F_{h+2}) hedefe ulaşmak imkânsızdır ve dal budanır."
+  },
+  {
+    id: 2,
+    shortTitle: "2. Fibonacci İndisi",
+    title: "Adım 2: Fibonacci Başlangıç Değerleri ve +2 İndis Kayması",
+    lead: "Fibonacci dizisinde F₁ = 1, F₂ = 1, F₃ = 2, F₄ = 3, F₅ = 5, ... olarak tanımlanır. Hamle sayısı h ile kutu kapasitesini eşleştirelim.",
+    visual: `
+      <div class="visual-title">Hamlelere Göre Kutu Kapasitesi Görseli</div>
+      <div class="boxes-row">
+        <div class="box-col">
+          <div class="box-col-title">h = 0 (Z'deki terim)</div>
+          <div class="cube-stack"><span class="cube green">Z</span></div>
+          <div class="box-cap">K = F₂ = ?</div>
+        </div>
+        <div class="box-col">
+          <div class="box-col-title">h = 1 (1. hamle)</div>
+          <div class="cube-stack"><span class="cube">Z</span><span class="cube">Z</span></div>
+          <div class="box-cap">K = F₃ = ?</div>
+        </div>
+        <div class="box-col">
+          <div class="box-col-title">h = 2 (2. hamle)</div>
+          <div class="cube-stack"><span class="cube">Z</span><span class="cube">Z</span><span class="cube amber">Z</span></div>
+          <div class="box-cap">K = F₄ = ?</div>
+        </div>
+      </div>
+    `,
+    palette: ["1", "2", "3", "4", "5", "8"],
+    template: `
+      <div class="proof-line">
+        • <span class="math">h = 0</span> hamlede (<span class="math">Z</span>'nin kendi elemanları) en fazla <span class="math">F<sub>0+2</sub> = F<sub>2</sub> =</span> {0} kutu gerekir.
+      </div>
+      <div class="proof-line">
+        • <span class="math">h = 1</span> hamlede iki <span class="math">Z</span> elemanı toplanır; en fazla <span class="math">F<sub>1+2</sub> = F<sub>3</sub> =</span> {1} kutu gerekir.
+      </div>
+      <div class="proof-line">
+        • <span class="math">h = 2</span> hamlede (katlama yasakken) en fazla <span class="math">F<sub>2+2</sub> = F<sub>4</sub> =</span> {2} kutu gerekir.
+      </div>
+    `,
+    blanks: [
+      { width: 64, placeholder: "?", display: "1", check: matchList(["1"], true) },
+      { width: 64, placeholder: "?", display: "2", check: matchList(["2"], true) },
+      { width: 64, placeholder: "?", display: "3", check: matchList(["3"], true) }
+    ],
+    hints: [
+      "İpucu 1: Yukarıdaki kutu görsellerinde her sütundaki kareleri sayman bile doğru cevabı verir.",
+      "İpucu 2: F₁ = 1, F₂ = 1'dir. Sonraki her terim önceki iki terimin toplamıdır.",
+      "İpucu 3: F₂ = 1, F₃ = 1 + 1 = 2, F₄ = 2 + 1 = 3 olur.",
+      "İpucu 4: 0 hamlede 1 kutu, 1 hamlede 2 kutu, 2 hamlede 3 kutu (katlama olmadığı için 4 değil!).",
+      "İpucu 5 (Son İpucu): Sırasıyla 1 , 2 , 3 yazmalısın."
+    ],
+    explanation: "Z'deki elemanlar 1 kutu (F₂ = 1), 1. hamle en fazla 2 kutu (F₃ = 2) ve katlamasız 2. hamle en fazla 3 kutu (F₄ = 3) tuttuğu için genel formülde indis h + 2 olarak kayar."
+  },
+  {
+    id: 3,
+    shortTitle: "3. Taban: h = 0",
+    title: "Adım 3: Taban Adımı 1 — h = 0 (Z'nin Kendi Elemanları)",
+    lead: "h = 0 durumunu açıkça yazmak zorunludur; çünkü sonraki hamlelerde Z'nin içinden bir terim doğrudan toplanabilir.",
+    visual: `
+      <div class="visual-title">0. Hamle = Başlangıç Zinciri Z</div>
+      <div style="font-size:0.9rem;color:#334155;">
+        Eğer <span class="math">n ∈ Z</span> ise, <span class="math">n</span> sayısını ödemek için hiçbir toplama yapmaya gerek yoktur; tek bir <span class="math">Z</span> parçası yeterlidir.
+      </div>
+    `,
+    palette: ["1", "0", "2", "F_2", "F_1", "≤", "≥"],
+    template: `
+      <div class="proof-line">
+        <strong>Taban Adımı (<span class="math">h = 0</span>):</strong> <span class="math">0</span> hamlede elde edilen her terim zaten <span class="math">Z</span>'nin kendi elemanıdır (<span class="math">n ∈ Z</span>).
+      </div>
+      <div class="proof-line">
+        Bu nedenle tek parçayla ödenir: <span class="math">P(Z, n) =</span> {0}.
+      </div>
+      <div class="proof-line">
+        Diğer yandan <span class="math">h = 0</span> için Fibonacci üst sınırı <span class="math">F<sub>0+2</sub> =</span> {1} <span class="math">= 1</span>'dir.
+        <span class="math">1</span> {2} <span class="math">1</span> sağlandığından <span class="math">h = 0</span> için iddia doğrudur.
+      </div>
+    `,
+    blanks: [
+      { width: 64, placeholder: "?", display: "1", check: matchList(["1"], true) },
+      { width: 76, placeholder: "F_?", display: "F_2", check: matchList(["F_2", "F_{2}", "F2", "F(2)"], true) },
+      { width: 64, placeholder: "?", display: "≤", check: matchList(["≤", "<="], true) }
+    ],
+    hints: [
+      "İpucu 1: Z'nin içinde zaten bulunan bir sayı kaç tane Z parçasıyla ödenir? (0 değil, kendisi 1 parçadır!)",
+      "İpucu 2: F_{0+2} ifadesinde 0 + 2 = 2 olduğu için ikinci boşluk F_2 olur.",
+      "İpucu 3: Üçüncü boşlukta 1 ile 1 arasındaki eşitsizlik, Önerme 4'ün yönü olan ≤ olmalıdır.",
+      "İpucu 4: 1. boşluk 1, 2. boşluk F_2, 3. boşluk ≤.",
+      "İpucu 5 (Son İpucu): Sırasıyla 1 , F_2 , ≤ yazarak adımı tamamla."
+    ],
+    explanation: "h = 0 tabanını yazmazsak, sonraki hamlelerde Z'nin kendi elemanlarından biri seçildiğinde tümevarım varsayımı o terimi kapsamazdı. P(Z, n) = 1 ≤ F₂ = 1 bu boşluğu kapatır."
+  },
+  {
+    id: 4,
+    shortTitle: "4. Taban: h = 1",
+    title: "Adım 4: Taban Adımı 2 — h = 1 (İlk Hamle ve Alt-Toplanırlık)",
+    lead: "1. hamlede üretilen terim için yalnızca '2 kutu çizdim' demek yetmez; P(Z, x + y) ≤ P(Z, x) + P(Z, y) alt-toplanırlık özelliğini kullanmalıyız.",
+    visual: `
+      <div class="visual-title">1. Hamlede Kutu Birleşimi</div>
+      <div class="boxes-row">
+        <div class="box-col">
+          <div class="box-col-title">x ∈ Z</div>
+          <div class="cube-stack"><span class="cube green">x</span></div>
+          <div class="box-cap">P(Z, x) = 1</div>
+        </div>
+        <div style="font-size:1.4rem;font-weight:700;padding-bottom:24px;">+</div>
+        <div class="box-col">
+          <div class="box-col-title">y ∈ Z</div>
+          <div class="cube-stack"><span class="cube green">y</span></div>
+          <div class="box-cap">P(Z, y) = 1</div>
+        </div>
+        <div style="font-size:1.4rem;font-weight:700;padding-bottom:24px;">⇒</div>
+        <div class="box-col">
+          <div class="box-col-title">n = x + y</div>
+          <div class="cube-stack"><span class="cube">x</span><span class="cube">y</span></div>
+          <div class="box-cap">P(Z, n) ≤ 2 = F₃</div>
+        </div>
+      </div>
+    `,
+    palette: ["≤", "≥", "1", "2", "3", "F_3", "F_2"],
+    template: `
+      <div class="proof-line">
+        <strong>Taban Adımı (<span class="math">h = 1</span>):</strong> 1. hamlede üretilen her terim <span class="math">n = x + y</span> biçimindedir (<span class="math">x, y ∈ Z</span>).
+      </div>
+      <div class="proof-line">
+        Alt-toplanırlık özelliğinden: <span class="math">P(Z, n) = P(Z, x + y)</span> {0} <span class="math">P(Z, x) + P(Z, y)</span>.
+      </div>
+      <div class="proof-line">
+        <span class="math">x, y ∈ Z</span> olduğundan <span class="math">P(Z, x) + P(Z, y) = 1 + 1 =</span> {1} <span class="math">=</span> {2}.
+        Böylece <span class="math">P(Z, n) ≤ F<sub>1+2</sub></span> doğrulanır.
+      </div>
+    `,
+    blanks: [
+      { width: 64, placeholder: "?", display: "≤", check: matchList(["≤", "<="], true) },
+      { width: 64, placeholder: "?", display: "2", check: matchList(["2"], true) },
+      { width: 76, placeholder: "F_?", display: "F_3", check: matchList(["F_3", "F_{3}", "F3", "F(3)"], true) }
+    ],
+    hints: [
+      "İpucu 1: İki sayıyı ayrı ayrı ödemek, toplamlarını ödemenin bir yoludur; daha az parçalı başka bir ödeme de olabilir. Bu yüzden yön ≤ olur.",
+      "İpucu 2: x ve y, Z'nin elemanları olduğu için ikisi de 1 parçadır: 1 + 1 = 2.",
+      "İpucu 3: h = 1 için Fibonacci terimi F_{1+2} = F_3'tür.",
+      "İpucu 4: 1. boşluk ≤, 2. boşluk 2, 3. boşluk F_3.",
+      "İpucu 5 (Son İpucu): Sırasıyla ≤ , 2 , F_3 yazmalısın."
+    ],
+    explanation: "Alt-toplanırlık (P(Z, x + y) ≤ P(Z, x) + P(Z, y)) sayesinde 1. hamlede üretilen her terimin en fazla 2 = F₃ parçayla ödenebileceğini cebirsel olarak kanıtladık."
+  },
+  {
+    id: 5,
+    shortTitle: "5. Somut Kontrol: h = 2",
+    title: "Adım 5: Somut Kontrol — h = 2 ve Katlama Yasağının İlk Etkisi",
+    lead: "2. hamle, genel tümevarım adımının küçük bir provasıdır. Katlama serbest olsaydı 2 + 2 = 4 olurdu; neden en fazla 3 oluyor?",
+    visual: `
+      <div class="visual-title">2. Hamlede Katlama Serbest vs Katlama Yasak</div>
+      <div class="boxes-row">
+        <div class="box-col" style="border-color:#fca5a5;">
+          <div class="box-col-title" style="color:#b91c1c;">Katlama Serbest Olsaydı (YASAK!)</div>
+          <div class="cube-stack">
+            <span class="cube red">1.h</span><span class="cube red">1.h</span>
+            <span class="cube red">1.h</span><span class="cube red">1.h</span>
+          </div>
+          <div class="box-cap">2 + 2 = 4 kutu (2²)</div>
+        </div>
+        <div class="box-col" style="border-color:#86efac;">
+          <div class="box-col-title" style="color:#15803d;">Katlama Yasakken (Önerme 4)</div>
+          <div class="cube-stack">
+            <span class="cube">1.h</span><span class="cube">1.h</span>
+            <span class="cube green">Z</span>
+          </div>
+          <div class="box-cap">2 + 1 = 3 kutu (F₄)</div>
+        </div>
+      </div>
+    `,
+    palette: ["1", "2", "Z", "3", "4", "F_4"],
+    template: `
+      <div class="proof-line">
+        2. hamlede toplanan iki terimin ikisi birden {0}. hamlede üretilen tek yeni terim olamaz (çünkü katlama yasaktır).
+      </div>
+      <div class="proof-line">
+        O hâlde biri en fazla 1. hamleden (<span class="math">P ≤ 2</span>), diğeri mecburen {1} içinden (<span class="math">P = 1</span>) seçilir.
+      </div>
+      <div class="proof-line">
+        Alt-toplanırlıktan 2. hamledeki terim için <span class="math">P(Z, n) ≤ 2 + 1 =</span> {2} <span class="math">= F<sub>4</sub></span> olur.
+      </div>
+    `,
+    blanks: [
+      { width: 64, placeholder: "?", display: "1", check: matchList(["1", "1.", "birinci"], false) },
+      { width: 76, placeholder: "?", display: "Z", check: matchList(["Z", "0", "0.", "0. hamle", "başlangıç zinciri"], false) },
+      { width: 64, placeholder: "?", display: "3", check: matchList(["3"], true) }
+    ],
+    hints: [
+      "İpucu 1: 2. hamleden hemen önceki hamle hangisidir? O hamlede yalnızca tek bir yeni terim üretilmiştir.",
+      "İpucu 2: İki toplanandan biri 1. hamledeki yeni terimse, katlama yasak olduğu için diğeri ondan önceki tek kaynak olan Z'den (0. hamleden) gelmelidir.",
+      "İpucu 3: 1. hamledeki terim en fazla 2 parça, Z'deki terim 1 parça olduğuna göre toplam en fazla 2 + 1 = 3 olur.",
+      "İpucu 4: 1. boşluk 1 (1. hamle), 2. boşluk Z, 3. boşluk 3.",
+      "İpucu 5 (Son İpucu): Sırasıyla 1 , Z , 3 yazmalısın."
+    ],
+    explanation: "Katlama yasağı, 1. hamlede üretilen terimi kendisiyle toplamamızı (2 + 2 = 4) engeller. İkinci toplanan mecburen Z'den geldiği için üst sınır 2 + 1 = 3 = F₄ olarak kalır."
+  },
+  {
+    id: 6,
+    shortTitle: "6. Güçlü Varsayım",
+    title: "Adım 6: Güçlü Tümevarım Varsayımı (Neden Sadece k Yetmez?)",
+    lead: "Sadece 'k hamle için doğru olsun' dersen, (k+1). adımda (k−1). hamleyi veya daha eski hamleleri kullanamazsın!",
+    visual: `
+      <div class="visual-title">Zayıf Varsayım vs Güçlü Varsayım</div>
+      <div style="font-size:0.9rem;color:#334155;">
+        • <strong>Eksik (Zayıf):</strong> Yalnızca <span class="math">k.</span> hamle için doğru olsun. <em>(Peki <span class="math">(k−1).</span> hamleden veya <span class="math">2.</span> hamleden gelen terime nasıl sınır yazacaksın?)</em><br/>
+        • <strong>Tam (Güçlü):</strong> <span class="math">0, 1, 2, ..., k</span> hamlelerinin <strong>tamamı</strong> için doğru olsun!
+      </div>
+    `,
+    palette: ["0", "1", "k", "k-1", "F_{t+2}", "F_{k+2}"],
+    template: `
+      <div class="proof-line">
+        <strong>Güçlü Tümevarım Varsayımı:</strong> {0} ile {1} arasındaki <em>tüm</em> <span class="math">t</span> hamle sayıları için (<span class="math">0 ≤ t ≤ k</span>),
+      </div>
+      <div class="proof-line">
+        <span class="math">t</span> hamlede üretilen her <span class="math">m</span> terimi için <span class="math">P(Z, m) ≤</span> {2} eşitsizliğinin doğru olduğunu varsayalım.
+      </div>
+      <div class="proof-line">
+        Bu sayede <span class="math">(k+1).</span> hamlede hem <span class="math">k.</span> hamleden hem de {3} (veya daha erken) hamlelerden gelen terimler için üst sınır yazabiliriz.
+      </div>
+    `,
+    blanks: [
+      { width: 60, placeholder: "?", display: "0", check: matchList(["0"], true) },
+      { width: 60, placeholder: "?", display: "k", check: matchList(["k"], true) },
+      { width: 96, placeholder: "F_...", display: "F_{t+2}", check: matchList(["F_{t+2}", "F_t+2", "F(t+2)", "Ft+2"], true) },
+      { width: 76, placeholder: "?", display: "k-1", check: matchList(["k-1", "(k-1)", "k-1."], true) }
+    ],
+    hints: [
+      "İpucu 1: Z'nin kendi elemanlarını da kapsamak için başlangıç hamle sayısı 1 değil 0 olmalıdır.",
+      "İpucu 2: Varsayım 0'dan başlayıp k'ya kadar olan tüm t değerlerini kapsar.",
+      "İpucu 3: t hamlesindeki terim için Fibonacci üst sınırı F_{t+2} olarak yazılır.",
+      "İpucu 4: Dördüncü boşlukta k'dan bir önceki hamleyi yaz: k-1.",
+      "İpucu 5 (Son İpucu): Sırasıyla 0 , k , F_{t+2} , k-1 olmalıdır."
+    ],
+    explanation: "Fibonacci tipi tümevarımlarda iki önceki adıma (hatta daha eski herhangi bir adıma) geri dönüldüğü için güçlü tümevarım (0 ≤ t ≤ k) kullanmak ispatı kusursuz yapar."
+  },
+  {
+    id: 7,
+    shortTitle: "7. Katlama Yasağı",
+    title: "Adım 7: (k+1). Hamlede Katlama Yasağının Kritik Rolü",
+    lead: "Dikkat! '(k+1). hamlede k. ve (k−1). hamleler toplanmalı' demek YANLIŞTIR. Peki asıl doğru gerekçe nedir?",
+    visual: `
+      <div class="visual-title">Jürinin Soracağı En Kritik Soru</div>
+      <div style="font-size:0.9rem;color:#334155;">
+        <strong>Jüri:</strong> "(k+1). hamlede illa k. ve (k−1). hamleleri mi toplamak zorundayız? Ya k. hamleyle Z'den bir eleman toplanırsa?"<br/>
+        <strong>Doğru Cevap:</strong> Hayır, zorunda değiliz! Tek bildiğimiz: <strong>Katlama yasak</strong> olduğu için ikisi birden k. hamlede üretilen tek yeni terim olamaz. O hâlde biri <em>en geç</em> k., diğeri <em>en geç</em> (k−1). hamledendir.
+      </div>
+    `,
+    palette: ["x + y", "1", "2", "k", "k-1", "k+1"],
+    template: `
+      <div class="proof-line">
+        <strong>Tümevarım Adımı (<span class="math">h = k + 1</span>):</strong> <span class="math">(k+1).</span> hamlede üretilen yeni terim <span class="math">n =</span> {0} olsun.
+      </div>
+      <div class="proof-line">
+        <span class="math">k.</span> hamlede zincire yalnızca {1} adet yeni terim eklendiği ve <strong>katlama yasak</strong> (<span class="math">x ≠ y</span>) olduğu için, <span class="math">x</span> ve <span class="math">y</span>'nin ikisi birden <span class="math">k.</span> hamlede üretilmiş olamaz.
+      </div>
+      <div class="proof-line">
+        O hâlde biri <strong>en geç</strong> {2}. hamlede, diğeri ise <strong>en geç</strong> {3}. hamlede üretilmiş olmak zorundadır.
+      </div>
+    `,
+    blanks: [
+      { width: 84, placeholder: "? + ?", display: "x + y", check: matchList(["x+y", "y+x"], true) },
+      { width: 60, placeholder: "?", display: "1", check: matchList(["1", "bir", "tek"], false) },
+      { width: 60, placeholder: "?", display: "k", check: matchList(["k"], true) },
+      { width: 76, placeholder: "?", display: "k-1", check: matchList(["k-1", "(k-1)"], true) }
+    ],
+    hints: [
+      "İpucu 1: Toplama zincirinde her yeni terim önceki iki terimin toplamıdır: n = x + y.",
+      "İpucu 2: Bir hamlede zincire kaç yeni terim eklenir? Yalnızca 1!",
+      "İpucu 3: x ve y aynı terim olamayacağından (katlama yasak), en fazla biri k. hamleden gelebilir.",
+      "İpucu 4: Diğeri k. hamleden gelemediğine göre en geç (k−1). hamlede (veya daha öncesinde) üretilmiştir.",
+      "İpucu 5 (Son İpucu): Sırasıyla x + y , 1 , k , k-1 yazmalısın."
+    ],
+    explanation: "İspatın kalbi tam burasıdır: 'k. ve (k−1). hamleler toplanmalı' yerine 'katlama yasak olduğundan biri en geç k., diğeri en geç (k−1). hamleden gelebilir' demek her olası seçimi kapsar."
+  },
+  {
+    id: 8,
+    shortTitle: "8. Artanlık & Sınır",
+    title: "Adım 8: Fibonacci Dizisinin Artanlığı ile Üst Sınırları Yazma",
+    lead: "x veya y daha eski bir hamleden (örneğin 2. hamleden veya Z'den) gelmiş olsa bile neden F_{k+2} ve F_{k+1} yazabiliyoruz?",
+    visual: `
+      <div class="visual-title">Fibonacci Dizisi Artandır (F₂ ≤ F₃ ≤ F₄ ≤ ...)</div>
+      <div style="font-size:0.9rem;color:#334155;">
+        <span class="math">t<sub>x</sub> ≤ k</span> ise <span class="math">t<sub>x</sub> + 2 ≤ k + 2</span> olur.
+        Dizi artan olduğu için <span class="math">F<sub>t<sub>x</sub>+2</sub> ≤ F<sub>k+2</sub></span> daima sağlanır.
+        Yani daha erken hamleden gelen bir terim kutu sayısını <strong>artıramaz</strong>, ancak daha küçük bırakır.
+      </div>
+    `,
+    palette: ["artan", "azalan", "F_{k+2}", "F_{k+1}", "F_{k+3}", "F_k"],
+    template: `
+      <div class="proof-line">
+        Fibonacci dizisi (<span class="math">F<sub>2</sub> = 1, F<sub>3</sub> = 2, F<sub>4</sub> = 3, F<sub>5</sub> = 5, ...</span>) {0} bir dizidir.
+      </div>
+      <div class="proof-line">
+        • <span class="math">x</span> terimi en geç <span class="math">k.</span> hamlede (<span class="math">t<sub>x</sub> ≤ k</span>) üretildiğinden, güçlü tümevarım varsayımından:
+        <span class="math">P(Z, x) ≤ F<sub>t<sub>x</sub>+2</sub> ≤</span> {1}
+      </div>
+      <div class="proof-line">
+        • <span class="math">y</span> terimi en geç <span class="math">(k−1).</span> hamlede (<span class="math">t<sub>y</sub> ≤ k − 1</span>) üretildiğinden:
+        <span class="math">P(Z, y) ≤ F<sub>t<sub>y</sub>+2</sub> ≤</span> {2}
+      </div>
+    `,
+    blanks: [
+      { width: 96, placeholder: "?", display: "artan", check: matchList(["artan", "büyüyen", "azalan olmayan"], false) },
+      { width: 96, placeholder: "F_...", display: "F_{k+2}", check: matchList(["F_{k+2}", "F_k+2", "F(k+2)", "Fk+2"], true) },
+      { width: 96, placeholder: "F_...", display: "F_{k+1}", check: matchList(["F_{k+1}", "F_k+1", "F(k+1)", "Fk+1"], true) }
+    ],
+    hints: [
+      "İpucu 1: 1, 2, 3, 5, 8, 13... şeklinde büyüyen bir diziye ne ad verilir?",
+      "İpucu 2: t_x ≤ k ise F_{t_x+2} değeri en fazla F_{k+2} olabilir.",
+      "İpucu 3: t_y ≤ k − 1 ise (k − 1) + 2 = k + 1 olduğundan, F_{t_y+2} değeri en fazla F_{k+1} olabilir.",
+      "İpucu 4: 1. boşluk artan, 2. boşluk F_{k+2}, 3. boşluk F_{k+1}.",
+      "İpucu 5 (Son İpucu): Sırasıyla artan , F_{k+2} , F_{k+1} yazmalısın."
+    ],
+    explanation: "Güçlü tümevarım varsayımı ile Fibonacci dizisinin artanlığını birleştirerek, x ve y hangi önceki hamleden gelirse gelsin P(Z, x) ≤ F_{k+2} ve P(Z, y) ≤ F_{k+1} sınırlarını garantiledik."
+  },
+  {
+    id: 9,
+    shortTitle: "9. Final Zinciri",
+    title: "Adım 9: Alt-Toplanırlık ve Fibonacci Özdeşliği ile İspatı Kapatma",
+    lead: "Şimdi tüm parçaları tek bir eşitsizlik zincirinde birleştirip (k+1). hamle için P(Z, n) ≤ F_{(k+1)+2} sonucuna ulaşalım!",
+    visual: `
+      <div class="visual-title">İspatın Büyük Final Eşitsizliği</div>
+      <div style="font-size:0.9rem;color:#334155;">
+        Üç halkayı birleştir: (1) Alt-toplanırlık → (2) Adım 8'deki üst sınırların toplamı → (3) Fibonacci temel kuralı (<span class="math">F<sub>m</sub> + F<sub>m−1</sub> = F<sub>m+1</sub></span>).
+      </div>
+    `,
+    palette: ["≤", "≥", "F_{k+2} + F_{k+1}", "F_{k+3}", "F_{k+2}", "2·F_{k+2}"],
+    template: `
+      <div class="proof-line">
+        Alt-toplanırlık özelliğini uygularsak:
+      </div>
+      <div class="proof-line" style="padding-left:10px;">
+        <span class="math">P(Z, n) = P(Z, x + y)</span> {0} <span class="math">P(Z, x) + P(Z, y)</span>
+      </div>
+      <div class="proof-line" style="padding-left:10px;">
+        <span class="math">P(Z, x) + P(Z, y) ≤</span> {1} <span class="math">=</span> {2} <span class="math">= F<sub>(k+1)+2</sub></span>
+      </div>
+      <div class="proof-line">
+        Böylece iddia <span class="math">h = k + 1</span> için de kanıtlanmış olur. ∎
+      </div>
+    `,
+    blanks: [
+      { width: 64, placeholder: "?", display: "≤", check: matchList(["≤", "<="], true) },
+      { width: 155, placeholder: "F_... + F_...", display: "F_{k+2} + F_{k+1}", check: matchList(["F_{k+2}+F_{k+1}", "F_{k+1}+F_{k+2}", "F_k+2+F_k+1", "F_k+1+F_k+2", "F(k+2)+F(k+1)", "F(k+1)+F(k+2)", "Fk+2+Fk+1", "Fk+1+Fk+2"], true) },
+      { width: 96, placeholder: "F_...", display: "F_{k+3}", check: matchList(["F_{k+3}", "F_k+3", "F(k+3)", "Fk+3", "F_{(k+1)+2}"], true) }
+    ],
+    hints: [
+      "İpucu 1: Alt-toplanırlık eşitsizliği her zaman ≤ yönündedir.",
+      "İpucu 2: Adım 8'de P(Z, x) ≤ F_{k+2} ve P(Z, y) ≤ F_{k+1} bulmuştuk; bu ikisini taraf tarafa topla.",
+      "İpucu 3: Fibonacci dizisinin tanımı gereği ardışık iki terimin toplamı bir sonraki terimi verir: F_{k+2} + F_{k+1} = F_{k+3}.",
+      "İpucu 4: 1. boşluk ≤, 2. boşluk F_{k+2} + F_{k+1}, 3. boşluk F_{k+3}.",
+      "İpucu 5 (Son İpucu): Sırasıyla ≤ , F_{k+2} + F_{k+1} , F_{k+3} yazarak ispatı kapat!"
+    ],
+    explanation: "Tebrikler! P(Z, x + y) ≤ P(Z, x) + P(Z, y) ≤ F_{k+2} + F_{k+1} = F_{k+3} = F_{(k+1)+2} zinciri güçlü tümevarımı eksiksiz biçimde tamamlar."
+  },
+  {
+    id: 10,
+    shortTitle: "10. Hata Avı",
+    title: "Adım 10: Hata Avı — Klasik İspat Tuzaklarını Yakala",
+    lead: "Şimdi kendi el yazında veya bir başkasının çözümünde çıkabilecek 3 klasik hatayı teşhis edip kalıcı olarak pekiştir.",
+    visual: `
+      <div class="visual-title">Tuzak Kontrol Listesi</div>
+      <div style="font-size:0.9rem;color:#334155;">
+        Bir jüri üyesi bilerek yanlış bir adım gösterip <em>"Burada ne hata var?"</em> diye sorarsa hemen yanıtlayabilmelisin.
+      </div>
+    `,
+    palette: ["2", "3", "≤", "≥", "katlama", "alt-toplanırlık"],
+    template: `
+      <div class="proof-line">
+        <strong>Tuzak 1:</strong> <span class="math">Z = (1, 2, 4)</span>'ten 2 hamlede <span class="math">5</span> üretilebilir. Ancak <span class="math">5 = 4 + 1</span> olduğundan <span class="math">P(Z, 5) =</span> {0} olur; bu da <span class="math">P(Z, n) ≥ F<sub>4</sub> = 3</span> iddiasını çürütür.
+      </div>
+      <div class="proof-line">
+        <strong>Tuzak 2:</strong> <span class="math">P(Z, x + y) ≤ P(Z, x) + P(Z, y)</span> ile <span class="math">P(Z, x) + P(Z, y)</span> sınırının tek zincirde birleşmesi için ikinci eşitsizlik de {1} yönünde olmalıdır.
+      </div>
+      <div class="proof-line">
+        <strong>Tuzak 3:</strong> <span class="math">(k+1).</span> hamlede toplanan iki terimin ikisi birden <span class="math">k.</span> hamleden gelemez; bunun nedeni {2} yasağıdır.
+      </div>
+    `,
+    blanks: [
+      { width: 64, placeholder: "?", display: "2", check: matchList(["2"], true) },
+      { width: 64, placeholder: "?", display: "≤", check: matchList(["≤", "<="], true) },
+      { width: 112, placeholder: "?", display: "katlama", check: matchList(["katlama", "katlamasız", "katlama yasağı", "katlamasız olma"], false) }
+    ],
+    hints: [
+      "İpucu 1: 5 = 4 + 1 yazılışında Z = (1, 2, 4) içinden kaç tane parça kullanıldı?",
+      "İpucu 2: A ≤ B ve B ≤ C ise A ≤ C diyebiliriz. Eğer B ≥ C olsaydı zincir kopar! Bu yüzden ikinci yön de ≤ olmalı.",
+      "İpucu 3: Aynı terimi kendisiyle toplama (x = y) işlemine projemizde ne ad veriyoruz?",
+      "İpucu 4: 1. boşluk 2, 2. boşluk ≤, 3. boşluk katlama.",
+      "İpucu 5 (Son İpucu): Sırasıyla 2 , ≤ , katlama yazmalısın."
+    ],
+    explanation: "Bu üç nokta (yönün ≤ olması, alt-toplanırlıkla uyumlu zincirleme ve katlama yasağının rolü) Önerme 4 ispatının en kritik savunma noktalarıdır."
+  },
+  {
+    id: 11,
+    shortTitle: "11. Örnek: n = 63",
+    title: "Adım 11: Raporun Vurucu Örneği — Z = (1, 2, 4, 8, 16, 32), n = 63, h = 3",
+    lead: "Diğer 4 kuralın tamamı bu dalı geçerken Önerme 4 tek başına dalı nasıl eliyor? Hesapla ve gör!",
+    visual: `
+      <div class="visual-title">n = 63 İçin Parça Sayısı vs Fibonacci Kutu Kapasitesi (h = 3)</div>
+      <div class="boxes-row">
+        <div class="box-col">
+          <div class="box-col-title">63'ü Ödemek İçin Gereken Parçalar</div>
+          <div class="cube-stack">
+            <span class="cube red">32</span><span class="cube red">16</span><span class="cube red">8</span>
+            <span class="cube red">4</span><span class="cube red">2</span><span class="cube red">1</span>
+          </div>
+          <div class="box-cap">P(Z, 63) = ? parça</div>
+        </div>
+        <div class="box-col">
+          <div class="box-col-title">h = 3 Katlamasız Kapasite (F₅)</div>
+          <div class="cube-stack">
+            <span class="cube green">1</span><span class="cube green">2</span><span class="cube green">3</span>
+            <span class="cube green">4</span><span class="cube green">5</span>
+          </div>
+          <div class="box-cap">K = F₃₊₂ = F₅ = ? kutu</div>
+        </div>
+      </div>
+    `,
+    palette: ["6", "64", "5", "8", "elenir", "geçer"],
+    template: `
+      <div class="proof-line">
+        1. <span class="math">63 = 32 + 16 + 8 + 4 + 2 + 1</span> olduğundan en az parça sayısı <span class="math">P(Z, 63) =</span> {0} olur.
+      </div>
+      <div class="proof-line">
+        2. <span class="math">2B<sub>1</sub> = 2 × 32 =</span> {1} <span class="math">&gt; 63</span> ve <span class="math">2B<sub>2</sub> = 32 ≤ B<sub>1</sub></span> sağlandığı için kalan hamlelerde katlama yapılamaz; <strong>Önerme 4</strong> otomatik devreye girer.
+      </div>
+      <div class="proof-line">
+        3. <span class="math">h = 3</span> hamle için Fibonacci kutu kapasitesi <span class="math">K = F<sub>3+2</sub> = F<sub>5</sub> =</span> {2} olur.
+      </div>
+      <div class="proof-line">
+        4. <span class="math">P(Z, 63) = 6 &gt; 5</span> olduğu için bu dal <span class="math">3</span> hamlede hedefe ulaşamaz ve {3}.
+      </div>
+    `,
+    blanks: [
+      { width: 64, placeholder: "?", display: "6", check: matchList(["6"], true) },
+      { width: 68, placeholder: "?", display: "64", check: matchList(["64"], true) },
+      { width: 64, placeholder: "?", display: "5", check: matchList(["5"], true) },
+      { width: 96, placeholder: "?", display: "elenir", check: matchList(["elenir", "budanır", "reddedilir", "iptal edilir"], false) }
+    ],
+    hints: [
+      "İpucu 1: 32 + 16 + 8 + 4 + 2 + 1 toplamında kaç tane sayı var? Yukarıdaki kırmızı kutuları say.",
+      "İpucu 2: En büyük terim B₁ = 32 olduğuna göre 2B₁ = 2 × 32 = 64 olur (64 > 63 olduğundan katlama hedefi aşar).",
+      "İpucu 3: Fibonacci dizisinde F₁=1, F₂=1, F₃=2, F₄=3, F₅ = 3 + 2 = 5'tir.",
+      "İpucu 4: 6 parça gereken hedef, en fazla 5 kutuluk kapasiteye sığmaz; dolayısıyla dal elenir (budanır).",
+      "İpucu 5 (Son İpucu): Sırasıyla 6 , 64 , 5 , elenir yazmalısın."
+    ],
+    explanation: "Genel kapasite 2³ = 8 ≥ 6 ve tek hedef kapasitesi 3·2¹ = 6 ≥ 6 bu dalı eleyemezken, katlamasız devam koşulu sayesinde Önerme 4 (F₅ = 5 < 6) dalı tek başına budar!"
+  },
+  {
+    id: 12,
+    shortTitle: "12. Tam İspat Finali",
+    title: "Adım 12: Final — Tüm İspatı Tek Bakışta Eksiksiz Tamamla",
+    lead: "Son adım! Önerme 4 ispatının 4 maddelik tam özetindeki son kritik boşlukları doldur ve ispat kartını aç.",
+    visual: `
+      <div class="visual-title">Jüri Sunumu İçin 4 Satırlık Altın İskelet</div>
+      <div style="font-size:0.9rem;color:#334155;">
+        Taban → Güçlü Varsayım → Katlama Yasağı + Artanlık → Alt-Toplanırlık + Fibonacci Özdeşliği.
+      </div>
+    `,
+    palette: ["F_3", "0", "F_{k+1}", "F_{k+3}", "F_{k+2}", "≤"],
+    template: `
+      <div class="proof-line">
+        <strong>1. Taban:</strong> <span class="math">h = 0</span> için <span class="math">P(Z, a) = 1 = F<sub>2</sub></span>; <span class="math">h = 1</span> için <span class="math">P(Z, x + y) ≤ 2 =</span> {0}.
+      </div>
+      <div class="proof-line">
+        <strong>2. Güçlü Varsayım:</strong> {1} <span class="math">≤ t ≤ k</span> için <span class="math">P(Z, m) ≤ F<sub>t+2</sub></span> doğru olsun.
+      </div>
+      <div class="proof-line">
+        <strong>3. Katlama Yasağı:</strong> <span class="math">(k+1).</span> hamlede <span class="math">n = x + y</span> için biri en geç <span class="math">k.</span>, diğeri en geç <span class="math">(k−1).</span> hamledendir; artanlıktan <span class="math">P(Z, x) ≤ F<sub>k+2</sub></span> ve <span class="math">P(Z, y) ≤</span> {2}.
+      </div>
+      <div class="proof-line">
+        <strong>4. Kapanış:</strong> Alt-toplanırlıktan <span class="math">P(Z, x + y) ≤ F<sub>k+2</sub> + F<sub>k+1</sub> =</span> {3} <span class="math">= F<sub>(k+1)+2</sub></span>. ∎
+      </div>
+    `,
+    blanks: [
+      { width: 76, placeholder: "F_?", display: "F_3", check: matchList(["F_3", "F_{3}", "F3", "F(3)"], true) },
+      { width: 60, placeholder: "?", display: "0", check: matchList(["0"], true) },
+      { width: 96, placeholder: "F_...", display: "F_{k+1}", check: matchList(["F_{k+1}", "F_k+1", "F(k+1)", "Fk+1"], true) },
+      { width: 96, placeholder: "F_...", display: "F_{k+3}", check: matchList(["F_{k+3}", "F_k+3", "F(k+3)", "Fk+3", "F_{(k+1)+2}"], true) }
+    ],
+    hints: [
+      "İpucu 1: h = 1 için 2 sayısına eşit olan Fibonacci terimi F_3'tür.",
+      "İpucu 2: Güçlü tümevarım Z elemanlarını da kapsadığı için t değeri 0'dan başlar.",
+      "İpucu 3: En geç (k−1). hamleden gelen y teriminin üst sınırı F_{(k-1)+2} = F_{k+1} olur.",
+      "İpucu 4: F_{k+2} + F_{k+1} toplamı bir sonraki Fibonacci sayısı olan F_{k+3}'e eşittir.",
+      "İpucu 5 (Son İpucu): Sırasıyla F_3 , 0 , F_{k+1} , F_{k+3} yazarak atölyeyi tamamla!"
+    ],
+    explanation: "Kusursuz! Önerme 4'ün tüm adımlarını, taban koşullarını, güçlü tümevarım varsayımını, katlama yasağını ve alt-toplanırlık kapanışını eksiksiz tamamladın."
+  }
+];
+
+function createInitialState() {
+  return {
+    currentStep: 0,
+    steps: STEPS.map(s => ({
+      attemptsUsed: 0,
+      status: "pending", // pending | solved | revealed
+      values: s.blanks.map(() => ""),
+      hintsShown: 0,
+      lastWrongFlags: s.blanks.map(() => false)
+    }))
+  };
+}
+
+let state = loadState();
+let lastFocusedInputIndex = 0;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createInitialState();
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.steps) || parsed.steps.length !== STEPS.length) {
+      return createInitialState();
+    }
+    return parsed;
+  } catch {
+    return createInitialState();
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {}
+}
+
+function renderStepper() {
+  const wrap = document.getElementById("stepperTabs");
+  wrap.innerHTML = "";
+  let doneCount = 0;
+  STEPS.forEach((step, idx) => {
+    const st = state.steps[idx];
+    if (st.status === "solved" || st.status === "revealed") doneCount++;
+    const btn = document.createElement("button");
+    btn.className = "step-tab";
+    if (idx === state.currentStep) btn.classList.add("active");
+    if (st.status === "solved") btn.classList.add("solved");
+    if (st.status === "revealed") btn.classList.add("revealed");
+    const icon = st.status === "solved" ? "✓ " : st.status === "revealed" ? "★ " : "";
+    btn.textContent = icon + step.shortTitle;
+    btn.onclick = () => {
+      state.currentStep = idx;
+      lastFocusedInputIndex = 0;
+      saveState();
+      render();
+    };
+    wrap.appendChild(btn);
+  });
+
+  document.getElementById("progressText").textContent = `Tamamlanan: ${doneCount} / ${STEPS.length} adım`;
+  document.getElementById("progressFill").style.width = `${Math.round((doneCount / STEPS.length) * 100)}%`;
+
+  const finalSummary = document.getElementById("finalSummary");
+  if (doneCount === STEPS.length) {
+    finalSummary.classList.add("show");
+  } else {
+    finalSummary.classList.remove("show");
+  }
+}
+
+function renderStepCard() {
+  const idx = state.currentStep;
+  const step = STEPS[idx];
+  const st = state.steps[idx];
+  const remaining = Math.max(0, MAX_ATTEMPTS - st.attemptsUsed);
+  const isFinished = st.status === "solved" || st.status === "revealed";
+
+  // Build proof HTML with inputs
+  let proofHtml = step.template;
+  step.blanks.forEach((b, bIdx) => {
+    let cls = "blank-input";
+    if (st.status === "solved") cls += " correct";
+    else if (st.status === "revealed") cls += " revealed";
+    else if (st.attemptsUsed > 0) {
+      cls += st.lastWrongFlags[bIdx] ? " wrong" : (st.values[bIdx].trim() ? " correct" : "");
+    }
+    const safeVal = (st.values[bIdx] || "").replace(/"/g, "&quot;");
+    const disabledAttr = isFinished ? "disabled" : "";
+    const inputTag = `<input type="text" class="${cls}" id="blank_${bIdx}" style="width:${b.width}px;" value="${safeVal}" placeholder="${b.placeholder}" autocomplete="off" ${disabledAttr} />`;
+    proofHtml = proofHtml.replace(`{${bIdx}}`, inputTag);
+  });
+
+  // Attempt dots
+  let dotsHtml = "";
+  for (let i = 0; i < MAX_ATTEMPTS; i++) {
+    const used = i < st.attemptsUsed;
+    dotsHtml += `<span class="attempt-dot ${used ? "used" : ""}" title="${used ? "Kullanılan deneme" : "Kalan deneme"}"></span>`;
+  }
+
+  // Palette chips
+  const chipsHtml = step.palette.map(tok => {
+    const safeTok = tok.replace(/'/g, "\\'");
+    return `<button type="button" class="chip-btn" onclick="insertToken('${safeTok}')" ${isFinished ? "disabled" : ""}>${formatChipLabel(tok)}</button>`;
+  }).join("");
+
+  // Hints log
+  let hintsHtml = "";
+  for (let h = 0; h < st.hintsShown; h++) {
+    hintsHtml += `<div class="hint-item"><strong>${h + 1}. Deneme İpucu:</strong> ${step.hints[h].replace(/^İpucu \d+( \(Son İpucu\))?:\s*/i, "")}</div>`;
+  }
+
+  // Feedback box
+  let fbClass = "feedback-box";
+  let fbHtml = "";
+  if (st.status === "solved") {
+    fbClass += " show ok";
+    fbHtml = `<strong>Harika! Adım ${step.id} doğru tamamlandı.</strong> (${st.attemptsUsed + 1}. denemede)<br/>${step.explanation}`;
+  } else if (st.status === "revealed") {
+    fbClass += " show warn";
+    fbHtml = `<strong>5 deneme hakkın doldu.</strong> Doğru cevaplar kutulara yerleştirildi. Aşağıdaki açıklamayı inceleyip sonraki adıma geçebilir veya bu adımı sıfırlayıp tekrar deneyebilirsin.`;
+  } else if (st.attemptsUsed > 0) {
+    fbClass += " show err";
+    fbHtml = `<strong>Bazı boşluklar henüz doğru değil.</strong> Kırmızı çerçeveli kutuları kontrol et. <strong>Kalan deneme hakkın: ${remaining} / ${MAX_ATTEMPTS}</strong>. Aşağıda yeni ipucu açıldı!`;
+  }
+
+  // Solution card
+  const solClass = st.status === "revealed" ? "solution-card show" : "solution-card";
+  const solAnswers = step.blanks.map((b, i) => `<strong>Boşluk ${i + 1}:</strong> <span class="math">${b.display}</span>`).join(" &nbsp;|&nbsp; ");
+
+  const card = document.getElementById("stepCard");
+  card.innerHTML = `
+    <div class="step-head">
+      <div>
+        <span class="step-badge">Adım ${step.id} / ${STEPS.length}</span>
+        <h2>${step.title}</h2>
+        <p class="lead">${step.lead}</p>
+      </div>
+      <div class="attempts-box">
+        <span class="attempts-label">Kalan Deneme: ${remaining} / ${MAX_ATTEMPTS}</span>
+        <div class="attempts-dots">${dotsHtml}</div>
+      </div>
+    </div>
+
+    ${step.visual ? `<div class="visual-box">${step.visual}</div>` : ""}
+
+    <div class="proof-area">${proofHtml}</div>
+
+    <div class="palette-wrap">
+      <div class="palette-title">Hızlı Sembol / İfade Paleti (Boşluğa tıkla, sonra buradan seç veya klavyeyle yaz):</div>
+      <div class="palette-chips">${chipsHtml}</div>
+    </div>
+
+    <div class="actions-row">
+      <div class="btn-group">
+        <button type="button" class="btn btn-secondary" onclick="goStep(${idx - 1})" ${idx === 0 ? "disabled" : ""}>← Önceki Adım</button>
+        <button type="button" class="btn btn-primary" onclick="checkCurrentStep()" ${isFinished ? "disabled" : ""}>Cevapları Kontrol Et</button>
+        <button type="button" class="btn btn-danger-soft" onclick="resetCurrentStep()">Bu Adımı Sıfırla</button>
+      </div>
+      <div class="btn-group">
+        <button type="button" class="btn ${isFinished ? "btn-success" : "btn-secondary"}" onclick="goStep(${idx + 1})" ${idx === STEPS.length - 1 ? "disabled" : ""}>Sonraki Adım →</button>
+      </div>
+    </div>
+
+    <div class="${fbClass}" id="feedbackBox">${fbHtml}</div>
+
+    ${hintsHtml ? `<div class="hints-log">${hintsHtml}</div>` : ""}
+
+    <div class="${solClass}">
+      <strong>Tam Çözüm ve Açıklama:</strong><br/>
+      ${solAnswers}<br/><br/>
+      ${step.explanation}
+    </div>
+  `;
+
+  // Bind input listeners
+  step.blanks.forEach((_, bIdx) => {
+    const inp = document.getElementById(`blank_${bIdx}`);
+    if (!inp) return;
+    inp.addEventListener("focus", () => { lastFocusedInputIndex = bIdx; });
+    inp.addEventListener("input", () => {
+      state.steps[idx].values[bIdx] = inp.value;
+      saveState();
+    });
+    inp.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !isFinished) {
+        e.preventDefault();
+        checkCurrentStep();
+      }
+    });
+  });
+
+  if (!isFinished) {
+    const targetInput = document.getElementById(`blank_${Math.min(lastFocusedInputIndex, step.blanks.length - 1)}`);
+    if (targetInput) targetInput.focus();
+  }
+}
+
+function formatChipLabel(tok) {
+  return tok
+    .replace(/F_\{([^}]+)\}/g, "F<sub>$1</sub>")
+    .replace(/F_([a-z0-9]+)/gi, "F<sub>$1</sub>")
+    .replace(/2\^h/g, "2<sup>h</sup>");
+}
+
+function insertToken(tok) {
+  const idx = state.currentStep;
+  const st = state.steps[idx];
+  if (st.status === "solved" || st.status === "revealed") return;
+  const bIdx = Math.min(lastFocusedInputIndex, STEPS[idx].blanks.length - 1);
+  const inp = document.getElementById(`blank_${bIdx}`);
+  if (!inp) return;
+  inp.value = tok;
+  st.values[bIdx] = tok;
+  saveState();
+  // Move focus to next empty blank if available
+  const nextEmpty = st.values.findIndex((v, i) => i > bIdx && !v.trim());
+  if (nextEmpty !== -1) {
+    lastFocusedInputIndex = nextEmpty;
+    const nextInp = document.getElementById(`blank_${nextEmpty}`);
+    if (nextInp) nextInp.focus();
+  } else {
+    inp.focus();
+  }
+}
+
+function checkCurrentStep() {
+  const idx = state.currentStep;
+  const step = STEPS[idx];
+  const st = state.steps[idx];
+  if (st.status === "solved" || st.status === "revealed") return;
+
+  // Read latest values
+  step.blanks.forEach((_, bIdx) => {
+    const inp = document.getElementById(`blank_${bIdx}`);
+    if (inp) st.values[bIdx] = inp.value;
+  });
+
+  const wrongFlags = step.blanks.map((b, bIdx) => !b.check(st.values[bIdx]));
+  const allCorrect = wrongFlags.every(w => !w);
+
+  if (allCorrect) {
+    st.status = "solved";
+    st.lastWrongFlags = wrongFlags;
+    // Normalize display cleanly
+    st.values = step.blanks.map(b => b.display);
+    saveState();
+    render();
+    return;
+  }
+
+  // Wrong attempt
+  st.attemptsUsed = Math.min(MAX_ATTEMPTS, st.attemptsUsed + 1);
+  st.hintsShown = Math.min(step.hints.length, st.attemptsUsed);
+  st.lastWrongFlags = wrongFlags;
+
+  if (st.attemptsUsed >= MAX_ATTEMPTS) {
+    st.status = "revealed";
+    st.values = step.blanks.map(b => b.display);
+  } else {
+    const firstWrong = wrongFlags.findIndex(w => w);
+    if (firstWrong !== -1) lastFocusedInputIndex = firstWrong;
+  }
+
+  saveState();
+  render();
+}
+
+function goStep(newIdx) {
+  if (newIdx < 0 || newIdx >= STEPS.length) return;
+  state.currentStep = newIdx;
+  lastFocusedInputIndex = 0;
+  saveState();
+  render();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetCurrentStep() {
+  const idx = state.currentStep;
+  const s = STEPS[idx];
+  state.steps[idx] = {
+    attemptsUsed: 0,
+    status: "pending",
+    values: s.blanks.map(() => ""),
+    hintsShown: 0,
+    lastWrongFlags: s.blanks.map(() => false)
+  };
+  lastFocusedInputIndex = 0;
+  saveState();
+  render();
+}
+
+function resetAll() {
+  if (!confirm("Tüm 12 adımdaki ilerlemen sıfırlansın mı?")) return;
+  state = createInitialState();
+  lastFocusedInputIndex = 0;
+  saveState();
+  render();
+}
+
+function render() {
+  renderStepper();
+  renderStepCard();
+}
+
+render();
+</script>
+</body>
+</html>
