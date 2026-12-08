@@ -4,6 +4,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MEB TYMM 11. Sınıf Logaritmik Fonksiyonların Grafik Dönüşümleri etkileşimli simülasyonu: a, k, m, r, s parametreleri ve nitel özellikler.">
+  <meta name="theme-color" content="#0D9488">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D9488'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='15' font-weight='800' fill='%23fff'%3Elog%3C/text%3E%3C/svg%3E">
   <title>Logaritmik Fonksiyonların Grafik Dönüşümleri Simülasyonu</title>
   <link rel="stylesheet" href="style.css">
   <script>
@@ -13,6 +16,7 @@
 </head>
 
 <body>
+  <a class="skip-link" href="#centerStage">Grafik ekranına atla</a>
   <header id="material-header">
     <div class="header-title-wrap">
       <h1 class="material-title">Logaritmik Fonksiyonların Grafik Dönüşümleri</h1>
@@ -21,6 +25,7 @@
     </div>
     <div class="top-floating-actions">
       <button type="button" class="icon-circle-btn" id="btnHelp" title="Yönerge" aria-label="Yönergeyi aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnContact" title="İletişim ve Geri Bildirim" aria-label="İletişim penceresini aç">✉</button>
       <button type="button" class="icon-circle-btn" id="btnSound" title="Ses"
         aria-label="Sesi aç veya kapat">🔊</button>
       <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu"
@@ -130,8 +135,86 @@
     </div>
   </div>
 
+  <!-- İletişim / Geri Bildirim Penceresi -->
+  <div class="modal-backdrop" id="contactModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="contactTitle">
+      <div class="modal-head">
+        <h2 id="contactTitle" tabindex="-1">İletişim ve Geri Bildirim</h2>
+        <button type="button" class="icon-circle-btn" id="btnCloseContactX" aria-label="İletişim penceresini kapat">✕</button>
+      </div>
+      <p class="contact-lead">Logaritmik Grafik Dönüşümleri simülasyonu hakkındaki görüş, öneri veya hata bildirimlerinizi iletebilirsiniz.</p>
+      <form id="contactForm" class="contact-form">
+        <label class="cf-field">
+          <span>Ad Soyad</span>
+          <input type="text" id="cfName" required placeholder="Örn. Ayşe Yılmaz" />
+        </label>
+        <label class="cf-field">
+          <span>Mesajınız</span>
+          <textarea id="cfMessage" rows="3" required placeholder="Geri bildiriminizi yazın..."></textarea>
+        </label>
+        <div class="cf-status" id="cfStatus" aria-live="polite"></div>
+        <div class="modal-actions">
+          <a href="#404" class="cf-404-link">404 Görünümü</a>
+          <button type="button" class="btn-secondary" id="btnCancelContact">Kapat</button>
+          <button type="submit" class="btn-primary">Gönder</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Özel 404 Görünümü -->
+  <section class="view-404" id="view404" hidden aria-labelledby="title404">
+    <div class="card-404">
+      <span class="tag-404">HATA 404</span>
+      <h2 id="title404">Aradığınız Sayfa Bulunamadı</h2>
+      <p>Ulaşmaya çalıştığınız bölüm mevcut değil veya taşınmış olabilir. Etkileşimli grafiğe doğrudan dönebilirsiniz.</p>
+      <a href="#" class="btn-primary link-404" id="btnReturnSim">Simülasyona Dön</a>
+    </div>
+  </section>
+
   <script src="completion.js"></script>
   <script src="app.js"></script>
+  <script>
+    (function () {
+      const contactModal = document.getElementById("contactModal");
+      const btnContact = document.getElementById("btnContact");
+      const btnCloseX = document.getElementById("btnCloseContactX");
+      const btnCancel = document.getElementById("btnCancelContact");
+      const cfForm = document.getElementById("contactForm");
+      const cfStatus = document.getElementById("cfStatus");
+      const view404 = document.getElementById("view404");
+
+      const closeContact = () => { contactModal.hidden = true; };
+      if (btnContact) btnContact.addEventListener("click", () => {
+        cfStatus.textContent = "";
+        contactModal.hidden = false;
+        document.getElementById("cfName").focus();
+      });
+      if (btnCloseX) btnCloseX.addEventListener("click", closeContact);
+      if (btnCancel) btnCancel.addEventListener("click", closeContact);
+      contactModal.addEventListener("click", (e) => { if (e.target === contactModal) closeContact(); });
+
+      cfForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("cfName").value.trim();
+        cfStatus.textContent = `Teşekkürler ${name}, geri bildiriminiz alındı.`;
+        cfForm.reset();
+      });
+
+      function checkHashRoute() {
+        const h = window.location.hash;
+        const is404 = h && h !== "#" && h !== "#centerStage";
+        view404.hidden = !is404;
+        if (is404) closeContact();
+      }
+      window.addEventListener("hashchange", checkHashRoute);
+      checkHashRoute();
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !contactModal.hidden) closeContact();
+      });
+    })();
+  </script>
 </body>
 
 </html>
