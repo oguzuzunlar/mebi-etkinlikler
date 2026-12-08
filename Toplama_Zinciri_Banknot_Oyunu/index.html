@@ -604,8 +604,8 @@
     <h3>📖 BANKNOT ARCADE — NASIL OYNANIR?</h3>
     <div class="guide-step"><strong>1. Bütçe Tahmini:</strong> Hedefe en fazla kaç yeni banknot basarak (<code>b</code>) ulaşacağını tahmin et.</div>
     <div class="guide-step"><strong>2. Banknot Basma:</strong> Masada <code>1</code> banknotuyla başlarsın. Her hamlede masadaki 2 banknotu toplayıp (aynısı 2 kez seçilebilir) yeni banknot basarsın.</div>
-    <div class="guide-step"><strong>3. Kutu İtirazı (+800 / −300):</strong> Kalan <code>h</code> hamlede hedefe ulaşılamayacağını sayısal sınır veya <code>P(Z, n) &gt; K</code> (kutu taşması) ile yakalayan <strong>+800 puan</strong> kapar! Haksız itiraz <strong>−300 puan</strong>.</div>
-    <div class="guide-step"><strong>4. Hedef Ödülleri:</strong> Tahmininde ulaşma <strong>+1000</strong>, gerçek en kısa uzunluğu tutturma <strong>+500</strong> (ve seri çarpanı <code>×2, ×3, ×4</code>), 2P düelloda daha az hamlede bitirme <strong>+500 puan</strong>!</div>
+    <div class="guide-step"><strong>3. Kutu İtirazı (+1000 / −300):</strong> Kalan <code>h</code> hamlede hedefe ulaşılamayacağını sayısal sınır veya <code>P(Z, n) &gt; K</code> (kutu taşması) ile yakalayan <strong>+1000 puan</strong> kapar! Haksız itiraz <strong>−300 puan</strong>.</div>
+    <div class="guide-step"><strong>4. Tahmin ve Hedef Ödülleri:</strong> Tam tahmin ettiğin bütçede ulaşma <strong>+1500</strong>, gereksiz yüksek tahminle daha az hamlede ulaşma <strong>+800</strong>, gerçek en kısa uzunluğu tutturma <strong>+500</strong> (ve seri çarpanı <code>×2, ×3, ×4</code>), 2P düelloda daha az hamlede bitirme <strong>+500 puan</strong>!</div>
     <div style="text-align:right; margin-top:12px;">
       <button class="arc-btn cyan sm" onclick="closeHelp()">ANLADIM, DEVAM ET</button>
     </div>
@@ -1045,7 +1045,7 @@ function fireChallenge() {
   if (res.valid) {
     SFX.pruneOk(); shakeScreen(); spawnConfetti(["#ff4757", "#ffd166", "#00f5d4"]);
     const wIdx = gameMode === "duel" ? (activePlayer === 0 ? 1 : 0) : 0;
-    const pts = 800 * (gameMode === "arcade" ? combo : 1);
+    const pts = 1000 * (gameMode === "arcade" ? combo : 1);
     scores[wIdx] += pts; updateHUD();
     box.innerHTML = `
       <div style="font-size:0.98rem; font-weight:900; color:#ff6b7a;">🚨 DAL BUDANDI! — ${res.stage}</div>
@@ -1082,13 +1082,16 @@ function endTurn(status, msg, waitForReview = false) {
 
   if (status === "win") {
     const mult = gameMode === "arcade" ? combo : 1;
-    let pts = 1000 * mult;
+    const exactBid = (used === bids[activePlayer]);
+    const basePts = (exactBid ? 1500 : 800) * mult;
+    let pts = basePts;
+    const baseLabel = exactBid ? `+${basePts} TAM TAHMİN` : `+${basePts} hedef (yüksek tahmin)`;
     if (optLen !== null && used === optLen) {
       pts += 500 * mult;
-      extra = ` (+${1000 * mult} hedef + ${500 * mult} EN KISA BONUS!)`;
+      extra = ` (${baseLabel} + ${500 * mult} EN KISA BONUS!)`;
       if (gameMode === "arcade") combo = Math.min(4, combo + 1);
     } else {
-      extra = ` (+${1000 * mult} puan)`;
+      extra = ` (${baseLabel})`;
       if (gameMode === "arcade") combo = 1;
     }
     clearedLevels.add(targetN);
