@@ -1,0 +1,1345 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toplama Zinciri — Adım Adım Algoritma İz Sürücü</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --card: #ffffff;
+    --border: #dce3ee;
+    --text: #1b2432;
+    --muted: #5a677d;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+    --green: #15803d;
+    --green-soft: #f0fdf4;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --code-bg: #0f172a;
+    --code-text: #e2e8f0;
+    --code-active: #1e3a8a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+    color: #fff;
+    padding: 16px 22px;
+    border-bottom: 3px solid #3b82f6;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.32rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  header p {
+    margin: 4px 0 0;
+    font-size: 0.9rem;
+    color: #cbd5e1;
+  }
+  .container {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 14px 16px 28px;
+  }
+  .controls-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .mode-tabs {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+  .tab-btn {
+    border: 1px solid var(--border);
+    background: #f8fafc;
+    color: var(--text);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .tab-btn.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .input-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-end;
+    margin-bottom: 10px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .field label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .field input[type="number"],
+  .field input[type="text"] {
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 0.9rem;
+    font-family: inherit;
+    background: #fff;
+  }
+  .field input[type="number"] { width: 96px; }
+  .field input[type="text"] { width: 220px; }
+  .toggle-group {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 6px 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.83rem;
+  }
+  .toggle-group label {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-weight: 500;
+  }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 7px 12px;
+    border-radius: 7px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .btn:hover:not(:disabled) { background: #f1f5f9; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-primary:hover:not(:disabled) { background: #1e40af; }
+  .btn-accent {
+    background: var(--purple);
+    color: #fff;
+    border-color: var(--purple);
+  }
+  .btn-accent:hover:not(:disabled) { background: #5b21b6; }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+  .presets-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .preset-chip {
+    background: var(--primary-soft);
+    color: #1e40af;
+    border: 1px solid #bfdbfe;
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .preset-chip:hover { background: #dbeafe; }
+
+  .playback-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+  }
+  .playback-btns { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .step-counter {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 5px 11px;
+    border-radius: 999px;
+  }
+  .speed-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 380px 1fr 330px;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 1180px) {
+    .main-grid { grid-template-columns: 1fr 1fr; }
+    .log-panel { grid-column: 1 / -1; }
+  }
+  @media (max-width: 820px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  }
+  .panel-header {
+    padding: 10px 14px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .panel-body { padding: 12px 14px; }
+
+  /* Pseudocode panel */
+  .code-box {
+    background: var(--code-bg);
+    color: var(--code-text);
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    padding: 8px 0;
+  }
+  .code-line {
+    display: flex;
+    padding: 2px 12px;
+    border-left: 3px solid transparent;
+    transition: background 0.12s;
+    white-space: pre-wrap;
+  }
+  .code-line .ln {
+    width: 24px;
+    flex-shrink: 0;
+    color: #64748b;
+    user-select: none;
+  }
+  .code-line.active {
+    background: #1e3a8a;
+    border-left-color: #60a5fa;
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .code-line.active-prune {
+    background: #7f1d1d;
+    border-left-color: #f87171;
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .code-line.active-success {
+    background: #14532d;
+    border-left-color: #4ade80;
+    color: #ffffff;
+    font-weight: 600;
+  }
+  .code-sep {
+    height: 1px;
+    background: #1e293b;
+    margin: 5px 12px;
+  }
+
+  /* State & Explanation panel */
+  .explain-banner {
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    background: var(--primary-soft);
+  }
+  .explain-banner.prune {
+    background: var(--red-soft);
+    border-color: #fecaca;
+  }
+  .explain-banner.success {
+    background: var(--green-soft);
+    border-color: #bbf7d0;
+  }
+  .explain-banner.stage1 {
+    background: var(--amber-soft);
+    border-color: #fde68a;
+  }
+  .explain-title {
+    font-weight: 700;
+    font-size: 0.94rem;
+    margin-bottom: 4px;
+  }
+  .explain-text {
+    font-size: 0.87rem;
+    color: #1f2937;
+  }
+
+  .chain-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    padding: 10px 12px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin-bottom: 12px;
+  }
+  .chain-pill {
+    padding: 4px 10px;
+    border-radius: 7px;
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    font-weight: 700;
+    font-size: 0.88rem;
+  }
+  .chain-pill.b1 {
+    background: #dbeafe;
+    border-color: #3b82f6;
+    color: #1e3a8a;
+  }
+  .chain-pill.b2 {
+    background: #ede9fe;
+    border-color: #8b5cf6;
+    color: #4c1d95;
+  }
+  .chain-arrow { color: #94a3b8; font-weight: 700; }
+  .meta-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .badge {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 4px 9px;
+    border-radius: 6px;
+    background: #f1f5f9;
+    border: 1px solid var(--border);
+  }
+
+  .stage-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+  }
+  .stage-title {
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .check-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    margin-bottom: 5px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    font-size: 0.83rem;
+  }
+  .check-row:last-child { margin-bottom: 0; }
+  .check-row.pass { background: var(--green-soft); border-color: #bbf7d0; }
+  .check-row.fail { background: var(--red-soft); border-color: #fecaca; font-weight: 600; }
+  .check-row.skip { opacity: 0.6; }
+  .check-status {
+    font-weight: 700;
+    font-size: 0.78rem;
+    white-space: nowrap;
+  }
+
+  /* Visual boxes for P(Z, n) vs K */
+  .kutu-visual {
+    margin-top: 8px;
+    padding: 10px;
+    background: #fff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 8px;
+  }
+  .kutu-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    align-items: center;
+    margin-top: 5px;
+  }
+  .piece-box {
+    min-width: 34px;
+    height: 30px;
+    padding: 0 7px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 0.82rem;
+    background: #fee2e2;
+    border: 1.5px solid #dc2626;
+    color: #991b1b;
+  }
+  .piece-box.overflow {
+    background: #dc2626;
+    color: #fff;
+    box-shadow: 0 0 0 2px #fca5a5;
+  }
+  .cap-slot {
+    min-width: 34px;
+    height: 24px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 5px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background: #eff6ff;
+    border: 1.5px dashed #3b82f6;
+    color: #1d4ed8;
+  }
+
+  /* Stats + Log panel */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .stat-card {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 9px;
+  }
+  .stat-label { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+  .stat-val { font-size: 1.05rem; font-weight: 800; color: var(--text); }
+  .log-list {
+    max-height: 460px;
+    overflow-y: auto;
+    border-top: 1px solid var(--border);
+  }
+  .log-item {
+    padding: 7px 12px;
+    border-bottom: 1px solid #f1f5f9;
+    font-size: 0.79rem;
+    cursor: pointer;
+    display: flex;
+    gap: 7px;
+    align-items: flex-start;
+  }
+  .log-item:hover { background: #f8fafc; }
+  .log-item.current { background: #dbeafe; font-weight: 600; }
+  .log-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .tag-call { background: #e0e7ff; color: #3730a3; }
+  .tag-s1 { background: #fef3c7; color: #92400e; }
+  .tag-s2 { background: #fee2e2; color: #991b1b; }
+  .tag-ok { background: #dcfce7; color: #166534; }
+  .tag-info { background: #f1f5f9; color: #334155; }
+  .hidden { display: none !important; }
+  .warn-note {
+    font-size: 0.78rem;
+    color: var(--amber);
+    margin-top: 6px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Toplama Zinciri — Adım Adım Algoritma İz Sürücü</h1>
+  <p>İki kademeli dal budama: Önce 3 hızlı sayısal kontrol, bunların eleyemediği dallarda en az parça sayısı P(Z, n) ve kutu kapasitesi K.</p>
+</header>
+
+<div class="container">
+  <div class="controls-card">
+    <div class="mode-tabs">
+      <button class="tab-btn active" id="tabFull" onclick="setMode('full')">Mod 1: Tam Arama (EN KISA ZİNCİR)</button>
+      <button class="tab-btn" id="tabPartial" onclick="setMode('partial')">Mod 2: Kısmi Zincir Laboratuvarı (ARA)</button>
+    </div>
+
+    <div class="input-row">
+      <div class="field" id="fieldZ" style="display:none;">
+        <label for="inputZ">Kısmi Zincir Z (virgülle ayırın)</label>
+        <input type="text" id="inputZ" value="1, 2, 3, 5, 8">
+      </div>
+      <div class="field" id="fieldH" style="display:none;">
+        <label for="inputH">Kalan Hamle (h)</label>
+        <input type="number" id="inputH" min="0" max="6" value="3">
+      </div>
+      <div class="field">
+        <label for="inputN">Hedef Sayı (n)</label>
+        <input type="number" id="inputN" min="2" max="150" value="15">
+      </div>
+
+      <div class="toggle-group" title="Kuralları kapatıp açarak düğüm sayısını karşılaştırabilirsiniz">
+        <label><input type="checkbox" id="chkOddNum" checked> 1. Kademe: Tek sayısal (3·2<sup>h−2</sup>·B₁)</label>
+        <label><input type="checkbox" id="chkPiece" checked> 2. Kademe: Parça kuralı (P &gt; K)</label>
+        <label><input type="checkbox" id="chkFibo" checked> Fibonacci (F<sub>h+2</sub>)</label>
+      </div>
+
+      <button class="btn btn-primary" onclick="runTrace()">İzlemeyi Başlat</button>
+    </div>
+
+    <div class="presets" id="presetsFull">
+      <span class="presets-label">Hızlı örnekler (Tam Arama):</span>
+      <button class="preset-chip" onclick="loadFull(15)">n = 15 (Doğruluk örneği, b = 5)</button>
+      <button class="preset-chip" onclick="loadFull(23)">n = 23 (Kısa arama, b = 6)</button>
+      <button class="preset-chip" onclick="loadFull(31)">n = 31 (Tek hedef, b = 7)</button>
+      <button class="preset-chip" onclick="loadFull(47)">n = 47 (İki kademeli budama)</button>
+      <button class="preset-chip" onclick="loadFull(55)">n = 55 (Orta ölçekli hedef)</button>
+    </div>
+
+    <div class="presets hidden" id="presetsPartial">
+      <span class="presets-label">Rapordaki örnekler (Kısmi Zincir):</span>
+      <button class="preset-chip" onclick="loadPartial('1, 2, 3, 5, 8', 3, 51)">Z=(1,2,3,5,8), h=3, n=51 → 1. Kademe</button>
+      <button class="preset-chip" onclick="loadPartial('1, 2, 3, 5, 8', 3, 47)">Z=(1,2,3,5,8), h=3, n=47 → 2. Kademe</button>
+      <button class="preset-chip" onclick="loadPartial('1, 2, 4, 8, 16', 3, 95)">Z=(1,2,4,8,16), h=3, n=95 → Genel Kutu</button>
+      <button class="preset-chip" onclick="loadPartial('1, 2, 4, 8, 16', 3, 91)">Z=(1,2,4,8,16), h=3, n=91 → Tek Hedef Kutu</button>
+      <button class="preset-chip" onclick="loadPartial('1, 2, 4, 8, 16, 32', 3, 63)">Z=(1..32), h=3, n=63 → Fibonacci</button>
+      <button class="preset-chip" onclick="loadPartial('1, 2, 4, 8, 12', 3, 71)">Z=(1,2,4,8,12), h=3, n=71 → 2. Kademe</button>
+    </div>
+    <div id="warnBox" class="warn-note hidden"></div>
+  </div>
+
+  <div class="playback-bar">
+    <div class="playback-btns">
+      <button class="btn" id="btnFirst" onclick="goToStep(0)">⏮ Başa</button>
+      <button class="btn" id="btnPrev" onclick="stepBy(-1)">◀ Önceki</button>
+      <button class="btn btn-primary" id="btnNext" onclick="stepBy(1)">Sonraki ▶</button>
+      <button class="btn btn-accent" id="btnPlay" onclick="togglePlay()">⏩ Oynat</button>
+      <button class="btn" id="btnNextPrune" onclick="jumpNextInteresting()">⏭ Sonraki Budama / Sonuç</button>
+      <button class="btn" id="btnLast" onclick="goToStep(steps.length - 1)">Sona ⏭</button>
+    </div>
+    <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+      <div class="speed-wrap">
+        <span>Hız:</span>
+        <input type="range" id="speedRange" min="150" max="1500" step="50" value="650" style="width:90px;">
+      </div>
+      <span class="step-counter" id="stepCounter">Adım 0 / 0</span>
+    </div>
+  </div>
+
+  <div class="main-grid">
+    <!-- Left: Pseudocode -->
+    <div class="panel">
+      <div class="panel-header">
+        <span>Sözde Algoritma</span>
+        <span style="font-size:0.75rem; color:var(--muted);">Satır satır vurgu</span>
+      </div>
+      <div class="code-box" id="codeBox"></div>
+    </div>
+
+    <!-- Center: Step explanation & visual checks -->
+    <div class="panel">
+      <div class="panel-header">
+        <span>Adım Açıklaması ve İki Kademeli Kontrol</span>
+        <span id="stageBadge" style="font-size:0.76rem; color:var(--primary);"></span>
+      </div>
+      <div class="panel-body">
+        <div class="explain-banner" id="explainBanner">
+          <div class="explain-title" id="explainTitle">Hazır</div>
+          <div class="explain-text" id="explainText">Bir örnek seçin ve "İzlemeyi Başlat" düğmesine basın.</div>
+        </div>
+
+        <div style="font-size:0.78rem; font-weight:700; color:var(--muted); margin-bottom:4px;">Mevcut Kısmi Zincir (Z):</div>
+        <div class="chain-strip" id="chainStrip"></div>
+
+        <div class="meta-badges" id="metaBadges"></div>
+
+        <div class="stage-box">
+          <div class="stage-title">1. Kademe — Hızlı Sayısal Kontroller (Tek Çarpma)</div>
+          <div id="stage1Checks"></div>
+        </div>
+
+        <div class="stage-box">
+          <div class="stage-title">2. Kademe — Parça Sayısı P(Z, n) ve Kutu Kapasitesi K</div>
+          <div id="stage2Checks"></div>
+          <div id="kutuVisual" class="kutu-visual hidden"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Stats & Trace Log -->
+    <div class="panel log-panel">
+      <div class="panel-header">
+        <span>İstatistikler ve İz Günlüğü</span>
+        <span id="resultPill" style="font-size:0.75rem; font-weight:700;"></span>
+      </div>
+      <div class="panel-body" style="padding-bottom:8px;">
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
+      <div class="log-list" id="logList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CODE_LINES = [
+  { id: "m1", text: "EN KISA ZİNCİR(n)" },
+  { id: "m2", text: "  n = 1 ise [1] sonucunu ver." },
+  { id: "m3", text: "  b ← 2^b ≥ n koşulunu sağlayan en küçük tam sayı." },
+  { id: "m4", text: "  Bir zincir bulunana kadar:" },
+  { id: "m5", text: "    sonuç ← ARA([1], b, n)" },
+  { id: "m6", text: "    sonuç bir zincirse onu ver; değilse b ← b + 1." },
+  { sep: true },
+  { id: "a1", text: "ARA(Z, h, n)" },
+  { id: "a2", text: "  B₁ ← Z’nin en büyük terimi; B₁ = n ise Z’yi ver." },
+  { id: "a3", text: "  h = 0 ise dalı kapat." },
+  { id: "a4", text: "  [1. Kademe] n > B₁ · 2^h ise dalı kapat." },
+  { id: "a5", text: "  [1. Kademe] n ≠ B₁ · 2^h ise n > (B₁ + B₂) · 2^(h−1) ise kapat." },
+  { id: "a6", text: "  [1. Kademe] n tek, h ≥ 2 ve n > 3 · 2^(h−2) · B₁ ise kapat." },
+  { id: "a7", text: "  h ≤ 2 ise doğrudan aramanın sonucunu ver." },
+  { id: "a8", text: "  [2. Kademe] K ← 2^h (n tekse 3 · 2^(h−2); katlama yasaksa min(K, F_(h+2)))." },
+  { id: "a9", text: "  [2. Kademe] P ← P(Z, n) hesapla; P > K ise dalı kapat." },
+  { id: "a10", text: "  Geçerli aday toplamları (y) üret ve ARA(Z + [y], h − 1, n) çağır." },
+  { id: "a11", text: "  Bütün adaylar tükenirse dalı kapat." }
+];
+
+const FIB = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233];
+const MAX_STEPS = 2500;
+
+let mode = "full";
+let steps = [];
+let currentStep = 0;
+let playTimer = null;
+let finalStats = {};
+let finalAnswer = null;
+
+function renderCodeBox() {
+  const box = document.getElementById("codeBox");
+  let num = 1;
+  box.innerHTML = CODE_LINES.map(item => {
+    if (item.sep) return '<div class="code-sep"></div>';
+    const html = `<div class="code-line" id="line_${item.id}"><span class="ln">${num++}</span><span>${formatFormula(item.text)}</span></div>`;
+    return html;
+  }).join("");
+}
+
+function formatFormula(s) {
+  return s
+    .replace(/2\^b/g, "2<sup>b</sup>")
+    .replace(/2\^h/g, "2<sup>h</sup>")
+    .replace(/2\^\(h−1\)/g, "2<sup>h−1</sup>")
+    .replace(/2\^\(h−2\)/g, "2<sup>h−2</sup>")
+    .replace(/F_\(h\+2\)/g, "F<sub>h+2</sub>");
+}
+
+function setMode(m) {
+  mode = m;
+  document.getElementById("tabFull").classList.toggle("active", m === "full");
+  document.getElementById("tabPartial").classList.toggle("active", m === "partial");
+  document.getElementById("fieldZ").style.display = m === "partial" ? "flex" : "none";
+  document.getElementById("fieldH").style.display = m === "partial" ? "flex" : "none";
+  document.getElementById("presetsFull").classList.toggle("hidden", m !== "full");
+  document.getElementById("presetsPartial").classList.toggle("hidden", m !== "partial");
+  if (m === "full") loadFull(15);
+  else loadPartial("1, 2, 3, 5, 8", 3, 47);
+}
+
+function loadFull(n) {
+  document.getElementById("inputN").value = n;
+  runTrace();
+}
+
+function loadPartial(zStr, h, n) {
+  document.getElementById("inputZ").value = zStr;
+  document.getElementById("inputH").value = h;
+  document.getElementById("inputN").value = n;
+  runTrace();
+}
+
+// Compute exact P(Z, n) and one optimal coin decomposition via bottom-up DP
+function minPiecesWithCoins(Z, n) {
+  const INF = 1e9;
+  const dp = new Array(n + 1).fill(INF);
+  const pick = new Array(n + 1).fill(-1);
+  dp[0] = 0;
+  for (let t = 1; t <= n; t++) {
+    for (let i = Z.length - 1; i >= 0; i--) {
+      const z = Z[i];
+      if (z <= t && dp[t - z] + 1 < dp[t]) {
+        dp[t] = dp[t - z] + 1;
+        pick[t] = z;
+      }
+    }
+  }
+  const coins = [];
+  let cur = n;
+  while (cur > 0 && pick[cur] !== -1) {
+    coins.push(pick[cur]);
+    cur -= pick[cur];
+  }
+  coins.sort((a, b) => b - a);
+  return { count: dp[n], coins };
+}
+
+function generateCandidates(Z, n) {
+  const B1 = Z[Z.length - 1];
+  const set = new Set();
+  for (let i = 0; i < Z.length; i++) {
+    for (let j = i; j < Z.length; j++) {
+      const s = Z[i] + Z[j];
+      if (s > B1 && s <= n) set.add(s);
+    }
+  }
+  // Descending order tries larger jumps first (standard in addition chain search)
+  return Array.from(set).sort((a, b) => b - a);
+}
+
+// Direct search for h <= 2
+function directSearch(Z, h, n) {
+  const B1 = Z[Z.length - 1];
+  if (B1 === n) return Z.slice();
+  if (h === 0) return null;
+  const cands = generateCandidates(Z, n);
+  if (h === 1) {
+    return cands.includes(n) ? Z.concat([n]) : null;
+  }
+  // h === 2
+  for (const c of cands) {
+    if (c === n) continue; // need 2 moves or <=2 moves: if c===n in 1 move, still valid <=h
+    const Z2 = Z.concat([c]);
+    const cands2 = generateCandidates(Z2, n);
+    if (cands2.includes(n)) return Z2.concat([n]);
+  }
+  if (cands.includes(n)) return Z.concat([n]);
+  return null;
+}
+
+function runTrace() {
+  stopPlay();
+  const warnBox = document.getElementById("warnBox");
+  warnBox.classList.add("hidden");
+  warnBox.textContent = "";
+
+  const n = parseInt(document.getElementById("inputN").value, 10);
+  const useOddNum = document.getElementById("chkOddNum").checked;
+  const usePiece = document.getElementById("chkPiece").checked;
+  const useFibo = document.getElementById("chkFibo").checked;
+
+  if (!Number.isInteger(n) || n < 2 || n > 150) {
+    warnBox.textContent = "Lütfen 2 ile 150 arasında bir hedef tam sayı girin.";
+    warnBox.classList.remove("hidden");
+    return;
+  }
+
+  let startZ = [1];
+  let startH = 0;
+  if (mode === "partial") {
+    const raw = document.getElementById("inputZ").value.split(",").map(s => parseInt(s.trim(), 10));
+    if (raw.some(x => !Number.isInteger(x) || x < 1) || raw[0] !== 1) {
+      warnBox.textContent = "Kısmi zincir 1 ile başlayan artan tam sayılardan oluşmalıdır (ör. 1, 2, 3, 5, 8).";
+      warnBox.classList.remove("hidden");
+      return;
+    }
+    for (let i = 1; i < raw.length; i++) {
+      if (raw[i] <= raw[i - 1]) {
+        warnBox.textContent = "Kısmi zincir terimleri kesin olarak artan olmalıdır.";
+        warnBox.classList.remove("hidden");
+        return;
+      }
+    }
+    startZ = raw;
+    startH = parseInt(document.getElementById("inputH").value, 10);
+    if (!Number.isInteger(startH) || startH < 0 || startH > 6) {
+      warnBox.textContent = "Kalan hamle h, 0 ile 6 arasında olmalıdır.";
+      warnBox.classList.remove("hidden");
+      return;
+    }
+  }
+
+  steps = [];
+  let truncated = false;
+  const stats = {
+    nodes: 0,
+    pruneClassic: 0,
+    pruneTwo: 0,
+    pruneOddNum: 0,
+    prunePieceGen: 0,
+    prunePieceOdd: 0,
+    prunePieceFibo: 0,
+    directChecks: 0
+  };
+
+  function addStep(obj) {
+    if (steps.length >= MAX_STEPS) {
+      truncated = true;
+      return;
+    }
+    steps.push({
+      ...obj,
+      statsSnap: { ...stats }
+    });
+  }
+
+  function makeCheckState() {
+    return {
+      classic: { status: "pending", text: "Henüz kontrol edilmedi" },
+      two: { status: "pending", text: "Henüz kontrol edilmedi" },
+      oddNum: { status: "pending", text: "Henüz kontrol edilmedi" },
+      cap: { status: "pending", text: "Henüz hesaplanmadı" },
+      piece: { status: "pending", text: "Henüz hesaplanmadı" },
+      kutu: null
+    };
+  }
+
+  function ARA(Z, h, n, budget, depth) {
+    if (truncated) return null;
+    stats.nodes++;
+    const B1 = Z[Z.length - 1];
+    const B2 = Z.length >= 2 ? Z[Z.length - 2] : null;
+    const checks = makeCheckState();
+
+    addStep({
+      line: "a1",
+      kind: "call",
+      tag: "ÇAĞRI",
+      tagClass: "tag-call",
+      Z: Z.slice(),
+      h, n, budget, depth,
+      title: `ARA çağrıldı (B₁ = ${B1}, kalan h = ${h})`,
+      text: `Mevcut kısmi zincir ${Z.join(" → ")} için kalan ${h} hamlede ${n} hedefine ulaşılıp ulaşılamayacağı inceleniyor.`,
+      checks: JSON.parse(JSON.stringify(checks))
+    });
+
+    if (B1 === n) {
+      addStep({
+        line: "a2",
+        kind: "success",
+        tag: "BULUNDU",
+        tagClass: "tag-ok",
+        Z: Z.slice(),
+        h, n, budget, depth,
+        title: `Hedef bulundu! (${Z.length - 1} hamle)`,
+        text: `Zincirin en büyük terimi B₁ = ${B1}, hedef n = ${n} sayısına eşit. En kısa toplama zinciri: ${Z.join(" → ")}.`,
+        checks: JSON.parse(JSON.stringify(checks))
+      });
+      return Z.slice();
+    }
+
+    if (h === 0) {
+      addStep({
+        line: "a3",
+        kind: "prune",
+        tag: "h=0",
+        tagClass: "tag-info",
+        Z: Z.slice(),
+        h, n, budget, depth,
+        title: "Kalan hamle kalmadı (h = 0) — Dal kapatıldı",
+        text: `B₁ = ${B1} ≠ ${n} ve kalan hamle sayısı 0 olduğu için bu dal hedefe ulaşamaz.`,
+        checks: JSON.parse(JSON.stringify(checks))
+      });
+      return null;
+    }
+
+    // 1. Kademe — Klasik menzil
+    const classicBound = B1 * Math.pow(2, h);
+    if (n > classicBound) {
+      stats.pruneClassic++;
+      checks.classic = { status: "fail", text: `${n} > ${B1} · 2^${h} = ${classicBound}` };
+      addStep({
+        line: "a4",
+        kind: "stage1",
+        tag: "1.KADEME",
+        tagClass: "tag-s1",
+        Z: Z.slice(),
+        h, n, budget, depth,
+        title: `1. Kademe Budama: Klasik menzil aşıldı (${n} > ${classicBound})`,
+        text: `Kalan ${h} hamlenin tamamında katlama yapılsa bile en fazla ${B1} · 2^${h} = ${classicBound} sayısına ulaşılabilir. Hedef ${n} > ${classicBound} olduğundan parça hesabı yapılmadan dal anında elenir.`,
+        checks: JSON.parse(JSON.stringify(checks))
+      });
+      return null;
+    } else {
+      checks.classic = { status: "pass", text: `${n} ≤ ${B1} · 2^${h} = ${classicBound}` };
+    }
+
+    // 1. Kademe — En büyük iki terim
+    if (B2 !== null && n !== classicBound) {
+      const twoBound = (B1 + B2) * Math.pow(2, h - 1);
+      if (n > twoBound) {
+        stats.pruneTwo++;
+        checks.two = { status: "fail", text: `${n} > (${B1} + ${B2}) · 2^${h - 1} = ${twoBound}` };
+        addStep({
+          line: "a5",
+          kind: "stage1",
+          tag: "1.KADEME",
+          tagClass: "tag-s1",
+          Z: Z.slice(),
+          h, n, budget, depth,
+          title: `1. Kademe Budama: En büyük iki terim sınırı aşıldı (${n} > ${twoBound})`,
+          text: `Hedef ${n}, tam katlama değeri ${classicBound} değil. Tam katlamadan en az bir adımda ayrılınca üst sınır (${B1} + ${B2}) · 2^${h - 1} = ${twoBound} olur (Önerme 2b). ${n} > ${twoBound} olduğundan dal tek çarpmayla elenir.`,
+          checks: JSON.parse(JSON.stringify(checks))
+        });
+        return null;
+      } else {
+        checks.two = { status: "pass", text: `${n} ≤ (${B1} + ${B2}) · 2^${h - 1} = ${twoBound}` };
+      }
+    } else {
+      checks.two = { status: "skip", text: B2 === null ? "Z tek terimli (B₂ yok)" : "Hedef tam katlamaya eşit" };
+    }
+
+    // 1. Kademe — Tek hedef sayısal sınırı (YENİ ÖN KONTROL)
+    const isOdd = (n % 2 === 1);
+    if (useOddNum && isOdd && h >= 2) {
+      const oddNumBound = 3 * Math.pow(2, h - 2) * B1;
+      if (n > oddNumBound) {
+        stats.pruneOddNum++;
+        checks.oddNum = { status: "fail", text: `${n} > 3 · 2^${h - 2} · ${B1} = ${oddNumBound}` };
+        addStep({
+          line: "a6",
+          kind: "stage1",
+          tag: "1.KADEME",
+          tagClass: "tag-s1",
+          Z: Z.slice(),
+          h, n, budget, depth,
+          title: `1. Kademe Budama: Tek hedef sayısal sınırı aşıldı (${n} > ${oddNumBound})`,
+          text: `Hedef ${n} tek sayı olduğundan son hamle katlama olamaz (Önerme 3). Dolayısıyla sayısal üst sınır 3 · 2^${h - 2} · ${B1} = ${oddNumBound} olur. ${n} > ${oddNumBound} olduğu için P(Z, n) tablosu hiç hesaplanmadan dal elenir!`,
+          checks: JSON.parse(JSON.stringify(checks))
+        });
+        return null;
+      } else {
+        checks.oddNum = { status: "pass", text: `${n} ≤ 3 · 2^${h - 2} · ${B1} = ${oddNumBound}` };
+      }
+    } else {
+      checks.oddNum = {
+        status: "skip",
+        text: !useOddNum ? "Kullanıcı tarafından kapatıldı" : (!isOdd ? "Hedef çift sayı" : "h < 2")
+      };
+    }
+
+    // h <= 2 doğrudan arama
+    if (h <= 2) {
+      stats.directChecks++;
+      const found = directSearch(Z, h, n);
+      if (found) {
+        addStep({
+          line: "a7",
+          kind: "success",
+          tag: "DOĞRUDAN",
+          tagClass: "tag-ok",
+          Z: found.slice(),
+          h, n, budget, depth,
+          title: `Doğrudan aramada çözüm bulundu! (${found.length - 1} hamle)`,
+          text: `Kalan hamle h = ${h} ≤ 2 olduğundan küçük arama doğrudan yapıldı ve geçerli zincir bulundu: ${found.join(" → ")}.`,
+          checks: JSON.parse(JSON.stringify(checks))
+        });
+        return found;
+      } else {
+        addStep({
+          line: "a7",
+          kind: "prune",
+          tag: "DOĞRUDAN",
+          tagClass: "tag-info",
+          Z: Z.slice(),
+          h, n, budget, depth,
+          title: `Doğrudan arama (h = ${h}): Bu daldan ${n} üretilemiyor`,
+          text: `1. kademe sayısal kontrolleri geçildi; ancak h = ${h} ≤ 2 için son hamleler doğrudan denendiğinde ${n} hedefine ulaşan geçerli bir toplam bulunamadı.`,
+          checks: JSON.parse(JSON.stringify(checks))
+        });
+        return null;
+      }
+    }
+
+    // 2. Kademe — Kutu kapasitesi K ve En az parça sayısı P(Z, n)
+    if (usePiece) {
+      let K = Math.pow(2, h);
+      let kReason = `Genel kutu kapasitesi 2^${h} = ${K}`;
+      let kType = "gen";
+
+      if (isOdd) {
+        K = 3 * Math.pow(2, h - 2);
+        kReason = `Hedef tek olduğundan 3 · 2^${h - 2} = ${K} (Önerme 3)`;
+        kType = "odd";
+      }
+
+      const fiboActive = useFibo && B2 !== null && (2 * B2 <= B1) && (2 * B1 > n);
+      if (fiboActive) {
+        const fVal = FIB[h + 2];
+        if (fVal < K) {
+          K = fVal;
+          kReason = `2B₂ ≤ B₁ ve 2B₁ > n ⇒ katlama olanaksız, F_${h + 2} = ${fVal} (Önerme 4)`;
+          kType = "fibo";
+        }
+      }
+
+      checks.cap = { status: "pass", text: `K = ${K} (${kReason})` };
+      const res = minPiecesWithCoins(Z, n);
+      const P = res.count;
+      checks.kutu = { K, P, coins: res.coins, n, pruned: P > K };
+
+      if (P > K) {
+        if (kType === "fibo") stats.prunePieceFibo++;
+        else if (kType === "odd") stats.prunePieceOdd++;
+        else stats.prunePieceGen++;
+
+        checks.piece = { status: "fail", text: `P(Z, ${n}) = ${P} > K = ${K}` };
+        const ruleName = kType === "fibo" ? "Fibonacci Kutu Kuralı (Önerme 4)" : (kType === "odd" ? "Tek Hedef Kutu Kuralı (Önerme 3)" : "Genel Kutu Kuralı (Önerme 1)");
+        addStep({
+          line: "a9",
+          kind: "prune",
+          tag: "2.KADEME",
+          tagClass: "tag-s2",
+          Z: Z.slice(),
+          h, n, budget, depth,
+          title: `2. Kademe Budama: ${ruleName} — P = ${P} > K = ${K}`,
+          text: `Üç hızlı sayısal kontrolden geçen bu dalda hedef ${n}, eldeki Z parçalarıyla en az ${P} parçada yazılabiliyor (${res.coins.join(" + ")}). Kalan ${h} hamlede en fazla K = ${K} kutu açılabildiğinden parçalar kutulara sığmaz ve dal kesin olarak elenir!`,
+          checks: JSON.parse(JSON.stringify(checks))
+        });
+        return null;
+      } else {
+        checks.piece = { status: "pass", text: `P(Z, ${n}) = ${P} ≤ K = ${K} (parçalar sığıyor)` };
+        addStep({
+          line: "a9",
+          kind: "info",
+          tag: "GEÇTİ",
+          tagClass: "tag-info",
+          Z: Z.slice(),
+          h, n, budget, depth,
+          title: `Kontroller geçildi (P = ${P} ≤ K = ${K}) — Adaylar deneniyor`,
+          text: `Hedef ${n} için gereken ${P} parça (${res.coins.join(" + ")}) mevcut K = ${K} kutuya sığıyor. Bu nedenle dal kapatılmaz; bir sonraki hamle adayları sırayla denenir.`,
+          checks: JSON.parse(JSON.stringify(checks))
+        });
+      }
+    } else {
+      checks.cap = { status: "skip", text: "Parça kuralı kapalı" };
+      checks.piece = { status: "skip", text: "Parça kuralı kapalı" };
+    }
+
+    // Aday üretimi ve özyinelemeli çağrı
+    const cands = generateCandidates(Z, n);
+    addStep({
+      line: "a10",
+      kind: "info",
+      tag: "ADAYLAR",
+      tagClass: "tag-info",
+      Z: Z.slice(),
+      h, n, budget, depth,
+      title: `${cands.length} geçerli aday üretildi: ${cands.slice(0, 8).join(", ")}${cands.length > 8 ? ", …" : ""}`,
+      text: `B₁ = ${B1}'den büyük ve ${n}'yi aşmayan toplamlar büyükten küçüğe sırayla denenerek ARA(Z + [y], ${h - 1}, ${n}) çağrılır.`,
+      checks: JSON.parse(JSON.stringify(checks))
+    });
+
+    for (const y of cands) {
+      const ans = ARA(Z.concat([y]), h - 1, n, budget, depth + 1);
+      if (ans) return ans;
+      if (truncated) return null;
+    }
+
+    addStep({
+      line: "a11",
+      kind: "info",
+      tag: "GERİ DÖN",
+      tagClass: "tag-info",
+      Z: Z.slice(),
+      h, n, budget, depth,
+      title: `Z = (${Z.join(", ")}) için tüm adaylar tükendi`,
+      text: `Bu kısmi zincirden türeyen bütün adaylar denendi ancak ${h} hamlede ${n} hedefine ulaşılamadı; bir üst düğüme geri dönülüyor.`,
+      checks: JSON.parse(JSON.stringify(checks))
+    });
+    return null;
+  }
+
+  finalAnswer = null;
+  if (mode === "full") {
+    let b = Math.ceil(Math.log2(n));
+    addStep({
+      line: "m3",
+      kind: "info",
+      tag: "BAŞLA",
+      tagClass: "tag-call",
+      Z: [1],
+      h: b, n, budget: b, depth: 0,
+      title: `İlk hamle bütçesi belirlendi: b = ${b}`,
+      text: `2^${b} = ${Math.pow(2, b)} ≥ ${n} koşulunu sağlayan en küçük hamle bütçesi b = ${b} ile aramaya başlanıyor.`,
+      checks: makeCheckState()
+    });
+
+    while (!finalAnswer && !truncated && b <= 12) {
+      addStep({
+        line: "m5",
+        kind: "call",
+        tag: `BÜTÇE ${b}`,
+        tagClass: "tag-call",
+        Z: [1],
+        h: b, n, budget: b, depth: 0,
+        title: `b = ${b} hamle bütçesi deneniyor`,
+        text: `ARA([1], ${b}, ${n}) çağrılıyor. Bu bütçede çözüm bulunamazsa bütçe 1 artırılacak.`,
+        checks: makeCheckState()
+      });
+      finalAnswer = ARA([1], b, n, b, 0);
+      if (finalAnswer) {
+        addStep({
+          line: "m6",
+          kind: "success",
+          tag: "TAMAM",
+          tagClass: "tag-ok",
+          Z: finalAnswer.slice(),
+          h: 0, n, budget: b, depth: 0,
+          title: `En kısa toplama zinciri bulundu! (Uzunluk = ${b})`,
+          text: `Daha küçük tüm bütçeler tükendiği için bulunan ilk zincir kesin olarak en kısadır: ${finalAnswer.join(" → ")}.`,
+          checks: makeCheckState()
+        });
+        break;
+      } else if (!truncated) {
+        b++;
+      }
+    }
+  } else {
+    finalAnswer = ARA(startZ, startH, n, startZ.length - 1 + startH, 0);
+  }
+
+  finalStats = stats;
+  if (truncated) {
+    warnBox.textContent = `İz günlüğü ${MAX_STEPS} adımda güvenlik sınırına ulaştı. Daha küçük bir hedef seçebilir veya kuralları açık tutabilirsiniz.`;
+    warnBox.classList.remove("hidden");
+  }
+
+  renderLog();
+  goToStep(0);
+}
+
+function renderLog() {
+  const list = document.getElementById("logList");
+  list.innerHTML = steps.map((s, idx) => `
+    <div class="log-item" id="log_${idx}" onclick="goToStep(${idx})">
+      <span style="color:#94a3b8; font-weight:600; min-width:26px;">#${idx + 1}</span>
+      <span class="log-tag ${s.tagClass}">${s.tag}</span>
+      <span>${s.title}</span>
+    </div>
+  `).join("");
+
+  const pill = document.getElementById("resultPill");
+  if (finalAnswer) {
+    pill.textContent = `Çözüm: ${finalAnswer.length - 1} hamle`;
+    pill.style.color = "var(--green)";
+  } else {
+    pill.textContent = "Dal elendi / çözüm yok";
+    pill.style.color = "var(--red)";
+  }
+}
+
+function renderStats(st) {
+  const s1Total = st.pruneClassic + st.pruneTwo + st.pruneOddNum;
+  const s2Total = st.prunePieceGen + st.prunePieceOdd + st.prunePieceFibo;
+  document.getElementById("statsGrid").innerHTML = `
+    <div class="stat-card"><div class="stat-label">Ziyaret Edilen Düğüm</div><div class="stat-val">${st.nodes}</div></div>
+    <div class="stat-card"><div class="stat-label">Doğrudan Arama (h ≤ 2)</div><div class="stat-val">${st.directChecks}</div></div>
+    <div class="stat-card" style="background:var(--amber-soft);"><div class="stat-label">1. Kademe Elenen (Sayısal)</div><div class="stat-val" style="color:var(--amber);">${s1Total}</div><div style="font-size:0.7rem;color:#78350f;">Klasik:${st.pruneClassic} · 2-Terim:${st.pruneTwo} · Tek:${st.pruneOddNum}</div></div>
+    <div class="stat-card" style="background:var(--red-soft);"><div class="stat-label">2. Kademe Elenen (Parça)</div><div class="stat-val" style="color:var(--red);">${s2Total}</div><div style="font-size:0.7rem;color:#7f1d1d;">Genel:${st.prunePieceGen} · Tek:${st.prunePieceOdd} · Fib:${st.prunePieceFibo}</div></div>
+  `;
+}
+
+function goToStep(idx) {
+  if (steps.length === 0) return;
+  currentStep = Math.max(0, Math.min(idx, steps.length - 1));
+  const s = steps[currentStep];
+
+  document.getElementById("stepCounter").textContent = `Adım ${currentStep + 1} / ${steps.length}`;
+  document.getElementById("btnFirst").disabled = currentStep === 0;
+  document.getElementById("btnPrev").disabled = currentStep === 0;
+  document.getElementById("btnNext").disabled = currentStep === steps.length - 1;
+  document.getElementById("btnLast").disabled = currentStep === steps.length - 1;
+
+  // Highlight pseudocode line
+  document.querySelectorAll(".code-line").forEach(el => {
+    el.classList.remove("active", "active-prune", "active-success");
+  });
+  const activeEl = document.getElementById("line_" + s.line);
+  if (activeEl) {
+    if (s.kind === "prune" || s.kind === "stage1") activeEl.classList.add("active-prune");
+    else if (s.kind === "success") activeEl.classList.add("active-success");
+    else activeEl.classList.add("active");
+  }
+
+  // Banner
+  const banner = document.getElementById("explainBanner");
+  banner.className = "explain-banner";
+  if (s.kind === "prune") banner.classList.add("prune");
+  else if (s.kind === "stage1") banner.classList.add("stage1");
+  else if (s.kind === "success") banner.classList.add("success");
+
+  document.getElementById("explainTitle").textContent = s.title;
+  document.getElementById("explainText").innerHTML = formatFormula(s.text);
+  document.getElementById("stageBadge").textContent = s.tag;
+
+  // Chain strip
+  const Z = s.Z;
+  const strip = document.getElementById("chainStrip");
+  strip.innerHTML = Z.map((val, i) => {
+    let cls = "chain-pill";
+    let sub = "";
+    if (i === Z.length - 1) { cls += " b1"; sub = " <small>(B₁)</small>"; }
+    else if (i === Z.length - 2) { cls += " b2"; sub = " <small>(B₂)</small>"; }
+    return `${i > 0 ? '<span class="chain-arrow">→</span>' : ''}<span class="${cls}">${val}${sub}</span>`;
+  }).join("");
+
+  // Meta badges
+  document.getElementById("metaBadges").innerHTML = `
+    <span class="badge">Hedef n = ${s.n} (${s.n % 2 === 1 ? "Tek" : "Çift"})</span>
+    <span class="badge">Kalan hamle h = ${s.h}</span>
+    <span class="badge">Toplam bütçe b = ${s.budget}</span>
+    <span class="badge">Derinlik = ${s.depth}</span>
+  `;
+
+  // Stage 1 checks
+  const c = s.checks;
+  document.getElementById("stage1Checks").innerHTML = [
+    renderCheck("1a. Klasik menzil (B₁ · 2^h)", c.classic),
+    renderCheck("1b. En büyük iki terim ((B₁ + B₂) · 2^(h−1))", c.two),
+    renderCheck("1c. Tek hedef sayısal (3 · 2^(h−2) · B₁)", c.oddNum)
+  ].join("");
+
+  // Stage 2 checks
+  document.getElementById("stage2Checks").innerHTML = [
+    renderCheck("2a. Kutu kapasitesi (K)", c.cap),
+    renderCheck("2b. En az parça sayısı (P(Z, n) ≤ K)", c.piece)
+  ].join("");
+
+  // Kutu visual
+  const kv = document.getElementById("kutuVisual");
+  if (c.kutu) {
+    kv.classList.remove("hidden");
+    const { K, P, coins, n, pruned } = c.kutu;
+    const slotsHtml = Array.from({ length: K }, (_, i) => `<span class="cap-slot">Kutu ${i + 1}</span>`).join("");
+    const piecesHtml = coins.map((val, i) => `<span class="piece-box ${i >= K ? 'overflow' : ''}">${val}</span>`).join("");
+    kv.innerHTML = `
+      <div style="font-size:0.78rem; font-weight:700; color:var(--muted);">
+        Görsel Kutu Karşılaştırması (${n} = ${coins.join(" + ")}):
+        <span style="color:${pruned ? 'var(--red)' : 'var(--green)'};">
+          ${pruned ? `${P} parça > ${K} kutu (Taşan ${P - K} parça kırmızı!)` : `${P} parça ≤ ${K} kutu (Sığıyor)`}
+        </span>
+      </div>
+      <div class="kutu-row"><span style="font-size:0.74rem;color:var(--muted);min-width:82px;">Kapasite (${K}):</span>${slotsHtml}</div>
+      <div class="kutu-row"><span style="font-size:0.74rem;color:var(--muted);min-width:82px;">Parçalar (${P}):</span>${piecesHtml}</div>
+    `;
+  } else {
+    kv.classList.add("hidden");
+  }
+
+  renderStats(s.statsSnap);
+
+  // Highlight active log item
+  document.querySelectorAll(".log-item.current").forEach(el => el.classList.remove("current"));
+  const logEl = document.getElementById("log_" + currentStep);
+  if (logEl) {
+    logEl.classList.add("current");
+    logEl.scrollIntoView({ block: "nearest" });
+  }
+}
+
+function renderCheck(label, item) {
+  const icon = item.status === "pass" ? "✓ Geçti" : (item.status === "fail" ? "✕ Eledi" : (item.status === "skip" ? "— Atlandı" : "…"));
+  return `
+    <div class="check-row ${item.status}">
+      <span>${formatFormula(label)}: <span style="color:#334155;">${formatFormula(item.text)}</span></span>
+      <span class="check-status">${icon}</span>
+    </div>
+  `;
+}
+
+function stepBy(delta) {
+  stopPlay();
+  goToStep(currentStep + delta);
+}
+
+function jumpNextInteresting() {
+  stopPlay();
+  for (let i = currentStep + 1; i < steps.length; i++) {
+    if (steps[i].kind === "prune" || steps[i].kind === "stage1" || steps[i].kind === "success") {
+      goToStep(i);
+      return;
+    }
+  }
+  goToStep(steps.length - 1);
+}
+
+function togglePlay() {
+  if (playTimer) {
+    stopPlay();
+  } else {
+    if (currentStep >= steps.length - 1) goToStep(0);
+    document.getElementById("btnPlay").textContent = "⏸ Duraklat";
+    const tick = () => {
+      if (currentStep >= steps.length - 1) {
+        stopPlay();
+        return;
+      }
+      goToStep(currentStep + 1);
+      const delay = 1650 - parseInt(document.getElementById("speedRange").value, 10);
+      playTimer = setTimeout(tick, Math.max(120, delay));
+    };
+    tick();
+  }
+}
+
+function stopPlay() {
+  if (playTimer) {
+    clearTimeout(playTimer);
+    playTimer = null;
+  }
+  const btn = document.getElementById("btnPlay");
+  if (btn) btn.textContent = "⏩ Oynat";
+}
+
+renderCodeBox();
+runTrace();
+</script>
+</body>
+</html>
