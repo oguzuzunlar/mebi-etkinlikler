@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BANKNOT ARCADE — Toplama Zinciri & Kutu İtirazı</title>
+<title>TOPLAMA ZİNCİRİ OYUNU — Arcade &amp; Kutu İtirazı</title>
 <style>
   :root {
     --bg: #070b18;
@@ -466,8 +466,8 @@
   <!-- Compact Top HUD -->
   <div class="hud">
     <div class="brand" onclick="goStep('intro')" title="Giriş Ekranına Dön">
-      <div class="brand-logo">₺</div>
-      <h1>BANKNOT ARCADE</h1>
+      <div class="brand-logo">+</div>
+      <h1>TOPLAMA ZİNCİRİ OYUNU</h1>
     </div>
     <div class="hud-right">
       <div class="hud-pill p1"><div class="hl" id="lblP1">SKOR</div><div class="hv" id="valP1">0</div></div>
@@ -492,26 +492,26 @@
   <!-- CARD 0: STORY BRIEFING -->
   <div class="stage-card" id="card_intro">
     <div class="card-head">
-      <div class="card-kicker">DARPHANE (ÖZEL BANKNOT) PROBLEMİ</div>
-      <h2>Görev Brifingi: En Az Basımda Hedef Banknotu Üret!</h2>
-      <p>Tam olarak hedef tutarda tek bir banknot basman gerekiyor. Kurallar çok basit:</p>
+      <div class="card-kicker">TOPLAMA ZİNCİRİ OYUNU · GÖREV BRİFİNGİ</div>
+      <h2>En Az Hamlede Hedef Sayıya Ulaş!</h2>
+      <p>1 ile başla, önceki iki sayıyı toplayarak hedef sayıya en az hamlede ulaş. Kurallar çok basit:</p>
     </div>
 
     <div class="story-beats">
       <div class="beat-card">
-        <div class="bc-icon">🏦</div>
-        <div class="bc-title">1. TEK KALIP İLE BAŞLA</div>
-        <div class="bc-text">Başlangıçta masanda yalnızca <strong>1 TL’lik</strong> bir banknot kalıbı bulunur.</div>
+        <div class="bc-icon">1️⃣</div>
+        <div class="bc-title">1. TEK SAYI İLE BAŞLA</div>
+        <div class="bc-text">Başlangıçta masanda yalnızca <strong>1</strong> yazılı başlangıç sayı kartı bulunur.</div>
       </div>
       <div class="beat-card">
         <div class="bc-icon">⚡</div>
-        <div class="bc-title">2. İKİ KALIBI BİRLEŞTİR</div>
-        <div class="bc-text">Darphane makinesi her çalışmada <strong>yalnızca iki kalıbı</strong> birleştirir (aynı kalıbı 2 kez seçebilirsin) ve yeni banknot basar.</div>
+        <div class="bc-title">2. İKİ SAYIYI TOPLA</div>
+        <div class="bc-text">Her hamlede masadaki <strong>iki sayı kartını</strong> seç (aynı kartı 2 kez seçebilirsin) ve toplamını yeni sayı kartı olarak ekle.</div>
       </div>
       <div class="beat-card">
         <div class="bc-icon">🚨</div>
         <div class="bc-title">3. TAHMİN ET &amp; İTİRAZ ET</div>
-        <div class="bc-text">Hedefe <strong>en az basımda</strong> ulaş! Rakip çıkmaza girerse <strong>Kutu İtirazı</strong> ile turu anında bitir.</div>
+        <div class="bc-text">Hedefe <strong>en az hamlede</strong> ulaş! Rakip çıkmaza girerse <strong>Kutu İtirazı</strong> ile turu anında bitir.</div>
       </div>
     </div>
 
@@ -549,7 +549,7 @@
   <!-- CARD 2: TARGET SELECT -->
   <div class="stage-card hidden" id="card_target">
     <div class="card-head">
-      <div class="card-kicker">ADIM 2 · HEDEF KASA</div>
+      <div class="card-kicker">ADIM 2 · HEDEF SAYI</div>
       <h2>Hangi Hedef Sayıya Ulaşalım?</h2>
       <p>Rapordaki seviyelerden birini seç veya kendi özel hedefini yaz.</p>
     </div>
@@ -572,7 +572,7 @@
   <div class="stage-card hidden" id="card_bid">
     <div class="card-head">
       <div class="card-kicker">ADIM 3 · BÜTÇE TAAHHÜDÜ</div>
-      <h2 id="bidTitle">Hedef 15 TL için Makineyi Kaç Kez Çalıştırırsın?</h2>
+      <h2 id="bidTitle">Hedef 15 için Kaç Yeni Terim Üretirsin?</h2>
       <p>Çok yüksek söylersen güvenli oynarsın ama tam tahmin bonusunu kaçırırsın; çok düşük söylersen enerji yetmez!</p>
     </div>
 
@@ -580,7 +580,7 @@
 
     <div class="card-nav">
       <button class="arc-btn" onclick="goStep('target')">◀ HEDEF DEĞİŞTİR</button>
-      <button class="arc-btn green" onclick="startMatch()" style="font-size:0.98rem; padding:11px 24px;">⚡ DARPHANEYİ AÇ!</button>
+      <button class="arc-btn green" onclick="startMatch()" style="font-size:0.98rem; padding:11px 24px;">⚡ OYUNU BAŞLAT!</button>
     </div>
   </div>
 
@@ -595,7 +595,7 @@
       </div>
 
       <div style="text-align:center;">
-        <div style="font-size:0.68rem; font-weight:800; letter-spacing:0.12em; color:var(--gold);">HEDEF KASA</div>
+        <div style="font-size:0.68rem; font-weight:800; letter-spacing:0.12em; color:var(--gold);">HEDEF SAYI</div>
         <div class="vt-num" id="vaultNum">15</div>
         <div style="font-size:0.7rem; font-weight:800; color:var(--muted);" id="vaultParity">TEK SAYI</div>
       </div>
@@ -611,7 +611,7 @@
     </div>
 
     <div style="font-size:0.8rem; color:var(--muted); margin-bottom:7px;">
-      İki banknota tıkla <strong style="color:var(--gold);">(katlamak için aynı banknota 2 kez)</strong> ve yeni banknotunu bas:
+      İki sayı kartına tıkla <strong style="color:var(--gold);">(katlamak için aynı karta 2 kez)</strong> ve yeni terimi ekle:
     </div>
     <div class="banknote-arena" id="banknoteArena"></div>
 
@@ -625,7 +625,7 @@
       </div>
       <div style="display:flex; flex-wrap:wrap; gap:8px;">
         <button class="arc-btn sm" onclick="clearSel()">TEMİZLE</button>
-        <button class="arc-btn green" id="btnMint" onclick="mintBill()" disabled>⚡ BANKNOT BAS</button>
+        <button class="arc-btn green" id="btnMint" onclick="mintBill()" disabled>⚡ YENİ TERİM EKLE</button>
         <button class="arc-btn gold sm" id="btnUndo" onclick="undoBill()">↩ GERİ</button>
         <button class="arc-btn red" id="btnChallenge" onclick="fireChallenge()">🚨 KUTU İTİRAZI!</button>
       </div>
@@ -660,11 +660,11 @@
 <!-- Help Modal -->
 <div class="modal-backdrop hidden" id="helpModal" onclick="if(event.target===this) closeHelp()">
   <div class="modal-box">
-    <h3>📖 DARPHANE (ÖZEL BANKNOT) PROBLEMİ &amp; KURALLAR</h3>
-    <div class="guide-step"><strong>Hikâye:</strong> Masada yalnızca <code>1</code> TL’lik kalıpla başlarsın. Darphane makinesi her çalışmasında masadaki <strong>yalnızca iki kalıbı</strong> birleştirip (aynı kalıp 2 kez seçilebilir) yeni bir banknot kalıbı basar.</div>
-    <div class="guide-step"><strong>1. Bütçe Tahmini:</strong> Hedef banknotu makineyi en fazla kaç kez çalıştırarak (<code>b</code>) basacağını tahmin et.</div>
-    <div class="guide-step"><strong>2. Kutu İtirazı (+1000 / −300):</strong> Kalan <code>h</code> basımda hedef banknotun üretilemeyeceğini sayısal sınır veya <code>P(Z, n) &gt; K</code> (kutu taşması) ile yakalayan <strong>+1000 puan</strong> kapar! Haksız itiraz <strong>−300 puan</strong>.</div>
-    <div class="guide-step"><strong>3. Tahmin ve Hedef Ödülleri:</strong> Tam tahmin ettiğin basımda ulaşma <strong>+1500</strong>, gereksiz yüksek tahminle daha az basımda ulaşma <strong>+800</strong>, gerçek en kısa uzunluğu tutturma <strong>+500</strong> (seri çarpanı <code>×2, ×3, ×4</code>), 2P düelloda daha az basımda bitirme <strong>+500 puan</strong>!</div>
+    <h3>📖 TOPLAMA ZİNCİRİ OYUNU — KURALLAR</h3>
+    <div class="guide-step"><strong>Başlangıç:</strong> Masada yalnızca <code>1</code> sayı kartıyla başlarsın. Her hamlede masadaki <strong>iki sayı kartını</strong> toplayıp (aynı kart 2 kez seçilebilir) yeni terimi zincire eklersin.</div>
+    <div class="guide-step"><strong>1. Bütçe Tahmini:</strong> Hedef sayıya en fazla kaç yeni terim üreterek (<code>b</code> hamle) ulaşacağını tahmin et.</div>
+    <div class="guide-step"><strong>2. Kutu İtirazı (+1000 / −300):</strong> Kalan <code>h</code> hamlede hedefe ulaşılamayacağını sayısal sınır veya <code>P(Z, n) &gt; K</code> (kutu taşması) ile yakalayan <strong>+1000 puan</strong> kapar! Haksız itiraz <strong>−300 puan</strong>.</div>
+    <div class="guide-step"><strong>3. Tahmin ve Hedef Ödülleri:</strong> Tam tahmin ettiğin hamlede ulaşma <strong>+1500</strong>, gereksiz yüksek tahminle daha az hamlede ulaşma <strong>+800</strong>, gerçek en kısa uzunluğu tutturma <strong>+500</strong> (seri çarpanı <code>×2, ×3, ×4</code>), 2P düelloda daha az hamlede bitirme <strong>+500 puan</strong>!</div>
     <div style="text-align:right; margin-top:12px;">
       <button class="arc-btn cyan sm" onclick="closeHelp()">ANLADIM, DEVAM ET</button>
     </div>
@@ -673,12 +673,12 @@
 
 <script>
 const LEVELS = [
-  { n: 15, tag: "LVL 1", hint: "Başlangıç Kasası" },
+  { n: 15, tag: "LVL 1", hint: "Başlangıç" },
   { n: 23, tag: "LVL 2", hint: "İkili Tuzak" },
   { n: 31, tag: "LVL 3", hint: "Ortak Ara Parça" },
   { n: 47, tag: "LVL 4", hint: "İki Kademeli" },
-  { n: 63, tag: "LVL 5", hint: "Fibonacci Kasası" },
-  { n: 91, tag: "LVL 6", hint: "Tek Hedef Kasası" },
+  { n: 63, tag: "LVL 5", hint: "Fibonacci" },
+  { n: 91, tag: "LVL 6", hint: "Tek Hedef" },
   { n: 95, tag: "BOSS", hint: "Sonsuz Aile Boss" }
 ];
 const FIB = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144];
@@ -872,9 +872,9 @@ function evaluateChallenge(Z, h, n) {
   }
   const p = minPiecesWithCoins(Z, n);
   if (p.count > K) {
-    return { valid: true, stage: `2. KADEME · ${kTag}`, reason: `Hedef ${n} en az ${p.count} banknot istiyor (${p.coins.join(" + ")}). ${K} kutuya sığmadığı için ${p.count - K} banknot taştı!`, K, P: p.count, coins: p.coins };
+    return { valid: true, stage: `2. KADEME · ${kTag}`, reason: `Hedef ${n} en az ${p.count} parça istiyor (${p.coins.join(" + ")}). ${K} kutuya sığmadığı için ${p.count - K} parça taştı!`, K, P: p.count, coins: p.coins };
   }
-  return { valid: false, stage: kTag, reason: `İtiraz haksız! ${p.count} banknot (${p.coins.join(" + ")}) mevcut ${K} kutuya sığıyor.`, K, P: p.count, coins: p.coins };
+  return { valid: false, stage: kTag, reason: `İtiraz haksız! ${p.count} parça (${p.coins.join(" + ")}) mevcut ${K} kutuya sığıyor.`, K, P: p.count, coins: p.coins };
 }
 
 // --- Modular Step Navigation ---
@@ -945,7 +945,7 @@ function setCustomTarget() {
 function renderBidCard() {
   bids[0] = 1;
   bids[1] = 1;
-  document.getElementById("bidTitle").textContent = `Hedef ${targetN} TL için Makineyi Kaç Kez Çalıştırırsın?`;
+  document.getElementById("bidTitle").textContent = `Hedef ${targetN} için Kaç Yeni Terim Üretirsin?`;
 
   const players = gameMode === "duel" ? [0, 1] : [0];
   document.getElementById("bidFocusGrid").innerHTML = players.map(i => `
@@ -958,7 +958,7 @@ function renderBidCard() {
         <div class="bid-num" id="bidNum_${i}">${bids[i]}</div>
         <button class="arc-btn" onclick="adjBid(${i}, 1)">+</button>
       </div>
-      <div style="font-size:0.76rem; color:var(--muted);">yeni banknot (hamle)</div>
+      <div style="font-size:0.76rem; color:var(--muted);">yeni terim (hamle)</div>
     </div>
   `).join("");
 }
@@ -1078,10 +1078,10 @@ function mintBill() {
   document.getElementById("scannerBox").classList.add("hidden");
 
   const used = chain.length - 1, budget = bids[activePlayer];
-  if (sum === targetN) { SFX.win(); spawnConfetti(); endTurn("win", `HEDEF KASA AÇILDI! ${used} hamlede ${targetN} basıldı.`); return; }
-  if (used >= budget) { SFX.bad(); shakeScreen(); endTurn("fail", `ENERJİ BİTTİ! ${budget} hamlede ${targetN} basılamadı.`); return; }
+  if (sum === targetN) { SFX.win(); spawnConfetti(); endTurn("win", `HEDEFE ULAŞILDI! ${used} hamlede ${targetN} üretildi.`); return; }
+  if (used >= budget) { SFX.bad(); shakeScreen(); endTurn("fail", `ENERJİ BİTTİ! ${budget} hamlede ${targetN} üretilemedi.`); return; }
   SFX.mint();
-  showBanner(`⚡ ${sum} banknotu basıldı! Kalan hamle: ${budget - used}`, "ok");
+  showBanner(`⚡ ${sum} terimi eklendi! Kalan hamle: ${budget - used}`, "ok");
   renderArena();
 }
 
@@ -1098,7 +1098,7 @@ function fireChallenge() {
     for (let i = 0; i < Math.max(res.K, res.coins.length); i++) {
       slots.push(i < res.coins.length ? `<div class="k-slot ${i >= res.K ? "overflow" : ""}">${res.coins[i]}</div>` : `<div class="k-slot empty">BOŞ</div>`);
     }
-    rackHtml = `<div style="font-size:0.75rem; color:var(--muted); margin-top:8px; font-weight:700;">KUTU TARAYICI (Kapasite K = ${res.K} · Gereken Banknot P = ${res.P}):</div><div class="kutu-rack">${slots.join("")}</div>`;
+    rackHtml = `<div style="font-size:0.75rem; color:var(--muted); margin-top:8px; font-weight:700;">KUTU TARAYICI (Kapasite K = ${res.K} · Gereken Parça P = ${res.P}):</div><div class="kutu-rack">${slots.join("")}</div>`;
   }
 
   if (res.valid) {
