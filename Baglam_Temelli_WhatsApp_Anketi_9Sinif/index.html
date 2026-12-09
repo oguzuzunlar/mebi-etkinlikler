@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bağlam Temelli Soru Örneği — WhatsApp Toplantı Anketi (TYMM 9. Sınıf)</title>
+<style>
+  :root {
+    --bg: #f4f7fb;
+    --card: #ffffff;
+    --border: #d9e2ef;
+    --text: #172031;
+    --muted: #55637a;
+    --primary: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --wa-green: #075e54;
+    --wa-light: #e7f8ef;
+    --wa-accent: #16a34a;
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+    --green: #15803d;
+    --green-soft: #f0fdf4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+  header {
+    background: linear-gradient(135deg, #075e54 0%, #128c7e 55%, #1d4ed8 100%);
+    color: #fff;
+    padding: 18px 22px;
+    border-bottom: 3px solid #25d366;
+  }
+  .header-inner {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: 1.3rem; }
+  header p { margin: 3px 0 0; font-size: 0.88rem; color: #d1fae5; }
+  .print-btn {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    border: 1.5px solid rgba(255,255,255,0.45);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+  }
+  .print-btn:hover { background: rgba(255,255,255,0.28); }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 18px 16px 36px; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  }
+  .section-tag {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .section-tag.wa { background: var(--wa-light); color: var(--wa-green); }
+  h2 { margin: 0 0 10px; font-size: 1.12rem; }
+
+  .context-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 780px) { .context-grid { grid-template-columns: 1fr; } }
+
+  /* WhatsApp Poll Card Mockup */
+  .wa-poll {
+    background: #efeae2;
+    border: 1px solid #d4cfc7;
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .wa-bubble {
+    background: #fff;
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  }
+  .wa-q { font-weight: 700; font-size: 0.9rem; margin-bottom: 3px; color: #111b21; }
+  .wa-sub { font-size: 0.74rem; color: #667781; margin-bottom: 10px; }
+  .wa-opt { margin-bottom: 8px; }
+  .wa-opt:last-child { margin-bottom: 0; }
+  .wa-opt-top {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #111b21;
+    margin-bottom: 3px;
+  }
+  .wa-bar-bg { height: 8px; background: #e9edef; border-radius: 999px; overflow: hidden; }
+  .wa-bar-fill { height: 100%; background: #00a884; border-radius: 999px; }
+
+  .prop-list {
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    font-size: 0.9rem;
+  }
+  .prop-list ul, .cond-list { margin: 4px 0 0 18px; padding: 0; }
+  .prop-list li, .cond-list li { margin-bottom: 4px; }
+
+  /* Question & Options */
+  .algo-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 0.84rem;
+    line-height: 1.6;
+    padding: 12px 15px;
+    border-radius: 10px;
+    margin: 10px 0 14px;
+    white-space: pre-wrap;
+  }
+  .options {
+    display: grid;
+    gap: 8px;
+    margin: 12px 0;
+  }
+  .opt-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    width: 100%;
+    padding: 10px 13px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--text);
+    font-size: 0.92rem;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .opt-btn:hover { background: #f8fafc; border-color: #94a3b8; }
+  .opt-btn.selected { border-color: var(--primary); background: var(--primary-soft); font-weight: 600; }
+  .opt-btn.correct { border-color: var(--green); background: var(--green-soft); color: #14532d; font-weight: 700; }
+  .opt-btn.wrong { border-color: var(--red); background: var(--red-soft); color: #7f1d1d; }
+  .opt-letter {
+    width: 26px; height: 26px; border-radius: 50%;
+    background: #f1f5f9; border: 1px solid #cbd5e1;
+    display: grid; place-items: center;
+    font-weight: 800; font-size: 0.82rem; flex-shrink: 0;
+  }
+  .opt-btn.selected .opt-letter { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .opt-btn.correct .opt-letter { background: var(--green); color: #fff; border-color: var(--green); }
+  .opt-btn.wrong .opt-letter { background: var(--red); color: #fff; border-color: var(--red); }
+
+  .action-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 10px; }
+  .btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover { background: #1e40af; }
+  .btn:hover:not(.btn-primary) { background: #f1f5f9; }
+
+  .feedback {
+    margin-top: 10px;
+    padding: 9px 13px;
+    border-radius: 9px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+  .feedback.ok { background: var(--green-soft); color: #14532d; border: 1px solid #bbf7d0; }
+  .feedback.bad { background: var(--red-soft); color: #7f1d1d; border: 1px solid #fecaca; }
+
+  .solution-box {
+    margin-top: 12px;
+    padding: 13px 15px;
+    background: #f8fafc;
+    border-left: 4px solid var(--primary);
+    border-radius: 0 10px 10px 0;
+    font-size: 0.89rem;
+  }
+  .solution-box ol { margin: 6px 0 0 18px; padding: 0; }
+  .solution-box li { margin-bottom: 5px; }
+
+  table.tymm-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    margin-top: 8px;
+  }
+  table.tymm-tbl th, table.tymm-tbl td {
+    border: 1px solid var(--border);
+    padding: 8px 10px;
+    text-align: left;
+  }
+  table.tymm-tbl th { background: #f1f5f9; color: #1e293b; }
+  .hidden { display: none !important; }
+
+  @media print {
+    header { background: #075e54 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .print-btn, .action-row, .feedback { display: none !important; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="header-inner">
+    <div>
+      <h1>Bağlam Temelli Soru Örneği — WhatsApp Toplantı Anketi</h1>
+      <p>Türkiye Yüzyılı Maarif Modeli (TYMM) · 9. Sınıf Matematik · Tema 6: Algoritma ve Bilişim</p>
+    </div>
+    <button class="print-btn" onclick="window.print()">🖨️ Yazdır / PDF</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- ORTAK BAĞLAM -->
+  <div class="card">
+    <span class="section-tag wa">Ortak Bağlam (1. ve 2. Sorular)</span>
+    <h2>Çevrim İçi Proje Toplantısı İçin Ortak Saat Belirleme</h2>
+    <div class="context-grid">
+      <div>
+        <p style="margin-top:0;">
+          Bir matematik öğretmeni, proje grubundaki dört öğrencisiyle (<strong>Ali, Buse, Can ve Defne</strong>) çevrim içi toplantı yapmak için WhatsApp üzerinden <strong>“Birden fazla yanıta izin ver”</strong> seçeneği açık bir anket başlatmıştır. Ankette <strong>18.00, 19.00, 20.00, 21.00 ve 22.00</strong> olmak üzere 5 saat seçeneği yer almaktadır.
+        </p>
+        <div class="prop-list">
+          <strong>Herhangi bir <em>t</em> saat seçeneği için tanımlanan önermeler:</strong>
+          <ul>
+            <li><strong>p(t):</strong> “Ali <em>t</em> saatinde müsaittir.”</li>
+            <li><strong>q(t):</strong> “Buse <em>t</em> saatinde müsaittir.”</li>
+            <li><strong>r(t):</strong> “Can <em>t</em> saatinde müsaittir.”</li>
+            <li><strong>s(t):</strong> “Defne <em>t</em> saatinde müsaittir.”</li>
+          </ul>
+        </div>
+        <strong style="font-size:0.9rem;">Anket sonunda elde edilen veriler ve koşullar:</strong>
+        <ul class="cond-list" style="font-size:0.9rem;">
+          <li>Her öğrenci <strong>en az 2, en fazla 3</strong> saat seçeneğini işaretlemiştir.</li>
+          <li>Bütün <em>t</em> saatleri için <strong>p(t) ⇒ q(t)</strong> önermesi <strong>doğrudur</strong>.</li>
+          <li><strong>22.00</strong> saatini yalnızca <strong>Defne</strong> işaretlemiştir.</li>
+          <li><strong>p(19.00) ⇒ s(19.00)</strong> ve <strong>r(21.00) ⇒ p(21.00)</strong> önermelerinin ikisi de <strong>yanlıştır</strong>.</li>
+        </ul>
+      </div>
+
+      <div class="wa-poll">
+        <div class="wa-bubble">
+          <div class="wa-q">Bugün Zoom toplantısı için müsait olduğunuz TÜM saatleri işaretler misiniz?</div>
+          <div class="wa-sub">✓ Birden fazla seçenek seçilebilir · 4 katılımcı</div>
+          <div class="wa-opt"><div class="wa-opt-top"><span>18.00</span><span>2 oy</span></div><div class="wa-bar-bg"><div class="wa-bar-fill" style="width:50%;"></div></div></div>
+          <div class="wa-opt"><div class="wa-opt-top"><span>19.00</span><span>3 oy</span></div><div class="wa-bar-bg"><div class="wa-bar-fill" style="width:75%;"></div></div></div>
+          <div class="wa-opt"><div class="wa-opt-top"><span>20.00</span><span>2 oy</span></div><div class="wa-bar-bg"><div class="wa-bar-fill" style="width:50%;"></div></div></div>
+          <div class="wa-opt"><div class="wa-opt-top"><span>21.00</span><span>3 oy</span></div><div class="wa-bar-bg"><div class="wa-bar-fill" style="width:75%;"></div></div></div>
+          <div class="wa-opt"><div class="wa-opt-top"><span>22.00</span><span>1 oy</span></div><div class="wa-bar-bg"><div class="wa-bar-fill" style="width:25%;"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SORU 1 -->
+  <div class="card" id="q1Card">
+    <span class="section-tag">Soru 1 · Mantıksal Çıkarım ve Kesinlik Analizi</span>
+    <h2>Yukarıdaki bilgilere göre aşağıdaki ifadelerden hangisi kesinlikle doğrudur?</h2>
+    <div class="options" id="q1Opts">
+      <button class="opt-btn" onclick="selectOpt(1,'A',this)"><span class="opt-letter">A</span><span>Ali, 18.00 saatini işaretlemiştir.</span></button>
+      <button class="opt-btn" onclick="selectOpt(1,'B',this)"><span class="opt-letter">B</span><span>Defne toplam 2 saat işaretlemiştir.</span></button>
+      <button class="opt-btn" onclick="selectOpt(1,'C',this)"><span class="opt-letter">C</span><span>Buse, 20.00 saatini işaretlememiştir.</span></button>
+      <button class="opt-btn" onclick="selectOpt(1,'D',this)"><span class="opt-letter">D</span><span>Ali ile Defne’nin ortak olarak işaretlediği hiçbir saat yoktur.</span></button>
+      <button class="opt-btn" onclick="selectOpt(1,'E',this)"><span class="opt-letter">E</span><span>q(18.00) ∧ r(18.00) önermesi doğrudur.</span></button>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="checkAnswer(1)">Cevabı Kontrol Et</button>
+      <button class="btn" onclick="toggleSol(1)">Ayrıntılı Çözümü Göster / Gizle</button>
+    </div>
+    <div id="fb1" class="feedback hidden"></div>
+    <div id="sol1" class="solution-box hidden">
+      <strong>Ayrıntılı Çözüm (Doğru Cevap: D)</strong>
+      <ol>
+        <li><strong>Toplam oy sayısı:</strong> 2 + 3 + 2 + 3 + 1 = 11 oydur. 4 öğrencinin her biri 2 veya 3 saat işaretlediğinden 3 + 3 + 3 + 2 = 11 gereği <strong>3 öğrenci üçer saat, yalnızca 1 öğrenci 2 saat</strong> işaretlemiştir.</li>
+        <li><strong>19.00 ve 21.00 saatleri:</strong> p(19.00) ⇒ s(19.00) ≡ 0 olduğundan Ali 19.00’u işaretlemiş, Defne işaretlememiştir. 19.00 toplam 3 oy aldığı için işaretleyenler kesinlikle <strong>Ali, Buse ve Can</strong>’dır. Benzer biçimde r(21.00) ⇒ p(21.00) ≡ 0 olduğundan Can 21.00’i işaretlemiş, Ali işaretlememiştir; 21.00’i işaretleyenler kesinlikle <strong>Buse, Can ve Defne</strong>’dir.</li>
+        <li><strong>Ali’nin oy sayısı:</strong> Buse şimdiden 19.00 ve 21.00’i işaretlediği için en fazla 1 saat daha işaretleyebilir. Her saatte p(t) ⇒ q(t) doğru olduğundan Ali’nin işaretlediği her saati Buse de işaretlemelidir. Ali’nin 21.00 ve 22.00’de oyu olmadığına göre {18.00, 20.00} içinden en fazla 1 saat seçebilir; en az 2 saat işaretlemesi gerektiğinden <strong>Ali kesinlikle 2 saat</strong>, Buse, Can ve Defne ise <strong>3’er saat</strong> işaretlemiştir (B kesin yanlıştır).</li>
+        <li><strong>Kalan saatler:</strong> Ali ve Buse {18.00, 20.00} saatlerinden aynı birini, Can ve Defne ise diğerini işaretlemek zorundadır. Her iki olası dağılımda da ({18, 19} ile {20, 21, 22} veya {19, 20} ile {18, 21, 22}) <strong>Ali ile Defne’nin ortak saati yoktur</strong>. A ve C kesin değildir; E her iki durumda da yanlıştır.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- SORU 2 -->
+  <div class="card" id="q2Card">
+    <span class="section-tag">Soru 2 · Algoritmik Karar Yapısı İzleme</span>
+    <h2>Öğretmen, toplantı saatini belirlemek için aşağıdaki sözde algoritmayı oluşturmuştur:</h2>
+    <div class="algo-box">1. Başla.
+2. En az 3 oy alan saatleri "Aday Saatler" listesine ekle.
+3. Aday Saatler listesindeki her t saati için "(p(t) ⇒ s(t)) ∧ r(t)" koşulunu kontrol et;
+   koşulu sağlamayanları listeden çıkar.
+4. Listede tek saat kaldıysa o saati yazdır.
+5. Birden fazla saat kaldıysa en erken saati yazdır.
+6. Hiç saat kalmadıysa "Yeni Anket Aç" yazdır.
+7. Bitir.</div>
+    <p style="font-weight:700; margin:6px 0 8px;">Buna göre, bu algoritma yukarıdaki anket verileriyle çalıştırıldığında ekrana ne yazdırır?</p>
+    <div class="options" id="q2Opts">
+      <button class="opt-btn" onclick="selectOpt(2,'A',this)"><span class="opt-letter">A</span><span>18.00</span></button>
+      <button class="opt-btn" onclick="selectOpt(2,'B',this)"><span class="opt-letter">B</span><span>19.00</span></button>
+      <button class="opt-btn" onclick="selectOpt(2,'C',this)"><span class="opt-letter">C</span><span>20.00</span></button>
+      <button class="opt-btn" onclick="selectOpt(2,'D',this)"><span class="opt-letter">D</span><span>21.00</span></button>
+      <button class="opt-btn" onclick="selectOpt(2,'E',this)"><span class="opt-letter">E</span><span>Yeni Anket Aç</span></button>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-primary" onclick="checkAnswer(2)">Cevabı Kontrol Et</button>
+      <button class="btn" onclick="toggleSol(2)">Ayrıntılı Çözümü Göster / Gizle</button>
+    </div>
+    <div id="fb2" class="feedback hidden"></div>
+    <div id="sol2" class="solution-box hidden">
+      <strong>Ayrıntılı Çözüm (Doğru Cevap: D)</strong>
+      <ol>
+        <li><strong>2. Adım:</strong> En az 3 oy alan saatler <strong>19.00</strong> ve <strong>21.00</strong>’dir (Aday Saatler = {19.00, 21.00}).</li>
+        <li><strong>3. Adım — (p(t) ⇒ s(t)) ∧ r(t) kontrolü:</strong>
+          <ul>
+            <li><em>t = 19.00</em> için: p = 1, s = 0, r = 1 ⇒ (1 ⇒ 0) ∧ 1 = 0 ∧ 1 = 0 → <strong>19.00 elenir.</strong></li>
+            <li><em>t = 21.00</em> için: p = 0, s = 1, r = 1 ⇒ (0 ⇒ 1) ∧ 1 = 1 ∧ 1 = 1 → <strong>21.00 listede kalır.</strong></li>
+          </ul>
+        </li>
+        <li><strong>4. Adım:</strong> Listede tek saat kaldığı için ekrana <strong>21.00</strong> yazdırılır. <em>(0 ⇒ 1 ≡ 1 kuralını unutanlar E çeldiricisine düşer.)</em></li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- TYMM İLİŞKİLENDİRME -->
+  <div class="card">
+    <span class="section-tag">TYMM 9. Sınıf Matematik İlişkilendirme</span>
+    <table class="tymm-tbl">
+      <tr><th>Soru</th><th>TYMM 9. Sınıf Teması ve Öğrenme Çıktısı</th><th>Öne Çıkan Alan Becerileri</th></tr>
+      <tr>
+        <td><strong>Soru 1</strong></td>
+        <td><strong>6. Tema: Algoritma ve Bilişim</strong> — Mantık bağlaçları (∧, ⇒) ve niceleyicilerle (her) günlük yaşam durumlarını ifade etme, doğruluk değerleriyle zorunlu çıkarım yapma</td>
+        <td><strong>MAB1</strong> (Matematiksel Muhakeme), <strong>MAB3</strong> (Matematiksel Temsil)</td>
+      </tr>
+      <tr>
+        <td><strong>Soru 2</strong></td>
+        <td><strong>6. Tema: Algoritma ve Bilişim</strong> — Sözde kod ile verilen algoritmik yapıyı adım adım izleme ve koşullu önermelere göre karar üretme</td>
+        <td><strong>MAB2</strong> (Problem Çözme), <strong>MAB1</strong> (Matematiksel Muhakeme), <strong>Algoritmik Düşünme</strong></td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<script>
+const ANSWERS = { 1: "D", 2: "D" };
+const selected = { 1: null, 2: null };
+
+function selectOpt(q, letter, btn) {
+  selected[q] = letter;
+  document.querySelectorAll(`#q${q}Opts .opt-btn`).forEach(b => b.classList.remove("selected", "correct", "wrong"));
+  btn.classList.add("selected");
+  document.getElementById(`fb${q}`).classList.add("hidden");
+}
+
+function checkAnswer(q) {
+  const fb = document.getElementById(`fb${q}`);
+  if (!selected[q]) {
+    fb.textContent = "Lütfen önce bir seçenek işaretleyin.";
+    fb.className = "feedback bad";
+    return;
+  }
+  const btns = document.querySelectorAll(`#q${q}Opts .opt-btn`);
+  const letters = ["A", "B", "C", "D", "E"];
+  btns.forEach((b, i) => {
+    b.classList.remove("selected", "correct", "wrong");
+    if (letters[i] === ANSWERS[q]) b.classList.add("correct");
+    else if (letters[i] === selected[q]) b.classList.add("wrong");
+  });
+  if (selected[q] === ANSWERS[q]) {
+    fb.textContent = `✓ Tebrikler! Doğru cevap ${ANSWERS[q]} seçeneğidir.`;
+    fb.className = "feedback ok";
+  } else {
+    fb.textContent = `✕ Seçtiğiniz ${selected[q]} seçeneği yanlış. Doğru cevap ${ANSWERS[q]} seçeneğidir; aşağıdan ayrıntılı çözümü inceleyebilirsiniz.`;
+    fb.className = "feedback bad";
+  }
+}
+
+function toggleSol(q) {
+  document.getElementById(`sol${q}`).classList.toggle("hidden");
+}
+</script>
+</body>
+</html>
