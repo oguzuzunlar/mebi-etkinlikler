@@ -148,16 +148,44 @@
   }
   .card-head h2 {
     margin: 0;
-    font-size: 1.45rem;
+    font-size: 1.65rem;
     font-weight: 900;
     color: #fff;
   }
   .card-head p {
-    margin: 6px auto 0;
-    max-width: 560px;
-    font-size: 0.88rem;
-    color: var(--muted);
+    margin: 8px auto 0;
+    max-width: 640px;
+    font-size: 1.02rem;
+    color: #cbd5e1;
+    line-height: 1.55;
   }
+  .story-beats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+    margin: 20px 0 22px;
+  }
+  .beat-card {
+    background: linear-gradient(160deg, #101d3a 0%, #0a1224 100%);
+    border: 2px solid #2e4578;
+    border-radius: 16px;
+    padding: 18px 16px;
+    text-align: center;
+  }
+  .beat-card .bc-icon { font-size: 2.2rem; margin-bottom: 8px; }
+  .beat-card .bc-title {
+    font-size: 1.02rem;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .beat-card .bc-text {
+    font-size: 0.98rem;
+    color: #f1f5f9;
+    line-height: 1.5;
+  }
+  .beat-card .bc-text strong { color: var(--cyan); }
 
   /* 3D Arcade Buttons */
   .arc-btn {
@@ -437,7 +465,7 @@
 <div class="arcade-shell" id="arcadeShell">
   <!-- Compact Top HUD -->
   <div class="hud">
-    <div class="brand" onclick="goStep('mode')" title="Ana Menüye Dön">
+    <div class="brand" onclick="goStep('intro')" title="Giriş Ekranına Dön">
       <div class="brand-logo">₺</div>
       <h1>BANKNOT ARCADE</h1>
     </div>
@@ -453,19 +481,50 @@
 
   <!-- Step Indicator -->
   <div class="stepper" id="stepper">
-    <span class="st-dot active" id="st_mode">1. MOD</span>
+    <span class="st-dot active" id="st_intro">0. HİKÂYE</span>
+    <span class="st-dot" id="st_mode">1. MOD</span>
     <span class="st-dot" id="st_target">2. HEDEF</span>
     <span class="st-dot" id="st_bid">3. TAHMİN</span>
     <span class="st-dot" id="st_play">4. OYUN</span>
     <span class="st-dot" id="st_result">5. SONUÇ</span>
   </div>
 
-  <!-- CARD 1: MODE SELECT -->
-  <div class="stage-card" id="card_mode">
+  <!-- CARD 0: STORY BRIEFING -->
+  <div class="stage-card" id="card_intro">
     <div class="card-head">
-      <div class="card-kicker">DARPHANE (ÖZEL BANKNOT) PROBLEMİ · ADIM 1</div>
-      <h2>En Az Basımda Hedef Banknotu Üret!</h2>
-      <p>Masanda yalnızca <strong>1 TL’lik</strong> bir kalıp var. Darphane makinesi her çalışmasında elindeki <strong>yalnızca iki kalıbı</strong> birleştirip (aynı kalıbı iki kez seçebilirsin) yeni bir banknot kalıbı basar. Hedef banknotu en az basımda üret ya da çıkmazı <strong>Kutu İtirazı</strong> ile yakala!</p>
+      <div class="card-kicker">DARPHANE (ÖZEL BANKNOT) PROBLEMİ</div>
+      <h2>Görev Brifingi: En Az Basımda Hedef Banknotu Üret!</h2>
+      <p>Tam olarak hedef tutarda tek bir banknot basman gerekiyor. Kurallar çok basit:</p>
+    </div>
+
+    <div class="story-beats">
+      <div class="beat-card">
+        <div class="bc-icon">🏦</div>
+        <div class="bc-title">1. TEK KALIP İLE BAŞLA</div>
+        <div class="bc-text">Başlangıçta masanda yalnızca <strong>1 TL’lik</strong> bir banknot kalıbı bulunur.</div>
+      </div>
+      <div class="beat-card">
+        <div class="bc-icon">⚡</div>
+        <div class="bc-title">2. İKİ KALIBI BİRLEŞTİR</div>
+        <div class="bc-text">Darphane makinesi her çalışmada <strong>yalnızca iki kalıbı</strong> birleştirir (aynı kalıbı 2 kez seçebilirsin) ve yeni banknot basar.</div>
+      </div>
+      <div class="beat-card">
+        <div class="bc-icon">🚨</div>
+        <div class="bc-title">3. TAHMİN ET &amp; İTİRAZ ET</div>
+        <div class="bc-text">Hedefe <strong>en az basımda</strong> ulaş! Rakip çıkmaza girerse <strong>Kutu İtirazı</strong> ile turu anında bitir.</div>
+      </div>
+    </div>
+
+    <div style="text-align:center; margin-top:8px;">
+      <button class="arc-btn cyan" onclick="goStep('mode')" style="font-size:1.08rem; padding:14px 32px;">⚡ GÖREVİ KABUL ET — BAŞLA ▶</button>
+    </div>
+  </div>
+
+  <!-- CARD 1: MODE SELECT -->
+  <div class="stage-card hidden" id="card_mode">
+    <div class="card-head">
+      <div class="card-kicker">ADIM 1 · OYUN MODU</div>
+      <h2>Nasıl Oynamak İstersin?</h2>
     </div>
 
     <div class="mode-grid">
@@ -624,7 +683,7 @@ const LEVELS = [
 ];
 const FIB = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144];
 const OPT_CACHE = {};
-const STEP_ORDER = ["mode", "target", "bid", "play", "result"];
+const STEP_ORDER = ["intro", "mode", "target", "bid", "play", "result"];
 
 let gameMode = "arcade";
 let scores = [0, 0];
