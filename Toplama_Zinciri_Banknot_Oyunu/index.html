@@ -463,9 +463,9 @@
   <!-- CARD 1: MODE SELECT -->
   <div class="stage-card" id="card_mode">
     <div class="card-head">
-      <div class="card-kicker">HOŞ GELDİN · ADIM 1</div>
-      <h2>Nasıl Oynamak İstersin?</h2>
-      <p>1 TL banknotla başla, eldeki iki banknotu toplayıp yeni banknot bas. Hedefe en az hamlede ulaş ya da çıkmazı Kutu İtirazı ile yakala!</p>
+      <div class="card-kicker">DARPHANE (ÖZEL BANKNOT) PROBLEMİ · ADIM 1</div>
+      <h2>En Az Basımda Hedef Banknotu Üret!</h2>
+      <p>Masanda yalnızca <strong>1 TL’lik</strong> bir kalıp var. Darphane makinesi her çalışmasında elindeki <strong>yalnızca iki kalıbı</strong> birleştirip (aynı kalıbı iki kez seçebilirsin) yeni bir banknot kalıbı basar. Hedef banknotu en az basımda üret ya da çıkmazı <strong>Kutu İtirazı</strong> ile yakala!</p>
     </div>
 
     <div class="mode-grid">
@@ -513,8 +513,8 @@
   <div class="stage-card hidden" id="card_bid">
     <div class="card-head">
       <div class="card-kicker">ADIM 3 · BÜTÇE TAAHHÜDÜ</div>
-      <h2 id="bidTitle">Hedef 15 için Kaç Banknot Basarsın?</h2>
-      <p>Çok yüksek söylersen güvenli oynarsın ama rekabeti kaybedersin; çok düşük söylersen enerji yetmez!</p>
+      <h2 id="bidTitle">Hedef 15 TL için Makineyi Kaç Kez Çalıştırırsın?</h2>
+      <p>Çok yüksek söylersen güvenli oynarsın ama tam tahmin bonusunu kaçırırsın; çok düşük söylersen enerji yetmez!</p>
     </div>
 
     <div class="bid-focus-grid" id="bidFocusGrid"></div>
@@ -601,11 +601,11 @@
 <!-- Help Modal -->
 <div class="modal-backdrop hidden" id="helpModal" onclick="if(event.target===this) closeHelp()">
   <div class="modal-box">
-    <h3>📖 BANKNOT ARCADE — NASIL OYNANIR?</h3>
-    <div class="guide-step"><strong>1. Bütçe Tahmini:</strong> Hedefe en fazla kaç yeni banknot basarak (<code>b</code>) ulaşacağını tahmin et.</div>
-    <div class="guide-step"><strong>2. Banknot Basma:</strong> Masada <code>1</code> banknotuyla başlarsın. Her hamlede masadaki 2 banknotu toplayıp (aynısı 2 kez seçilebilir) yeni banknot basarsın.</div>
-    <div class="guide-step"><strong>3. Kutu İtirazı (+1000 / −300):</strong> Kalan <code>h</code> hamlede hedefe ulaşılamayacağını sayısal sınır veya <code>P(Z, n) &gt; K</code> (kutu taşması) ile yakalayan <strong>+1000 puan</strong> kapar! Haksız itiraz <strong>−300 puan</strong>.</div>
-    <div class="guide-step"><strong>4. Tahmin ve Hedef Ödülleri:</strong> Tam tahmin ettiğin bütçede ulaşma <strong>+1500</strong>, gereksiz yüksek tahminle daha az hamlede ulaşma <strong>+800</strong>, gerçek en kısa uzunluğu tutturma <strong>+500</strong> (ve seri çarpanı <code>×2, ×3, ×4</code>), 2P düelloda daha az hamlede bitirme <strong>+500 puan</strong>!</div>
+    <h3>📖 DARPHANE (ÖZEL BANKNOT) PROBLEMİ &amp; KURALLAR</h3>
+    <div class="guide-step"><strong>Hikâye:</strong> Masada yalnızca <code>1</code> TL’lik kalıpla başlarsın. Darphane makinesi her çalışmasında masadaki <strong>yalnızca iki kalıbı</strong> birleştirip (aynı kalıp 2 kez seçilebilir) yeni bir banknot kalıbı basar.</div>
+    <div class="guide-step"><strong>1. Bütçe Tahmini:</strong> Hedef banknotu makineyi en fazla kaç kez çalıştırarak (<code>b</code>) basacağını tahmin et.</div>
+    <div class="guide-step"><strong>2. Kutu İtirazı (+1000 / −300):</strong> Kalan <code>h</code> basımda hedef banknotun üretilemeyeceğini sayısal sınır veya <code>P(Z, n) &gt; K</code> (kutu taşması) ile yakalayan <strong>+1000 puan</strong> kapar! Haksız itiraz <strong>−300 puan</strong>.</div>
+    <div class="guide-step"><strong>3. Tahmin ve Hedef Ödülleri:</strong> Tam tahmin ettiğin basımda ulaşma <strong>+1500</strong>, gereksiz yüksek tahminle daha az basımda ulaşma <strong>+800</strong>, gerçek en kısa uzunluğu tutturma <strong>+500</strong> (seri çarpanı <code>×2, ×3, ×4</code>), 2P düelloda daha az basımda bitirme <strong>+500 puan</strong>!</div>
     <div style="text-align:right; margin-top:12px;">
       <button class="arc-btn cyan sm" onclick="closeHelp()">ANLADIM, DEVAM ET</button>
     </div>
@@ -886,7 +886,7 @@ function setCustomTarget() {
 function renderBidCard() {
   bids[0] = 1;
   bids[1] = 1;
-  document.getElementById("bidTitle").textContent = `Hedef ${targetN} için Kaç Yeni Banknot Basarsın?`;
+  document.getElementById("bidTitle").textContent = `Hedef ${targetN} TL için Makineyi Kaç Kez Çalıştırırsın?`;
 
   const players = gameMode === "duel" ? [0, 1] : [0];
   document.getElementById("bidFocusGrid").innerHTML = players.map(i => `
