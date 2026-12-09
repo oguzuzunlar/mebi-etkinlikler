@@ -199,6 +199,20 @@
       <!-- Dinamik Silgi İmleci -->
       <div id="eraserCursor" class="eraser-cursor"></div>
 
+      <!-- Seç / Taşı / Boyutlandır (Select & Transform) Çerçevesi -->
+      <div id="selectionOverlay" class="selection-overlay" style="display:none;">
+        <div class="sel-handle sel-nw" data-handle="nw" title="Köşeden Sürükleyerek Boyutlandır"></div>
+        <div class="sel-handle sel-ne" data-handle="ne" title="Köşeden Sürükleyerek Boyutlandır"></div>
+        <div class="sel-handle sel-sw" data-handle="sw" title="Köşeden Sürükleyerek Boyutlandır"></div>
+        <div class="sel-handle sel-se" data-handle="se" title="Köşeden Sürükleyerek Boyutlandır"></div>
+        <div class="sel-mini-bar" id="selMiniBar">
+          <button type="button" class="sel-mini-btn" id="selShrinkBtn" title="Seçili Alanı Küçült (%80)">− Küçült</button>
+          <button type="button" class="sel-mini-btn" id="selGrowBtn" title="Seçili Alanı Büyüt (%125)">+ Büyüt</button>
+          <button type="button" class="sel-mini-btn confirm" id="selCommitBtn" title="Tahtaya Yerleştir (Enter)">✓ Yerleştir</button>
+          <button type="button" class="sel-mini-btn danger" id="selDeleteBtn" title="Seçili Alanı Sil (Delete)">🗑️</button>
+        </div>
+      </div>
+
       <!-- Metin Giriş Katmanı (Text Tool Active State) -->
       <div id="textEditorContainer" class="text-editor-container" style="display:none;">
         <textarea id="textEditorInput" class="text-editor-input" placeholder="Notunuzu veya matematik formülünü buraya yazın..." rows="2"></textarea>
@@ -249,6 +263,13 @@
           <span class="tool-icon">🧹</span>
           <span class="tool-name">Silgi</span>
           <span class="tool-hotkey">E</span>
+        </button>
+
+        <!-- Seç / Taşı / Küçült -->
+        <button class="tool-btn" data-tool="select" id="toolSelect" title="Alan Seç, Taşı ve Küçült/Büyüt (V)">
+          <span class="tool-icon">✂️</span>
+          <span class="tool-name">Seç/Taşı</span>
+          <span class="tool-hotkey">V</span>
         </button>
 
         <!-- Lazer İşaretçi (Sunum & Anlatım İçin) -->

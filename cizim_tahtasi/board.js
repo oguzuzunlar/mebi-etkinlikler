@@ -17,6 +17,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const laserCtx = laserCanvas.getContext('2d');
 
   const eraserCursor = document.getElementById('eraserCursor');
+  const selectionOverlay = document.getElementById('selectionOverlay');
+  const selShrinkBtn = document.getElementById('selShrinkBtn');
+  const selGrowBtn = document.getElementById('selGrowBtn');
+  const selCommitBtn = document.getElementById('selCommitBtn');
+  const selDeleteBtn = document.getElementById('selDeleteBtn');
   const floatingToolbar = document.getElementById('floatingToolbar');
   const toolbarDragHandle = document.getElementById('toolbarDragHandle');
   const dockPositionBtn = document.getElementById('dockPositionBtn');
@@ -110,6 +115,26 @@ document.addEventListener('DOMContentLoaded', () => {
   let lastY = 0;
   let textInsertPos = { x: 100, y: 100 };
 
+  // Seç / Taşı / Boyutlandır Durumu
+  let selState = {
+    active: false,
+    phase: 'idle', // 'idle' | 'selecting' | 'moving' | 'resizing'
+    handle: null,
+    x: 0,
+    y: 0,
+    w: 0,
+    h: 0,
+    origW: 0,
+    origH: 0,
+    offCanvas: null,
+    dragStartX: 0,
+    dragStartY: 0,
+    boxStartX: 0,
+    boxStartY: 0,
+    boxStartW: 0,
+    boxStartH: 0
+  };
+
   // Çoklu Sayfa Sistemi
   let pages = [
     { mainData: null, bgData: null, undoStack: [], redoStack: [] }
@@ -160,7 +185,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  window.addEventListener('resize', resizeAllCanvases);
+  window.addEventListener('resize', () => {
+    resizeAllCanvases();
+    // Sürüklenmiş toolbar varsa ekran dışına taşmasını engelle
+    if (floatingToolbar.style.left && floatingToolbar.style.left !== '50%') {
+      const curLeft = parseFloat(floatingToolbar.style.left) || 10;
+      const curTop = parseFloat(floatingToolbar.style.top) || 10;
+      const maxX = Math.max(8, window.innerWidth - floatingToolbar.offsetWidth - 8);
+      const maxY = Math.max(8, window.innerHeight - floatingToolbar.offsetHeight - 8);
+      floatingToolbar.style.left = Math.max(8, Math.min(maxX, curLeft)) + 'px';
+      floatingToolbar.style.top = Math.max(8, Math.min(maxY, curTop)) + 'px';
+    }
+  });
 
   // =========================================================================
   // 2. GEÇMİŞ (UNDO / REDO) YÖNETİMİ
@@ -259,12 +295,30 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
+    if (currentTool === 'select') {
+      // Eğer aktif seçim varsa ve dışına tıklandıysa mevcut seçimi tahtaya yerleştir
+      if (selState.active) {
+        commitSelection();
+      }
+      isDrawing = true;
+      selState.phase = 'selecting';
+      [startX, startY] = getCoords(e);
+      [lastX, lastY] = [startX, startY];
+      return;
+    }
+
     isDrawing = true;
     [startX, startY] = getCoords(e);
     [lastX, lastY] = [startX, startY];
 
     if (currentTool !== 'laser') {
       saveState();
+    }
+
+    if (currentTool === 'select' && selState.phase === 'selecting') {
+      drawSelectionMarquee(startX, startY, x, y);
+      [lastX, lastY] = [x, y];
+      return;
     }
 
     if (currentTool === 'pen' || currentTool === 'highlighter' || currentTool === 'eraser') {
@@ -292,6 +346,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!isDrawing) return;
     e.preventDefault();
 
+    if (currentTool === 'select' && selState.phase === 'selecting') {
+      drawSelectionMarquee(startX, startY, x, y);
+      [lastX, lastY] = [x, y];
+      return;
+    }
+
     if (currentTool === 'pen' || currentTool === 'highlighter' || currentTool === 'eraser') {
       drawFreehand(lastX, lastY, x, y);
       [lastX, lastY] = [x, y];
@@ -306,11 +366,233 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!isDrawing) return;
     isDrawing = false;
 
+    if (currentTool === 'select' && selState.phase === 'selecting') {
+      selState.phase = 'idle';
+      finalizeSelectionMarquee(startX, startY, lastX, lastY);
+      return;
+    }
+
     if (currentTool === 'shape') {
       // Şekli tempCanvas'tan mainCanvas'a aktar ve tempCanvas'ı temizle
       commitShapeToMain();
     }
   }
+
+  // =========================================================================
+  // 3B. SEÇ / TAŞI / KÜÇÜLT-BÜYÜT (SELECT & TRANSFORM) MOTORU
+  // =========================================================================
+
+  function clearTempLayer() {
+    const dpr = window.devicePixelRatio || 1;
+    tempCtx.clearRect(0, 0, tempCanvas.width / dpr, tempCanvas.height / dpr);
+  }
+
+  function drawSelectionMarquee(x1, y1, x2, y2) {
+    clearTempLayer();
+    const rx = Math.min(x1, x2);
+    const ry = Math.min(y1, y2);
+    const rw = Math.abs(x2 - x1);
+    const rh = Math.abs(y2 - y1);
+
+    tempCtx.save();
+    tempCtx.strokeStyle = '#38bdf8';
+    tempCtx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+    tempCtx.lineWidth = 2;
+    tempCtx.setLineDash([6, 4]);
+    tempCtx.fillRect(rx, ry, rw, rh);
+    tempCtx.strokeRect(rx, ry, rw, rh);
+    tempCtx.restore();
+  }
+
+  function finalizeSelectionMarquee(x1, y1, x2, y2) {
+    clearTempLayer();
+    const rx = Math.round(Math.min(x1, x2));
+    const ry = Math.round(Math.min(y1, y2));
+    const rw = Math.round(Math.abs(x2 - x1));
+    const rh = Math.round(Math.abs(y2 - y1));
+
+    if (rw < 12 || rh < 12) return;
+
+    const dpr = window.devicePixelRatio || 1;
+    const srcX = Math.max(0, Math.round(rx * dpr));
+    const srcY = Math.max(0, Math.round(ry * dpr));
+    const srcW = Math.min(mainCanvas.width - srcX, Math.round(rw * dpr));
+    const srcH = Math.min(mainCanvas.height - srcY, Math.round(rh * dpr));
+    if (srcW <= 0 || srcH <= 0) return;
+
+    // Geri alınabilir durum kaydet
+    saveState();
+
+    // Seçili alanı yüksek çözünürlüklü offscreen canvas'a kopyala
+    const off = document.createElement('canvas');
+    off.width = srcW;
+    off.height = srcH;
+    const offCtx = off.getContext('2d');
+    offCtx.drawImage(mainCanvas, srcX, srcY, srcW, srcH, 0, 0, srcW, srcH);
+
+    // Ana tuvaldeki seçili alanı temizle
+    ctx.clearRect(rx, ry, rw, rh);
+
+    selState.active = true;
+    selState.x = rx;
+    selState.y = ry;
+    selState.w = rw;
+    selState.h = rh;
+    selState.origW = rw;
+    selState.origH = rh;
+    selState.offCanvas = off;
+
+    renderActiveSelection();
+    showToast('✂️ Alan seçildi! Sürükleyerek taşıyabilir, köşelerden küçültüp büyütebilirsiniz.');
+  }
+
+  function renderActiveSelection() {
+    if (!selState.active || !selState.offCanvas) return;
+    clearTempLayer();
+    tempCtx.save();
+    tempCtx.imageSmoothingEnabled = true;
+    tempCtx.imageSmoothingQuality = 'high';
+    tempCtx.drawImage(selState.offCanvas, selState.x, selState.y, selState.w, selState.h);
+    tempCtx.restore();
+
+    selectionOverlay.style.display = 'block';
+    selectionOverlay.style.left = selState.x + 'px';
+    selectionOverlay.style.top = selState.y + 'px';
+    selectionOverlay.style.width = selState.w + 'px';
+    selectionOverlay.style.height = selState.h + 'px';
+    selectionOverlay.classList.toggle('bar-below', selState.y < 52);
+  }
+
+  function commitSelection() {
+    if (!selState.active || !selState.offCanvas) return;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(selState.offCanvas, selState.x, selState.y, selState.w, selState.h);
+    ctx.restore();
+
+    clearSelectionState();
+  }
+
+  function deleteSelection() {
+    if (!selState.active) return;
+    clearSelectionState();
+    showToast('🗑️ Seçili alan silindi');
+  }
+
+  function clearSelectionState() {
+    selState.active = false;
+    selState.phase = 'idle';
+    selState.handle = null;
+    selState.offCanvas = null;
+    selectionOverlay.style.display = 'none';
+    clearTempLayer();
+  }
+
+  function scaleSelectionBy(factor) {
+    if (!selState.active) return;
+    const minSize = 24;
+    const newW = Math.max(minSize, Math.round(selState.w * factor));
+    const newH = Math.max(minSize, Math.round(selState.h * factor));
+    const cx = selState.x + selState.w / 2;
+    const cy = selState.y + selState.h / 2;
+    selState.w = newW;
+    selState.h = newH;
+    selState.x = Math.round(cx - newW / 2);
+    selState.y = Math.round(cy - newH / 2);
+    renderActiveSelection();
+  }
+
+  // Seçim Overlay Etkileşimleri (Taşıma & Köşelerden Boyutlandırma)
+  function onSelectionPointerDown(e) {
+    if (!selState.active) return;
+    if (e.target.closest('.sel-mini-bar')) return;
+    e.stopPropagation();
+    if (e.cancelable) e.preventDefault();
+
+    const [px, py] = getCoords(e);
+    const handleEl = e.target.closest('.sel-handle');
+    if (handleEl) {
+      selState.phase = 'resizing';
+      selState.handle = handleEl.dataset.handle;
+    } else {
+      selState.phase = 'moving';
+      selState.handle = null;
+    }
+    selState.dragStartX = px;
+    selState.dragStartY = py;
+    selState.boxStartX = selState.x;
+    selState.boxStartY = selState.y;
+    selState.boxStartW = selState.w;
+    selState.boxStartH = selState.h;
+  }
+
+  function onSelectionPointerMove(e) {
+    if (!selState.active || (selState.phase !== 'moving' && selState.phase !== 'resizing')) return;
+    if (e.cancelable) e.preventDefault();
+
+    const [px, py] = getCoords(e);
+    const dx = px - selState.dragStartX;
+    const dy = py - selState.dragStartY;
+
+    if (selState.phase === 'moving') {
+      selState.x = Math.round(selState.boxStartX + dx);
+      selState.y = Math.round(selState.boxStartY + dy);
+    } else if (selState.phase === 'resizing') {
+      const minSize = 24;
+      const ratio = selState.boxStartW / Math.max(1, selState.boxStartH);
+      let newX = selState.boxStartX;
+      let newY = selState.boxStartY;
+      let newW = selState.boxStartW;
+      let newH = selState.boxStartH;
+      const h = selState.handle;
+
+      if (h === 'se') {
+        newW = Math.max(minSize, selState.boxStartW + dx);
+        newH = e.shiftKey ? Math.max(minSize, selState.boxStartH + dy) : Math.max(minSize, newW / ratio);
+      } else if (h === 'sw') {
+        newW = Math.max(minSize, selState.boxStartW - dx);
+        newH = e.shiftKey ? Math.max(minSize, selState.boxStartH + dy) : Math.max(minSize, newW / ratio);
+        newX = selState.boxStartX + (selState.boxStartW - newW);
+      } else if (h === 'ne') {
+        newW = Math.max(minSize, selState.boxStartW + dx);
+        newH = e.shiftKey ? Math.max(minSize, selState.boxStartH - dy) : Math.max(minSize, newW / ratio);
+        newY = selState.boxStartY + (selState.boxStartH - newH);
+      } else if (h === 'nw') {
+        newW = Math.max(minSize, selState.boxStartW - dx);
+        newH = e.shiftKey ? Math.max(minSize, selState.boxStartH - dy) : Math.max(minSize, newW / ratio);
+        newX = selState.boxStartX + (selState.boxStartW - newW);
+        newY = selState.boxStartY + (selState.boxStartH - newH);
+      }
+
+      selState.x = Math.round(newX);
+      selState.y = Math.round(newY);
+      selState.w = Math.round(newW);
+      selState.h = Math.round(newH);
+    }
+
+    renderActiveSelection();
+  }
+
+  function onSelectionPointerUp() {
+    if (selState.phase === 'moving' || selState.phase === 'resizing') {
+      selState.phase = 'idle';
+      selState.handle = null;
+    }
+  }
+
+  if (selectionOverlay) {
+    selectionOverlay.addEventListener('mousedown', onSelectionPointerDown);
+    selectionOverlay.addEventListener('touchstart', onSelectionPointerDown, { passive: false });
+    window.addEventListener('mousemove', onSelectionPointerMove);
+    window.addEventListener('touchmove', onSelectionPointerMove, { passive: false });
+    window.addEventListener('mouseup', onSelectionPointerUp);
+    window.addEventListener('touchend', onSelectionPointerUp);
+  }
+  if (selShrinkBtn) selShrinkBtn.addEventListener('click', (e) => { e.stopPropagation(); scaleSelectionBy(0.8); });
+  if (selGrowBtn) selGrowBtn.addEventListener('click', (e) => { e.stopPropagation(); scaleSelectionBy(1.25); });
+  if (selCommitBtn) selCommitBtn.addEventListener('click', (e) => { e.stopPropagation(); commitSelection(); showToast('✓ Seçili alan yerleştirildi'); });
+  if (selDeleteBtn) selDeleteBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteSelection(); });
 
   // Event Listeners for Drawing (Touch + Mouse)
   mainCanvas.addEventListener('mousedown', onPointerDown);
@@ -965,6 +1247,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function loadPage(index) {
     if (index < 0 || index >= pages.length) return;
+    if (selState.active) commitSelection();
     saveCurrentPageSnapshot();
     currentPageIndex = index;
 
@@ -1036,6 +1319,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function setTool(tool) {
+    if (selState.active && tool !== 'select') {
+      commitSelection();
+    }
     currentTool = tool;
     toolButtons.forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tool === tool);
@@ -1275,6 +1561,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function getExportCanvas() {
+    if (selState.active) commitSelection();
     const dpr = window.devicePixelRatio || 1;
     const w = mainCanvas.width;
     const h = mainCanvas.height;
@@ -1401,6 +1688,15 @@ document.addEventListener('DOMContentLoaded', () => {
       setTool('highlighter');
     } else if (key === 'e') {
       setTool('eraser');
+    } else if (key === 'v') {
+      setTool('select');
+    } else if (key === 'enter' && selState.active) {
+      e.preventDefault();
+      commitSelection();
+    } else if (key === 'escape' && selState.active) {
+      e.preventDefault();
+      clearSelectionState();
+      handleUndo();
     } else if (key === 'l') {
       setTool('laser');
     } else if (key === 's') {
@@ -1410,7 +1706,12 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (e.shiftKey && key === 't') {
       toggleTheme();
     } else if (key === 'delete' || key === 'backspace') {
-      if (!isDrawing) clearBoardBtn.click();
+      if (selState.active) {
+        e.preventDefault();
+        deleteSelection();
+      } else if (!isDrawing) {
+        clearBoardBtn.click();
+      }
     } else if (key === 'g') {
       // Izgarayı döngüsel değiştir
       const grids = ['squared', 'dotted', 'ruled', 'blank'];
