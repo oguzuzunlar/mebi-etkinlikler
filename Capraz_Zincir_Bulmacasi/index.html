@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ÇAPRAZ ZİNCİR — Toplama Zinciri Mantık Bulmacası</title>
+<style>
+  :root {
+    --bg: #f6f4ef;
+    --card: #ffffff;
+    --border: #d8d3c8;
+    --ink: #1c2434;
+    --muted: #647084;
+    --accent: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --gold: #b45309;
+    --gold-soft: #fef3c7;
+    --green: #15803d;
+    --green-soft: #dcfce7;
+    --red: #b91c1c;
+    --red-soft: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  header {
+    background: #182235;
+    color: #fff;
+    padding: 14px 20px;
+    border-bottom: 3px solid #f59e0b;
+  }
+  .hdr-in {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: 1.32rem;
+    letter-spacing: 0.04em;
+    font-weight: 900;
+  }
+  header p { margin: 2px 0 0; font-size: 0.84rem; color: #cbd5e1; }
+  .timer-pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 999px;
+    padding: 5px 13px;
+    font-family: "Cascadia Code", monospace;
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 16px 16px 32px; }
+
+  /* Level selector */
+  .lvl-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+  .lvl-btn {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    padding: 7px 13px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .lvl-btn:hover { border-color: var(--accent); }
+  .lvl-btn.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .lvl-btn.solved::after { content: " ✓"; color: #16a34a; font-weight: 900; }
+  .lvl-btn.active.solved::after { color: #fde68a; }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 860px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .board-card, .side-card {
+    background: var(--card);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: 0 3px 12px rgba(24, 34, 53, 0.05);
+  }
+  .board-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .board-head h2 { margin: 0; font-size: 1.05rem; }
+
+  /* Crossword-Sudoku Grid */
+  .grid-scroll { overflow-x: auto; padding: 6px 2px 10px; }
+  .puzzle-grid {
+    display: grid;
+    gap: 6px;
+    width: fit-content;
+    margin: 0 auto;
+  }
+  .g-cell {
+    width: 60px;
+    height: 60px;
+    border-radius: 10px;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .g-empty { visibility: hidden; }
+  .g-tile {
+    background: #fff;
+    border: 2px solid #94a3b8;
+    box-shadow: 0 2px 4px rgba(15, 23, 42, 0.06);
+    transition: all 0.12s;
+  }
+  .g-tile.given {
+    background: #f1f5f9;
+    border-color: #475569;
+  }
+  .g-tile.start {
+    background: #dbeafe;
+    border-color: #2563eb;
+  }
+  .g-tile.target {
+    background: #dcfce7;
+    border-color: #15803d;
+  }
+  .g-tile.cross {
+    background: #fef9c3;
+    border-color: #d97706;
+    box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.25);
+  }
+  .g-tile.hl {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.18);
+  }
+  .g-tile.err {
+    background: var(--red-soft) !important;
+    border-color: var(--red) !important;
+  }
+  .g-tile.ok {
+    background: var(--green-soft) !important;
+    border-color: var(--green) !important;
+  }
+  .g-tile input {
+    width: 100%;
+    height: 100%;
+    border: none;
+    background: transparent;
+    text-align: center;
+    font-size: 1.25rem;
+    font-weight: 800;
+    font-family: "Cascadia Code", "Segoe UI", sans-serif;
+    color: var(--ink);
+    outline: none;
+  }
+  .g-tile input:read-only { cursor: default; }
+  .g-tile.start input { color: #1e3a8a; }
+  .g-tile.target input { color: #14532d; }
+  .cell-tag {
+    position: absolute;
+    top: 2px;
+    left: 4px;
+    font-size: 0.56rem;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    color: #475569;
+    pointer-events: none;
+  }
+  .g-tile.cross .cell-tag { color: #b45309; }
+  .g-tile.target .cell-tag { color: #15803d; }
+  .cell-arrow {
+    position: absolute;
+    bottom: 1px;
+    right: 4px;
+    font-size: 0.68rem;
+    font-weight: 900;
+    color: #64748b;
+    pointer-events: none;
+  }
+
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #e5e1d8;
+  }
+  .btn {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+  }
+  .btn:hover { background: #f8fafc; }
+  .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn-primary:hover { background: #1e40af; }
+  .btn-gold { background: #f59e0b; color: #1c1002; border-color: #d97706; }
+
+  /* Side Info & Kutu Dedektifi */
+  .side-section {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #ebe7de;
+  }
+  .side-section:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+  .side-section h3 { margin: 0 0 7px; font-size: 0.92rem; color: #1e293b; }
+
+  .chain-status {
+    padding: 8px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: #faf9f5;
+    margin-bottom: 7px;
+    font-size: 0.82rem;
+  }
+  .chain-status.warn { background: var(--red-soft); border-color: #fca5a5; color: #7f1d1d; }
+  .chain-status.good { background: var(--green-soft); border-color: #86efac; color: #14532d; }
+
+  .cand-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .cand-chip {
+    border: 1px solid #bfdbfe;
+    background: var(--accent-soft);
+    color: #1e3a8a;
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-weight: 800;
+    font-size: 0.82rem;
+    cursor: pointer;
+  }
+  .cand-chip:hover { background: #dbeafe; }
+
+  .msg-box {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    text-align: center;
+  }
+  .msg-ok { background: var(--green-soft); color: #14532d; border: 1px solid #86efac; }
+  .msg-err { background: var(--red-soft); color: #991b1b; border: 1px solid #fca5a5; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 8px;
+    justify-content: center;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; border: 1.5px solid #64748b; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-in">
+    <div>
+      <h1>ÇAPRAZ ZİNCİR — Mantık &amp; Kutu Budama Bulmacası</h1>
+      <p>Crossword + Sudoku tarzında kesişen toplama zincirleri · Canlı Kutu Kapasitesi (P ≤ K) dedektifi</p>
+    </div>
+    <div class="timer-pill" id="timerPill">⏱ 00:00</div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="lvl-bar" id="lvlBar"></div>
+
+  <div class="main-grid">
+    <div class="board-card">
+      <div class="board-head">
+        <h2 id="lvlTitle">Seviye 1</h2>
+        <span id="lvlSub" style="font-size:0.82rem; color:var(--muted); font-weight:600;"></span>
+      </div>
+
+      <div class="grid-scroll">
+        <div class="puzzle-grid" id="puzzleGrid"></div>
+      </div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#dbeafe;border-color:#2563eb;"></i> Başlangıç (1)</span>
+        <span><i class="dot" style="background:#fef9c3;border-color:#d97706;"></i> Kesişim Kutusu (✦)</span>
+        <span><i class="dot" style="background:#dcfce7;border-color:#15803d;"></i> Hedef Sayı</span>
+        <span><i class="dot" style="background:#f1f5f9;border-color:#475569;"></i> Verilen İpucu</span>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-primary" onclick="checkPuzzle()">✓ Bulmacayı Kontrol Et</button>
+        <button class="btn btn-gold" onclick="giveHint()">💡 Bir Kutu Aç</button>
+        <button class="btn" onclick="resetCurrent()">↺ Temizle</button>
+      </div>
+
+      <div id="msgBox" class="msg-box hidden"></div>
+    </div>
+
+    <div class="side-card">
+      <div class="side-section">
+        <h3>🔍 Canlı Kutu Dedektifi (P ≤ K)</h3>
+        <div style="font-size:0.78rem; color:var(--muted); margin-bottom:7px;">
+          Doldurduğun kısmi zincirlerde kalan hamleler hedefe yetmeyecekse (P &gt; K veya menzil aşımı) burada anında uyarır:
+        </div>
+        <div id="detectiveList"></div>
+      </div>
+
+      <div class="side-section">
+        <h3>🧩 Seçili Kutu Yardımı</h3>
+        <div id="candBox" style="font-size:0.81rem; color:var(--muted);">
+          Bir boş kutuya tıklayarak bağlı olduğu zincirleri görebilirsin.
+        </div>
+      </div>
+
+      <div class="side-section">
+        <h3>📖 Nasıl Oynanır?</h3>
+        <ul style="margin:4px 0 0 16px; padding:0; font-size:0.8rem; color:var(--muted); line-height:1.5;">
+          <li>Her yatay (→) ve dikey (↓) zincir <strong>1</strong> ile başlar, kesin artarak <strong>hedefe</strong> ulaşır.</li>
+          <li>Her yeni kutu, <strong>kendi zincirindeki</strong> önceki iki kutunun toplamı olmalıdır (aynı kutu iki kez kullanılabilir).</li>
+          <li><strong>✦ Kesişim kutusu</strong>, hem yatay hem dikey zincirin kuralını aynı anda sağlamalıdır!</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FIB = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89];
+
+// 5 verified levels (every chain optimal & mathematically checked)
+const PUZZLES = [
+  {
+    id: 0,
+    name: "Seviye 1 · Kolay",
+    sub: "2 Zincir · 1 Kesişim (Hedefler: 15 ve 27)",
+    chains: [
+      { id: "Y1", label: "Yatay (→ 15)", dir: "H", r0: 3, c0: 0, sol: [1, 2, 3, 6, 12, 15], givens: [0, 2, 5] },
+      { id: "D1", label: "Dikey (↓ 27)", dir: "V", r0: 0, c0: 3, sol: [1, 2, 3, 6, 12, 24, 27], givens: [0, 6] }
+    ]
+  },
+  {
+    id: 1,
+    name: "Seviye 2 · Kolay-Orta",
+    sub: "2 Zincir · 1 Kesişim (Farklı yollardan aynı kesişim!)",
+    chains: [
+      { id: "Y1", label: "Yatay (→ 23)", dir: "H", r0: 3, c0: 0, sol: [1, 2, 3, 5, 10, 20, 23], givens: [0, 2, 6] },
+      { id: "D1", label: "Dikey (↓ 15)", dir: "V", r0: 0, c0: 3, sol: [1, 2, 4, 5, 10, 15], givens: [0, 2, 5] }
+    ]
+  },
+  {
+    id: 2,
+    name: "Seviye 3 · Orta",
+    sub: "2 Zincir · 1 Kesişim (Hedefler: 31 ve 25)",
+    chains: [
+      { id: "Y1", label: "Yatay (→ 31)", dir: "H", r0: 4, c0: 0, sol: [1, 2, 3, 6, 12, 15, 30, 31], givens: [0, 5, 7] },
+      { id: "D1", label: "Dikey (↓ 25)", dir: "V", r0: 0, c0: 4, sol: [1, 2, 4, 8, 12, 24, 25], givens: [0, 3, 6] }
+    ]
+  },
+  {
+    id: 3,
+    name: "Seviye 4 · Zor",
+    sub: "3 Zincir · 2 Kesişim (Gerçek Çapraz Bulmaca!)",
+    chains: [
+      { id: "Y1", label: "Yatay (→ 15)", dir: "H", r0: 4, c0: 0, sol: [1, 2, 4, 5, 10, 15], givens: [0, 5] },
+      { id: "D1", label: "Dikey 1 (↓ 22)", dir: "V", r0: 2, c0: 2, sol: [1, 2, 4, 8, 10, 20, 22], givens: [0, 3, 6] },
+      { id: "D2", label: "Dikey 2 (↓ 23)", dir: "V", r0: 0, c0: 4, sol: [1, 2, 3, 5, 10, 20, 23], givens: [0, 2, 6] }
+    ]
+  },
+  {
+    id: 4,
+    name: "Seviye 5 · Uzman",
+    sub: "3 Zincir · 2 Kesişim (Hedefler: 31, 30 ve 39)",
+    chains: [
+      { id: "Y1", label: "Yatay (→ 31)", dir: "H", r0: 5, c0: 0, sol: [1, 2, 3, 6, 12, 15, 30, 31], givens: [0, 7] },
+      { id: "D1", label: "Dikey 1 (↓ 30)", dir: "V", r0: 2, c0: 3, sol: [1, 2, 4, 6, 12, 24, 30], givens: [0, 2, 6] },
+      { id: "D2", label: "Dikey 2 (↓ 39)", dir: "V", r0: 0, c0: 5, sol: [1, 2, 3, 6, 12, 15, 27, 39], givens: [0, 6, 7] }
+    ]
+  }
+];
+
+let curIdx = 0;
+let solvedSet = new Set();
+let cellsMap = {}; // "r,c" -> {r,c, solVal, given, isStart, isTarget, chains:[{chain, pos}], val}
+let focusedKey = null;
+let seconds = 0;
+let timerHandle = null;
+
+function minPieces(Z, n) {
+  const INF = 1e9;
+  const dp = new Array(n + 1).fill(INF);
+  dp[0] = 0;
+  for (let t = 1; t <= n; t++) {
+    for (let i = 0; i < Z.length; i++) {
+      const z = Z[i];
+      if (z <= t && dp[t - z] + 1 < dp[t]) dp[t] = dp[t - z] + 1;
+    }
+  }
+  return dp[n];
+}
+
+function checkPrefixPrune(Z, h, n) {
+  const B1 = Z[Z.length - 1];
+  const B2 = Z.length >= 2 ? Z[Z.length - 2] : null;
+  if (B1 >= n && h > 0) return `B₁ = ${B1} hedefe (${n}) ulaştı/aştı ama hâlâ ${h} boş kutu var!`;
+  const classic = B1 * Math.pow(2, h);
+  if (n > classic) return `Klasik menzil aşıldı: ${B1} · 2^${h} = ${classic} < ${n}`;
+  if (B2 !== null && n !== classic) {
+    const twoB = (B1 + B2) * Math.pow(2, h - 1);
+    if (n > twoB) return `En büyük iki terim sınırı aşıldı: (${B1}+${B2})·2^${h - 1} = ${twoB} < ${n}`;
+  }
+  const isOdd = (n % 2 === 1);
+  if (isOdd && h >= 2) {
+    const oddNum = 3 * Math.pow(2, h - 2) * B1;
+    if (n > oddNum) return `Tek hedef sayısal sınırı aşıldı: 3·2^${h - 2}·${B1} = ${oddNum} < ${n}`;
+  }
+  let K = Math.pow(2, h);
+  let kName = "Genel";
+  if (isOdd && h >= 2) { K = 3 * Math.pow(2, h - 2); kName = "Tek hedef"; }
+  if (B2 !== null && 2 * B2 <= B1 && 2 * B1 > n && FIB[h + 2] < K) {
+    K = FIB[h + 2]; kName = "Fibonacci";
+  }
+  const P = minPieces(Z, n);
+  if (P > K) return `Kutu Kapasitesi (${kName}): P = ${P} > K = ${K} — bu yoldan ${n} üretilemez!`;
+  return null;
+}
+
+function isValidSumStep(prefix, val) {
+  if (!Number.isInteger(val) || val <= prefix[prefix.length - 1]) return false;
+  for (let i = 0; i < prefix.length; i++) {
+    for (let j = i; j < prefix.length; j++) {
+      if (prefix[i] + prefix[j] === val) return true;
+    }
+  }
+  return false;
+}
+
+function renderLevelBar() {
+  document.getElementById("lvlBar").innerHTML = PUZZLES.map((p, idx) => `
+    <button class="lvl-btn ${idx === curIdx ? "active" : ""} ${solvedSet.has(idx) ? "solved" : ""}" onclick="loadLevel(${idx})">${p.name}</button>
+  `).join("");
+}
+
+function startTimer() {
+  if (timerHandle) clearInterval(timerHandle);
+  seconds = 0;
+  updateTimerUI();
+  timerHandle = setInterval(() => { seconds++; updateTimerUI(); }, 1000);
+}
+function updateTimerUI() {
+  const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+  const s = String(seconds % 60).padStart(2, "0");
+  document.getElementById("timerPill").textContent = `⏱ ${m}:${s}`;
+}
+
+function loadLevel(idx) {
+  curIdx = idx;
+  focusedKey = null;
+  const p = PUZZLES[idx];
+  document.getElementById("lvlTitle").textContent = p.name;
+  document.getElementById("lvlSub").textContent = p.sub;
+  document.getElementById("msgBox").classList.add("hidden");
+
+  cellsMap = {};
+  let maxR = 0, maxC = 0;
+  for (const ch of p.chains) {
+    ch.sol.forEach((v, i) => {
+      const r = ch.r0 + (ch.dir === "V" ? i : 0);
+      const c = ch.c0 + (ch.dir === "H" ? i : 0);
+      maxR = Math.max(maxR, r);
+      maxC = Math.max(maxC, c);
+      const key = `${r},${c}`;
+      if (!cellsMap[key]) {
+        cellsMap[key] = { r, c, solVal: v, given: false, isStart: false, isTarget: false, chains: [], val: null };
+      }
+      const cell = cellsMap[key];
+      cell.chains.push({ chain: ch, pos: i });
+      if (i === 0) cell.isStart = true;
+      if (i === ch.sol.length - 1) cell.isTarget = true;
+      if (ch.givens.includes(i)) { cell.given = true; cell.val = v; }
+    });
+  }
+
+  const gridEl = document.getElementById("puzzleGrid");
+  gridEl.style.gridTemplateColumns = `repeat(${maxC + 1}, 60px)`;
+  let html = "";
+  for (let r = 0; r <= maxR; r++) {
+    for (let c = 0; c <= maxC; c++) {
+      const key = `${r},${c}`;
+      const cell = cellsMap[key];
+      if (!cell) {
+        html += `<div class="g-cell g-empty"></div>`;
+      } else {
+        const isCross = cell.chains.length > 1;
+        let cls = "g-cell g-tile";
+        if (cell.isStart) cls += " start";
+        else if (cell.isTarget) cls += " target";
+        else if (isCross) cls += " cross";
+        else if (cell.given) cls += " given";
+
+        const tag = isCross ? "✦" : (cell.isStart ? "1." : (cell.isTarget ? "HEDEF" : ""));
+        const dirs = cell.chains.map(x => x.chain.dir === "H" ? "→" : "↓").join("");
+        html += `
+          <div class="${cls}" id="cell_${r}_${c}">
+            ${tag ? `<span class="cell-tag">${tag}</span>` : ""}
+            <input type="text" inputmode="numeric" maxlength="3"
+              id="inp_${r}_${c}"
+              value="${cell.val !== null ? cell.val : ""}"
+              ${cell.given ? "readonly" : ""}
+              onfocus="onFocusCell('${key}')"
+              oninput="onInputCell('${key}', this.value)">
+            ${!cell.isTarget ? `<span class="cell-arrow">${dirs}</span>` : ""}
+          </div>
+        `;
+      }
+    }
+  }
+  gridEl.innerHTML = html;
+  renderLevelBar();
+  updateDetective();
+  startTimer();
+}
+
+function onFocusCell(key) {
+  focusedKey = key;
+  document.querySelectorAll(".g-tile").forEach(el => el.classList.remove("hl"));
+  const cell = cellsMap[key];
+  if (!cell) return;
+  const activeChains = cell.chains.map(x => x.chain);
+  for (const k in cellsMap) {
+    if (cellsMap[k].chains.some(x => activeChains.includes(x.chain))) {
+      document.getElementById(`cell_${cellsMap[k].r}_${cellsMap[k].c}`).classList.add("hl");
+    }
+  }
+  renderCandHelper(cell);
+}
+
+function onInputCell(key, raw) {
+  const clean = raw.replace(/[^0-9]/g, "");
+  const cell = cellsMap[key];
+  const inp = document.getElementById(`inp_${cell.r}_${cell.c}`);
+  if (inp.value !== clean) inp.value = clean;
+  cell.val = clean === "" ? null : parseInt(clean, 10);
+  document.getElementById(`cell_${cell.r}_${cell.c}`).classList.remove("err", "ok");
+  document.getElementById("msgBox").classList.add("hidden");
+  updateDetective();
+  renderCandHelper(cell);
+}
+
+function getChainValues(ch) {
+  return ch.sol.map((_, i) => {
+    const r = ch.r0 + (ch.dir === "V" ? i : 0);
+    const c = ch.c0 + (ch.dir === "H" ? i : 0);
+    return cellsMap[`${r},${c}`].val;
+  });
+}
+
+function updateDetective() {
+  const p = PUZZLES[curIdx];
+  const list = document.getElementById("detectiveList");
+  list.innerHTML = p.chains.map(ch => {
+    const vals = getChainValues(ch);
+    const target = ch.sol[ch.sol.length - 1];
+    // Find longest filled contiguous valid prefix starting from index 0
+    const prefix = [vals[0]];
+    let stepErr = null;
+    for (let i = 1; i < vals.length; i++) {
+      if (vals[i] === null) break;
+      if (!isValidSumStep(prefix, vals[i])) {
+        stepErr = `${i}. hamledeki ${vals[i]} sayısı önceki iki terimin toplamı değil (veya artan değil)!`;
+        break;
+      }
+      prefix.push(vals[i]);
+    }
+    if (stepErr) {
+      return `<div class="chain-status warn"><strong>${ch.label}:</strong> ${stepErr}</div>`;
+    }
+    const rem = vals.length - prefix.length;
+    if (rem === 0) {
+      return `<div class="chain-status good"><strong>${ch.label}:</strong> ✓ Tamamlandı ve geçerli!</div>`;
+    }
+    const pruneMsg = checkPrefixPrune(prefix, rem, target);
+    if (pruneMsg) {
+      return `<div class="chain-status warn"><strong>⚠️ ${ch.label}:</strong> ${pruneMsg}</div>`;
+    }
+    return `<div class="chain-status"><strong>${ch.label}:</strong> ${prefix.join(" → ")} · Kalan ${rem} kutu (Şimdilik uygun)</div>`;
+  }).join("");
+}
+
+function renderCandHelper(cell) {
+  const box = document.getElementById("candBox");
+  if (!cell || cell.given) {
+    box.innerHTML = "Bu sabit bir ipucu kutusu. Düzenlemek için beyaz veya sarı (✦) boş bir kutuya tıkla.";
+    return;
+  }
+  // Compute valid next sums if immediate prefix in ALL chains of this cell is filled
+  let common = null;
+  for (const link of cell.chains) {
+    const vals = getChainValues(link.chain);
+    const pre = vals.slice(0, link.pos);
+    if (pre.some(v => v === null)) {
+      box.innerHTML = `<strong>${link.chain.label}</strong> zincirinde bu kutudan önceki kutular henüz boş. Önce baştan sırayla doldurursan olası toplamları burada görebilirsin.`;
+      return;
+    }
+    const B1 = pre[pre.length - 1];
+    const target = link.chain.sol[link.chain.sol.length - 1];
+    const s = new Set();
+    for (let i = 0; i < pre.length; i++) {
+      for (let j = i; j < pre.length; j++) {
+        const sum = pre[i] + pre[j];
+        if (sum > B1 && sum < target) s.add(sum);
+      }
+    }
+    common = common === null ? s : new Set([...common].filter(x => s.has(x)));
+  }
+  const arr = Array.from(common || []).sort((a, b) => a - b);
+  if (arr.length === 0) {
+    box.innerHTML = `<span style="color:var(--red); font-weight:700;">Bu kutuya her iki zinciri birden sağlayan geçerli bir toplam bulunamadı — önceki kutuları gözden geçir!</span>`;
+    return;
+  }
+  box.innerHTML = `
+    <div>Bu kutu için geçerli toplam adayları (tıklayarak yazabilirsin):</div>
+    <div class="cand-chips">${arr.map(v => `<button class="cand-chip" onclick="fillFocused(${v})">${v}</button>`).join("")}</div>
+  `;
+}
+
+function fillFocused(v) {
+  if (!focusedKey) return;
+  const cell = cellsMap[focusedKey];
+  if (cell.given) return;
+  document.getElementById(`inp_${cell.r}_${cell.c}`).value = String(v);
+  onInputCell(focusedKey, String(v));
+}
+
+function checkPuzzle() {
+  const p = PUZZLES[curIdx];
+  let allFilled = true;
+  let allValid = true;
+  document.querySelectorAll(".g-tile").forEach(el => el.classList.remove("err", "ok"));
+
+  for (const k in cellsMap) {
+    if (cellsMap[k].val === null) allFilled = false;
+  }
+  if (!allFilled) {
+    showMsg("Önce tüm boş kutuları doldurmalısın!", "msg-err");
+    return;
+  }
+
+  for (const ch of p.chains) {
+    const vals = getChainValues(ch);
+    const prefix = [vals[0]];
+    for (let i = 1; i < vals.length; i++) {
+      const r = ch.r0 + (ch.dir === "V" ? i : 0);
+      const c = ch.c0 + (ch.dir === "H" ? i : 0);
+      const el = document.getElementById(`cell_${r}_${c}`);
+      if (!isValidSumStep(prefix, vals[i])) {
+        el.classList.add("err");
+        allValid = false;
+      } else {
+        prefix.push(vals[i]);
+      }
+    }
+  }
+
+  if (allValid) {
+    for (const k in cellsMap) {
+      const cell = cellsMap[k];
+      if (!cell.given) document.getElementById(`cell_${cell.r}_${cell.c}`).classList.add("ok");
+    }
+    solvedSet.add(curIdx);
+    renderLevelBar();
+    if (timerHandle) clearInterval(timerHandle);
+    showMsg(`🎉 Tebrikler! ${p.name} bulmacasını tüm kesişim kurallarıyla çözdün!`, "msg-ok");
+  } else {
+    showMsg("Kırmızı işaretli kutular kendi zincirindeki önceki iki sayının toplamı değil. Kutu Dedektifi’ne bakarak düzelt!", "msg-err");
+  }
+}
+
+function giveHint() {
+  for (const k in cellsMap) {
+    const cell = cellsMap[k];
+    if (!cell.given && cell.val !== cell.solVal) {
+      cell.val = cell.solVal;
+      const inp = document.getElementById(`inp_${cell.r}_${cell.c}`);
+      inp.value = String(cell.solVal);
+      onFocusCell(k);
+      updateDetective();
+      showMsg(`💡 İpucu: (${cell.r + 1}. satır, ${cell.c + 1}. sütun) kutusuna ${cell.solVal} yerleştirildi.`, "msg-ok");
+      return;
+    }
+  }
+  showMsg("Tüm kutular zaten doğru görünüyor — 'Bulmacayı Kontrol Et' düğmesine bas!", "msg-ok");
+}
+
+function resetCurrent() {
+  loadLevel(curIdx);
+}
+
+function showMsg(text, cls) {
+  const box = document.getElementById("msgBox");
+  box.textContent = text;
+  box.className = "msg-box " + cls;
+}
+
+loadLevel(0);
+</script>
+</body>
+</html>
