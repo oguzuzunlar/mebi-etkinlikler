@@ -856,9 +856,13 @@
     const views = [];
     if (IS_SLIDE) {
       EXAM.questions.forEach((q, qi) => {
-        q.parts.forEach((p, pi) => {
-          views.push({ qi, pi, q, parts: [p], label: "S" + q.num + "·" + p.shortLabel });
-        });
+        if (q.singleSlide) {
+          views.push({ qi, pi: -1, q, parts: q.parts, label: "Soru " + q.num + " (" + q.points + "p)" });
+        } else {
+          q.parts.forEach((p, pi) => {
+            views.push({ qi, pi, q, parts: [p], label: "S" + q.num + "·" + p.shortLabel });
+          });
+        }
       });
     } else {
       EXAM.questions.forEach((q, qi) => {
@@ -1442,7 +1446,9 @@
 
       const info = document.createElement("span");
       info.className = "step-info";
-      info.textContent = (IS_SLIDE ? "Soru " + q.num + " · Adım " : "Soru ") + (currentIdx + 1) + " / " + views.length;
+      info.textContent = (IS_SLIDE && v.pi >= 0)
+        ? ("Soru " + q.num + " · Adım " + (currentIdx + 1) + " / " + views.length)
+        : ("Soru " + q.num + " / " + EXAM.questions.length);
 
       const actions = document.createElement("div");
       actions.className = "footer-actions";
