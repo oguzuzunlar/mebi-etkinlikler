@@ -335,7 +335,30 @@
       justify-content: space-between;
       gap: 10px;
     }
-    .part-prompt { font-size: 0.96rem; font-weight: 700; color: var(--text); line-height: 1.5; }
+    .part-prompt { font-size: 0.96rem; font-weight: 700; color: var(--text); line-height: 1.55; }
+    .part-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      padding: 2px 9px;
+      margin-right: 8px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      vertical-align: baseline;
+    }
+    body.dark .part-tag { color: #291805; }
+
+    /* Responsive direction word: desktop split -> Yandaki, mobile / single-col -> Aşağıdaki */
+    .dir-side { display: none; }
+    .dir-below { display: inline; }
+    .split-layout .dir-side { display: inline; }
+    .split-layout .dir-below { display: none; }
     .part-pts {
       font-size: 0.76rem;
       font-weight: 800;
@@ -609,6 +632,8 @@
       .header-left, .header-right { justify-content: center; }
       .split-layout { grid-template-columns: 1fr; }
       .split-layout .context-panel { position: static; }
+      .split-layout .dir-side { display: none; }
+      .split-layout .dir-below { display: inline; }
     }
   </style>
 </head>
@@ -857,6 +882,7 @@
     }
 
     function updateProgress() {
+      if (!navPills || !progressFill || !progressLabel) return;
       const allIds = getAllFieldIds();
       const filled = allIds.filter((id) => String(answers[id] || "").trim() !== "").length;
       const pct = allIds.length ? Math.round((filled / allIds.length) * 100) : 0;
@@ -1192,7 +1218,7 @@
         head.className = "part-header";
         const pr = document.createElement("div");
         pr.className = "part-prompt";
-        pr.innerHTML = p.promptHtml;
+        pr.innerHTML = p.promptHtml.replace(/^([a-zçğıöşüA-ZÇĞİÖŞÜ0-9\-]+(?:\)|(?:\s+(?:Gerekçe|Sayısal Giriş)):))\s*/, '<span class="part-tag">$1</span>');
         const pts = document.createElement("span");
         pts.className = "part-pts";
         if (locked && gradeReport) {
