@@ -66,6 +66,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
     html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
     button, select, input { font-family: inherit; touch-action: manipulation; }
 
@@ -581,6 +582,61 @@
     .rb-pts.part { color: var(--warn); }
     .rb-pts.zero { color: var(--danger); }
 
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat-tile {
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .stat-tile .st-num { font-size: 1.45rem; font-weight: 900; line-height: 1.15; }
+    .stat-tile .st-lbl { font-size: 0.78rem; font-weight: 800; margin-top: 3px; }
+    .stat-tile.st-ok { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .stat-tile.st-part { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .stat-tile.st-err { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .stat-tile.st-blank { background: var(--surface-soft); border-color: var(--border-strong); color: var(--text-muted); }
+
+    .part-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .p-chip {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+    .p-chip.ok { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .p-chip.part { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .p-chip.err { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+    .summary-eval-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .summary-eval-box strong { color: var(--primary-text); }
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
     /* Tone swatch */
     .tone-cell { display: inline-flex; align-items: center; gap: 5px; margin: 0 4px; white-space: nowrap; }
     .tone-box {
@@ -903,38 +959,43 @@
     function evaluatePart(p) {
       if (p.type === "mcq" || p.type === "select") {
         const val = String(answers[p.id] || "").trim();
+        const blank = val === "";
         const ok = val === String(p.answer);
-        return { earned: ok ? p.points : 0, max: p.points, ok, partial: false };
+        return { earned: ok ? p.points : 0, max: p.points, ok, partial: false, blank };
       }
       if (p.type === "number") {
+        const val = String(answers[p.id] || "").trim();
+        const blank = val === "";
         const ok = numEq(answers[p.id], p.answer);
-        return { earned: ok ? p.points : 0, max: p.points, ok, partial: false };
+        return { earned: ok ? p.points : 0, max: p.points, ok, partial: false, blank };
       }
       if (p.type === "multi_select" || p.type === "match") {
+        const blank = p.fields.every((f) => String(answers[f.id] || "").trim() === "");
         if (p.allOrNothing) {
           const ok = p.fields.every((f) => String(answers[f.id] || "").trim() === String(f.answer));
-          return { earned: ok ? p.points : 0, max: p.points, ok, partial: false };
+          return { earned: ok ? p.points : 0, max: p.points, ok, partial: false, blank };
         }
         let earned = 0;
         p.fields.forEach((f) => {
           if (String(answers[f.id] || "").trim() === String(f.answer)) earned += f.points;
         });
         earned = roundPts(earned);
-        return { earned, max: p.points, ok: Math.abs(earned - p.points) < 1e-6, partial: earned > 0 && earned < p.points };
+        return { earned, max: p.points, ok: Math.abs(earned - p.points) < 1e-6, partial: earned > 0 && earned < p.points, blank };
       }
       if (p.type === "multi_number") {
+        const blank = p.fields.every((f) => String(answers[f.id] || "").trim() === "");
         if (p.allOrNothing) {
           const ok = p.fields.every((f) => numEq(answers[f.id], f.answer));
-          return { earned: ok ? p.points : 0, max: p.points, ok, partial: false };
+          return { earned: ok ? p.points : 0, max: p.points, ok, partial: false, blank };
         }
         let earned = 0;
         p.fields.forEach((f) => {
           if (numEq(answers[f.id], f.answer)) earned += f.points;
         });
         earned = roundPts(earned);
-        return { earned, max: p.points, ok: Math.abs(earned - p.points) < 1e-6, partial: earned > 0 && earned < p.points };
+        return { earned, max: p.points, ok: Math.abs(earned - p.points) < 1e-6, partial: earned > 0 && earned < p.points, blank };
       }
-      return { earned: 0, max: p.points, ok: false, partial: false };
+      return { earned: 0, max: p.points, ok: false, partial: false, blank: true };
     }
 
     function evaluateExam() {
@@ -1433,11 +1494,43 @@
     function renderResultBanner() {
       resultArea.hidden = false;
       const pct = Math.round((gradeReport.total / gradeReport.max) * 100);
+
+      let cntOk = 0, cntPart = 0, cntWrong = 0, cntBlank = 0;
+      const weakLabels = [];
+      EXAM.questions.forEach((q) => {
+        q.parts.forEach((p) => {
+          const r = gradeReport.byPart[p.id];
+          if (r.ok) cntOk++;
+          else if (r.partial) { cntPart++; weakLabels.push("Soru " + q.num + " (" + p.shortLabel + ")"); }
+          else if (r.blank) { cntBlank++; weakLabels.push("Soru " + q.num + " (" + p.shortLabel + ")"); }
+          else { cntWrong++; weakLabels.push("Soru " + q.num + " (" + p.shortLabel + ")"); }
+        });
+      });
+
+      let summaryMsg = "";
+      if (pct === 100) {
+        summaryMsg = "<strong>Özet Değerlendirme:</strong> Tüm maddeleri eksiksiz ve doğru yanıtladınız. İsterseniz <strong>Yanıtları Göster</strong> butonundan adım adım çözümleri inceleyebilirsiniz.";
+      } else if (pct >= 75) {
+        summaryMsg = "<strong>Özet Değerlendirme:</strong> Genel başarı düzeyiniz yüksek (%" + pct + "). Eksik veya hatalı kalan <strong>" + weakLabels.slice(0, 4).join(", ") + (weakLabels.length > 4 ? "…" : "") + "</strong> maddelerinin çözümlerini gözden geçirmeniz önerilir.";
+      } else if (pct >= 45) {
+        summaryMsg = "<strong>Özet Değerlendirme:</strong> Orta düzeyde performans gösterdiniz (%" + pct + "). Özellikle <strong>" + weakLabels.slice(0, 5).join(", ") + (weakLabels.length > 5 ? "…" : "") + "</strong> adımlarında <strong>Yanıtları Göster</strong> ile çözümleri incelemeniz faydalı olacaktır.";
+      } else {
+        summaryMsg = "<strong>Özet Değerlendirme:</strong> Bu basamakta " + cntOk + " doğru, " + cntPart + " kısmen doğru, " + cntWrong + " yanlış ve " + cntBlank + " boş maddeniz bulunmaktadır. <strong>Yanıtları Göster</strong> butonuna tıklayarak 1. sorudan itibaren tüm adım adım çözümleri inceleyebilirsiniz.";
+      }
+
       const cards = gradeReport.byQuestion.map((bq, idx) => {
+        const q = EXAM.questions[idx];
         const cls = Math.abs(bq.earned - bq.max) < 1e-6 ? "ok" : (bq.earned > 0 ? "part" : "zero");
+        const chips = q.parts.map((p) => {
+          const r = gradeReport.byPart[p.id];
+          const cCls = r.ok ? "ok" : (r.partial ? "part" : (r.blank ? "" : "err"));
+          const sym = r.ok ? "✓" : (r.partial ? "◐" : (r.blank ? "○" : "✕"));
+          return '<span class="p-chip ' + cCls + '">' + p.shortLabel + ' ' + sym + '</span>';
+        }).join("");
         return '<div class="rb-card" data-qidx="' + idx + '">' +
           '<div class="rb-label">Soru ' + bq.num + '</div>' +
           '<div class="rb-pts ' + cls + '">' + formatPts(bq.earned) + ' / ' + formatPts(bq.max) + '</div>' +
+          '<div class="part-chips">' + chips + '</div>' +
         '</div>';
       }).join("");
 
@@ -1451,7 +1544,14 @@
             '</div>' +
             '<button type="button" class="btn" id="showAnswersBtn" style="background:#ffffff;color:var(--grad-end);border-color:rgba(255,255,255,0.85);">Yanıtları Göster</button>' +
           '</div>' +
+          '<div class="stats-grid">' +
+            '<div class="stat-tile st-ok"><div class="st-num">' + cntOk + '</div><div class="st-lbl">Doğru</div></div>' +
+            '<div class="stat-tile st-part"><div class="st-num">' + cntPart + '</div><div class="st-lbl">Kısmen Doğru</div></div>' +
+            '<div class="stat-tile st-err"><div class="st-num">' + cntWrong + '</div><div class="st-lbl">Yanlış</div></div>' +
+            '<div class="stat-tile st-blank"><div class="st-num">' + cntBlank + '</div><div class="st-lbl">Boş</div></div>' +
+          '</div>' +
           '<div class="result-grid">' + cards + '</div>' +
+          '<div class="summary-eval-box">' + summaryMsg + '</div>' +
         '</div>';
 
       const showAnswersBtn = document.getElementById("showAnswersBtn");
