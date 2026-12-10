@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sanal MEBİ EDT Sınav Portalı · MAT.11.3.7 (5 Basamak · 100 Puan)</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --primary: #0f4c81;
+      --primary-hover: #0a365c;
+      --primary-light: #e0f2fe;
+      --accent: #0284c7;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --shadow: 0 8px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    body.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-soft: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #7dd3fc;
+      --primary-light: #0c4a6e;
+      --accent: #38bdf8;
+      --success: #4ade80;
+      --success-bg: #14532d;
+      --warn: #fbbf24;
+      --warn-bg: #451a03;
+      --danger: #f87171;
+      --shadow: 0 10px 34px rgba(0, 0, 0, 0.48);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .portal-shell { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
+
+    .mebi-header {
+      background: var(--surface);
+      border-bottom: 1.5px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 40;
+      flex-shrink: 0;
+    }
+
+    .brand-group { display: flex; align-items: center; gap: 10px; }
+    .mebi-logo {
+      background: linear-gradient(135deg, #0f4c81, #0284c7);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.85rem;
+      letter-spacing: 0.04em;
+      padding: 6px 10px;
+      border-radius: 9px;
+      white-space: nowrap;
+    }
+    .brand-titles { display: flex; flex-direction: column; line-height: 1.2; }
+    .brand-titles h1 { font-size: 0.94rem; font-weight: 800; color: var(--text); }
+    .brand-titles span { font-size: 0.74rem; color: var(--text-muted); font-weight: 600; }
+
+    .stepper { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .step-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .step-btn:hover:not(:disabled) { border-color: var(--accent); }
+    .step-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    body.dark .step-btn.active { color: #082f49; }
+    .step-btn.done { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .step-btn.done.active { background: var(--success); color: #fff; }
+    body.dark .step-btn.done.active { color: #052e16; }
+    .step-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .step-pts {
+      font-size: 0.72rem;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+    .step-btn.active .step-pts { background: rgba(255, 255, 255, 0.22); }
+
+    .header-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary);
+      font-size: 0.84rem;
+      font-weight: 800;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .ctrl-btn:hover { border-color: var(--accent); }
+    .ctrl-btn.on { background: var(--primary-light); border-color: var(--accent); color: var(--primary); }
+
+    .stage-wrap { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+    #frmApp-0 { width: 100%; height: 100%; border: none; background: var(--bg); }
+
+    .next-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 16px;
+      background: var(--success-bg);
+      border-bottom: 1.5px solid var(--success);
+      color: var(--success);
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+    .next-banner.show { display: flex; }
+    .next-banner button {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      background: var(--success);
+      color: #fff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Drawer */
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(440px, 100%);
+      height: 100dvh;
+      background: var(--surface);
+      border-left: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+      z-index: 80;
+      transform: translateX(100%);
+      transition: transform 0.22s ease;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 12px;
+      overflow-y: auto;
+    }
+    .drawer.open { transform: translateX(0); }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+    .drawer-head h2 { font-size: 1rem; font-weight: 800; }
+    .karne-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    .karne-table th, .karne-table td { padding: 7px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+    .karne-table th { background: var(--surface-soft); font-weight: 800; }
+    .status-chip { padding: 2px 8px; border-radius: 999px; font-size: 0.74rem; font-weight: 800; }
+    .status-chip.ok { background: var(--success-bg); color: var(--success); }
+    .status-chip.wait { background: var(--surface-soft); color: var(--text-muted); border: 1px solid var(--border); }
+    .payload-pre {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 0.75rem;
+      max-height: 180px;
+      overflow: auto;
+      white-space: pre-wrap;
+    }
+    .log-list { display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem; }
+    .log-item { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 8px; padding: 6px 8px; }
+    .log-tag { font-weight: 800; color: var(--primary); margin-right: 6px; }
+  </style>
+</head>
+<body>
+  <div class="portal-shell">
+    <header class="mebi-header">
+      <div class="brand-group">
+        <span class="mebi-logo">MEBİ · EDT</span>
+        <div class="brand-titles">
+          <h1>MAT.11.3.7 Değerlendirme Sınavı</h1>
+          <span>Fonksiyonların Bileşkesi · 5 Basamak · Toplam 100 Puan</span>
+        </div>
+      </div>
+
+      <nav class="stepper" id="stepper" aria-label="Basamak seçici"></nav>
+
+      <div class="header-actions">
+        <button type="button" class="ctrl-btn on" id="variantBtn">Görünüm: Slayt</button>
+        <button type="button" class="ctrl-btn" id="modeBtn">Mod: Serbest</button>
+        <button type="button" class="score-pill" id="karneBtn">Karne: <span id="totalScoreText">0 / 100</span></button>
+        <button type="button" class="ctrl-btn" id="resetBtn">Sıfırla</button>
+        <button type="button" class="ctrl-btn" id="themeBtn" aria-label="Temayı değiştir">🌙</button>
+      </div>
+    </header>
+
+    <div class="next-banner" id="nextBanner">
+      <span id="nextBannerText"></span>
+      <button type="button" id="nextBannerAction">Sonraki Basamağa Geç →</button>
+    </div>
+
+    <div class="stage-wrap">
+      <iframe id="frmApp-0" title="MEBİ Değerlendirme Sınavı"></iframe>
+    </div>
+  </div>
+
+  <aside class="drawer" id="lmsDrawer" aria-label="MEBİ LMS Karne ve Sinyal Günlüğü">
+    <div class="drawer-head">
+      <h2>📊 MEBİ LMS Karne & Sinyal Günlüğü</h2>
+      <button type="button" class="ctrl-btn" id="closeDrawerBtn">Kapat ✕</button>
+    </div>
+    <table class="karne-table">
+      <thead><tr><th>Basamak</th><th>Durum</th><th>Puan</th><th>Süre</th></tr></thead>
+      <tbody id="karneBody"></tbody>
+    </table>
+    <div>
+      <div style="font-size:0.82rem;font-weight:800;margin-bottom:5px;">Son LMS / SCORM Paketi</div>
+      <pre class="payload-pre" id="lastPayloadView">Henüz bir sınav tamamlanmadı.</pre>
+    </div>
+    <div>
+      <div style="font-size:0.82rem;font-weight:800;margin-bottom:5px;">Canlı Sinyal Günlüğü (<span id="logCount">0</span>)</div>
+      <div class="log-list" id="logList"></div>
+    </div>
+  </aside>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const STORAGE_KEY = "mebi_portal_mat_11_3_7_v1";
+    const LEVELS = [
+      { id: 1, label: "1. Basamak", max: 10, classicPath: "../MAT.11.3.7_1_Basamak/index.html", slidePath: "../MAT.11.3.7_1_Basamak_v2_Slayt/index.html" },
+      { id: 2, label: "2. Basamak", max: 15, classicPath: "../MAT.11.3.7_2_Basamak/index.html", slidePath: "../MAT.11.3.7_2_Basamak_v2_Slayt/index.html" },
+      { id: 3, label: "3. Basamak", max: 20, classicPath: "../MAT.11.3.7_3_Basamak/index.html", slidePath: "../MAT.11.3.7_3_Basamak_v2_Slayt/index.html" },
+      { id: 4, label: "4. Basamak", max: 25, classicPath: "../MAT.11.3.7_4_Basamak/index.html", slidePath: "../MAT.11.3.7_4_Basamak_v2_Slayt/index.html" },
+      { id: 5, label: "5. Basamak", max: 30, classicPath: "../MAT.11.3.7_5_Basamak/index.html", slidePath: "../MAT.11.3.7_5_Basamak_v2_Slayt/index.html" }
+    ];
+
+    function loadSaved() {
+      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) return JSON.parse(raw); } catch (e) {}
+      return null;
+    }
+    const saved = loadSaved();
+    const state = {
+      currentLevel: (saved && saved.currentLevel) || 1,
+      useSlide: saved && typeof saved.useSlide === "boolean" ? saved.useSlide : true,
+      sequential: saved && typeof saved.sequential === "boolean" ? saved.sequential : false,
+      dark: saved && typeof saved.dark === "boolean" ? saved.dark : false,
+      results: (saved && saved.results) || {},
+      lastPayload: (saved && saved.lastPayload) || null,
+      logs: []
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          currentLevel: state.currentLevel,
+          useSlide: state.useSlide,
+          sequential: state.sequential,
+          dark: state.dark,
+          results: state.results,
+          lastPayload: state.lastPayload
+        }));
+      } catch (e) {}
+    }
+
+    const stepperEl = document.getElementById("stepper");
+    const variantBtn = document.getElementById("variantBtn");
+    const modeBtn = document.getElementById("modeBtn");
+    const totalScoreText = document.getElementById("totalScoreText");
+    const themeBtn = document.getElementById("themeBtn");
+    const frame = document.getElementById("frmApp-0");
+    const lmsDrawer = document.getElementById("lmsDrawer");
+    const karneBody = document.getElementById("karneBody");
+    const lastPayloadView = document.getElementById("lastPayloadView");
+    const logList = document.getElementById("logList");
+    const logCount = document.getElementById("logCount");
+    const nextBanner = document.getElementById("nextBanner");
+    const nextBannerText = document.getElementById("nextBannerText");
+    const nextBannerAction = document.getElementById("nextBannerAction");
+
+    function addLog(tag, detail) {
+      const t = new Date().toTimeString().slice(0, 8);
+      state.logs.unshift({ t, tag, detail });
+      if (state.logs.length > 60) state.logs.pop();
+      logCount.textContent = String(state.logs.length);
+      logList.innerHTML = state.logs.map((x) =>
+        `<div class="log-item"><span class="log-tag">[${x.t} · ${x.tag}]</span>${x.detail}</div>`
+      ).join("");
+    }
+
+    function getTotalScore() {
+      return Math.round(LEVELS.reduce((acc, lv) => acc + (state.results[lv.id] ? Number(state.results[lv.id].raw || 0) : 0), 0) * 100) / 100;
+    }
+
+    function isUnlocked(id) {
+      if (!state.sequential || id === 1) return true;
+      return Boolean(state.results[id - 1]);
+    }
+
+    function renderHeader() {
+      stepperEl.innerHTML = "";
+      LEVELS.forEach((lv) => {
+        const r = state.results[lv.id];
+        const ok = isUnlocked(lv.id);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "step-btn";
+        if (state.currentLevel === lv.id) btn.classList.add("active");
+        if (r) btn.classList.add("done");
+        btn.disabled = !ok;
+        btn.innerHTML = r
+          ? `<span>✓ ${lv.id}. Basamak</span><span class="step-pts">${r.raw}/${lv.max}</span>`
+          : `<span>${ok ? "" : "🔒 "}${lv.id}. Basamak</span><span class="step-pts">${lv.max}p</span>`;
+        btn.addEventListener("click", () => loadLevel(lv.id));
+        stepperEl.appendChild(btn);
+      });
+
+      variantBtn.textContent = state.useSlide ? "Görünüm: Slayt" : "Görünüm: Klasik";
+      variantBtn.classList.toggle("on", state.useSlide);
+      modeBtn.textContent = state.sequential ? "Mod: Sıralı MEBİ" : "Mod: Serbest";
+      modeBtn.classList.toggle("on", state.sequential);
+      totalScoreText.textContent = `${getTotalScore()} / 100`;
+      document.body.classList.toggle("dark", state.dark);
+      themeBtn.textContent = state.dark ? "☀️" : "🌙";
+    }
+
+    function renderKarne() {
+      karneBody.innerHTML = LEVELS.map((lv) => {
+        const r = state.results[lv.id];
+        const chip = r ? '<span class="status-chip ok">Tamamlandı</span>' : '<span class="status-chip wait">Bekliyor</span>';
+        const pts = r ? `${r.raw} / ${lv.max}` : `— / ${lv.max}`;
+        const dur = r && r.duration ? r.duration : "—";
+        return `<tr><td><strong>${lv.label}</strong></td><td>${chip}</td><td>${pts}</td><td>${dur}</td></tr>`;
+      }).join("") + `<tr><td><strong>TOPLAM</strong></td><td></td><td><strong>${getTotalScore()} / 100</strong></td><td></td></tr>`;
+
+      lastPayloadView.textContent = state.lastPayload
+        ? JSON.stringify(state.lastPayload, null, 2)
+        : "Henüz bir sınav tamamlanmadı.";
+    }
+
+    function syncThemeToFrame() {
+      try {
+        if (frame.contentWindow) {
+          frame.contentWindow.postMessage({ type: "MEBI_SET_THEME", theme: state.dark ? "dark" : "light" }, "*");
+        }
+      } catch (e) {}
+    }
+
+    function recordCompletion(levelId, raw, max, duration, source, payload) {
+      state.results[levelId] = { raw: Number(raw) || 0, max: Number(max) || 0, duration: duration || "" };
+      state.lastPayload = payload;
+      saveState();
+      addLog(source, `${levelId}. Basamak tamamlandı: ${raw} / ${max} puan (${duration || "-"})`);
+      renderHeader();
+      renderKarne();
+
+      if (levelId < 5) {
+        nextBannerText.textContent = `✓ ${levelId}. Basamak tamamlandı (${raw} / ${max} puan).`;
+        nextBannerAction.textContent = `${levelId + 1}. Basamağa Geç →`;
+        nextBannerAction.onclick = () => loadLevel(levelId + 1);
+      } else {
+        nextBannerText.textContent = `🎉 Tüm basamaklar tamamlandı! Toplam Puan: ${getTotalScore()} / 100`;
+        nextBannerAction.textContent = "Karneyi Aç";
+        nextBannerAction.onclick = () => lmsDrawer.classList.add("open");
+      }
+      nextBanner.classList.add("show");
+    }
+
+    // Mock SCORM 1.2 API for live testing
+    const scormStore = {};
+    window.API = {
+      LMSInitialize: () => { addLog("SCORM 1.2", "LMSInitialize()"); return "true"; },
+      LMSSetValue: (k, v) => { scormStore[k] = v; return "true"; },
+      LMSGetValue: (k) => scormStore[k] || "",
+      LMSCommit: () => {
+        if (scormStore["cmi.core.score.raw"] != null) {
+          addLog("SCORM 1.2", `LMSCommit → raw=${scormStore["cmi.core.score.raw"]}/${scormStore["cmi.core.score.max"]} (${scormStore["cmi.core.lesson_status"]})`);
+        }
+        return "true";
+      },
+      LMSFinish: () => "true",
+      LMSGetLastError: () => "0",
+      LMSGetErrorString: () => "",
+      LMSGetDiagnostic: () => ""
+    };
+
+    // Listen to postMessage from iframe
+    window.addEventListener("message", (ev) => {
+      const d = ev.data;
+      if (d && d.type === "MEBI_QUIZ_RESULT" && d.code === "MAT.11.3.7") {
+        recordCompletion(d.level, d.score, d.maxScore, d.result && d.result.duration, "MEBİ postMessage", d);
+      }
+    });
+
+    function loadLevel(id) {
+      const lv = LEVELS.find((x) => x.id === id) || LEVELS[0];
+      state.currentLevel = lv.id;
+      saveState();
+      nextBanner.classList.remove("show");
+      const url = state.useSlide ? lv.slidePath : lv.classicPath;
+      frame.src = url;
+      renderHeader();
+      renderKarne();
+      addLog("PORTAL", `${lv.label} (${state.useSlide ? "Slayt" : "Klasik"}) yüklendi.`);
+    }
+
+    frame.addEventListener("load", () => {
+      syncThemeToFrame();
+      try {
+        frame.contentWindow.onCompleted = (res) => {
+          const lv = LEVELS.find((x) => x.id === state.currentLevel);
+          if (res && res.score) {
+            recordCompletion(lv.id, res.score.raw, res.score.max, res.duration, "MEBİ V2 onCompleted", res);
+          }
+        };
+      } catch (e) {}
+    });
+
+    variantBtn.addEventListener("click", () => {
+      state.useSlide = !state.useSlide;
+      loadLevel(state.currentLevel);
+    });
+    modeBtn.addEventListener("click", () => {
+      state.sequential = !state.sequential;
+      saveState();
+      renderHeader();
+    });
+    document.getElementById("karneBtn").addEventListener("click", () => lmsDrawer.classList.add("open"));
+    document.getElementById("closeDrawerBtn").addEventListener("click", () => lmsDrawer.classList.remove("open"));
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      state.results = {};
+      state.lastPayload = null;
+      saveState();
+      addLog("PORTAL", "Tüm karne ve oturum sıfırlandı.");
+      loadLevel(1);
+    });
+    themeBtn.addEventListener("click", () => {
+      state.dark = !state.dark;
+      saveState();
+      renderHeader();
+      syncThemeToFrame();
+    });
+
+    addLog("PORTAL", "Sanal MEBİ EDT Sınav Portalı (MAT.11.3.7) hazır.");
+    loadLevel(state.currentLevel);
+  })();
+  </script>
+</body>
+</html>

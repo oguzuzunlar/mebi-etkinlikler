@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>4. Basamak Değerlendirme · Fonksiyonların Bileşkesi</title>
+  <link rel="stylesheet" href="mini-keyboard.css" />
+  <style>
+    :root {
+      --bg-page: radial-gradient(circle at 50% 28%, #fcfaff 0%, #ede9fe 48%, #ddd6fe 82%, #c4b5fd 100%);
+      --bg-solid: #ddd6fe;
+      --surface: rgba(255, 255, 255, 0.96);
+      --surface-soft: #f8f5ff;
+      --surface-hover: #ede9fe;
+      --border: #d8c8fb;
+      --border-strong: #a78bfa;
+      --text: #1e1038;
+      --text-muted: #553c8b;
+      --primary: #7c3aed;
+      --primary-hover: #6d28d9;
+      --primary-light: #ede9fe;
+      --primary-text: #5b21b6;
+      --grad-start: #7c3aed;
+      --grad-end: #5b21b6;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --shadow: 0 12px 32px rgba(91, 33, 182, 0.12);
+      --shadow-sm: 0 4px 14px rgba(91, 33, 182, 0.08);
+      --radius: 16px;
+      --grid-line: #e4dafc;
+      --axis-color: #1e293b;
+      --curve-a: #2563eb;
+      --curve-b: #854d0e;
+    }
+
+    body.dark {
+      --bg-page: radial-gradient(circle at 50% 28%, #261447 0%, #180c2e 48%, #0f071f 82%, #090414 100%);
+      --bg-solid: #0f071f;
+      --surface: rgba(25, 15, 46, 0.95);
+      --surface-soft: #21143d;
+      --surface-hover: #2f1d54;
+      --border: #432b73;
+      --border-strong: #6d48b3;
+      --text: #f5f3ff;
+      --text-muted: #c4b5fd;
+      --primary: #a78bfa;
+      --primary-hover: #c4b5fd;
+      --primary-light: #311d59;
+      --primary-text: #ddd6fe;
+      --success: #22c55e;
+      --success-bg: #143624;
+      --danger: #f87171;
+      --danger-bg: #3b1719;
+      --warn: #fbbf24;
+      --warn-bg: #3d2807;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.34);
+      --grid-line: #342159;
+      --axis-color: #e2e8f0;
+      --curve-a: #60a5fa;
+      --curve-b: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    button, select, input { font-family: inherit; touch-action: manipulation; }
+
+    body {
+      font-family: Arial, "Helvetica Neue", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-solid);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      line-height: 1.55;
+      padding: 16px 16px calc(30px + env(safe-area-inset-bottom, 0px));
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: color 0.22s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--bg-page);
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header-card {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 13px 20px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    .level-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+
+    .header-center { text-align: center; }
+    .header-center h1 { font-size: 1.24rem; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+    .header-center p { font-size: 0.86rem; color: var(--primary-text); margin-top: 2px; font-weight: 700; }
+
+    .header-right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+    .icon-btn {
+      min-width: 40px;
+      height: 40px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+    .icon-btn:hover { border-color: var(--primary); background: var(--surface-hover); }
+
+    /* Progress & Step Bar */
+    .nav-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pills { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .nav-pill {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-pill:hover { border-color: var(--primary); }
+    .nav-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    body.dark .nav-pill.active { color: #1a0b33; }
+    .nav-pill.answered { border-color: var(--primary); background: var(--primary-light); color: var(--primary-text); }
+    .nav-pill.answered.active { background: var(--primary); color: #fff; }
+    body.dark .nav-pill.answered.active { color: #1a0b33; }
+    .nav-pill.graded-ok { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+    .nav-pill.graded-part { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+    .nav-pill.graded-zero { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+
+    .progress-wrap { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .progress-label { font-size: 0.8rem; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+
+    /* Main Stage Card */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Split Layout (Slide mode & visual Classic questions) */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.02fr) minmax(360px, 1.18fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .context-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .split-layout .context-panel {
+      position: sticky;
+      top: 14px;
+    }
+
+    .q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .q-title { font-size: 1.06rem; font-weight: 800; color: var(--primary-text); }
+    .q-pts-badge {
+      background: var(--primary-light);
+      color: var(--primary-text);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .q-stem { font-size: 0.96rem; color: var(--text); display: flex; flex-direction: column; gap: 8px; }
+    .q-stem strong { color: var(--text); }
+
+    .figure-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .figure-box svg { max-width: 100%; height: auto; display: block; }
+    .figure-caption { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-align: center; }
+
+    /* Data Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      font-size: 0.89rem;
+      background: var(--surface);
+    }
+    .data-table th {
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-weight: 800;
+      padding: 8px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 8px 10px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .data-table th:last-child, .data-table td:last-child { border-right: none; }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    /* Sub-part / Item Cards */
+    .parts-stack { display: flex; flex-direction: column; gap: 14px; }
+    .part-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: border-color 0.16s ease;
+    }
+    .part-card.is-correct { border-color: var(--success); background: var(--success-bg); }
+    .part-card.is-partial { border-color: var(--warn); background: var(--warn-bg); }
+    .part-card.is-wrong { border-color: var(--danger); background: var(--danger-bg); }
+
+    .part-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .part-prompt { font-size: 0.96rem; font-weight: 700; color: var(--text); line-height: 1.5; }
+    .part-pts {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--primary-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Inputs & Selects */
+    .inline-sentence {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+    .select-input {
+      min-height: 42px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    .select-input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .select-input:disabled { opacity: 0.85; cursor: default; }
+
+    .num-wrap { display: inline-flex; align-items: center; }
+    .num-input {
+      width: 112px;
+      min-height: 42px;
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 800;
+      text-align: center;
+    }
+    .num-input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .num-input:disabled { opacity: 0.88; cursor: default; }
+
+    /* Radio Options */
+    .mcq-list { display: flex; flex-direction: column; gap: 8px; }
+    .mcq-grid-inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .mcq-opt {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+    .mcq-opt:hover:not(.disabled) { border-color: var(--primary); background: var(--surface-hover); }
+    .mcq-opt.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-text); font-weight: 700; }
+    .mcq-opt.opt-correct { border-color: var(--success); background: var(--success-bg); color: var(--success); font-weight: 800; }
+    .mcq-opt.opt-wrong { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); font-weight: 800; }
+    .mcq-opt input { accent-color: var(--primary); width: 17px; height: 17px; flex-shrink: 0; }
+    .opt-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      font-weight: 800;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    /* Match & Matrix Rows */
+    .match-grid { display: grid; grid-template-columns: 1fr auto; gap: 10px 14px; align-items: center; }
+    .match-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .match-label { font-weight: 700; font-size: 0.94rem; }
+
+    .legend-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .legend-chip {
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+    }
+
+    /* Feedback & Solutions */
+    .part-feedback {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .part-feedback.ok { color: var(--success); border-color: var(--success); }
+    .part-feedback.part { color: var(--warn); border-color: var(--warn); }
+    .part-feedback.err { color: var(--danger); border-color: var(--danger); }
+
+    .solution-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+      line-height: 1.56;
+    }
+    .solution-box h4 { color: var(--primary-text); font-size: 0.95rem; font-weight: 800; }
+
+    /* Footer Buttons */
+    .stage-footer {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .step-info { font-size: 0.84rem; font-weight: 800; color: var(--text-muted); }
+    .footer-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      min-height: 44px;
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-hover); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    body.dark .btn-primary { color: #1a0b33; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-finish { background: var(--grad-end); color: #ffffff; border-color: var(--grad-end); }
+    .btn-finish:hover:not(:disabled) { filter: brightness(1.08); }
+
+    /* Result Banner */
+    .result-banner {
+      background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .result-score-big { font-size: 2rem; font-weight: 900; line-height: 1.1; }
+    .result-sub { font-size: 0.9rem; opacity: 0.94; margin-top: 4px; font-weight: 600; }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .rb-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .rb-card:hover { border-color: var(--primary); }
+    .rb-label { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
+    .rb-pts { font-size: 1.12rem; font-weight: 900; margin-top: 4px; }
+    .rb-pts.ok { color: var(--success); }
+    .rb-pts.part { color: var(--warn); }
+    .rb-pts.zero { color: var(--danger); }
+
+    /* Tone swatch */
+    .tone-cell { display: inline-flex; align-items: center; gap: 5px; margin: 0 4px; white-space: nowrap; }
+    .tone-box {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1px solid rgba(100, 116, 139, 0.55);
+      vertical-align: middle;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      max-width: 520px;
+      width: 100%;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-box h3 { font-size: 1.12rem; font-weight: 800; color: var(--primary-text); }
+    .modal-box ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 0.92rem; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+    .math-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .header-card { grid-template-columns: 1fr; text-align: center; }
+      .header-left, .header-right { justify-content: center; }
+      .split-layout { grid-template-columns: 1fr; }
+      .split-layout .context-panel { position: static; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header-card">
+      <div class="header-left">
+        <span class="level-badge"><span class="level-dot"></span>MAT.11.3.7 · 4. Basamak</span>
+        <span class="level-badge">25 Puan · Klasik</span>
+      </div>
+      <div class="header-center">
+        <h1>4. Basamak Değerlendirme · Gerekçelendirme</h1>
+        <p>Fonksiyonların Bileşkesi · Soru 8–9 · Artanlık-Azalanlık İspatı ve Çift/Tek Fonksiyon Bileşkeleri</p>
+      </div>
+      <div class="header-right">
+        <button type="button" class="icon-btn" id="guideBtn" aria-label="Sınav yönergesi">? Yönerge</button>
+        <button type="button" class="icon-btn" id="themeBtn" aria-label="Temayı değiştir">🌙</button>
+      </div>
+    </header>
+
+    <nav class="nav-bar" aria-label="Soru gezgini">
+      <div class="nav-pills" id="navPills"></div>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+        <span class="progress-label" id="progressLabel">0 / 0</span>
+      </div>
+    </nav>
+
+    <section id="resultArea" hidden></section>
+
+    <section class="stage-card" id="stageCard" aria-live="polite"></section>
+
+    <p class="math-note">Sayısal girişlerde ondalık virgül ve kesir yazımı (0,5 ve 1/2 gibi) eş değer kabul edilir. Her madde tek denemeyle yanıtlanır.</p>
+  </main>
+
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-box">
+      <h3 id="guideTitle">4. Basamak Değerlendirme Yönergesi</h3>
+      <ul>
+        <li>Bu değerlendirme <strong>2 soru</strong> ve toplam <strong>25 puan</strong> içerir.</li>
+        <li>Sınavı bitirmeden önce tüm maddeler arasında serbestçe gezinebilir ve yanıtlarınızı değiştirebilirsiniz.</li>
+        <li><strong>Sınavı Bitir ve Gönder</strong> onaylandıktan sonra yanıtlarınız kilitlenir, puanınız MEBİ/SCORM sistemine iletilir ve adım adım çözümler açılır.</li>
+        <li>Yanlış yanıt puan eksiltmez, yalnızca puan almaz. Sayısal alanlarda ondalık virgül (<code>0,5</code>) veya kesir (<code>1/2</code>) kullanabilirsiniz.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="closeGuideBtn">Anladım</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box">
+      <h3 id="confirmTitle">Sınavı Bitirmek İstiyor musunuz?</h3>
+      <p id="confirmMsg" style="font-size:0.93rem;font-weight:600;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelConfirmBtn">Vazgeç</button>
+        <button type="button" class="btn btn-finish" id="okConfirmBtn">Evet, Bitir ve Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="scorm.js"></script>
+  <script src="mini-keyboard.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    const EXAM = {"level": 4, "maxScore": 25, "subtitle": "Soru 8–9 · Artanlık-Azalanlık İspatı ve Çift/Tek Fonksiyon Bileşkeleri", "questions": [{"num": 8, "points": 11, "title": "Örnekten Varsayıma, Varsayımdan İspata", "classicSplit": true, "stemHtml": "<p>Bir fotoğraf düzenleme uygulamasında siyah 0, beyaz 1, gri tonlar ise 0 ile 1 arasındaki sayılarla gösterilir. Şekil 1’deki ölçekte görüldüğü gibi sayı büyüdükçe renk tonu açılır.</p><p>Bu uygulamada bir renk tonuna art arda iki filtre uygulanır. İlk filtre f, ikinci filtre g fonksiyonu ile modellenir. Başlangıçtaki renk tonu x, ilk filtreden sonraki ton f(x), her iki filtreden sonraki ton ise h(x) olmak üzere <strong>h = g ∘ f</strong> olarak tanımlanır.</p><p>Tablo 1’deki dört filtre çiftinde f ve g, [0, 1] aralığından [0, 1] aralığına tanımlıdır. Her biri artan veya azalandır.</p>", "visualHtml": "\n<div class=\"figure-box\">\n  <svg viewBox=\"0 0 360 66\" width=\"340\" aria-label=\"Gri ton ölçeği 0 siyah 1 beyaz\">\n    <text x=\"180\" y=\"14\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"var(--primary-text)\">Şekil 1. Gri ton ölçeği</text>\n    <rect x=\"20\" y=\"22\" width=\"32\" height=\"22\" fill=\"#000000\" stroke=\"#94a3b8\" stroke-width=\"0.8\"/>\n    <rect x=\"52\" y=\"22\" width=\"32\" height=\"22\" fill=\"#1c1c1c\" stroke=\"#94a3b8\" stroke-width=\"0.8\"/>\n    <rect x=\"84\" y=\"22\" width=\"32\" height=\"22\" fill=\"#383838\" stroke=\"#94a3b8\" stroke-width=\"0.8\"/>\n    <rect x=\"116\" y=\"22\" width=\"32\" height=\"22\" fill=\"#555555\" stroke=\"#94a3b8\" stroke-width=\"0.8\"/>\n    <rect x=\"148\" y=\"22\" width=\"32\" height=\"22\" fill=\"#717171\" stroke=\"#94a3b8\" stroke-width=\"0.8\"/>\n    <rect x=\"180\" y=\"22\" width=\"32\" height=\"22\" fill=\"#8e8e8e\" stroke=\"#94a3b8\" stroke-width=\"0.8\"/>\n    <rect x=\"212\" y=\"22\" width=\"32\" height=\"22\" fill=\"#aaaaaa\" stroke=\"#94a3b8\" stroke-width=\"0.8\"/>\n    <rect x=\"244\" y=\"22\" width=\"32\" height=\"22\" fill=\"#c7c7c7\" stroke=\"#94a3b8\" stroke-width=\"0.8\"/>\n    <rect x=\"276\" y=\"22\" width=\"32\" height=\"22\" fill=\"#e3e3e3\" stroke=\"#94a3b8\" stroke-width=\"0.8\"/>\n    <rect x=\"308\" y=\"22\" width=\"32\" height=\"22\" fill=\"#ffffff\" stroke=\"#94a3b8\" stroke-width=\"0.8\"/>\n    <text x=\"20\" y=\"60\" font-size=\"11.5\" font-weight=\"700\" fill=\"var(--text)\">0 (siyah)</text>\n    <text x=\"340\" y=\"60\" text-anchor=\"end\" font-size=\"11.5\" font-weight=\"700\" fill=\"var(--text)\">1 (beyaz)</text>\n  </svg>\n  <table class=\"data-table\">\n    <thead>\n      <tr><th>Çift</th><th>Başlangıç tonu x</th><th>İlk filtreden sonra f(x)</th><th>Her iki filtreden sonra h(x)</th></tr>\n    </thead>\n    <tbody>\n      <tr>\n        <td>I</td>\n        <td><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#333;\"></span>0,2</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#808080;\"></span>0,5</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#ccc;\"></span>0,8</span></td>\n        <td><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#1a1a1a;\"></span>0,1</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#666;\"></span>0,4</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#b3b3b3;\"></span>0,7</span></td>\n        <td><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#333;\"></span>0,2</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#808080;\"></span>0,5</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#ccc;\"></span>0,8</span></td>\n      </tr>\n      <tr>\n        <td>II</td>\n        <td><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#333;\"></span>0,2</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#808080;\"></span>0,5</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#ccc;\"></span>0,8</span></td>\n        <td><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#1a1a1a;\"></span>0,1</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#666;\"></span>0,4</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#b3b3b3;\"></span>0,7</span></td>\n        <td><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#ccc;\"></span>0,8</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#808080;\"></span>0,5</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#333;\"></span>0,2</span></td>\n      </tr>\n      <tr>\n        <td>III</td>\n        <td><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#333;\"></span>0,2</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#808080;\"></span>0,5</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#ccc;\"></span>0,8</span></td>\n        <td><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#ccc;\"></span>0,8</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#808080;\"></span>0,5</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#333;\"></span>0,2</span></td>\n        <td><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#b3b3b3;\"></span>0,7</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#666;\"></span>0,4</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#1a1a1a;\"></span>0,1</span></td>\n      </tr>\n      <tr>\n        <td>IV</td>\n        <td><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#333;\"></span>0,2</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#808080;\"></span>0,5</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#ccc;\"></span>0,8</span></td>\n        <td><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#ccc;\"></span>0,8</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#808080;\"></span>0,5</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#333;\"></span>0,2</span></td>\n        <td><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#1a1a1a;\"></span>0,1</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#666;\"></span>0,4</span><span class=\"tone-cell\"><span class=\"tone-box\" style=\"background:#e6e6e6;\"></span>0,9</span></td>\n      </tr>\n    </tbody>\n  </table>\n  <span class=\"figure-caption\">Tablo 1. Her filtre çifti için aynı sıradaki değerler birbiriyle eşleşir.</span>\n</div>\n", "parts": [{"id": "q8_a1", "shortLabel": "a1", "type": "multi_select", "points": 2, "promptHtml": "a1) Her filtre çifti için g fonksiyonunun artan mı, azalan mı olduğunu seçiniz.", "fields": [{"id": "q8_a1_1", "label": "I. Çift — g nin yönü", "options": [{"value": "Artan", "label": "Artan"}, {"value": "Azalan", "label": "Azalan"}], "answer": "Artan", "points": 0.5}, {"id": "q8_a1_2", "label": "II. Çift — g nin yönü", "options": [{"value": "Artan", "label": "Artan"}, {"value": "Azalan", "label": "Azalan"}], "answer": "Azalan", "points": 0.5}, {"id": "q8_a1_3", "label": "III. Çift — g nin yönü", "options": [{"value": "Artan", "label": "Artan"}, {"value": "Azalan", "label": "Azalan"}], "answer": "Artan", "points": 0.5}, {"id": "q8_a1_4", "label": "IV. Çift — g nin yönü", "options": [{"value": "Artan", "label": "Artan"}, {"value": "Azalan", "label": "Azalan"}], "answer": "Azalan", "points": 0.5}], "answerDisplay": "I Artan, II Azalan, III Artan, IV Azalan"}, {"id": "q8_a2", "shortLabel": "a2", "type": "multi_select", "points": 2, "promptHtml": "a2) Her filtre çifti için h fonksiyonunun artan mı, azalan mı olduğunu seçiniz.", "fields": [{"id": "q8_a2_1", "label": "I. Çift — h nin yönü", "options": [{"value": "Artan", "label": "Artan"}, {"value": "Azalan", "label": "Azalan"}], "answer": "Artan", "points": 0.5}, {"id": "q8_a2_2", "label": "II. Çift — h nin yönü", "options": [{"value": "Artan", "label": "Artan"}, {"value": "Azalan", "label": "Azalan"}], "answer": "Azalan", "points": 0.5}, {"id": "q8_a2_3", "label": "III. Çift — h nin yönü", "options": [{"value": "Artan", "label": "Artan"}, {"value": "Azalan", "label": "Azalan"}], "answer": "Azalan", "points": 0.5}, {"id": "q8_a2_4", "label": "IV. Çift — h nin yönü", "options": [{"value": "Artan", "label": "Artan"}, {"value": "Azalan", "label": "Azalan"}], "answer": "Artan", "points": 0.5}], "answerDisplay": "I Artan, II Azalan, III Azalan, IV Artan"}, {"id": "q8_a3", "shortLabel": "a3", "type": "mcq", "points": 1, "promptHtml": "a3) Elde ettiğiniz sonuçlardan hareketle iki fonksiyonun artan ya da azalan olmasının bileşke fonksiyonu nasıl etkilediğini açıklayan ifadeyi seçiniz.", "options": [{"key": "A", "html": "Aynı yönlü iki fonksiyonun bileşkesi artan, farklı yönlü iki fonksiyonun bileşkesi azalandır."}, {"key": "B", "html": "İki fonksiyonun bileşkesi her durumda artandır."}, {"key": "C", "html": "Bileşkenin yönü yalnız ilk fonksiyona bağlıdır."}, {"key": "D", "html": "İki azalan fonksiyonun bileşkesi azalandır."}], "answer": "A", "answerDisplay": "A"}, {"id": "q8_b", "shortLabel": "b", "type": "multi_select", "templateMode": "inline", "points": 3, "promptHtml": "b) f ve g fonksiyonlarının her ikisinin de azalan olduğu durum için a maddesinde ulaştığınız sonucun cebirsel ispatındaki boşlukları doldurunuz.", "segments": [{"text": "x₁ &lt; x₂ olsun. f azalan olduğundan f(x₁)"}, {"fieldId": "q8_b1"}, {"text": "f(x₂) olur. g azalan olduğundan g(f(x₁))"}, {"fieldId": "q8_b2"}, {"text": "g(f(x₂)) olur. Dolayısıyla g ∘ f"}, {"fieldId": "q8_b3"}, {"text": "."}], "fields": [{"id": "q8_b1", "label": "İlk eşitsizlik", "options": [{"value": "<", "label": "<"}, {"value": "=", "label": "="}, {"value": ">", "label": ">"}], "answer": ">", "points": 1}, {"id": "q8_b2", "label": "İkinci eşitsizlik", "options": [{"value": "<", "label": "<"}, {"value": "=", "label": "="}, {"value": ">", "label": ">"}], "answer": "<", "points": 1}, {"id": "q8_b3", "label": "Bileşke sonucu", "options": [{"value": "artandır", "label": "artandır"}, {"value": "azalandır", "label": "azalandır"}], "answer": "artandır", "points": 1}], "answerDisplay": ">, <, artandır"}, {"id": "q8_c1", "shortLabel": "c1", "type": "mcq", "inlineGrid": true, "points": 1, "promptHtml": "c1) Aynı uygulamadaki başka iki filtre [0, 1] → [0, 1] aralığına f(x) = (2x − 1)² ve g(x) = 1 − x kurallarıyla tanımlıdır. g ∘ f bileşkesinin kuralını seçiniz.", "options": [{"key": "A", "html": "1 − (2x − 1)²"}, {"key": "B", "html": "(1 − 2x)²"}, {"key": "C", "html": "1 − (2x − 1)"}, {"key": "D", "html": "(2x − 1)² − 1"}], "answer": "A", "answerDisplay": "A) 1 − (2x − 1)²"}, {"id": "q8_c2", "shortLabel": "c2", "type": "mcq", "points": 1, "promptHtml": "c2) g ∘ f bileşkesinin artan ve azalan olduğu aralıkları seçiniz.", "options": [{"key": "A", "html": "[0; 0,5] de artan, [0,5; 1] de azalan"}, {"key": "B", "html": "[0, 1] de artan"}, {"key": "C", "html": "[0, 1] de azalan"}, {"key": "D", "html": "[0; 0,5] de azalan, [0,5; 1] de artan"}], "answer": "A", "answerDisplay": "A"}, {"id": "q8_c3", "shortLabel": "c3", "type": "select", "points": 1, "promptHtml": "c3) Bu filtre çiftinin b maddesindeki önermenin koşullarını sağlayıp sağlamadığını seçiniz.", "prefixHtml": "f, [0, 1] aralığının tamamında azalan olmadığından önermenin koşulları bu çift için:", "options": [{"value": "sağlanır", "label": "sağlanır"}, {"value": "sağlanmaz", "label": "sağlanmaz"}], "answer": "sağlanmaz", "answerDisplay": "sağlanmaz"}], "solutionHtml": "<p><strong>a)</strong> İlk filtreden sonraki ton g nin girdisidir. I: Artan/Artan/Artan · II: Artan/Azalan/Azalan · III: Azalan/Artan/Azalan · IV: Azalan/Azalan/Artan. Aynı yöndeki iki fonksiyonun bileşkesi artan, farklı yöndekilerin bileşkesi azalandır.</p><p><strong>b)</strong> x₁ &lt; x₂ olsun. f azalan ⇒ f(x₁) &gt; f(x₂); g azalan ⇒ g(f(x₁)) &lt; g(f(x₂)). Dolayısıyla g ∘ f, [0, 1] aralığında artandır.</p><p><strong>c)</strong> (g ∘ f)(x) = 1 − (2x − 1)² = 1 − 4(x − 0,5)²; [0; 0,5] aralığında artan, [0,5; 1] aralığında azalandır. f, [0, 1]’in tamamında azalan olmadığından önermenin koşulları sağlanmaz.</p>"}, {"num": 9, "points": 14, "title": "Çift ve Tek Fonksiyonların Bileşkeleri", "classicSplit": true, "stemHtml": "<p>Gerçek sayılarda tanımlı ve gerçek değerli f ve g fonksiyonlarının bileşkeleri incelenmektedir. Şekil 1’de, iki farklı fonksiyon çifti için f ∘ g ve g ∘ f nin grafiklerinden birer bölüm verilmiştir.</p><p><strong>Buna göre aşağıdaki soruları cevaplayınız.</strong></p>", "visualHtml": "\n<div class=\"figure-box\">\n  <svg viewBox=\"0 0 600 230\" width=\"580\" aria-label=\"İki fonksiyon çifti için bileşke fonksiyonların grafikleri\">\n    <defs>\n      <marker id=\"ax9\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto\">\n        <path d=\"M0,1 L9,5 L0,9 z\" fill=\"var(--axis-color)\" />\n      </marker>\n    </defs>\n    <!-- LEFT GRAPH: I. çift f(x)=x^2, g(x)=2x\n         Origin (145, 185), sx=54 per unit, sy=20 per unit\n         f∘g = 4x^2: x=-1.2 -> y=5.76 -> (80.2, 69.8); vertex (145, 185); x=1.2 -> (209.8, 69.8); ctrl y = 2*185 - 69.8 = 300.2\n         g∘f = 2x^2: x=-1.6 -> y=5.12 -> (58.6, 82.6); vertex (145, 185); x=1.6 -> (231.4, 82.6); ctrl y = 2*185 - 82.6 = 287.4 -->\n    <text x=\"145\" y=\"18\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"800\" fill=\"var(--primary-text)\">I. çift: f(x) = x², g(x) = 2x</text>\n    <line x1=\"30\" y1=\"185\" x2=\"262\" y2=\"185\" stroke=\"var(--axis-color)\" stroke-width=\"1.6\" marker-end=\"url(#ax9)\"/>\n    <line x1=\"145\" y1=\"198\" x2=\"145\" y2=\"34\" stroke=\"var(--axis-color)\" stroke-width=\"1.6\" marker-end=\"url(#ax9)\"/>\n    <text x=\"267\" y=\"189\" font-size=\"12\" font-weight=\"800\" fill=\"var(--axis-color)\">x</text>\n    <text x=\"151\" y=\"39\" font-size=\"12\" font-weight=\"800\" fill=\"var(--axis-color)\">y</text>\n    <text x=\"133\" y=\"201\" font-size=\"11.5\" font-weight=\"700\" fill=\"var(--text)\">O</text>\n    <path d=\"M 80 70 Q 145 300 210 70\" fill=\"none\" stroke=\"var(--curve-a)\" stroke-width=\"2.8\"/>\n    <path d=\"M 59 83 Q 145 287 231 83\" fill=\"none\" stroke=\"var(--curve-b)\" stroke-width=\"2.5\" stroke-dasharray=\"6 4\"/>\n    <circle cx=\"91\" cy=\"105\" r=\"3.5\" fill=\"var(--curve-a)\"/><circle cx=\"199\" cy=\"105\" r=\"3.5\" fill=\"var(--curve-a)\"/>\n    <circle cx=\"91\" cy=\"145\" r=\"3.5\" fill=\"var(--curve-b)\"/><circle cx=\"199\" cy=\"145\" r=\"3.5\" fill=\"var(--curve-b)\"/>\n    <text x=\"86\" y=\"201\" font-size=\"11.5\" font-weight=\"700\" fill=\"var(--text)\">−1</text>\n    <text x=\"196\" y=\"201\" font-size=\"11.5\" font-weight=\"700\" fill=\"var(--text)\">1</text>\n    <text x=\"132\" y=\"149\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text)\">2</text>\n    <text x=\"132\" y=\"109\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text)\">4</text>\n    <text x=\"132\" y=\"69\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text)\">6</text>\n\n    <!-- RIGHT GRAPH: II. çift f(x)=x^2, g(x)=x+1\n         Origin (455, 185), sx=42 per unit, sy=20 per unit\n         f∘g = (x+1)^2: vertex (-1,0)->(413,185). On [-2.6, 1.4] wait symmetric around -1: [-3.2, 1.2] -> let's use [-2.5, 0.5]..[-2.5, 1.5]\n         Symmetric around x=-1, d=2.3: x=-3.3 (too far) -> d=2.1: x=-3.1->(325,97), x=1.1->(501,97)? Wait: (1.1+1)^2=4.41 -> y=185-88.2=96.8.\n         Better: d=2.45: x=-3.45 -> too wide. Let's shift Origin to (465, 185), sx=38, sy=20:\n         f∘g = (x+1)^2: vertex (-1,0)->(427,185). d=2.4: x=-3.4->(335.8,69.8), x=1.4->(518.2,69.8); ctrl y=2*185-69.8=300.2\n         g∘f = x^2+1: vertex (0,1)->(465,165). d=2.2: x=-2.2->(381.4,68.2), x=2.2->(548.6,68.2); ctrl y=2*165-68.2=261.8 -->\n    <text x=\"455\" y=\"18\" text-anchor=\"middle\" font-size=\"12.5\" font-weight=\"800\" fill=\"var(--primary-text)\">II. çift: f(x) = x², g(x) = x + 1</text>\n    <line x1=\"322\" y1=\"185\" x2=\"574\" y2=\"185\" stroke=\"var(--axis-color)\" stroke-width=\"1.6\" marker-end=\"url(#ax9)\"/>\n    <line x1=\"465\" y1=\"198\" x2=\"465\" y2=\"34\" stroke=\"var(--axis-color)\" stroke-width=\"1.6\" marker-end=\"url(#ax9)\"/>\n    <text x=\"579\" y=\"189\" font-size=\"12\" font-weight=\"800\" fill=\"var(--axis-color)\">x</text>\n    <text x=\"471\" y=\"39\" font-size=\"12\" font-weight=\"800\" fill=\"var(--axis-color)\">y</text>\n    <text x=\"453\" y=\"201\" font-size=\"11.5\" font-weight=\"700\" fill=\"var(--text)\">O</text>\n    <path d=\"M 336 70 Q 427 300 518 70\" fill=\"none\" stroke=\"var(--curve-a)\" stroke-width=\"2.8\"/>\n    <path d=\"M 381 68 Q 465 262 549 68\" fill=\"none\" stroke=\"var(--curve-b)\" stroke-width=\"2.5\" stroke-dasharray=\"6 4\"/>\n    <circle cx=\"427\" cy=\"185\" r=\"3.5\" fill=\"var(--curve-a)\"/><circle cx=\"503\" cy=\"105\" r=\"3.5\" fill=\"var(--curve-a)\"/>\n    <circle cx=\"427\" cy=\"145\" r=\"3.5\" fill=\"var(--curve-b)\"/><circle cx=\"503\" cy=\"145\" r=\"3.5\" fill=\"var(--curve-b)\"/>\n    <text x=\"382\" y=\"201\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text)\">−2</text>\n    <text x=\"421\" y=\"201\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text)\">−1</text>\n    <text x=\"500\" y=\"201\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text)\">1</text>\n    <text x=\"538\" y=\"201\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text)\">2</text>\n    <text x=\"451\" y=\"149\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text)\">2</text>\n    <text x=\"451\" y=\"109\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text)\">4</text>\n    <text x=\"451\" y=\"69\" font-size=\"11\" font-weight=\"700\" fill=\"var(--text)\">6</text>\n\n    <!-- Legend -->\n    <line x1=\"218\" y1=\"220\" x2=\"250\" y2=\"220\" stroke=\"var(--curve-a)\" stroke-width=\"3\"/>\n    <text x=\"256\" y=\"224\" font-size=\"12\" font-weight=\"800\" fill=\"var(--text)\">f ∘ g</text>\n    <line x1=\"330\" y1=\"220\" x2=\"362\" y2=\"220\" stroke=\"var(--curve-b)\" stroke-width=\"2.8\" stroke-dasharray=\"6 4\"/>\n    <text x=\"368\" y=\"224\" font-size=\"12\" font-weight=\"800\" fill=\"var(--text)\">g ∘ f</text>\n  </svg>\n  <span class=\"figure-caption\">Şekil 1. İki fonksiyon çifti için bileşke fonksiyonların grafikleri</span>\n</div>\n", "parts": [{"id": "q9_a", "shortLabel": "a", "type": "mcq", "points": 3, "promptHtml": "a) Grafiklerden hareketle f nin çift olması ile f ∘ g ve g ∘ f nin çift olması arasındaki ilişkiye yönelik uygun varsayımı seçiniz.", "options": [{"key": "A", "html": "f çift olduğunda g ∘ f her zaman çifttir; f ∘ g nin çift olması g ye bağlıdır."}, {"key": "B", "html": "f çift olduğunda f ∘ g ve g ∘ f her zaman çifttir."}, {"key": "C", "html": "f çift olduğunda f ∘ g her zaman çifttir; g ∘ f nin çift olması g ye bağlıdır."}, {"key": "D", "html": "f çift olduğunda bileşkelerin hiçbiri çift değildir."}], "answer": "A", "answerDisplay": "A"}, {"id": "q9_bi1", "shortLabel": "b-i1", "type": "select", "points": 1, "promptHtml": "b-i1) Gerçek sayılarda tanımlı f çift fonksiyon iken f ∘ g her zaman çift fonksiyon mudur?", "prefixHtml": "Yanıt:", "options": [{"value": "Evet", "label": "Evet"}, {"value": "Hayır", "label": "Hayır"}], "answer": "Hayır", "answerDisplay": "Hayır"}, {"id": "q9_bi2", "shortLabel": "b-i2", "type": "mcq", "points": 1, "promptHtml": "b-i2) Çift olmadığını düşünüyorsanız Şekil 1’dekilerden farklı bir karşıt örnek seçiniz.", "options": [{"key": "A", "html": "f(x) = x², g(x) = x + 2"}, {"key": "B", "html": "f(x) = x², g(x) = 3x"}, {"key": "C", "html": "f(x) = x², g(x) = −x"}, {"key": "D", "html": "f(x) = x⁴, g(x) = 2x"}], "answer": "A", "answerDisplay": "A) f(x) = x², g(x) = x + 2"}, {"id": "q9_bii1", "shortLabel": "b-ii1", "type": "select", "points": 1, "promptHtml": "b-ii1) f çift fonksiyon iken g ∘ f her zaman çift fonksiyon mudur?", "prefixHtml": "Yanıt:", "options": [{"value": "Evet", "label": "Evet"}, {"value": "Hayır", "label": "Hayır"}], "answer": "Evet", "answerDisplay": "Evet"}, {"id": "q9_bii2", "shortLabel": "b-ii2", "type": "select", "points": 2, "promptHtml": "b-ii2) Cebirsel gösterimdeki boşluğu doldurunuz.", "prefixHtml": "(g ∘ f)(−x) = g(f(−x)) = g(", "suffixHtml": ") = (g ∘ f)(x)", "options": [{"value": "f(x)", "label": "f(x)"}, {"value": "−f(x)", "label": "−f(x)"}, {"value": "f(−x)", "label": "f(−x)"}, {"value": "g(x)", "label": "g(x)"}], "answer": "f(x)", "answerDisplay": "f(x)"}, {"id": "q9_biii", "shortLabel": "b-iii", "type": "select", "points": 1, "promptHtml": "b-iii) Ulaştığınız sonuçların a maddesinde seçtiğiniz varsayımla uyumlu olup olmadığını seçiniz.", "prefixHtml": "Varsayım ile:", "options": [{"value": "Uyumludur", "label": "Uyumludur"}, {"value": "Uyumlu değildir", "label": "Uyumlu değildir"}], "answer": "Uyumludur", "answerDisplay": "Uyumludur"}, {"id": "q9_c1", "shortLabel": "c1", "type": "select", "points": 1, "promptHtml": "c1) f çift, g tek ise f ∘ g nin çift olduğu söylenebilir mi?", "prefixHtml": "Yanıt:", "options": [{"value": "Evet", "label": "Evet"}, {"value": "Hayır", "label": "Hayır"}], "answer": "Evet", "answerDisplay": "Evet"}, {"id": "q9_c2", "shortLabel": "c2", "type": "multi_select", "templateMode": "inline", "points": 2, "promptHtml": "c2) Cebirsel gösterimdeki boşlukları doldurunuz.", "segments": [{"text": "(f ∘ g)(−x) = f(g(−x)) = f("}, {"fieldId": "q9_c2_1"}, {"text": ") = f("}, {"fieldId": "q9_c2_2"}, {"text": ") = (f ∘ g)(x)"}], "fields": [{"id": "q9_c2_1", "label": "İlk boşluk", "options": [{"value": "g(x)", "label": "g(x)"}, {"value": "−g(x)", "label": "−g(x)"}, {"value": "g(−x)", "label": "g(−x)"}, {"value": "f(x)", "label": "f(x)"}], "answer": "−g(x)", "points": 1}, {"id": "q9_c2_2", "label": "İkinci boşluk", "options": [{"value": "g(x)", "label": "g(x)"}, {"value": "−g(x)", "label": "−g(x)"}, {"value": "g(−x)", "label": "g(−x)"}, {"value": "f(x)", "label": "f(x)"}], "answer": "g(x)", "points": 1}], "answerDisplay": "−g(x) ; g(x)"}, {"id": "q9_c3", "shortLabel": "c3", "type": "mcq", "points": 2, "promptHtml": "c3) b ve c maddelerindeki sonuçları sınamada grafik incelemesinin ve genel cebirsel ispatın işlevlerini karşılaştıran ifadeyi seçiniz.", "options": [{"key": "A", "html": "Grafikler varsayım oluşturmaya ve karşıt örnek bulmaya yardım eder; önermenin bütün fonksiyonlar için doğruluğunu cebirsel ispat gösterir."}, {"key": "B", "html": "Grafik incelemesi bir önermeyi her durumda ispatlar."}, {"key": "C", "html": "Cebirsel ispat yalnız Şekil 1 deki fonksiyonlar için geçerlidir."}, {"key": "D", "html": "Karşıt örnek bir önermenin doğru olduğunu gösterir."}], "answer": "A", "answerDisplay": "A"}], "solutionHtml": "<p><strong>a)</strong> I. çiftte iki bileşke de çifttir. II. çiftte g ∘ f çifttir, f ∘ g ise çift değildir. Uygun varsayım A’dır.</p><p><strong>b)</strong> f(x) = x², g(x) = x + 2 için (f ∘ g)(x) = (x + 2)² çift değildir (karşıt örnek). g ∘ f ise f(−x) = f(x) olduğundan (g ∘ f)(−x) = g(f(−x)) = g(f(x)) = (g ∘ f)(x) ile her zaman çifttir.</p><p><strong>c)</strong> g tek ⇒ g(−x) = −g(x) ve f çift ⇒ f(−u) = f(u) olduğundan (f ∘ g)(−x) = f(g(−x)) = f(−g(x)) = f(g(x)) = (f ∘ g)(x) elde edilir. Grafikler varsayım ve karşıt örnek için, cebirsel ispat genel doğruluk için kullanılır.</p>"}]};
+    const IS_SLIDE = false;
+    const THEME_KEY = "mat1137_theme";
+
+    const answers = {};
+    let locked = false;
+    let currentIdx = 0;
+    let gradeReport = null;
+
+    // Build slide list (in slide mode: one slide per part; in classic mode: one view per question)
+    const views = [];
+    if (IS_SLIDE) {
+      EXAM.questions.forEach((q, qi) => {
+        q.parts.forEach((p, pi) => {
+          views.push({ qi, pi, q, parts: [p], label: "S" + q.num + "·" + p.shortLabel });
+        });
+      });
+    } else {
+      EXAM.questions.forEach((q, qi) => {
+        views.push({ qi, pi: -1, q, parts: q.parts, label: "Soru " + q.num + " (" + q.points + "p)" });
+      });
+    }
+
+    const stageCard = document.getElementById("stageCard");
+    const navPills = document.getElementById("navPills");
+    const progressFill = document.getElementById("progressFill");
+    const progressLabel = document.getElementById("progressLabel");
+    const resultArea = document.getElementById("resultArea");
+    const themeBtn = document.getElementById("themeBtn");
+    const guideModal = document.getElementById("guideModal");
+    const confirmModal = document.getElementById("confirmModal");
+    const confirmMsg = document.getElementById("confirmMsg");
+
+    // Theme
+    function applyTheme(dark) {
+      document.body.classList.toggle("dark", Boolean(dark));
+      themeBtn.textContent = dark ? "☀️" : "🌙";
+      try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
+    }
+    let initDark = false;
+    try { initDark = localStorage.getItem(THEME_KEY) === "dark"; } catch (e) {}
+    applyTheme(initDark);
+    themeBtn.addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
+
+    // Parent theme sync
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "MEBI_SET_THEME") {
+        applyTheme(ev.data.theme === "dark");
+      }
+    });
+
+    // Modals
+    document.getElementById("guideBtn").addEventListener("click", () => guideModal.classList.add("open"));
+    document.getElementById("closeGuideBtn").addEventListener("click", () => guideModal.classList.remove("open"));
+    guideModal.addEventListener("click", (e) => { if (e.target === guideModal) guideModal.classList.remove("open"); });
+    document.getElementById("cancelConfirmBtn").addEventListener("click", () => confirmModal.classList.remove("open"));
+    confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) confirmModal.classList.remove("open"); });
+    document.getElementById("okConfirmBtn").addEventListener("click", () => {
+      confirmModal.classList.remove("open");
+      finishExam();
+    });
+
+    // Numeric parser supporting Turkish comma, dot, minus sign, fractions
+    function parseNum(raw) {
+      if (raw == null) return NaN;
+      let s = String(raw).trim()
+        .replace(/−/g, "-")
+        .replace(/,/g, ".")
+        .replace(/\s+/g, "");
+      if (!s) return NaN;
+      if (s.includes("/")) {
+        const parts = s.split("/");
+        if (parts.length !== 2) return NaN;
+        const n = Number(parts[0]);
+        const d = Number(parts[1]);
+        if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0) return NaN;
+        return n / d;
+      }
+      const v = Number(s);
+      return Number.isFinite(v) ? v : NaN;
+    }
+
+    function numEq(raw, expected) {
+      const v = parseNum(raw);
+      if (!Number.isFinite(v)) return false;
+      return Math.abs(v - Number(expected)) < 1e-6;
+    }
+
+    function roundPts(val) {
+      return Math.round(val * 100) / 100;
+    }
+
+    function formatPts(val) {
+      const r = roundPts(val);
+      return String(r).replace(".", ",");
+    }
+
+    // Count answered sub-fields
+    function getAllFieldIds() {
+      const ids = [];
+      EXAM.questions.forEach((q) => {
+        q.parts.forEach((p) => {
+          if (p.type === "mcq") ids.push(p.id);
+          else if (p.type === "select") ids.push(p.id);
+          else if (p.type === "number") ids.push(p.id);
+          else if (p.type === "multi_select" || p.type === "multi_number" || p.type === "match") {
+            p.fields.forEach((f) => ids.push(f.id));
+          }
+        });
+      });
+      return ids;
+    }
+
+    function isPartAnswered(p) {
+      if (p.type === "mcq" || p.type === "select" || p.type === "number") {
+        return String(answers[p.id] || "").trim() !== "";
+      }
+      if (p.type === "multi_select" || p.type === "multi_number" || p.type === "match") {
+        return p.fields.every((f) => String(answers[f.id] || "").trim() !== "");
+      }
+      return false;
+    }
+
+    function isViewAnswered(v) {
+      return v.parts.every(isPartAnswered);
+    }
+
+    function evaluatePart(p) {
+      if (p.type === "mcq" || p.type === "select") {
+        const val = String(answers[p.id] || "").trim();
+        const ok = val === String(p.answer);
+        return { earned: ok ? p.points : 0, max: p.points, ok, partial: false };
+      }
+      if (p.type === "number") {
+        const ok = numEq(answers[p.id], p.answer);
+        return { earned: ok ? p.points : 0, max: p.points, ok, partial: false };
+      }
+      if (p.type === "multi_select" || p.type === "match") {
+        if (p.allOrNothing) {
+          const ok = p.fields.every((f) => String(answers[f.id] || "").trim() === String(f.answer));
+          return { earned: ok ? p.points : 0, max: p.points, ok, partial: false };
+        }
+        let earned = 0;
+        p.fields.forEach((f) => {
+          if (String(answers[f.id] || "").trim() === String(f.answer)) earned += f.points;
+        });
+        earned = roundPts(earned);
+        return { earned, max: p.points, ok: Math.abs(earned - p.points) < 1e-6, partial: earned > 0 && earned < p.points };
+      }
+      if (p.type === "multi_number") {
+        if (p.allOrNothing) {
+          const ok = p.fields.every((f) => numEq(answers[f.id], f.answer));
+          return { earned: ok ? p.points : 0, max: p.points, ok, partial: false };
+        }
+        let earned = 0;
+        p.fields.forEach((f) => {
+          if (numEq(answers[f.id], f.answer)) earned += f.points;
+        });
+        earned = roundPts(earned);
+        return { earned, max: p.points, ok: Math.abs(earned - p.points) < 1e-6, partial: earned > 0 && earned < p.points };
+      }
+      return { earned: 0, max: p.points, ok: false, partial: false };
+    }
+
+    function evaluateExam() {
+      let total = 0;
+      const byQuestion = [];
+      const byPart = {};
+      EXAM.questions.forEach((q) => {
+        let qEarned = 0;
+        q.parts.forEach((p) => {
+          const res = evaluatePart(p);
+          byPart[p.id] = res;
+          qEarned += res.earned;
+        });
+        qEarned = roundPts(qEarned);
+        total += qEarned;
+        byQuestion.push({ num: q.num, earned: qEarned, max: q.points });
+      });
+      total = roundPts(total);
+      return { total, max: EXAM.maxScore, byQuestion, byPart };
+    }
+
+    function updateProgress() {
+      const allIds = getAllFieldIds();
+      const filled = allIds.filter((id) => String(answers[id] || "").trim() !== "").length;
+      const pct = allIds.length ? Math.round((filled / allIds.length) * 100) : 0;
+      progressFill.style.width = pct + "%";
+      progressLabel.textContent = filled + " / " + allIds.length + " alan";
+
+      navPills.innerHTML = "";
+      views.forEach((v, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-pill";
+        if (idx === currentIdx) btn.classList.add("active");
+        if (locked && gradeReport) {
+          let e = 0, m = 0;
+          v.parts.forEach((p) => {
+            const r = gradeReport.byPart[p.id];
+            e += r.earned;
+            m += r.max;
+          });
+          e = roundPts(e);
+          if (Math.abs(e - m) < 1e-6) btn.classList.add("graded-ok");
+          else if (e > 0) btn.classList.add("graded-part");
+          else btn.classList.add("graded-zero");
+          btn.textContent = v.label + " · " + formatPts(e) + "/" + formatPts(m);
+        } else {
+          if (isViewAnswered(v)) btn.classList.add("answered");
+          btn.textContent = (isViewAnswered(v) ? "✓ " : "") + v.label;
+        }
+        btn.addEventListener("click", () => {
+          currentIdx = idx;
+          renderStage();
+        });
+        navPills.appendChild(btn);
+      });
+    }
+
+    function renderPartControl(p) {
+      const wrap = document.createElement("div");
+
+      if (p.type === "mcq") {
+        const list = document.createElement("div");
+        list.className = p.inlineGrid ? "mcq-grid-inline" : "mcq-list";
+        p.options.forEach((opt) => {
+          const lbl = document.createElement("label");
+          lbl.className = "mcq-opt";
+          const isSel = String(answers[p.id] || "") === String(opt.key);
+          if (isSel) lbl.classList.add("selected");
+          if (locked) {
+            lbl.classList.add("disabled");
+            if (String(opt.key) === String(p.answer)) lbl.classList.add("opt-correct");
+            else if (isSel) lbl.classList.add("opt-wrong");
+          }
+          const inp = document.createElement("input");
+          inp.type = "radio";
+          inp.name = "rad_" + p.id;
+          inp.value = opt.key;
+          inp.checked = isSel;
+          inp.disabled = locked;
+          inp.addEventListener("change", () => {
+            if (locked) return;
+            answers[p.id] = opt.key;
+            renderStage();
+          });
+          const keyBadge = document.createElement("span");
+          keyBadge.className = "opt-key";
+          keyBadge.textContent = opt.key;
+          const txt = document.createElement("span");
+          txt.innerHTML = opt.html;
+          lbl.append(inp, keyBadge, txt);
+          list.appendChild(lbl);
+        });
+        wrap.appendChild(list);
+      } else if (p.type === "select") {
+        const row = document.createElement("div");
+        row.className = "inline-sentence";
+        if (p.prefixHtml) {
+          const sp = document.createElement("span");
+          sp.innerHTML = p.prefixHtml;
+          row.appendChild(sp);
+        }
+        const sel = document.createElement("select");
+        sel.className = "select-input";
+        sel.disabled = locked;
+        sel.setAttribute("aria-label", p.ariaLabel || p.shortLabel);
+        const def = document.createElement("option");
+        def.value = "";
+        def.textContent = "Seçiniz...";
+        sel.appendChild(def);
+        p.options.forEach((o) => {
+          const op = document.createElement("option");
+          op.value = o.value;
+          op.textContent = o.label;
+          if (String(answers[p.id] || "") === String(o.value)) op.selected = true;
+          sel.appendChild(op);
+        });
+        sel.addEventListener("change", () => {
+          if (locked) return;
+          answers[p.id] = sel.value;
+          updateProgress();
+        });
+        row.appendChild(sel);
+        if (p.suffixHtml) {
+          const sp2 = document.createElement("span");
+          sp2.innerHTML = p.suffixHtml;
+          row.appendChild(sp2);
+        }
+        wrap.appendChild(row);
+      } else if (p.type === "number") {
+        const row = document.createElement("div");
+        row.className = "inline-sentence";
+        if (p.prefixHtml) {
+          const sp = document.createElement("span");
+          sp.innerHTML = p.prefixHtml;
+          row.appendChild(sp);
+        }
+        const nw = document.createElement("span");
+        nw.className = "num-wrap";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "num-input";
+        inp.id = "in_" + p.id;
+        inp.placeholder = p.placeholder || "?";
+        inp.value = answers[p.id] || "";
+        inp.disabled = locked;
+        inp.setAttribute("aria-label", p.ariaLabel || p.shortLabel);
+        inp.addEventListener("input", () => {
+          if (locked) return;
+          answers[p.id] = inp.value;
+          updateProgress();
+        });
+        nw.appendChild(inp);
+        row.appendChild(nw);
+        if (p.suffixHtml) {
+          const sp2 = document.createElement("span");
+          sp2.innerHTML = p.suffixHtml;
+          row.appendChild(sp2);
+        }
+        wrap.appendChild(row);
+      } else if (p.type === "multi_select") {
+        if (p.templateMode === "inline") {
+          const row = document.createElement("div");
+          row.className = "inline-sentence";
+          p.segments.forEach((seg) => {
+            if (seg.text != null) {
+              const sp = document.createElement("span");
+              sp.innerHTML = seg.text;
+              row.appendChild(sp);
+            } else if (seg.fieldId) {
+              const f = p.fields.find((x) => x.id === seg.fieldId);
+              const sel = document.createElement("select");
+              sel.className = "select-input";
+              sel.disabled = locked;
+              sel.setAttribute("aria-label", f.label || f.id);
+              const def = document.createElement("option");
+              def.value = "";
+              def.textContent = "Seçiniz...";
+              sel.appendChild(def);
+              f.options.forEach((o) => {
+                const op = document.createElement("option");
+                op.value = o.value;
+                op.textContent = o.label;
+                if (String(answers[f.id] || "") === String(o.value)) op.selected = true;
+                sel.appendChild(op);
+              });
+              sel.addEventListener("change", () => {
+                if (locked) return;
+                answers[f.id] = sel.value;
+                updateProgress();
+              });
+              row.appendChild(sel);
+            }
+          });
+          wrap.appendChild(row);
+        } else {
+          const stack = document.createElement("div");
+          stack.className = "parts-stack";
+          stack.style.gap = "8px";
+          p.fields.forEach((f) => {
+            const row = document.createElement("div");
+            row.className = "match-row";
+            const lbl = document.createElement("span");
+            lbl.className = "match-label";
+            lbl.innerHTML = f.label;
+            const sel = document.createElement("select");
+            sel.className = "select-input";
+            sel.disabled = locked;
+            sel.setAttribute("aria-label", f.ariaLabel || f.id);
+            const def = document.createElement("option");
+            def.value = "";
+            def.textContent = "Seçiniz...";
+            sel.appendChild(def);
+            f.options.forEach((o) => {
+              const op = document.createElement("option");
+              op.value = o.value;
+              op.textContent = o.label;
+              if (String(answers[f.id] || "") === String(o.value)) op.selected = true;
+              sel.appendChild(op);
+            });
+            sel.addEventListener("change", () => {
+              if (locked) return;
+              answers[f.id] = sel.value;
+              updateProgress();
+            });
+            row.append(lbl, sel);
+            stack.appendChild(row);
+          });
+          wrap.appendChild(stack);
+        }
+      } else if (p.type === "match") {
+        if (p.legend && p.legend.length) {
+          const leg = document.createElement("div");
+          leg.className = "legend-box";
+          p.legend.forEach((item) => {
+            const chip = document.createElement("span");
+            chip.className = "legend-chip";
+            chip.innerHTML = item;
+            leg.appendChild(chip);
+          });
+          wrap.appendChild(leg);
+        }
+        const stack = document.createElement("div");
+        stack.className = "parts-stack";
+        stack.style.gap = "8px";
+        stack.style.marginTop = "8px";
+        p.fields.forEach((f) => {
+          const row = document.createElement("div");
+          row.className = "match-row";
+          const lbl = document.createElement("span");
+          lbl.className = "match-label";
+          lbl.innerHTML = f.label;
+          const sel = document.createElement("select");
+          sel.className = "select-input";
+          sel.disabled = locked;
+          sel.setAttribute("aria-label", f.ariaLabel || f.id);
+          const def = document.createElement("option");
+          def.value = "";
+          def.textContent = "Harf seçiniz...";
+          sel.appendChild(def);
+          f.options.forEach((o) => {
+            const op = document.createElement("option");
+            op.value = o.value;
+            op.textContent = o.label;
+            if (String(answers[f.id] || "") === String(o.value)) op.selected = true;
+            sel.appendChild(op);
+          });
+          sel.addEventListener("change", () => {
+            if (locked) return;
+            answers[f.id] = sel.value;
+            updateProgress();
+          });
+          row.append(lbl, sel);
+          stack.appendChild(row);
+        });
+        wrap.appendChild(stack);
+      } else if (p.type === "multi_number") {
+        const stack = document.createElement("div");
+        stack.className = "parts-stack";
+        stack.style.gap = "10px";
+        if (p.rows) {
+          p.rows.forEach((r) => {
+            const row = document.createElement("div");
+            row.className = "inline-sentence";
+            r.segments.forEach((seg) => {
+              if (seg.text != null) {
+                const sp = document.createElement("span");
+                sp.innerHTML = seg.text;
+                row.appendChild(sp);
+              } else if (seg.fieldId) {
+                const f = p.fields.find((x) => x.id === seg.fieldId);
+                const nw = document.createElement("span");
+                nw.className = "num-wrap";
+                const inp = document.createElement("input");
+                inp.type = "text";
+                inp.className = "num-input";
+                inp.id = "in_" + f.id;
+                inp.placeholder = f.placeholder || "?";
+                inp.value = answers[f.id] || "";
+                inp.disabled = locked;
+                inp.setAttribute("aria-label", f.ariaLabel || f.id);
+                inp.addEventListener("input", () => {
+                  if (locked) return;
+                  answers[f.id] = inp.value;
+                  updateProgress();
+                });
+                nw.appendChild(inp);
+                row.appendChild(nw);
+              }
+            });
+            stack.appendChild(row);
+          });
+        }
+        wrap.appendChild(stack);
+      }
+
+      return wrap;
+    }
+
+    function renderStage() {
+      const v = views[currentIdx];
+      const q = v.q;
+      stageCard.innerHTML = "";
+
+      const useSplit = IS_SLIDE || Boolean(q.classicSplit);
+      const container = document.createElement("div");
+      if (useSplit) container.className = "split-layout";
+
+      // Context Panel
+      const ctx = document.createElement("div");
+      ctx.className = "context-panel";
+      ctx.innerHTML =
+        '<div class="q-head">' +
+          '<span class="q-title">Soru ' + q.num + ' · ' + q.title + '</span>' +
+          '<span class="q-pts-badge">' + q.points + ' Puan</span>' +
+        '</div>' +
+        '<div class="q-stem">' + q.stemHtml + '</div>' +
+        (q.visualHtml ? q.visualHtml : "");
+
+      // Parts Panel
+      const partsCol = document.createElement("div");
+      partsCol.className = "parts-stack";
+
+      v.parts.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "part-card";
+        if (locked && gradeReport) {
+          const gr = gradeReport.byPart[p.id];
+          if (gr.ok) card.classList.add("is-correct");
+          else if (gr.partial) card.classList.add("is-partial");
+          else card.classList.add("is-wrong");
+        }
+
+        const head = document.createElement("div");
+        head.className = "part-header";
+        const pr = document.createElement("div");
+        pr.className = "part-prompt";
+        pr.innerHTML = p.promptHtml;
+        const pts = document.createElement("span");
+        pts.className = "part-pts";
+        if (locked && gradeReport) {
+          const gr = gradeReport.byPart[p.id];
+          pts.textContent = formatPts(gr.earned) + " / " + formatPts(gr.max) + " puan";
+        } else {
+          pts.textContent = formatPts(p.points) + " puan";
+        }
+        head.append(pr, pts);
+        card.appendChild(head);
+
+        card.appendChild(renderPartControl(p));
+
+        if (locked && gradeReport) {
+          const gr = gradeReport.byPart[p.id];
+          const fb = document.createElement("div");
+          fb.className = "part-feedback " + (gr.ok ? "ok" : (gr.partial ? "part" : "err"));
+          fb.innerHTML = (gr.ok ? "✓ Doğru · " : (gr.partial ? "◐ Kısmen Doğru · " : "✕ Yanlış / Boş · ")) +
+            "<strong>Beklenen yanıt:</strong> " + p.answerDisplay;
+          card.appendChild(fb);
+        }
+
+        partsCol.appendChild(card);
+      });
+
+      // Show solution after lock
+      if (locked && q.solutionHtml) {
+        const sol = document.createElement("div");
+        sol.className = "solution-box";
+        sol.innerHTML = "<h4>Soru " + q.num + " · Adım Adım Çözüm</h4>" + q.solutionHtml;
+        partsCol.appendChild(sol);
+      }
+
+      if (useSplit) {
+        container.append(ctx, partsCol);
+        stageCard.appendChild(container);
+      } else {
+        stageCard.append(ctx, partsCol);
+      }
+
+      // Footer Navigation
+      const footer = document.createElement("div");
+      footer.className = "stage-footer";
+
+      const info = document.createElement("span");
+      info.className = "step-info";
+      info.textContent = (IS_SLIDE ? "Adım " : "Soru ") + (currentIdx + 1) + " / " + views.length;
+
+      const actions = document.createElement("div");
+      actions.className = "footer-actions";
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "btn";
+      prevBtn.textContent = "← Önceki";
+      prevBtn.disabled = currentIdx === 0;
+      prevBtn.addEventListener("click", () => {
+        if (currentIdx > 0) { currentIdx--; renderStage(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+      });
+      actions.appendChild(prevBtn);
+
+      if (currentIdx < views.length - 1) {
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "btn btn-primary";
+        nextBtn.textContent = "Sonraki →";
+        nextBtn.addEventListener("click", () => {
+          currentIdx++;
+          renderStage();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        actions.appendChild(nextBtn);
+      }
+
+      if (!locked) {
+        const finishBtn = document.createElement("button");
+        finishBtn.type = "button";
+        finishBtn.className = "btn btn-finish";
+        finishBtn.textContent = "Sınavı Bitir ve Gönder";
+        finishBtn.addEventListener("click", openConfirm);
+        actions.appendChild(finishBtn);
+      }
+
+      footer.append(info, actions);
+      stageCard.appendChild(footer);
+
+      updateProgress();
+    }
+
+    function openConfirm() {
+      const allIds = getAllFieldIds();
+      const emptyCount = allIds.filter((id) => String(answers[id] || "").trim() === "").length;
+      confirmMsg.textContent = emptyCount > 0
+        ? "Henüz yanıtlanmamış " + emptyCount + " alan var. Yine de sınavı bitirip puanınızı göndermek istiyor musunuz?"
+        : "Tüm alanları yanıtladınız. Sınavı bitirip puanınızı MEBİ/SCORM sistemine göndermek istiyor musunuz?";
+      confirmModal.classList.add("open");
+    }
+
+    function finishExam() {
+      if (locked) return;
+      locked = true;
+      gradeReport = evaluateExam();
+
+      if (typeof window.sendScoreToLMS === "function") {
+        window.sendScoreToLMS(gradeReport.total, gradeReport.byQuestion);
+      }
+
+      renderResultBanner();
+      renderStage();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderResultBanner() {
+      resultArea.hidden = false;
+      const pct = Math.round((gradeReport.total / gradeReport.max) * 100);
+      const cards = gradeReport.byQuestion.map((bq, idx) => {
+        const cls = Math.abs(bq.earned - bq.max) < 1e-6 ? "ok" : (bq.earned > 0 ? "part" : "zero");
+        return '<div class="rb-card" data-qidx="' + idx + '">' +
+          '<div class="rb-label">Soru ' + bq.num + '</div>' +
+          '<div class="rb-pts ' + cls + '">' + formatPts(bq.earned) + ' / ' + formatPts(bq.max) + '</div>' +
+        '</div>';
+      }).join("");
+
+      resultArea.innerHTML =
+        '<div class="stage-card">' +
+          '<div class="result-banner">' +
+            '<div>' +
+              '<div style="font-size:0.86rem;font-weight:800;opacity:0.9;">DEĞERLENDİRME TAMAMLANDI · YANITLAR KİLİTLENDİ</div>' +
+              '<div class="result-score-big">' + formatPts(gradeReport.total) + ' / ' + gradeReport.max + ' Puan</div>' +
+              '<div class="result-sub">Başarı oranı: %' + pct + ' · Sonuç MEBİ / SCORM sistemine gönderildi.</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="result-grid">' + cards + '</div>' +
+        '</div>';
+
+      resultArea.querySelectorAll(".rb-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const qIdx = Number(card.dataset.qidx);
+          const targetIdx = views.findIndex((v) => v.qi === qIdx);
+          if (targetIdx >= 0) {
+            currentIdx = targetIdx;
+            renderStage();
+          }
+        });
+      });
+    }
+
+    renderStage();
+  })();
+  </script>
+</body>
+</html>
