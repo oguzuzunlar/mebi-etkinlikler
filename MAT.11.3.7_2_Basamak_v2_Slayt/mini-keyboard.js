@@ -144,42 +144,9 @@
 
     document.querySelectorAll(INPUT_SELECTOR).forEach((input, idx) => {
       if (!input.id) input.id = "numIn_" + idx;
-      if (input.dataset.kbBound === "1") {
-        const nextBtn = input.nextElementSibling;
-        if (nextBtn && nextBtn.classList.contains("math-kbt")) {
-          nextBtn.disabled = input.disabled;
-        }
-        return;
-      }
+      if (input.dataset.kbBound === "1") return;
       input.dataset.kbBound = "1";
       input.setAttribute("inputmode", "none");
-
-      const toggle = document.createElement("button");
-      toggle.type = "button";
-      toggle.className = "math-kbt";
-      toggle.dataset.for = input.id;
-      toggle.disabled = input.disabled;
-      toggle.setAttribute("aria-label", "Matematik klavyesini aç veya kapat");
-      toggle.setAttribute("aria-controls", "mathKeyboard");
-      toggle.setAttribute("aria-expanded", "false");
-      toggle.innerHTML =
-        '<svg width="20" height="14" viewBox="0 0 20 14" aria-hidden="true">' +
-        '<rect x="1" y="1" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>' +
-        '<path d="M4 5h1M7.5 5h1M11 5h1M14.5 5h1M5 9.5h10" stroke="currentColor" stroke-width="1.6"/>' +
-        "</svg>";
-
-      toggle.addEventListener("click", (e) => {
-        e.preventDefault();
-        if (input.disabled) return;
-        if (active === input && !pad.hidden) {
-          hide();
-        } else {
-          input.focus({ preventScroll: true });
-          open(input);
-        }
-      });
-
-      input.insertAdjacentElement("afterend", toggle);
     });
   }
 
