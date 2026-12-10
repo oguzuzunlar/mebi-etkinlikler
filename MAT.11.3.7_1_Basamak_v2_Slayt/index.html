@@ -965,9 +965,10 @@
       const ids = [];
       EXAM.questions.forEach((q) => {
         q.parts.forEach((p) => {
-          if (p.type === "mcq") ids.push(p.id);
-          else if (p.type === "select") ids.push(p.id);
-          else if (p.type === "number") ids.push(p.id);
+          if (p.type === "mcq" || p.type === "select" || p.type === "number") ids.push(p.id);
+          else if (p.type === "combo") {
+            ids.push(p.primary.id, p.secondary.id);
+          }
           else if (p.type === "multi_select" || p.type === "multi_number" || p.type === "match") {
             p.fields.forEach((f) => ids.push(f.id));
           }
@@ -979,6 +980,9 @@
     function isPartAnswered(p) {
       if (p.type === "mcq" || p.type === "select" || p.type === "number") {
         return String(answers[p.id] || "").trim() !== "";
+      }
+      if (p.type === "combo") {
+        return String(answers[p.primary.id] || "").trim() !== "" && String(answers[p.secondary.id] || "").trim() !== "";
       }
       if (p.type === "multi_select" || p.type === "multi_number" || p.type === "match") {
         return p.fields.every((f) => String(answers[f.id] || "").trim() !== "");
@@ -1028,6 +1032,15 @@
         });
         earned = roundPts(earned);
         return { earned, max: p.points, ok: Math.abs(earned - p.points) < 1e-6, partial: earned > 0 && earned < p.points, blank };
+      }
+      if (p.type === "combo") {
+        const r1 = evaluatePart(p.primary);
+        const r2 = evaluatePart(p.secondary);
+        const earned = roundPts(r1.earned + r2.earned);
+        const blank = r1.blank && r2.blank;
+        const ok = Math.abs(earned - p.points) < 1e-6;
+        const partial = earned > 0 && earned < p.points;
+        return { earned, max: p.points, ok, partial, blank };
       }
       return { earned: 0, max: p.points, ok: false, partial: false, blank: true };
     }
@@ -1355,6 +1368,19 @@
             stack.appendChild(row);
           });
         }
+        wrap.appendChild(stack);
+      } else if (p.type === "combo") {
+        const stack = document.createElement("div");
+        stack.className = "parts-stack";
+        stack.style.gap = "12px";
+        stack.appendChild(renderPartControl(p.primary));
+        if (p.secondaryLabel) {
+          const subLbl = document.createElement("div");
+          subLbl.style.cssText = "font-size:0.9rem;font-weight:800;color:var(--primary-text);margin-top:2px;";
+          subLbl.innerHTML = p.secondaryLabel;
+          stack.appendChild(subLbl);
+        }
+        stack.appendChild(renderPartControl(p.secondary));
         wrap.appendChild(stack);
       }
 
