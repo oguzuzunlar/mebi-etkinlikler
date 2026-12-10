@@ -284,6 +284,27 @@
     }
     .figure-box svg { max-width: 100%; height: auto; display: block; }
     .figure-caption { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-align: center; }
+    .dual-graph-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+    .dual-graph-grid svg { width: 100%; height: auto; }
+    .dual-graph-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .dual-graph-legend .lg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dual-graph-legend .lg-line { display: inline-block; width: 26px; height: 0; border-top: 3px solid var(--curve-a); }
+    .dual-graph-legend .lg-line.dashed { border-top: 2.8px dashed var(--curve-b); }
 
     /* Data Tables */
     .data-table {
@@ -829,12 +850,83 @@
     }
 
     @media (max-width: 900px) {
-      .header-card { grid-template-columns: 1fr; text-align: center; }
-      .header-left, .header-right { justify-content: center; }
-      .split-layout { grid-template-columns: 1fr; }
+      .header-card { grid-template-columns: 1fr; text-align: center; gap: 8px; }
+      .header-left { display: none; }
+      .header-right { justify-content: center; }
+      .split-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .split-layout > * { min-width: 0; }
       .split-layout .context-panel { position: static; }
       .split-layout .dir-side { display: none; }
       .split-layout .dir-below { display: inline; }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 6px 6px calc(22px + env(safe-area-inset-bottom, 0px));
+      }
+      .app-shell { gap: 8px; }
+      .header-card {
+        padding: 10px 10px;
+        border-radius: 12px;
+        gap: 6px;
+      }
+      .header-center h1 { font-size: 1.12rem; }
+      .header-center p { font-size: 0.82rem; }
+      .stage-card {
+        padding: 10px 8px;
+        border-radius: 12px;
+        gap: 12px;
+      }
+      .split-layout { gap: 10px; }
+      .context-panel {
+        padding: 10px 8px;
+        border-radius: 10px;
+        gap: 9px;
+      }
+      .q-head { padding-bottom: 8px; gap: 6px; }
+      .q-title { font-size: 1rem; }
+      .q-stem { font-size: 0.93rem; gap: 7px; }
+      .figure-box {
+        padding: 6px 4px;
+        border-radius: 9px;
+        gap: 6px;
+      }
+      .figure-box svg { width: 100%; height: auto; }
+      .dual-graph-grid { grid-template-columns: 1fr; gap: 8px; }
+      .parts-stack { gap: 10px; }
+      .part-card {
+        padding: 11px 9px;
+        border-radius: 10px;
+        gap: 9px;
+      }
+      .part-header { gap: 6px; }
+      .part-prompt { font-size: 0.93rem; }
+      .part-tag { margin-right: 6px; padding: 2px 7px; font-size: 0.82rem; }
+      .mcq-opt { padding: 8px 9px; gap: 8px; font-size: 0.9rem; }
+      .mcq-table-head {
+        grid-template-columns: 44px 1fr 1fr;
+        padding: 6px 8px;
+        gap: 6px;
+        font-size: 0.78rem;
+      }
+      .mcq-table-cols { gap: 6px; }
+      .match-row { padding: 8px 9px; gap: 8px; }
+      .match-label { font-size: 0.9rem; }
+      .select-input { padding: 6px 8px; font-size: 0.88rem; }
+      .data-table { font-size: 0.8rem; }
+      .data-table th, .data-table td { padding: 6px 4px; }
+      .tone-cell { margin: 1px 2px; gap: 3px; font-size: 0.78rem; }
+      .tone-box { width: 11px; height: 11px; }
+      .solution-box { padding: 10px 10px; font-size: 0.88rem; }
+      .result-banner { padding: 14px 12px; gap: 10px; border-radius: 12px; }
+      .result-score-big { font-size: 1.65rem; }
+      .summary-eval-box { padding: 10px 11px; font-size: 0.88rem; }
+      .stage-footer { padding-top: 10px; gap: 8px; }
+      .btn { padding: 8px 12px; font-size: 0.86rem; min-height: 42px; }
+      .modal-backdrop { padding: 10px; }
+      .modal-box { padding: 18px 16px 16px; border-radius: 16px; gap: 12px; }
+      .intro-modal-top { padding: 2px 36px 10px; }
+      .intro-modal-top h3 { font-size: 1.24rem; }
     }
   </style>
 </head>
