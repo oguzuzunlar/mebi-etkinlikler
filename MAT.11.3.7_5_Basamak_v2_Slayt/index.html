@@ -574,6 +574,7 @@
       transition: all 0.15s ease;
     }
     .rb-card:hover { border-color: var(--primary); }
+    .rb-card.active-review { border-color: var(--primary); background: var(--primary-light); box-shadow: 0 0 0 2px var(--primary-light); }
     .rb-label { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
     .rb-pts { font-size: 1.12rem; font-weight: 900; margin-top: 4px; }
     .rb-pts.ok { color: var(--success); }
@@ -1339,10 +1340,18 @@
 
       const info = document.createElement("span");
       info.className = "step-info";
-      info.textContent = (IS_SLIDE ? "Adım " : "Soru ") + (currentIdx + 1) + " / " + views.length;
+      info.textContent = (IS_SLIDE ? "Soru " + q.num + " · Adım " : "Soru ") + (currentIdx + 1) + " / " + views.length;
 
       const actions = document.createElement("div");
       actions.className = "footer-actions";
+
+      const scrollAfterNav = () => {
+        if (locked) {
+          stageCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      };
 
       const prevBtn = document.createElement("button");
       prevBtn.type = "button";
@@ -1350,7 +1359,7 @@
       prevBtn.textContent = "← Önceki";
       prevBtn.disabled = currentIdx === 0;
       prevBtn.addEventListener("click", () => {
-        if (currentIdx > 0) { currentIdx--; renderStage(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+        if (currentIdx > 0) { currentIdx--; renderStage(); scrollAfterNav(); }
       });
       actions.appendChild(prevBtn);
 
@@ -1362,9 +1371,18 @@
         nextBtn.addEventListener("click", () => {
           currentIdx++;
           renderStage();
-          window.scrollTo({ top: 0, behavior: "smooth" });
+          scrollAfterNav();
         });
         actions.appendChild(nextBtn);
+      } else if (locked) {
+        const topBtn = document.createElement("button");
+        topBtn.type = "button";
+        topBtn.className = "btn btn-primary";
+        topBtn.textContent = "Sonuç Özetine Dön ↑";
+        topBtn.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        actions.appendChild(topBtn);
       }
 
       if (!locked) {
@@ -1378,6 +1396,12 @@
 
       footer.append(info, actions);
       stageCard.appendChild(footer);
+
+      if (locked) {
+        resultArea.querySelectorAll(".rb-card").forEach((c) => {
+          c.classList.toggle("active-review", Number(c.dataset.qidx) === v.qi);
+        });
+      }
 
       updateProgress();
     }
