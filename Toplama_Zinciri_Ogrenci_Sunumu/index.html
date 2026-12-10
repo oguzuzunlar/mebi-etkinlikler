@@ -460,31 +460,33 @@
     <section class="slide">
       <div class="s-head">
         <div>
-          <span class="s-tag green">Önerme 2 · Güvenlik ve Kapsama</span>
-          <h2>Neden İspatlandı? — "Yeni Kural Eskisini Tamamen Yutar"</h2>
+          <span class="s-tag green">Önerme 2 · İki Parçalı Köprü (a ve b)</span>
+          <h2>Neden İspatlandı? — "Eskiyi Kapsama + Tam Katlamadan Ayrılma"</h2>
         </div>
         <span class="s-num">5 / 11</span>
       </div>
       <div class="s-body">
         <div class="two-col">
           <div class="card green">
-            <h3>🎯 Felsefesi</h3>
-            <p>Biri bize haklı olarak şunu sorabilir: <em>"Tamam, kutu kuralınız 26'yı yakaladı; peki ya klasik menzilin elediği bir sayıyı kutu kuralı kaçırırsa?"</em></p>
-            <p style="margin-top:10px;"><strong>Önerme 2 buna kesin cevap verir:</strong></p>
-            <p>Elinde <strong>2ʰ</strong> tane kutu var. Her bir kutunun içine elindeki <strong>en büyük para olan B₁</strong>'i koysan bile toplam değer en fazla <strong>B₁ · 2ʰ</strong> olur!</p>
+            <h3>(a) Klasik Menzili Kapsama</h3>
+            <p><strong>Soru:</strong> <em>"Klasik menzilin elediği bir sayıyı yeni kutu kuralı kaçırır mı?"</em></p>
+            <p style="margin-top:8px;"><strong>Felsefesi:</strong> Elinde <strong>2ʰ</strong> kutu var. Her birine en büyük para <strong>B₁</strong>'i koysan bile toplam en fazla <strong>B₁ · 2ʰ</strong> olur.</p>
+            <p>Yani <code>n &gt; B₁ · 2ʰ</code> ise kutular zaten taşar (<code>P &gt; 2ʰ</code>). <strong>Yeni kural eskiyi tamamen yutar!</strong></p>
           </div>
           <div class="card amber">
-            <h3>⚖️ Tek Bakışta Kıyas</h3>
+            <h3>(b) En Büyük İki Terim Sınırı: (B₁ + B₂) · 2ʰ⁻¹</h3>
+            <p><strong>Felsefesi:</strong> Her adımda katlama yaparsan tam olarak <code>B₁ · 2ʰ</code> çıkar. Hedef buna eşit değilse (<code>n ≠ B₁ · 2ʰ</code>), <strong>en az 1 hamlede katlamadan ayrılmak</strong> zorundasın (en fazla <code>B₁ + B₂</code>)!</p>
+            <p style="margin-top:8px;"><strong>Somut Örnek:</strong> Z = (1, 2, 4, 8, 16), h = 3</p>
             <ul>
-              <li>Hedef <code>n &gt; B₁ · 2ʰ</code> ise, her kutuya en büyük parayı koysan bile hedefe yetişemezsin → yani <strong>P(Z, n) kesinlikle 2ʰ'den büyüktür!</strong></li>
-              <li>Sonuç: Klasik menzilin elediği <strong>her hedefi</strong> kutu kuralı zaten eler; üstüne <code>26</code> gibi klasik menzilin kaçırdığı hedefleri de yakalar!</li>
-              <li>Yani Önerme 1, klasik kuraldan <strong>kesin olarak daha güçlüdür.</strong></li>
+              <li>Tam katlama: <code>16 · 8 = 128</code>.</li>
+              <li>128 dışındaki her hedefte sınır: <code>(16 + 8) · 4 = <strong>96</strong></code>!</li>
+              <li><strong>97–127 arasındaki 31 hedef (ör. 110)</strong> tek seferde elenir!</li>
             </ul>
           </div>
         </div>
         <div class="quote-bar">
           <span class="ico">🛡️</span>
-          <span>Önerme 2'nin görevi: "Yeni kuralımız eski kuraldan geride kalmaz, onu tamamen kapsar ve üstüne ekler!" garantisini vermek.</span>
+          <span>Önerme 2'nin görevi: (a) Kutu kuralının klasik menzilden üstün olduğunu garantilemek; (b) Tam katlama dışındaki dev boşluğu (97–127) tek hamlede kapatmak!</span>
         </div>
       </div>
     </section>
@@ -696,7 +698,7 @@
           </thead>
           <tbody>
             <tr><td><strong>Önerme 1</strong></td><td>h hamlede en fazla 2ʰ kutu açılır; P &gt; 2ʰ ise dal kapanır.</td><td>Z=(1,2,4,8,16), h=1 → <strong>n = 26</strong> (3 &gt; 2)</td></tr>
-            <tr><td><strong>Önerme 2</strong></td><td>Yeni kutu kuralımız klasik menzil kuralını tamamen kapsar.</td><td>Her klasik eleme zaten P &gt; 2ʰ verir</td></tr>
+            <tr><td><strong>Önerme 2 (a–b)</strong></td><td>(a) Kutu kuralı klasik menzili kapsar; (b) n ≠ B₁·2ʰ ise sınır (B₁+B₂)·2ʰ⁻¹ olur.</td><td>Z=(1,2,4,8,16), h=3 → <strong>97–127 (ör. 110)</strong> tek seferde elenir</td></tr>
             <tr><td><strong>Önerme 3</strong></td><td>Tek hedef son hamlede katlanamaz → hem 3·2ʰ⁻²·B₁ hem 3·2ʰ⁻² kutu!</td><td>Z=(1,2,3,5,8), h=3 → <strong>51</strong> (1. Aş.) ve <strong>47</strong> (2. Aş.)</td></tr>
             <tr><td><strong>Önerme 4</strong></td><td>Katlama yasaklanınca (2·B₁ &gt; n) kutu sayısı Fibonacci'ye düşer.</td><td>Z=(1,2,4,8,16,32), h=3 → <strong>n = 63</strong> (6 &gt; 5)</td></tr>
             <tr><td><strong>Önerme 5 &amp; Sonuç 1</strong></td><td>2 kuvvetlerinde P anında hesaplanır; sonsuz eleme ailesi üretilir.</td><td>Z=(1,2,4,8,16), h=3 → <strong>n = 91</strong> (5+3=8 &gt; 6)</td></tr>
