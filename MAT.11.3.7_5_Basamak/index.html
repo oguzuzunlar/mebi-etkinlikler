@@ -565,13 +565,17 @@
       gap: 6px;
       transition: all 0.15s ease;
     }
-    .btn:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-hover); }
+    .btn:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-hover); color: var(--text); }
+    .btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
     .btn:disabled { opacity: 0.45; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
     body.dark .btn-primary { color: #2a0a14; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); color: #ffffff; }
+    body.dark .btn-primary:hover:not(:disabled) { color: #2a0a14; }
     .btn-finish { background: var(--grad-end); color: #ffffff; border-color: var(--grad-end); }
-    .btn-finish:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn-finish:hover:not(:disabled) { background: var(--grad-end); border-color: var(--grad-end); color: #ffffff; filter: brightness(1.12); }
+    .btn-banner { background: #ffffff; color: var(--grad-end); border-color: rgba(255, 255, 255, 0.9); }
+    .btn-banner:hover:not(:disabled) { background: #f8fafc; color: var(--grad-end); border-color: #ffffff; filter: brightness(0.97); }
 
     /* Result Banner */
     .result-banner {
@@ -1580,7 +1584,7 @@
               '<div class="result-score-big">' + formatPts(gradeReport.total) + ' / ' + gradeReport.max + ' Puan</div>' +
               '<div class="result-sub">Başarı oranı: %' + pct + '</div>' +
             '</div>' +
-            '<button type="button" class="btn" id="showAnswersBtn" style="background:#ffffff;color:var(--grad-end);border-color:rgba(255,255,255,0.85);">Yanıtları Göster</button>' +
+            '<button type="button" class="btn btn-banner" id="showAnswersBtn">Yanıtları Göster</button>' +
           '</div>' +
           '<div class="stats-grid">' +
             '<div class="stat-tile st-ok"><div class="st-num">' + cntOk + '</div><div class="st-lbl">Doğru</div></div>' +
