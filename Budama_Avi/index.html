@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Budama Avı — İki Aşamalı Kutu Eleme Oyunu</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #cbd5e1;
+    --p1: #2563eb;
+    --p1-soft: #dbeafe;
+    --p2: #e11d48;
+    --p2-soft: #ffe4e6;
+    --s1: #d97706;
+    --s1-soft: #fef3c7;
+    --s2: #7c3aed;
+    --s2-soft: #ede9fe;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --bad: #b91c1c;
+    --bad-soft: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    padding: 16px 20px;
+    border-bottom: 3px solid #f59e0b;
+  }
+  .hdr-in {
+    max-width: 1080px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .hdr-in h1 { margin: 0; font-size: 1.3rem; }
+  .hdr-in p { margin: 4px 0 0; font-size: 0.85rem; color: #cbd5e1; }
+  .wrap { max-width: 1080px; margin: 18px auto; padding: 0 16px 40px; }
+
+  .top-bar {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .controls select {
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1.5px solid var(--line);
+    font-weight: 700;
+    font-size: 0.84rem;
+    background: #fff;
+  }
+  .btn {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-s1 { background: var(--s1-soft); color: #92400e; border-color: #f59e0b; }
+  .btn-s1:hover { background: #fde68a; }
+  .btn-s2 { background: var(--s2-soft); color: #5b21b6; border-color: #8b5cf6; }
+  .btn-s2:hover { background: #ddd6fe; }
+  .btn-ok { background: var(--ok-soft); color: #14532d; border-color: #22c55e; }
+  .btn-ok:hover { background: #bbf7d0; }
+  .btn-p1 { background: var(--p1); color: #fff; border-color: var(--p1); }
+  .btn-p1:hover { background: #1d4ed8; }
+
+  .turn-pill {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.85rem;
+  }
+  .pill-p1 { background: var(--p1-soft); color: var(--p1); border: 1.5px solid var(--p1); }
+  .pill-p2 { background: var(--p2-soft); color: var(--p2); border: 1.5px solid var(--p2); }
+  .pill-end { background: var(--ok-soft); color: var(--ok); border: 1.5px solid var(--ok); }
+
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 330px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 880px) { .main-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  }
+  .panel h3 { margin: 0 0 8px; font-size: 0.93rem; }
+
+  /* GIVEN CHAIN BOX */
+  .chain-banner {
+    background: #f8fafc;
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+  }
+  .chain-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin: 6px 0;
+  }
+  .z-chip {
+    background: #0f172a;
+    color: #fff;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 0.95rem;
+  }
+  .z-arrow { color: #94a3b8; font-weight: 800; }
+  .h-badge {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1.5px solid #f59e0b;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    margin-left: 6px;
+  }
+
+  /* TARGET CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .t-card {
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 10px;
+    text-align: center;
+    background: #fff;
+    cursor: pointer;
+    transition: all 0.13s;
+    position: relative;
+  }
+  .t-card:hover:not(.resolved) { transform: translateY(-3px); border-color: var(--p1); box-shadow: 0 6px 14px rgba(37,99,235,0.12); }
+  .t-card.selected { border-color: var(--p1); background: var(--p1-soft); box-shadow: 0 0 0 3px rgba(37,99,235,0.22); }
+  .t-card.resolved { cursor: default; opacity: 0.92; }
+  .t-card.res-s1 { background: var(--s1-soft); border-color: #f59e0b; }
+  .t-card.res-s2 { background: var(--s2-soft); border-color: #8b5cf6; }
+  .t-card.res-ok { background: var(--ok-soft); border-color: #22c55e; }
+  .t-num { font-size: 1.7rem; font-weight: 900; line-height: 1.1; }
+  .t-parity { font-size: 0.72rem; font-weight: 700; color: var(--muted); margin-top: 3px; }
+  .t-status {
+    margin-top: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 3px 6px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.75);
+  }
+
+  /* DECISION BAR */
+  .decision-box {
+    border: 1.5px dashed var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    margin-top: 10px;
+  }
+  .dec-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .dec-btns .btn { flex: 1; min-width: 150px; padding: 10px 12px; font-size: 0.85rem; }
+
+  .feedback {
+    margin-top: 12px;
+    padding: 11px 13px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    line-height: 1.45;
+    font-weight: 600;
+  }
+  .fb-ok { background: var(--ok-soft); border: 1.5px solid #4ade80; color: #14532d; }
+  .fb-bad { background: var(--bad-soft); border: 1.5px solid #f87171; color: #7f1d1d; }
+  .hidden { display: none !important; }
+
+  .score-row { display: flex; gap: 10px; margin-bottom: 12px; }
+  .score-box { flex: 1; padding: 10px; border-radius: 10px; text-align: center; font-weight: 800; }
+  .sc-p1 { background: var(--p1-soft); color: var(--p1); border: 1.5px solid var(--p1); }
+  .sc-p2 { background: var(--p2-soft); color: var(--p2); border: 1.5px solid var(--p2); }
+
+  .cheat-box {
+    background: #f8fafc;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+  .cheat-box code {
+    background: #e2e8f0;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  .log-box {
+    max-height: 220px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    font-size: 0.78rem;
+    line-height: 1.46;
+  }
+  .log-item { padding: 4px 0; border-bottom: 1px dashed #e2e8f0; }
+  .log-item:last-child { border-bottom: none; }
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-in">
+    <div>
+      <h1>🎯 BUDAMA AVI — İki Aşamalı Eleme Oyunu</h1>
+      <p>Verilen kısmi zincir Z ve kalan hamle h için hedef kartlarını sınıflandır: ⚡ 1. Aşama · 📦 2. Aşama (P &gt; K) · ✅ Açık Kalır</p>
+    </div>
+    <span id="turnPill" class="turn-pill pill-p1">Tek Kişi</span>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="top-bar">
+    <div class="controls">
+      <select id="roundSelect" onchange="startRound()"></select>
+      <select id="modeSelect" onchange="startRound()">
+        <option value="solo">🎯 Tek Kişi (Alıştırma)</option>
+        <option value="ai">🤖 Bilgisayara Karşı</option>
+        <option value="pvp">👥 2 Kişilik Düello</option>
+      </select>
+      <label style="font-size:0.82rem; font-weight:700; color:var(--muted); display:inline-flex; align-items:center; gap:5px; cursor:pointer;">
+        <input type="checkbox" id="hintToggle" checked onchange="renderCheatSheet()"> Sınır Formüllerini Göster
+      </label>
+    </div>
+    <button class="btn btn-p1" onclick="startRound()">↺ Turu Yeniden Başlat</button>
+  </div>
+
+  <div class="main-grid">
+    <div class="panel">
+      <div class="chain-banner">
+        <div style="font-size:0.78rem; font-weight:800; color:var(--muted); text-transform:uppercase;" id="roundTitle"></div>
+        <div class="chain-row" id="chainDisplay"></div>
+        <div style="font-size:0.8rem; color:var(--muted); margin-top:4px;" id="roundDesc"></div>
+      </div>
+
+      <h3>🃏 Masadaki Hedef Kartları (Bir kart seç ve kararını ver)</h3>
+      <div class="cards-grid" id="cardsGrid"></div>
+
+      <div class="decision-box" id="decisionBox"></div>
+      <div class="feedback hidden" id="feedbackBox"></div>
+    </div>
+
+    <div class="panel">
+      <div id="scoreArea"></div>
+      <h3>📐 İki Aşamalı Eleme Özeti</h3>
+      <div id="cheatSheet" class="cheat-box"></div>
+      <h3>📜 Karar Günlüğü</h3>
+      <div id="logArea" class="log-box"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const FIB = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89];
+
+function minPiecesWithDecomp(Z, n) {
+  const INF = 1e9;
+  const dp = new Array(n + 1).fill(INF);
+  const prev = new Array(n + 1).fill(-1);
+  dp[0] = 0;
+  for (let t = 1; t <= n; t++) {
+    for (let i = 0; i < Z.length; i++) {
+      const z = Z[i];
+      if (z <= t && dp[t - z] + 1 < dp[t]) {
+        dp[t] = dp[t - z] + 1;
+        prev[t] = z;
+      }
+    }
+  }
+  const parts = [];
+  let cur = n;
+  while (cur > 0 && prev[cur] !== -1) {
+    parts.push(prev[cur]);
+    cur -= prev[cur];
+  }
+  parts.sort((a, b) => b - a);
+  return { P: dp[n], parts };
+}
+
+// Exact 2-stage classification from the TÜBİTAK report
+function classifyTarget(Z, h, n) {
+  const B1 = Z[Z.length - 1];
+  const B2 = Z.length >= 2 ? Z[Z.length - 2] : null;
+  const isOdd = (n % 2 === 1);
+
+  // Stage 1: Fast numeric bounds
+  const classic = B1 * Math.pow(2, h);
+  if (n > classic) {
+    return {
+      cat: "S1",
+      rule: "Klasik Menzil",
+      explain: `1. Aşama (Sayısal): Klasik menzil B₁·2^${h} = ${B1}·${Math.pow(2, h)} = ${classic} < ${n} olduğu için dal hemen kapatılır.`
+    };
+  }
+  if (B2 !== null && n !== classic) {
+    const twoB = (B1 + B2) * Math.pow(2, h - 1);
+    if (n > twoB) {
+      return {
+        cat: "S1",
+        rule: "En Büyük İki Terim Sınırı",
+        explain: `1. Aşama (Sayısal): (${B1}+${B2})·2^${h - 1} = ${twoB} < ${n} (ve n ≠ ${classic}) olduğu için 1. aşamada elenir.`
+      };
+    }
+  }
+  if (isOdd && h >= 2) {
+    const oddNum = 3 * Math.pow(2, h - 2) * B1;
+    if (n > oddNum) {
+      return {
+        cat: "S1",
+        rule: "Tek Hedef Sayısal Sınırı",
+        explain: `1. Aşama (Sayısal): ${n} tek sayıdır ve 3·2^${h - 2}·${B1} = ${oddNum} < ${n} olduğundan parça sayısına bile bakmadan elenir!`
+      };
+    }
+  }
+
+  // Stage 2: Box Capacity P(Z, n) <= K
+  let K = Math.pow(2, h);
+  let kName = "Genel (2^h)";
+  if (isOdd && h >= 2) {
+    K = 3 * Math.pow(2, h - 2);
+    kName = "Tek Hedef (3·2^(h-2))";
+  }
+  if (B2 !== null && 2 * B2 <= B1 && 2 * B1 > n && FIB[h + 2] < K) {
+    K = FIB[h + 2];
+    kName = "Fibonacci (F_{h+2})";
+  }
+
+  const { P, parts } = minPiecesWithDecomp(Z, n);
+  if (P > K) {
+    return {
+      cat: "S2",
+      rule: `Kutu Kapasitesi (${kName})`,
+      P, K, parts,
+      explain: `2. Aşama (Kutu Kapasitesi): Sayısal sınırları geçti ama ${n} = ${parts.join("+")} için en az P = ${P} parça gerekir; ${kName} kapasitesi K = ${K} olduğundan (P > K) elenir!`
+    };
+  }
+
+  return {
+    cat: "OK",
+    rule: "Açık Kalır",
+    P, K, parts,
+    explain: `Açık Kalır: Hem sayısal sınırları geçti hem de ${n} = ${parts.join("+")} için P = ${P} ≤ K = ${K} (${kName}) koşulunu sağladı.`
+  };
+}
+
+const ROUNDS = [
+  {
+    name: "Tur 1 · Rapor Ana Örneği (Z = 1,2,3,5,8 · h = 3)",
+    desc: "İki aşamalı budamanın farkını gösteren temel tur: 51'i 1. aşama, 47'yi ise 2. aşama (Kutu) yakalar!",
+    Z: [1, 2, 3, 5, 8],
+    h: 3,
+    targets: [40, 44, 47, 51, 54, 48]
+  },
+  {
+    name: "Tur 2 · İkinin Kuvvetleri & Tek Hedefler (h = 3)",
+    desc: "Tablo 3'teki 91 ve 95 hedeflerini içeren tur: Tek hedeflerde 6 kutu sınırı nasıl çalışır?",
+    Z: [1, 2, 4, 8, 16],
+    h: 3,
+    targets: [80, 91, 94, 95, 99, 100]
+  },
+  {
+    name: "Tur 3 · Fibonacci / Katlamasız Sınır (h = 3)",
+    desc: "2·B₂ ≤ B₁ ve n < 64 olduğunda Önerme 4 (Fibonacci K = 5 kutu) devreye girer!",
+    Z: [1, 2, 4, 8, 16, 32],
+    h: 3,
+    targets: [59, 62, 63, 95, 195, 128]
+  },
+  {
+    name: "Tur 4 · Son 1 ve 2 Hamle Refleksi (h = 1)",
+    desc: "Kalan sadece 1 hamle (K = 2 kutu) iken hangi hedefler 1. aşamada, hangileri 2. aşamada elenir?",
+    Z: [1, 2, 4, 8, 16],
+    h: 1,
+    targets: [20, 23, 24, 26, 32, 33]
+  }
+];
+
+let curRound = null;
+let mode = "solo";
+let turn = 1; // 1 or 2
+let scores = { 1: 0, 2: 0 };
+let cards = []; // { n, truth, resolved, guessedBy, correct }
+let selectedIdx = null;
+let logs = [];
+let aiTimer = null;
+
+function initUI() {
+  const sel = document.getElementById("roundSelect");
+  sel.innerHTML = ROUNDS.map((r, i) => `<option value="${i}">${r.name}</option>`).join("");
+  startRound();
+}
+
+function pName(p) {
+  if (mode === "solo") return "Oyuncu";
+  if (p === 1) return mode === "ai" ? "Mavi (Sen)" : "1. Oyuncu (Mavi)";
+  return mode === "ai" ? "Kırmızı (Bilgisayar)" : "2. Oyuncu (Kırmızı)";
+}
+
+function startRound() {
+  if (aiTimer) clearTimeout(aiTimer);
+  const rIdx = parseInt(document.getElementById("roundSelect").value, 10) || 0;
+  mode = document.getElementById("modeSelect").value;
+  curRound = ROUNDS[rIdx];
+  turn = 1;
+  scores = { 1: 0, 2: 0 };
+  selectedIdx = null;
+  logs = [`🎯 ${curRound.name} başladı. Masada ${curRound.targets.length} hedef kartı var.`];
+  cards = curRound.targets.map(n => ({
+    n,
+    truth: classifyTarget(curRound.Z, curRound.h, n),
+    resolved: false,
+    guessedBy: null,
+    correct: null
+  }));
+  document.getElementById("feedbackBox").classList.add("hidden");
+  renderAll();
+}
+
+function selectCard(idx) {
+  if (cards[idx].resolved) return;
+  if (mode === "ai" && turn === 2) return;
+  selectedIdx = idx;
+  renderAll();
+}
+
+function submitDecision(choice) {
+  if (selectedIdx === null) return;
+  const card = cards[selectedIdx];
+  if (card.resolved) return;
+
+  const isCorrect = (choice === card.truth.cat);
+  card.resolved = true;
+  card.guessedBy = turn;
+  card.correct = isCorrect;
+
+  // S2 (Box capacity) traps give +30 bonus because they require spotting P > K!
+  const pts = isCorrect ? (card.truth.cat === "S2" ? 30 : 20) : -10;
+  scores[turn] += pts;
+
+  const catLabel = { S1: "⚡ 1. Aşama (Sayısal)", S2: "📦 2. Aşama (Kutu P > K)", OK: "✅ Açık Kalır" };
+  const fb = document.getElementById("feedbackBox");
+  fb.className = "feedback " + (isCorrect ? "fb-ok" : "fb-bad");
+  fb.innerHTML = isCorrect
+    ? `✅ <strong>Doğru! (+${pts} puan)</strong> — Hedef <strong>${card.n}</strong>: ${card.truth.explain}`
+    : `❌ <strong>Yanlış! (${pts} puan)</strong> — Sen <em>${catLabel[choice]}</em> dedin, doğrusu <strong>${catLabel[card.truth.cat]}</strong>.<br>${card.truth.explain}`;
+  fb.classList.remove("hidden");
+
+  logs.push(`${isCorrect ? "✅" : "❌"} <strong>${pName(turn)}</strong> → Hedef <strong>${card.n}</strong> (${catLabel[choice]}, ${pts > 0 ? "+" + pts : pts} p)`);
+  selectedIdx = null;
+
+  const remaining = cards.filter(c => !c.resolved).length;
+  if (remaining > 0 && mode !== "solo") {
+    turn = turn === 1 ? 2 : 1;
+  }
+  renderAll();
+
+  if (remaining > 0 && mode === "ai" && turn === 2) {
+    aiTimer = setTimeout(aiPickCard, 650);
+  }
+}
+
+function aiPickCard() {
+  const openIdxs = cards.map((c, i) => c.resolved ? -1 : i).filter(i => i >= 0);
+  if (!openIdxs.length) return;
+  // AI prefers S2 bonus cards if available, with small 15% human-like mistake rate on tricky S2 cards so player can beat it
+  let pick = openIdxs[Math.floor(Math.random() * openIdxs.length)];
+  const s2Card = openIdxs.find(i => cards[i].truth.cat === "S2");
+  if (s2Card !== undefined && Math.random() < 0.65) pick = s2Card;
+
+  selectedIdx = pick;
+  let choice = cards[pick].truth.cat;
+  if (Math.random() < 0.14) {
+    const alts = ["S1", "S2", "OK"].filter(x => x !== choice);
+    choice = alts[Math.floor(Math.random() * alts.length)];
+  }
+  submitDecision(choice);
+}
+
+function renderCheatSheet() {
+  const show = document.getElementById("hintToggle").checked;
+  const el = document.getElementById("cheatSheet");
+  if (!show) {
+    el.innerHTML = `<span style="color:var(--muted);">Formül yardımı gizli (sınav/yarışma modu).</span>`;
+    return;
+  }
+  const Z = curRound.Z;
+  const h = curRound.h;
+  const B1 = Z[Z.length - 1];
+  const B2 = Z.length >= 2 ? Z[Z.length - 2] : 0;
+  const classic = B1 * Math.pow(2, h);
+  const twoB = (B1 + B2) * Math.pow(2, h - 1);
+  const oddNum = h >= 2 ? 3 * Math.pow(2, h - 2) * B1 : null;
+  const kGen = Math.pow(2, h);
+  const kOdd = h >= 2 ? 3 * Math.pow(2, h - 2) : kGen;
+  const hasFib = (2 * B2 <= B1 && FIB[h + 2] < kGen);
+
+  el.innerHTML = `
+    <strong>⚡ 1. Aşama (Sayısal Sınırlar):</strong><br>
+    • Klasik menzil: <code>n &gt; ${classic}</code><br>
+    • İki terim (n ≠ ${classic}): <code>n &gt; ${twoB}</code><br>
+    ${oddNum !== null ? `• Tek hedef sayısal: <code>n tek ve n &gt; ${oddNum}</code><br>` : ""}
+    <div style="margin-top:6px;"><strong>📦 2. Aşama (Kutu Kapasitesi P &gt; K):</strong></div>
+    • Çift hedef: <code>K = ${kGen}</code><br>
+    • Tek hedef: <code>K = ${kOdd}</code><br>
+    ${hasFib ? `• Katlamasız (n &lt; ${2 * B1}): <code>K = F_${h + 2} = ${FIB[h + 2]}</code>` : ""}
+  `;
+}
+
+function renderAll() {
+  const remaining = cards.filter(c => !c.resolved).length;
+  const pill = document.getElementById("turnPill");
+  if (remaining === 0) {
+    pill.className = "turn-pill pill-end";
+    if (mode === "solo") pill.textContent = `Tur Bitti · Skor: ${scores[1]}`;
+    else pill.textContent = scores[1] > scores[2] ? `${pName(1)} Kazandı!` : scores[2] > scores[1] ? `${pName(2)} Kazandı!` : "Berabere!";
+  } else if (mode === "solo") {
+    pill.className = "turn-pill pill-p1";
+    pill.textContent = `Tek Kişi · Kalan: ${remaining} kart`;
+  } else {
+    pill.className = "turn-pill " + (turn === 1 ? "pill-p1" : "pill-p2");
+    pill.textContent = `Sıra: ${pName(turn)}`;
+  }
+
+  document.getElementById("roundTitle").textContent = curRound.name;
+  document.getElementById("roundDesc").textContent = curRound.desc;
+  document.getElementById("chainDisplay").innerHTML =
+    curRound.Z.map((z, i) => `${i > 0 ? `<span class="z-arrow">→</span>` : ""}<span class="z-chip">${z}</span>`).join("") +
+    `<span class="h-badge">Kalan Hamle: h = ${curRound.h}</span>`;
+
+  // Cards
+  const catShort = { S1: "⚡ 1. Aşama", S2: "📦 2. Aşama", OK: "✅ Açık Kalır" };
+  document.getElementById("cardsGrid").innerHTML = cards.map((c, i) => {
+    let cls = "t-card";
+    if (c.resolved) cls += " resolved res-" + c.truth.cat.toLowerCase();
+    else if (selectedIdx === i) cls += " selected";
+    return `
+      <div class="${cls}" onclick="selectCard(${i})">
+        <div class="t-num">${c.n}</div>
+        <div class="t-parity">${c.n % 2 === 1 ? "Tek Hedef" : "Çift Hedef"}</div>
+        <div class="t-status">${c.resolved ? catShort[c.truth.cat] : "Karar Bekliyor"}</div>
+      </div>
+    `;
+  }).join("");
+
+  // Decision Box
+  const dBox = document.getElementById("decisionBox");
+  if (remaining === 0) {
+    const winTxt = mode === "solo"
+      ? `🎉 Turu <strong>${scores[1]} puanla</strong> tamamladın!`
+      : scores[1] > scores[2] ? `🏆 <strong>${pName(1)} kazandı!</strong> (${scores[1]} - ${scores[2]})`
+      : scores[2] > scores[1] ? `🏆 <strong>${pName(2)} kazandı!</strong> (${scores[2]} - ${scores[1]})`
+      : `🤝 <strong>Berabere!</strong> (${scores[1]} - ${scores[2]})`;
+    dBox.innerHTML = `<div style="font-weight:800; font-size:0.95rem; margin-bottom:8px;">${winTxt}</div>
+      <button class="btn btn-p1" onclick="startRound()">↺ Aynı Turu Tekrar Oyna</button>`;
+  } else if (mode === "ai" && turn === 2) {
+    dBox.innerHTML = `<div style="font-weight:700; color:var(--p2);">🤖 Bilgisayar sıradaki kartı inceliyor...</div>`;
+  } else if (selectedIdx === null) {
+    dBox.innerHTML = `<div style="font-size:0.86rem; font-weight:700; color:var(--muted);">👆 Yukarıdan bir hedef kartına tıkla, sonra hangi aşamada elendiğini (veya açık kaldığını) seç.</div>`;
+  } else {
+    const n = cards[selectedIdx].n;
+    dBox.innerHTML = `
+      <div style="font-size:0.9rem; font-weight:800;">Seçili Hedef: <span style="color:var(--p1); font-size:1.1rem;">${n}</span> — Kararın nedir?</div>
+      <div class="dec-btns">
+        <button class="btn btn-s1" onclick="submitDecision('S1')">⚡ 1. Aşama Eler<br><small style="font-weight:600;">Sayısal Sınır (+20)</small></button>
+        <button class="btn btn-s2" onclick="submitDecision('S2')">📦 2. Aşama Eler<br><small style="font-weight:600;">Kutu P &gt; K (+30 Bonus)</small></button>
+        <button class="btn btn-ok" onclick="submitDecision('OK')">✅ Açık Kalır<br><small style="font-weight:600;">İki Aşamadan Geçer (+20)</small></button>
+      </div>
+    `;
+  }
+
+  // Score
+  document.getElementById("scoreArea").innerHTML = mode === "solo"
+    ? `<div class="score-row"><div class="score-box sc-p1">Skorun<div style="font-size:1.4rem;">${scores[1]}</div></div></div>`
+    : `<div class="score-row">
+         <div class="score-box sc-p1">${pName(1)}<div style="font-size:1.35rem;">${scores[1]}</div></div>
+         <div class="score-box sc-p2">${pName(2)}<div style="font-size:1.35rem;">${scores[2]}</div></div>
+       </div>`;
+
+  renderCheatSheet();
+  document.getElementById("logArea").innerHTML = logs.slice().reverse().map(l => `<div class="log-item">${l}</div>`).join("");
+}
+
+initUI();
+</script>
+</body>
+</html>
