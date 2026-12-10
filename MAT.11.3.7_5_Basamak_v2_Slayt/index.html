@@ -1314,14 +1314,15 @@
     function finishExam() {
       if (locked) return;
       locked = true;
+      currentIdx = 0;
       gradeReport = evaluateExam();
 
       if (typeof window.sendScoreToLMS === "function") {
         window.sendScoreToLMS(gradeReport.total, gradeReport.byQuestion);
       }
 
+      stageCard.hidden = true;
       renderResultBanner();
-      renderStage();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -1344,9 +1345,20 @@
               '<div class="result-score-big">' + formatPts(gradeReport.total) + ' / ' + gradeReport.max + ' Puan</div>' +
               '<div class="result-sub">Başarı oranı: %' + pct + '</div>' +
             '</div>' +
+            '<button type="button" class="btn" id="showAnswersBtn" style="background:#ffffff;color:var(--grad-end);border-color:rgba(255,255,255,0.85);">Yanıtları Göster</button>' +
           '</div>' +
           '<div class="result-grid">' + cards + '</div>' +
         '</div>';
+
+      const showAnswersBtn = document.getElementById("showAnswersBtn");
+      if (showAnswersBtn) {
+        showAnswersBtn.addEventListener("click", () => {
+          currentIdx = 0;
+          stageCard.hidden = false;
+          renderStage();
+          stageCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
 
       resultArea.querySelectorAll(".rb-card").forEach((card) => {
         card.addEventListener("click", () => {
@@ -1354,7 +1366,9 @@
           const targetIdx = views.findIndex((v) => v.qi === qIdx);
           if (targetIdx >= 0) {
             currentIdx = targetIdx;
+            stageCard.hidden = false;
             renderStage();
+            stageCard.scrollIntoView({ behavior: "smooth", block: "start" });
           }
         });
       });
