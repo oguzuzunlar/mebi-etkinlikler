@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toplama Zinciri — 3'lü Strateji Oyun Arenası</title>
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #cbd5e1;
+    --p1: #2563eb;
+    --p1-soft: #dbeafe;
+    --p2: #e11d48;
+    --p2-soft: #ffe4e6;
+    --gold: #d97706;
+    --gold-soft: #fef3c7;
+    --ok: #15803d;
+    --ok-soft: #dcfce7;
+    --bad: #b91c1c;
+    --bad-soft: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: #fff;
+    padding: 16px 20px;
+    border-bottom: 3px solid #38bdf8;
+  }
+  .hdr-in {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .hdr-in h1 { margin: 0; font-size: 1.28rem; letter-spacing: 0.2px; }
+  .hdr-in p { margin: 4px 0 0; font-size: 0.85rem; color: #cbd5e1; }
+  .back-btn {
+    background: #334155;
+    color: #fff;
+    border: 1px solid #64748b;
+    padding: 8px 14px;
+    border-radius: 9px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 0.85rem;
+  }
+  .back-btn:hover { background: #475569; }
+
+  .wrap { max-width: 1120px; margin: 20px auto; padding: 0 16px 40px; }
+  .hidden { display: none !important; }
+
+  /* HUB */
+  .hub-intro {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    font-size: 0.92rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 16px;
+  }
+  .game-card {
+    background: var(--card);
+    border: 2px solid var(--line);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.05);
+    transition: transform 0.14s, border-color 0.14s;
+  }
+  .game-card:hover { transform: translateY(-3px); border-color: var(--p1); }
+  .gc-tag {
+    display: inline-block;
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--p1-soft);
+    color: var(--p1);
+    margin-bottom: 6px;
+  }
+  .game-card h2 { margin: 0 0 6px; font-size: 1.15rem; }
+  .game-card p { margin: 0; font-size: 0.86rem; color: var(--muted); line-height: 1.48; }
+  .gc-bullets { margin: 8px 0 0 18px; padding: 0; font-size: 0.82rem; color: var(--ink); line-height: 1.48; }
+  .gc-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .btn:hover { background: #f8fafc; border-color: #94a3b8; }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-p1 { background: var(--p1); color: #fff; border-color: var(--p1); }
+  .btn-p1:hover { background: #1d4ed8; }
+  .btn-p2 { background: var(--p2); color: #fff; border-color: var(--p2); }
+  .btn-p2:hover { background: #be123c; }
+  .btn-gold { background: #fffbeb; color: #92400e; border-color: #f59e0b; }
+  .btn-gold:hover { background: #fef3c7; }
+  .btn-danger { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .btn-danger:hover { background: #991b1b; }
+
+  /* ARENA LAYOUT */
+  .arena-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+  }
+  .arena-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .arena-controls select {
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line);
+    font-weight: 700;
+    font-size: 0.84rem;
+    background: #fff;
+  }
+  .turn-badge {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.86rem;
+  }
+  .turn-p1 { background: var(--p1-soft); color: var(--p1); border: 1.5px solid var(--p1); }
+  .turn-p2 { background: var(--p2-soft); color: var(--p2); border: 1.5px solid var(--p2); }
+  .turn-end { background: var(--ok-soft); color: var(--ok); border: 1.5px solid var(--ok); }
+
+  .arena-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .arena-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+  }
+  .panel h3 {
+    margin: 0 0 8px;
+    font-size: 0.92rem;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* GRID CELLS */
+  .grid-wrap { overflow-x: auto; padding: 6px 0; display: flex; justify-content: center; }
+  .board-grid { display: grid; gap: 6px; }
+  .cell {
+    width: 58px;
+    height: 58px;
+    border-radius: 10px;
+    border: 2px solid #94a3b8;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    font-weight: 800;
+    font-size: 1.05rem;
+    user-select: none;
+  }
+  .cell-empty { width: 58px; height: 58px; }
+  .cell.start { background: #e2e8f0; border-color: #475569; color: #0f172a; }
+  .cell.target { background: var(--ok-soft); border-color: var(--ok); color: #14532d; }
+  .cell.inter { background: #fef9c3; border-color: var(--gold); }
+  .cell.p1-owned { background: var(--p1-soft); border-color: var(--p1); color: #1e3a8a; }
+  .cell.p2-owned { background: var(--p2-soft); border-color: var(--p2); color: #881337; }
+  .cell.playable {
+    border-style: dashed;
+    border-width: 2.5px;
+    cursor: pointer;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.16);
+    animation: pulse 1.3s infinite;
+  }
+  .cell.selected {
+    box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.45);
+    border-color: var(--gold) !important;
+    border-style: solid !important;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+  }
+  .cell-sub {
+    position: absolute;
+    bottom: 2px;
+    font-size: 0.58rem;
+    font-weight: 800;
+    color: var(--muted);
+  }
+  .cell-top {
+    position: absolute;
+    top: 2px;
+    right: 4px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    color: var(--gold);
+  }
+
+  /* SHARED CHAIN STRIP (GAME 2) */
+  .strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    margin: 14px 0;
+  }
+  .strip-box {
+    width: 64px;
+    height: 64px;
+    border-radius: 12px;
+    border: 2px solid #94a3b8;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    font-weight: 800;
+    position: relative;
+  }
+  .strip-box.next-slot {
+    border-color: var(--gold);
+    border-style: dashed;
+    background: #fffbeb;
+  }
+  .strip-box.goal-slot {
+    border-color: var(--ok);
+    background: var(--ok-soft);
+    color: #14532d;
+  }
+  .strip-box.p1-box { background: var(--p1-soft); border-color: var(--p1); color: #1e3a8a; }
+  .strip-box.p2-box { background: var(--p2-soft); border-color: var(--p2); color: #881337; }
+  .strip-arrow { font-size: 1.1rem; color: #94a3b8; font-weight: 800; }
+
+  /* CANDIDATE CHIPS */
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
+  .chip {
+    border: 1.5px solid var(--line);
+    background: #fff;
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.1s;
+  }
+  .chip:hover { background: var(--p1-soft); border-color: var(--p1); color: var(--p1); }
+  .chip.hit-goal { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .chip small { display: block; font-size: 0.65rem; font-weight: 600; color: var(--muted); }
+
+  /* DETECTIVE & LOG */
+  .det-card {
+    border-radius: 10px;
+    padding: 9px 11px;
+    margin-bottom: 8px;
+    font-size: 0.81rem;
+    line-height: 1.42;
+    border: 1.5px solid var(--line);
+  }
+  .det-ok { background: var(--ok-soft); border-color: #86efac; color: #14532d; }
+  .det-bad { background: var(--bad-soft); border-color: #fca5a5; color: #7f1d1d; }
+  .det-info { background: #f8fafc; border-color: var(--line); color: var(--ink); }
+
+  .log-box {
+    max-height: 200px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    background: #f8fafc;
+    font-size: 0.79rem;
+    line-height: 1.48;
+  }
+  .log-item { padding: 3px 0; border-bottom: 1px dashed #e2e8f0; }
+  .log-item:last-child { border-bottom: none; }
+
+  .banner {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 11px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+  .banner-ok { background: var(--ok-soft); border: 1.5px solid #4ade80; color: #14532d; }
+  .banner-bad { background: var(--bad-soft); border: 1.5px solid #f87171; color: #7f1d1d; }
+  .banner-info { background: var(--gold-soft); border: 1.5px solid #fbbf24; color: #78350f; }
+
+  .score-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .score-box {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+    font-weight: 800;
+  }
+  .score-p1 { background: var(--p1-soft); color: var(--p1); border: 1.5px solid var(--p1); }
+  .score-p2 { background: var(--p2-soft); color: var(--p2); border: 1.5px solid var(--p2); }
+</style>
+</head>
+<body>
+<header>
+  <div class="hdr-in">
+    <div>
+      <h1>TOPLAMA ZİNCİRİ — 3'lü Strateji Oyun Arenası</h1>
+      <p>Kutu Kapasitesi (P ≤ K) teoremleriyle çalışan 3 farklı iki kişilik / bilgisayara karşı oyun modeli</p>
+    </div>
+    <button id="backBtn" class="back-btn hidden" onclick="showHub()">← 3 Oyun Seçimine Dön</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <!-- HUB SCREEN -->
+  <div id="hubScreen">
+    <div class="hub-intro">
+      <strong>Üç modeli de oynayıp karşılaştırabilirsiniz:</strong> Her oyunda hem <strong>Bilgisayara Karşı</strong> (projedeki budama teoremleriyle düşünen rakip) hem de <strong>2 Kişilik</strong> (aynı ekranda sırayla) modu vardır.
+    </div>
+
+    <div class="hub-grid">
+      <div class="game-card">
+        <div>
+          <span class="gc-tag">MODEL 1 · CROSSWORD DÜELLOSU</span>
+          <h2>⚔️ Çapraz Düello</h2>
+          <p>Yatay zincir (Mavi) ile dikey zincir (Kırmızı) ortak <strong>✦ kesişim kutusunda</strong> çarpışır!</p>
+          <ul class="gc-bullets">
+            <li>Kesişime ilk ulaşan oyuncu öyle bir sayı yazar ki kendi yolu açık kalsın ama rakip <strong>P &gt; K</strong> çıkmazına girsin.</li>
+            <li>Kendi hedefine ilk ulaşan ya da rakibini kesişimde kilitleyen kazanır.</li>
+          </ul>
+        </div>
+        <div class="gc-actions">
+          <button class="btn btn-p1" onclick="startGame(1, 'ai')">🤖 Bilgisayara Karşı</button>
+          <button class="btn" onclick="startGame(1, 'pvp')">👥 2 Kişilik</button>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div>
+          <span class="gc-tag">MODEL 2 · NİM / SATRANÇ TARZI</span>
+          <h2>🚨 Ortak Zincirde Çıkmaz</h2>
+          <p>İki oyuncu <strong>aynı zincire</strong> sırayla yeni terim ekler; rakibini çıkmaza sokmaya çalışır!</p>
+          <ul class="gc-bullets">
+            <li>Hedefe tam ulaşan kazanır.</li>
+            <li>Rakip <strong>P &gt; K</strong> çıkmazına düşüren bir hamle yaptıysa <strong>"Çıkmaz İtirazı!"</strong> düğmesine basıp anında kazanırsın!</li>
+          </ul>
+        </div>
+        <div class="gc-actions">
+          <button class="btn btn-p1" onclick="startGame(2, 'ai')">🤖 Bilgisayara Karşı</button>
+          <button class="btn" onclick="startGame(2, 'pvp')">👥 2 Kişilik</button>
+        </div>
+      </div>
+
+      <div class="game-card">
+        <div>
+          <span class="gc-tag">MODEL 3 · ÇOKLU IZGARA PUAN YARIŞI</span>
+          <h2>🏆 Zincir Kapmaca</h2>
+          <p>3 zincirli çapraz ızgarada oyuncular sırayla açık kutuları doldurup hedef puanlarını kapar.</p>
+          <ul class="gc-bullets">
+            <li>Normal kutu <strong>+10</strong>, ✦ kesişim kutusu <strong>+20</strong>, hedefi tamamlayan son kutu <strong>+50 puan</strong>.</li>
+            <li>Bir zinciri <strong>P &gt; K</strong> çıkmazına sokan hamle reddedilir ve <strong>-15 puan</strong> ceza yazılır.</li>
+          </ul>
+        </div>
+        <div class="gc-actions">
+          <button class="btn btn-p1" onclick="startGame(3, 'ai')">🤖 Bilgisayara Karşı</button>
+          <button class="btn" onclick="startGame(3, 'pvp')">👥 2 Kişilik</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARENA SCREEN -->
+  <div id="arenaScreen" class="hidden">
+    <div class="arena-top">
+      <div>
+        <strong id="arenaTitle" style="font-size:1.05rem;"></strong>
+        <div id="arenaSub" style="font-size:0.8rem; color:var(--muted);"></div>
+      </div>
+      <div class="arena-controls">
+        <select id="presetSelect" onchange="restartCurrentGame()"></select>
+        <select id="modeSelect" onchange="restartCurrentGame()">
+          <option value="ai">🤖 Bilgisayara Karşı</option>
+          <option value="pvp">👥 2 Kişilik</option>
+        </select>
+        <button class="btn" onclick="restartCurrentGame()">↺ Yeni Oyun</button>
+        <span id="turnBadge" class="turn-badge turn-p1">Sıra: Mavi</span>
+      </div>
+    </div>
+
+    <div class="arena-grid">
+      <div class="panel">
+        <div id="boardArea"></div>
+        <div id="actionArea" style="margin-top:14px;"></div>
+        <div id="resultBanner" class="banner hidden"></div>
+      </div>
+
+      <div class="panel">
+        <div id="scoreArea"></div>
+        <h3>🔍 Canlı Kutu Dedektifi (P ≤ K)</h3>
+        <div id="detectiveArea"></div>
+        <h3 style="margin-top:12px;">📜 Hamle Günlüğü</h3>
+        <div id="logArea" class="log-box"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// =========================================================
+// ORTAK MATEMATİK & BUDAMA MOTORU (PROJEDEKİ TEOREMLER)
+// =========================================================
+const FIB = [0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55, 89];
+
+function minPieces(Z, n) {
+  const INF = 1e9;
+  const dp = new Array(n + 1).fill(INF);
+  dp[0] = 0;
+  for (let t = 1; t <= n; t++) {
+    for (let i = 0; i < Z.length; i++) {
+      const z = Z[i];
+      if (z <= t && dp[t - z] + 1 < dp[t]) dp[t] = dp[t - z] + 1;
+    }
+  }
+  return dp[n];
+}
+
+function checkPrune(Z, h, n) {
+  const B1 = Z[Z.length - 1];
+  const B2 = Z.length >= 2 ? Z[Z.length - 2] : null;
+  if (B1 === n && h === 0) return { pruned: false, P: 1, K: 1, kName: "Tamamlandı", reason: null };
+  if (B1 >= n && h > 0) return { pruned: true, P: 0, K: 0, kName: "Aşım", reason: `B₁ = ${B1} hedefe (${n}) ulaştı/aştı ama hâlâ ${h} boş kutu var.` };
+  if (h === 0 && B1 !== n) return { pruned: true, P: 0, K: 0, kName: "Kutu Bitti", reason: `Kutu kalmadı (h = 0) ve B₁ = ${B1} ≠ ${n}.` };
+
+  const classic = B1 * Math.pow(2, h);
+  if (n > classic) {
+    return { pruned: true, P: null, K: Math.pow(2, h), kName: "Klasik Menzil", reason: `Klasik menzil aşıldı: ${B1} · 2^${h} = ${classic} < ${n}` };
+  }
+  if (B2 !== null && n !== classic) {
+    const twoB = (B1 + B2) * Math.pow(2, h - 1);
+    if (n > twoB) {
+      return { pruned: true, P: null, K: Math.pow(2, h), kName: "İki Terim Sınırı", reason: `En büyük iki terim sınırı aşıldı: (${B1}+${B2})·2^${h - 1} = ${twoB} < ${n}` };
+    }
+  }
+  const isOdd = (n % 2 === 1);
+  if (isOdd && h >= 2) {
+    const oddNum = 3 * Math.pow(2, h - 2) * B1;
+    if (n > oddNum) {
+      return { pruned: true, P: null, K: 3 * Math.pow(2, h - 2), kName: "Tek Hedef Sayısal", reason: `Tek hedef sayısal sınırı aşıldı: 3·2^${h - 2}·${B1} = ${oddNum} < ${n}` };
+    }
+  }
+  let K = Math.pow(2, h);
+  let kName = "Genel (2^h)";
+  if (isOdd && h >= 2) { K = 3 * Math.pow(2, h - 2); kName = "Tek Hedef (3·2^(h-2))"; }
+  if (B2 !== null && 2 * B2 <= B1 && 2 * B1 > n && FIB[h + 2] < K) {
+    K = FIB[h + 2];
+    kName = "Fibonacci (F_{h+2})";
+  }
+  const P = minPieces(Z, n);
+  if (P > K) {
+    return { pruned: true, P, K, kName, reason: `Kutu Kapasitesi (${kName}): P = ${P} > K = ${K}` };
+  }
+  return { pruned: false, P, K, kName, reason: null };
+}
+
+function validNextSums(Z, maxVal) {
+  const B1 = Z[Z.length - 1];
+  const map = new Map();
+  for (let i = 0; i < Z.length; i++) {
+    for (let j = i; j < Z.length; j++) {
+      const s = Z[i] + Z[j];
+      if (s > B1 && s <= maxVal && !map.has(s)) {
+        map.set(s, `${Z[i]}+${Z[j]}`);
+      }
+    }
+  }
+  return Array.from(map.entries()).sort((a, b) => a[0] - b[0]).map(([val, expr]) => ({ val, expr }));
+}
+
+function isSumOf(Z, target) {
+  for (let i = 0; i < Z.length; i++) {
+    for (let j = i; j < Z.length; j++) {
+      if (Z[i] + Z[j] === target) return `${Z[i]}+${Z[j]}`;
+    }
+  }
+  return null;
+}
+
+// Exact reachability with our pruning (returns a witness chain or null)
+function findWitness(Z, h, n) {
+  const B1 = Z[Z.length - 1];
+  if (B1 === n) return Z.slice(); // allows reaching on or before last box if used in Game 2
+  if (h <= 0) return null;
+  if (checkPrune(Z, h, n).pruned) return null;
+  const cands = validNextSums(Z, n).reverse(); // largest first finds witnesses fast
+  for (const c of cands) {
+    if (c.val === n) return Z.concat(n);
+    const res = findWitness(Z.concat(c.val), h - 1, n);
+    if (res) return res;
+  }
+  return null;
+}
+
+function findExactLenWitness(Z, h, n) {
+  const B1 = Z[Z.length - 1];
+  if (h === 0) return B1 === n ? Z.slice() : null;
+  if (checkPrune(Z, h, n).pruned) return null;
+  const cands = validNextSums(Z, n).reverse();
+  for (const c of cands) {
+    if (h === 1) {
+      if (c.val === n) return Z.concat(n);
+    } else if (c.val < n) {
+      const res = findExactLenWitness(Z.concat(c.val), h - 1, n);
+      if (res) return res;
+    }
+  }
+  return null;
+}
+
+// =========================================================
+// GENEL ARENA YÖNETİMİ
+// =========================================================
+let activeGame = null; // 1, 2, or 3
+let gameMode = "ai";   // "ai" or "pvp"
+let state = null;
+let aiTimer = null;
+
+const PRESETS = {
+  1: [
+    { name: "Arena 1: Yatay 15 vs Dikey 27", hTarget: 15, hLen: 6, vTarget: 27, vLen: 7, interR: 3, interC: 3 },
+    { name: "Arena 2: Yatay 23 vs Dikey 15", hTarget: 23, hLen: 7, vTarget: 15, vLen: 6, interR: 3, interC: 3 },
+    { name: "Arena 3: Yatay 31 vs Dikey 25", hTarget: 31, hLen: 8, vTarget: 25, vLen: 7, interR: 4, interC: 4 }
+  ],
+  2: [
+    { name: "Hedef 15 · 5 Kutu (Başlangıç)", target: 15, budget: 5 },
+    { name: "Hedef 23 · 6 Kutu (Orta)", target: 23, budget: 6 },
+    { name: "Hedef 31 · 7 Kutu (Stratejik)", target: 31, budget: 7 },
+    { name: "Hedef 47 · 8 Kutu (Tek Hedef Tuzağı)", target: 47, budget: 8 },
+    { name: "Hedef 51 · 8 Kutu (İki Aşamalı Budama)", target: 51, budget: 8 }
+  ],
+  3: [
+    {
+      name: "Tahta A · Orta (Hedefler: 15, 22, 23)",
+      chains: [
+        { id: "Y1", label: "Yatay (→ 15)", dir: "H", r0: 4, c0: 0, len: 6, target: 15 },
+        { id: "D1", label: "Dikey 1 (↓ 22)", dir: "V", r0: 2, c0: 2, len: 7, target: 22 },
+        { id: "D2", label: "Dikey 2 (↓ 23)", dir: "V", r0: 0, c0: 4, len: 7, target: 23 }
+      ]
+    },
+    {
+      name: "Tahta B · Uzman (Hedefler: 31, 30, 39)",
+      chains: [
+        { id: "Y1", label: "Yatay (→ 31)", dir: "H", r0: 5, c0: 0, len: 8, target: 31 },
+        { id: "D1", label: "Dikey 1 (↓ 30)", dir: "V", r0: 2, c0: 3, len: 7, target: 30 },
+        { id: "D2", label: "Dikey 2 (↓ 39)", dir: "V", r0: 0, c0: 5, len: 8, target: 39 }
+      ]
+    }
+  ]
+};
+
+function showHub() {
+  if (aiTimer) clearTimeout(aiTimer);
+  activeGame = null;
+  document.getElementById("hubScreen").classList.remove("hidden");
+  document.getElementById("arenaScreen").classList.add("hidden");
+  document.getElementById("backBtn").classList.add("hidden");
+}
+
+function startGame(gId, mode) {
+  activeGame = gId;
+  gameMode = mode;
+  document.getElementById("hubScreen").classList.add("hidden");
+  document.getElementById("arenaScreen").classList.remove("hidden");
+  document.getElementById("backBtn").classList.remove("hidden");
+
+  const titles = {
+    1: ["⚔️ MODEL 1: Çapraz Düello", "Yatay (Mavi) vs Dikey (Kırmızı) · ✦ Kesişim kutusunda rakibini P > K çıkmazına sok!"],
+    2: ["🚨 MODEL 2: Ortak Zincirde Çıkmaz", "Aynı zincire sırayla terim ekle · Rakip çıkmaza sokarsa 'Çıkmaz İtirazı' ile anında kazan!"],
+    3: ["🏆 MODEL 3: Zincir Kapmaca", "3 zincirli çapraz ızgarada açık kutuları doldur, hedef bonusunu (+50) kap!"]
+  };
+  document.getElementById("arenaTitle").textContent = titles[gId][0];
+  document.getElementById("arenaSub").textContent = titles[gId][1];
+  document.getElementById("modeSelect").value = mode;
+
+  const sel = document.getElementById("presetSelect");
+  sel.innerHTML = PRESETS[gId].map((p, i) => `<option value="${i}">${p.name}</option>`).join("");
+  sel.value = "0";
+  restartCurrentGame();
+}
+
+function restartCurrentGame() {
+  if (aiTimer) clearTimeout(aiTimer);
+  gameMode = document.getElementById("modeSelect").value;
+  const pIdx = parseInt(document.getElementById("presetSelect").value, 10) || 0;
+  document.getElementById("resultBanner").classList.add("hidden");
+  if (activeGame === 1) initGame1(PRESETS[1][pIdx]);
+  if (activeGame === 2) initGame2(PRESETS[2][pIdx]);
+  if (activeGame === 3) initGame3(PRESETS[3][pIdx]);
+}
+
+function pName(p) {
+  if (p === 1) return gameMode === "ai" ? "Mavi (Sen)" : "1. Oyuncu (Mavi)";
+  return gameMode === "ai" ? "Kırmızı (Bilgisayar)" : "2. Oyuncu (Kırmızı)";
+}
+
+function setTurnBadge(turn, ended, text) {
+  const el = document.getElementById("turnBadge");
+  if (ended) {
+    el.className = "turn-badge turn-end";
+    el.textContent = text || "Oyun Bitti";
+  } else {
+    el.className = "turn-badge " + (turn === 1 ? "turn-p1" : "turn-p2");
+    el.textContent = "Sıra: " + pName(turn);
+  }
+}
+
+function showBanner(type, html) {
+  const el = document.getElementById("resultBanner");
+  el.className = "banner banner-" + type;
+  el.innerHTML = html;
+  el.classList.remove("hidden");
+}
+
+function renderLogs(logs) {
+  document.getElementById("logArea").innerHTML = logs.length
+    ? logs.slice().reverse().map(l => `<div class="log-item">${l}</div>`).join("")
+    : `<div style="color:var(--muted);">Henüz hamle yapılmadı.</div>`;
+}
+
+// =========================================================
+// MODEL 1: ÇAPRAZ DÜELLO
+// =========================================================
+function initGame1(cfg) {
+  state = {
+    cfg,
+    turn: 1, // 1=H (Blue), 2=V (Red)
+    ended: false,
+    hChain: [1],
+    vChain: [1],
+    interVal: null,
+    interOwner: null,
+    logs: [`⚔️ ${cfg.name} başladı. Kesişim kutusu ✦ (${cfg.interR}, ${cfg.interC}).`]
+  };
+  renderGame1();
+}
+
+function g1ValidMoves(player) {
+  const cfg = state.cfg;
+  const Z = player === 1 ? state.hChain : state.vChain;
+  const target = player === 1 ? cfg.hTarget : cfg.vTarget;
+  const len = player === 1 ? cfg.hLen : cfg.vLen;
+  const interPos = player === 1 ? cfg.interC : cfg.interR;
+  const nextPos = Z.length;
+  if (nextPos >= len) return [];
+
+  // If stepping onto the intersection cell and it is already filled by the opponent:
+  if (nextPos === interPos && state.interVal !== null) {
+    const expr = isSumOf(Z, state.interVal);
+    if (expr && state.interVal > Z[Z.length - 1]) {
+      return [{ val: state.interVal, expr, forcedInter: true }];
+    }
+    return []; // Locked at intersection!
+  }
+
+  const isLast = (nextPos === len - 1);
+  let cands = validNextSums(Z, target);
+  if (isLast) cands = cands.filter(c => c.val === target);
+  else cands = cands.filter(c => c.val < target);
+  return cands;
+}
+
+function g1ApplyMove(val, expr) {
+  if (state.ended) return;
+  const cfg = state.cfg;
+  const p = state.turn;
+  const Z = p === 1 ? state.hChain : state.vChain;
+  const target = p === 1 ? cfg.hTarget : cfg.vTarget;
+  const len = p === 1 ? cfg.hLen : cfg.vLen;
+  const interPos = p === 1 ? cfg.interC : cfg.interR;
+  const pos = Z.length;
+
+  Z.push(val);
+  let extra = "";
+  if (pos === interPos && state.interVal === null) {
+    state.interVal = val;
+    state.interOwner = p;
+    extra = " <strong>(✦ Kesişim kutusunu kilitledi!)</strong>";
+  }
+  state.logs.push(`<strong>${pName(p)}:</strong> ${val} (${expr})${extra}`);
+
+  // Check if current player reached target
+  const hLeft = len - Z.length;
+  if (val === target && hLeft === 0) {
+    state.ended = true;
+    renderGame1();
+    showBanner("ok", `🏆 <strong>${pName(p)} kazandı!</strong> Hedef ${target} sayısına tam zamanında ulaştı.`);
+    return;
+  }
+
+  // Check if current player self-pruned
+  const selfCheck = checkPrune(Z, hLeft, target);
+  if (selfCheck.pruned) {
+    state.ended = true;
+    const winner = p === 1 ? 2 : 1;
+    renderGame1();
+    showBanner("bad", `💥 <strong>${pName(p)} kendi kendini çıkmaza soktu!</strong> (${selfCheck.reason})<br>🏆 Kazanan: <strong>${pName(winner)}</strong>`);
+    return;
+  }
+
+  // Switch turn and check if opponent is locked
+  state.turn = p === 1 ? 2 : 1;
+  const oppMoves = g1ValidMoves(state.turn);
+  if (oppMoves.length === 0) {
+    state.ended = true;
+    renderGame1();
+    showBanner("ok", `🔒 <strong>KUTU KİLİDİ!</strong> ${pName(state.turn)} için geçerli hamle kalmadı (kesişim/hedef kilitlendi).<br>🏆 Kazanan: <strong>${pName(p)}</strong>`);
+    return;
+  }
+
+  renderGame1();
+  if (!state.ended && gameMode === "ai" && state.turn === 2) {
+    aiTimer = setTimeout(g1AiTurn, 520);
+  }
+}
+
+function g1AiTurn() {
+  const cfg = state.cfg;
+  const moves = g1ValidMoves(2);
+  if (moves.length === 0) return;
+
+  let best = moves[0];
+  let bestScore = -1e9;
+
+  for (const m of moves) {
+    const nextV = state.vChain.concat(m.val);
+    const hLeftV = cfg.vLen - nextV.length;
+    if (m.val === cfg.vTarget && hLeftV === 0) { best = m; break; }
+
+    const vPrune = checkPrune(nextV, hLeftV, cfg.vTarget);
+    if (vPrune.pruned) continue;
+    const vSol = findExactLenWitness(nextV, hLeftV, cfg.vTarget);
+    let score = vSol ? 100 : -500;
+    if (vPrune.P !== null) score += (vPrune.K - vPrune.P) * 4;
+
+    // If this move is on the intersection, check how hard it hits Player 1!
+    if (state.vChain.length === cfg.interR && state.interVal === null) {
+      const hZ = state.hChain;
+      if (hZ.length === cfg.interC) {
+        if (!isSumOf(hZ, m.val) || m.val <= hZ[hZ.length - 1]) {
+          score += 500; // Instant lock!
+        } else {
+          const oppPrune = checkPrune(hZ.concat(m.val), cfg.hLen - hZ.length - 1, cfg.hTarget);
+          if (oppPrune.pruned) score += 450;
+          else if (oppPrune.P !== null) score += (oppPrune.P - oppPrune.K) * 15;
+        }
+      } else {
+        // Player hasn't reached intersection yet: smaller/odd values often disrupt H
+        score += 10;
+      }
+    }
+    if (score > bestScore) { bestScore = score; best = m; }
+  }
+  g1ApplyMove(best.val, best.expr);
+}
+
+function renderGame1() {
+  const cfg = state.cfg;
+  document.getElementById("scoreArea").innerHTML = "";
+  setTurnBadge(state.turn, state.ended);
+
+  // Build grid
+  const rows = cfg.vLen;
+  const cols = cfg.hLen;
+  let html = `<div class="grid-wrap"><div class="board-grid" style="grid-template-columns:repeat(${cols}, 58px);">`;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const isH = (r === cfg.interR);
+      const isV = (c === cfg.interC);
+      if (!isH && !isV) {
+        html += `<div class="cell-empty"></div>`;
+        continue;
+      }
+      const isInter = isH && isV;
+      let val = "";
+      let cls = "cell";
+      let sub = "";
+      let top = isInter ? "✦" : "";
+
+      if (isInter) {
+        cls += " inter";
+        if (state.interVal !== null) {
+          val = state.interVal;
+          cls += state.interOwner === 1 ? " p1-owned" : " p2-owned";
+        }
+        if ((state.turn === 1 && state.hChain.length === c) || (state.turn === 2 && state.vChain.length === r)) {
+          if (!state.ended) cls += " playable";
+        }
+      } else if (isH) {
+        if (c === 0) { val = 1; cls += " start"; sub = "→"; }
+        else if (c < state.hChain.length) { val = state.hChain[c]; cls += " p1-owned"; }
+        else if (c === cols - 1) { val = cfg.hTarget; cls += " target"; sub = "Mavi"; }
+        if (!state.ended && state.turn === 1 && c === state.hChain.length) cls += " playable";
+      } else if (isV) {
+        if (r === 0) { val = 1; cls += " start"; sub = "↓"; }
+        else if (r < state.vChain.length) { val = state.vChain[r]; cls += " p2-owned"; }
+        else if (r === rows - 1) { val = cfg.vTarget; cls += " target"; sub = "Kırm."; }
+        if (!state.ended && state.turn === 2 && r === state.vChain.length) cls += " playable";
+      }
+      html += `<div class="${cls}">${top ? `<span class="cell-top">${top}</span>` : ""}${val}${sub ? `<span class="cell-sub">${sub}</span>` : ""}</div>`;
+    }
+  }
+  html += `</div></div>`;
+  document.getElementById("boardArea").innerHTML = html;
+
+  // Action chips
+  const act = document.getElementById("actionArea");
+  if (state.ended) {
+    act.innerHTML = `<button class="btn btn-p1" onclick="restartCurrentGame()">↺ Tekrar Oyna</button>`;
+  } else if (gameMode === "ai" && state.turn === 2) {
+    act.innerHTML = `<div style="font-weight:700; color:var(--p2);">🤖 Bilgisayar kesişim ve kutu kapasitesini hesaplıyor...</div>`;
+  } else {
+    const moves = g1ValidMoves(state.turn);
+    const tGoal = state.turn === 1 ? cfg.hTarget : cfg.vTarget;
+    act.innerHTML = `
+      <div style="font-size:0.86rem; font-weight:700; margin-bottom:4px;">
+        ${pName(state.turn)} — sıradaki kutuya yazacağın sayıyı seç:
+      </div>
+      <div class="chips">
+        ${moves.map(m => `<button class="chip ${m.val === tGoal ? "hit-goal" : ""}" onclick="g1ApplyMove(${m.val}, '${m.expr}')">${m.val}<small>${m.expr}${m.forcedInter ? " (✦)" : ""}</small></button>`).join("")}
+      </div>
+    `;
+  }
+
+  // Detective
+  const hChk = checkPrune(state.hChain, cfg.hLen - state.hChain.length, cfg.hTarget);
+  const vChk = checkPrune(state.vChain, cfg.vLen - state.vChain.length, cfg.vTarget);
+  document.getElementById("detectiveArea").innerHTML = `
+    <div class="det-card ${hChk.pruned ? "det-bad" : "det-ok"}">
+      <strong>Mavi Yatay (→ ${cfg.hTarget})</strong> · Kalan h = ${cfg.hLen - state.hChain.length}<br>
+      ${hChk.pruned ? `⛔ ${hChk.reason}` : `✅ P = ${hChk.P} ≤ K = ${hChk.K} (${hChk.kName})`}
+    </div>
+    <div class="det-card ${vChk.pruned ? "det-bad" : "det-ok"}">
+      <strong>Kırmızı Dikey (↓ ${cfg.vTarget})</strong> · Kalan h = ${cfg.vLen - state.vChain.length}<br>
+      ${vChk.pruned ? `⛔ ${vChk.reason}` : `✅ P = ${vChk.P} ≤ K = ${vChk.K} (${vChk.kName})`}
+    </div>
+  `;
+  renderLogs(state.logs);
+}
+
+// =========================================================
+// MODEL 2: ORTAK ZİNCİRDE ÇIKMAZ (NİM + KUTU İTİRAZI)
+// =========================================================
+function initGame2(cfg) {
+  state = {
+    cfg,
+    turn: 1,
+    ended: false,
+    chain: [1],
+    owners: [0], // 0=start, 1=p1, 2=p2
+    logs: [`🚨 Hedef ${cfg.target}, bütçe ${cfg.budget} kutu. Sırayla terim ekleyin; rakip çıkmaza sokarsa itiraz edin!`]
+  };
+  renderGame2();
+}
+
+function g2ApplyMove(val, expr) {
+  if (state.ended) return;
+  const p = state.turn;
+  const cfg = state.cfg;
+  state.chain.push(val);
+  state.owners.push(p);
+  state.logs.push(`<strong>${pName(p)}:</strong> ${val} (${expr})`);
+
+  if (val === cfg.target) {
+    state.ended = true;
+    renderGame2();
+    showBanner("ok", `🏆 <strong>${pName(p)} kazandı!</strong> Hedef ${cfg.target} sayısına ${state.chain.length - 1} hamlede ulaştı.`);
+    return;
+  }
+
+  const hLeft = cfg.budget - (state.chain.length - 1);
+  if (hLeft === 0) {
+    state.ended = true;
+    const winner = p === 1 ? 2 : 1;
+    renderGame2();
+    showBanner("bad", `⛔ <strong>Kutu bütçesi tükendi!</strong> ${pName(p)} hedefe ulaşamadı.<br>🏆 Kazanan: <strong>${pName(winner)}</strong>`);
+    return;
+  }
+
+  state.turn = p === 1 ? 2 : 1;
+  renderGame2();
+  if (!state.ended && gameMode === "ai" && state.turn === 2) {
+    aiTimer = setTimeout(g2AiTurn, 580);
+  }
+}
+
+function g2ObjectDeadEnd() {
+  if (state.ended || state.chain.length <= 1) return;
+  const cfg = state.cfg;
+  const p = state.turn;
+  const opp = p === 1 ? 2 : 1;
+  const hLeft = cfg.budget - (state.chain.length - 1);
+  const chk = checkPrune(state.chain, hLeft, cfg.target);
+  const witness = chk.pruned ? null : findWitness(state.chain, hLeft, cfg.target);
+
+  state.ended = true;
+  if (chk.pruned || !witness) {
+    const why = chk.pruned ? chk.reason : `Kalan ${hLeft} kutuda ${cfg.target} için geçerli hiçbir yol kalmadı.`;
+    state.logs.push(`🚨 <strong>${pName(p)} ÇIKMAZ İTİRAZI yaptı — DOĞRU!</strong> (${why})`);
+    renderGame2();
+    showBanner("ok", `🚨 <strong>İTİRAZ KABUL EDİLDİ!</strong><br>${why}<br>🏆 <strong>${pName(p)}</strong> rakibinin çıkmaz hamlesini yakalayıp kazandı!`);
+  } else {
+    state.logs.push(`❌ <strong>${pName(p)} yanlış itiraz etti!</strong> Örnek geçerli devam: ${witness.join(" → ")}`);
+    renderGame2();
+    showBanner("bad", `❌ <strong>YANLIŞ İTİRAZ!</strong> Hedefe hâlâ ulaşılabiliyor:<br>Örnek yol: <code>${witness.join(" → ")}</code><br>🏆 Kazanan: <strong>${pName(opp)}</strong>`);
+  }
+}
+
+function g2AiTurn() {
+  const cfg = state.cfg;
+  const hLeft = cfg.budget - (state.chain.length - 1);
+  const chk = checkPrune(state.chain, hLeft, cfg.target);
+  if (chk.pruned || !findWitness(state.chain, hLeft, cfg.target)) {
+    g2ObjectDeadEnd();
+    return;
+  }
+  const cands = validNextSums(state.chain, cfg.target);
+  // Instant win?
+  const winMove = cands.find(c => c.val === cfg.target);
+  if (winMove) { g2ApplyMove(winMove.val, winMove.expr); return; }
+
+  // Prefer moves that keep target reachable AND do NOT let opponent win in 1 step
+  let safe = [];
+  for (const c of cands) {
+    const nextZ = state.chain.concat(c.val);
+    if (!findWitness(nextZ, hLeft - 1, cfg.target)) continue;
+    const oppCanWin = validNextSums(nextZ, cfg.target).some(oc => oc.val === cfg.target);
+    safe.push({ c, oppCanWin });
+  }
+  const ideal = safe.filter(x => !x.oppCanWin);
+  const pool = ideal.length ? ideal : safe;
+  if (pool.length) {
+    const pick = pool[Math.floor(Math.random() * pool.length)].c;
+    g2ApplyMove(pick.val, pick.expr);
+  } else {
+    // Forced to make a move even if risky
+    g2ApplyMove(cands[cands.length - 1].val, cands[cands.length - 1].expr);
+  }
+}
+
+function renderGame2() {
+  const cfg = state.cfg;
+  document.getElementById("scoreArea").innerHTML = "";
+  setTurnBadge(state.turn, state.ended);
+
+  const totalBoxes = cfg.budget + 1;
+  let stripHtml = `<div class="strip">`;
+  for (let i = 0; i < totalBoxes; i++) {
+    if (i > 0) stripHtml += `<span class="strip-arrow">→</span>`;
+    let cls = "strip-box";
+    let content = "";
+    let sub = "";
+    if (i < state.chain.length) {
+      content = state.chain[i];
+      if (i === 0) { cls += " start"; sub = "Başl."; }
+      else { cls += state.owners[i] === 1 ? " p1-box" : " p2-box"; sub = state.owners[i] === 1 ? "Mavi" : "Kırm."; }
+    } else if (i === state.chain.length && !state.ended) {
+      cls += " next-slot";
+      content = "?";
+      sub = "Sıradaki";
+    } else if (i === totalBoxes - 1) {
+      cls += " goal-slot";
+      content = cfg.target;
+      sub = "Hedef";
+    }
+    stripHtml += `<div class="${cls}">${content}${sub ? `<span class="cell-sub">${sub}</span>` : ""}</div>`;
+  }
+  stripHtml += `</div>`;
+  document.getElementById("boardArea").innerHTML = stripHtml;
+
+  const hLeft = cfg.budget - (state.chain.length - 1);
+  const act = document.getElementById("actionArea");
+  if (state.ended) {
+    act.innerHTML = `<button class="btn btn-p1" onclick="restartCurrentGame()">↺ Tekrar Oyna</button>`;
+  } else if (gameMode === "ai" && state.turn === 2) {
+    act.innerHTML = `<div style="font-weight:700; color:var(--p2);">🤖 Bilgisayar zinciri analiz ediyor...</div>`;
+  } else {
+    const cands = validNextSums(state.chain, cfg.target);
+    act.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+        <span style="font-size:0.86rem; font-weight:700;">${pName(state.turn)} — terim ekle veya çıkmaz itirazı yap:</span>
+        ${state.chain.length > 1 ? `<button class="btn btn-danger" onclick="g2ObjectDeadEnd()">🚨 ÇIKMAZ İTİRAZI (P &gt; K)!</button>` : ""}
+      </div>
+      <div class="chips">
+        ${cands.map(c => `<button class="chip ${c.val === cfg.target ? "hit-goal" : ""}" onclick="g2ApplyMove(${c.val}, '${c.expr}')">${c.val}<small>${c.expr}</small></button>`).join("")}
+      </div>
+    `;
+  }
+
+  // In Game 2, detective gives live metrics WITHOUT spoiling the exact objection outcome unless game ended!
+  const chk = checkPrune(state.chain, hLeft, cfg.target);
+  const Pval = minPieces(state.chain, cfg.target);
+  document.getElementById("detectiveArea").innerHTML = state.ended
+    ? `<div class="det-card ${chk.pruned ? "det-bad" : "det-ok"}">
+         <strong>Son Durum Analizi (h = ${hLeft}):</strong><br>
+         ${chk.pruned ? `⛔ ${chk.reason}` : `✅ P = ${chk.P} ≤ K = ${chk.K} (${chk.kName})`}
+       </div>`
+    : `<div class="det-card det-info">
+         <strong>Kalan Kutu:</strong> h = ${hLeft} · <strong>Hedef:</strong> ${cfg.target}<br>
+         <strong>İpucu:</strong> Kutu kapasitesi sınırı <strong>K = ${chk.K}</strong> (${chk.kName}).<br>
+         <span style="color:var(--muted);">Parça sayısı P(Z, ${cfg.target}) = <strong>${Pval}</strong> olup olmadığını kendin kontrol et; eğer P &gt; K ise hemen <strong>Çıkmaz İtirazı</strong> yap!</span>
+       </div>`;
+  renderLogs(state.logs);
+}
+
+// =========================================================
+// MODEL 3: ZİNCİR KAPMACA (ÇOKLU IZGARA PUAN YARIŞI)
+// =========================================================
+function initGame3(cfg) {
+  const cells = {};
+  let maxR = 0, maxC = 0;
+  cfg.chains.forEach(ch => {
+    for (let i = 0; i < ch.len; i++) {
+      const r = ch.r0 + (ch.dir === "V" ? i : 0);
+      const c = ch.c0 + (ch.dir === "H" ? i : 0);
+      maxR = Math.max(maxR, r);
+      maxC = Math.max(maxC, c);
+      const key = `${r},${c}`;
+      if (!cells[key]) {
+        cells[key] = { r, c, key, val: null, owner: 0, isStart: false, isTarget: false, targetVal: null, refs: [] };
+      }
+      cells[key].refs.push({ ch, pos: i });
+      if (i === 0) { cells[key].isStart = true; cells[key].val = 1; }
+      if (i === ch.len - 1) { cells[key].isTarget = true; cells[key].targetVal = ch.target; }
+    }
+  });
+
+  state = {
+    cfg,
+    cells,
+    maxR,
+    maxC,
+    turn: 1,
+    scores: { 1: 0, 2: 0 },
+    selectedKey: null,
+    ended: false,
+    logs: [`🏆 ${cfg.name} başladı! Kutu: +10, ✦ Kesişim: +20, Hedef bitirme: +50, Çıkmaz cezası: -15.`]
+  };
+  renderGame3();
+}
+
+function g3ChainPrefix(ch) {
+  const Z = [];
+  for (let i = 0; i < ch.len; i++) {
+    const r = ch.r0 + (ch.dir === "V" ? i : 0);
+    const c = ch.c0 + (ch.dir === "H" ? i : 0);
+    const cell = state.cells[`${r},${c}`];
+    if (cell.val !== null) Z.push(cell.val);
+    else break;
+  }
+  return Z;
+}
+
+function g3PlayableKeys() {
+  const keys = [];
+  for (const key in state.cells) {
+    const cell = state.cells[key];
+    if (cell.val !== null) continue;
+    // Playable if for EVERY chain passing through it, pos === current prefix length
+    // OR for at least one chain it's the next cell and all other chains through it also have their predecessor filled
+    const readyAll = cell.refs.every(({ ch, pos }) => g3ChainPrefix(ch).length === pos);
+    if (readyAll) keys.push(key);
+  }
+  return keys;
+}
+
+function g3CandidatesForCell(key) {
+  const cell = state.cells[key];
+  let common = null;
+  for (const { ch, pos } of cell.refs) {
+    const Z = g3ChainPrefix(ch);
+    let cands = validNextSums(Z, ch.target);
+    if (pos === ch.len - 1) cands = cands.filter(x => x.val === ch.target);
+    else cands = cands.filter(x => x.val < ch.target);
+
+    if (common === null) {
+      common = cands;
+    } else {
+      const set = new Set(cands.map(x => x.val));
+      common = common.filter(x => set.has(x.val));
+    }
+  }
+  return common || [];
+}
+
+function g3SelectCell(key) {
+  if (state.ended) return;
+  if (gameMode === "ai" && state.turn === 2) return;
+  if (!g3PlayableKeys().includes(key)) return;
+  state.selectedKey = key;
+  renderGame3();
+}
+
+function g3ApplyMove(key, val, expr) {
+  if (state.ended) return;
+  const cell = state.cells[key];
+  const p = state.turn;
+
+  // Temporarily place and check Kutu Kapasitesi on every affected chain
+  cell.val = val;
+  let badReason = null;
+  for (const { ch } of cell.refs) {
+    const Z = g3ChainPrefix(ch);
+    const hLeft = ch.len - Z.length;
+    const chk = checkPrune(Z, hLeft, ch.target);
+    if (chk.pruned) {
+      badReason = `${ch.label}: ${chk.reason}`;
+      break;
+    }
+  }
+
+  if (badReason) {
+    cell.val = null;
+    state.scores[p] -= 15;
+    state.logs.push(`⛔ <strong>${pName(p)}</strong> (${cell.r},${cell.c}) kutusuna ${val} denedi → <strong>-15 puan!</strong> (${badReason})`);
+    state.selectedKey = null;
+    state.turn = p === 1 ? 2 : 1;
+    renderGame3();
+    if (!state.ended && gameMode === "ai" && state.turn === 2) aiTimer = setTimeout(g3AiTurn, 520);
+    return;
+  }
+
+  // Valid non-pruned move!
+  cell.owner = p;
+  let pts = cell.refs.length > 1 ? 20 : 10;
+  let bonusTxt = cell.refs.length > 1 ? " (✦ Kesişim +20)" : " (+10)";
+  if (cell.isTarget) {
+    pts += 50;
+    bonusTxt += " 🎯 HEDEF TAMAMLANDI (+50)!";
+  }
+  state.scores[p] += pts;
+  state.logs.push(`<strong>${pName(p)}:</strong> (${cell.r},${cell.c}) = <strong>${val}</strong> (${expr})${bonusTxt}`);
+  state.selectedKey = null;
+
+  // Check if all chains are done or no legal non-pruned moves remain
+  const playable = g3PlayableKeys();
+  let anyLegal = false;
+  for (const k of playable) {
+    if (g3CandidatesForCell(k).length > 0) { anyLegal = true; break; }
+  }
+  if (!anyLegal) {
+    state.ended = true;
+    renderGame3();
+    const s1 = state.scores[1], s2 = state.scores[2];
+    const msg = s1 > s2 ? `🏆 Kazanan: <strong>${pName(1)}</strong> (${s1} - ${s2})`
+      : s2 > s1 ? `🏆 Kazanan: <strong>${pName(2)}</strong> (${s2} - ${s1})`
+      : `🤝 Berabere! (${s1} - ${s2})`;
+    showBanner("ok", `Oyun tamamlandı! ${msg}`);
+    return;
+  }
+
+  state.turn = p === 1 ? 2 : 1;
+  renderGame3();
+  if (!state.ended && gameMode === "ai" && state.turn === 2) {
+    aiTimer = setTimeout(g3AiTurn, 520);
+  }
+}
+
+function g3AiTurn() {
+  const playable = g3PlayableKeys();
+  let best = null;
+  let bestScore = -1e9;
+
+  for (const key of playable) {
+    const cell = state.cells[key];
+    const cands = g3CandidatesForCell(key);
+    for (const c of cands) {
+      cell.val = c.val;
+      let ok = true;
+      let exactOk = true;
+      for (const { ch } of cell.refs) {
+        const Z = g3ChainPrefix(ch);
+        const hLeft = ch.len - Z.length;
+        if (checkPrune(Z, hLeft, ch.target).pruned) { ok = false; break; }
+        if (!findExactLenWitness(Z, hLeft, ch.target)) exactOk = false;
+      }
+      cell.val = null;
+      if (!ok) continue;
+
+      let sc = (cell.isTarget ? 100 : 0) + (cell.refs.length > 1 ? 30 : 10) + (exactOk ? 40 : -20);
+      if (sc > bestScore) { bestScore = sc; best = { key, val: c.val, expr: c.expr }; }
+    }
+  }
+
+  if (best) {
+    g3ApplyMove(best.key, best.val, best.expr);
+  } else {
+    state.ended = true;
+    renderGame3();
+    showBanner("info", "Tahtada çıkmaza düşmeden yapılabilecek hamle kalmadı!");
+  }
+}
+
+function renderGame3() {
+  setTurnBadge(state.turn, state.ended);
+  document.getElementById("scoreArea").innerHTML = `
+    <div class="score-row">
+      <div class="score-box score-p1">${pName(1)}<div style="font-size:1.35rem;">${state.scores[1]}</div></div>
+      <div class="score-box score-p2">${pName(2)}<div style="font-size:1.35rem;">${state.scores[2]}</div></div>
+    </div>
+  `;
+
+  const playable = new Set(g3PlayableKeys());
+  let html = `<div class="grid-wrap"><div class="board-grid" style="grid-template-columns:repeat(${state.maxC + 1}, 58px);">`;
+  for (let r = 0; r <= state.maxR; r++) {
+    for (let c = 0; c <= state.maxC; c++) {
+      const key = `${r},${c}`;
+      const cell = state.cells[key];
+      if (!cell) { html += `<div class="cell-empty"></div>`; continue; }
+      let cls = "cell";
+      if (cell.isStart) cls += " start";
+      else if (cell.owner === 1) cls += " p1-owned";
+      else if (cell.owner === 2) cls += " p2-owned";
+      else if (cell.isTarget) cls += " target";
+      else if (cell.refs.length > 1) cls += " inter";
+
+      const isPlayable = !state.ended && playable.has(key);
+      if (isPlayable) cls += " playable";
+      if (state.selectedKey === key) cls += " selected";
+
+      const disp = cell.val !== null ? cell.val : (cell.isTarget ? `🎯${cell.targetVal}` : "");
+      const top = cell.refs.length > 1 ? "✦" : "";
+      const sub = cell.isStart ? (cell.refs[0].ch.dir === "H" ? "→" : "↓") : (cell.isTarget && cell.val === null ? "+50" : "");
+      html += `<div class="${cls}" ${isPlayable ? `onclick="g3SelectCell('${key}')"` : ""}>${top ? `<span class="cell-top">${top}</span>` : ""}${disp}${sub ? `<span class="cell-sub">${sub}</span>` : ""}</div>`;
+    }
+  }
+  html += `</div></div>`;
+  document.getElementById("boardArea").innerHTML = html;
+
+  const act = document.getElementById("actionArea");
+  if (state.ended) {
+    act.innerHTML = `<button class="btn btn-p1" onclick="restartCurrentGame()">↺ Tekrar Oyna</button>`;
+  } else if (gameMode === "ai" && state.turn === 2) {
+    act.innerHTML = `<div style="font-weight:700; color:var(--p2);">🤖 Bilgisayar en yüksek puanlı güvenli kutuyu seçiyor...</div>`;
+  } else if (!state.selectedKey) {
+    act.innerHTML = `<div style="font-size:0.86rem; font-weight:700; color:var(--muted);">👆 Kesikli çerçeveli açık kutulardan birine tıkla.</div>`;
+  } else {
+    const cands = g3CandidatesForCell(state.selectedKey);
+    const cell = state.cells[state.selectedKey];
+    act.innerHTML = `
+      <div style="font-size:0.86rem; font-weight:700; margin-bottom:4px;">
+        Seçili kutu (${cell.r},${cell.c}) ${cell.refs.length > 1 ? "✦ Kesişim (+20)" : ""} — sayı seç:
+      </div>
+      <div class="chips">
+        ${cands.length
+          ? cands.map(c => `<button class="chip ${cell.isTarget ? "hit-goal" : ""}" onclick="g3ApplyMove('${state.selectedKey}', ${c.val}, '${c.expr}')">${c.val}<small>${c.expr}</small></button>`).join("")
+          : `<span style="color:var(--bad); font-weight:700;">Bu kutu için ortak geçerli aday kalmadı!</span>`}
+      </div>
+    `;
+  }
+
+  // Detective per chain
+  document.getElementById("detectiveArea").innerHTML = state.cfg.chains.map(ch => {
+    const Z = g3ChainPrefix(ch);
+    const hLeft = ch.len - Z.length;
+    const chk = checkPrune(Z, hLeft, ch.target);
+    return `<div class="det-card ${chk.pruned ? "det-bad" : "det-ok"}">
+      <strong>${ch.label}</strong> · Kalan h = ${hLeft}<br>
+      ${hLeft === 0 ? "✅ Tamamlandı!" : chk.pruned ? `⛔ ${chk.reason}` : `✅ P = ${chk.P} ≤ K = ${chk.K} (${chk.kName})`}
+    </div>`;
+  }).join("");
+  renderLogs(state.logs);
+}
+</script>
+</body>
+</html>
