@@ -26,11 +26,7 @@
     syncExpanded();
   }
 
-  function getTitleForInput(input) {
-    const aria = (input.getAttribute("aria-label") || "").trim();
-    if (aria) return "Matematik Klavyesi · " + aria;
-    const ph = (input.getAttribute("placeholder") || "").trim();
-    if (ph && ph.length > 2) return "Matematik Klavyesi · " + ph;
+  function getTitleForInput() {
     return "Matematik Klavyesi";
   }
 
