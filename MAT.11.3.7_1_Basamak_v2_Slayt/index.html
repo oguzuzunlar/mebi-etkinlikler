@@ -270,6 +270,7 @@
 
     .q-stem { font-size: 0.96rem; color: var(--text); display: flex; flex-direction: column; gap: 8px; }
     .q-stem strong { color: var(--text); }
+    .math-nowrap { white-space: nowrap; }
 
     .figure-box {
       background: var(--surface);
@@ -416,6 +417,32 @@
     /* Radio Options */
     .mcq-list { display: flex; flex-direction: column; gap: 8px; }
     .mcq-grid-inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .mcq-grid-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .mcq-table-head {
+      display: grid;
+      grid-template-columns: 56px 1fr 1fr;
+      gap: 10px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-align: center;
+      border: 1px solid var(--border-strong);
+      margin-bottom: 6px;
+    }
+    .mcq-table-cols {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: center;
+      align-items: center;
+    }
+    @media (max-width: 540px) {
+      .mcq-grid-2col { grid-template-columns: 1fr; }
+    }
     .mcq-opt {
       min-height: 44px;
       display: flex;
@@ -1059,8 +1086,14 @@
       const wrap = document.createElement("div");
 
       if (p.type === "mcq") {
+        if (p.tableHeaders && p.tableHeaders.length === 2) {
+          const thRow = document.createElement("div");
+          thRow.className = "mcq-table-head";
+          thRow.innerHTML = '<span></span><span>' + p.tableHeaders[0] + '</span><span>' + p.tableHeaders[1] + '</span>';
+          wrap.appendChild(thRow);
+        }
         const list = document.createElement("div");
-        list.className = p.inlineGrid ? "mcq-grid-inline" : "mcq-list";
+        list.className = p.twoColGrid ? "mcq-grid-2col" : (p.inlineGrid ? "mcq-grid-inline" : "mcq-list");
         p.options.forEach((opt) => {
           const lbl = document.createElement("label");
           lbl.className = "mcq-opt";
@@ -1086,7 +1119,12 @@
           keyBadge.className = "opt-key";
           keyBadge.textContent = opt.key;
           const txt = document.createElement("span");
-          txt.innerHTML = opt.html;
+          if (opt.cols && opt.cols.length === 2) {
+            txt.className = "mcq-table-cols";
+            txt.innerHTML = '<span>' + opt.cols[0] + '</span><span>' + opt.cols[1] + '</span>';
+          } else {
+            txt.innerHTML = opt.html;
+          }
           lbl.append(inp, keyBadge, txt);
           list.appendChild(lbl);
         });
