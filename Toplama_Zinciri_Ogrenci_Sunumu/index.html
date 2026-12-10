@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Toplama Zinciri — Öğrenci Sunumu (Felsefe ve Algoritma)</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --slide: #ffffff;
+    --ink: #0f172a;
+    --muted: #475569;
+    --line: #e2e8f0;
+    --blue: #2563eb;
+    --blue-soft: #dbeafe;
+    --amber: #d97706;
+    --amber-soft: #fef3c7;
+    --purple: #7c3aed;
+    --purple-soft: #ede9fe;
+    --green: #15803d;
+    --green-soft: #dcfce7;
+    --red: #dc2626;
+    --red-soft: #fee2e2;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--ink);
+    overflow: hidden;
+  }
+
+  .deck-shell {
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 16px 24px 12px;
+  }
+
+  .stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  .slide {
+    display: none;
+    width: 100%;
+    max-width: 1180px;
+    height: 100%;
+    max-height: 720px;
+    background: var(--slide);
+    border-radius: 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    padding: 34px 44px;
+    overflow-y: auto;
+    position: relative;
+    flex-direction: column;
+    justify-content: space-between;
+    animation: fadeIn 0.22s ease-out;
+  }
+  .slide.active { display: flex; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Cover slide */
+  .slide.cover {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+    color: #fff;
+    justify-content: center;
+    gap: 22px;
+  }
+  .cover .kicker {
+    display: inline-block;
+    background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+    width: fit-content;
+  }
+  .cover h1 { margin: 0; font-size: 2.8rem; line-height: 1.12; letter-spacing: -0.5px; }
+  .cover p { margin: 0; font-size: 1.25rem; color: #dbeafe; max-width: 820px; line-height: 1.5; }
+  .cover-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 14px;
+  }
+  .cover-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .cover-card strong { display: block; font-size: 1.05rem; margin-bottom: 6px; color: #fde68a; }
+  .cover-card span { font-size: 0.92rem; color: #e2e8f0; line-height: 1.4; }
+
+  /* Standard slide header */
+  .s-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid var(--line);
+    padding-bottom: 12px;
+    margin-bottom: 18px;
+    gap: 12px;
+  }
+  .s-tag {
+    display: inline-block;
+    font-size: 0.78rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    margin-bottom: 6px;
+  }
+  .s-tag.amber { background: var(--amber-soft); color: #92400e; }
+  .s-tag.purple { background: var(--purple-soft); color: #5b21b6; }
+  .s-tag.green { background: var(--green-soft); color: #14532d; }
+  .s-head h2 { margin: 0; font-size: 1.75rem; line-height: 1.2; color: var(--ink); }
+  .s-num { font-size: 0.9rem; font-weight: 800; color: #94a3b8; white-space: nowrap; }
+
+  .s-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; align-items: stretch; }
+  .three-col { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 820px) {
+    .two-col, .three-col, .cover-cards { grid-template-columns: 1fr; }
+    .slide { padding: 20px; }
+  }
+
+  .card {
+    background: #f8fafc;
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 18px 20px;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 1.08rem; color: var(--ink); }
+  .card p, .card li { font-size: 1rem; color: #334155; line-height: 1.52; }
+  .card ul { margin: 6px 0 0 18px; padding: 0; }
+  .card.blue { background: #eff6ff; border-color: #93c5fd; }
+  .card.amber { background: #fffbeb; border-color: #fcd34d; }
+  .card.purple { background: #faf5ff; border-color: #c4b5fd; }
+  .card.green { background: #f0fdf4; border-color: #86efac; }
+  .card.red { background: #fef2f2; border-color: #fca5a5; }
+
+  .quote-bar {
+    background: #0f172a;
+    color: #fff;
+    border-radius: 12px;
+    padding: 14px 20px;
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.45;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .quote-bar span.ico { font-size: 1.5rem; }
+
+  .chain-pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+  .pill {
+    background: #0f172a;
+    color: #fff;
+    font-weight: 900;
+    font-size: 1.15rem;
+    padding: 6px 14px;
+    border-radius: 10px;
+  }
+  .pill.hl { background: var(--blue); }
+  .pill.ok { background: var(--green); }
+  .pill.bad { background: var(--red); }
+  .arr { font-weight: 900; color: #94a3b8; font-size: 1.1rem; }
+
+  /* Box tower visual */
+  .tower-row {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    gap: 12px;
+    padding: 14px 8px 6px;
+  }
+  .tower { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tower-boxes { display: flex; flex-direction: column; gap: 3px; align-items: center; }
+  .bx {
+    width: 46px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--blue);
+    border: 1.5px solid #1e3a8a;
+  }
+  .bx.amber { background: #f59e0b; border-color: #92400e; }
+  .bx.purple { background: #8b5cf6; border-color: #4c1d95; }
+  .bx.red { background: #ef4444; border-color: #991b1b; }
+  .bx.ghost { background: transparent; border: 1.5px dashed #ef4444; }
+  .tower-lbl { font-size: 0.88rem; font-weight: 800; color: var(--ink); margin-top: 4px; }
+  .tower-sub { font-size: 0.78rem; color: var(--muted); font-weight: 700; }
+
+  /* Flow diagram */
+  .flow-wrap { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: stretch; }
+  .flow-box {
+    border-radius: 14px;
+    padding: 16px;
+    border: 2px solid var(--line);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .flow-box h4 { margin: 0 0 8px; font-size: 1.02rem; }
+  .flow-box ul { margin: 0 0 0 18px; padding: 0; font-size: 0.92rem; line-height: 1.48; }
+
+  /* Interactive simulator on Slide 10 */
+  .sim-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .sbtn {
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    color: var(--ink);
+    padding: 8px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.12s;
+  }
+  .sbtn:hover { background: #f1f5f9; }
+  .sbtn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .sbtn.primary { background: var(--green); color: #fff; border-color: var(--green); }
+  .sbtn.primary:hover { background: #166534; }
+
+  .trace-list { display: flex; flex-direction: column; gap: 8px; }
+  .trace-step {
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    padding: 10px 14px;
+    font-size: 0.94rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #f8fafc;
+    opacity: 0.35;
+    transition: all 0.2s;
+  }
+  .trace-step.shown { opacity: 1; }
+  .trace-step.pass { background: var(--green-soft); border-color: #4ade80; color: #14532d; }
+  .trace-step.prune { background: var(--red-soft); border-color: #f87171; color: #7f1d1d; font-weight: 800; }
+  .trace-step.info { background: var(--blue-soft); border-color: #60a5fa; color: #1e3a8a; }
+  .badge {
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    white-space: nowrap;
+    background: rgba(255,255,255,0.85);
+  }
+
+  /* Summary table */
+  table.sum-tbl { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+  table.sum-tbl th, table.sum-tbl td { border: 1.5px solid var(--line); padding: 9px 12px; text-align: left; }
+  table.sum-tbl th { background: #0f172a; color: #fff; }
+  table.sum-tbl tr:nth-child(even) { background: #f8fafc; }
+
+  /* Bottom navigation bar */
+  .nav-bar {
+    max-width: 1180px;
+    width: 100%;
+    margin: 10px auto 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: #cbd5e1;
+    gap: 12px;
+  }
+  .nav-btns { display: flex; gap: 8px; align-items: center; }
+  .nbtn {
+    background: #1e293b;
+    color: #fff;
+    border: 1px solid #475569;
+    padding: 8px 16px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  .nbtn:hover { background: #334155; }
+  .nbtn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .prog-wrap { flex: 1; height: 7px; background: #1e293b; border-radius: 999px; overflow: hidden; }
+  .prog-fill { height: 100%; background: #38bdf8; transition: width 0.22s; }
+  .hint-keys { font-size: 0.8rem; color: #94a3b8; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div class="deck-shell">
+  <div class="stage">
+
+    <!-- SLAYT 1: KAPAK -->
+    <section class="slide cover active">
+      <span class="kicker">TÜBİTAK 2204-A · ÖĞRENCİ ÇALIŞMA SUNUMU</span>
+      <h1>Toplama Zincirlerinde Akıllı Dal Budama</h1>
+      <p>Karmaşık ispat ayrıntılarına boğulmadan: <strong>Hangi önerme neden var?</strong> ve <strong>Algoritmamız sırayla nasıl karar veriyor?</strong></p>
+      <div class="cover-cards">
+        <div class="cover-card">
+          <strong>1. Temel Fikir</strong>
+          <span>Eldeki sayılar = cüzdandaki madeni paralar. Hedefi en az kaç parçada ödersin?</span>
+        </div>
+        <div class="cover-card">
+          <strong>2. 5 Önermenin Felsefesi</strong>
+          <span>Her önerme, arama ağacındaki farklı bir çıkmaz sokağı önceden kapatmak için var.</span>
+        </div>
+        <div class="cover-card">
+          <strong>3. Canlı Algoritma İzleme</strong>
+          <span>51, 47, 63 ve 44 örnekleriyle iki aşamalı eleme sırasını tahtada canlı izleyeceğiz.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 2: PROBLEM NEDİR? -->
+    <section class="slide">
+      <div class="s-head">
+        <div>
+          <span class="s-tag">1. Başlangıç</span>
+          <h2>Toplama Zinciri Nedir ve Neden Zorlaşır?</h2>
+        </div>
+        <span class="s-num">2 / 11</span>
+      </div>
+      <div class="s-body">
+        <div class="two-col">
+          <div class="card blue">
+            <h3>Kural Çok Basit</h3>
+            <p><strong>1</strong> ile başlarsın. Her hamlede daha önce yazdığın <strong>iki sayıyı toplayıp</strong> (aynı sayıyı iki kez kullanabilirsin) yeni bir sayı üretirsin.</p>
+            <p style="margin-top:10px;"><strong>Örnek:</strong> 3¹⁵ hesaplamak için üsleri iki yoldan üretebiliriz:</p>
+            <div class="chain-pills">
+              <span class="pill">1</span><span class="arr">→</span><span class="pill">2</span><span class="arr">→</span><span class="pill">3</span><span class="arr">→</span><span class="pill">6</span><span class="arr">→</span><span class="pill">12</span><span class="arr">→</span><span class="pill ok">15</span>
+            </div>
+            <p style="font-size:0.9rem; color:#15803d; font-weight:700;">✓ 5 hamlede bitti! (Daha kısası yok)</p>
+            <div class="chain-pills">
+              <span class="pill">1</span><span class="arr">→</span><span class="pill">2</span><span class="arr">→</span><span class="pill">4</span><span class="arr">→</span><span class="pill">8</span><span class="arr">→</span><span class="pill">12</span><span class="arr">→</span><span class="pill">14</span><span class="arr">→</span><span class="pill bad">15</span>
+            </div>
+            <p style="font-size:0.9rem; color:#b91c1c; font-weight:700;">✗ 6 hamle sürdü (1 çarpma fazladan!)</p>
+          </div>
+          <div class="card amber">
+            <h3>Peki Zorluk Nerede?</h3>
+            <ul>
+              <li>Bir zincir bulmak kolaydır; ama <strong>"bundan daha kısası kesinlikle yok"</strong> demek zordur.</li>
+              <li>Her adımda yeni bir sürü toplam seçeneği çıkar — yollar <strong>ağaç gibi dallanıp patlar!</strong></li>
+              <li><strong>Çözümümüz (Dal Budama):</strong> Çıkmaz sokağa girip sonuna kadar yürümek yerine, <em>daha sokağın başındayken</em> "buradan hedefe kesinlikle varılmaz!" deyip o dalı kapatıyoruz.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="quote-bar">
+          <span class="ico">💡</span>
+          <span>Projemizin tek cümlelik amacı: Çıkmaz dalları herkesten önce yakalayan akıllı eleme kuralları kurmak!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 3: PARÇA SAYISI VE KUTU FİKRİ -->
+    <section class="slide">
+      <div class="s-head">
+        <div>
+          <span class="s-tag purple">2. Projenin Kalbi</span>
+          <h2>En Az Parayla Ödeme P(Z, n) ve Kutu Mantığı</h2>
+        </div>
+        <span class="s-num">3 / 11</span>
+      </div>
+      <div class="s-body">
+        <div class="two-col">
+          <div class="card purple">
+            <h3>🪙 Cüzdandaki Paralar: P(Z, n)</h3>
+            <p>Şu ana kadar ürettiğin kısmi zincir <strong>Z</strong>'yi cüzdanındaki madeni paralar gibi düşün:</p>
+            <p>Örneğin <strong>Z = (1, 2, 4, 8, 16)</strong> olsun.</p>
+            <ul>
+              <li><strong>24</strong> ödemek için: <code>16 + 8</code> → en az <strong>2 parça</strong> (P = 2)</li>
+              <li><strong>26</strong> ödemek için: <code>16 + 8 + 2</code> → en az <strong>3 parça</strong> (P = 3)</li>
+              <li><strong>91</strong> ödemek için: <code>16+16+16+16+16+8+2+1</code> → en az <strong>8 parça</strong> (P = 8)</li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <h3>📦 Kutu Kapasitesi: K</h3>
+            <p>Önünde yalnızca <strong>h</strong> tane hamle hakkın kaldı. Her hamlede elindeki iki sayıyı toplamak, iki kutu kulesini üst üste koymaktır!</p>
+            <div class="tower-row">
+              <div class="tower">
+                <div class="tower-boxes"><div class="bx"></div></div>
+                <div class="tower-lbl">h = 0</div><div class="tower-sub">1 kutu</div>
+              </div>
+              <div class="tower">
+                <div class="tower-boxes"><div class="bx"></div><div class="bx"></div></div>
+                <div class="tower-lbl">h = 1</div><div class="tower-sub">2 kutu</div>
+              </div>
+              <div class="tower">
+                <div class="tower-boxes"><div class="bx"></div><div class="bx"></div><div class="bx"></div><div class="bx"></div></div>
+                <div class="tower-lbl">h = 2</div><div class="tower-sub">4 kutu</div>
+              </div>
+              <div class="tower">
+                <div class="tower-boxes"><div class="bx"></div><div class="bx"></div><div class="bx"></div><div class="bx"></div><div class="bx"></div><div class="bx"></div><div class="bx"></div><div class="bx"></div></div>
+                <div class="tower-lbl">h = 3</div><div class="tower-sub">8 kutu</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="quote-bar">
+          <span class="ico">📦</span>
+          <span>Altın Kural: Hedefi ödemek için gereken parça sayısı P, kalan kutu kapasitesi K'den büyükse (P &gt; K), parçalar kutulara sığmaz → DALI KAPAT!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 4: ÖNERME 1 -->
+    <section class="slide">
+      <div class="s-head">
+        <div>
+          <span class="s-tag">Önerme 1 · Genel Kutu Kuralı</span>
+          <h2>Neden İspatlandı? — "h Hamlede En Fazla 2ʰ Kutu Açılır"</h2>
+        </div>
+        <span class="s-num">4 / 11</span>
+      </div>
+      <div class="s-body">
+        <div class="two-col">
+          <div class="card">
+            <h3>🎯 Felsefesi</h3>
+            <p>Başlangıçta elindeki her sayı <strong>tek başına 1 kutudur</strong> (Z'nin bir parçası).</p>
+            <p>1. hamlede iki sayıyı topladığında yeni sayı en fazla <strong>1 + 1 = 2</strong> parçadan oluşur.</p>
+            <p>2. hamlede en fazla <strong>2 + 2 = 4</strong>, 3. hamlede en fazla <strong>4 + 4 = 8</strong> parçadan oluşur.</p>
+            <p>Yani kalan <strong>h</strong> hamlede üretebileceğin hedef için <strong>P(Z, n) ≤ 2ʰ</strong> olmak zorundadır!</p>
+          </div>
+          <div class="card red">
+            <h3>🔍 Somut Örnek (Klasik Kuralın Kaçırdığı!)</h3>
+            <p><strong>Zincir:</strong> Z = (1, 2, 4, 8, 16) &nbsp;·&nbsp; <strong>Kalan:</strong> h = 1 &nbsp;·&nbsp; <strong>Hedef:</strong> n = 26</p>
+            <ul>
+              <li><strong>Eski (klasik menzil) kuralı:</strong> En büyük sayı 16, 1 hamlede en fazla <code>16 · 2 = 32</code> olur. <code>26 ≤ 32</code> dedi ve <strong>dalı açık bıraktı!</strong></li>
+              <li><strong>Önerme 1 (Kutu Kuralı):</strong> 1 hamlede en fazla <strong>2 kutu</strong> açılır. Ama <code>26 = 16 + 8 + 2</code> → <strong>3 parça gerekir!</strong></li>
+              <li><strong>Karar:</strong> 3 parça 2 kutuya sığmaz (<code>3 &gt; 2</code>) → <strong>ANINDA BUDANDI!</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="quote-bar">
+          <span class="ico">✅</span>
+          <span>Önerme 1'in görevi: Projenin ana motorunu kurmak — "Parça sayısı kutu sayısını geçiyorsa boşa arama!"</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 5: ÖNERME 2 -->
+    <section class="slide">
+      <div class="s-head">
+        <div>
+          <span class="s-tag green">Önerme 2 · Güvenlik ve Kapsama</span>
+          <h2>Neden İspatlandı? — "Yeni Kural Eskisini Tamamen Yutar"</h2>
+        </div>
+        <span class="s-num">5 / 11</span>
+      </div>
+      <div class="s-body">
+        <div class="two-col">
+          <div class="card green">
+            <h3>🎯 Felsefesi</h3>
+            <p>Biri bize haklı olarak şunu sorabilir: <em>"Tamam, kutu kuralınız 26'yı yakaladı; peki ya klasik menzilin elediği bir sayıyı kutu kuralı kaçırırsa?"</em></p>
+            <p style="margin-top:10px;"><strong>Önerme 2 buna kesin cevap verir:</strong></p>
+            <p>Elinde <strong>2ʰ</strong> tane kutu var. Her bir kutunun içine elindeki <strong>en büyük para olan B₁</strong>'i koysan bile toplam değer en fazla <strong>B₁ · 2ʰ</strong> olur!</p>
+          </div>
+          <div class="card amber">
+            <h3>⚖️ Tek Bakışta Kıyas</h3>
+            <ul>
+              <li>Hedef <code>n &gt; B₁ · 2ʰ</code> ise, her kutuya en büyük parayı koysan bile hedefe yetişemezsin → yani <strong>P(Z, n) kesinlikle 2ʰ'den büyüktür!</strong></li>
+              <li>Sonuç: Klasik menzilin elediği <strong>her hedefi</strong> kutu kuralı zaten eler; üstüne <code>26</code> gibi klasik menzilin kaçırdığı hedefleri de yakalar!</li>
+              <li>Yani Önerme 1, klasik kuraldan <strong>kesin olarak daha güçlüdür.</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="quote-bar">
+          <span class="ico">🛡️</span>
+          <span>Önerme 2'nin görevi: "Yeni kuralımız eski kuraldan geride kalmaz, onu tamamen kapsar ve üstüne ekler!" garantisini vermek.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 6: ÖNERME 3 -->
+    <section class="slide">
+      <div class="s-head">
+        <div>
+          <span class="s-tag amber">Önerme 3 · Tek Hedef Tuzağı</span>
+          <h2>Neden İspatlandı? — "Tek Sayı Son Hamlede Katlanarak Üretilemez!"</h2>
+        </div>
+        <span class="s-num">6 / 11</span>
+      </div>
+      <div class="s-body">
+        <div class="two-col">
+          <div class="card amber">
+            <h3>🎯 Felsefesi (Çok Şık Bir Gerçek!)</h3>
+            <p>Hedefin <strong>tek sayı</strong> (ör. 47, 51, 91) ise, son hamlede aynı sayıyı ikiyle toplayamazsın! Çünkü <code>x + x = 2x</code> her zaman <strong>çifttir</strong>.</p>
+            <p>O hâlde son hamle mecburen <strong>farklı iki sayıdan</strong> gelmek zorundadır:</p>
+            <ul>
+              <li>Biri en geç bir önceki adımdan (en fazla <code>2ʰ⁻¹</code> kutu),</li>
+              <li>Diğeri en geç <strong>iki önceki</strong> adımdan (en fazla <code>2ʰ⁻²</code> kutu)!</li>
+              <li>Toplam kapasite: <code>2ʰ⁻¹ + 2ʰ⁻² = <strong>3 · 2ʰ⁻²</strong></code> (ör. h=3 iken <strong>8 değil 6 kutu!</strong>)</li>
+            </ul>
+          </div>
+          <div class="card red">
+            <h3>🔍 İki Büyük Kazanç Birden!</h3>
+            <p><strong>Örnek:</strong> Z = (1, 2, 3, 5, 8), h = 3 (B₁ = 8)</p>
+            <ul>
+              <li><strong>1. Kazanç (Hızlı Sayısal Sınır):</strong> 6 kutunun hepsi 8 olsa bile en fazla <code>6 · 8 = 48</code> olur! Hedef <strong>51</strong> ise parça sayısına bile bakmadan <code>51 &gt; 48</code> diyerek anında elenir!</li>
+              <li><strong>2. Kazanç (Sıkı Kutu Sınırı):</strong> Hedef <strong>47</strong> ise <code>47 ≤ 48</code> (geçer), ama <code>47 = 8+8+8+8+8+5+2</code> → <strong>P = 7 &gt; 6 kutu</strong> diyerek elenir!</li>
+            </ul>
+          </div>
+        </div>
+        <div class="quote-bar">
+          <span class="ico">⚡</span>
+          <span>Önerme 3'ün görevi: Tek hedeflerde kutu kapasitesinin dörtte birini çöpe atmak (8 → 6 kutu) ve hem sayısal hem kutu budaması sağlamak!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 7: ÖNERME 4 -->
+    <section class="slide">
+      <div class="s-head">
+        <div>
+          <span class="s-tag purple">Önerme 4 · Fibonacci Sınırı</span>
+          <h2>Neden İspatlandı? — "Katlama Yasaklanınca Kutu Sayısı Fibonacci Olur!"</h2>
+        </div>
+        <span class="s-num">7 / 11</span>
+      </div>
+      <div class="s-body">
+        <div class="two-col">
+          <div class="card purple">
+            <h3>🎯 Felsefesi</h3>
+            <p>Bazen elindeki en büyük sayı <strong>B₁</strong> hedefe o kadar yaklaşır ki, onu ikiye katlasan hedefi aşarsın (<code>2 · B₁ &gt; n</code>). Yani artık <strong>katlama yapmak yasak!</strong></p>
+            <p>Eğer önceki terimlerin de küçükse (<code>2 · B₂ ≤ B₁</code>), kalan hiçbir hamlede ikiye katlama yapılamaz. Her yeni sayı en fazla <em>bir önceki + iki önceki</em> kutu kadar büyür:</p>
+            <div class="chain-pills">
+              <span class="pill">1</span><span class="arr">→</span><span class="pill">2</span><span class="arr">→</span><span class="pill">3</span><span class="arr">→</span><span class="pill hl">5</span><span class="arr">→</span><span class="pill">8</span>
+            </div>
+            <p style="font-size:0.9rem; font-weight:700; color:#5b21b6;">İşte meşhur Fibonacci dizisi: K = Fₕ₊₂!</p>
+          </div>
+          <div class="card red">
+            <h3>🔍 Somut Örnek (Önerme 1 ve 3'ün Kaçırdığı!)</h3>
+            <p><strong>Zincir:</strong> Z = (1, 2, 4, 8, 16, 32) &nbsp;·&nbsp; <strong>h = 3</strong> &nbsp;·&nbsp; <strong>Hedef:</strong> n = 63</p>
+            <ul>
+              <li><code>2 · 32 = 64 &gt; 63</code> → Artık 32'yi katlayamazsın!</li>
+              <li><strong>Önerme 1:</strong> 8 kutu var, 63 için 6 parça (<code>32+16+8+4+2+1</code>) yeter dedi.</li>
+              <li><strong>Önerme 3 (Tek):</strong> 6 kutu var, <code>6 ≤ 6</code> yeter dedi.</li>
+              <li><strong>Önerme 4 (Fibonacci):</strong> Katlama yasak! Kapasite sadece <strong>F₅ = 5 kutu</strong>! <code>6 &gt; 5</code> → <strong>BUDANDI!</strong></li>
+            </ul>
+          </div>
+        </div>
+        <div class="quote-bar">
+          <span class="ico">🌀</span>
+          <span>Önerme 4'ün görevi: Hedefe yaklaşıp katlamanın bittiği anlarda kutu sınırını 8 → 6 → 5 (Fibonacci) seviyesine kadar daraltmak!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 8: ÖNERME 5 VE SONUÇ 1 -->
+    <section class="slide">
+      <div class="s-head">
+        <div>
+          <span class="s-tag green">Önerme 5 &amp; Sonuç 1 · Hızlı Hesap ve Sonsuz Aile</span>
+          <h2>Neden İspatlandı? — "Kısa Yol ve Sonsuz Örnek Garantisi"</h2>
+        </div>
+        <span class="s-num">8 / 11</span>
+      </div>
+      <div class="s-body">
+        <div class="two-col">
+          <div class="card green">
+            <h3>⚡ Kısa Yol (Önerme 5 + Sonuç 1)</h3>
+            <p>Jüri sorabilir: <em>"Her seferinde P(Z, n) bulmak uzun sürmez mi?"</em></p>
+            <p>Ardışık 2 kuvvetlerinden oluşan zincirlerde (<code>1, 2, 4, 8, 16</code>) uzun tablo yapmaya hiç gerek yok!</p>
+            <ul>
+              <li>Hedefi en büyük terime (16'ya) böl: <strong>91 = 5 · 16 + 11</strong>.</li>
+              <li>Kalan 11'i 2'nin kuvvetleriyle yaz: <code>11 = 8 + 2 + 1</code> (3 parça).</li>
+              <li>Toplam: <strong>P = 5 + 3 = 8 parça!</strong> (1 saniyede kesin cevap!)</li>
+            </ul>
+          </div>
+          <div class="card blue">
+            <h3>♾️ Sonsuz Eleme Ailesi</h3>
+            <p>Jüri sorabilir: <em>"Bu kural sadece 26, 47, 91 gibi birkaç tesadüfi sayıda mı işe yarıyor?"</em></p>
+            <p><strong>Hayır!</strong> Önerme 5 sayesinde, hangi <code>k</code> ve <code>h</code>'yi seçerseniz seçin klasik menzilden geçip kutu kuralıyla elenen <strong>sonsuz tane</strong> hedef sayı üretebildiğimizi kanıtladık!</p>
+            <p style="font-weight:700; color:#1e3a8a;">Örn: 26, 58, 122, 250, … sonsuza kadar gider!</p>
+          </div>
+        </div>
+        <div class="quote-bar">
+          <span class="ico">🚀</span>
+          <span>Önerme 5 ve Sonuç 1'in görevi: 2 kuvvetlerinde P(Z, n)'yi anında hesaplamak ve kuralın tesadüfi değil sonsuz bir ailede çalıştığını kanıtlamak!</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 9: ALGORİTMANIN SIRALI ÇALIŞMASI -->
+    <section class="slide">
+      <div class="s-head">
+        <div>
+          <span class="s-tag">Algoritmanın Mimarisi</span>
+          <h2>Algoritma Sırayla Nasıl Çalışır? (İki Aşamalı Filtre)</h2>
+        </div>
+        <span class="s-num">9 / 11</span>
+      </div>
+      <div class="s-body">
+        <div class="card" style="padding:12px 18px; background:#eff6ff; border-color:#93c5fd;">
+          <strong>Dış Döngü — EN KISA ZİNCİR(n):</strong> En küçük olası hamle bütçesiyle başla (<code>2ᵇ ≥ n</code>). <code>ARA([1], b, n)</code> çözüm bulursa dur (kesin en kısadır!); bulamazsa bütçeyi <code>b ← b + 1</code> artırıp tekrar dene.
+        </div>
+        <div class="flow-wrap">
+          <div class="flow-box" style="background:#fffbeb; border-color:#f59e0b;">
+            <div>
+              <h4 style="color:#92400e;">⚡ 1. AŞAMA: Hızlı Sayısal Sınırlar</h4>
+              <ul>
+                <li><strong>B₁ = n</strong> ise çözümü ver!</li>
+                <li><strong>Klasik menzil:</strong> <code>n &gt; B₁ · 2ʰ</code> → Kapat!</li>
+                <li><strong>İki terim:</strong> <code>n &gt; (B₁+B₂)·2ʰ⁻¹</code> → Kapat!</li>
+                <li><strong>Tek hedef sayısal:</strong> <code>n &gt; 3·2ʰ⁻²·B₁</code> → Kapat!</li>
+              </ul>
+            </div>
+            <div style="font-size:0.82rem; font-weight:800; color:#92400e; margin-top:10px;">Neden önde? Sadece çarpma yapar, çok hızlıdır!</div>
+          </div>
+
+          <div class="flow-box" style="background:#faf5ff; border-color:#8b5cf6;">
+            <div>
+              <h4 style="color:#5b21b6;">📦 2. AŞAMA: Kutu Kapasitesi</h4>
+              <ul>
+                <li>Sadece 1. aşamadan kaçanlara bakar!</li>
+                <li>Kutu sınırı <strong>K</strong> seçilir: <code>min(2ʰ, Tek, Fibonacci)</code>.</li>
+                <li>En az parça sayısı <strong>P(Z, n)</strong> hesaplanır.</li>
+                <li><strong>P &gt; K</strong> ise → <strong>Dalı Kapat!</strong></li>
+              </ul>
+            </div>
+            <div style="font-size:0.82rem; font-weight:800; color:#5b21b6; margin-top:10px;">Neden 2. sırada? İnce tuzakları (47, 63, 91) yakalar!</div>
+          </div>
+
+          <div class="flow-box" style="background:#f0fdf4; border-color:#22c55e;">
+            <div>
+              <h4 style="color:#14532d;">🌿 3. ADIM: Dallanma</h4>
+              <ul>
+                <li>İki filtreden de geçtiyse dal umutludur.</li>
+                <li><code>B₁</code>'den büyük, <code>n</code>'yi aşmayan geçerli toplam adaylarını (<code>x + y</code>) üret.</li>
+                <li>Her aday için kalan hamleyi <code>h - 1</code> yapıp <code>ARA</code>'yı tekrar çağır!</li>
+              </ul>
+            </div>
+            <div style="font-size:0.82rem; font-weight:800; color:#14532d; margin-top:10px;">Bütün adaylar kapanırsa geri dön!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLAYT 10: CANLI İNTERAKTİF İZ SÜRME -->
+    <section class="slide">
+      <div class="s-head">
+        <div>
+          <span class="s-tag amber">Canlı Tahta Gösterimi</span>
+          <h2>Algoritmayı Adım Adım Canlı İzleyelim!</h2>
+        </div>
+        <span class="s-num">10 / 11</span>
+      </div>
+      <div class="s-body" style="justify-content:flex-start;">
+        <div class="sim-bar" id="simScenarios"></div>
+        <div class="sim-bar" style="justify-content:space-between; align-items:center;">
+          <div id="simHeader" style="font-weight:800; font-size:1rem; color:var(--ink);"></div>
+          <div style="display:flex; gap:8px;">
+            <button class="sbtn primary" id="nextStepBtn" onclick="nextSimStep()">Sonraki Adım →</button>
+            <button class="sbtn" onclick="resetSim()">↺ Başa Al</button>
+          </div>
+        </div>
+        <div class="trace-list" id="traceList"></div>
+      </div>
+    </section>
+
+    <!-- SLAYT 11: ÖZET HARİTA -->
+    <section class="slide">
+      <div class="s-head">
+        <div>
+          <span class="s-tag green">Özet ve Kapanış</span>
+          <h2>Tek Bakışta Tüm Önermeler ve Uygulamamız</h2>
+        </div>
+        <span class="s-num">11 / 11</span>
+      </div>
+      <div class="s-body">
+        <table class="sum-tbl">
+          <thead>
+            <tr>
+              <th style="width:18%;">Önerme</th>
+              <th style="width:52%;">Tek Cümlelik Felsefesi ("Neden Var?")</th>
+              <th style="width:30%;">Yakaladığı Somut Örnek</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Önerme 1</strong></td><td>h hamlede en fazla 2ʰ kutu açılır; P &gt; 2ʰ ise dal kapanır.</td><td>Z=(1,2,4,8,16), h=1 → <strong>n = 26</strong> (3 &gt; 2)</td></tr>
+            <tr><td><strong>Önerme 2</strong></td><td>Yeni kutu kuralımız klasik menzil kuralını tamamen kapsar.</td><td>Her klasik eleme zaten P &gt; 2ʰ verir</td></tr>
+            <tr><td><strong>Önerme 3</strong></td><td>Tek hedef son hamlede katlanamaz → hem 3·2ʰ⁻²·B₁ hem 3·2ʰ⁻² kutu!</td><td>Z=(1,2,3,5,8), h=3 → <strong>51</strong> (1. Aş.) ve <strong>47</strong> (2. Aş.)</td></tr>
+            <tr><td><strong>Önerme 4</strong></td><td>Katlama yasaklanınca (2·B₁ &gt; n) kutu sayısı Fibonacci'ye düşer.</td><td>Z=(1,2,4,8,16,32), h=3 → <strong>n = 63</strong> (6 &gt; 5)</td></tr>
+            <tr><td><strong>Önerme 5 &amp; Sonuç 1</strong></td><td>2 kuvvetlerinde P anında hesaplanır; sonsuz eleme ailesi üretilir.</td><td>Z=(1,2,4,8,16), h=3 → <strong>n = 91</strong> (5+3=8 &gt; 6)</td></tr>
+          </tbody>
+        </table>
+        <div class="quote-bar">
+          <span class="ico">📊</span>
+          <span>Sıra sizde: Makrosuz Excel Budama Aracını açıp kendi zincir ve hedeflerinizi deneyerek hangi aşamanın devreye girdiğini keşfedebilirsiniz!</span>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="nav-bar">
+    <div class="nav-btns">
+      <button class="nbtn" id="prevBtn" onclick="go(-1)">← Önceki</button>
+      <button class="nbtn" id="nextBtn" onclick="go(1)">Sonraki →</button>
+      <button class="nbtn" onclick="toggleFull()">⛶ Tam Ekran (F)</button>
+    </div>
+    <div class="prog-wrap"><div class="prog-fill" id="progFill"></div></div>
+    <div class="hint-keys" id="slideCounter">Slayt 1 / 11 · Klavye: ← → Boşluk</div>
+  </div>
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll(".slide"));
+let cur = 0;
+
+function showSlide(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, idx) => s.classList.toggle("active", idx === cur));
+  document.getElementById("prevBtn").disabled = (cur === 0);
+  document.getElementById("nextBtn").disabled = (cur === slides.length - 1);
+  document.getElementById("progFill").style.width = `${((cur + 1) / slides.length) * 100}%`;
+  document.getElementById("slideCounter").textContent = `Slayt ${cur + 1} / ${slides.length} · Klavye: ← → Boşluk`;
+}
+function go(delta) { showSlide(cur + delta); }
+
+function toggleFull() {
+  if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+  else document.exitFullscreen().catch(() => {});
+}
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); go(1); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); go(-1); }
+  else if (e.key === "f" || e.key === "F") { toggleFull(); }
+});
+
+// ===== SLAYT 10: CANLI ALGORİTMA İZ SÜRME =====
+const SIMS = [
+  {
+    id: 0,
+    btn: "Senaryo A · n = 51 (1. Aşama)",
+    header: "Z = (1, 2, 3, 5, 8) · h = 3 · Hedef n = 51 (Tek)",
+    steps: [
+      { txt: "1. Klasik menzil kontrolü: B₁ · 2³ = 8 · 8 = 64 ≥ 51", status: "pass", badge: "GEÇTİ" },
+      { txt: "2. En büyük iki terim kontrolü: (8 + 5) · 2² = 52 ≥ 51", status: "pass", badge: "GEÇTİ" },
+      { txt: "3. Tek hedef sayısal sınırı (Önerme 3): 3 · 2¹ · 8 = 48 < 51", status: "prune", badge: "⚡ 1. AŞAMADA BUDANDI!" },
+      { txt: "Sonuç: Parça sayısı P(Z, 51) hesabına hiç gerek kalmadan dal anında kapatıldı!", status: "info", badge: "HIZ KAZANCI" }
+    ]
+  },
+  {
+    id: 1,
+    btn: "Senaryo B · n = 47 (2. Aşama)",
+    header: "Z = (1, 2, 3, 5, 8) · h = 3 · Hedef n = 47 (Tek)",
+    steps: [
+      { txt: "1. Klasik menzil: 8 · 8 = 64 ≥ 47  |  İki terim: 13 · 4 = 52 ≥ 47", status: "pass", badge: "GEÇTİ" },
+      { txt: "2. Tek hedef sayısal sınırı: 3 · 2¹ · 8 = 48 ≥ 47 (1. Aşamadan geçti!)", status: "pass", badge: "1. AŞAMA GEÇTİ" },
+      { txt: "3. Kutu kapasitesi seçimi: Hedef tek olduğu için K = 3 · 2¹ = 6 kutu.", status: "info", badge: "K = 6" },
+      { txt: "4. En az parça sayısı: 47 = 8+8+8+8+8+5+2 → P(Z, 47) = 7 parça.", status: "info", badge: "P = 7" },
+      { txt: "5. Karşılaştırma: P = 7 > K = 6 → Parçalar 6 kutuya sığmaz!", status: "prune", badge: "📦 2. AŞAMADA BUDANDI!" }
+    ]
+  },
+  {
+    id: 2,
+    btn: "Senaryo C · n = 63 (Fibonacci)",
+    header: "Z = (1, 2, 4, 8, 16, 32) · h = 3 · Hedef n = 63 (Tek)",
+    steps: [
+      { txt: "1. 1. Aşama sayısal sınırları: 63 ≤ 192 (hepsi geçti).", status: "pass", badge: "1. AŞAMA GEÇTİ" },
+      { txt: "2. Tek hedef kutu sınırı: K = 6. Peki katlama yapılabilir mi? 2 · 32 = 64 > 63 (HAYIR!)", status: "info", badge: "KATLAMASIZ!" },
+      { txt: "3. Önerme 4 (Fibonacci) devreye girer: K = F₅ = 5 kutu!", status: "info", badge: "K = 5" },
+      { txt: "4. En az parça sayısı: 63 = 32 + 16 + 8 + 4 + 2 + 1 → P = 6 parça.", status: "info", badge: "P = 6" },
+      { txt: "5. Karşılaştırma: P = 6 > K = 5 → Tek hedef kuralının kaçırdığı 63'ü Fibonacci kapattı!", status: "prune", badge: "🌀 FİBONACCİ BUDADI!" }
+    ]
+  },
+  {
+    id: 3,
+    btn: "Senaryo D · n = 44 (Açık Kalır)",
+    header: "Z = (1, 2, 3, 5, 8) · h = 3 · Hedef n = 44 (Çift)",
+    steps: [
+      { txt: "1. 1. Aşama sayısal sınırları: Klasik 64 ≥ 44, İki terim 52 ≥ 44 (çift hedef).", status: "pass", badge: "1. AŞAMA GEÇTİ" },
+      { txt: "2. Kutu kapasitesi seçimi: Hedef çift ve 2·8 = 16 < 44 olduğundan K = 2³ = 8 kutu.", status: "info", badge: "K = 8" },
+      { txt: "3. En az parça sayısı: 44 = 8+8+8+8+8+3+1 (veya 8·5+2+2) → P = 7 parça.", status: "info", badge: "P = 7" },
+      { txt: "4. Karşılaştırma: P = 7 ≤ K = 8 → Dal kapanmaz! Yeni adaylar (16, 13, 11, …) denenir.", status: "pass", badge: "🌿 DAL AÇIK KALIR" }
+    ]
+  }
+];
+
+let simIdx = 0;
+let simStep = 1;
+
+function selectSim(idx) {
+  simIdx = idx;
+  simStep = 1;
+  renderSim();
+}
+function nextSimStep() {
+  if (simStep < SIMS[simIdx].steps.length) { simStep++; renderSim(); }
+}
+function resetSim() { simStep = 1; renderSim(); }
+
+function renderSim() {
+  const s = SIMS[simIdx];
+  document.getElementById("simScenarios").innerHTML = SIMS.map((x, i) =>
+    `<button class="sbtn ${i === simIdx ? "active" : ""}" onclick="selectSim(${i})">${x.btn}</button>`
+  ).join("");
+  document.getElementById("simHeader").textContent = s.header;
+  document.getElementById("nextStepBtn").disabled = (simStep >= s.steps.length);
+  document.getElementById("traceList").innerHTML = s.steps.map((st, i) => {
+    const shown = i < simStep;
+    return `<div class="trace-step ${shown ? "shown " + st.status : ""}">
+      <span>${shown ? st.txt : `Adım ${i + 1} — Görmek için "Sonraki Adım"a tıkla...`}</span>
+      ${shown ? `<span class="badge">${st.badge}</span>` : ""}
+    </div>`;
+  }).join("");
+}
+
+showSlide(0);
+renderSim();
+</script>
+</body>
+</html>
