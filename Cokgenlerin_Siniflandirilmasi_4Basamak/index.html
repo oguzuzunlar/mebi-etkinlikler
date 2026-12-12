@@ -1,0 +1,2647 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>4. Basamak Değerlendirme Sınavı</title>
+    <style>
+        :root,
+        [data-theme="light"] {
+            /* Okyanus Temalı Renk Paleti (Açık Tema) */
+            --palette-sage: #90e0ef;
+            --palette-lime: #00b4d8;
+            --palette-cream: #caf0f8;
+            --palette-peach: #ade8f4;
+            --palette-tan: #0077b6;
+            --bg-gradient: linear-gradient(160deg, #e0f7fa 0%, #ade8f4 42%, #e2ece9 100%);
+            --glass-bg: #e0f7fa;
+            --surface-card: #f5fffa;
+            --glass-border: #90e0ef;
+            --neon-cyan: #0077b6;
+            --neon-magenta: #0096c7;
+            --neon-purple: #00b4d8;
+            --text-main: #03045e;
+            --text-muted: #0077b6;
+            --chart-axis: #03045e;
+            --chart-bg: #e0f7fa;
+            --overlay-bg: rgba(224, 247, 250, 0.92);
+            --guide-overlay-bg: rgba(224, 247, 250, 0.2);
+            --btn-disabled-border: #90e0ef;
+            --btn-disabled-color: #0077b6;
+            --btn-hover-text: #ffffff;
+            --context-bg: #caf0f8;
+            --table-border: #90e0ef;
+            --table-head-bg: #ade8f4;
+            --option-bg: #f5fffa;
+            --option-border: #90e0ef;
+            --option-hover-bg: #ade8f4;
+            --option-selected-bg: rgba(0, 119, 182, 0.15);
+            --option-selected-border: #0077b6;
+            --shadow-color: rgba(3, 4, 94, 0.1);
+            --glow-cyan: rgba(0, 119, 182, 0.25);
+            --glow-magenta: rgba(0, 150, 199, 0.25);
+            --orb-cyan: #90e0ef;
+            --orb-magenta: #ade8f4;
+            --orb-opacity: 0.65;
+            --anim-overlay: rgba(224, 247, 250, 0.24);
+            --flow-stripe: rgba(0, 119, 182, 0.08);
+            --border-heavy: #000000;
+            --skip-link-text: #ffffff;
+        }
+
+        [data-theme="dark"] {
+            /* Derin Abis Temalı Renk Paleti (Koyu Tema) */
+            --palette-sage: #0077b6;
+            --palette-lime: #0096c7;
+            --palette-cream: #03045e;
+            --palette-peach: #023e8a;
+            --palette-tan: #0077b6;
+            --bg-gradient: linear-gradient(160deg, #010c1e 0%, #031c3c 48%, #003049 100%);
+            --glass-bg: #021526;
+            --glass-border: rgba(0, 180, 216, 0.28);
+            --surface-card: #031c30;
+            --neon-cyan: #90e0ef;
+            --neon-magenta: #00b4d8;
+            --neon-purple: #4ea8de;
+            --text-main: #caf0f8;
+            --text-muted: #90e0ef;
+            --chart-axis: #ade8f4;
+            --chart-bg: #011627;
+            --overlay-bg: rgba(1, 12, 30, 0.95);
+            --guide-overlay-bg: rgba(1, 12, 30, 0.22);
+            --btn-disabled-border: rgba(0, 180, 216, 0.2);
+            --btn-disabled-color: rgba(144, 224, 239, 0.45);
+            --btn-hover-text: #010c1e;
+            --context-bg: #022c43;
+            --table-border: rgba(0, 180, 216, 0.22);
+            --table-head-bg: #011e30;
+            --option-bg: #021a2d;
+            --option-border: rgba(0, 180, 216, 0.28);
+            --option-hover-bg: #032540;
+            --option-selected-bg: rgba(0, 180, 216, 0.28);
+            --option-selected-border: #00b4d8;
+            --shadow-color: rgba(0, 0, 0, 0.4);
+            --glow-cyan: rgba(144, 224, 239, 0.28);
+            --glow-magenta: rgba(0, 180, 216, 0.28);
+            --orb-cyan: #021a2d;
+            --orb-magenta: #022c43;
+            --orb-opacity: 0.45;
+            --anim-overlay: rgba(1, 12, 30, 0.42);
+            --flow-stripe: rgba(144, 224, 239, 0.07);
+            --border-heavy: #caf0f8;
+            --skip-link-text: #010c1e;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        html {
+            overflow-x: hidden;
+        }
+
+        .skip-link {
+            position: fixed;
+            left: 12px;
+            top: -60px;
+            z-index: 10000;
+            padding: 10px 14px;
+            border-radius: 8px;
+            background: var(--text-main);
+            color: var(--skip-link-text);
+            font-weight: 700;
+        }
+
+        .skip-link:focus {
+            top: 12px;
+        }
+
+        button:focus-visible,
+        input:focus-visible,
+        [tabindex="0"]:focus-visible {
+            outline: 3px solid var(--neon-magenta);
+            outline-offset: 3px;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: block;
+            padding: 4.5rem 0 2rem;
+            overflow-x: hidden;
+        }
+
+        .flow-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+            contain: strict;
+        }
+
+        .flow-bg::before {
+            content: '';
+            position: absolute;
+            inset: -40%;
+            background: repeating-linear-gradient(118deg,
+                    transparent 0px,
+                    transparent 72px,
+                    var(--flow-stripe) 72px,
+                    var(--flow-stripe) 73px);
+            animation: flowStripeDrift 48s linear infinite;
+            opacity: 0.55;
+        }
+
+        .flow-bg canvas {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .flow-bg::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--anim-overlay);
+        }
+
+        body>.container {
+            position: relative;
+            z-index: 1;
+        }
+
+        @keyframes flowStripeDrift {
+            0% {
+                transform: translate(0, 0);
+            }
+
+            100% {
+                transform: translate(72px, 48px);
+            }
+        }
+
+        .top-bar {
+            position: fixed;
+            top: 1rem;
+            right: 1rem;
+            display: flex;
+            gap: 0.6rem;
+            z-index: 1000;
+        }
+
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid var(--palette-sage);
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            color: var(--text-main);
+            font-size: 1.15rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s ease;
+            box-shadow: 0 4px 16px var(--shadow-color);
+        }
+
+        .icon-btn:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            transform: translateY(-2px);
+        }
+
+        #helpBtn {
+            font-size: 1.35rem;
+            font-weight: 800;
+        }
+
+        .guide-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--guide-overlay-bg);
+            backdrop-filter: blur(10px) saturate(110%);
+            -webkit-backdrop-filter: blur(10px) saturate(110%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            z-index: 900;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .guide-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .guide-modal {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            max-height: 85vh;
+            overflow-y: auto;
+            background: rgba(224, 247, 250, 0.92);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
+            border: 2px solid var(--palette-tan);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 24px 60px var(--shadow-color);
+            animation: fadeIn 0.4s ease;
+        }
+
+        [data-theme="dark"] .guide-modal {
+            background: rgba(2, 21, 38, 0.9);
+        }
+
+        .guide-modal .guide-subtitle {
+            text-align: center;
+            color: var(--neon-purple);
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            margin-bottom: 0.5rem;
+        }
+
+        .guide-modal .guide-title-sub {
+            text-align: center;
+            color: var(--text-main);
+            font-size: 1.05rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid var(--neon-purple);
+        }
+
+        .guide-modal .guide-intro {
+            color: var(--text-main);
+            line-height: 1.6;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        .guide-modal p,
+        .guide-modal li {
+            color: var(--text-main);
+            line-height: 1.6;
+            font-size: 0.98rem;
+        }
+
+        .guide-modal ul {
+            margin-left: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .guide-modal li {
+            margin-bottom: 0.6rem;
+        }
+
+        .guide-modal .btn-start {
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        /* Ana Konteyner */
+        .container {
+            width: var(--main-container-width, calc(100% - 2rem));
+            max-width: 1100px;
+            margin-left: var(--main-container-left, auto);
+            margin-right: 0;
+            background: transparent;
+            padding: 0;
+            animation: fadeIn 1.2s ease;
+        }
+
+        /* Sekmeli Navigasyon Sistemi */
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 2px solid var(--palette-sage);
+            padding-bottom: 0;
+        }
+
+        .tab-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            background: var(--option-bg);
+            border: 1.5px solid var(--option-border);
+            border-bottom: none;
+            border-radius: 12px 12px 0 0;
+            cursor: pointer;
+            font-weight: bold;
+            color: var(--text-main);
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn:hover {
+            background: var(--option-hover-bg);
+            color: var(--neon-cyan);
+        }
+
+        .tab-btn.active {
+            background: var(--neon-cyan);
+            color: var(--btn-hover-text);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 -4px 12px var(--glow-cyan);
+        }
+
+        .tab-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: 8px;
+            padding: 3px 10px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            border-radius: 30px;
+            background: rgba(140, 98, 57, 0.08);
+            color: var(--neon-purple);
+            border: 1px solid var(--option-border);
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn.active .tab-badge {
+            background: #ffffff;
+            color: var(--neon-magenta);
+            border-color: #ffffff;
+            box-shadow: 0 2px 6px var(--shadow-color);
+        }
+
+        .btn-finish-exam-bottom {
+            width: 100%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 20px;
+            background: linear-gradient(135deg, #e63946, #c1121f);
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 0.98rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(230, 57, 70, 0.3);
+            transition: all 0.25s ease;
+        }
+
+        .btn-finish-exam-bottom:hover {
+            background: linear-gradient(135deg, #f04e5b, #d90429);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 18px rgba(230, 57, 70, 0.45);
+        }
+
+        .btn-finish-exam-bottom:active {
+            transform: translateY(0);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Kriterler Tablosu (Soru 1) */
+        .criteria-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 0.95rem;
+            background-color: var(--option-bg);
+            border: 2px solid var(--palette-tan);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 24px var(--shadow-color);
+        }
+
+        .criteria-table th,
+        .criteria-table td {
+            border: 1px solid var(--palette-sage);
+            padding: 14px;
+            text-align: left;
+            color: var(--text-main);
+        }
+
+        .criteria-table th {
+            background-color: var(--palette-cream);
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .criteria-table td.num-col {
+            text-align: center;
+            font-weight: bold;
+            width: 80px;
+            background-color: var(--palette-cream);
+        }
+
+        .title-block {
+            border: 3px solid transparent;
+            background: linear-gradient(var(--surface-card), var(--surface-card)) padding-box,
+                linear-gradient(135deg, var(--neon-cyan), var(--neon-magenta)) border-box;
+            border-radius: 16px;
+            text-align: center;
+            padding: 18px 24px;
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--text-main);
+            box-shadow: 0 10px 30px var(--shadow-color), 0 0 20px var(--glow-cyan);
+            transition: all 0.3s ease;
+        }
+
+        .title-subtext {
+            font-size: 1.05rem;
+            font-weight: 500;
+            margin-top: 8px;
+            color: var(--text-muted);
+        }
+
+        /* Gerçek Yaşam / Tasarım Bağlam Bloğu */
+        .context-block {
+            border: 3px solid transparent;
+            background: linear-gradient(var(--surface-card), var(--surface-card)) padding-box,
+                linear-gradient(135deg, var(--neon-purple), var(--neon-cyan)) border-box;
+            border-radius: 16px;
+            padding: 22px;
+            margin-bottom: 30px;
+            font-size: 0.98rem;
+            line-height: 1.65;
+            color: var(--text-main);
+            box-shadow: 0 10px 30px var(--shadow-color), 0 0 15px var(--glow-magenta);
+        }
+
+        .context-block h4 {
+            margin: 0 0 10px 0;
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--neon-cyan);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .sub-context-block {
+            background: var(--context-bg);
+            border-left: 4px solid var(--neon-cyan);
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 0.98rem;
+            line-height: 1.6;
+            color: var(--text-main);
+        }
+
+        .sub-context-block h5 {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            color: var(--neon-cyan);
+        }
+
+        /* İki Sütunlu Sayfa Düzeni (Soru 2) */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 900px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+                gap: 25px;
+            }
+        }
+
+        .board-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+
+        .board-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: var(--text-main);
+            margin: 0;
+        }
+
+        .score-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            background: var(--surface-card);
+            border-radius: 20px;
+            font-size: 0.88rem;
+            font-weight: bold;
+            color: var(--text-main);
+            border: 1px solid var(--glass-border);
+        }
+
+        .board-subtext {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-top: 0;
+            margin-bottom: 15px;
+            line-height: 1.45;
+        }
+
+        .board-svg {
+            width: 100%;
+            height: auto;
+            background: var(--chart-bg);
+            border: 2px dashed var(--palette-sage);
+            border-radius: 12px;
+            box-shadow: 0 4px 12px var(--shadow-color);
+        }
+
+        .question-label {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .question-svg {
+            border: 2.5px solid transparent;
+            background: linear-gradient(var(--chart-bg), var(--chart-bg)) padding-box,
+                linear-gradient(135deg, var(--neon-cyan), var(--neon-purple)) border-box;
+            width: 100%;
+            height: 250px;
+            border-radius: 12px;
+            cursor: crosshair;
+            margin-bottom: 15px;
+            box-shadow: 0 8px 24px var(--shadow-color);
+        }
+
+        .instruction {
+            font-size: 0.95rem;
+            color: var(--text-main);
+            font-weight: bold;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .btn-group-sides {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .btn-side {
+            width: 44px;
+            height: 44px;
+            border: 2px solid var(--option-border);
+            background: radial-gradient(circle at 30% 30%, var(--option-bg), var(--palette-cream));
+            border-radius: 50%;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.05rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+            color: var(--text-main);
+            box-shadow: 0 4px 8px var(--shadow-color);
+        }
+
+        .btn-side:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            transform: translateY(-2px);
+        }
+
+        .btn-side.active {
+            background: radial-gradient(circle at 30% 30%, var(--neon-cyan), var(--palette-tan));
+            color: var(--btn-hover-text);
+            border-color: var(--neon-cyan);
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px var(--glow-cyan);
+        }
+
+        .current-record-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--context-bg);
+            border: 1.5px solid var(--neon-cyan);
+            border-left: 5px solid var(--neon-cyan);
+            border-radius: 10px;
+            padding: 10px 14px;
+            margin-top: 6px;
+            margin-bottom: 12px;
+            font-size: 0.92rem;
+            color: var(--text-main);
+            box-shadow: 0 2px 6px var(--shadow-color);
+        }
+
+        .current-record-label {
+            font-weight: 600;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .current-record-badge {
+            background: var(--surface-card);
+            color: var(--neon-cyan);
+            padding: 4px 10px;
+            border-radius: 6px;
+            border: 1px solid var(--glass-border);
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            white-space: nowrap;
+        }
+
+        .btn-group-types {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .btn-type {
+            width: 100%;
+            padding: 12px 18px;
+            border: 1.5px solid var(--option-border);
+            border-left: 5px solid var(--option-border);
+            background: var(--option-bg);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.95rem;
+            text-align: left;
+            transition: all 0.25s ease;
+            color: var(--text-main);
+            box-shadow: 0 2px 6px var(--shadow-color);
+        }
+
+        .btn-type:hover {
+            border-color: var(--neon-cyan);
+            border-left-color: var(--neon-cyan);
+            background: var(--option-hover-bg);
+        }
+
+        .btn-type.active {
+            background: var(--option-selected-bg);
+            border-color: var(--neon-cyan);
+            border-left-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+        }
+
+        .ispat-instructions {
+            display: none;
+            background: var(--context-bg);
+            border: 1.5px dashed var(--neon-cyan);
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            color: var(--text-main);
+            margin-bottom: 15px;
+        }
+
+        .status-box {
+            display: none;
+            padding: 14px 18px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            margin-top: 15px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .status-box.info {
+            background: var(--context-bg);
+            color: var(--text-main);
+            border: 1.5px solid var(--neon-cyan);
+        }
+
+        .status-box.success {
+            background: rgba(0, 180, 216, 0.15);
+            color: var(--text-main);
+            border: 1.5px solid var(--neon-cyan);
+        }
+
+        .status-box.error {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--text-main);
+            border: 1.5px solid #ef4444;
+        }
+
+        .btn-submit {
+            display: block;
+            width: 100%;
+            padding: 14px 24px;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-magenta));
+            color: #ffffff;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            box-shadow: 0 6px 18px var(--glow-cyan);
+            text-align: center;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px var(--glow-magenta);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-clear {
+            background: transparent;
+            border: 1px solid var(--palette-tan);
+            color: var(--text-main);
+            padding: 6px 14px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            margin-bottom: 12px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-clear:hover {
+            background: var(--option-hover-bg);
+        }
+
+        .result-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--surface-card);
+            border: 2px solid var(--palette-tan);
+            border-radius: 24px;
+            padding: 3rem 2rem;
+            text-align: center;
+            box-shadow: 0 20px 50px var(--shadow-color);
+            margin-top: 20px;
+        }
+
+        .result-heading {
+            font-size: 1.8rem;
+            color: var(--text-main);
+            margin-bottom: 1.5rem;
+        }
+
+        .result-score {
+            display: inline-block;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--neon-cyan);
+            margin: 0 10px;
+        }
+
+        .answers-overlay {
+            position: fixed;
+            inset: 0;
+            background: var(--overlay-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .answers-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .answers-modal {
+            position: relative;
+            width: 100%;
+            max-width: 750px;
+            max-height: 85vh;
+            overflow-y: auto;
+            background: var(--surface-card);
+            border: 2px solid var(--palette-tan);
+            border-radius: 24px;
+            padding: 2rem;
+            box-shadow: 0 24px 60px var(--shadow-color);
+        }
+
+        .answers-close {
+            position: absolute;
+            top: 1.25rem;
+            right: 1.25rem;
+            background: transparent;
+            border: none;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .review-block {
+            background: var(--option-bg);
+            border: 1.5px solid var(--option-border);
+            border-radius: 14px;
+            padding: 16px;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .review-block h4 {
+            font-size: 1.05rem;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .review-answer {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .review-answer.is-correct {
+            color: #059669;
+        }
+
+        .review-answer.is-incorrect {
+            color: #dc2626;
+        }
+
+        .review-badge {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85rem;
+            color: #ffffff;
+        }
+
+        .is-correct .review-badge {
+            background: #059669;
+        }
+
+        .is-incorrect .review-badge {
+            background: #dc2626;
+        }
+
+        .review-explanation {
+            font-size: 0.92rem;
+            line-height: 1.6;
+            color: var(--text-main);
+            margin-top: 6px;
+            background: var(--context-bg);
+            padding: 10px 14px;
+            border-radius: 8px;
+        }
+
+        /* Mobil Uyumluluk ve Yatay Kaydırma Önleme (Responsive Optimizations) */
+        @media (max-width: 640px) {
+            body {
+                padding: 4rem 0 1.5rem;
+                display: block;
+                width: auto;
+                max-width: none;
+                margin: 0;
+                overflow-x: clip;
+                overscroll-behavior-x: none;
+                touch-action: pan-y pinch-zoom;
+            }
+
+            body>.container {
+                position: relative;
+                left: auto;
+                right: auto;
+                width: var(--main-container-width, calc(100% - 2rem)) !important;
+                max-width: var(--main-container-width, calc(100% - 2rem)) !important;
+                margin-left: var(--main-container-left, auto) !important;
+                margin-right: 0 !important;
+                transform: none;
+            }
+
+            .container,
+            .tab-content,
+            .grid-layout,
+            .grid-layout>*,
+            #question-panel,
+            .result-screen {
+                max-width: 100%;
+                min-width: 0;
+            }
+
+            .title-block,
+            .context-block,
+            .sub-context-block,
+            .tabs-container,
+            .criteria-table,
+            .grid-layout,
+            .result-screen {
+                width: 100%;
+                max-width: 100%;
+            }
+
+            .guide-overlay,
+            .answers-overlay {
+                padding: 10px;
+            }
+
+            .guide-overlay {
+                inset: 0 !important;
+                width: auto !important;
+                max-width: none !important;
+                padding: 0;
+                overflow-x: hidden;
+                overscroll-behavior-x: none;
+                touch-action: pan-y;
+            }
+
+            .guide-modal,
+            .answers-modal {
+                padding: 1.25rem 1rem;
+                border-radius: 16px;
+                max-height: 90vh;
+                overflow-x: hidden;
+                overflow-wrap: break-word;
+                word-break: break-word;
+            }
+
+            .guide-overlay .guide-modal {
+                position: absolute;
+                top: var(--visual-viewport-center-y, 50%);
+                left: var(--visual-viewport-center-x, 50%);
+                width: var(--guide-modal-width, calc(100% - 2rem)) !important;
+                max-width: 600px !important;
+                max-height: var(--guide-modal-height, 90vh);
+                min-width: 0;
+                margin: 0 !important;
+                transform: translate(-50%, -50%);
+                overflow-x: hidden;
+                overscroll-behavior: contain;
+                touch-action: pan-y;
+                scrollbar-gutter: stable;
+            }
+
+            .answers-close {
+                top: 0.75rem;
+                right: 0.75rem;
+                font-size: 1.4rem;
+            }
+
+            .guide-modal .guide-subtitle {
+                font-size: 1.05rem;
+            }
+
+            .guide-modal .guide-title-sub {
+                font-size: 0.95rem;
+                margin-bottom: 1rem;
+            }
+
+            .guide-modal .guide-intro {
+                font-size: 0.9rem;
+            }
+
+            .guide-modal p,
+            .guide-modal li {
+                font-size: 0.88rem;
+                line-height: 1.5;
+                overflow-wrap: break-word;
+                word-break: break-word;
+            }
+
+            .guide-modal ul {
+                padding-left: 1.1rem;
+                margin-left: 0;
+                margin-bottom: 1rem;
+            }
+
+            .title-block {
+                font-size: 1.25rem;
+                padding: 14px 16px;
+            }
+
+            .title-subtext {
+                font-size: 0.92rem;
+            }
+
+            .context-block {
+                padding: 16px 14px;
+                font-size: 0.9rem;
+            }
+
+            .context-block h4 {
+                font-size: 1.1rem;
+            }
+
+            .sub-context-block {
+                padding: 12px 14px;
+                font-size: 0.88rem;
+            }
+
+            .sub-context-block h5 {
+                font-size: 1rem;
+            }
+
+            .tab-btn {
+                flex: 1 1 0;
+                min-width: 0;
+                padding: 10px 8px;
+                font-size: 0.9rem;
+                white-space: normal;
+            }
+
+            .tabs-container {
+                width: 100%;
+                max-width: 100%;
+                gap: 6px;
+            }
+
+            .tab-badge {
+                padding: 2px 7px;
+                font-size: 0.7rem;
+                margin-left: 5px;
+            }
+
+            .criteria-table {
+                font-size: 0.85rem;
+                table-layout: fixed;
+            }
+
+            .criteria-table th,
+            .criteria-table td {
+                min-width: 0;
+                padding: 9px 4px;
+                overflow-wrap: anywhere;
+                word-break: normal;
+            }
+
+            .criteria-table th:nth-child(1),
+            .criteria-table td:nth-child(1) {
+                width: 12% !important;
+            }
+
+            .criteria-table th:nth-child(2),
+            .criteria-table td:nth-child(2) {
+                width: 46% !important;
+            }
+
+            .criteria-table th:nth-child(3),
+            .criteria-table td:nth-child(3),
+            .criteria-table th:nth-child(4),
+            .criteria-table td:nth-child(4) {
+                width: 21% !important;
+            }
+
+            .btn-side {
+                width: 38px;
+                height: 38px;
+                font-size: 0.95rem;
+            }
+
+            .btn-type {
+                padding: 10px 14px;
+                font-size: 0.88rem;
+            }
+
+            .piece-navigation {
+                flex-direction: column;
+                align-items: stretch;
+                width: 100%;
+            }
+
+            .piece-navigation .btn-clear,
+            .piece-navigation .btn-submit {
+                width: 100% !important;
+                min-width: 0 !important;
+                margin-bottom: 0;
+            }
+
+            svg,
+            canvas,
+            img {
+                max-width: 100%;
+            }
+        }
+
+        /* MEBİ çerçevesinde yerleşim alanı ile gerçekten görünen alan farklı olabilir. */
+        .guide-overlay .guide-modal {
+            position: fixed;
+            top: var(--visual-viewport-center-y, 50%);
+            left: var(--visual-viewport-center-x, 50%);
+            width: var(--guide-modal-width, calc(100% - 2rem)) !important;
+            max-width: 600px !important;
+            max-height: var(--guide-modal-height, calc(100vh - 2rem));
+            margin: 0 !important;
+            transform: translate(-50%, -50%);
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            touch-action: pan-y;
+        }
+    </style>
+</head>
+
+<body>
+
+    <a class="skip-link" href="#mainContent">Ana içeriğe geç</a>
+
+    <div class="flow-bg" id="flowBg" aria-hidden="true">
+        <canvas id="flowCanvas"></canvas>
+    </div>
+
+    <div class="top-bar">
+        <button class="icon-btn" id="themeToggle" type="button" title="Gece moduna geç"
+            aria-label="Tema değiştir">🌙</button>
+        <button class="icon-btn" id="helpBtn" type="button" title="Yönerge" aria-label="Yönergeyi aç">?</button>
+    </div>
+
+    <!-- Rehber Yönergesi Modal -->
+    <div class="guide-overlay active" id="guideOverlay" role="dialog" aria-modal="true"
+        aria-labelledby="guideTitle">
+        <div class="guide-modal" tabindex="-1">
+            <button class="answers-close" type="button" onclick="closeGuide()" aria-label="Kapat">&times;</button>
+
+            <p class="guide-subtitle">4. BASAMAK DEĞERLENDİRME</p>
+            <p class="guide-title-sub" id="guideTitle">Çokgenlerin Sınıflandırılması</p>
+            <ul>
+                <li>Bu sınav, çokgenlerin temel özellikleri ile içbükey ve dışbükey çokgenlerin geometrik sınıflandırmasını değerlendirmek amacıyla hazırlanmıştır.</li>
+                <li>Sınav, <strong>Soru 1 (6 Puan)</strong> ve <strong>Soru 2 (19 Puan)</strong> olmak üzere toplam <strong>25 puan</strong> değerinde 2 ana bölümden oluşmaktadır.</li>
+                <li>Bölümler ve adımlar arasında serbestçe geçiş yapabilirsiniz. Sınavı tamamlamak istediğinizde 2. sorunun altındaki <strong>"Sınavı Bitir"</strong> butonunu kullanabilirsiniz.</li>
+            </ul>
+            <p style="font-size: 0.88rem; color: var(--text-muted); margin-top: 15px; margin-bottom: 20px;">
+                * Ayrıntılı çözümler sınav tamamlandığında görüntülenecektir.
+            </p>
+            <button class="btn-submit btn-start" type="button" onclick="closeGuide()">Başla</button>
+        </div>
+    </div>
+
+    <!-- Çizim aracı kullanım kılavuzu -->
+    <div class="answers-overlay" id="demoOverlay" role="dialog" aria-modal="true" aria-labelledby="demoTitle">
+        <div class="answers-modal" style="max-width: 500px; text-align: center;" tabindex="-1">
+            <button class="answers-close" type="button" onclick="closeDemoModal()" aria-label="Kapat">&times;</button>
+            <h3 id="demoTitle" style="color: var(--text-main); margin-bottom: 15px;">Çizim Aracı Nasıl Kullanılır?</h3>
+            <p style="font-size: 0.95rem; line-height: 1.5; color: var(--text-muted); margin-bottom: 20px;">
+                Fare veya dokunmatik ekranla şekil üzerinde iki nokta seçebilirsiniz. Klavye kullanıyorsanız şekle
+                odaklanın, ok tuşlarıyla imleci hareket ettirin ve bir nokta seçmek için Enter tuşuna basın.
+            </p>
+            <div style="margin-top: 15px; font-weight: bold; font-size: 0.92rem; color: var(--text-main);"
+                id="demo-status">
+                Bu pencere yalnız çizim aracının kullanımını açıklar; doğru noktaları sizin belirlemeniz gerekir.
+            </div>
+            <button class="btn-submit" type="button" onclick="closeDemoModal()"
+                style="margin-top: 20px; width: auto; padding: 10px 25px; margin-left: auto; margin-right: auto;">Anladım</button>
+        </div>
+    </div>
+
+    <main class="container" id="mainContent" tabindex="-1">
+        <!-- Kalın Çerçeveli Üst Başlık Bloğu -->
+        <div class="title-block">
+            <div>4. Basamak Değerlendirme Sınavı</div>
+            <div class="title-subtext">Çokgenlerin Sınıflandırılması</div>
+        </div>
+
+        <!-- Gerçek Yaşam / Tasarım Bağlam Bloğu -->
+        <div class="context-block" id="academicContext">
+            <h4>🎮 Dijital Yapboz Oyunu Tasarımı ve Çokgen Analizi</h4>
+            Bir dijital yapboz oyununun tasarım aşamasında her yapboz parçası, kenar sayısına ve çokgen türüne göre oyun
+            panosundaki uygun yuvasına yerleştirilecektir. Parçaların doğru biçimde sınıflandırılması için her parçayı
+            inceleyerek kenar sayısını ve içbükey/dışbükey türünü belirlemeniz, içbükey parçalar için geometrik kanıt
+            çizgisi oluşturmanız istenmektedir.<br><strong>Aşağıdaki Soru 1 ve Soru 2'yi bu analiz
+                görevini tamamlamak üzere yanıtlayınız.</strong>
+        </div>
+
+        <!-- Sekmeli Navigasyon Barı -->
+        <div class="tabs-container" id="tabsBar" role="tablist" aria-label="Değerlendirme soruları">
+            <button class="tab-btn active" type="button" id="tab1-btn" role="tab" aria-selected="true"
+                aria-controls="tab1-content" tabindex="0" onclick="switchTab(1)">Soru 1 <span class="tab-badge">6
+                    Puan</span></button>
+            <button class="tab-btn" type="button" id="tab2-btn" role="tab" aria-selected="false"
+                aria-controls="tab2-content" tabindex="-1" onclick="switchTab(2)">Soru 2 <span class="tab-badge">19
+                    Puan</span></button>
+        </div>
+
+        <!-- SORU 1 SEKME İÇERİĞİ -->
+        <div id="tab1-content" class="tab-content active" role="tabpanel" aria-labelledby="tab1-btn"
+            aria-hidden="false">
+            <div class="sub-context-block">
+                <h5>Soru 1 (6 Puan)</h5>
+                <strong>Oyun yazılımının çokgenleri doğru algılaması için aşağıda verilen geometrik ölçütlerin içbükey
+                    veya
+                    dışbükey çokgenlere ait olduğunu belirleyerek uygun kutucukları işaretleyiniz.</strong>
+            </div>
+
+            <table class="criteria-table">
+                <thead>
+                    <tr>
+                        <th style="width: 10%; text-align: center;">Ölçüt</th>
+                        <th style="width: 60%; text-align: left;">Özellik</th>
+                        <th style="width: 15%; text-align: center;">İçbükey</th>
+                        <th style="width: 15%; text-align: center;">Dışbükey</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="num-col">I</td>
+                        <td>Tüm iç açıların ölçüleri 180°den küçüktür.</td>
+                        <td style="text-align: center;">
+                            <input type="radio" name="criteria-row1" value="concave" aria-label="Ölçüt I: İçbükey"
+                                style="transform: scale(1.3); cursor: pointer;">
+                        </td>
+                        <td style="text-align: center;">
+                            <input type="radio" name="criteria-row1" value="convex" aria-label="Ölçüt I: Dışbükey"
+                                style="transform: scale(1.3); cursor: pointer;">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="num-col">II</td>
+                        <td>Köşegenleri çizildiğinde bu köşegenlerden en az biri çokgenin dış bölgesine taşar.</td>
+                        <td style="text-align: center;">
+                            <input type="radio" name="criteria-row2" value="concave" aria-label="Ölçüt II: İçbükey"
+                                style="transform: scale(1.3); cursor: pointer;">
+                        </td>
+                        <td style="text-align: center;">
+                            <input type="radio" name="criteria-row2" value="convex" aria-label="Ölçüt II: Dışbükey"
+                                style="transform: scale(1.3); cursor: pointer;">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="num-col">III</td>
+                        <td>İç bölgesinde alınan iki nokta arasındaki doğru parçası her zaman çokgenin iç bölgesinde
+                            kalır.</td>
+                        <td style="text-align: center;">
+                            <input type="radio" name="criteria-row3" value="concave" aria-label="Ölçüt III: İçbükey"
+                                style="transform: scale(1.3); cursor: pointer;">
+                        </td>
+                        <td style="text-align: center;">
+                            <input type="radio" name="criteria-row3" value="convex" aria-label="Ölçüt III: Dışbükey"
+                                style="transform: scale(1.3); cursor: pointer;">
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="display: flex; justify-content: flex-end; margin-top: 20px;">
+                <button class="btn-submit" type="button" id="q1-next-btn" onclick="goToQuestion2()"
+                    style="width: auto; min-width: 130px; padding: 12px 30px;">İleri</button>
+            </div>
+        </div>
+
+        <!-- SORU 2 SEKME İÇERİĞİ -->
+        <div id="tab2-content" class="tab-content" role="tabpanel" aria-labelledby="tab2-btn"
+            aria-hidden="true">
+            <div class="sub-context-block">
+                <h5>Soru 2 (19 Puan)</h5>
+                <strong>Oyun panosuna yerleştirilmek üzere sırayla analiz edilmesi gereken 8 yapboz parçası
+                    bulunmaktadır (5 dışbükey parça 2'şer puan, kanıt çizgisi gerektiren 3 içbükey parça 3'er puandır).
+                    Her parça için kenar sayısını ve içbükey veya dışbükey türünü belirleyiniz.</strong>
+                <br><br>
+                <strong>Eğer parça içbükey ise, bu durumu kanıtlamak üzere çokgenin iç bölgesinde iki farklı nokta
+                    seçerek dış
+                    alana taşan bir kanıt çizgisi oluşturunuz.</strong>
+            </div>
+
+            <!-- İki Sütunlu Grid Sınav Alanı -->
+            <div class="grid-layout" id="examArea">
+
+                <!-- Sol Panel: Yapboz Tahtası -->
+                <div>
+                    <div class="board-header">
+                        <h3 class="board-title">Yapboz Oyun Panosu</h3>
+                    </div>
+                    <p class="board-subtext">
+                        Yanıtladığınız yapboz parçaları panodaki koordinatlarına yerleştirilecektir.
+                    </p>
+
+                    <svg viewBox="0 0 1100 700" class="board-svg" id="board-svg" role="img"
+                        aria-label="Kaydedilen yapboz parçalarının yerleştirildiği oyun panosu">
+                        <defs>
+                            <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+                                <path d="M 50 0 L 0 0 0 50" fill="none" stroke="var(--palette-sage)" stroke-width="1" />
+                            </pattern>
+                        </defs>
+                        <rect x="50" y="50" width="1000" height="600" fill="url(#grid)" stroke="var(--palette-tan)"
+                            stroke-width="2" stroke-dasharray="6,6" />
+                    </svg>
+                </div>
+
+                <!-- Sağ Panel: Soru ve Etkileşim -->
+                <div id="question-panel">
+                    <div class="question-label" id="question-title">Analiz Edilecek Yapboz Parçası (Parça 1 / 8):</div>
+                    <svg class="question-svg" id="q-svg" tabindex="0" role="application"
+                        aria-label="Yapboz parçası. Ok tuşlarıyla imleci hareket ettirin, Enter ile nokta seçin.">
+                        <defs id="q-defs"></defs>
+                    </svg>
+
+                    <button class="btn-clear" type="button" id="btn-clear-points" style="display:none;"
+                        onclick="clearIspatPoints()">Çizgiyi Sıfırla</button>
+
+                    <!-- Soru 1: Kenar Sayısı -->
+                    <div class="instruction">1. Bu yapboz parçasının kenar sayısı kaçtır?</div>
+                    <div class="btn-group-sides" id="side-buttons">
+                        <button class="btn-side" type="button" aria-pressed="false" onclick="selectSides(3)">3</button>
+                        <button class="btn-side" type="button" aria-pressed="false" onclick="selectSides(4)">4</button>
+                        <button class="btn-side" type="button" aria-pressed="false" onclick="selectSides(5)">5</button>
+                        <button class="btn-side" type="button" aria-pressed="false" onclick="selectSides(6)">6</button>
+                        <button class="btn-side" type="button" aria-pressed="false" onclick="selectSides(7)">7</button>
+                        <button class="btn-side" type="button" aria-pressed="false" onclick="selectSides(8)">8</button>
+                    </div>
+
+                    <!-- Soru 2: Tür Seçimi -->
+                    <div class="instruction">2. Bu yapboz parçasının doğru geometrik türünü seçiniz.</div>
+                    <div class="btn-group-types" id="type-buttons">
+                        <button class="btn-type" type="button" aria-pressed="false" onclick="selectType('convex')">Dışbükey Çokgen</button>
+                        <button class="btn-type" type="button" aria-pressed="false" onclick="selectType('concave')">İçbükey Çokgen</button>
+                    </div>
+
+                    <!-- Kanıt Çizimi Kılavuz Kutusu -->
+                    <div class="ispat-instructions" id="ispat-box">
+                        <strong>İçbükeyliği Kanıtlamak İçin Çizim Yapınız:</strong><br>
+                        Çokgenin iç bölgesinde iki farklı noktaya tıklayarak dış alana taşan doğru parçasını
+                        oluşturunuz.
+                    </div>
+
+                    <div id="status-message" class="status-box" aria-live="polite"></div>
+
+                    <button class="btn-clear" type="button" id="btn-show-demo" onclick="openDemoModal()"
+                        style="display:none; background: var(--context-bg); border-color: var(--neon-purple); color: var(--text-main); font-weight: bold; width: 100%; margin-top: 10px;">
+                        Çizim Aracı Kullanımı
+                    </button>
+                    <div class="piece-navigation" style="display: flex; gap: 12px; justify-content: space-between; margin-top: 20px;">
+                        <button class="btn-clear" type="button" id="piece-prev-btn" onclick="goToPreviousPiece()"
+                            style="width: auto; min-width: 130px; padding: 12px 28px;">Geri</button>
+                        <button class="btn-submit" type="button" id="piece-next-btn" onclick="goToNextPiece()"
+                            style="width: auto; min-width: 210px; padding: 12px 28px;">Parçayı Yerleştir ve İlerle</button>
+                    </div>
+
+                    <div style="margin-top: 20px; padding-top: 15px; border-top: 1.5px dashed var(--glass-border);">
+                        <button class="btn-finish-exam-bottom" type="button" id="btn-bottom-finish" onclick="triggerFinishExam()"
+                            title="Sınavı istediğiniz zaman bitirebilirsiniz">
+                            Sınavı Bitir
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sonuç Ekranı -->
+        <div class="result-screen" id="resultScreen" tabindex="-1" role="region" aria-labelledby="resultHeading">
+            <h2 class="result-heading" id="resultHeading">
+                4. Basamak Değerlendirme Sonucunuz:
+                <span class="result-score" id="scoreText">0/25</span>
+            </h2>
+            <p style="font-size: 1.05rem; color: var(--text-main); margin-bottom: 25px;" id="resultSummaryText">
+                Değerlendirmeniz tamamlandı. Yanıtlarınızı ve detaylı çözümleri incelemek için aşağıdaki butona
+                tıklayabilirsiniz.
+            </p>
+            <div class="result-actions">
+                <button class="btn-submit" type="button" id="showAnswersBtn" onclick="openAnswersModal()"
+                    style="width: auto; padding: 12px 35px;">Cevap Anahtarı ve Detaylı Çözümler</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Cevap Anahtarı Detay Penceresi -->
+    <div class="answers-overlay" id="answersOverlay" role="dialog" aria-modal="true" aria-labelledby="answersTitle">
+        <div class="answers-modal" tabindex="-1">
+            <button class="answers-close" type="button" onclick="closeAnswersModal()"
+                aria-label="Kapat">&times;</button>
+            <h3 id="answersTitle" style="color: var(--text-main); margin-bottom: 15px;">Cevap Anahtarı ve Çözüm Analizleri</h3>
+            <div id="answersContent"></div>
+        </div>
+    </div>
+
+    <!-- Sınav Bitirme Onay Modülü -->
+    <div class="answers-overlay" id="confirmOverlay" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+        <div class="answers-modal" style="max-width: 500px; text-align: center; padding: 2.5rem 2rem;" tabindex="-1">
+            <button class="answers-close" type="button" onclick="closeConfirmModal()"
+                aria-label="Kapat">&times;</button>
+            <h3 id="confirmTitle" style="color: var(--text-main); margin-bottom: 20px; font-size: 1.35rem;">Sınavı Bitir</h3>
+            <p style="font-size: 1.05rem; line-height: 1.6; color: var(--text-main); margin-bottom: 30px;"
+                id="confirmModalText">
+                Soruları cevaplamayı bitirmediniz. Yine de sınavı bitirmek istiyor musunuz?
+            </p>
+            <div style="display: flex; gap: 15px; justify-content: center; width: 100%;">
+                <button class="btn-submit" type="button" onclick="confirmFinishExam()" style="width: auto; padding: 12px 35px;">Evet,
+                    Bitir</button>
+                <button class="btn-clear" type="button" onclick="closeConfirmModal()"
+                    style="width: auto; padding: 12px 35px; margin-bottom: 0; font-size: 1.05rem;">İptal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Eksik Aşama Uyarı Modülü (Sayfa İçi Modal) -->
+    <div class="answers-overlay" id="warningOverlay" role="dialog" aria-modal="true" aria-labelledby="warningModalTitle">
+        <div class="answers-modal" style="max-width: 540px; text-align: left; padding: 2rem;" tabindex="-1">
+            <button class="answers-close" type="button" onclick="closeWarningModal()"
+                aria-label="Kapat">&times;</button>
+            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 15px;">
+                <span style="font-size: 2rem;">⚠️</span>
+                <h3 style="color: var(--neon-purple); margin: 0; font-size: 1.25rem;" id="warningModalTitle">Eksik
+                    Analiz Aşamaları Var!</h3>
+            </div>
+            <p style="font-size: 0.98rem; line-height: 1.6; color: var(--text-main); margin-bottom: 15px;"
+                id="warningModalIntro">
+                Lütfen devam etmeden önce aşağıdaki eksik kalan aşamaları tamamlayınız:
+            </p>
+            <ul id="warningModalList"
+                style="margin-left: 20px; font-size: 0.95rem; line-height: 1.7; color: #dc2626; font-weight: 600; margin-bottom: 25px;">
+            </ul>
+            <button class="btn-submit" type="button" onclick="closeWarningModal()" style="width: 100%; padding: 12px 25px;">Anladım,
+                Aşamaları Tamamla</button>
+        </div>
+    </div>
+
+    <script>
+        const targetOffset = { x: 50, y: 50 };
+        const contentMetadata = Object.freeze({
+            learningOutcome: 'MAT.11.2.3',
+            interactionPurpose: 'Bağlamlı çokgen sınıflandırma, yazılım kaydı denetimi ve görsel kanıt oluşturma',
+            mathematicalTools: [
+                'iç açı ölçütü',
+                'köşegen ölçütü',
+                'iki iç noktayı birleştiren doğru parçası ölçütü'
+            ]
+        });
+
+        // 8 Parçalık Yapboz Veritabanı
+        const piecesDatabase = [
+            { id: 1, points: "0,0 250,150 0,300", systemType: "concave", correctSides: 3, correctType: "convex", pointsVal: 2, evidencePrompt: "İç açıların şeklin iç bölgesine doğru yönelişini inceleyiniz." },
+            { id: 2, points: "0,0 500,0 250,100 250,150", systemType: "concave", correctSides: 4, correctType: "concave", pointsVal: 3, evidencePrompt: "Girintili köşedeki iç açıyı ve şeklin sınırını inceleyiniz." },
+            { id: 3, points: "500,0 1000,0 1000,200 750,150", systemType: "convex", correctSides: 4, correctType: "convex", pointsVal: 2, evidencePrompt: "Köşegenlerin çokgenin iç bölgesinde kalıp kalmadığını düşününüz." },
+            { id: 4, points: "500,0 750,150 700,250 580,300 500,200", systemType: "concave", correctSides: 5, correctType: "convex", pointsVal: 2, evidencePrompt: "Farklı köşeler arasındaki köşegenlerin konumunu inceleyiniz." },
+            { id: 5, points: "250,150 250,100 500,0 500,200 350,250", systemType: "concave", correctSides: 5, correctType: "convex", pointsVal: 2, evidencePrompt: "İç bölgeden seçilebilecek iki nokta arasındaki doğru parçalarını düşününüz." },
+            { id: 6, points: "0,300 250,150 350,250 500,200 580,300 0,450", systemType: "convex", correctSides: 6, correctType: "concave", pointsVal: 3, evidencePrompt: "İç bölgedeki iki nokta arasındaki bir doğru parçasının dışarı çıkıp çıkamayacağını araştırınız." },
+            { id: 7, points: "0,450 580,300 580,450 500,600 0,600", systemType: "convex", correctSides: 5, correctType: "convex", pointsVal: 2, evidencePrompt: "İç açı ve köşegen ölçütlerinden birini kullanarak kararınızı kontrol ediniz." },
+            { id: 8, points: "580,300 700,250 750,150 1000,200 1000,600 500,600 580,450", systemType: "concave", correctSides: 7, correctType: "concave", pointsVal: 3, evidencePrompt: "Sınıflandırmanızı bir iç açı veya iki iç nokta ölçütüyle doğrulayınız." }
+        ];
+
+        const answerExplanations = {
+            1: '3 kenarlı bir çokgensel parçadır. Bütün iç açıları 180°den küçük olup iç bölgede seçilen herhangi iki noktayı birleştiren doğru parçasının tamamı iç bölgede kalır. Dolayısıyla dışbükeydir.',
+            2: '4 kenarlı bir çokgensel parçadır. Parçanın girintili iç açısı 180°yi aşar. İç bölgesinden seçilen iki nokta arasındaki doğru parçasının bir kısmı dış bölgeden geçer. Dolayısıyla içbükeydir.',
+            3: '4 kenarlı bir çokgensel parçadır. Tüm iç açıları 180°den küçük olup dışbükeylik ölçütünü tam olarak sağlar.',
+            4: '5 kenarlı bir çokgensel parçadır. Bütün iç açıları 180°den küçük olduğu için dışbükeydir.',
+            5: '5 kenarlı bir çokgensel parçadır. İç açılarının tamamı 180°den küçüktür ve dışbükeydir.',
+            6: '6 kenarlı bir çokgensel parçadır. İç açılarından biri 180°den büyüktür ve iç bölgedeki iki noktayı birleştiren doğru parçası dış bölgeye taşar. Dolayısıyla içbükeydir.',
+            7: '5 kenarlı bir çokgensel parçadır. Tüm iç açıları dışbükeylik kuralına uygundur.',
+            8: '7 kenarlı bir çokgensel parçadır. Girintili iç açısı 180°den büyüktür ve iki iç nokta arasındaki doğru parçası sınırların dışından geçer. Dolayısıyla içbükeydir.'
+        };
+
+        const shapeLabels = {
+            1: '3 Kenarlı - Dışbükey',
+            2: '4 Kenarlı - İçbükey',
+            3: '4 Kenarlı - Dışbükey',
+            4: '5 Kenarlı - Dışbükey',
+            5: '5 Kenarlı - Dışbükey',
+            6: '6 Kenarlı - İçbükey',
+            7: '5 Kenarlı - Dışbükey',
+            8: '7 Kenarlı - İçbükey'
+        };
+
+        // Skor ve durum değişkenleri
+        let q1SavedAnswers = { row1: null, row2: null, row3: null };
+        let q1Submitted = false;
+        let q2UserAnswers = {}; // { pieceId: { sides, type, ispatValid, ispatPoints } }
+
+        let currentStepIdx = 0;
+        let selectedSidesValue = null;
+        let selectedTypeValue = null;
+        let ispatPoints = [];
+        let keyboardCursor = null;
+        let currentImageSrc = "";
+        const maxScore = 25; // 6 (Soru 1) + 19 (Soru 2 parçaları), bonus yok
+        let activityStart = Date.now();
+        let activeModal = null;
+        let lastFocusedElement = null;
+        let examFinished = false;
+
+        const qSvg = document.getElementById('q-svg');
+        const boardSvg = document.getElementById('board-svg');
+        const statusMsg = document.getElementById('status-message');
+        const ispatBox = document.getElementById('ispat-box');
+        const btnClearPoints = document.getElementById('btn-clear-points');
+        const piecePrevBtn = document.getElementById('piece-prev-btn');
+        const pieceNextBtn = document.getElementById('piece-next-btn');
+
+        function switchTab(tabNum) {
+            if (examFinished) return;
+            document.getElementById('tab1-btn').classList.remove('active');
+            document.getElementById('tab2-btn').classList.remove('active');
+            document.getElementById('tab1-content').classList.remove('active');
+            document.getElementById('tab2-content').classList.remove('active');
+
+            document.getElementById(`tab${tabNum}-btn`).classList.add('active');
+            document.getElementById(`tab${tabNum}-content`).classList.add('active');
+            document.getElementById('tab1-btn').setAttribute('aria-selected', tabNum === 1 ? 'true' : 'false');
+            document.getElementById('tab2-btn').setAttribute('aria-selected', tabNum === 2 ? 'true' : 'false');
+            document.getElementById('tab1-btn').setAttribute('tabindex', tabNum === 1 ? '0' : '-1');
+            document.getElementById('tab2-btn').setAttribute('tabindex', tabNum === 2 ? '0' : '-1');
+            document.getElementById('tab1-content').setAttribute('aria-hidden', tabNum === 1 ? 'false' : 'true');
+            document.getElementById('tab2-content').setAttribute('aria-hidden', tabNum === 2 ? 'false' : 'true');
+
+            renderMath();
+        }
+
+        function openWarningModal(title, intro, items) {
+            document.getElementById('warningModalTitle').innerText = title || "Eksik Analiz Aşamaları Var!";
+            document.getElementById('warningModalIntro').innerText = intro || "Lütfen devam etmeden önce aşağıdaki eksik kalan aşamaları tamamlayınız:";
+            const ul = document.getElementById('warningModalList');
+            ul.innerHTML = items.map(item => `<li>${item}</li>`).join('');
+            openAccessibleModal('warningOverlay');
+        }
+
+        function closeWarningModal() {
+            closeAccessibleModal('warningOverlay');
+        }
+
+        function syncQ1Answers() {
+            const r1 = document.querySelector('input[name="criteria-row1"]:checked');
+            const r2 = document.querySelector('input[name="criteria-row2"]:checked');
+            const r3 = document.querySelector('input[name="criteria-row3"]:checked');
+
+            q1SavedAnswers.row1 = r1?.value ?? null;
+            q1SavedAnswers.row2 = r2?.value ?? null;
+            q1SavedAnswers.row3 = r3?.value ?? null;
+            q1Submitted = Boolean(r1 && r2 && r3);
+        }
+
+        function goToQuestion2() {
+            syncQ1Answers();
+            switchTab(2);
+            document.getElementById('question-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function generateDefaultPlaceholder() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1000;
+            canvas.height = 600;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, 1000, 600);
+            grad.addColorStop(0, '#0077b6');
+            grad.addColorStop(1, '#03045e');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, 1000, 600);
+
+            ctx.fillStyle = 'rgba(144, 224, 239, 0.15)';
+            ctx.beginPath();
+            ctx.arc(500, 1000, 600, 0, Math.PI, true);
+            ctx.fill();
+
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 180px Georgia, serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('MEBİ', 500, 300);
+
+            return canvas.toDataURL();
+        }
+
+        function getBoundingBox(pointsStr) {
+            const coords = parsePoints(pointsStr);
+            let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+            coords.forEach(pt => {
+                if (pt.x < minX) minX = pt.x;
+                if (pt.x > maxX) maxX = pt.x;
+                if (pt.y < minY) minY = pt.y;
+                if (pt.y > maxY) maxY = pt.y;
+            });
+            return {
+                minX: minX - 20,
+                minY: minY - 20,
+                width: (maxX - minX) + 40,
+                height: (maxY - minY) + 40
+            };
+        }
+
+        function generateClipPaths() {
+            const defs = boardSvg.querySelector('defs');
+            const oldClips = defs.querySelectorAll('clipPath');
+            oldClips.forEach(c => c.remove());
+
+            piecesDatabase.forEach(q => {
+                const clip = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
+                clip.setAttribute("id", `clip-${q.id}`);
+                const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+                poly.setAttribute("points", q.points);
+                clip.appendChild(poly);
+                defs.appendChild(clip);
+            });
+        }
+
+        function loadStep() {
+            if (currentStepIdx >= piecesDatabase.length) {
+                statusMsg.className = "status-box success";
+                statusMsg.innerText = "Tüm yapboz parçalarının analizi tamamlandı.";
+                statusMsg.style.display = 'block';
+                document.getElementById('question-title').innerText = "Tüm Parçalar Analiz Edildi";
+
+                document.querySelectorAll('#side-buttons .btn-side').forEach(b => b.disabled = true);
+                document.querySelectorAll('#type-buttons .btn-type').forEach(b => b.disabled = true);
+                return;
+            }
+
+            const currentQ = piecesDatabase[currentStepIdx];
+            const savedAnswer = q2UserAnswers[currentQ.id] ?? null;
+            const savedIspatPoints = savedAnswer?.ispatPoints?.map(point => ({ ...point })) ?? [];
+            ispatPoints = [];
+            selectedSidesValue = savedAnswer?.sides ?? null;
+            selectedTypeValue = savedAnswer?.type ?? null;
+
+            piecePrevBtn.disabled = false;
+            pieceNextBtn.textContent = currentStepIdx === piecesDatabase.length - 1
+                ? 'Parçayı Yerleştir ve Sınavı Bitir'
+                : 'Parçayı Yerleştir ve İlerle';
+
+            document.getElementById('question-title').innerText = `Analiz Edilecek Yapboz Parçası (Parça ${currentStepIdx + 1} / 8 — ${currentQ.pointsVal} Puan):`;
+            statusMsg.style.display = 'none';
+            ispatBox.style.display = 'none';
+            btnClearPoints.style.display = 'none';
+
+            const btnShowDemo = document.getElementById('btn-show-demo');
+            if (btnShowDemo) {
+                btnShowDemo.style.display = 'inline-block';
+            }
+
+            document.querySelectorAll('#side-buttons .btn-side').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+                b.disabled = false;
+            });
+            document.querySelectorAll('#type-buttons .btn-type').forEach(b => {
+                b.classList.remove('active');
+                b.setAttribute('aria-pressed', 'false');
+                b.disabled = false;
+            });
+            const box = getBoundingBox(currentQ.points);
+            qSvg.setAttribute('viewBox', `${box.minX} ${box.minY} ${box.width} ${box.height}`);
+            qSvg.innerHTML = '';
+
+            const defs = document.createElementNS("http://www.w3.org/2000/svg", "defs");
+            const clip = document.createElementNS("http://www.w3.org/2000/svg", "clipPath");
+            clip.setAttribute("id", `clip-q-${currentQ.id}`);
+            const polyClip = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+            polyClip.setAttribute("points", currentQ.points);
+            clip.appendChild(polyClip);
+            defs.appendChild(clip);
+            qSvg.appendChild(defs);
+
+            const img = document.createElementNS("http://www.w3.org/2000/svg", "image");
+            img.setAttribute("href", currentImageSrc);
+            img.setAttribute("x", "0");
+            img.setAttribute("y", "0");
+            img.setAttribute("width", "1000");
+            img.setAttribute("height", "600");
+            img.setAttribute("clip-path", `url(#clip-q-${currentQ.id})`);
+            qSvg.appendChild(img);
+
+            const polyBorder = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+            polyBorder.setAttribute("points", currentQ.points);
+            polyBorder.setAttribute("fill", "none");
+            polyBorder.setAttribute("stroke", "var(--neon-purple)");
+            polyBorder.setAttribute("stroke-width", "2");
+            qSvg.appendChild(polyBorder);
+
+            qSvg.onclick = handleSvgClick;
+            initializeKeyboardCursor(currentQ, box);
+
+            if (selectedSidesValue !== null) selectSides(selectedSidesValue);
+            if (selectedTypeValue !== null) selectType(selectedTypeValue);
+            if (selectedTypeValue === 'concave') {
+                savedIspatPoints.forEach(point => addIspatPoint(point));
+            }
+        }
+
+        function persistCurrentPieceState() {
+            const currentQ = piecesDatabase[currentStepIdx];
+            if (!currentQ) return;
+
+            let ispatValid = selectedTypeValue !== 'concave';
+            if (selectedTypeValue === 'concave' && ispatPoints.length === 2) {
+                ispatValid = testIspatLine(ispatPoints[0], ispatPoints[1], parsePoints(currentQ.points)).valid;
+            }
+
+            q2UserAnswers[currentQ.id] = {
+                sides: selectedSidesValue,
+                type: selectedTypeValue,
+                ispatValid,
+                ispatPoints: ispatPoints.map(point => ({ ...point }))
+            };
+        }
+
+        function selectSides(val) {
+            if (examFinished) return;
+            selectedSidesValue = val;
+            document.querySelectorAll('#side-buttons .btn-side').forEach(b => {
+                const selected = parseInt(b.innerText) === val;
+                b.classList.toggle('active', selected);
+                b.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
+            persistCurrentPieceState();
+        }
+
+        function selectType(type) {
+            if (examFinished) return;
+            selectedTypeValue = type;
+            document.querySelectorAll('#type-buttons .btn-type').forEach(b => {
+                const selected = b.getAttribute('onclick').includes(type);
+                b.classList.toggle('active', selected);
+                b.setAttribute('aria-pressed', selected ? 'true' : 'false');
+            });
+
+            if (type === 'concave') {
+                ispatBox.style.display = 'block';
+                btnClearPoints.style.display = 'inline-block';
+                const cursor = document.getElementById('keyboard-cursor');
+                if (cursor) cursor.style.display = '';
+            } else {
+                ispatBox.style.display = 'none';
+                btnClearPoints.style.display = 'none';
+                const cursor = document.getElementById('keyboard-cursor');
+                if (cursor) cursor.style.display = 'none';
+                clearIspatPoints();
+            }
+            persistCurrentPieceState();
+        }
+
+        function handleSvgClick(e) {
+            if (selectedTypeValue !== 'concave') return;
+            if (ispatPoints.length >= 2) return;
+
+            const pt = qSvg.createSVGPoint();
+            pt.x = e.clientX;
+            pt.y = e.clientY;
+            const svgP = pt.matrixTransform(qSvg.getScreenCTM().inverse());
+
+            addIspatPoint({ x: svgP.x, y: svgP.y });
+        }
+
+        function addIspatPoint(point) {
+            if (examFinished) return;
+            if (selectedTypeValue !== 'concave' || ispatPoints.length >= 2) return;
+            const currentQ = piecesDatabase[currentStepIdx];
+            if (!currentQ || !isPointInPolygon(point, parsePoints(currentQ.points))) {
+                showFeedback('Seçtiğiniz nokta çokgenin iç bölgesinde olmalıdır.', 'error');
+                return;
+            }
+
+            ispatPoints.push({ x: point.x, y: point.y });
+
+            const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            circle.setAttribute("cx", point.x);
+            circle.setAttribute("cy", point.y);
+            circle.setAttribute("r", "5");
+            circle.setAttribute("fill", "var(--neon-magenta)");
+            circle.setAttribute("class", "ispat-element");
+            qSvg.appendChild(circle);
+
+            if (ispatPoints.length === 2) {
+                const line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute("x1", ispatPoints[0].x);
+                line.setAttribute("y1", ispatPoints[0].y);
+                line.setAttribute("x2", ispatPoints[1].x);
+                line.setAttribute("y2", ispatPoints[1].y);
+                line.setAttribute("stroke", "var(--neon-magenta)");
+                line.setAttribute("stroke-width", "3");
+                line.setAttribute("stroke-dasharray", "4,4");
+                line.setAttribute("class", "ispat-element");
+                qSvg.appendChild(line);
+            }
+            persistCurrentPieceState();
+        }
+
+        function initializeKeyboardCursor(currentQ, box) {
+            const polyPoints = parsePoints(currentQ.points);
+            let start = null;
+            for (let y = box.minY; y <= box.minY + box.height && !start; y += 10) {
+                for (let x = box.minX; x <= box.minX + box.width; x += 10) {
+                    if (isPointInPolygon({ x, y }, polyPoints)) {
+                        start = { x, y };
+                        break;
+                    }
+                }
+            }
+            keyboardCursor = start || { x: box.minX + box.width / 2, y: box.minY + box.height / 2 };
+            const cursor = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            cursor.id = 'keyboard-cursor';
+            cursor.setAttribute('cx', keyboardCursor.x);
+            cursor.setAttribute('cy', keyboardCursor.y);
+            cursor.setAttribute('r', '7');
+            cursor.setAttribute('fill', 'none');
+            cursor.setAttribute('stroke', 'var(--neon-cyan)');
+            cursor.setAttribute('stroke-width', '3');
+            cursor.setAttribute('aria-hidden', 'true');
+            cursor.style.display = 'none';
+            qSvg.appendChild(cursor);
+        }
+
+        function handleSvgKeydown(event) {
+            if (!keyboardCursor || selectedTypeValue !== 'concave') return;
+            const moves = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] };
+            if (moves[event.key]) {
+                event.preventDefault();
+                keyboardCursor.x += moves[event.key][0];
+                keyboardCursor.y += moves[event.key][1];
+                const cursor = document.getElementById('keyboard-cursor');
+                cursor.setAttribute('cx', keyboardCursor.x);
+                cursor.setAttribute('cy', keyboardCursor.y);
+            } else if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                addIspatPoint({ x: keyboardCursor.x, y: keyboardCursor.y });
+            }
+        }
+
+        function clearIspatPoints() {
+            if (examFinished) return;
+            ispatPoints = [];
+            document.querySelectorAll('.ispat-element').forEach(el => el.remove());
+            persistCurrentPieceState();
+        }
+
+        function isPointInPolygon(p, polyPoints) {
+            let x = p.x, y = p.y;
+            let inside = false;
+            for (let i = 0, j = polyPoints.length - 1; i < polyPoints.length; j = i++) {
+                let xi = polyPoints[i].x, yi = polyPoints[i].y;
+                let xj = polyPoints[j].x, yj = polyPoints[j].y;
+                let intersect = ((yi > y) !== (yj > y))
+                    && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+                if (intersect) inside = !inside;
+            }
+            return inside;
+        }
+
+        function parsePoints(pointsStr) {
+            return pointsStr.trim().split(/\s+/).map(p => {
+                const [x, y] = p.split(',').map(Number);
+                return { x, y };
+            });
+        }
+
+        function testIspatLine(A, B, polyPoints) {
+            if (!isPointInPolygon(A, polyPoints)) return { valid: false };
+            if (!isPointInPolygon(B, polyPoints)) return { valid: false };
+
+            const samples = 40;
+            let goesOutside = false;
+            for (let i = 1; i < samples; i++) {
+                let t = i / samples;
+                let samplePoint = {
+                    x: A.x + t * (B.x - A.x),
+                    y: A.y + t * (B.y - A.y)
+                };
+                if (!isPointInPolygon(samplePoint, polyPoints)) {
+                    goesOutside = true;
+                    break;
+                }
+            }
+            return { valid: goesOutside };
+        }
+
+        function validateCurrentPiece() {
+            const currentQ = piecesDatabase[currentStepIdx];
+            let missingSteps = [];
+
+            if (selectedSidesValue === null) {
+                missingSteps.push("1. Aşama: Yapboz parçasının kenar sayısını seçmediniz.");
+            }
+
+            if (selectedTypeValue === null) {
+                missingSteps.push("2. Aşama: Çokgenin geometrik türünü (Dışbükey / İçbükey) seçmediniz.");
+            }
+
+            if (selectedTypeValue === "concave" && ispatPoints.length < 2) {
+                missingSteps.push("3. Aşama: İçbükey çokgen seçtiniz ancak çokgenin iç bölgesinde iki noktaya tıklayarak kanıt çizgisini oluşturmadınız.");
+            }
+
+            if (missingSteps.length > 0) {
+                openWarningModal(
+                    "Henüz Analiz Aşamalarını Tamamlamadınız!",
+                    `Parça ${currentStepIdx + 1}'den ilerlemeden önce lütfen aşağıdaki eksik kalan aşamaları tamamlayınız:`,
+                    missingSteps
+                );
+                return false;
+            }
+
+            persistCurrentPieceState();
+            return true;
+        }
+
+        function goToNextPiece() {
+            const currentQ = piecesDatabase[currentStepIdx];
+            if (!currentQ || !validateCurrentPiece()) return;
+
+            placePieceOnBoard(currentQ);
+
+            if (currentStepIdx === piecesDatabase.length - 1) {
+                triggerFinishExam();
+                return;
+            }
+
+            const placedPieceNumber = currentStepIdx + 1;
+            currentStepIdx += 1;
+            loadStep();
+            showFeedback(`Parça ${placedPieceNumber} panoya yerleştirildi.`, 'success');
+            document.getElementById('question-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function goToPreviousPiece() {
+            persistCurrentPieceState();
+            if (currentStepIdx === 0) {
+                switchTab(1);
+                document.getElementById('tab1-content')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                return;
+            }
+
+            currentStepIdx -= 1;
+            loadStep();
+            document.getElementById('question-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function placePieceOnBoard(q) {
+            boardSvg.querySelector(`[data-piece-id="${q.id}"]`)?.remove();
+            const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+            g.setAttribute("transform", `translate(${targetOffset.x}, ${targetOffset.y})`);
+            g.setAttribute("data-piece-id", q.id);
+
+            const img = document.createElementNS("http://www.w3.org/2000/svg", "image");
+            img.setAttribute("href", currentImageSrc);
+            img.setAttribute("x", "0");
+            img.setAttribute("y", "0");
+            img.setAttribute("width", "1000");
+            img.setAttribute("height", "600");
+            img.setAttribute("clip-path", `url(#clip-${q.id})`);
+            g.appendChild(img);
+
+            const border = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+            border.setAttribute("points", q.points);
+            border.setAttribute("fill", "none");
+            border.setAttribute("stroke", "var(--text-main)");
+            border.setAttribute("stroke-width", "1.5");
+            g.appendChild(border);
+
+            boardSvg.appendChild(g);
+        }
+
+        function showFeedback(text, type) {
+            statusMsg.className = `status-box ${type}`;
+            statusMsg.innerText = text;
+            statusMsg.style.display = 'block';
+        }
+
+        function triggerFinishExam() {
+            if (examFinished) return;
+            persistCurrentPieceState();
+            syncQ1Answers();
+            const isQ1Incomplete = !q1Submitted;
+            const isQ2Incomplete = piecesDatabase.some(item => {
+                const answer = q2UserAnswers[item.id];
+                return !answer
+                    || answer.sides === null
+                    || answer.type === null
+                    || (answer.type === 'concave' && answer.ispatPoints?.length !== 2);
+            });
+
+            if (isQ1Incomplete || isQ2Incomplete) {
+                let msg = "";
+                if (isQ1Incomplete && isQ2Incomplete) {
+                    msg = "Soru 1 ve Soru 2'deki yapboz parçalarının bazılarını henüz tamamlamadınız. Sınavı şimdi bitirirseniz yalnızca tamamladığınız adımlardan puan alacaksınız. Yine de bitirmek istiyor musunuz?";
+                } else if (isQ1Incomplete) {
+                    msg = "Soru 1 için henüz tüm seçimleri tamamlamadınız. Sınavı şimdi bitirmek istiyor musunuz?";
+                } else {
+                    msg = "Yapboz parçalarının tümünü henüz analiz etmediniz. Sınavı şimdi bitirirseniz yalnızca tamamladığınız parçalardan puan alacaksınız. Yine de bitirmek istiyor musunuz?";
+                }
+                document.getElementById('confirmModalText').innerText = msg;
+                openConfirmModal();
+            } else {
+                document.getElementById('confirmModalText').innerText = "Tüm soruları ve yapboz parçalarını tamamladınız. Sınavı bitirip karne ve çözüm analizlerinizi görmek istiyor musunuz?";
+                openConfirmModal();
+            }
+        }
+
+        function openConfirmModal() {
+            openAccessibleModal('confirmOverlay');
+        }
+
+        function closeConfirmModal() {
+            closeAccessibleModal('confirmOverlay');
+        }
+
+        function confirmFinishExam() {
+            closeConfirmModal();
+            finishExam();
+        }
+
+        function finishExam() {
+            if (examFinished) return;
+            examFinished = true;
+
+            // Soru 1 Puan Hesabı
+            let q1Score = 0;
+            const r1 = document.querySelector('input[name="criteria-row1"]:checked');
+            const r2 = document.querySelector('input[name="criteria-row2"]:checked');
+            const r3 = document.querySelector('input[name="criteria-row3"]:checked');
+
+            if (r1 && r1.value === "convex") q1Score += 2;
+            if (r2 && r2.value === "concave") q1Score += 2;
+            if (r3 && r3.value === "convex") q1Score += 2;
+
+            // Soru 2 Puan Hesabı
+            let q2Score = 0;
+            piecesDatabase.forEach(item => {
+                const ans = q2UserAnswers[item.id];
+                if (ans) {
+                    const sidesOk = ans.sides === item.correctSides;
+                    const typeOk = ans.type === item.correctType;
+                    const ispatOk = (item.correctType !== 'concave') || ans.ispatValid;
+
+                    if (sidesOk && typeOk && ispatOk) {
+                        q2Score += item.pointsVal;
+                    }
+                }
+            });
+
+            let totalScore = q1Score + q2Score;
+
+            document.getElementById('tabsBar').style.display = 'none';
+            document.getElementById('tab1-content').style.display = 'none';
+            document.getElementById('tab2-content').style.display = 'none';
+
+            const acadContext = document.getElementById('academicContext');
+            if (acadContext) acadContext.style.display = 'none';
+
+            const resultScreen = document.getElementById('resultScreen');
+            resultScreen.style.display = 'flex';
+
+            document.getElementById('scoreText').innerText = `${totalScore} / ${maxScore}`;
+
+            document.querySelectorAll('#tab1-content input, #tab1-content button, #tab2-content input, #tab2-content button')
+                .forEach(control => control.disabled = true);
+
+            // LMS'e Sonuç Bildirimi
+            sendScoreToLMS(totalScore);
+            window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+            resultScreen.focus({ preventScroll: true });
+
+            // Cevap Anahtarını Hazırla
+            renderAnswersReview(q1Score, q2Score, r1?.value, r2?.value, r3?.value);
+        }
+
+        function renderAnswersReview(q1Score, q2Score, uR1, uR2, uR3) {
+            const container = document.getElementById('answersContent');
+            if (!container) return;
+            let html = '';
+
+            const isQ1Full = (q1Score === 6);
+            html += `
+                <div class="review-block" style="border-bottom: 2px solid var(--neon-cyan); padding-bottom: 15px; margin-bottom: 20px;">
+                    <h4 style="color: var(--neon-cyan); font-size: 1.15rem;">Soru 1: Çokgen Sınıflandırma Ölçütleri</h4>
+                    <div class="review-answer ${isQ1Full ? 'is-correct' : 'is-incorrect'}">
+                        <span class="review-badge">${isQ1Full ? '✓' : '!'}</span>
+                        <span>Soru 1 Puanınız: ${q1Score} / 6 Puan</span>
+                    </div>
+                    <p style="font-weight: bold; margin-top: 10px; font-size: 0.95rem;">Doğru Sınıflandırma Çözümleri ve Seçimleriniz:</p>
+                    <ul style="margin-left: 20px; font-size: 0.93rem; line-height: 1.6; color: var(--text-main); margin-top: 6px;">
+                        <li><strong>Ölçüt I:</strong> İç açılar 180°den küçük → <strong>Dışbükey</strong> (Sizin Seçiminiz: ${uR1 === 'convex' ? 'Dışbükey ✓' : uR1 === 'concave' ? 'İçbükey ✗' : 'Seçilmedi ✗'})</li>
+                        <li><strong>Ölçüt II:</strong> En az bir köşegen dış bölgeye taşar → <strong>İçbükey</strong> (Sizin Seçiminiz: ${uR2 === 'concave' ? 'İçbükey ✓' : uR2 === 'convex' ? 'Dışbükey ✗' : 'Seçilmedi ✗'})</li>
+                        <li><strong>Ölçüt III:</strong> İki iç nokta arası çizgi her zaman içte kalır → <strong>Dışbükey</strong> (Sizin Seçiminiz: ${uR3 === 'convex' ? 'Dışbükey ✓' : uR3 === 'concave' ? 'İçbükey ✗' : 'Seçilmedi ✗'})</li>
+                    </ul>
+                </div>
+            `;
+
+            html += `<h4 style="color: var(--neon-purple); font-size: 1.15rem; margin-bottom: 12px;">Soru 2: Yapboz Parçaları Analizleri (${q2Score} / 19 Puan)</h4>`;
+            for (let qNum = 1; qNum <= piecesDatabase.length; qNum++) {
+                const item = piecesDatabase[qNum - 1];
+                const uAns = q2UserAnswers[item.id];
+
+                let isItemCorrect = false;
+                if (uAns) {
+                    const sidesOk = uAns.sides === item.correctSides;
+                    const typeOk = uAns.type === item.correctType;
+                    const ispatOk = (item.correctType !== 'concave') || uAns.ispatValid;
+                    isItemCorrect = (sidesOk && typeOk && ispatOk);
+                }
+
+                const labelText = shapeLabels[item.id] || `Parça ${item.id}`;
+                const explanationText = answerExplanations[item.id] || '';
+                const userSidesText = uAns?.sides ?? 'Seçilmedi';
+                const userTypeText = uAns?.type === 'concave' ? 'İçbükey' : uAns?.type === 'convex' ? 'Dışbükey' : 'Seçilmedi';
+
+                html += `
+                    <div class="review-block">
+                        <h4>Parça ${qNum} (${labelText})</h4>
+                        <div class="review-answer ${isItemCorrect ? 'is-correct' : 'is-incorrect'}">
+                            <span class="review-badge">${isItemCorrect ? '✓' : '✗'}</span>
+                            <span>Aldığınız Puan: ${isItemCorrect ? item.pointsVal : 0} / ${item.pointsVal} Puan</span>
+                        </div>
+                        <p class="review-explanation"><strong>Sizin Yanıtınız:</strong> ${userSidesText} kenarlı, ${userTypeText}${item.correctType === 'concave' ? (uAns?.ispatValid ? ' — Kanıt çizgisi geçerli ✓' : ' — Geçerli kanıt çizgisi eksik ✗') : ''}</p>
+                        <p class="review-explanation"><strong>Geometrik Açıklama:</strong> ${explanationText}</p>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+            renderMath();
+        }
+
+        function openAnswersModal() {
+            openAccessibleModal('answersOverlay');
+        }
+
+        function closeAnswersModal() {
+            closeAccessibleModal('answersOverlay');
+        }
+
+        function openDemoModal() {
+            openAccessibleModal('demoOverlay');
+        }
+
+        function closeDemoModal() {
+            closeAccessibleModal('demoOverlay');
+        }
+
+        function openGuide() {
+            resetHorizontalScroll();
+            openAccessibleModal('guideOverlay');
+        }
+
+        function closeGuide() {
+            closeAccessibleModal('guideOverlay');
+            activityStart = Date.now();
+        }
+
+        function resetHorizontalScroll() {
+            document.documentElement.scrollLeft = 0;
+            document.body.scrollLeft = 0;
+        }
+
+        function syncVisibleViewportLayout() {
+            const viewport = window.visualViewport;
+            const viewportWidth = Math.max(240, viewport?.width || document.documentElement.clientWidth || window.innerWidth);
+            const viewportHeight = Math.max(320, viewport?.height || document.documentElement.clientHeight || window.innerHeight);
+            const viewportLeft = viewport?.offsetLeft || 0;
+            const viewportTop = viewport?.offsetTop || 0;
+            const mainWidth = Math.min(1100, Math.max(240, viewportWidth - 32));
+            const guideWidth = Math.min(600, Math.max(240, viewportWidth - 32));
+            const guideHeight = Math.max(288, viewportHeight - 32);
+            const rootStyle = document.documentElement.style;
+
+            rootStyle.setProperty('--visual-viewport-center-x', `${viewportLeft + viewportWidth / 2}px`);
+            rootStyle.setProperty('--visual-viewport-center-y', `${viewportTop + viewportHeight / 2}px`);
+            rootStyle.setProperty('--main-container-width', `${mainWidth}px`);
+            rootStyle.setProperty('--main-container-left', `${viewportLeft + (viewportWidth - mainWidth) / 2}px`);
+            rootStyle.setProperty('--guide-modal-width', `${guideWidth}px`);
+            rootStyle.setProperty('--guide-modal-height', `${guideHeight}px`);
+        }
+
+        syncVisibleViewportLayout();
+        window.addEventListener('resize', syncVisibleViewportLayout);
+        window.visualViewport?.addEventListener('resize', syncVisibleViewportLayout);
+        window.visualViewport?.addEventListener('scroll', syncVisibleViewportLayout);
+
+        function openAccessibleModal(id) {
+            const overlay = document.getElementById(id);
+            if (!overlay) return;
+            lastFocusedElement = document.activeElement;
+            activeModal = overlay;
+            overlay.classList.add('active');
+            const panel = overlay.querySelector('.answers-modal, .guide-modal');
+            const firstControl = overlay.querySelector('.btn-start, button:not([disabled]), [href], [tabindex="0"]');
+            if (firstControl) firstControl.focus();
+            else if (panel) panel.focus();
+        }
+
+        function closeAccessibleModal(id) {
+            const overlay = document.getElementById(id);
+            if (!overlay) return;
+            overlay.classList.remove('active');
+            activeModal = null;
+            if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') lastFocusedElement.focus();
+        }
+
+        document.addEventListener('keydown', event => {
+            if (!activeModal) return;
+            if (event.key === 'Escape' && activeModal.id !== 'guideOverlay') {
+                event.preventDefault();
+                const closeMap = {
+                    answersOverlay: closeAnswersModal,
+                    demoOverlay: closeDemoModal,
+                    confirmOverlay: closeConfirmModal,
+                    warningOverlay: closeWarningModal
+                };
+                if (closeMap[activeModal.id]) closeMap[activeModal.id]();
+                return;
+            }
+            if (event.key === 'Tab') {
+                const focusable = [...activeModal.querySelectorAll('button:not([disabled]), [href], [tabindex="0"]')];
+                if (!focusable.length) return;
+                const first = focusable[0];
+                const last = focusable[focusable.length - 1];
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+
+        function getDurationISO() {
+            const MathTime = Date.now() - activityStart;
+            const seconds = MathTime / 1000;
+            return 'PT' + seconds.toFixed(2) + 'S';
+        }
+
+        function sendScoreToLMS(ogrenciPuani) {
+            const q1Values = [
+                document.querySelector('input[name="criteria-row1"]:checked')?.value ?? null,
+                document.querySelector('input[name="criteria-row2"]:checked')?.value ?? null,
+                document.querySelector('input[name="criteria-row3"]:checked')?.value ?? null
+            ];
+            const q1CorrectValues = ['convex', 'concave', 'convex'];
+            const itemResponses = q1Values.map((value, index) => ({
+                id: `q1_criterion_${index + 1}`,
+                interactionType: 'single_choice',
+                skillSignal: 'polygon_classification_rule',
+                response: value,
+                correct: value === q1CorrectValues[index],
+                pointsEarned: value === q1CorrectValues[index] ? 2 : 0,
+                pointsMax: 2
+            }));
+
+            piecesDatabase.forEach(item => {
+                const answer = q2UserAnswers[item.id] ?? null;
+                const sidesCorrect = answer?.sides === item.correctSides;
+                const typeCorrect = answer?.type === item.correctType;
+                const proofCorrect = item.correctType !== 'concave' || answer?.ispatValid === true;
+                const correct = Boolean(answer && sidesCorrect && typeCorrect && proofCorrect);
+
+                itemResponses.push({
+                    id: `q2_piece_${item.id}`,
+                    interactionType: item.correctType === 'concave' ? 'classification_with_visual_proof' : 'polygon_classification',
+                    skillSignal: item.correctType === 'concave' ? 'concave_polygon_evidence' : 'polygon_classification',
+                    response: answer ? {
+                        sides: answer.sides,
+                        type: answer.type,
+                        proofValid: answer.ispatValid
+                    } : null,
+                    correct,
+                    pointsEarned: correct ? item.pointsVal : 0,
+                    pointsMax: item.pointsVal
+                });
+            });
+
+            var result = {
+                score: {
+                    max: maxScore,
+                    min: 0,
+                    raw: ogrenciPuani,
+                    scaled: ogrenciPuani / maxScore
+                },
+                completion: true,
+                success: ogrenciPuani >= 15,
+                duration: getDurationISO(),
+                response: [ogrenciPuani],
+                itemResponses: itemResponses,
+                metadata: contentMetadata
+            };
+            try {
+                var lmsWindow = window.parent.document.getElementById("frmApp-0")?.contentWindow;
+                if (lmsWindow?.onCompleted) {
+                    console.log("📡 LMS'e veri gönderiliyor...", result);
+                    lmsWindow.onCompleted(result);
+                    return true;
+                }
+                console.warn("MEBİ tamamlanma sinyali gönderilemedi: frmApp-0 veya onCompleted bulunamadı.");
+            } catch (error) {
+                console.warn("MEBİ tamamlanma sinyali üst pencere erişimi nedeniyle gönderilemedi.", error);
+            }
+            return false;
+        }
+
+        function updateThemeIcon(theme) {
+            const btn = document.getElementById('themeToggle');
+            if (theme === 'dark') {
+                btn.textContent = '☀';
+                btn.title = 'Gündüz moduna geç';
+                btn.setAttribute('aria-label', 'Gündüz moduna geç');
+            } else {
+                btn.textContent = '🌙';
+                btn.title = 'Gece moduna geç';
+                btn.setAttribute('aria-label', 'Gece moduna geç');
+            }
+        }
+
+        let flowAnimId = null;
+        let cachedAnimColors = null;
+        const flowReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const ANIM_COLORS_LIGHT = {
+            veil: 'rgba(0, 119, 182, 0.12)',
+            grid: 'rgba(144, 224, 239, 0.15)',
+            beam: 'rgba(72, 202, 228, 0.1)',
+            line1: 'rgba(0, 150, 199, 0.5)',
+            line2: 'rgba(0, 180, 216, 0.4)',
+            line3: 'rgba(144, 224, 239, 0.35)',
+            trace: 'rgba(0, 119, 182, 0.45)',
+            stream: 'rgba(72, 202, 228, 0.35)',
+            axis: 'rgba(0, 119, 182, 0.2)'
+        };
+
+        const ANIM_COLORS_DARK = {
+            veil: 'rgba(144, 224, 239, 0.08)',
+            grid: 'rgba(0, 180, 216, 0.1)',
+            beam: 'rgba(72, 202, 228, 0.08)',
+            line1: 'rgba(0, 150, 199, 0.45)',
+            line2: 'rgba(72, 202, 228, 0.35)',
+            line3: 'rgba(144, 224, 239, 0.3)',
+            trace: 'rgba(0, 180, 216, 0.35)',
+            stream: 'rgba(0, 150, 199, 0.3)',
+            axis: 'rgba(0, 180, 216, 0.15)'
+        };
+
+        function refreshAnimColors() {
+            const theme = document.documentElement.getAttribute('data-theme') || 'light';
+            cachedAnimColors = theme === 'dark' ? ANIM_COLORS_DARK : ANIM_COLORS_LIGHT;
+        }
+
+        function initFlowBg() {
+            const canvas = document.getElementById('flowCanvas');
+            if (!canvas?.getContext) return;
+
+            const ctx = canvas.getContext('2d');
+            let w = 0, h = 0, t = 0;
+            let veils, streams, flowLines;
+
+            function resize() {
+                w = canvas.width = window.innerWidth || document.documentElement.clientWidth;
+                h = canvas.height = window.innerHeight || document.documentElement.clientHeight;
+            }
+
+            function initScene() {
+                veils = [
+                    { yr: 0.28, amp: 0.07, freq: 0.0042, phase: 0, speed: 0.5 },
+                    { yr: 0.55, amp: 0.09, freq: 0.0034, phase: 1.6, speed: 0.38 },
+                    { yr: 0.78, amp: 0.06, freq: 0.005, phase: 3.2, speed: 0.44 }
+                ];
+                flowLines = [
+                    { yBase: 0.22, amp: 0.038, freq: 0.0075, speed: 0.55, key: 'line1', width: 1.8 },
+                    { yBase: 0.46, amp: 0.048, freq: 0.0058, speed: 0.42, key: 'line2', width: 1.5 },
+                    { yBase: 0.7, amp: 0.032, freq: 0.0082, speed: 0.48, key: 'line3', width: 1.6 }
+                ];
+                streams = [];
+                for (let i = 0; i < 28; i++) {
+                    streams.push({
+                        x: Math.random() * w,
+                        y: Math.random() * h,
+                        len: 18 + Math.random() * 36,
+                        angle: -0.6 + Math.random() * 0.35,
+                        vx: 0.35 + Math.random() * 0.55,
+                        vy: 0.15 + Math.random() * 0.25,
+                        w: 0.8 + Math.random() * 1.2,
+                        a: 0.25 + Math.random() * 0.35
+                    });
+                }
+            }
+
+            function drawGrid() {
+                const spacing = 88;
+                const drift = (t * 14) % spacing;
+                ctx.strokeStyle = cachedAnimColors.grid;
+                ctx.lineWidth = 1;
+                ctx.globalAlpha = 0.55;
+
+                for (let x = -spacing; x < w + spacing; x += spacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(x + drift, 0);
+                    ctx.lineTo(x + drift - h * 0.22, h);
+                    ctx.stroke();
+                }
+                for (let y = -spacing; y < h + spacing; y += spacing) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y + drift * 0.45);
+                    ctx.lineTo(w, y + drift * 0.28);
+                    ctx.stroke();
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            function drawBeams() {
+                for (let i = 0; i < 5; i++) {
+                    const shift = Math.sin(t * 0.22 + i * 1.1) * w * 0.12;
+                    const x = w * (0.1 + i * 0.19) + shift;
+                    const grad = ctx.createLinearGradient(x - 50, 0, x + 50, h);
+                    grad.addColorStop(0, 'rgba(0,0,0,0)');
+                    grad.addColorStop(0.45, cachedAnimColors.beam);
+                    grad.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = grad;
+                    ctx.globalAlpha = 0.75;
+                    ctx.fillRect(x - 70, 0, 140, h);
+                }
+                ctx.globalAlpha = 1;
+            }
+
+            function drawVeil(v) {
+                ctx.beginPath();
+                ctx.moveTo(0, h);
+                for (let x = 0; x <= w; x += 5) {
+                    const y = h * v.yr
+                        + Math.sin(x * v.freq + t * v.speed + v.phase) * h * v.amp
+                        + Math.cos(x * v.freq * 1.5 + t * 0.32 + v.phase) * h * v.amp * 0.35;
+                    ctx.lineTo(x, y);
+                }
+                ctx.lineTo(w, h);
+                ctx.closePath();
+                ctx.fillStyle = cachedAnimColors.veil;
+                ctx.fill();
+            }
+
+            function drawContourLines() {
+                flowLines.forEach((ln, idx) => {
+                    ctx.beginPath();
+                    for (let x = 0; x <= w; x += 4) {
+                        const y = h * ln.yBase
+                            + Math.sin(x * ln.freq + t * ln.speed + idx) * h * ln.amp
+                            + Math.sin(x * ln.freq * 2.1 + t * 0.28) * h * ln.amp * 0.28;
+                        if (x === 0) ctx.moveTo(x, y);
+                        else ctx.lineTo(x, y);
+                    }
+                    ctx.strokeStyle = cachedAnimColors[ln.key];
+                    ctx.lineWidth = ln.width;
+                    ctx.globalAlpha = 0.68;
+                    ctx.stroke();
+                });
+                ctx.globalAlpha = 1;
+            }
+
+            function drawStreams() {
+                streams.forEach(s => {
+                    s.x += s.vx;
+                    s.y += s.vy;
+                    if (s.x > w + 40) { s.x = -40; s.y = Math.random() * h; }
+                    if (s.y > h + 20) s.y = -20;
+                    const ex = s.x + Math.cos(s.angle) * s.len;
+                    const ey = s.y + Math.sin(s.angle) * s.len;
+                    ctx.strokeStyle = cachedAnimColors.stream;
+                    ctx.lineWidth = s.w;
+                    ctx.globalAlpha = s.a;
+                    ctx.beginPath();
+                    ctx.moveTo(s.x, s.y);
+                    ctx.lineTo(ex, ey);
+                    ctx.stroke();
+                });
+                ctx.globalAlpha = 1;
+            }
+
+            function drawTrendAxis() {
+                const ox = w * 0.08 + Math.sin(t * 0.15) * 12;
+                const oy = h * 0.82 + Math.cos(t * 0.12) * 10;
+                const len = Math.min(w, h) * 0.32;
+                ctx.strokeStyle = cachedAnimColors.axis;
+                ctx.lineWidth = 1.5;
+                ctx.globalAlpha = 0.5;
+                ctx.beginPath();
+                ctx.moveTo(ox, oy);
+                ctx.lineTo(ox + len * 0.88, oy - len * 0.55);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(ox, oy);
+                ctx.lineTo(ox + len * 0.08, oy);
+                ctx.lineTo(ox, oy);
+                ctx.lineTo(ox, oy - len * 0.42);
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
+
+            function drawLissajous() {
+                ctx.beginPath();
+                for (let a = 0; a <= Math.PI * 2; a += 0.035) {
+                    const x = w * 0.72 + Math.sin(a * 2.5 + t * 0.35) * w * 0.18 + Math.cos(t * 0.18) * 22;
+                    const y = h * 0.28 + Math.sin(a * 3.5 + t * 0.48) * h * 0.14 + Math.sin(t * 0.25) * 18;
+                    if (a === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.strokeStyle = cachedAnimColors.trace;
+                ctx.lineWidth = 1.5;
+                ctx.globalAlpha = 0.48;
+                ctx.stroke();
+                ctx.globalAlpha = 1;
+            }
+
+            function drawFrame() {
+                if (!cachedAnimColors) refreshAnimColors();
+                ctx.clearRect(0, 0, w, h);
+                drawGrid();
+                drawBeams();
+                for (let i = 0; i < veils.length; i++) drawVeil(veils[i]);
+                drawContourLines();
+                drawStreams();
+                drawTrendAxis();
+                drawLissajous();
+            }
+
+            function animate() {
+                t += 0.011;
+                drawFrame();
+                flowAnimId = requestAnimationFrame(animate);
+            }
+
+            resize();
+            initScene();
+            refreshAnimColors();
+            drawFrame();
+
+            if (!flowReducedMotion) {
+                animate();
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                initScene();
+                if (flowReducedMotion) drawFrame();
+            });
+        }
+
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            updateThemeIcon(theme);
+            refreshAnimColors();
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute('data-theme') || 'light';
+            setTheme(current === 'light' ? 'dark' : 'light');
+        }
+
+        function renderMath() { }
+
+        document.getElementById('helpBtn').addEventListener('click', openGuide);
+        document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+        qSvg.addEventListener('keydown', handleSvgKeydown);
+        document.getElementById('tabsBar').addEventListener('keydown', event => {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            event.preventDefault();
+            const nextTab = event.key === 'ArrowLeft' || event.key === 'Home' ? 1 : 2;
+            switchTab(nextTab);
+            document.getElementById(`tab${nextTab}-btn`).focus();
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            resetHorizontalScroll();
+            syncVisibleViewportLayout();
+            setTheme('light');
+            activeModal = document.getElementById('guideOverlay');
+            document.querySelector('#guideOverlay .btn-start').focus();
+            refreshAnimColors();
+            initFlowBg();
+
+            currentImageSrc = generateDefaultPlaceholder();
+
+            document.querySelectorAll('input[name^="criteria-row"]').forEach(input => {
+                input.addEventListener('change', syncQ1Answers);
+            });
+
+            generateClipPaths();
+            loadStep();
+            renderMath();
+        });
+    </script>
+</body>
+
+</html>
