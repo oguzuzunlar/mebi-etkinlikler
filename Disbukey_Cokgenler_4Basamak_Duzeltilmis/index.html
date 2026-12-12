@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="11. sınıf dışbükey çokgenlerde köşegen ve açı özellikleri değerlendirmesi">
+  <title>4. Basamak Değerlendirme | Dışbükey Çokgenlerin Özellikleri - I</title>
+  <style>
+    .m { font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 1.04em; white-space: nowrap; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.05; margin: 0 2px; font-family: "Cambria Math", "Times New Roman", Georgia, serif; font-size: 0.92em; }
+    .frac > span:first-child { border-bottom: 1.3px solid currentColor; padding: 0 3px 1px; }
+    .frac > span:last-child { padding: 1px 3px 0; }
+    :root {
+      color-scheme: light;
+      --bg: #e9f7ff;
+      --bg-accent: #d8f0ff;
+      --surface: #ffffff;
+      --surface-soft: #f3fbff;
+      --text: #15243b;
+      --muted: #56677e;
+      --primary: #096ecb;
+      --primary-strong: #244de5;
+      --accent: #7737ec;
+      --line: #8bcbe8;
+      --line-strong: #1689c5;
+      --success: #087b57;
+      --success-bg: #e6f8f1;
+      --danger: #b43743;
+      --danger-bg: #fff0f2;
+      --focus: #ffb21c;
+      --shadow: 0 16px 42px rgba(20, 88, 133, .14);
+      --radius: 22px;
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #071522;
+      --bg-accent: #0b2133;
+      --surface: #10273a;
+      --surface-soft: #0c1e2d;
+      --text: #f1f7ff;
+      --muted: #b6c8da;
+      --primary: #53b8ff;
+      --primary-strong: #7d94ff;
+      --accent: #b18bff;
+      --line: #2e6786;
+      --line-strong: #58bdea;
+      --success: #73e6bb;
+      --success-bg: #123b32;
+      --danger: #ff9ca5;
+      --danger-bg: #43242b;
+      --focus: #ffd166;
+      --shadow: 0 18px 46px rgba(0, 0, 0, .34);
+    }
+
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(27, 173, 229, .12), transparent 28rem),
+        linear-gradient(145deg, var(--bg), var(--bg-accent));
+      font-family: Inter, Aptos, "Segoe UI", Arial, sans-serif;
+      font-size: 1rem;
+      line-height: 1.65;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    button:focus-visible, input:focus-visible + .option-card {
+      outline: 4px solid var(--focus);
+      outline-offset: 3px;
+    }
+    .shell { width: min(1180px, calc(100% - 32px)); margin: 0 auto; padding: 76px 0 48px; }
+    .tools { position: fixed; top: 16px; right: 18px; z-index: 20; display: flex; gap: 10px; }
+    .icon-button {
+      width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 15px;
+      background: var(--surface); box-shadow: 0 6px 18px rgba(23, 92, 137, .12);
+      display: grid; place-items: center; cursor: pointer; font-size: 1.25rem; font-weight: 800;
+    }
+    .icon-button:hover { transform: translateY(-1px); border-color: var(--primary); }
+    .hero {
+      position: relative; overflow: hidden; background: var(--surface); border: 2px solid var(--primary);
+      border-radius: 26px; padding: 26px 32px; text-align: center; box-shadow: var(--shadow); margin-bottom: 24px;
+    }
+    .hero::before {
+      content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%;
+      right: -130px; top: -170px; background: linear-gradient(145deg, rgba(36,77,229,.15), rgba(119,55,236,.08));
+    }
+    .eyebrow-title { position: relative; margin: 0; color: var(--primary); font-size: clamp(1.25rem, 3vw, 1.55rem); font-weight: 900; letter-spacing: .04em; line-height: 1.25; }
+    .eyebrow-title:focus { outline: none; }
+    .hero p:last-child { position: relative; margin: 10px 0 0; color: var(--muted); font-weight: 650; }
+    .progress-wrap { margin: 18px auto 0; max-width: 520px; display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; }
+    .progress-track { height: 9px; border-radius: 99px; background: var(--bg-accent); overflow: hidden; border: 1px solid var(--line); }
+    .progress-bar { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width .25s ease; }
+    .progress-label { color: var(--muted); font-size: .875rem; font-weight: 750; }
+    .exam-grid { display: grid; grid-template-columns: minmax(300px, .88fr) minmax(420px, 1.45fr); gap: 24px; align-items: start; }
+    .exam-grid[hidden] { display: none; }
+    .context-card, .question-card, .result-screen {
+      background: var(--surface); border: 2px solid var(--line-strong); border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .context-card { position: sticky; top: 74px; overflow: hidden; }
+    .context-copy { padding: 25px 26px 16px; }
+    .context-copy h2 { margin: 0 0 14px; color: var(--primary); font-size: 1.4rem; line-height: 1.25; }
+    .context-copy p { margin: 0 0 13px; }
+    .decision-note { border-left: 4px solid var(--accent); background: var(--surface-soft); padding: 12px 14px; color: var(--muted); font-weight: 650; }
+    .context-visual { padding: 14px 18px 22px; }
+    .workshop-board { width: 100%; display: block; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-soft); }
+    .visual-caption { margin: 8px 4px 0; color: var(--muted); font-size: .85rem; text-align: center; }
+    .right-column { min-width: 0; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 7px; margin-bottom: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; }
+    .tab {
+      min-height: 52px; border: 0; border-radius: 13px; background: transparent; cursor: pointer; font-weight: 800;
+      transition: .18s ease;
+    }
+    .tab[aria-selected="true"] { color: #fff; background: linear-gradient(100deg, var(--primary), var(--primary-strong)); box-shadow: 0 8px 18px rgba(24, 95, 207, .24); }
+    .tab .state { display: inline-block; margin-left: 6px; font-size: .82rem; opacity: .85; }
+    .question-card { overflow: hidden; }
+    .question-panel[hidden] { display: none; }
+    .diagram { margin: 20px 20px 0; border-radius: 17px; border: 1px solid var(--line); background: var(--surface-soft); padding: 12px; }
+    .diagram svg { display: block; width: 100%; height: auto; max-height: 255px; }
+    .question-body { padding: 20px 24px 24px; }
+    .question-meta { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; color: var(--muted); font-size: .85rem; font-weight: 800; }
+    .question-meta.points-only { justify-content: flex-end; }
+    .step-badge { color: var(--primary); background: var(--surface-soft); border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; }
+    .question-body h2 { margin: 0 0 12px; font-size: 1.22rem; line-height: 1.45; }
+    .question-body > p { margin: 0 0 16px; }
+    .question-stem { color: var(--text); font-size: 1.08rem; font-weight: 800; }
+    .options { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; }
+    .options legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .option { position: relative; display: block; cursor: pointer; }
+    .option input { position: absolute; opacity: 0; pointer-events: none; }
+    .option-card {
+      display: grid; grid-template-columns: 38px 1fr; gap: 12px; align-items: start; min-height: 56px;
+      padding: 12px 14px; border: 2px solid color-mix(in srgb, var(--line) 76%, transparent); border-radius: 15px;
+      background: var(--surface); transition: border-color .16s ease, background .16s ease, transform .16s ease;
+    }
+    .option:hover .option-card { border-color: var(--primary); transform: translateY(-1px); }
+    .choice-letter { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; border: 2px solid var(--line); color: var(--primary); font-weight: 900; }
+    .option input:checked + .option-card { border-color: var(--primary-strong); background: color-mix(in srgb, var(--primary) 9%, var(--surface)); }
+    .option input:checked + .option-card .choice-letter { color: #fff; border-color: var(--primary-strong); background: linear-gradient(145deg, var(--primary), var(--accent)); }
+    .option input:disabled + .option-card { cursor: default; opacity: .94; transform: none; }
+    .option.is-correct .option-card { border-color: var(--success); background: var(--success-bg); }
+    .option.is-wrong .option-card { border-color: var(--danger); background: var(--danger-bg); }
+    .feedback { display: none; margin-top: 14px; padding: 13px 15px; border-radius: 13px; font-weight: 700; }
+    .feedback.show { display: block; }
+    .feedback.correct { color: var(--success); background: var(--success-bg); border: 1px solid var(--success); }
+    .feedback.wrong { color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger); }
+    .actions { display: flex; gap: 10px; justify-content: flex-end; padding: 0 24px 24px; }
+    .button {
+      min-height: 50px; border-radius: 14px; padding: 10px 20px; border: 2px solid var(--primary); cursor: pointer; font-weight: 850;
+    }
+    .button.secondary { background: var(--surface); color: var(--primary); }
+    .button.primary { color: #fff; background: linear-gradient(100deg, var(--primary), var(--accent)); border-color: transparent; box-shadow: 0 8px 18px rgba(74, 67, 223, .22); }
+    .button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+    .result-screen { display: none; width: min(780px, 100%); margin: 0 auto; padding: 28px; }
+    .result-screen.show { display: flex; flex-direction: column; gap: 20px; }
+    .result-heading { margin: 0; text-align: center; color: var(--primary-strong); font-size: clamp(1.4rem, 4vw, 2rem); line-height: 1.35; }
+    .result-score { white-space: nowrap; color: var(--accent); }
+    .result-breakdown { display: grid; gap: 14px; }
+    .result-item { padding: 17px 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); }
+    .result-item-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; font-weight: 900; }
+    .score-badge { min-width: 96px; padding: 5px 10px; border-radius: 999px; text-align: center; color: var(--primary); border: 1px solid var(--line); background: var(--surface); }
+    .score-badge.full { color: var(--success); border-color: var(--success); background: var(--success-bg); }
+    .score-badge.zero { color: var(--danger); border-color: var(--danger); background: var(--danger-bg); }
+    .student-answer { margin: 0; color: var(--muted); }
+    .result-screen > .button { align-self: center; min-width: 210px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(15, 29, 48, .58); backdrop-filter: blur(6px); }
+    .modal-backdrop[hidden] { display: none; }
+    .modal { position: relative; width: min(540px, 100%); max-height: calc(100vh - 40px); overflow: auto; background: var(--surface); border: 2px solid var(--focus); border-radius: 26px; padding: 28px; box-shadow: 0 28px 80px rgba(4, 27, 54, .4); }
+    .modal h2 { margin: 0; text-align: center; color: var(--primary-strong); font-size: 1.8rem; line-height: 1.2; }
+    .modal .subtitle { margin: 8px auto 18px; text-align: center; color: var(--primary); font-weight: 750; }
+    .modal-list { margin: 0 0 20px; padding: 15px 18px 15px 38px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface-soft); }
+    .modal-list li + li { margin-top: 9px; }
+    .modal .button { width: 100%; }
+    .modal-close { position: absolute; right: 14px; top: 12px; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-weight: 900; }
+    .answers-modal { width: min(820px, 100%); max-height: 88vh; overflow: auto; }
+    .solution-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 22px 0 16px; padding: 6px; border: 1px solid var(--line); border-radius: 15px; background: var(--surface-soft); }
+    .solution-tab { min-height: 46px; border: 0; border-radius: 11px; background: transparent; cursor: pointer; font-weight: 850; }
+    .solution-tab[aria-selected="true"] { color: #fff; background: linear-gradient(100deg, var(--primary), var(--accent)); }
+    .solution-panel[hidden] { display: none; }
+    .solution-panel h3 { margin: 0 0 12px; color: var(--primary); }
+    .solution-steps { margin: 0; padding-left: 24px; }
+    .solution-steps li + li { margin-top: 10px; }
+    .formula { margin: 12px 0; padding: 11px 14px; border-left: 4px solid var(--accent); border-radius: 8px; background: var(--surface-soft); text-align: center; font-weight: 850; }
+    .answer-line { margin: 16px 0 0; padding: 11px 14px; border: 1px solid var(--success); border-radius: 12px; color: var(--success); background: var(--success-bg); font-weight: 900; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    @media (max-width: 860px) {
+      .shell { padding-top: 78px; }
+      .exam-grid { grid-template-columns: 1fr; }
+      .context-card { position: static; }
+      .context-card { display: grid; grid-template-columns: 1.25fr 1fr; }
+      .context-visual { align-self: center; }
+    }
+    @media (max-width: 620px) {
+      body { font-size: .98rem; }
+      .shell { width: min(100% - 20px, 1180px); padding-bottom: 28px; }
+      .hero { padding: 22px 16px; }
+      .context-card { display: block; }
+      .tabs { position: sticky; top: 8px; z-index: 10; }
+      .tab { min-height: 48px; }
+      .question-body { padding: 18px 16px 20px; }
+      .diagram { margin: 14px 14px 0; }
+      .actions { padding: 0 16px 18px; flex-direction: column-reverse; }
+      .button { width: 100%; }
+      .option-card { grid-template-columns: 34px 1fr; padding: 11px; }
+      .tools { right: 10px; top: 10px; }
+      .icon-button { width: 44px; height: 44px; }
+      .modal { padding: 24px 18px 20px; }
+      .modal h2 { font-size: 1.5rem; padding: 0 28px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="tools" aria-label="Görünüm araçları">
+    <button class="icon-button" id="themeToggle" type="button" aria-label="Gece moduna geç" title="Gündüz / gece modu">☾</button>
+    <button class="icon-button" id="helpButton" type="button" aria-label="Yönergeyi aç" title="Yönerge">?</button>
+  </div>
+
+  <main class="shell">
+    <header class="hero">
+      <h1 class="eyebrow-title" id="pageTitle" tabindex="-1">4. BASAMAK DEĞERLENDİRME</h1>
+      <p>Dışbükey Çokgenlerin Özellikleri - I</p>
+      <div class="progress-wrap" aria-label="Yanıtlama ilerlemesi">
+        <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+        <span class="progress-label" id="progressLabel">0 / 2 yanıtlandı</span>
+      </div>
+    </header>
+
+    <div class="exam-grid" id="examGrid">
+      <aside class="context-card" aria-labelledby="contextTitle">
+        <div class="context-copy">
+          <h2 id="contextTitle">Çokgen Karolarla Zemin Motifi Tasarımı</h2>
+          <p>Bir mimar, kenar sayıları sırasıyla <strong>n, m</strong> ve <strong>k</strong> olan üç düzgün çokgen karoyu ortak bir K köşesi etrafında, aralarında boşluk kalmayacak biçimde birleştirerek zemin motifleri tasarlamaktadır.</p>
+          <p>K köşesindeki üç iç açının toplamı 360° olmalıdır. Aynı motifin farklı sıralamalarını tekrar saymamak için diğer iki karonun kenar sayıları <strong>m ≤ k</strong> olacak biçimde yazılmaktadır.</p>
+          <p>Atölye, yalnız bütün uygun kenar ikililerinin bulunduğu kanıtlanan motifleri üretim listesine alır. Seçilen motiflerde bir köşeden çizilen köşegenler de kesim planının doğrulanmasında kullanılır.</p>
+          <p class="decision-note">Örnekte üç düzgün altıgenin 120°lik iç açıları K köşesinde tam birleşim oluşturur.</p>
+        </div>
+        <div class="context-visual">
+          <svg class="workshop-board" viewBox="0 0 480 280" role="img" aria-labelledby="boardTitle boardDesc">
+            <title id="boardTitle">Üç düzgün altıgenin K köşesinde birleşimi</title>
+            <desc id="boardDesc">İç açıları 120 derece olan üç düzgün altıgen K köşesinde boşluk bırakmadan birleşmektedir</desc>
+            <rect x="16" y="16" width="448" height="248" rx="20" fill="none" stroke="currentColor" opacity=".12"/>
+            <polygon points="240,140 270,88 330,88 360,140 330,192 270,192" fill="rgba(9,110,203,.16)" stroke="#1689c5" stroke-width="4"/>
+            <polygon points="240,140 270,192 240,244 180,244 150,192 180,140" fill="rgba(119,55,236,.14)" stroke="#7737ec" stroke-width="4"/>
+            <polygon points="240,140 180,140 150,88 180,36 240,36 270,88" fill="rgba(255,178,28,.18)" stroke="#b56d00" stroke-width="4"/>
+            <circle cx="240" cy="140" r="10" fill="#ffb21c" stroke="#15243b" stroke-width="3"/>
+            <text x="226" y="132" text-anchor="end" fill="currentColor" font-size="18" font-weight="900">K</text>
+            <text x="314" y="142" text-anchor="middle" fill="currentColor" font-size="16" font-weight="850">120°</text>
+            <text x="210" y="205" text-anchor="middle" fill="currentColor" font-size="16" font-weight="850">120°</text>
+            <text x="210" y="82" text-anchor="middle" fill="currentColor" font-size="16" font-weight="850">120°</text>
+            <text x="410" y="248" text-anchor="end" fill="currentColor" font-size="14" font-weight="800">(n, m, k) = (6, 6, 6)</text>
+          </svg>
+          <p class="visual-caption">Görsel 1: K köşesinde tam birleşim örneği</p>
+        </div>
+      </aside>
+
+      <section class="right-column" aria-label="Sınav soruları">
+        <div class="tabs" role="tablist" aria-label="Sorular">
+          <button class="tab" id="tab1" type="button" role="tab" aria-selected="true" aria-controls="panel1">Soru 1 <span class="state">15 P</span></button>
+          <button class="tab" id="tab2" type="button" role="tab" aria-selected="false" aria-controls="panel2">Soru 2 <span class="state">10 P</span></button>
+        </div>
+
+        <div class="question-card">
+          <article class="question-panel" id="panel1" role="tabpanel" aria-labelledby="tab1">
+            <div class="diagram">
+              <svg viewBox="0 0 660 250" role="img" aria-labelledby="d1Title d1Desc">
+                <title id="d1Title">K köşesi işaretlenmiş kare</title>
+                <desc id="d1Desc">n eşittir 4 olan kare ve karenin K olarak adlandırılan sağ alt köşesi gösterilmektedir. Diğer iki çokgenin yerleşeceği bölge açık bırakılmıştır.</desc>
+                <rect x="235" y="30" width="95" height="95" fill="rgba(9,110,203,.15)" stroke="#1689c5" stroke-width="5"/>
+                <circle cx="330" cy="125" r="11" fill="#ffb21c" stroke="#15243b" stroke-width="3"/>
+                <text x="348" y="119" fill="currentColor" font-size="20" font-weight="900">K</text>
+                <text x="282" y="84" text-anchor="middle" fill="currentColor" font-size="18" font-weight="850">n = 4</text>
+              </svg>
+            </div>
+            <div class="question-body">
+              <div class="question-meta points-only"><span>15 puan</span></div>
+              <p>Mimar birinci karoyu n = 4 olan kare olarak seçiyor. Diğer karoların kenar sayıları 3'ten büyük ya da 3'e eşit tam sayılardır. K köşesinde boşluk veya üst üste binme oluşmaması ve m ≤ k olması gerekir.</p>
+              <p class="question-stem">Atölyenin üretim listesine <strong>{(5, 20), (6, 12), (8, 8)}</strong> yazılmıştır. Buna göre aşağıdaki denetim kayıtlarından hangisi bu listenin hem doğru hem de eksiksiz olduğunu gerekçelendirir?</p>
+              <fieldset class="options" id="q1Options">
+                <legend>Birinci soru için bir seçenek işaretleyin</legend>
+                <label class="option"><input type="radio" name="q1" value="A" aria-label="A: Açı koşulu 1 bölü m artı 1 bölü k eşittir 1 bölü 4 olur; listedeki üç ikili bu eşitliği sağladığı için uygun örneklerin bulunması listenin eksiksizliğini de kanıtlar."><span class="option-card"><span class="choice-letter">A</span><span data-plain="Açı koşulu 1/m + 1/k = 1/4 olur; listedeki üç ikili bu eşitliği sağladığı için uygun örneklerin bulunması listenin eksiksizliğini de kanıtlar.">Açı koşulu <span class="frac"><span>1</span><span>m</span></span> + <span class="frac"><span>1</span><span>k</span></span> = <span class="frac"><span>1</span><span>4</span></span> olur; listedeki üç ikili bu eşitliği sağladığı için uygun örneklerin bulunması listenin eksiksizliğini de kanıtlar.</span></span></label>
+                <label class="option"><input type="radio" name="q1" value="B" aria-label="B: Açı koşulundan m artı k eşittir 24 elde edilir; m küçük eşit k koşulunda bu toplamı veren yalnız (5, 20), (6, 12) ve (8, 8) ikilileri vardır."><span class="option-card"><span class="choice-letter">B</span><span data-plain="Açı koşulundan m + k = 24 elde edilir; m ≤ k koşulunda bu toplamı veren yalnız (5, 20), (6, 12) ve (8, 8) ikilileri vardır.">Açı koşulundan <span class="m">m + k = 24</span> elde edilir; <span class="m">m ≤ k</span> koşulunda bu toplamı veren yalnız <span class="m">(5, 20)</span>, <span class="m">(6, 12)</span> ve <span class="m">(8, 8)</span> ikilileri vardır.</span></span></label>
+                <label class="option"><input type="radio" name="q1" value="C" aria-label="C: Açı koşulu 1 bölü m artı 1 bölü k eşittir 1 bölü 4, dolayısıyla (m eksi 4)(k eksi 4) eşittir 16 olur; m ve k 4'ten büyük ve m küçük eşit k olduğundan pozitif çarpan çiftleri yalnız (1, 16), (2, 8) ve (4, 4) olarak bulunur."><span class="option-card"><span class="choice-letter">C</span><span data-plain="Açı koşulu 1/m + 1/k = 1/4, dolayısıyla (m − 4)(k − 4) = 16 olur; m, k > 4 ve m ≤ k olduğundan pozitif çarpan çiftleri yalnız (1, 16), (2, 8) ve (4, 4) olarak bulunur.">Açı koşulu <span class="frac"><span>1</span><span>m</span></span> + <span class="frac"><span>1</span><span>k</span></span> = <span class="frac"><span>1</span><span>4</span></span>, dolayısıyla <span class="m">(m − 4)(k − 4) = 16</span> olur; <span class="m">m, k &gt; 4</span> ve <span class="m">m ≤ k</span> olduğundan pozitif çarpan çiftleri yalnız <span class="m">(1, 16)</span>, <span class="m">(2, 8)</span> ve <span class="m">(4, 4)</span> olarak bulunur.</span></span></label>
+                <label class="option"><input type="radio" name="q1" value="D" aria-label="D: m küçük eşit k olduğundan m en fazla 8 olabilir; m için 5, 6 ve 8 değerlerinin uygun sonuç vermesi aradaki başka tam sayıların denenmesini gereksiz kılar."><span class="option-card"><span class="choice-letter">D</span><span data-plain="m ≤ k olduğundan m en fazla 8 olabilir; m için 5, 6 ve 8 değerlerinin uygun sonuç vermesi aradaki başka tam sayıların denenmesini gereksiz kılar."><span class="m">m ≤ k</span> olduğundan <span class="m">m</span> en fazla <span class="m">8</span> olabilir; <span class="m">m</span> için <span class="m">5</span>, <span class="m">6</span> ve <span class="m">8</span> değerlerinin uygun sonuç vermesi aradaki başka tam sayıların denenmesini gereksiz kılar.</span></span></label>
+                <label class="option"><input type="radio" name="q1" value="E" aria-label="E: (m eksi 4)(k eksi 4) eşittir 16 eşitliğinde yalnız 16'nın asal çarpanları kullanılabilir; 16 eşittir 2 üssü 4 olduğundan listede tam üç ikili bulunması yeterlidir."><span class="option-card"><span class="choice-letter">E</span><span data-plain="(m − 4)(k − 4) = 16 eşitliğinde yalnız 16'nın asal çarpanları kullanılabilir; 16 = 2⁴ olduğundan listede tam üç ikili bulunması yeterlidir."><span class="m">(m − 4)(k − 4) = 16</span> eşitliğinde yalnız <span class="m">16</span>'nın asal çarpanları kullanılabilir; <span class="m">16 = 2⁴</span> olduğundan listede tam üç ikili bulunması yeterlidir.</span></span></label>
+              </fieldset>
+              <div class="feedback" id="q1Feedback" role="status"></div>
+            </div>
+            <div class="actions"><button class="button primary" id="nextButton" type="button">Sonraki Soru →</button></div>
+          </article>
+
+          <article class="question-panel" id="panel2" role="tabpanel" aria-labelledby="tab2" hidden>
+            <div class="diagram">
+              <svg viewBox="0 0 660 260" role="img" aria-labelledby="d2Title d2Desc">
+                <title id="d2Title">Seçilen altıgen ve onikigen karoların kesim planı</title>
+                <desc id="d2Desc">Üretim listesindeki 6 ve 12 kenarlı iki düzgün karo gösterilmektedir. Her karoda kesim köşesi sarı noktayla işaretlenmiştir.</desc>
+                <rect x="34" y="18" width="592" height="222" rx="18" fill="none" stroke="#8bcbe8" stroke-width="2"/>
+                <text x="330" y="48" text-anchor="middle" fill="currentColor" font-size="18" font-weight="900">Üretim listesinde seçilen (m, k) = (6, 12) motifi</text>
+                <g fill="rgba(9,110,203,.10)" stroke="#1689c5" stroke-width="4" stroke-linejoin="round">
+                  <polygon points="190,73 247,106 247,172 190,205 133,172 133,106"/>
+                </g>
+                <g fill="rgba(119,55,236,.10)" stroke="#7737ec" stroke-width="4" stroke-linejoin="round">
+                  <polygon points="470,57 510,68 540,97 551,137 540,177 510,206 470,217 430,206 400,177 389,137 400,97 430,68"/>
+                </g>
+                <g fill="#ffb21c" stroke="#15243b" stroke-width="2">
+                  <circle cx="190" cy="73" r="7"/><circle cx="470" cy="57" r="7"/>
+                </g>
+                <text x="190" y="229" text-anchor="middle" fill="currentColor" font-size="15" font-weight="850">Altıgen karo</text>
+                <text x="470" y="233" text-anchor="middle" fill="currentColor" font-size="15" font-weight="850">Onikigen karo</text>
+                <text x="330" y="79" text-anchor="middle" fill="currentColor" font-size="12" font-weight="750">Sarı nokta: kesim köşesi</text>
+              </svg>
+            </div>
+            <div class="question-body">
+              <div class="question-meta points-only"><span>10 puan</span></div>
+              <p>Üretim ekibi, listede bulunan 6 ve 12 kenarlı karoları seçmiştir. Mimar, altıgen ve onikigen karonun her birinde sarı noktayla işaretlenen tek köşeden çizilebilecek bütün köşegenleri kesim çizgisi olarak kullanacaktır. Kayıtta bu iki karoda toplam 12 köşegen çizileceği ve toplam 14 üçgensel bölge oluşacağı belirtilmiştir.</p>
+              <p class="question-stem">Buna göre aşağıdaki denetim notlarından hangisi kayıttaki iki sonucu da geçerli bir kuralla doğrular?</p>
+              <fieldset class="options" id="q2Options">
+                <legend>İkinci soru için bir seçenek işaretleyin</legend>
+                <label class="option"><input type="radio" name="q2" value="A" aria-label="A: n kenarlı çokgenin toplam köşegen sayısı n çarpı (n eksi 3) bölü 2 biçimindedir; 9 artı 54 eşittir 63 sonucundan seçilen iki köşedeki çizgi ve bölge toplamları 12 ile 14 olur."><span class="option-card"><span class="choice-letter">A</span><span data-plain="n kenarlı çokgenin toplam köşegen sayısı n(n − 3)/2 biçimindedir; 9 + 54 = 63 sonucundan seçilen iki köşedeki çizgi ve bölge toplamları 12 ile 14 olur."><span class="m">n</span> kenarlı çokgenin toplam köşegen sayısı <span class="frac"><span>n(n − 3)</span><span>2</span></span> biçimindedir; <span class="m">9 + 54 = 63</span> sonucundan seçilen iki köşedeki çizgi ve bölge toplamları <span class="m">12</span> ile <span class="m">14</span> olur.</span></span></label>
+                <label class="option"><input type="radio" name="q2" value="B" aria-label="B: Bir köşeden n eksi 3 köşegen çizilir ve n eksi 2 bölge oluşur; bu nedenle köşegenler 3 artı 9 eşittir 12, bölgeler 4 artı 10 eşittir 14 olur."><span class="option-card"><span class="choice-letter">B</span><span data-plain="Bir köşeden n − 3 köşegen çizilir ve n − 2 bölge oluşur; bu nedenle köşegenler 3 + 9 = 12, bölgeler 4 + 10 = 14 olur.">Bir köşeden <span class="m">n − 3</span> köşegen çizilir ve <span class="m">n − 2</span> bölge oluşur; bu nedenle köşegenler <span class="m">3 + 9 = 12</span>, bölgeler <span class="m">4 + 10 = 14</span> olur.</span></span></label>
+                <label class="option"><input type="radio" name="q2" value="C" aria-label="C: Bir köşeden n eksi 2 köşegen çizilir ve n eksi 3 bölge oluşur; bu nedenle iki toplamın 14 ve 12 olması kayıttaki sonuçları doğrular."><span class="option-card"><span class="choice-letter">C</span><span data-plain="Bir köşeden n − 2 köşegen çizilir ve n − 3 bölge oluşur; bu nedenle iki toplamın 14 ve 12 olması kayıttaki sonuçları doğrular.">Bir köşeden <span class="m">n − 2</span> köşegen çizilir ve <span class="m">n − 3</span> bölge oluşur; bu nedenle iki toplamın <span class="m">14</span> ve <span class="m">12</span> olması kayıttaki sonuçları doğrular.</span></span></label>
+                <label class="option"><input type="radio" name="q2" value="D" aria-label="D: Bir köşeden hem n eksi 3 köşegen çizilir hem n eksi 3 bölge oluşur; bu nedenle iki toplam da 3 artı 9 eşittir 12 olarak kaydı doğrular."><span class="option-card"><span class="choice-letter">D</span><span data-plain="Bir köşeden hem n − 3 köşegen çizilir hem n − 3 bölge oluşur; bu nedenle iki toplam da 3 + 9 = 12 olarak kaydı doğrular.">Bir köşeden hem <span class="m">n − 3</span> köşegen çizilir hem <span class="m">n − 3</span> bölge oluşur; bu nedenle iki toplam da <span class="m">3 + 9 = 12</span> olarak kaydı doğrular.</span></span></label>
+                <label class="option"><input type="radio" name="q2" value="E" aria-label="E: Bir köşeden hem n eksi 2 köşegen çizilir hem n eksi 2 bölge oluşur; bu nedenle iki toplam da 4 artı 10 eşittir 14 olarak kaydı doğrular."><span class="option-card"><span class="choice-letter">E</span><span data-plain="Bir köşeden hem n − 2 köşegen çizilir hem n − 2 bölge oluşur; bu nedenle iki toplam da 4 + 10 = 14 olarak kaydı doğrular.">Bir köşeden hem <span class="m">n − 2</span> köşegen çizilir hem <span class="m">n − 2</span> bölge oluşur; bu nedenle iki toplam da <span class="m">4 + 10 = 14</span> olarak kaydı doğrular.</span></span></label>
+              </fieldset>
+              <div class="feedback" id="q2Feedback" role="status"></div>
+            </div>
+            <div class="actions">
+              <button class="button secondary" id="backButton" type="button">← Önceki Soru</button>
+              <button class="button primary" id="finishButton" type="button">Sınavı Bitir</button>
+            </div>
+          </article>
+        </div>
+      </section>
+    </div>
+
+    <section class="result-screen" id="resultScreen" aria-labelledby="resultTitle" tabindex="-1">
+      <h2 class="result-heading" id="resultTitle">Sınav Değerlendirme Sonucunuz: <span class="result-score" id="scoreText">0 / 25</span></h2>
+      <div class="result-breakdown">
+        <article class="result-item">
+          <div class="result-item-head"><span>Soru 1 (15 Puan)</span><span class="score-badge" id="q1ScoreBadge">0 / 15 Puan</span></div>
+          <p class="student-answer"><strong>Öğrencinin Cevabı:</strong> <span id="q1UserAnswer">—</span></p>
+        </article>
+        <article class="result-item">
+          <div class="result-item-head"><span>Soru 2 (10 Puan)</span><span class="score-badge" id="q2ScoreBadge">0 / 10 Puan</span></div>
+          <p class="student-answer"><strong>Öğrencinin Cevabı:</strong> <span id="q2UserAnswer">—</span></p>
+        </article>
+      </div>
+      <button class="button primary" id="openSolutions" type="button">Çözümleri Gör</button>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal">
+      <button class="modal-close" id="closeGuide" type="button" aria-label="Yönergeyi kapat">×</button>
+      <h2 id="guideTitle">4. Basamak Değerlendirme</h2>
+      <p class="subtitle">Dışbükey Çokgenlerin Özellikleri - I</p>
+      <ul class="modal-list">
+        <li>Bu sınav, ortak bir tasarım bağlamına bağlı 2 çoktan seçmeli sorudan oluşur.</li>
+        <li>Her soruda verilen sonucu değil, sonucu geçerli bir kuralla doğrulayan ve eksiksizliğini açıklayan gerekçe zincirini değerlendirin.</li>
+        <li>1. soru 15 puan, 2. soru 10 puandır; toplam puan 25'tir.</li>
+        <li>“Sınavı Bitir” seçildiğinde yanıtlar kilitlenir ve değiştirilemez; yanıtlanmayan sorular 0 puan sayılır.</li>
+      </ul>
+      <button class="button primary" id="startButton" type="button">Başla</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="answersModal" role="dialog" aria-modal="true" aria-labelledby="answersTitle" hidden>
+    <div class="modal answers-modal">
+      <button class="modal-close" id="closeAnswers" type="button" aria-label="Çözümleri kapat">×</button>
+      <h2 id="answersTitle">Çözümler</h2>
+      <div class="solution-tabs" role="tablist" aria-label="Soru çözümleri">
+        <button class="solution-tab" id="solutionTab1" type="button" role="tab" aria-selected="true" aria-controls="solutionPanel1">Çözüm 1</button>
+        <button class="solution-tab" id="solutionTab2" type="button" role="tab" aria-selected="false" aria-controls="solutionPanel2">Çözüm 2</button>
+      </div>
+      <section class="solution-panel" id="solutionPanel1" role="tabpanel" aria-labelledby="solutionTab1">
+        <h3>1. Soru: Üretim listesinin doğruluğunu ve eksiksizliğini denetleme</h3>
+        <ol class="solution-steps">
+          <li>Düzgün <strong class="m">r</strong> kenarlı bir çokgenin bir iç açısı <strong class="m">180° − <span class="frac"><span>360°</span><span>r</span></span></strong> olur.</li>
+          <li>K köşesinde kare ve diğer iki karonun iç açıları toplamı 360° olduğundan<br><div class="formula"><span class="m">90° + (180° − <span class="frac"><span>360°</span><span>m</span></span>) + (180° − <span class="frac"><span>360°</span><span>k</span></span>) = 360°</span></div></li>
+          <li>Denklem düzenlenirse <strong class="m"><span class="frac"><span>1</span><span>m</span></span> + <span class="frac"><span>1</span><span>k</span></span> = <span class="frac"><span>1</span><span>4</span></span></strong> (dolayısıyla <strong class="m">m, k &gt; 4</strong> zorunludur), buradan da <strong class="m">(m − 4)(k − 4) = 16</strong> elde edilir.</li>
+          <li>16'nın <strong class="m">m, k &gt; 4</strong> ve <strong class="m">m ≤ k</strong> koşuluna uygun pozitif çarpan çiftleri (1, 16), (2, 8) ve (4, 4) olarak bulunur. Her bileşene 4 eklenince <strong>(5, 20), (6, 12), (8, 8)</strong> elde edilir. Çarpanların tamamı incelendiği için yalnız uygun örnekler değil, listenin eksiksizliği de kanıtlanır.</li>
+        </ol>
+        <p class="answer-line">Doğru cevap: C</p>
+      </section>
+      <section class="solution-panel" id="solutionPanel2" role="tabpanel" aria-labelledby="solutionTab2" hidden>
+        <h3>2. Soru: Seçilen motifin kesim kaydını doğrulama</h3>
+        <ol class="solution-steps">
+          <li><strong>n</strong> kenarlı dışbükey bir çokgenin bir köşesinden en fazla <strong>n − 3</strong> köşegen çizilir. Bu köşegenler çokgeni <strong>n − 2</strong> üçgensel bölgeye ayırır.</li>
+          <li>Altıgen ve onikigen için seçilen köşelerden çizilecek köşegenlerin toplamı:<br><div class="formula">(6 − 3) + (12 − 3) = 3 + 9 = 12</div></li>
+          <li>Aynı çizgilerin oluşturduğu üçgensel bölgelerin toplamı:<br><div class="formula">(6 − 2) + (12 − 2) = 4 + 10 = 14</div></li>
+          <li>Her iki sonuç da ilgili genel kuralla elde edildiği için kayıt yalnız çizime veya tek örneğe değil, geçerli bir gerekçeye dayanır.</li>
+        </ol>
+        <p class="answer-line">Doğru cevap: B</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="sr-only" id="liveRegion" aria-live="polite"></div>
+  <script>
+    (() => {
+      const answers = { q1: null, q2: null };
+      const correct = { q1: 'C', q2: 'B' };
+      const points = { q1: 15, q2: 10 };
+      const startedAt = Date.now();
+      let finished = false;
+      let scoreSent = false;
+
+      const root = document.documentElement;
+      const main = document.querySelector('main');
+      const pageTitle = document.getElementById('pageTitle');
+      const tools = document.querySelector('.tools');
+      const modal = document.getElementById('guideModal');
+      const startButton = document.getElementById('startButton');
+      const closeGuide = document.getElementById('closeGuide');
+      const helpButton = document.getElementById('helpButton');
+      const themeToggle = document.getElementById('themeToggle');
+      const finishButton = document.getElementById('finishButton');
+      const liveRegion = document.getElementById('liveRegion');
+      const answersModal = document.getElementById('answersModal');
+      const openSolutions = document.getElementById('openSolutions');
+      const closeAnswers = document.getElementById('closeAnswers');
+      const solutionTabs = [document.getElementById('solutionTab1'), document.getElementById('solutionTab2')];
+      const solutionPanels = [document.getElementById('solutionPanel1'), document.getElementById('solutionPanel2')];
+      const tabs = [document.getElementById('tab1'), document.getElementById('tab2')];
+      const panels = [document.getElementById('panel1'), document.getElementById('panel2')];
+      let activeTab = 0;
+      let previousGuideFocus = null;
+      let previousAnswersFocus = null;
+
+      function setPageInert(isInert) {
+        main.inert = isInert;
+        tools.inert = isInert;
+      }
+
+      function trapFocus(container, event) {
+        if (event.key !== 'Tab') return;
+        const focusable = [...container.querySelectorAll('button:not([disabled]), input:not([disabled]), [href], [tabindex]:not([tabindex="-1"])')]
+          .filter((element) => !element.hidden && element.offsetParent !== null);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        }
+      }
+
+      function openGuide() {
+        previousGuideFocus = document.activeElement;
+        modal.hidden = false;
+        setPageInert(true);
+        setTimeout(() => startButton.focus(), 0);
+      }
+
+      function closeGuideModal() {
+        modal.hidden = true;
+        setPageInert(false);
+        const returnTarget = previousGuideFocus && previousGuideFocus !== document.body
+          ? previousGuideFocus
+          : (finished ? openSolutions : pageTitle);
+        returnTarget.focus();
+      }
+
+      function setTheme(theme) {
+        root.dataset.theme = theme;
+        const dark = theme === 'dark';
+        themeToggle.textContent = dark ? '☀' : '☾';
+        themeToggle.setAttribute('aria-label', dark ? 'Gündüz moduna geç' : 'Gece moduna geç');
+        try { localStorage.setItem('polygonQuizTheme', theme); } catch (_) {}
+      }
+
+      function showTab(index, moveFocus = false) {
+        activeTab = index;
+        tabs.forEach((tab, i) => {
+          tab.setAttribute('aria-selected', String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+          panels[i].hidden = i !== index;
+        });
+        if (moveFocus) tabs[index].focus();
+      }
+
+      function showSolution(index, moveFocus = false) {
+        solutionTabs.forEach((tab, i) => {
+          tab.setAttribute('aria-selected', String(i === index));
+          tab.tabIndex = i === index ? 0 : -1;
+          solutionPanels[i].hidden = i !== index;
+        });
+        if (moveFocus) solutionTabs[index].focus();
+      }
+
+      function openAnswersModal() {
+        previousAnswersFocus = document.activeElement;
+        answersModal.hidden = false;
+        setPageInert(true);
+        showSolution(0);
+        setTimeout(() => closeAnswers.focus(), 0);
+      }
+
+      function closeAnswersModal() {
+        answersModal.hidden = true;
+        setPageInert(false);
+        (previousAnswersFocus || openSolutions).focus();
+      }
+
+      function updateProgress() {
+        const count = Number(Boolean(answers.q1)) + Number(Boolean(answers.q2));
+        document.getElementById('progressBar').style.width = `${count * 50}%`;
+        document.getElementById('progressLabel').textContent = `${count} / 2 yanıtlandı`;
+        tabs[0].querySelector('.state').textContent = answers.q1 ? '✓ 15 P' : '15 P';
+        tabs[1].querySelector('.state').textContent = answers.q2 ? '✓ 10 P' : '10 P';
+        finishButton.disabled = finished;
+      }
+
+      function markQuestion(name) {
+        const selected = answers[name];
+        const isCorrect = selected === correct[name];
+        document.querySelectorAll(`input[name="${name}"]`).forEach((input) => {
+          input.disabled = true;
+          const label = input.closest('.option');
+          if (input.value === correct[name]) label.classList.add('is-correct');
+          if (input.checked && !isCorrect) label.classList.add('is-wrong');
+        });
+        const feedback = document.getElementById(`${name}Feedback`);
+        feedback.className = `feedback show ${isCorrect ? 'correct' : 'wrong'}`;
+        feedback.textContent = !selected
+          ? `Bu soru yanıtlanmadı. Doğru seçenek ${correct[name]}. Kısa çözümü sonuç bölümünde inceleyin.`
+          : isCorrect
+            ? 'Doğru. Seçiminiz geçerli bir gerekçeye dayanıyor.'
+            : `Seçiminiz doğru değil. Doğru seçenek ${correct[name]}. Kısa çözümü sonuç bölümünde inceleyin.`;
+      }
+
+      function sendScoreToLMS(ogrenciPuani) {
+        if (scoreSent) return;
+        scoreSent = true;
+        const durationSeconds = Math.max(1, Math.round((Date.now() - startedAt) / 1000));
+        const payload = {
+          frame: 'frmApp-0',
+          event: 'onCompleted',
+          score: { max: 25, min: 0, raw: ogrenciPuani, scaled: ogrenciPuani / 25 },
+          completion: true,
+          success: true,
+          duration: durationSeconds
+        };
+        try { window.parent.postMessage(payload, '*'); } catch (_) {}
+        try {
+          const frame = window.parent.document.getElementById('frmApp-0');
+          if (frame && frame.contentWindow && typeof frame.contentWindow.onCompleted === 'function') {
+            frame.contentWindow.onCompleted(payload);
+          }
+        } catch (_) {}
+      }
+
+      function finishExam() {
+        if (finished) return;
+        finished = true;
+        markQuestion('q1');
+        markQuestion('q2');
+        const q1Score = answers.q1 === correct.q1 ? points.q1 : 0;
+        const q2Score = answers.q2 === correct.q2 ? points.q2 : 0;
+        const score = q1Score + q2Score;
+        const resultScreen = document.getElementById('resultScreen');
+        document.getElementById('scoreText').textContent = `${score} / 25`;
+        ['q1', 'q2'].forEach((name) => {
+          const earned = name === 'q1' ? q1Score : q2Score;
+          const maximum = points[name];
+          const badge = document.getElementById(`${name}ScoreBadge`);
+          const selectedInput = document.querySelector(`input[name="${name}"]:checked`);
+          const optionText = selectedInput ? selectedInput.closest('.option').querySelector('.option-card > span:last-child') : null;
+          const answerText = optionText ? (optionText.dataset.plain || optionText.textContent) : 'Yanıtlanmadı';
+          badge.textContent = `${earned} / ${maximum} Puan`;
+          badge.classList.add(earned === maximum ? 'full' : 'zero');
+          document.getElementById(`${name}UserAnswer`).textContent = answers[name] ? `${answers[name]} — ${answerText}` : answerText;
+        });
+        document.getElementById('examGrid').hidden = true;
+        resultScreen.classList.add('show');
+        finishButton.disabled = true;
+        liveRegion.textContent = `Değerlendirme tamamlandı. Puanınız ${score} / 25.`;
+        sendScoreToLMS(score);
+        resultScreen.focus();
+      }
+
+      document.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.addEventListener('change', () => {
+          if (finished) return;
+          answers[input.name] = input.value;
+          updateProgress();
+        });
+      });
+
+      tabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => showTab(index));
+        tab.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+            event.preventDefault();
+            showTab(event.key === 'ArrowRight' ? (index + 1) % 2 : (index + 1) % 2, true);
+          }
+        });
+      });
+
+      document.getElementById('nextButton').addEventListener('click', () => showTab(1, true));
+      document.getElementById('backButton').addEventListener('click', () => showTab(0, true));
+      finishButton.addEventListener('click', finishExam);
+      openSolutions.addEventListener('click', openAnswersModal);
+      closeAnswers.addEventListener('click', closeAnswersModal);
+      solutionTabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => showSolution(index));
+        tab.addEventListener('keydown', (event) => {
+          if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+            event.preventDefault();
+            showSolution(index === 0 ? 1 : 0, true);
+          }
+        });
+      });
+      startButton.addEventListener('click', closeGuideModal);
+      closeGuide.addEventListener('click', closeGuideModal);
+      helpButton.addEventListener('click', openGuide);
+      themeToggle.addEventListener('click', () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
+      modal.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeGuideModal();
+        trapFocus(modal, event);
+      });
+      answersModal.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape') closeAnswersModal();
+        trapFocus(answersModal, event);
+      });
+
+      let savedTheme = 'light';
+      try { savedTheme = localStorage.getItem('polygonQuizTheme') || 'light'; } catch (_) {}
+      setTheme(savedTheme);
+      showTab(0);
+      updateProgress();
+      openGuide();
+    })();
+  </script>
+</body>
+</html>
