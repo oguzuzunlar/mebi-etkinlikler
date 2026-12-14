@@ -600,7 +600,11 @@
       if (ox >= 10 && ox <= W - 10) {
         drawArrow(ox, H / 2, ox, 26, col.zero, 4);
         drawArrow(ox, H / 2, ox, H - 26, col.zero, 4);
-        drawPillTag(ox + 10, 34, "Görüntü Kümesi: ℝ = (−∞, +∞)", col.zero, "#ffffff");
+        const rangeTagText = "Görüntü Kümesi: ℝ = (−∞, +∞)";
+        const rangeTagW = 205;
+        const rangeTagX = ox > rangeTagW + 18 ? ox - rangeTagW - 10 : ox + 12;
+        const rangeTagY = W < 480 ? 112 : 66;
+        drawPillTag(rangeTagX, rangeTagY, rangeTagText, col.zero, "#ffffff");
       }
       if (Number.isFinite(py)) {
         const sx = w2sX(px), sy = w2sY(py);
@@ -758,10 +762,12 @@
     }
   }
 
-  // ── Grafik Üstü Etkileşimli HUD Çubuğu ─────────────────────────
+  // ── Grafik Üstü Etkileşimli HUD Çubuğu (Sürüklerken DOM sıfırlanmaz) ──
+  let lastHudProp = null;
   function renderOverlayHud() {
     if (!st.activeProp) {
       overlayHud.hidden = true;
+      lastHudProp = null;
       return;
     }
     overlayHud.hidden = false;
@@ -784,7 +790,7 @@
       const px = getAsymX() + dir * st.rangeOffset;
       const py = evalG(px);
       body = `P(${fmt(px)}, ${fmt(py)}) noktasının y eksenindeki görüntüsü <strong>${fmt(py)}</strong> olur. g fonksiyonu tüm gerçek sayı değerlerini alır.`;
-      ctrlHtml = `<div class="hud-ctrl"><label>Noktayı kaydır: <input type="range" id="hudRangeSlider" min="0.1" max="6" step="0.1" value="${st.rangeOffset}"></label></div>`;
+      ctrlHtml = `<div class="hud-ctrl"><label>Noktayı kaydır: <input type="range" id="hudRangeSlider" min="0.1" max="6" step="0.05" value="${st.rangeOffset}"></label></div>`;
     } else if (st.activeProp === "mono") {
       title = `Artanlık-Azalanlık İncelemesi (${inc ? "Artan" : "Azalan"})`;
       const baseX = getAsymX() + dir * st.monoOffset;
@@ -793,7 +799,7 @@
       const y1 = evalG(x1), y2 = evalG(x2);
       const cmp = y2 > y1 ? "<" : ">";
       body = `x₁ = ${fmt(x1)} < x₂ = ${fmt(x2)} iken g(x₁) = ${fmt(y1)} <strong>${cmp}</strong> g(x₂) = ${fmt(y2)} olduğundan g fonksiyonu <strong>${inc ? "artan" : "azalan"}</strong>dır.`;
-      ctrlHtml = `<div class="hud-ctrl"><label>Başlangıç: <input type="range" id="hudMonoOff" min="0.2" max="4" step="0.2" value="${st.monoOffset}"></label><label>Aralık (Δx): <input type="range" id="hudMonoDx" min="0.5" max="4" step="0.5" value="${st.monoDx}"></label></div>`;
+      ctrlHtml = `<div class="hud-ctrl"><label>Başlangıç: <input type="range" id="hudMonoOff" min="0.2" max="4" step="0.05" value="${st.monoOffset}"></label><label>Aralık (Δx): <input type="range" id="hudMonoDx" min="0.5" max="4" step="0.1" value="${st.monoDx}"></label></div>`;
     } else if (st.activeProp === "zero") {
       title = "Fonksiyonun Sıfırı ve İşareti";
       const posRange = inc ? `(${fmt(zeroX)}, ∞)` : (st.m > 0 ? `(${boundStr}, ${fmt(zeroX)})` : `(−∞, ${fmt(zeroX)})`);
@@ -801,7 +807,7 @@
     } else if (st.activeProp === "bijective") {
       title = "Bire Birlik ve Örtenlik İncelemesi";
       body = `<strong>y = ${fmt(st.hlineY)}</strong> doğrusunu yukarı-aşağı sürükleyiniz. Her y değeri için tanım kümesinde yalnızca 1 x değeri bulunduğundan g <strong>bire bir ve örten</strong>dir.`;
-      ctrlHtml = `<div class="hud-ctrl"><label>y değeri: <input type="range" id="hudHline" min="-4" max="5" step="0.1" value="${st.hlineY}"></label></div>`;
+      ctrlHtml = `<div class="hud-ctrl"><label>y değeri: <input type="range" id="hudHline" min="-4" max="5" step="0.05" value="${st.hlineY}"></label></div>`;
     } else if (st.activeProp === "parity") {
       title = "Teklik-Çiftlik İncelemesi";
       body = `Mor kesikli <strong>g(−x)</strong> (y eksenine göre yansıma) ve camgöbeği <strong>−g(−x)</strong> (orijine göre yansıma) grafikleri g ile çakışmadığından g <strong>tek veya çift fonksiyon değildir</strong>.`;
@@ -810,35 +816,52 @@
       const px0 = getAsymX() + dir * st.invOffset;
       const py0 = evalG(px0);
       body = `g logaritmik fonksiyonu ile <strong>g⁻¹</strong> üstel fonksiyonunun grafikleri <strong>y = x</strong> doğrusuna göre simetriktir: P(${fmt(px0)}, ${fmt(py0)}) ↔ P'(${fmt(py0)}, ${fmt(px0)}).`;
-      ctrlHtml = `<div class="hud-ctrl"><label>Simetrik noktayı kaydır: <input type="range" id="hudInvSlider" min="0.2" max="6" step="0.1" value="${st.invOffset}"></label></div>`;
+      ctrlHtml = `<div class="hud-ctrl"><label>Simetrik noktayı kaydır: <input type="range" id="hudInvSlider" min="0.2" max="6" step="0.05" value="${st.invOffset}"></label></div>`;
     }
 
-    overlayHud.innerHTML = `
-      <div class="hud-top">
-        <span class="hud-title">${title}</span>
-        <button type="button" class="hud-close" id="btnCloseHud">Kapat ✕</button>
-      </div>
-      <div>${body}</div>
-      ${ctrlHtml}
-    `;
+    if (lastHudProp !== st.activeProp) {
+      lastHudProp = st.activeProp;
+      overlayHud.innerHTML = `
+        <div class="hud-top">
+          <span class="hud-title" id="hudTitle">${title}</span>
+          <button type="button" class="hud-close" id="btnCloseHud">Kapat ✕</button>
+        </div>
+        <div id="hudBody">${body}</div>
+        ${ctrlHtml}
+      `;
 
-    document.getElementById("btnCloseHud").onclick = () => {
-      clkSfx();
-      st.activeProp = null;
-      renderOverlayHud();
-      renderPanel();
-      drawGraph();
-    };
-    const rSl = document.getElementById("hudRangeSlider");
-    if (rSl) rSl.oninput = e => { st.rangeOffset = Number(e.target.value); renderOverlayHud(); drawGraph(); };
-    const mOff = document.getElementById("hudMonoOff");
-    if (mOff) mOff.oninput = e => { st.monoOffset = Number(e.target.value); renderOverlayHud(); drawGraph(); };
-    const mDx = document.getElementById("hudMonoDx");
-    if (mDx) mDx.oninput = e => { st.monoDx = Number(e.target.value); renderOverlayHud(); drawGraph(); };
-    const hl = document.getElementById("hudHline");
-    if (hl) hl.oninput = e => { st.hlineY = Number(e.target.value); renderOverlayHud(); drawGraph(); };
-    const invSl = document.getElementById("hudInvSlider");
-    if (invSl) invSl.oninput = e => { st.invOffset = Number(e.target.value); renderOverlayHud(); drawGraph(); };
+      document.getElementById("btnCloseHud").onclick = () => {
+        clkSfx();
+        st.activeProp = null;
+        renderOverlayHud();
+        renderPanel();
+        drawGraph();
+      };
+      const rSl = document.getElementById("hudRangeSlider");
+      if (rSl) rSl.oninput = e => { st.rangeOffset = Number(e.target.value); renderOverlayHud(); drawGraph(); };
+      const mOff = document.getElementById("hudMonoOff");
+      if (mOff) mOff.oninput = e => { st.monoOffset = Number(e.target.value); renderOverlayHud(); drawGraph(); };
+      const mDx = document.getElementById("hudMonoDx");
+      if (mDx) mDx.oninput = e => { st.monoDx = Number(e.target.value); renderOverlayHud(); drawGraph(); };
+      const hl = document.getElementById("hudHline");
+      if (hl) hl.oninput = e => { st.hlineY = Number(e.target.value); renderOverlayHud(); drawGraph(); };
+      const invSl = document.getElementById("hudInvSlider");
+      if (invSl) invSl.oninput = e => { st.invOffset = Number(e.target.value); renderOverlayHud(); drawGraph(); };
+    } else {
+      const tEl = document.getElementById("hudTitle");
+      const bEl = document.getElementById("hudBody");
+      if (tEl) tEl.textContent = title;
+      if (bEl) bEl.innerHTML = body;
+      const syncSlider = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && document.activeElement !== el) el.value = String(val);
+      };
+      syncSlider("hudRangeSlider", st.rangeOffset);
+      syncSlider("hudMonoOff", st.monoOffset);
+      syncSlider("hudMonoDx", st.monoDx);
+      syncSlider("hudHline", st.hlineY);
+      syncSlider("hudInvSlider", st.invOffset);
+    }
   }
 
   // ── Sol Sütun Kontrolleri (5 Sürgü: a, k, m, r, s) ve Canlı Formül ──
