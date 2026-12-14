@@ -2,7 +2,8 @@
    MATBİS 3 SÜTUNLU STÜDYO TASARIMI & ETKİLEŞİMLİ GRAFİK MOTORU
    11.3.5 Logaritmik Fonksiyonların Grafik Dönüşümleri Simülasyonu
 ═══════════════════════════════════════════════════════════════ */
-:root, :root[data-theme="light"] {
+:root,
+:root[data-theme="light"] {
   color-scheme: light;
   --ms-bg: #F6F8FD;
   --ms-surface: #FFFFFF;
@@ -81,16 +82,21 @@
   --col-ghost2: #22D3EE;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
   font-style: normal;
 }
 
-[hidden] { display: none !important; }
+[hidden] {
+  display: none !important;
+}
 
-html, body {
+html,
+body {
   height: 100%;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   background: var(--ms-bg);
@@ -105,7 +111,9 @@ body {
   overflow: hidden;
 }
 
-button:focus-visible, input:focus-visible, select:focus-visible {
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
   outline: 3px solid var(--ms-focus) !important;
   outline-offset: 2px !important;
 }
@@ -216,15 +224,23 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 body.hide-left .workspace-3col {
   grid-template-columns: minmax(0, 1fr) minmax(295px, 330px);
 }
+
 body.hide-right .workspace-3col {
   grid-template-columns: minmax(255px, 285px) minmax(0, 1fr);
 }
+
 body.hide-left.hide-right .workspace-3col {
   grid-template-columns: minmax(0, 1fr);
   padding: 6px;
 }
-body.hide-left #leftPanel { display: none !important; }
-body.hide-right #rightPanel { display: none !important; }
+
+body.hide-left #leftPanel {
+  display: none !important;
+}
+
+body.hide-right #rightPanel {
+  display: none !important;
+}
 
 .panel-icon-btn {
   width: 30px;
@@ -241,6 +257,7 @@ body.hide-right #rightPanel { display: none !important; }
   flex-shrink: 0;
   transition: background 0.14s, color 0.14s, border-color 0.14s;
 }
+
 .panel-icon-btn:hover {
   background: var(--ms-primary);
   color: var(--ms-primary-text);
@@ -265,23 +282,32 @@ body.hide-right #rightPanel { display: none !important; }
   z-index: 15;
   transition: background 0.14s, color 0.14s, border-color 0.14s;
 }
+
 .edge-restore-btn:hover {
   background: var(--ms-primary);
   color: var(--ms-primary-text);
   border-color: var(--ms-primary);
 }
+
 #btnShowLeft {
   left: 0;
   border-left: none;
   border-radius: 0 10px 10px 0;
 }
+
 #btnShowRight {
   right: 0;
   border-right: none;
   border-radius: 10px 0 0 10px;
 }
-body.hide-left #btnShowLeft { display: grid; }
-body.hide-right #btnShowRight { display: grid; }
+
+body.hide-left #btnShowLeft {
+  display: grid;
+}
+
+body.hide-right #btnShowRight {
+  display: grid;
+}
 
 .side-col {
   background: var(--ms-surface);
@@ -415,8 +441,13 @@ body.hide-right #btnShowRight { display: grid; }
   overflow-x: auto;
 }
 
-.rule-row.rule-ref .rule-expr { color: var(--col-ref); }
-.rule-row.rule-live .rule-expr { color: var(--col-tr); }
+.rule-row.rule-ref .rule-expr {
+  color: var(--col-ref);
+}
+
+.rule-row.rule-live .rule-expr {
+  color: var(--col-tr);
+}
 
 .chip-row {
   display: flex;
@@ -438,7 +469,10 @@ body.hide-right #btnShowRight { display: grid; }
   transition: background 0.14s, color 0.14s, border-color 0.14s;
 }
 
-.chip-btn:hover { background: var(--ms-select-bg); }
+.chip-btn:hover {
+  background: var(--ms-select-bg);
+}
+
 .chip-btn.active {
   background: var(--ms-primary);
   color: var(--ms-primary-text);
@@ -588,7 +622,9 @@ input[type="range"]::-moz-range-thumb {
   margin-right: 4px;
 }
 
-.transform-box strong { color: var(--ms-info-text); }
+.transform-box strong {
+  color: var(--ms-info-text);
+}
 
 /* ── Orta Sütun: GeoGebra-Benzeri Etkileşimli Grafik Motoru ───── */
 .stage-col {
@@ -709,9 +745,17 @@ sub {
   touch-action: none;
 }
 
-#graphCanvas.dragging { cursor: grabbing; }
-#graphCanvas.dragging-handle { cursor: ew-resize; }
-#graphCanvas.dragging-hline { cursor: ns-resize; }
+#graphCanvas.dragging {
+  cursor: grabbing;
+}
+
+#graphCanvas.dragging-handle {
+  cursor: ew-resize;
+}
+
+#graphCanvas.dragging-hline {
+  cursor: ns-resize;
+}
 
 /* Grafik Üstü Yüzen Lejant & Araç Çubuğu */
 .float-legend {
@@ -733,12 +777,40 @@ sub {
   pointer-events: none;
 }
 
-.leg-item { display: inline-flex; align-items: center; gap: 5px; }
-.leg-line { width: 18px; height: 3px; border-radius: 2px; display: inline-block; }
-.leg-line.ref { border-top: 2.5px dashed var(--col-ref); height: 0; }
-.leg-line.tr { background: var(--col-tr); }
-.leg-line.asym { border-top: 2px dashed var(--col-asym); height: 0; }
-.leg-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--col-zero); display: inline-block; }
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.leg-line {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.leg-line.ref {
+  border-top: 2.5px dashed var(--col-ref);
+  height: 0;
+}
+
+.leg-line.tr {
+  background: var(--col-tr);
+}
+
+.leg-line.asym {
+  border-top: 2px dashed var(--col-asym);
+  height: 0;
+}
+
+.leg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--col-zero);
+  display: inline-block;
+}
 
 .float-zoom {
   position: absolute;
@@ -818,7 +890,9 @@ sub {
   cursor: pointer;
 }
 
-.hud-close:hover { background: var(--ms-select-bg); }
+.hud-close:hover {
+  background: var(--ms-select-bg);
+}
 
 .hud-ctrl {
   display: flex;
@@ -1062,7 +1136,9 @@ sub {
   cursor: pointer;
 }
 
-.check-mini:hover { background: var(--ms-primary-hover); }
+.check-mini:hover {
+  background: var(--ms-primary-hover);
+}
 
 .feedback-box {
   padding: 8px 10px;
@@ -1086,7 +1162,8 @@ sub {
   border-left: 4px solid var(--ms-error-text);
 }
 
-.btn-primary, .btn-secondary {
+.btn-primary,
+.btn-secondary {
   flex: 1;
   min-height: 40px;
   padding: 7px 12px;
@@ -1102,7 +1179,9 @@ sub {
   border: 1px solid var(--ms-primary);
 }
 
-.btn-primary:hover { background: var(--ms-primary-hover); }
+.btn-primary:hover {
+  background: var(--ms-primary-hover);
+}
 
 .btn-secondary {
   background: var(--ms-surface);
@@ -1110,7 +1189,9 @@ sub {
   border: 1.5px solid var(--ms-border);
 }
 
-.btn-secondary:hover { background: var(--ms-select-bg); }
+.btn-secondary:hover {
+  background: var(--ms-select-bg);
+}
 
 /* ── Modallar ─────────────────────────────────────────────────── */
 .modal-backdrop {
@@ -1145,7 +1226,11 @@ sub {
   margin-bottom: 13px;
 }
 
-.modal-card h2 { font-size: 18px; font-weight: 800; color: var(--ms-text); }
+.modal-card h2 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ms-text);
+}
 
 .modal-list {
   padding-left: 20px;
@@ -1166,7 +1251,11 @@ sub {
   border-top: 1px solid var(--ms-divider);
 }
 
-mjx-container { font-style: normal !important; display: inline-block !important; vertical-align: middle; }
+mjx-container {
+  font-style: normal !important;
+  display: inline-block !important;
+  vertical-align: middle;
+}
 
 /* ── Mobil Hızlı Geçiş Çubukları (Masaüstünde gizli) ─────────── */
 .mobile-jump-bar,
@@ -1199,25 +1288,45 @@ mjx-container { font-style: normal !important; display: inline-block !important;
 
 /* ── Tablet & Mobil Duyarlılık ────────────────────────────────── */
 @media (max-width: 1120px) {
-  body { height: auto; overflow: auto; }
+  body {
+    height: auto;
+    overflow: auto;
+  }
+
   .workspace-3col {
     grid-template-columns: 1fr;
     overflow: visible;
     height: auto;
   }
-  #centerStage { order: 1; }
-  #leftPanel { order: 2; }
-  #rightPanel { order: 3; }
+
+  #centerStage {
+    order: 1;
+  }
+
+  #leftPanel {
+    order: 2;
+  }
+
+  #rightPanel {
+    order: 3;
+  }
+
   .mobile-jump-bar {
     display: flex;
     width: 100%;
     gap: 8px;
   }
+
   .mobile-panel-bar {
     display: flex;
     padding: 8px 12px 0;
   }
-  .canvas-stage { min-height: 360px; height: 400px; }
+
+  .canvas-stage {
+    min-height: 360px;
+    height: 400px;
+  }
+
   .stage-bottom-bar {
     flex: none;
     height: auto;
@@ -1227,9 +1336,19 @@ mjx-container { font-style: normal !important; display: inline-block !important;
     padding: 8px 12px;
     line-height: 1.45;
   }
-  body.hide-left.hide-right { height: 100dvh; overflow: hidden; }
-  body.hide-left.hide-right .workspace-3col { height: calc(100dvh - 58px); }
-  body.hide-left.hide-right .canvas-stage { height: 100%; }
+
+  body.hide-left.hide-right {
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  body.hide-left.hide-right .workspace-3col {
+    height: calc(100dvh - 58px);
+  }
+
+  body.hide-left.hide-right .canvas-stage {
+    height: 100%;
+  }
 }
 
 @media (max-width: 640px) {
@@ -1240,6 +1359,7 @@ mjx-container { font-style: normal !important; display: inline-block !important;
     gap: 6px;
     min-height: auto;
   }
+
   .top-floating-actions {
     order: -1;
     width: 100%;
@@ -1247,11 +1367,13 @@ mjx-container { font-style: normal !important; display: inline-block !important;
     margin-left: 0;
     gap: 8px;
   }
+
   .header-title-wrap {
     order: 1;
     flex: 1 1 100%;
     text-align: center;
   }
+
   .material-title {
     white-space: normal;
     overflow: visible;
@@ -1259,17 +1381,24 @@ mjx-container { font-style: normal !important; display: inline-block !important;
     font-size: 15px;
     line-height: 1.25;
   }
+
   .icon-circle-btn {
     width: 34px;
     height: 34px;
     font-size: 14px;
   }
-  .workspace-3col { padding: 6px; gap: 8px; }
+
+  .workspace-3col {
+    padding: 6px;
+    gap: 8px;
+  }
+
   .stage-bar {
     padding: 6px 8px;
     gap: 6px;
     min-height: auto;
   }
+
   .stage-rules-wrap {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
@@ -1277,7 +1406,9 @@ mjx-container { font-style: normal !important; display: inline-block !important;
     gap: 6px;
     flex-wrap: nowrap;
   }
-  .ref-pill, .formula-banner {
+
+  .ref-pill,
+  .formula-banner {
     width: auto;
     flex: initial;
     min-width: 0;
@@ -1286,6 +1417,7 @@ mjx-container { font-style: normal !important; display: inline-block !important;
     font-size: 11px;
     border-left-width: 3px;
   }
+
   .domain-note {
     width: 100%;
     white-space: normal;
@@ -1295,13 +1427,19 @@ mjx-container { font-style: normal !important; display: inline-block !important;
     padding: 5px 8px;
     min-height: auto;
   }
-  .canvas-stage { min-height: 320px; height: 350px; }
+
+  .canvas-stage {
+    min-height: 320px;
+    height: 350px;
+  }
+
   .float-legend {
     max-width: calc(100% - 20px);
     font-size: 10.5px;
     gap: 5px 8px;
     padding: 5px 8px;
   }
+
   .stage-bottom-bar {
     font-size: 12px;
     padding: 8px 10px;
@@ -1309,7 +1447,10 @@ mjx-container { font-style: normal !important; display: inline-block !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }

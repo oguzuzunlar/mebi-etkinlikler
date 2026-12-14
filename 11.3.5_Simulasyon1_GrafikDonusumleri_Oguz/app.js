@@ -1250,7 +1250,21 @@
     document.getElementById("propV_domain").textContent = domainStr;
     document.getElementById("propV_mono").textContent = inc ? "Artan" : "Azalan";
     document.getElementById("propV_zero").textContent = `x = ${fmtCompact(zeroX)}`;
-    document.getElementById("exploredCount").textContent = String(st.exploredProps.size);
+    const exploredCount = st.exploredProps.size;
+    const totalProps = PROP_DEFS.length;
+    document.getElementById("exploredCount").textContent = String(exploredCount);
+
+    const btnDoneEl = document.getElementById("btnDone");
+    if (btnDoneEl) {
+      const allDone = exploredCount >= totalProps;
+      btnDoneEl.disabled = !allDone;
+      btnDoneEl.textContent = allDone
+        ? "Simülasyonu Tamamla ✓"
+        : `Simülasyonu Tamamla (${exploredCount} / ${totalProps})`;
+      btnDoneEl.title = allDone
+        ? "Simülasyonu tamamla"
+        : `Tamamlamak için kalan ${totalProps - exploredCount} nitel özelliği grafikte inceleyin.`;
+    }
 
     for (const p of PROP_DEFS) {
       const item = taskHost.querySelector(`[data-acc-item="${p.id}"]`);
@@ -1415,8 +1429,9 @@
     syncAll();
   };
   document.getElementById("btnDone").onclick = () => {
+    if (st.exploredProps.size < PROP_DEFS.length) return;
     okSfx();
-    document.getElementById("doneText").textContent = `7 nitel özellikten ${st.exploredProps.size} tanesini grafik üzerinde incelediniz.`;
+    document.getElementById("doneText").textContent = `${PROP_DEFS.length} nitel özelliğin tamamını grafik üzerinde incelediniz. Simülasyon başarıyla tamamlandı!`;
     doneModal.hidden = false;
     document.getElementById("btnCloseDone").focus();
     if (typeof sinyalYolla === "function") sinyalYolla();
