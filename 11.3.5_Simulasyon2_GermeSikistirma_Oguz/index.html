@@ -113,7 +113,7 @@
           <button type="button" class="step-play-btn" id="btnPlaySteps" title="Adımları sırayla oynat">▶ Oynat</button>
         </div>
         <div class="mobile-jump-bar">
-          <button type="button" class="mobile-jump-btn primary" id="btnJumpTasks">Görevler ↓</button>
+          <button type="button" class="mobile-jump-btn primary" id="btnJumpTasks">Anlık Bilgiler ↓</button>
           <button type="button" class="mobile-jump-btn" id="btnJumpSliders">Sürgüler ↓</button>
         </div>
       </div>
@@ -144,24 +144,24 @@
       <div class="stage-bottom-bar" id="stepSummary" aria-live="polite"></div>
     </section>
 
-    <!-- 3. SÜTUN (SAĞ): Kitap Uygulama Görevleri -->
-    <aside class="side-col" id="rightPanel" aria-label="Uygulamalı dönüşüm görevleri">
+    <!-- 3. SÜTUN (SAĞ): Anlık Dönüşüm Bilgileri -->
+    <aside class="side-col" id="rightPanel" aria-label="Anlık dönüşüm bilgileri">
       <div class="mobile-panel-bar">
         <button type="button" class="mobile-jump-btn primary" id="btnBackToGraph">↑ Grafiğe Dön</button>
       </div>
       <div class="col-scroll">
         <div class="section-head">
-          <span>Dönüşüm Görevleri</span>
+          <span>Anlık Dönüşüm Bilgileri</span>
           <button type="button" class="panel-icon-btn" id="btnHideRight" title="Paneli gizle"
             aria-label="Paneli gizle">▶</button>
         </div>
-        <div id="taskList" class="task-list"></div>
+        <div id="infoPanel" class="info-list"></div>
         <div class="progress-box">
-          <strong>Görev Durumu:</strong> <span id="doneCount">0</span> / 5 dönüşüm görevi tamamlandı.
+          <strong>İnceleme Durumu:</strong> <span id="doneCount">1</span> / 5 dönüşüm adımı incelendi.
         </div>
       </div>
       <div class="col-footer">
-        <button type="button" class="btn-primary" id="btnDone" disabled>Simülasyonu Tamamla (0 / 5)</button>
+        <button type="button" class="btn-primary" id="btnDone" disabled>Simülasyonu Tamamla (1 / 5)</button>
       </div>
     </aside>
   </main>
@@ -184,7 +184,8 @@
           gözlemleyeceksiniz.</li>
         <li><strong>m</strong> parametresiyle yatay sıkıştırma–gerilme ve <strong>y</strong> eksenine göre yansımayı
           inceleyeceksiniz.</li>
-        <li>Sağ sütundaki 5 uygulamalı dönüşüm görevini tamamlayarak bilginizi test edeceksiniz.</li>
+        <li>Seçili bir noktanın ve fonksiyonun her adımda nasıl değiştiğini sağ paneldeki anlık bilgilerden takip
+          edeceksiniz.</li>
       </ul>
       <div class="modal-actions">
         <button type="button" class="btn-primary" id="btnStart">Başla</button>
@@ -204,10 +205,10 @@
           değiştirerek dönüşümü anlık görün.</li>
         <li><strong>Adım Çubuğu &amp; ▶ Oynat:</strong> <em>1. f(x) → 2. x + r → 3. mx + r → 4. k·log → 5. + s</em>
           adımlarını tek tek inceleyin veya oynatın.</li>
-        <li><strong>Takip Noktası (x₀):</strong> Referans eğrideki P₀ noktasının yatay sıkıştırma/gerilme ve dikey
+        <li><strong>Takip Noktası x₀:</strong> Referans eğrideki P₀ noktasının yatay sıkıştırma/gerilme ve dikey
           gerilme/sıkıştırma ile hangi koordinata taşındığını oklarla izleyin.</li>
-        <li><strong>Görevler:</strong> Sağ sütundaki her görevi oluşturup <strong>Kontrol Et</strong> düğmesine basın; 5
-          görevin tamamı bittiğinde simülasyonu tamamlayabilirsiniz.</li>
+        <li><strong>Anlık Bilgiler:</strong> Sağ sütunda seçili adımın cebirsel kuralı, uygulanan dönüşümler, nokta
+          koordinatları ve düşey sınır doğrusunun güncel durumu anlık olarak gösterilir.</li>
       </ul>
       <div class="modal-actions">
         <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>

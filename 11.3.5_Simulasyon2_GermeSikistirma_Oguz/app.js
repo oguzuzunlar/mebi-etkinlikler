@@ -9,47 +9,9 @@
     cx: 2, cy: 0.5, scale: 46,
     theme: "light", sound: true,
     hideLeft: false, hideRight: false,
-    doneTasks: new Set(),
+    visitedSteps: new Set([4]),
     playing: false, playTimer: null
   };
-
-  const TASKS = [
-    {
-      id: "t1",
-      title: "1. Dikey Gerilme",
-      desc: "Taban a = 2 iken diğer dönüşümler kapalı olacak şekilde f(x) = log₂(x) grafiğine 2 kat dikey gerilme uygulayınız.",
-      hint: "a = 2, k = 2, m = 1, r = 0, s = 0",
-      check: () => st.aMode === "2" && st.k === 2 && st.m === 1 && st.r === 0 && st.s === 0
-    },
-    {
-      id: "t2",
-      title: "2. Dikey Sıkıştırma ve Yatay Öteleme",
-      desc: "Taban a = 2 iken 2 kat dikey sıkıştırma ve x ekseni boyunca pozitif yönde 3 birim öteleme oluşturunuz.",
-      hint: "a = 2, k = 0,5, m = 1, r = −3, s = 0",
-      check: () => st.aMode === "2" && st.k === 0.5 && st.m === 1 && st.r === -3 && st.s === 0
-    },
-    {
-      id: "t3",
-      title: "3. Yatay Sıkıştırma",
-      desc: "Taban a = 2 iken 4 kat yatay sıkıştırma uygulayınız: h(x) = log₂(4x).",
-      hint: "a = 2, k = 1, m = 4, r = 0, s = 0",
-      check: () => st.aMode === "2" && st.k === 1 && st.m === 4 && st.r === 0 && st.s === 0
-    },
-    {
-      id: "t4",
-      title: "4. Yatay Gerilme",
-      desc: "Taban a = 2 iken 2 kat yatay gerilme uygulayınız: g(x) = log₂((1/2)x).",
-      hint: "a = 2, k = 1, m = 0,5, r = 0, s = 0",
-      check: () => st.aMode === "2" && st.k === 1 && st.m === 0.5 && st.r === 0 && st.s === 0
-    },
-    {
-      id: "t5",
-      title: "5. y Eksenine Yansıma ve Yatay Öteleme",
-      desc: "Taban a = 2 iken y eksenine göre yansıma ve x ekseni boyunca negatif yönde 3 birim öteleme uygulayınız: log₂(−x − 3).",
-      hint: "a = 2, k = 1, m = −1, r = −3, s = 0",
-      check: () => st.aMode === "2" && st.k === 1 && st.m === -1 && st.r === -3 && st.s === 0
-    }
-  ];
 
   const canvas = document.getElementById("graphCanvas");
   const ctx = canvas.getContext("2d");
@@ -328,52 +290,82 @@
 
     document.querySelectorAll(".step-pill").forEach(b => b.classList.toggle("active", Number(b.dataset.step) === st.step));
     document.querySelectorAll("#baseChips .chip-btn").forEach(b => b.classList.toggle("active", b.dataset.a === st.aMode));
+
+    st.visitedSteps.add(st.step);
+    renderInfoPanel(logH, xrPart, rPart, kPart, sPart, step2Desc, step3Desc);
   }
 
-  function renderTasks() {
-    const host = document.getElementById("taskList");
-    host.innerHTML = TASKS.map(t => {
-      const done = st.doneTasks.has(t.id);
-      return `
-        <div class="task-card ${done ? "done" : ""}" data-task="${t.id}">
-          <div class="task-head"><span>${t.title}</span><span class="task-badge">${done ? "Tamamlandı ✓" : "Bekliyor"}</span></div>
-          <div class="task-desc">${t.desc}</div>
-          <div class="task-actions">
-            <button type="button" class="task-btn" data-check="${t.id}">Kontrol Et</button>
-          </div>
-          <div class="task-fb" id="fb_${t.id}"></div>
-        </div>
-      `;
-    }).join("");
+  function renderInfoPanel(logH, xrPart, rPart, kPart, sPart, step2Desc, step3Desc) {
+    const host = document.getElementById("infoPanel");
+    if (!host) return;
 
-    host.querySelectorAll("[data-check]").forEach(btn => {
-      btn.onclick = () => {
-        const t = TASKS.find(x => x.id === btn.dataset.check);
-        const fb = document.getElementById(`fb_${t.id}`);
-        if (t.check()) {
-          beep(740, 0.08);
-          st.doneTasks.add(t.id);
-          renderTasks();
-          const newFb = document.getElementById(`fb_${t.id}`);
-          if (newFb) { newFb.className = "task-fb ok"; newFb.textContent = "Doğru! Dönüşüm başarıyla oluşturuldu."; }
-          updateDoneBtn();
-        } else {
-          beep(260, 0.08);
-          fb.className = "task-fb err";
-          fb.textContent = `Henüz eşleşmedi. İpucu: ${t.hint}`;
-        }
-      };
-    });
+    const stepRules = [
+      `f(x) = ${logH}(x)`,
+      `b(x) = ${logH}(${xrPart})`,
+      `c(x) = ${logH}(${rPart})`,
+      `d(x) = ${kPart}${logH}(${rPart})`,
+      `g(x) = ${kPart}${logH}(${rPart})${sPart}`
+    ];
+    const stepNames = [
+      "1. Adım — Referans Fonksiyon",
+      "2. Adım — Yatay Öteleme",
+      "3. Adım — Yatay Ölçekleme",
+      "4. Adım — Dikey Ölçekleme",
+      "5. Adım — Dikey Öteleme"
+    ];
+
+    const y0 = Math.log(st.x0) / Math.log(st.a);
+    const pts = [
+      { x: st.x0, y: y0 },
+      { x: st.x0 - st.r, y: y0 },
+      { x: (st.x0 - st.r) / st.m, y: y0 },
+      { x: (st.x0 - st.r) / st.m, y: st.k * y0 },
+      { x: (st.x0 - st.r) / st.m, y: st.k * y0 + st.s }
+    ];
+    const curPt = pts[st.step];
+    const { x: asymX, dir } = asymForStep(st.step);
+    const domainStr = dir > 0 ? `(${fmt(asymX)}, ∞)` : `(−∞, ${fmt(asymX)})`;
+    const rDesc = st.r === 0 ? "Öteleme yok" : `x ekseni boyunca ${st.r > 0 ? "negatif" : "pozitif"} yönde ${fmt(Math.abs(st.r))} birim`;
+    const sDesc = st.s === 0 ? "Öteleme yok" : `y ekseni boyunca ${st.s > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(st.s))} birim`;
+
+    host.innerHTML = `
+      <div class="info-card highlight">
+        <div class="info-head"><span>${stepNames[st.step]}</span></div>
+        <div class="info-val">${stepRules[st.step]}</div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-head"><span>Parametre Etkileri</span></div>
+        <div class="info-row"><span>Yatay öteleme r</span><strong>${rDesc}</strong></div>
+        <div class="info-row"><span>Yatay etki m</span><strong>${step2Desc}</strong></div>
+        <div class="info-row"><span>Dikey etki k</span><strong>${step3Desc}</strong></div>
+        <div class="info-row"><span>Dikey öteleme s</span><strong>${sDesc}</strong></div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-head"><span>Takip Noktası Dönüşümü</span></div>
+        <div class="info-row"><span>Referans P₀</span><strong>(${fmt(pts[0].x)}, ${fmt(pts[0].y)})</strong></div>
+        <div class="info-row"><span>Aktif adım P'</span><strong>(${fmt(curPt.x)}, ${fmt(curPt.y)})</strong></div>
+        <div class="info-sub">Yatayda x değerleri öteleme ve 1/m ölçeğiyle, dikeyde y değerleri k çarpımı ve s ötelemesiyle değişir.</div>
+      </div>
+
+      <div class="info-card">
+        <div class="info-head"><span>Sınır Doğrusu ve Tanım Kümesi</span></div>
+        <div class="info-row"><span>Düşey sınır</span><strong>x = ${fmt(asymX)}</strong></div>
+        <div class="info-row"><span>Tanım kümesi</span><strong>${domainStr}</strong></div>
+      </div>
+    `;
+
     updateDoneBtn();
   }
 
   function updateDoneBtn() {
-    const n = st.doneTasks.size;
+    const n = st.visitedSteps.size;
     document.getElementById("doneCount").textContent = String(n);
     const btn = document.getElementById("btnDone");
-    const all = n >= TASKS.length;
+    const all = n >= 5;
     btn.disabled = !all;
-    btn.textContent = all ? "Simülasyonu Tamamla ✓" : `Simülasyonu Tamamla (${n} / ${TASKS.length})`;
+    btn.textContent = all ? "Simülasyonu Tamamla ✓" : `Simülasyonu Tamamla (${n} / 5)`;
   }
 
   function syncAll() { updateText(); drawGraph(); }
@@ -509,9 +501,9 @@
   helpModal.addEventListener("click", e => { if (e.target === helpModal) helpModal.hidden = true; });
 
   document.getElementById("btnDone").onclick = () => {
-    if (st.doneTasks.size < TASKS.length) return;
+    if (st.visitedSteps.size < 5) return;
     beep(820, 0.12);
-    document.getElementById("doneText").textContent = "5 dönüşüm görevinin tamamını başarıyla tamamladınız!";
+    document.getElementById("doneText").textContent = "Tüm dönüşüm adımlarını grafik üzerinde incelediniz. Simülasyon başarıyla tamamlandı!";
     doneModal.hidden = false;
     if (typeof sinyalYolla === "function") sinyalYolla();
   };
@@ -520,7 +512,6 @@
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(resizeCanvas).observe(canvasStage);
   window.addEventListener("resize", resizeCanvas);
 
-  renderTasks();
   syncAll();
   resizeCanvas();
 })();
