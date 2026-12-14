@@ -256,16 +256,56 @@
     return labelPt;
   }
 
+  let activePillBoxes = [];
+
   function drawPillTag(sx, sy, text, bg, fg) {
     ctx.save();
     ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
     const padX = 7;
-    const tw = ctx.measureText(text).width;
-    const bx = Math.max(8, Math.min(W - tw - padX * 2 - 8, sx));
-    const by = Math.max(8, Math.min(H - 26, sy));
+    const bw = ctx.measureText(text).width + padX * 2;
+    const bh = 22;
+    const clampX = x => Math.max(8, Math.min(W - bw - 8, x));
+    const clampY = y => Math.max(8, Math.min(H - bh - 8, y));
+
+    const collides = (x, y) => {
+      // Üst sol açıklama kutusundan kaçın
+      const legW = W < 480 ? W - 20 : 350;
+      const legH = W < 480 ? 82 : 42;
+      if (x < legW && y < legH) return true;
+      for (const b of activePillBoxes) {
+        if (x < b.x + b.w + 6 && x + bw + 6 > b.x && y < b.y + b.h + 6 && y + bh + 6 > b.y) {
+          return true;
+        }
+      }
+      return false;
+    };
+
+    const candidates = [
+      [sx, sy],
+      [sx, sy + 28],
+      [sx, sy - 28],
+      [sx - bw - 14, sy],
+      [sx + bw + 14, sy],
+      [sx - bw - 14, sy + 26],
+      [sx - bw - 14, sy - 26],
+      [sx, sy + 56],
+      [sx, sy - 56]
+    ];
+
+    let bx = clampX(sx), by = clampY(sy);
+    for (const [cx, cy] of candidates) {
+      const tx = clampX(cx), ty = clampY(cy);
+      if (!collides(tx, ty)) {
+        bx = tx;
+        by = ty;
+        break;
+      }
+    }
+
+    activePillBoxes.push({ x: bx, y: by, w: bw, h: bh });
     ctx.fillStyle = bg;
     ctx.beginPath();
-    ctx.roundRect(bx, by, tw + padX * 2, 22, 6);
+    ctx.roundRect(bx, by, bw, bh, 6);
     ctx.fill();
     ctx.fillStyle = fg;
     ctx.fillText(text, bx + padX, by + 15);
@@ -273,6 +313,7 @@
   }
 
   function drawGraph() {
+    activePillBoxes = [];
     const cs = getComputedStyle(document.documentElement);
     const col = {
       bg: cs.getPropertyValue("--ms-preview-bg").trim() || "#F4F6F9",
@@ -719,8 +760,8 @@
       ctx.lineTo(w2sX(dMax), w2sY(dMax));
       ctx.stroke();
       ctx.restore();
-      const yxPos = Math.min(xMax - 1.2, yMax - 1.2);
-      drawPillTag(w2sX(yxPos) - 42, w2sY(yxPos) - 10, "y = x", col.ghost1, "#ffffff");
+      const yxPos = Math.min(xMax - 1.4, yMax - 1.8);
+      drawPillTag(w2sX(yxPos) + 12, w2sY(yxPos) - 10, "y = x", col.ghost1, "#ffffff");
 
       // Ters üstel fonksiyon y = g^(-1)(x)
       ctx.save();
@@ -740,11 +781,13 @@
         const sx = w2sX(x), sy = w2sY(y);
         if (!started) { ctx.moveTo(sx, sy); started = true; }
         else ctx.lineTo(sx, sy);
-        if (sx > 60 && sx < W - 100 && sy > 55 && sy < H - 70) invLabelPt = { sx, sy };
+        if (!invLabelPt && sx > 40 && sx < W * 0.45 && sy > 70 && sy < H - 80) {
+          invLabelPt = { sx, sy };
+        }
       }
       ctx.stroke();
       ctx.restore();
-      if (invLabelPt) drawPillTag(invLabelPt.sx + 6, invLabelPt.sy - 22, "y = g⁻¹(x)", col.ghost2, "#ffffff");
+      if (invLabelPt) drawPillTag(invLabelPt.sx + 6, invLabelPt.sy - 30, "y = g⁻¹(x)", col.ghost2, "#ffffff");
 
       // Simetrik nokta çifti P(x0, y0) ve P'(y0, x0)
       const px0 = asymX + dir * st.invOffset;
@@ -765,8 +808,8 @@
         ctx.fillStyle = col.ghost2;
         ctx.beginPath(); ctx.arc(qsx, qsy, 6, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-        drawPillTag(psx + 8, psy - 24, `P(${fmt(px0)}, ${fmt(py0)})`, col.tr, "#ffffff");
-        drawPillTag(qsx + 8, qsy + 8, `P'(${fmt(py0)}, ${fmt(px0)})`, col.ghost2, "#ffffff");
+        drawPillTag(psx + 10, psy - 26, `P(${fmt(px0)}, ${fmt(py0)})`, col.tr, "#ffffff");
+        drawPillTag(qsx - 82, qsy - 26, `P'(${fmt(py0)}, ${fmt(px0)})`, col.ghost2, "#ffffff");
       }
     }
 
@@ -839,7 +882,7 @@
       ctrlHtml = `<div class="hud-ctrl"><label>y değeri: <input type="range" id="hudHline" min="-4" max="5" step="0.05" value="${st.hlineY}"></label></div>`;
     } else if (st.activeProp === "parity") {
       title = "Teklik-Çiftlik İncelemesi";
-      body = `Mor kesikli <strong>g(−x)</strong> (y eksenine göre yansıma) ve camgöbeği <strong>−g(−x)</strong> (orijine göre yansıma) grafikleri g ile çakışmadığından g <strong>tek veya çift fonksiyon değildir</strong>.`;
+      body = `Mor kesikli <strong>g(−x)</strong> (y eksenine göre yansıma) ve turkuaz <strong>−g(−x)</strong> (orijine göre yansıma) grafikleri g ile çakışmadığından g <strong>tek veya çift fonksiyon değildir</strong>.`;
     } else if (st.activeProp === "inverse") {
       title = "Ters Fonksiyon (g⁻¹) ve y = x Simetrisi";
       const px0 = getAsymX() + dir * st.invOffset;
