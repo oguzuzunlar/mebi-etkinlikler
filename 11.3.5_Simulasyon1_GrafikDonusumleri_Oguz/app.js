@@ -51,7 +51,7 @@
       g.connect(ac.destination);
       o.start();
       o.stop(ac.currentTime + (d || 0.11));
-    } catch (e) {}
+    } catch (e) { }
   }
   const okSfx = () => { beep(523, 0.1, "triangle"); setTimeout(() => beep(659, 0.14, "triangle"), 80); };
   const errSfx = () => beep(220, 0.16, "sawtooth");
@@ -72,7 +72,7 @@
   function typeset(el) {
     if (window.MathJax && window.MathJax.typesetPromise) {
       window.MathJax.typesetClear && window.MathJax.typesetClear([el]);
-      window.MathJax.typesetPromise([el]).catch(() => {});
+      window.MathJax.typesetPromise([el]).catch(() => { });
     }
   }
 
@@ -303,16 +303,24 @@
     // ── ETKİLEŞİMLİ ARKA PLAN KATMANI: Tanım Kümesi veya İşaret ──
     if (st.activeProp === "domain") {
       const ax = w2sX(asymX);
-      // Tanımlı bölge (yeşilimsi yumuşak dolgu)
-      ctx.save();
-      ctx.fillStyle = col.dark ? "rgba(52, 211, 153, 0.10)" : "rgba(9, 109, 96, 0.08)";
-      if (dir > 0) ctx.fillRect(Math.max(0, ax), 0, W - Math.max(0, ax), H);
-      else ctx.fillRect(0, 0, Math.min(W, ax), H);
-
-      // Tanımsız bölge (kırmızımsı/gri çapraz tarama)
+      const dx0 = dir > 0 ? Math.max(0, ax) : 0;
+      const dw = dir > 0 ? W - dx0 : Math.min(W, ax);
       const ux0 = dir > 0 ? 0 : Math.max(0, ax);
       const uw = dir > 0 ? Math.min(W, ax) : W - Math.max(0, ax);
+
+      // Tanımlı bölge (yeşilimsi yumuşak dolgu)
+      ctx.save();
+      if (dw > 0) {
+        ctx.fillStyle = col.dark ? "rgba(52, 211, 153, 0.10)" : "rgba(9, 109, 96, 0.08)";
+        ctx.fillRect(dx0, 0, dw, H);
+      }
+
+      // Tanımsız bölge (kırmızımsı/gri çapraz tarama — tam sınırda kırpılmış)
       if (uw > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(ux0, 0, uw, H);
+        ctx.clip();
         ctx.fillStyle = col.dark ? "rgba(251, 113, 133, 0.09)" : "rgba(190, 18, 60, 0.06)";
         ctx.fillRect(ux0, 0, uw, H);
         ctx.strokeStyle = col.dark ? "rgba(251, 113, 133, 0.22)" : "rgba(190, 18, 60, 0.14)";
@@ -323,7 +331,42 @@
           ctx.lineTo(ux0 + k - H, H);
         }
         ctx.stroke();
+        ctx.restore();
       }
+
+      // Bölge etiketleri ("Tanımsız Olduğu Bölge" / "Tanımlı Olduğu Bölge")
+      const tagY = W < 480 ? 112 : 76;
+      const drawRegionBadge = (rx0, rw, text, bg, fg, borderCol) => {
+        if (rw < 105) return;
+        ctx.save();
+        ctx.font = W < 480 ? "800 11px 'Segoe UI', system-ui, sans-serif" : "800 12px 'Segoe UI', system-ui, sans-serif";
+        const padX = 9;
+        const tw = ctx.measureText(text).width + padX * 2;
+        if (tw > rw - 12) { ctx.restore(); return; }
+        const bx = rx0 + (rw - tw) / 2;
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.roundRect(bx, tagY, tw, 24, 7);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = fg;
+        ctx.textAlign = "center";
+        ctx.fillText(text, bx + tw / 2, tagY + 16);
+        ctx.restore();
+      };
+
+      drawRegionBadge(
+        ux0, uw, "Tanımsız Olduğu Bölge",
+        col.dark ? "rgba(46, 24, 33, 0.90)" : "rgba(255, 241, 242, 0.92)",
+        col.asym, col.asym
+      );
+      drawRegionBadge(
+        dx0, dw, "Tanımlı Olduğu Bölge",
+        col.dark ? "rgba(19, 42, 35, 0.90)" : "rgba(236, 253, 245, 0.92)",
+        col.zero, col.zero
+      );
       ctx.restore();
     } else if (st.activeProp === "zero") {
       // Pozitif (y > 0) ve Negatif (y < 0) şeritler tanımlı bölgede
