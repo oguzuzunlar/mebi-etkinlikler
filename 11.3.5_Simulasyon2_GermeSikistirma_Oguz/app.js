@@ -16,36 +16,36 @@
   const TASKS = [
     {
       id: "t1",
-      title: "1. Dikey Gerilme (s. 288)",
-      desc: "Taban a = 2 iken f(x) = log₂(x) grafiğine 2 kat dikey gerilme uygulayınız (diğer dönüşümler kapalı).",
+      title: "1. Dikey Gerilme",
+      desc: "Taban a = 2 iken diğer dönüşümler kapalı olacak şekilde f(x) = log₂(x) grafiğine 2 kat dikey gerilme uygulayınız.",
       hint: "a = 2, k = 2, m = 1, r = 0, s = 0",
       check: () => st.aMode === "2" && st.k === 2 && st.m === 1 && st.r === 0 && st.s === 0
     },
     {
       id: "t2",
-      title: "2. Dikey Sıkıştırma + Yatay Öteleme (s. 291)",
+      title: "2. Dikey Sıkıştırma ve Yatay Öteleme",
       desc: "Taban a = 2 iken 2 kat dikey sıkıştırma ve x ekseni boyunca pozitif yönde 3 birim öteleme oluşturunuz.",
       hint: "a = 2, k = 0,5, m = 1, r = −3, s = 0",
       check: () => st.aMode === "2" && st.k === 0.5 && st.m === 1 && st.r === -3 && st.s === 0
     },
     {
       id: "t3",
-      title: "3. Yatay Sıkıştırma (s. 289)",
+      title: "3. Yatay Sıkıştırma",
       desc: "Taban a = 2 iken 4 kat yatay sıkıştırma uygulayınız: h(x) = log₂(4x).",
       hint: "a = 2, k = 1, m = 4, r = 0, s = 0",
       check: () => st.aMode === "2" && st.k === 1 && st.m === 4 && st.r === 0 && st.s === 0
     },
     {
       id: "t4",
-      title: "4. Yatay Gerilme (s. 301)",
+      title: "4. Yatay Gerilme",
       desc: "Taban a = 2 iken 2 kat yatay gerilme uygulayınız: g(x) = log₂((1/2)x).",
       hint: "a = 2, k = 1, m = 0,5, r = 0, s = 0",
       check: () => st.aMode === "2" && st.k === 1 && st.m === 0.5 && st.r === 0 && st.s === 0
     },
     {
       id: "t5",
-      title: "5. y Eksenine Yansıma + Yatay Öteleme (s. 291)",
-      desc: "Taban a = 2 iken y eksenine göre yansıma ve x ekseni boyunca negatif yönde 3 birim öteleme: log₂(−x − 3).",
+      title: "5. y Eksenine Yansıma ve Yatay Öteleme",
+      desc: "Taban a = 2 iken y eksenine göre yansıma ve x ekseni boyunca negatif yönde 3 birim öteleme uygulayınız: log₂(−x − 3).",
       hint: "a = 2, k = 1, m = −1, r = −3, s = 0",
       check: () => st.aMode === "2" && st.k === 1 && st.m === -1 && st.r === -3 && st.s === 0
     }
@@ -318,11 +318,11 @@
     const step3Desc = step3Parts.length ? step3Parts.join(" ve ") : "bu adımda değişiklik yok";
 
     const msgs = [
-      `<strong>1. Adım (Referans):</strong> f(x) = ${logH}(x) logaritmik referans fonksiyonu.`,
-      `<strong>2. Adım (Yatay Öteleme):</strong> b(x) = ${logH}(${xrPart}) — ${st.r === 0 ? "bu adımda öteleme yok" : `x ekseni boyunca ${st.r > 0 ? "negatif" : "pozitif"} yönde ${fmt(Math.abs(st.r))} birim öteleme`}.`,
-      `<strong>3. Adım (Yatay Ölçekleme):</strong> c(x) = ${logH}(${rPart}) — ${step2Desc}.`,
-      `<strong>4. Adım (Dikey Ölçekleme):</strong> d(x) = ${kPart}${logH}(${rPart}) — ${step3Desc}.`,
-      `<strong>5. Adım (Dikey Öteleme — Son Grafik):</strong> g(x) = ${kPart}${logH}(${rPart})${sPart} — ${st.s === 0 ? "bu adımda öteleme yok" : `y ekseni boyunca ${st.s > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(st.s))} birim öteleme`}.`
+      `<strong>1. Adım — Referans:</strong> f(x) = ${logH}(x) logaritmik referans fonksiyonu.`,
+      `<strong>2. Adım — Yatay Öteleme:</strong> b(x) = ${logH}(${xrPart}) — ${st.r === 0 ? "bu adımda öteleme yok" : `x ekseni boyunca ${st.r > 0 ? "negatif" : "pozitif"} yönde ${fmt(Math.abs(st.r))} birim öteleme`}.`,
+      `<strong>3. Adım — Yatay Ölçekleme:</strong> c(x) = ${logH}(${rPart}) — ${step2Desc}.`,
+      `<strong>4. Adım — Dikey Ölçekleme:</strong> d(x) = ${kPart}${logH}(${rPart}) — ${step3Desc}.`,
+      `<strong>5. Adım — Dikey Öteleme:</strong> g(x) = ${kPart}${logH}(${rPart})${sPart} — ${st.s === 0 ? "bu adımda öteleme yok" : `y ekseni boyunca ${st.s > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(st.s))} birim öteleme`}.`
     ];
     document.getElementById("stepSummary").innerHTML = msgs[st.step];
 

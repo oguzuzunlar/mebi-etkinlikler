@@ -1,23 +1,30 @@
 <!doctype html>
 <html lang="tr" data-theme="light">
+
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="MEB TYMM 11.3.5 Logaritmik Fonksiyonlarda Gerilme, Sıkıştırma ve Adım Adım Grafik Dönüşümü Simülasyonu." />
+  <meta name="description"
+    content="MEB TYMM 11.3.5 Logaritmik Fonksiyonlarda Gerilme, Sıkıştırma ve Adım Adım Grafik Dönüşümü Simülasyonu." />
   <meta name="theme-color" content="#0D9488" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D9488'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='14' font-weight='800' fill='%23fff'%3Elog%3C/text%3E%3C/svg%3E" />
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D9488'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='14' font-weight='800' fill='%23fff'%3Elog%3C/text%3E%3C/svg%3E" />
   <title>Logaritmik Fonksiyonlarda Gerilme, Sıkıştırma ve Adım Adım Dönüşüm</title>
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
   <header id="material-header">
     <div class="header-title-wrap">
       <h1 class="material-title">Logaritmik Fonksiyonlarda Gerilme, Sıkıştırma ve Adım Adım Dönüşüm</h1>
     </div>
     <div class="top-floating-actions">
-      <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
-      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
-      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Tema değiştir">🌙</button>
+      <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu"
+        aria-label="Kullanım kılavuzunu aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses"
+        aria-label="Sesi aç veya kapat">🔊</button>
+      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu"
+        aria-label="Tema değiştir">🌙</button>
       <button type="button" class="icon-circle-btn" id="btnFs" title="Tam Ekran" aria-label="Tam ekran">⛶</button>
     </div>
   </header>
@@ -28,7 +35,8 @@
       <div class="col-scroll">
         <div class="section-head">
           <span>Dönüşüm Parametreleri</span>
-          <button type="button" class="panel-icon-btn" id="btnHideLeft" title="Paneli gizle" aria-label="Paneli gizle">◀</button>
+          <button type="button" class="panel-icon-btn" id="btnHideLeft" title="Paneli gizle"
+            aria-label="Paneli gizle">◀</button>
         </div>
 
         <div class="ctrl-card">
@@ -44,34 +52,42 @@
         </div>
 
         <div class="ctrl-card">
-          <div class="ctrl-top"><span class="ctrl-label">k (Dikey Gerilme / Sıkıştırma)</span><span class="ctrl-val" id="valK">2</span></div>
-          <div class="ctrl-sub">|k| &gt; 1 dikey gerilme, 0 &lt; |k| &lt; 1 dikey sıkıştırma, k &lt; 0 x eksenine yansıma.</div>
+          <div class="ctrl-top"><span class="ctrl-label">k (Dikey Gerilme / Sıkıştırma)</span><span class="ctrl-val"
+              id="valK">2</span></div>
+          <div class="ctrl-sub">|k| &gt; 1 dikey gerilme, 0 &lt; |k| &lt; 1 dikey sıkıştırma, k &lt; 0 x eksenine
+            yansıma.</div>
           <input type="range" id="rk" min="-4" max="4" step="0.5" value="2" aria-label="k sürgüsü" />
         </div>
 
         <div class="ctrl-card">
-          <div class="ctrl-top"><span class="ctrl-label">m (Yatay Sıkıştırma / Gerilme)</span><span class="ctrl-val" id="valM">1</span></div>
-          <div class="ctrl-sub">|m| &gt; 1 yatay sıkıştırma, 0 &lt; |m| &lt; 1 yatay gerilme, m &lt; 0 y eksenine yansıma.</div>
+          <div class="ctrl-top"><span class="ctrl-label">m (Yatay Sıkıştırma / Gerilme)</span><span class="ctrl-val"
+              id="valM">1</span></div>
+          <div class="ctrl-sub">|m| &gt; 1 yatay sıkıştırma, 0 &lt; |m| &lt; 1 yatay gerilme, m &lt; 0 y eksenine
+            yansıma.</div>
           <input type="range" id="rm" min="-4" max="4" step="0.25" value="1" aria-label="m sürgüsü" />
         </div>
 
         <div class="ctrl-card">
-          <div class="ctrl-top"><span class="ctrl-label">r (Yatay Öteleme)</span><span class="ctrl-val" id="valR">0</span></div>
+          <div class="ctrl-top"><span class="ctrl-label">r (Yatay Öteleme)</span><span class="ctrl-val"
+              id="valR">0</span></div>
           <div class="ctrl-sub">b(x) = log<sub>a</sub>(x + r) adımında yatay öteleme uygular.</div>
           <input type="range" id="rr" min="-5" max="5" step="0.5" value="0" aria-label="r sürgüsü" />
         </div>
 
         <div class="ctrl-card">
-          <div class="ctrl-top"><span class="ctrl-label">s (Dikey Öteleme)</span><span class="ctrl-val" id="valS">0</span></div>
+          <div class="ctrl-top"><span class="ctrl-label">s (Dikey Öteleme)</span><span class="ctrl-val"
+              id="valS">0</span></div>
           <div class="ctrl-sub">Son adımda grafiği y ekseni boyunca öteler.</div>
           <input type="range" id="rs" min="-5" max="5" step="0.5" value="0" aria-label="s sürgüsü" />
         </div>
 
         <div class="ctrl-card">
-          <div class="ctrl-top"><span class="ctrl-label">Takip Noktası (x₀)</span><span class="ctrl-val" id="valX0">2</span></div>
+          <div class="ctrl-top"><span class="ctrl-label">Takip Noktası (x₀)</span><span class="ctrl-val"
+              id="valX0">2</span></div>
           <div class="ctrl-sub">Referans eğrideki P₀(x₀, y₀) noktasının dönüşüm yolunu izleyin.</div>
           <input type="range" id="rx0" min="0.5" max="6" step="0.25" value="2" aria-label="Takip noktası sürgüsü" />
-          <label class="inline-chk"><input type="checkbox" id="chkArrows" checked /> <span>Gerilme / Sıkıştırma oklarını göster</span></label>
+          <label class="inline-chk"><input type="checkbox" id="chkArrows" checked /> <span>Gerilme / Sıkıştırma oklarını
+              göster</span></label>
         </div>
       </div>
 
@@ -85,7 +101,8 @@
       <div class="stage-bar">
         <div class="stage-rules-wrap">
           <div class="ref-pill"><span id="stageRefRule">Referans: f(x) = log<sub>2</sub>(x)</span></div>
-          <div class="formula-banner" aria-live="polite"><span id="formulaLive">g(x) = 2 · log<sub>2</sub>(x)</span></div>
+          <div class="formula-banner" aria-live="polite"><span id="formulaLive">g(x) = 2 · log<sub>2</sub>(x)</span>
+          </div>
         </div>
         <div class="step-strip" role="tablist" aria-label="Adım Adım Dönüşüm Sırası">
           <button type="button" class="step-pill" data-step="0">1. f(x)</button>
@@ -104,8 +121,10 @@
       <div class="canvas-stage" id="canvasStage">
         <canvas id="graphCanvas" aria-label="Germe sıkıştırma ve 4 adımlı dönüşüm grafiği"></canvas>
 
-        <button type="button" class="edge-restore-btn" id="btnShowLeft" title="Sürgü panelini göster" aria-label="Sürgü panelini göster">▶</button>
-        <button type="button" class="edge-restore-btn" id="btnShowRight" title="Görevler panelini göster" aria-label="Görevler panelini göster">◀</button>
+        <button type="button" class="edge-restore-btn" id="btnShowLeft" title="Sürgü panelini göster"
+          aria-label="Sürgü panelini göster">▶</button>
+        <button type="button" class="edge-restore-btn" id="btnShowRight" title="Görevler panelini göster"
+          aria-label="Görevler panelini göster">◀</button>
 
         <div class="float-legend" aria-label="Grafik açıklaması">
           <span class="leg-item"><span class="leg-line ref"></span><span>Referans f(x)</span></span>
@@ -117,7 +136,8 @@
         <div class="float-zoom" aria-label="Grafik yakınlaştırma kontrolleri">
           <button type="button" class="zoom-btn" id="btnZoomIn" title="Yakınlaştır" aria-label="Yakınlaştır">+</button>
           <button type="button" class="zoom-btn" id="btnZoomOut" title="Uzaklaştır" aria-label="Uzaklaştır">−</button>
-          <button type="button" class="zoom-btn" id="btnZoomReset" title="Görünümü sıfırla" aria-label="Görünümü sıfırla">⌖</button>
+          <button type="button" class="zoom-btn" id="btnZoomReset" title="Görünümü sıfırla"
+            aria-label="Görünümü sıfırla">⌖</button>
         </div>
       </div>
 
@@ -132,7 +152,8 @@
       <div class="col-scroll">
         <div class="section-head">
           <span>Dönüşüm Görevleri (s. 288–301)</span>
-          <button type="button" class="panel-icon-btn" id="btnHideRight" title="Paneli gizle" aria-label="Paneli gizle">▶</button>
+          <button type="button" class="panel-icon-btn" id="btnHideRight" title="Paneli gizle"
+            aria-label="Paneli gizle">▶</button>
         </div>
         <div id="taskList" class="task-list"></div>
         <div class="progress-box">
@@ -150,15 +171,19 @@
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
       <div class="modal-head">
         <h2 id="introTitle" tabindex="-1">Gerilme, Sıkıştırma ve Adım Adım Dönüşüm</h2>
-        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Tema değiştir" aria-label="Tema değiştir">🌙</button>
+        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Tema değiştir"
+          aria-label="Tema değiştir">🌙</button>
       </div>
       <p style="font-size:14px;line-height:1.55;margin-bottom:10px;color:var(--ms-text);">
         Bu simülasyonda <strong style="white-space:nowrap;">f(x) = log<sub>a</sub>(x)</strong> referans fonksiyonundan
-        <strong style="white-space:nowrap;">g(x) = k · log<sub>a</sub>(mx + r) + s</strong> grafiğinin nasıl elde edildiğini adım adım keşfedeceksiniz:
+        <strong style="white-space:nowrap;">g(x) = k · log<sub>a</sub>(mx + r) + s</strong> grafiğinin nasıl elde
+        edildiğini adım adım keşfedeceksiniz:
       </p>
       <ul class="modal-list">
-        <li><strong>k</strong> parametresiyle dikey gerilme–sıkıştırma ve <strong>x</strong> eksenine göre yansımayı gözlemleyeceksiniz.</li>
-        <li><strong>m</strong> parametresiyle yatay sıkıştırma–gerilme ve <strong>y</strong> eksenine göre yansımayı inceleyeceksiniz.</li>
+        <li><strong>k</strong> parametresiyle dikey gerilme–sıkıştırma ve <strong>x</strong> eksenine göre yansımayı
+          gözlemleyeceksiniz.</li>
+        <li><strong>m</strong> parametresiyle yatay sıkıştırma–gerilme ve <strong>y</strong> eksenine göre yansımayı
+          inceleyeceksiniz.</li>
         <li>Sağ sütundaki 5 uygulamalı dönüşüm görevini tamamlayarak bilginizi test edeceksiniz.</li>
       </ul>
       <div class="modal-actions">
@@ -175,10 +200,14 @@
         <button type="button" class="icon-circle-btn" id="btnCloseHelpX" aria-label="Kapat">✕</button>
       </div>
       <ul class="modal-list">
-        <li><strong>Parametre Sürgüleri:</strong> Taban <strong>a</strong> ile <strong>k, m, r, s</strong> değerlerini değiştirerek dönüşümü anlık görün.</li>
-        <li><strong>Adım Çubuğu &amp; ▶ Oynat:</strong> <em>1. f(x) → 2. x + r → 3. mx + r → 4. k·log → 5. + s</em> adımlarını tek tek inceleyin veya oynatın.</li>
-        <li><strong>Takip Noktası (x₀):</strong> Referans eğrideki P₀ noktasının yatay sıkıştırma/gerilme ve dikey gerilme/sıkıştırma ile hangi koordinata taşındığını oklarla izleyin.</li>
-        <li><strong>Görevler:</strong> Sağ sütundaki her görevi oluşturup <strong>Kontrol Et</strong> düğmesine basın; 5 görevin tamamı bittiğinde simülasyonu tamamlayabilirsiniz.</li>
+        <li><strong>Parametre Sürgüleri:</strong> Taban <strong>a</strong> ile <strong>k, m, r, s</strong> değerlerini
+          değiştirerek dönüşümü anlık görün.</li>
+        <li><strong>Adım Çubuğu &amp; ▶ Oynat:</strong> <em>1. f(x) → 2. x + r → 3. mx + r → 4. k·log → 5. + s</em>
+          adımlarını tek tek inceleyin veya oynatın.</li>
+        <li><strong>Takip Noktası (x₀):</strong> Referans eğrideki P₀ noktasının yatay sıkıştırma/gerilme ve dikey
+          gerilme/sıkıştırma ile hangi koordinata taşındığını oklarla izleyin.</li>
+        <li><strong>Görevler:</strong> Sağ sütundaki her görevi oluşturup <strong>Kontrol Et</strong> düğmesine basın; 5
+          görevin tamamı bittiğinde simülasyonu tamamlayabilirsiniz.</li>
       </ul>
       <div class="modal-actions">
         <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
@@ -202,4 +231,5 @@
   <script src="completion.js"></script>
   <script src="app.js"></script>
 </body>
+
 </html>
