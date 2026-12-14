@@ -1385,11 +1385,23 @@
     if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
     else document.exitFullscreen && document.exitFullscreen();
   };
+  const helpModal = document.getElementById("helpModal");
+  const closeHelp = () => { if (helpModal) helpModal.hidden = true; };
+
   document.getElementById("btnHelp").onclick = () => {
-    document.getElementById("btnStart").textContent = st.started ? "Devam Et" : "Başla";
-    introModal.hidden = false;
-    document.getElementById("btnStart").focus();
+    clkSfx();
+    if (helpModal) {
+      helpModal.hidden = false;
+      const closeBtn = document.getElementById("btnCloseHelp");
+      if (closeBtn) closeBtn.focus();
+    }
   };
+  const btnCloseHelp = document.getElementById("btnCloseHelp");
+  const btnCloseHelpX = document.getElementById("btnCloseHelpX");
+  if (btnCloseHelp) btnCloseHelp.onclick = () => { clkSfx(); closeHelp(); };
+  if (btnCloseHelpX) btnCloseHelpX.onclick = () => { clkSfx(); closeHelp(); };
+  if (helpModal) helpModal.addEventListener("click", e => { if (e.target === helpModal) closeHelp(); });
+
   document.getElementById("btnStart").onclick = () => {
     clkSfx();
     st.started = true;
@@ -1412,7 +1424,8 @@
   document.getElementById("btnCloseDone").onclick = () => { clkSfx(); doneModal.hidden = true; };
   document.addEventListener("keydown", e => {
     if (e.key === "Escape") {
-      if (!doneModal.hidden) doneModal.hidden = true;
+      if (helpModal && !helpModal.hidden) closeHelp();
+      else if (!doneModal.hidden) doneModal.hidden = true;
       else if (!introModal.hidden && st.started) introModal.hidden = true;
     }
   });

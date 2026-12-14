@@ -98,7 +98,7 @@
     </aside>
   </main>
 
-  <!-- Giriş / Yönerge Penceresi -->
+  <!-- Giriş Penceresi (Öğrenci Bilgilendirmesi) -->
   <div class="modal-backdrop" id="introModal">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
       <div class="modal-head">
@@ -106,18 +106,36 @@
         <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Tema değiştir"
           aria-label="Tema değiştir">🌙</button>
       </div>
+      <p style="font-size:14px;line-height:1.55;margin-bottom:10px;color:var(--ms-text);">
+        Bu simülasyonda <strong>f(x) = log<sub>a</sub>(x)</strong> referans fonksiyonundan türetilen
+        <strong>g(x) = k · log<sub>a</sub>(mx + r) + s</strong> fonksiyonunun grafiğini ve nitel özelliklerini etkileşimli olarak keşfedeceksiniz:
+      </p>
       <ul class="modal-list">
-        <li><strong>Sol sütundaki</strong> <strong>a, k, m, r ve s sürgülerini</strong> değiştirerek <strong>g(x) = k ·
-            log<sub>a</sub>(mx + r) + s</strong> logaritmik fonksiyonunun grafiğindeki dönüşümleri inceleyiniz.</li>
-        <li><strong>Orta grafik ekranını</strong> fare ile sürükleyip kaydırabilir, fare tekerleği veya sağ alttaki
-          <strong>+ / −</strong> düğmeleriyle yakınlaştırabilirsiniz. Sol ve sağ panellerin üzerindeki <strong>◀ /
-            ▶</strong> simgeleriyle panelleri ayrı ayrı gizleyip grafiği genişletebilirsiniz.</li>
-        <li><strong>Sağ sütundaki her bir nitel özellik kartına tıklayarak</strong> (Tanım Kümesi, Görüntü Kümesi,
-          Artanlık-Azalanlık, Sıfırı ve İşareti, Bire Birlik / Örtenlik, Teklik-Çiftlik) o özelliğin grafik üzerindeki
-          gösterimini açabilirsiniz.</li>
+        <li>Parametreleri değiştirerek öteleme, gerilme-sıkıştırma ve yansıma dönüşümlerini gözlemleyeceksiniz.</li>
+        <li>Fonksiyonun tanım kümesi, görüntü kümesi, artanlık-azalanlık, sıfırı, işareti, bire birliği, teklik-çiftliği ve ters fonksiyonunu grafik üzerinde inceleyeceksiniz.</li>
+        <li>İncelemelerinizi tamamladıktan sonra simülasyonu sonlandırabilirsiniz.</li>
       </ul>
       <div class="modal-actions">
         <button type="button" class="btn-primary" id="btnStart">Başla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Yardım / Kullanım Kılavuzu Penceresi (? düğmesi) -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <h2 id="helpTitle" tabindex="-1">Kullanım Kılavuzu</h2>
+        <button type="button" class="icon-circle-btn" id="btnCloseHelpX" title="Kapat" aria-label="Yardım penceresini kapat">✕</button>
+      </div>
+      <ul class="modal-list">
+        <li><strong>Sürgü Değerleri (Sol Panel):</strong> <strong>a, k, m, r ve s</strong> sürgüleriyle veya hazır taban düğmeleriyle (1/2, 2, e, 10) fonksiyon kuralını anlık değiştirebilirsiniz.</li>
+        <li><strong>Grafik Ekranı (Orta Alan):</strong> Grafiği fare veya parmağınızla sürükleyip kaydırabilir, fare tekerleği ya da sağ alttaki <strong>+ / − / ⌖</strong> düğmeleriyle yakınlaştırıp sıfırlayabilirsiniz.</li>
+        <li><strong>Panel Gizleme:</strong> Masaüstünde <strong>◀ / ▶</strong> düğmeleriyle yan panelleri gizleyip grafiği genişletebilir; mobilde <strong>Nitel Özellikler ↓</strong> ve <strong>↑ Grafiğe Dön</strong> düğmeleriyle bölümler arasında hızla geçebilirsiniz.</li>
+        <li><strong>Nitel Özellikler (Sağ Panel):</strong> Herhangi bir özellik kartını açıp grafikte göster düğmesine tıkladığınızda ilgili katman ve alt kontrol sürgüsü ekranda açılır.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
       </div>
     </div>
   </div>
