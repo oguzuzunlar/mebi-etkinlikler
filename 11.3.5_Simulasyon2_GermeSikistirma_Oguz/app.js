@@ -318,11 +318,11 @@
     const step3Desc = step3Parts.length ? step3Parts.join(" ve ") : "bu adımda değişiklik yok";
 
     const msgs = [
-      `<strong>0. Adım (Referans):</strong> f(x) = ${logH}(x) logaritmik referans fonksiyonu.`,
-      `<strong>1. Adım (Yatay Öteleme):</strong> b(x) = ${logH}(${xrPart}) — ${st.r === 0 ? "bu adımda öteleme yok" : `x ekseni boyunca ${st.r > 0 ? "negatif" : "pozitif"} yönde ${fmt(Math.abs(st.r))} birim öteleme`}.`,
-      `<strong>2. Adım (Yatay Ölçekleme):</strong> c(x) = ${logH}(${rPart}) — ${step2Desc}.`,
-      `<strong>3. Adım (Dikey Ölçekleme):</strong> d(x) = ${kPart}${logH}(${rPart}) — ${step3Desc}.`,
-      `<strong>4. Adım (Dikey Öteleme — Son Grafik):</strong> g(x) = ${kPart}${logH}(${rPart})${sPart} — ${st.s === 0 ? "bu adımda öteleme yok" : `y ekseni boyunca ${st.s > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(st.s))} birim öteleme`}.`
+      `<strong>1. Adım (Referans):</strong> f(x) = ${logH}(x) logaritmik referans fonksiyonu.`,
+      `<strong>2. Adım (Yatay Öteleme):</strong> b(x) = ${logH}(${xrPart}) — ${st.r === 0 ? "bu adımda öteleme yok" : `x ekseni boyunca ${st.r > 0 ? "negatif" : "pozitif"} yönde ${fmt(Math.abs(st.r))} birim öteleme`}.`,
+      `<strong>3. Adım (Yatay Ölçekleme):</strong> c(x) = ${logH}(${rPart}) — ${step2Desc}.`,
+      `<strong>4. Adım (Dikey Ölçekleme):</strong> d(x) = ${kPart}${logH}(${rPart}) — ${step3Desc}.`,
+      `<strong>5. Adım (Dikey Öteleme — Son Grafik):</strong> g(x) = ${kPart}${logH}(${rPart})${sPart} — ${st.s === 0 ? "bu adımda öteleme yok" : `y ekseni boyunca ${st.s > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(st.s))} birim öteleme`}.`
     ];
     document.getElementById("stepSummary").innerHTML = msgs[st.step];
 

@@ -3,16 +3,16 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="description" content="MEB TYMM 11.3.5 Logaritmik Fonksiyonlarda Gerilme, Sıkıştırma ve 4 Adımlı Grafik Dönüşümü Simülasyonu." />
+  <meta name="description" content="MEB TYMM 11.3.5 Logaritmik Fonksiyonlarda Gerilme, Sıkıştırma ve Adım Adım Grafik Dönüşümü Simülasyonu." />
   <meta name="theme-color" content="#0D9488" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D9488'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='14' font-weight='800' fill='%23fff'%3Elog%3C/text%3E%3C/svg%3E" />
-  <title>Logaritmik Fonksiyonlarda Gerilme, Sıkıştırma ve 4 Adımlı Dönüşüm</title>
+  <title>Logaritmik Fonksiyonlarda Gerilme, Sıkıştırma ve Adım Adım Dönüşüm</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header id="material-header">
     <div class="header-title-wrap">
-      <h1 class="material-title">Logaritmik Fonksiyonlarda Gerilme, Sıkıştırma ve 4 Adımlı Dönüşüm</h1>
+      <h1 class="material-title">Logaritmik Fonksiyonlarda Gerilme, Sıkıştırma ve Adım Adım Dönüşüm</h1>
     </div>
     <div class="top-floating-actions">
       <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
@@ -87,13 +87,13 @@
           <div class="ref-pill"><span id="stageRefRule">Referans: f(x) = log<sub>2</sub>(x)</span></div>
           <div class="formula-banner" aria-live="polite"><span id="formulaLive">g(x) = 2 · log<sub>2</sub>(x)</span></div>
         </div>
-        <div class="step-strip" role="tablist" aria-label="4 Adımlı Dönüşüm Sırası">
-          <button type="button" class="step-pill" data-step="0">0. f(x)</button>
-          <button type="button" class="step-pill" data-step="1">1. x + r</button>
-          <button type="button" class="step-pill" data-step="2">2. mx + r</button>
-          <button type="button" class="step-pill" data-step="3">3. k·log</button>
-          <button type="button" class="step-pill active" data-step="4">4. + s (Son)</button>
-          <button type="button" class="step-play-btn" id="btnPlaySteps" title="4 adımı sırayla oynat">▶ Oynat</button>
+        <div class="step-strip" role="tablist" aria-label="Adım Adım Dönüşüm Sırası">
+          <button type="button" class="step-pill" data-step="0">1. f(x)</button>
+          <button type="button" class="step-pill" data-step="1">2. x + r</button>
+          <button type="button" class="step-pill" data-step="2">3. mx + r</button>
+          <button type="button" class="step-pill" data-step="3">4. k·log</button>
+          <button type="button" class="step-pill active" data-step="4">5. + s (Son)</button>
+          <button type="button" class="step-play-btn" id="btnPlaySteps" title="Adımları sırayla oynat">▶ Oynat</button>
         </div>
         <div class="mobile-jump-bar">
           <button type="button" class="mobile-jump-btn primary" id="btnJumpTasks">Görevler ↓</button>
@@ -149,12 +149,12 @@
   <div class="modal-backdrop" id="introModal">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
       <div class="modal-head">
-        <h2 id="introTitle" tabindex="-1">Gerilme, Sıkıştırma ve 4 Adımlı Dönüşüm</h2>
+        <h2 id="introTitle" tabindex="-1">Gerilme, Sıkıştırma ve Adım Adım Dönüşüm</h2>
         <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Tema değiştir" aria-label="Tema değiştir">🌙</button>
       </div>
       <p style="font-size:14px;line-height:1.55;margin-bottom:10px;color:var(--ms-text);">
         Bu simülasyonda <strong style="white-space:nowrap;">f(x) = log<sub>a</sub>(x)</strong> referans fonksiyonundan
-        <strong style="white-space:nowrap;">g(x) = k · log<sub>a</sub>(mx + r) + s</strong> grafiğinin nasıl elde edildiğini 4 adımda keşfedeceksiniz:
+        <strong style="white-space:nowrap;">g(x) = k · log<sub>a</sub>(mx + r) + s</strong> grafiğinin nasıl elde edildiğini adım adım keşfedeceksiniz:
       </p>
       <ul class="modal-list">
         <li><strong>k</strong> parametresiyle dikey gerilme–sıkıştırma ve <strong>x</strong> eksenine göre yansımayı gözlemleyeceksiniz.</li>
@@ -176,7 +176,7 @@
       </div>
       <ul class="modal-list">
         <li><strong>Parametre Sürgüleri:</strong> Taban <strong>a</strong> ile <strong>k, m, r, s</strong> değerlerini değiştirerek dönüşümü anlık görün.</li>
-        <li><strong>4 Adımlı Çubuk &amp; ▶ Oynat:</strong> <em>0. f(x) → 1. x + r → 2. mx + r → 3. k·log → 4. + s</em> adımlarını tek tek inceleyin veya oynatın.</li>
+        <li><strong>Adım Çubuğu &amp; ▶ Oynat:</strong> <em>1. f(x) → 2. x + r → 3. mx + r → 4. k·log → 5. + s</em> adımlarını tek tek inceleyin veya oynatın.</li>
         <li><strong>Takip Noktası (x₀):</strong> Referans eğrideki P₀ noktasının yatay sıkıştırma/gerilme ve dikey gerilme/sıkıştırma ile hangi koordinata taşındığını oklarla izleyin.</li>
         <li><strong>Görevler:</strong> Sağ sütundaki her görevi oluşturup <strong>Kontrol Et</strong> düğmesine basın; 5 görevin tamamı bittiğinde simülasyonu tamamlayabilirsiniz.</li>
       </ul>
