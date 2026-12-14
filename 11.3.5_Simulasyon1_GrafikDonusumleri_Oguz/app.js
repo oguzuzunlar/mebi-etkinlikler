@@ -369,18 +369,47 @@
       );
       ctx.restore();
     } else if (st.activeProp === "zero") {
-      // Pozitif (y > 0) ve Negatif (y < 0) şeritler tanımlı bölgede
+      // Pozitif (y > 0) ve Negatif (y < 0) şeritler + "+" / "−" sembolleri
       const oy = w2sY(0);
       const ax = w2sX(asymX);
       const dx0 = dir > 0 ? Math.max(0, ax) : 0;
       const dw = dir > 0 ? W - dx0 : Math.min(W, ax);
       if (dw > 0) {
-        ctx.save();
-        ctx.fillStyle = col.dark ? "rgba(52, 211, 153, 0.08)" : "rgba(9, 109, 96, 0.06)";
-        ctx.fillRect(dx0, 0, dw, Math.max(0, oy));
-        ctx.fillStyle = col.dark ? "rgba(251, 113, 133, 0.08)" : "rgba(190, 18, 60, 0.05)";
-        ctx.fillRect(dx0, Math.max(0, oy), dw, H - Math.max(0, oy));
-        ctx.restore();
+        const posH = Math.max(0, Math.min(H, oy));
+        const negY = Math.max(0, Math.min(H, oy));
+        const negH = Math.max(0, H - negY);
+
+        const drawSignPattern = (rx, ry, rw, rh, sym, fillBg, symCol) => {
+          if (rw <= 0 || rh <= 0) return;
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(rx, ry, rw, rh);
+          ctx.clip();
+          ctx.fillStyle = fillBg;
+          ctx.fillRect(rx, ry, rw, rh);
+          ctx.fillStyle = symCol;
+          ctx.font = "800 18px 'Segoe UI', system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const gap = 46;
+          for (let x = rx + gap * 0.6; x < rx + rw; x += gap) {
+            for (let y = ry + gap * 0.6; y < ry + rh; y += gap) {
+              ctx.fillText(sym, x, y);
+            }
+          }
+          ctx.restore();
+        };
+
+        drawSignPattern(
+          dx0, 0, dw, posH, "+",
+          col.dark ? "rgba(52, 211, 153, 0.08)" : "rgba(9, 109, 96, 0.06)",
+          col.dark ? "rgba(52, 211, 153, 0.30)" : "rgba(5, 150, 105, 0.24)"
+        );
+        drawSignPattern(
+          dx0, negY, dw, negH, "−",
+          col.dark ? "rgba(251, 113, 133, 0.08)" : "rgba(190, 18, 60, 0.05)",
+          col.dark ? "rgba(251, 113, 133, 0.30)" : "rgba(190, 18, 60, 0.24)"
+        );
       }
     }
 
