@@ -52,6 +52,10 @@
           <div class="formula-banner" aria-live="polite"><span id="formulaLive"></span></div>
         </div>
         <div class="domain-note"><span><span class="gen-tag">Genel:</span> g(x) = k · log<sub>a</sub>(mx + r) + s &nbsp;|&nbsp; a ∈ ℝ⁺\{1}, k, m ∈ ℝ\{0}, r, s ∈ ℝ</span></div>
+        <div class="mobile-jump-bar" aria-label="Hızlı bölüm geçişi">
+          <button type="button" class="mobile-jump-btn primary" id="btnJumpProps">Nitel Özellikler ↓</button>
+          <button type="button" class="mobile-jump-btn" id="btnJumpSliders">Sürgüler ↓</button>
+        </div>
       </div>
 
       <div class="canvas-stage" id="canvasStage">
@@ -84,6 +88,9 @@
 
     <!-- 3. SÜTUN (SAĞ): Etkileşimli Nitel Özellikler ve Sayısal Doğrulama -->
     <aside class="side-col" id="rightPanel" aria-label="Nitel özellikler ve doğrulama">
+      <div class="mobile-panel-bar">
+        <button type="button" class="mobile-jump-btn primary" id="btnBackToGraphRight">↑ Grafiğe Dön</button>
+      </div>
       <div class="col-scroll" id="taskHost"></div>
       <div class="col-footer">
         <button type="button" class="btn-primary" id="btnDone">Simülasyonu Tamamla ✓</button>
@@ -130,6 +137,20 @@
 
   <script src="completion.js"></script>
   <script src="app.js"></script>
+  <script>
+    (function () {
+      const jump = (id) => {
+        const el = document.getElementById(id);
+        if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      const bProps = document.getElementById("btnJumpProps");
+      const bSliders = document.getElementById("btnJumpSliders");
+      const bBackRight = document.getElementById("btnBackToGraphRight");
+      if (bProps) bProps.addEventListener("click", () => jump("rightPanel"));
+      if (bSliders) bSliders.addEventListener("click", () => jump("leftPanel"));
+      if (bBackRight) bBackRight.addEventListener("click", () => jump("centerStage"));
+    })();
+  </script>
 </body>
 
 </html>

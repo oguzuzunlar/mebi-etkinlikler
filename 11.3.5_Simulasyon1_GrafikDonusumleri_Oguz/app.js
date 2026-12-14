@@ -490,9 +490,10 @@
             if (dist < minLabelDist) minLabelDist = dist;
           }
 
-          // Asimptot çizgisinden mesafe
+          // Asimptot çizgisinden ve x ekseninden mesafe
           const asymDist = Math.min(Math.abs(bx - ax), Math.abs(bx + bw - ax));
           const crossesAsym = bx - 4 < ax && bx + bw + 4 > ax;
+          const crossesXAxis = by - 4 < oy && by + bh + 4 > oy;
 
           let score = Math.min(minCurveDist, 32) * 4;
           if (minCurveDist < 8) score -= 220;
@@ -500,6 +501,7 @@
           else score += Math.min(minLabelDist, 40) * 1.5;
           if (crossesAsym) score -= 80;
           else score += Math.min(asymDist, 24) * 0.8;
+          if (crossesXAxis) score -= 110;
           // Sağ yarıyı hafifçe tercih et (okunaklılık)
           score += (cx / W) * 18;
 

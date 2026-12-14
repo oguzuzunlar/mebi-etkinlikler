@@ -1168,6 +1168,35 @@ sub {
 
 mjx-container { font-style: normal !important; display: inline-block !important; vertical-align: middle; }
 
+/* ── Mobil Hızlı Geçiş Çubukları (Masaüstünde gizli) ─────────── */
+.mobile-jump-bar,
+.mobile-panel-bar {
+  display: none;
+}
+
+.mobile-jump-btn {
+  flex: 1 1 0;
+  min-height: 34px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1.5px solid var(--ms-border);
+  background: var(--ms-surface-alt);
+  color: var(--ms-text);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.mobile-jump-btn.primary {
+  background: var(--ms-primary);
+  border-color: var(--ms-primary);
+  color: var(--ms-primary-text);
+}
+
 /* ── Tablet & Mobil Duyarlılık ────────────────────────────────── */
 @media (max-width: 1120px) {
   body { height: auto; overflow: auto; }
@@ -1179,6 +1208,15 @@ mjx-container { font-style: normal !important; display: inline-block !important;
   #centerStage { order: 1; }
   #leftPanel { order: 2; }
   #rightPanel { order: 3; }
+  .mobile-jump-bar {
+    display: flex;
+    width: 100%;
+    gap: 8px;
+  }
+  .mobile-panel-bar {
+    display: flex;
+    padding: 8px 12px 0;
+  }
   .canvas-stage { min-height: 360px; height: 400px; }
   .stage-bottom-bar {
     flex: none;
@@ -1197,12 +1235,22 @@ mjx-container { font-style: normal !important; display: inline-block !important;
 @media (max-width: 640px) {
   #material-header {
     flex-wrap: wrap;
+    justify-content: center;
     padding: 8px 10px;
     gap: 6px;
     min-height: auto;
   }
+  .top-floating-actions {
+    order: -1;
+    width: 100%;
+    justify-content: center;
+    margin-left: 0;
+    gap: 8px;
+  }
   .header-title-wrap {
+    order: 1;
     flex: 1 1 100%;
+    text-align: center;
   }
   .material-title {
     white-space: normal;
@@ -1210,10 +1258,6 @@ mjx-container { font-style: normal !important; display: inline-block !important;
     text-overflow: clip;
     font-size: 15px;
     line-height: 1.25;
-  }
-  .top-floating-actions {
-    margin-left: auto;
-    gap: 6px;
   }
   .icon-circle-btn {
     width: 34px;
