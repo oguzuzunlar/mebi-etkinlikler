@@ -423,23 +423,110 @@
       ctx.stroke();
       ctx.restore();
       const asymText = `x = ${fmtFrac(-st.r, st.m)}`;
-      drawPillTag(ax > W - 100 ? ax - 76 : ax + 7, 46, asymText, col.asym, "#ffffff");
+      drawPillTag(ax > W - 100 ? ax - 76 : ax + 7, W < 480 ? 84 : 46, asymText, col.asym, "#ffffff");
     }
 
     // ── Referans f(x) ve Dönüştürülmüş g(x) Eğrileri ────────────
-    const refPt = drawLogPath(evalF, 0, 1, col.ref, 2.3, [7, 5]);
-    const trPt = drawLogPath(evalG, asymX, dir, col.tr, 3.2, null);
+    drawLogPath(evalF, 0, 1, col.ref, 2.3, [7, 5]);
+    drawLogPath(evalG, asymX, dir, col.tr, 3.2, null);
 
-    if (refPt) {
-      ctx.fillStyle = col.ref;
-      ctx.font = "800 13px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillText("y = f(x)", refPt.sx + 6, refPt.sy - 8);
+    // Akıllı, eğrilerle ve birbiriyle çakışmayan fonksiyon etiket yerleşimi
+    const placedBoxes = [];
+    const legendBottom = W < 480 ? 86 : 56;
+    function placeCurveLabel(fn, text, colorHex) {
+      ctx.save();
+      ctx.font = "800 12.5px 'Segoe UI', system-ui, sans-serif";
+      const padX = 6;
+      const bw = ctx.measureText(text).width + padX * 2;
+      const bh = 20;
+      let best = null;
+      let bestScore = -1e9;
+
+      const xStart = Math.max(24, W * 0.12);
+      const xEnd = Math.min(W - bw - 14, W - 54);
+      const steps = 28;
+      for (let i = 0; i <= steps; i++) {
+        const bx = xStart + ((xEnd - xStart) * i) / steps;
+        const cx = bx + bw / 2;
+        const wx = s2wX(cx);
+        const wy = fn(wx);
+        if (!Number.isFinite(wy)) continue;
+        const sy = w2sY(wy);
+        if (sy < legendBottom + 16 || sy > H - 28) continue;
+
+        for (const side of [-1, 1]) {
+          const by = side < 0 ? sy - bh - 12 : sy + 12;
+          if (by < legendBottom || by + bh > H - 10) continue;
+          // Sağ alt yakınlaştırma düğmelerinden kaçın
+          if (bx + bw > W - 56 && by + bh > H - 138) continue;
+
+          // İki eğriye minimum mesafe (kutu yatay aralığında 5 örnek)
+          let minCurveDist = 999;
+          for (let s = 0; s <= 4; s++) {
+            const sampleX = bx - 4 + ((bw + 8) * s) / 4;
+            const swx = s2wX(sampleX);
+            const fY = evalF(swx);
+            const gY = evalG(swx);
+            if (Number.isFinite(fY)) {
+              const fsy = w2sY(fY);
+              const d = fsy < by ? by - fsy : fsy > by + bh ? fsy - (by + bh) : 0;
+              if (d < minCurveDist) minCurveDist = d;
+            }
+            if (Number.isFinite(gY)) {
+              const gsy = w2sY(gY);
+              const d = gsy < by ? by - gsy : gsy > by + bh ? gsy - (by + bh) : 0;
+              if (d < minCurveDist) minCurveDist = d;
+            }
+          }
+
+          // Diğer yerleştirilmiş etiketlerle çakışma kontrolü
+          let overlapsLabel = false;
+          let minLabelDist = 999;
+          for (const pb of placedBoxes) {
+            const dx = Math.max(0, pb.x - (bx + bw), bx - (pb.x + pb.w));
+            const dy = Math.max(0, pb.y - (by + bh), by - (pb.y + pb.h));
+            const dist = Math.hypot(dx, dy);
+            if (dist < 10) overlapsLabel = true;
+            if (dist < minLabelDist) minLabelDist = dist;
+          }
+
+          // Asimptot çizgisinden mesafe
+          const asymDist = Math.min(Math.abs(bx - ax), Math.abs(bx + bw - ax));
+          const crossesAsym = bx - 4 < ax && bx + bw + 4 > ax;
+
+          let score = Math.min(minCurveDist, 32) * 4;
+          if (minCurveDist < 8) score -= 220;
+          if (overlapsLabel) score -= 500;
+          else score += Math.min(minLabelDist, 40) * 1.5;
+          if (crossesAsym) score -= 80;
+          else score += Math.min(asymDist, 24) * 0.8;
+          // Sağ yarıyı hafifçe tercih et (okunaklılık)
+          score += (cx / W) * 18;
+
+          if (score > bestScore) {
+            bestScore = score;
+            best = { x: bx, y: by, w: bw, h: bh };
+          }
+        }
+      }
+
+      if (best) {
+        placedBoxes.push(best);
+        ctx.fillStyle = col.dark ? "rgba(20, 23, 31, 0.88)" : "rgba(255, 255, 255, 0.90)";
+        ctx.strokeStyle = colorHex;
+        ctx.lineWidth = 1.25;
+        ctx.beginPath();
+        ctx.roundRect(best.x, best.y, best.w, best.h, 6);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = colorHex;
+        ctx.fillText(text, best.x + padX, best.y + 14);
+      }
+      ctx.restore();
     }
-    if (trPt) {
-      ctx.fillStyle = col.tr;
-      ctx.font = "800 13.5px 'Segoe UI', system-ui, sans-serif";
-      ctx.fillText("y = g(x)", trPt.sx + 6, trPt.sy + 18);
-    }
+
+    placeCurveLabel(evalF, "y = f(x)", col.ref);
+    placeCurveLabel(evalG, "y = g(x)", col.tr);
 
     // ── Fonksiyonun Sıfırı Noktası ──────────────────────────────
     if (Number.isFinite(zeroX)) {
