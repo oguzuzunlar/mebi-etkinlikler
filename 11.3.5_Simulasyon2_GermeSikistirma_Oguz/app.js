@@ -38,7 +38,7 @@
     {
       id: "t4",
       title: "4. Yatay Gerilme (s. 301)",
-      desc: "Taban a = 2 iken 2 kat yatay gerilme uygulayınız: g(x) = log₂(0,5x).",
+      desc: "Taban a = 2 iken 2 kat yatay gerilme uygulayınız: g(x) = log₂((1/2)x).",
       hint: "a = 2, k = 1, m = 0,5, r = 0, s = 0",
       check: () => st.aMode === "2" && st.k === 1 && st.m === 0.5 && st.r === 0 && st.s === 0
     },
@@ -283,30 +283,46 @@
     const logH = st.aMode === "e" ? "ln" : st.aMode === "10" ? "log" : `log<sub>${aLbl}</sub>`;
     document.getElementById("stageRefRule").innerHTML = `Referans: f(x) = ${logH}(x)`;
 
-    const kPart = st.k === 1 ? "" : st.k === -1 ? "−" : `${fmt(st.k)} · `;
-    const mPart = st.m === 1 ? "x" : st.m === -1 ? "−x" : `${fmt(st.m)}x`;
+    const fmtCoef = (v, withDot) => {
+      if (v === 1) return "";
+      if (v === -1) return "−";
+      if (v === 0.5) return withDot ? "(1/2) · " : "(1/2)";
+      if (v === -0.5) return withDot ? "−(1/2) · " : "−(1/2)";
+      return withDot ? `${fmt(v)} · ` : fmt(v);
+    };
+
+    const kPart = fmtCoef(st.k, true);
+    const mPart = fmtCoef(st.m, false) + "x";
+    const xrPart = st.r === 0 ? "x" : st.r > 0 ? `x + ${fmt(st.r)}` : `x − ${fmt(Math.abs(st.r))}`;
     const rPart = st.r === 0 ? mPart : st.r > 0 ? `${mPart} + ${fmt(st.r)}` : `${mPart} − ${fmt(Math.abs(st.r))}`;
     const sPart = st.s === 0 ? "" : st.s > 0 ? ` + ${fmt(st.s)}` : ` − ${fmt(Math.abs(st.s))}`;
     document.getElementById("formulaLive").innerHTML = `g(x) = ${kPart}${logH}(${rPart})${sPart}`;
 
     document.getElementById("valA").textContent = aLbl;
-    document.getElementById("valK").textContent = fmt(st.k);
-    document.getElementById("valM").textContent = fmt(st.m);
+    document.getElementById("valK").textContent = st.k === 0.5 ? "1/2" : st.k === -0.5 ? "−1/2" : fmt(st.k);
+    document.getElementById("valM").textContent = st.m === 0.5 ? "1/2" : st.m === -0.5 ? "−1/2" : fmt(st.m);
     document.getElementById("valR").textContent = fmt(st.r);
     document.getElementById("valS").textContent = fmt(st.s);
     document.getElementById("valX0").textContent = fmt(st.x0);
 
-    const hDesc = Math.abs(st.m) > 1 ? `${fmt(Math.abs(st.m))} kat yatay sıkıştırma`
-      : Math.abs(st.m) < 1 ? `${fmt(1 / Math.abs(st.m))} kat yatay gerilme` : "yatay ölçekleme yok";
-    const vDesc = Math.abs(st.k) > 1 ? `${fmt(Math.abs(st.k))} kat dikey gerilme`
-      : Math.abs(st.k) < 1 ? `${fmt(1 / Math.abs(st.k))} kat dikey sıkıştırma` : "dikey ölçekleme yok";
+    const step2Parts = [];
+    if (st.m < 0) step2Parts.push("y eksenine göre yansıma");
+    if (Math.abs(st.m) > 1) step2Parts.push(`${fmt(Math.abs(st.m))} kat yatay sıkıştırma`);
+    else if (Math.abs(st.m) < 1) step2Parts.push(`${fmt(1 / Math.abs(st.m))} kat yatay gerilme`);
+    const step2Desc = step2Parts.length ? step2Parts.join(" ve ") : "bu adımda değişiklik yok";
+
+    const step3Parts = [];
+    if (st.k < 0) step3Parts.push("x eksenine göre yansıma");
+    if (Math.abs(st.k) > 1) step3Parts.push(`${fmt(Math.abs(st.k))} kat dikey gerilme`);
+    else if (Math.abs(st.k) < 1) step3Parts.push(`${fmt(1 / Math.abs(st.k))} kat dikey sıkıştırma`);
+    const step3Desc = step3Parts.length ? step3Parts.join(" ve ") : "bu adımda değişiklik yok";
 
     const msgs = [
-      `<strong>0. Adım (Referans):</strong> f(x) = ${logH}(x) temel logaritmik grafiği çizildi.`,
-      `<strong>1. Adım (Yatay Öteleme):</strong> b(x) = ${logH}(x ${st.r >= 0 ? "+" : "−"} ${fmt(Math.abs(st.r))}) — x ekseni boyunca ${st.r === 0 ? "öteleme yok" : (st.r > 0 ? "negatif yönde " : "pozitif yönde ") + fmt(Math.abs(st.r)) + " birim öteleme"}.`,
-      `<strong>2. Adım (Yatay Ölçekleme):</strong> c(x) = ${logH}(${rPart}) — ${hDesc}${st.m < 0 ? " ve y eksenine göre yansıma" : ""}.`,
-      `<strong>3. Adım (Dikey Ölçekleme):</strong> d(x) = ${kPart}${logH}(${rPart}) — ${vDesc}${st.k < 0 ? " ve x eksenine göre yansıma" : ""}.`,
-      `<strong>4. Adım (Son Grafik):</strong> g(x) = ${kPart}${logH}(${rPart})${sPart} — y ekseni boyunca ${st.s === 0 ? "öteleme yok" : (st.s > 0 ? "pozitif yönde " : "negatif yönde ") + fmt(Math.abs(st.s)) + " birim öteleme"}.`
+      `<strong>0. Adım (Referans):</strong> f(x) = ${logH}(x) logaritmik referans fonksiyonu.`,
+      `<strong>1. Adım (Yatay Öteleme):</strong> b(x) = ${logH}(${xrPart}) — ${st.r === 0 ? "bu adımda öteleme yok" : `x ekseni boyunca ${st.r > 0 ? "negatif" : "pozitif"} yönde ${fmt(Math.abs(st.r))} birim öteleme`}.`,
+      `<strong>2. Adım (Yatay Ölçekleme):</strong> c(x) = ${logH}(${rPart}) — ${step2Desc}.`,
+      `<strong>3. Adım (Dikey Ölçekleme):</strong> d(x) = ${kPart}${logH}(${rPart}) — ${step3Desc}.`,
+      `<strong>4. Adım (Dikey Öteleme — Son Grafik):</strong> g(x) = ${kPart}${logH}(${rPart})${sPart} — ${st.s === 0 ? "bu adımda öteleme yok" : `y ekseni boyunca ${st.s > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(st.s))} birim öteleme`}.`
     ];
     document.getElementById("stepSummary").innerHTML = msgs[st.step];
 
