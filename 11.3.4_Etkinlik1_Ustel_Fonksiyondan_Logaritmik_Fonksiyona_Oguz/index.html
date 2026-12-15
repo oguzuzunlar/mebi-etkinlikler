@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087e76">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23087e76'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='14' font-weight='800' fill='%23fff'%3Elog%3C/text%3E%3C/svg%3E">
+<title>Üstel Fonksiyondan Logaritmik Fonksiyona</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <div class="brand"><span class="logo" data-icon="graph"></span><h1>Üstel Fonksiyondan Logaritmik Fonksiyona</h1></div>
+ <nav aria-label="Etkinlik araçları">
+  <button class="icon" id="help" aria-label="Nasıl kullanılır?" data-icon="help"></button>
+  <button class="icon" id="sound" aria-label="Sesi kapat" data-icon="sound"></button>
+  <button class="icon theme" aria-label="Koyu temaya geç" data-icon="moon"></button>
+  <button class="icon" id="full" aria-label="Tam ekran" data-icon="full"></button>
+ </nav>
+</header>
+<main>
+ <aside id="tools">
+  <div class="heading"><h2><span data-icon="controls"></span>Grafik araçları</h2><button class="icon fold" id="foldL" aria-label="Grafik araçlarını gizle" data-icon="left"></button></div>
+  <div class="scroll">
+   <section>
+    <h3>Taban (a)</h3>
+    <div id="bases" class="grid" role="group" aria-label="Taban seçimi"></div>
+    <div class="small center">a &gt; 0, a ≠ 1</div>
+   </section>
+   <section>
+    <div class="row"><label for="slide">A noktasının apsisi</label><output id="abscissa" for="slide"></output></div>
+    <div class="row adjust">
+     <button id="minus" class="icon" aria-label="Apsisi azalt" data-icon="minus"></button>
+     <input id="slide" type="range" step="0.01" min="-3" max="3" value="2">
+     <button id="plus" class="icon" aria-label="Apsisi artır" data-icon="plus"></button>
+    </div>
+    <div id="coords"><div id="readA"></div><div id="readB"></div></div>
+   </section>
+   <div class="stack">
+    <button class="primary" id="reflect"></button>
+    <label class="switch"><input type="checkbox" id="trace">B noktasının izini göster</label>
+    <label class="switch"><input type="checkbox" id="curve">Grafiğin tamamını göster</label>
+    <label class="switch"><input type="checkbox" id="guide" checked>Yardımcı çizgileri göster</label>
+   </div>
+   <div class="definitions" id="sets"></div>
+  </div>
+  <div class="foot"><button id="reset"><span data-icon="reset"></span>Grafiği Sıfırla</button></div>
+ </aside>
+ <article id="stage">
+  <div id="legend"></div>
+  <div id="plot">
+   <svg id="graph" role="img" aria-label="Dik koordinat sistemi"></svg>
+   <div class="zoom">
+    <button class="icon" aria-label="Yakınlaştır" data-icon="plus" id="zoomIn"></button>
+    <button class="icon" aria-label="Uzaklaştır" data-icon="minus" id="zoomOut"></button>
+    <button class="icon" aria-label="Grafiği ortala" data-icon="center" id="home"></button>
+   </div>
+   <button class="icon reveal" id="openL" data-icon="right" aria-label="Grafik araçlarını göster"></button>
+   <button class="icon reveal" id="openR" data-icon="left" aria-label="Etkinlik adımlarını göster"></button>
+  </div>
+  <div id="hint"><span data-icon="hand"></span><span id="instruction"></span></div>
+  <div class="mobile"><button data-to="tools">Grafik araçları</button><button data-to="questions">Etkinlik adımları</button></div>
+ </article>
+ <aside id="questions">
+  <div class="heading"><h2><span data-icon="steps"></span>Etkinlik adımları</h2><button class="icon fold" id="foldR" aria-label="Etkinlik adımlarını gizle" data-icon="right"></button></div>
+  <div id="steps" class="grid" role="group" aria-label="Adımlar"></div>
+  <div class="scroll" id="activity">
+   <div id="task"></div>
+   <div id="response" role="status" hidden></div>
+  </div>
+  <div class="foot">
+   <div class="row progress"><progress max="4" value="0" aria-label="Tamamlanan adım sayısı"></progress><span id="count"></span></div>
+   <button class="primary" id="next">Kontrol Ediniz</button>
+  </div>
+ </aside>
+</main>
+<dialog id="welcome" aria-labelledby="welcomeTitle">
+ <div class="row"><h2 id="welcomeTitle">Üstel Fonksiyondan Logaritmik Fonksiyona</h2><button class="icon theme" aria-label="Koyu temaya geç" data-icon="moon"></button></div>
+ <p>Bu etkinlikte üstel referans fonksiyonun grafiğinden yararlanarak logaritmik referans fonksiyonun grafiğini oluşturacak ve bu iki fonksiyon arasındaki ilişkiyi inceleyeceksiniz.</p>
+ <div class="actions"><button class="primary" autofocus id="start">Başla<span data-icon="right"></span></button></div>
+</dialog>
+<dialog id="manual" aria-labelledby="how">
+ <div class="row"><h2 id="how">Nasıl kullanılır?</h2><button class="icon" aria-label="Kapat" data-icon="close" data-close></button></div>
+ <ul>
+  <li><b>Taban</b> bölümünden bir sayı seçiniz. Grafik ve değer tablosu birlikte değişir.</li>
+  <li><b>Değer tablosunda</b> boş bir hücreyi seçip aşağıdaki seçeneklerden uygun olanına dokununuz. Seçiminizi değiştirmek için aynı hücreye yeniden dokununuz.</li>
+  <li><b>A noktasını</b> eğri üzerinde sürükleyiniz veya sürgüyü kullanınız. Sürgünün iki yanındaki düğmeler apsisi 0,25 birim değiştirir.</li>
+  <li><b>Simetriğini Göster</b> düğmesiyle B noktasını oluşturunuz. A noktasını hareket ettirerek B noktasının izini inceleyiniz. Dilerseniz grafiğin tamamını gösteriniz.</li>
+  <li><b>Grafik alanını</b> sürükleyerek kaydırınız. + ve − ile ölçeği değiştiriniz. Hedef simgesiyle grafiği ortalayınız. Yaklaşık değerler ≈ ile gösterilir.</li>
+  <li><b>Etkinlik adımlarında</b> cevaplarınızı seçip kontrol ediniz. Grafiği sıfırladığınızda tamamladığınız adımlar korunur.</li>
+ </ul>
+ <div class="actions"><button class="primary" data-close>Kapat</button></div>
+</dialog>
+<dialog id="complete" aria-labelledby="completeTitle">
+ <div class="row"><h2 id="completeTitle">Etkinliği tamamladınız.</h2><span class="success" data-icon="check"></span></div>
+ <p>Dört adımı da doğru tamamladınız. Grafikleri ve cevaplarınızı yeniden inceleyebilirsiniz.</p>
+ <div class="actions"><button data-close>İncele</button><button class="primary" id="again">Etkinliği Yeniden Başlat</button></div>
+</dialog>
+<script>window.MathJax={startup:{typeset:false},svg:{fontCache:"none"},options:{enableMenu:false}};</script>
+<script src="vendor/tex-svg.js"></script>
+<script src="completion.js"></script>
+<script src="plot.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
