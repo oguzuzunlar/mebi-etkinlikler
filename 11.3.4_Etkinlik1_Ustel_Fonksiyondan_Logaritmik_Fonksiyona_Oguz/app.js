@@ -220,8 +220,15 @@ function feedback(msg,bad=false) {
  $("response").textContent=msg;$("response").hidden=!msg;$("response").classList.toggle("error",bad);
  if(msg&&bad)tone(240,.11);
 }
+const guides=[
+ "<b>1. Adım:</b> Tablodaki kesikli boşluklara dokunup alttan uygun değeri seçiniz, ardından <b>Kontrol Ediniz</b> düğmesine basınız.",
+ "<b>2. Adım:</b> Grafikteki <b>A</b> noktasını sürükleyip <b>B</b> noktasının izini inceleyiniz ve soruları yanıtlayınız.",
+ "<b>3. Adım:</b> Görüntü kümesi bilgisini kullanarak ters fonksiyonun tanım ve değer kümesi sorularını yanıtlayınız.",
+ "<b>4. Adım:</b> Sağ panelden farklı tabanlar seçip logaritmik fonksiyonun artanlık ve azalanlığını belirleyiniz."
+];
 function renderTask(){
  $("steps").innerHTML=names.map((name,i)=>`<button class="${done[i]?"finished":""}" aria-label="${i+1}. adım, ${name}${done[i]?", tamamlandı":""}" aria-current="${step===i?"step":"false"}" data-step="${i}">${i+1}${done[i]?icon("check"):""}</button>`).join("");
+ if($("stepGuide"))$("stepGuide").innerHTML=guides[step];
  $("task").innerHTML=`<h3>${names[step]}</h3>`+taskHTML();
  const n=done.filter(Boolean).length;
  $("count").textContent=`${n} / 4 adım`;
