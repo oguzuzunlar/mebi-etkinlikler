@@ -201,9 +201,7 @@ function taskHTML(){
  case 1:return `<p>A noktasını sürükleyiniz. Bu noktanın ${math("y=x")} doğrusuna göre simetriği olan B noktasının izini inceleyiniz.</p>`+
  ask(0,"A(x, y) noktasına karşılık gelen B noktasının koordinatları nedir?",["(x, y)","(y, x)","(−x, −y)"])+
  ask(1,"B noktasının izi hangi fonksiyonun grafiği üzerindedir?",[math("f(x)=a^x","f(x) = a^x"),math("f(x)=x"),math("f(x)=\\log_a x","f(x) = loga x")],true);
- case 2:return `<p>${math("g(x)=a^x","g(x) = a^x")} fonksiyonunun değer kümesini değiştirerek görüntü kümesini inceleyiniz.</p>
- <div class="choiceArea"><b>Değer kümesi</b><div class="options"><button data-set="R" aria-pressed="${real}">ℝ</button><button data-set="P" aria-pressed="${!real}">ℝ⁺</button></div>
- <div class="small">Görüntü kümesi ℝ⁺</div></div>`+
+ case 2:return `<p>${math("g(x)=a^x","g(x) = a^x")} üstel referans fonksiyonunun görüntü kümesi <b>ℝ⁺</b> olduğundan, tersinin tanımlı olabilmesi için fonksiyonun bire bir ve örten olması gerekir.</p>`+
  ask(0,"g hangi değer kümesi için örtendir?",["ℝ","ℝ⁺"])+
  ask(1,"Bu durumda g⁻¹ için hangi gösterim doğrudur?",["g⁻¹ ∶ ℝ⁺ → ℝ","g⁻¹ ∶ ℝ → ℝ⁺","g⁻¹ ∶ ℝ → ℝ"],true);
  case 3:return `<p>Tabanı değiştirerek ${math("f(x)=\\log_a x","f(x) = loga x")} fonksiyonunun grafiğini inceleyiniz.</p>`+
@@ -232,7 +230,7 @@ function renderTask(){
  feedback(done[step]?messages[step]:"");
 }
 function go(i) {
- step=i;real=step===2;
+ step=i;real=false;
  if(step===2){s.mirror=true;s.full=true;}
  if(step===3){s.mirror=true;s.full=true;}
  if(step===1){s.mirror=true;s.full=false;s.trace=true;s.lo=s.hi=s.x;}
