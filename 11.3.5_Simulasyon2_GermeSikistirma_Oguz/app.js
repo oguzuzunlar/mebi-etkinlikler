@@ -225,7 +225,7 @@
       };
 
       drawDot(p0, col.ref, 5.5);
-      drawPill(w2sX(p0.x) + 8, w2sY(p0.y) - 24, `P₀(${fmt(p0.x)}, ${fmt(p0.y)})`, col.ref, "#ffffff");
+      drawPill(w2sX(p0.x) + 8, w2sY(p0.y) - 24, `A(${fmt(p0.x)}, ${fmt(p0.y)})`, col.ref, "#ffffff");
 
       if (st.step >= 1) {
         if (st.step >= 2) {
@@ -235,7 +235,7 @@
           drawArrow(w2sX(p0.x), w2sY(p0.y), w2sX(pCur.x), w2sY(pCur.y), col.ok, 2.5);
         }
         drawDot(pCur, col.tr, 6);
-        drawPill(w2sX(pCur.x) + 8, w2sY(pCur.y) + 8, `P'(${fmt(pCur.x)}, ${fmt(pCur.y)})`, col.tr, "#ffffff");
+        drawPill(w2sX(pCur.x) + 8, w2sY(pCur.y) + 8, `B(${fmt(pCur.x)}, ${fmt(pCur.y)})`, col.tr, "#ffffff");
       }
     }
   }
@@ -344,9 +344,9 @@
       </div>
 
       <div class="info-card">
-        <div class="info-head"><span>Takip Noktasının Dönüşümü</span></div>
-        <div class="info-row"><span>Referans nokta P₀</span><strong>(${fmt(pts[0].x)}, ${fmt(pts[0].y)})</strong></div>
-        <div class="info-row"><span>Dönüşen nokta P'</span><strong>(${fmt(curPt.x)}, ${fmt(curPt.y)})</strong></div>
+        <div class="info-head"><span>Seçilen Noktanın Dönüşümü</span></div>
+        <div class="info-row"><span>Referans nokta A</span><strong>(${fmt(pts[0].x)}, ${fmt(pts[0].y)})</strong></div>
+        <div class="info-row"><span>Dönüşen nokta B</span><strong>(${fmt(curPt.x)}, ${fmt(curPt.y)})</strong></div>
         <div class="info-sub">Bağımsız değişken x yatay dönüşümlerle, fonksiyon değeri y ise k ile çarpma ve s ekleme ile değişir.</div>
       </div>
 
