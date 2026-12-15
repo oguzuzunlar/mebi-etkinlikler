@@ -224,11 +224,17 @@
         ctx.beginPath(); ctx.arc(w2sX(pt.x), w2sY(pt.y), r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
       };
 
-      drawDot(p0, col.ref, 5.5);
-      drawPill(w2sX(p0.x) + 8, w2sY(p0.y) - 24, `A(${fmt(p0.x)}, ${fmt(p0.y)})`, col.ref, "#ffffff");
-
-      if (st.step >= 1) {
-        if (st.step >= 2) {
+      const samePt = st.step >= 1 && Math.hypot(pCur.x - p0.x, pCur.y - p0.y) < 1e-4;
+      if (st.step === 0) {
+        drawDot(p0, col.ref, 5.5);
+        drawPill(w2sX(p0.x) + 8, w2sY(p0.y) - 24, `A(${fmt(p0.x)}, ${fmt(p0.y)})`, col.ref, "#ffffff");
+      } else if (samePt) {
+        drawDot(pCur, col.tr, 6);
+        drawPill(w2sX(pCur.x) + 8, w2sY(pCur.y) - 24, `A = B (${fmt(pCur.x)}, ${fmt(pCur.y)})`, col.tr, "#ffffff");
+      } else {
+        drawDot(p0, col.ref, 5.5);
+        drawPill(w2sX(p0.x) + 8, w2sY(p0.y) - 24, `A(${fmt(p0.x)}, ${fmt(p0.y)})`, col.ref, "#ffffff");
+        if (st.step >= 2 && Math.hypot(pPrev.x - p0.x, pPrev.y - p0.y) > 1e-4) {
           drawDot(pPrev, col.prev, 4.5);
           drawArrow(w2sX(pPrev.x), w2sY(pPrev.y), w2sX(pCur.x), w2sY(pCur.y), col.ok, 2.5);
         } else {
