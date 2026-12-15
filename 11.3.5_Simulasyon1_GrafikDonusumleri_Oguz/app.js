@@ -82,6 +82,12 @@
     return n.toFixed(2).replace(/\.?0+$/, "").replace(".", ",").replace("-", "−");
   }
 
+  function fmtPair(a, b) {
+    const sa = typeof a === "string" ? a : fmt(a);
+    const sb = typeof b === "string" ? b : fmt(b);
+    return `(${sa}${sa.includes(",") || sb.includes(",") ? "; " : ", "}${sb})`;
+  }
+
   function fmtCompact(n) {
     if (!Number.isFinite(n)) return "—";
     if (Math.abs(n) >= 10000 || (Math.abs(n) > 0 && Math.abs(n) < 0.005)) {
@@ -657,7 +663,7 @@
         ctx.stroke();
         ctx.restore();
         if (st.activeProp === "zero") {
-          drawPillTag(zx + 8, oy - 28, `Sıfır: (${fmt(zeroX)}, 0)`, col.zero, "#ffffff");
+          drawPillTag(zx + 8, oy - 28, `Sıfır: ${fmtPair(zeroX, 0)}`, col.zero, "#ffffff");
         }
       }
     }
@@ -690,7 +696,7 @@
         ctx.fillStyle = col.zero;
         ctx.beginPath(); ctx.arc(ox, sy, 6, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-        drawPillTag(sx + 8, sy - 26, `P(${fmt(px)}, ${fmt(py)})`, col.tr, "#ffffff");
+        drawPillTag(sx + 8, sy - 26, `P${fmtPair(px, py)}`, col.tr, "#ffffff");
       }
     } else if (st.activeProp === "mono") {
       // İki nokta karşılaştırması: x1 < x2 iken g(x1) ile g(x2)
@@ -711,8 +717,8 @@
         ctx.fillStyle = y2 > y1 ? col.zero : col.asym;
         ctx.beginPath(); ctx.arc(s2x, s2y, 6.5, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-        drawPillTag(s1x - 10, s1y + 10, `A(${fmt(x1)}, ${fmt(y1)})`, col.ref, "#ffffff");
-        drawPillTag(s2x + 8, s2y - 24, `B(${fmt(x2)}, ${fmt(y2)})`, y2 > y1 ? col.zero : col.asym, "#ffffff");
+        drawPillTag(s1x - 10, s1y + 10, `A${fmtPair(x1, y1)}`, col.ref, "#ffffff");
+        drawPillTag(s2x + 8, s2y - 24, `B${fmtPair(x2, y2)}`, y2 > y1 ? col.zero : col.asym, "#ffffff");
       }
     } else if (st.activeProp === "bijective") {
       // Yatay doğru testi y = c (sürüklenebilir!)
@@ -738,7 +744,7 @@
         ctx.fill();
         ctx.stroke();
         ctx.restore();
-        drawPillTag(isx + 10, sy - 28, `Tek kesişim: (${fmt(ix)}, ${fmt(st.hlineY)})`, col.ghost1, "#ffffff");
+        drawPillTag(isx + 10, sy - 28, `Tek kesişim: ${fmtPair(ix, st.hlineY)}`, col.ghost1, "#ffffff");
       }
       drawPillTag(14, sy - 26, `y = ${fmt(st.hlineY)} (sürükleyin)`, col.ghost1, "#ffffff");
     } else if (st.activeProp === "parity") {
@@ -808,8 +814,8 @@
         ctx.fillStyle = col.ghost2;
         ctx.beginPath(); ctx.arc(qsx, qsy, 6, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-        drawPillTag(psx + 10, psy - 26, `P(${fmt(px0)}, ${fmt(py0)})`, col.tr, "#ffffff");
-        drawPillTag(qsx - 82, qsy - 26, `P'(${fmt(py0)}, ${fmt(px0)})`, col.ghost2, "#ffffff");
+        drawPillTag(psx + 10, psy - 26, `P${fmtPair(px0, py0)}`, col.tr, "#ffffff");
+        drawPillTag(qsx - 82, qsy - 26, `P'${fmtPair(py0, px0)}`, col.ghost2, "#ffffff");
       }
     }
 
@@ -828,7 +834,7 @@
           ctx.fill();
           ctx.stroke();
           ctx.restore();
-          drawPillTag(hsx + 10, hsy - 26, `(${fmt(st.hoverWorldX)}, ${fmt(hy)})`, col.axis, col.surface);
+          drawPillTag(hsx + 10, hsy - 26, fmtPair(st.hoverWorldX, hy), col.axis, col.surface);
         }
       }
     }
@@ -861,7 +867,7 @@
       title = "Görüntü Kümesi (ℝ) İncelemesi";
       const px = getAsymX() + dir * st.rangeOffset;
       const py = evalG(px);
-      body = `P(${fmt(px)}, ${fmt(py)}) noktasının y eksenindeki görüntüsü <strong>${fmt(py)}</strong> olur. g fonksiyonu tüm gerçek sayı değerlerini alır.`;
+      body = `P${fmtPair(px, py)} noktasının y eksenindeki görüntüsü <strong>${fmt(py)}</strong> olur. g fonksiyonu tüm gerçek sayı değerlerini alır.`;
       ctrlHtml = `<div class="hud-ctrl"><label>Noktayı kaydır: <input type="range" id="hudRangeSlider" min="0.1" max="6" step="0.05" value="${st.rangeOffset}"></label></div>`;
     } else if (st.activeProp === "mono") {
       title = `Artanlık-Azalanlık İncelemesi (${inc ? "Artan" : "Azalan"})`;
@@ -874,7 +880,7 @@
       ctrlHtml = `<div class="hud-ctrl"><label>Başlangıç: <input type="range" id="hudMonoOff" min="0.2" max="4" step="0.05" value="${st.monoOffset}"></label><label>Aralık (Δx): <input type="range" id="hudMonoDx" min="0.5" max="4" step="0.1" value="${st.monoDx}"></label></div>`;
     } else if (st.activeProp === "zero") {
       title = "Fonksiyonun Sıfırı ve İşareti";
-      const posRange = inc ? `(${fmt(zeroX)}, ∞)` : (st.m > 0 ? `(${boundStr}, ${fmt(zeroX)})` : `(−∞, ${fmt(zeroX)})`);
+      const posRange = inc ? fmtPair(zeroX, "∞") : (st.m > 0 ? fmtPair(boundStr, zeroX) : fmtPair("−∞", zeroX));
       body = `g(x) = 0 eşitliğini sağlayan <strong>x = ${fmt(zeroX)}</strong> değeri fonksiyonun sıfırıdır. Üst bölge pozitif (+), alt bölge negatif (−) değerlidir (pozitif aralık: ${posRange}).`;
     } else if (st.activeProp === "bijective") {
       title = "Bire Birlik ve Örtenlik İncelemesi";
@@ -887,7 +893,7 @@
       title = "Ters Fonksiyon (g⁻¹) ve y = x Simetrisi";
       const px0 = getAsymX() + dir * st.invOffset;
       const py0 = evalG(px0);
-      body = `g logaritmik fonksiyonu ile <strong>g⁻¹</strong> üstel fonksiyonunun grafikleri <strong>y = x</strong> doğrusuna göre simetriktir: P(${fmt(px0)}, ${fmt(py0)}) ↔ P'(${fmt(py0)}, ${fmt(px0)}).`;
+      body = `g logaritmik fonksiyonu ile <strong>g⁻¹</strong> üstel fonksiyonunun grafikleri <strong>y = x</strong> doğrusuna göre simetriktir: P${fmtPair(px0, py0)} ↔ P'${fmtPair(py0, px0)}.`;
       ctrlHtml = `<div class="hud-ctrl"><label>Simetrik noktayı kaydır: <input type="range" id="hudInvSlider" min="0.2" max="6" step="0.05" value="${st.invOffset}"></label></div>`;
     }
 
@@ -1244,7 +1250,7 @@
 
     const inc = isIncreasing();
     const boundStr = fmtFrac(-st.r, st.m);
-    const domainStr = st.m > 0 ? `(${boundStr}, ∞)` : `(−∞, ${boundStr})`;
+    const domainStr = st.m > 0 ? fmtPair(boundStr, "∞") : fmtPair("−∞", boundStr);
     const zeroX = getZeroX();
 
     document.getElementById("propV_domain").textContent = domainStr;

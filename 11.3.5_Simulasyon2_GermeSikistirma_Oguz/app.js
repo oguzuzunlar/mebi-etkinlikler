@@ -34,6 +34,11 @@
     const r = Math.round(v * 100) / 100;
     return String(r).replace(".", ",").replace("-", "−");
   };
+  const fmtPair = (a, b) => {
+    const sa = typeof a === "string" ? a : fmt(a);
+    const sb = typeof b === "string" ? b : fmt(b);
+    return `(${sa}${sa.includes(",") || sb.includes(",") ? "; " : ", "}${sb})`;
+  };
 
   function evalStep(x, stepIdx) {
     const logA = v => (v > 1e-6 ? Math.log(v) / Math.log(st.a) : NaN);
@@ -227,13 +232,13 @@
       const samePt = st.step >= 1 && Math.hypot(pCur.x - p0.x, pCur.y - p0.y) < 1e-4;
       if (st.step === 0) {
         drawDot(p0, col.ref, 5.5);
-        drawPill(w2sX(p0.x) + 8, w2sY(p0.y) - 24, `A(${fmt(p0.x)}, ${fmt(p0.y)})`, col.ref, "#ffffff");
+        drawPill(w2sX(p0.x) + 8, w2sY(p0.y) - 24, `A${fmtPair(p0.x, p0.y)}`, col.ref, "#ffffff");
       } else if (samePt) {
         drawDot(pCur, col.tr, 6);
-        drawPill(w2sX(pCur.x) + 8, w2sY(pCur.y) - 24, `A = B (${fmt(pCur.x)}, ${fmt(pCur.y)})`, col.tr, "#ffffff");
+        drawPill(w2sX(pCur.x) + 8, w2sY(pCur.y) - 24, `A = B ${fmtPair(pCur.x, pCur.y)}`, col.tr, "#ffffff");
       } else {
         drawDot(p0, col.ref, 5.5);
-        drawPill(w2sX(p0.x) + 8, w2sY(p0.y) - 24, `A(${fmt(p0.x)}, ${fmt(p0.y)})`, col.ref, "#ffffff");
+        drawPill(w2sX(p0.x) + 8, w2sY(p0.y) - 24, `A${fmtPair(p0.x, p0.y)}`, col.ref, "#ffffff");
         if (st.step >= 2 && Math.hypot(pPrev.x - p0.x, pPrev.y - p0.y) > 1e-4) {
           drawDot(pPrev, col.prev, 4.5);
           drawArrow(w2sX(pPrev.x), w2sY(pPrev.y), w2sX(pCur.x), w2sY(pCur.y), col.ok, 2.5);
@@ -241,7 +246,7 @@
           drawArrow(w2sX(p0.x), w2sY(p0.y), w2sX(pCur.x), w2sY(pCur.y), col.ok, 2.5);
         }
         drawDot(pCur, col.tr, 6);
-        drawPill(w2sX(pCur.x) + 8, w2sY(pCur.y) + 8, `B(${fmt(pCur.x)}, ${fmt(pCur.y)})`, col.tr, "#ffffff");
+        drawPill(w2sX(pCur.x) + 8, w2sY(pCur.y) + 8, `B${fmtPair(pCur.x, pCur.y)}`, col.tr, "#ffffff");
       }
     }
   }
@@ -330,7 +335,7 @@
     ];
     const curPt = pts[st.step];
     const { x: asymX, dir } = asymForStep(st.step);
-    const domainStr = dir > 0 ? `(${fmt(asymX)}, ∞)` : `(−∞, ${fmt(asymX)})`;
+    const domainStr = dir > 0 ? fmtPair(asymX, "∞") : fmtPair("−∞", asymX);
     const sideStr = dir > 0 ? `x = ${fmt(asymX)} doğrusunun sağında` : `x = ${fmt(asymX)} doğrusunun solunda`;
     const rDesc = st.r === 0 ? "Değişim yok" : `x ekseni boyunca ${st.r > 0 ? "negatif" : "pozitif"} yönde ${fmt(Math.abs(st.r))} birim öteleme`;
     const sDesc = st.s === 0 ? "Değişim yok" : `y ekseni boyunca ${st.s > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(st.s))} birim öteleme`;
@@ -351,8 +356,8 @@
 
       <div class="info-card">
         <div class="info-head"><span>Seçilen Noktanın Dönüşümü</span></div>
-        <div class="info-row"><span>Referans nokta A</span><strong>(${fmt(pts[0].x)}, ${fmt(pts[0].y)})</strong></div>
-        <div class="info-row"><span>Dönüşen nokta B</span><strong>(${fmt(curPt.x)}, ${fmt(curPt.y)})</strong></div>
+        <div class="info-row"><span>Referans nokta A</span><strong>${fmtPair(pts[0].x, pts[0].y)}</strong></div>
+        <div class="info-row"><span>Dönüşen nokta B</span><strong>${fmtPair(curPt.x, curPt.y)}</strong></div>
         <div class="info-sub">Bağımsız değişken x yatay dönüşümlerle, fonksiyon değeri y ise k ile çarpma ve s ekleme ile değişir.</div>
       </div>
 
