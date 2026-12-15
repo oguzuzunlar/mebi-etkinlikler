@@ -459,7 +459,7 @@ function ask(i, title, opts, vertical = false) {
 
 function taskHTML() {
  if (st.step === 0) {
-  let chain = `<div class="alg-chain"><div class="alg-row done"><span class="alg-step-lbl">Verilen fonksiyon (s. 273, 8. Örnek)</span><div class="alg-expr">${math("y = 2\\cdot 5^{x+1} - 3", "y = 2·5^(x+1) - 3")}</div></div>`;
+  let chain = `<div class="alg-chain"><div class="alg-row done"><span class="alg-step-lbl">Verilen fonksiyon</span><div class="alg-expr">${math("y = 2\\cdot 5^{x+1} - 3", "y = 2·5^(x+1) - 3")}</div></div>`;
   for (let i = 0; i < st.algIdx; i++) {
    const opt = ALG_STEPS[i].opts[ALG_STEPS[i].correct];
    chain += `<div class="alg-row done"><span class="alg-step-lbl">${i + 1}. İşlem ✓</span><div class="alg-expr">${math(opt.tex, opt.plain)}</div></div>`;
@@ -477,7 +477,7 @@ function taskHTML() {
    ask(1, "h fonksiyonunun tanım ve görüntü kümesi ters fonksiyonda nasıl değişir?", ["Yer değiştirir.", "Aynı kalır."]) +
    ask(2, "a > 1 ve k > 0 için h artan iken h⁻¹ nasıldır?", ["Artandır.", "Azalandır."]);
  }
- return `<p>Kitabın 272. sayfasındaki ${math("h(x) = 2\\cdot 4^{x} + 1")} fonksiyonu ${math("[0, 3]")} aralığında sınırlandırılmıştır.</p>` +
+ return `<p>${math("h(x) = 2\\cdot 4^{x} + 1")} fonksiyonu ${math("[0, 3]")} aralığında sınırlandırılmıştır.</p>` +
   ask(0, "h : [0, 3] → [3, 129] için h⁻¹ fonksiyonunun tanım kümesi nedir?", ["[0, 3]", "[3, 129]", "ℝ⁺"]) +
   ask(1, "Aynı fonksiyon için h⁻¹ fonksiyonunun görüntü kümesi nedir?", ["[0, 3]", "[3, 129]", "ℝ"]);
 }
