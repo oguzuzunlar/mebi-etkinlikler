@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#087e76">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23087e76'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Segoe UI,sans-serif' font-size='13' font-weight='800' fill='%23fff'%3Eh⁻¹%3C/text%3E%3C/svg%3E">
+<title>Üstel Fonksiyonların Tersini Oluşturma</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+ <div class="brand"><span class="logo" data-icon="graph"></span><h1>Üstel Fonksiyonların Tersini Oluşturma</h1></div>
+ <nav aria-label="Etkinlik araçları">
+  <button class="icon" id="help" aria-label="Nasıl kullanılır?" data-icon="help"></button>
+  <button class="icon" id="sound" aria-label="Sesi kapat" data-icon="sound"></button>
+  <button class="icon theme" aria-label="Koyu temaya geç" data-icon="moon"></button>
+  <button class="icon" id="full" aria-label="Tam ekran" data-icon="full"></button>
+ </nav>
+</header>
+<main>
+ <!-- SOL PANEL: Etkinlik Adımları -->
+ <aside id="questions">
+  <div class="heading"><h2><span data-icon="steps"></span>Etkinlik adımları</h2><button class="icon fold" id="foldL" aria-label="Etkinlik adımlarını gizle" data-icon="left"></button></div>
+  <div id="steps" class="step-grid" role="group" aria-label="Adımlar"></div>
+  <div id="stepGuide" class="step-guide" aria-live="polite"></div>
+  <div class="scroll" id="activity">
+   <div id="task"></div>
+   <div id="response" role="status" hidden></div>
+  </div>
+  <div class="foot">
+   <div class="row progress"><progress max="3" value="0" aria-label="Tamamlanan adım sayısı"></progress><span id="count"></span></div>
+   <button class="primary" id="next">Kontrol Ediniz</button>
+  </div>
+ </aside>
+
+ <!-- ORTA PANEL: Dinamik Grafik -->
+ <article id="stage">
+  <div id="legend"></div>
+  <div id="plot">
+   <canvas id="graph" role="img" aria-label="Üstel ve ters logaritmik fonksiyon grafiği"></canvas>
+   <div class="zoom">
+    <button class="icon" aria-label="Yakınlaştır" data-icon="plus" id="zoomIn"></button>
+    <button class="icon" aria-label="Uzaklaştır" data-icon="minus" id="zoomOut"></button>
+    <button class="icon" aria-label="Grafiği ortala" data-icon="center" id="home"></button>
+   </div>
+   <button class="icon reveal" id="openL" data-icon="right" aria-label="Etkinlik adımlarını göster"></button>
+   <button class="icon reveal" id="openR" data-icon="left" aria-label="Grafik araçlarını göster"></button>
+  </div>
+  <div id="hint"><span data-icon="hand"></span><span id="instruction"></span></div>
+  <div class="mobile"><button data-to="questions">Etkinlik adımları</button><button data-to="tools">Grafik araçları</button></div>
+ </article>
+
+ <!-- SAĞ PANEL: Grafik Araçları -->
+ <aside id="tools">
+  <div class="heading"><h2><span data-icon="controls"></span>Grafik araçları</h2><button class="icon fold" id="foldR" aria-label="Grafik araçlarını gizle" data-icon="right"></button></div>
+  <div class="scroll">
+   <section>
+    <h3>Fonksiyon seçimi</h3>
+    <div id="presets" class="preset-grid" role="group" aria-label="Hazır fonksiyonlar"></div>
+   </section>
+
+   <section id="paramSection">
+    <h3>Sürgü değerleri</h3>
+    <div class="slider-item">
+     <div class="row"><label for="slA">Taban a</label><output id="outA"></output></div>
+     <div id="baseRow" class="base-chips"></div>
+    </div>
+    <div class="slider-item">
+     <div class="row"><label for="slK">k sürgüsü</label><output id="outK"></output></div>
+     <input id="slK" type="range" min="-3" max="4" step="0.5" value="2">
+    </div>
+    <div class="slider-item">
+     <div class="row"><label for="slR">r sürgüsü</label><output id="outR"></output></div>
+     <input id="slR" type="range" min="-3" max="3" step="0.5" value="1">
+    </div>
+    <div class="slider-item">
+     <div class="row"><label for="slS">s sürgüsü</label><output id="outS"></output></div>
+     <input id="slS" type="range" min="-4" max="4" step="0.5" value="-3">
+    </div>
+   </section>
+
+   <section id="restrictSection">
+    <div class="row"><h3>Sınırlandırılmış tanım kümesi</h3><label class="switch"><input type="checkbox" id="chkRestrict">Etkin</label></div>
+    <div id="restrictControls" class="stack">
+     <div class="slider-item">
+      <div class="row"><label for="slD1">Başlangıç x₁</label><output id="outD1"></output></div>
+      <input id="slD1" type="range" min="-3" max="2.5" step="0.5" value="0">
+     </div>
+     <div class="slider-item">
+      <div class="row"><label for="slD2">Bitiş x₂</label><output id="outD2"></output></div>
+      <input id="slD2" type="range" min="-2.5" max="3" step="0.5" value="3">
+     </div>
+    </div>
+   </section>
+
+   <section>
+    <div class="row"><label for="slPt">A noktasının apsisi</label><output id="outPt"></output></div>
+    <input id="slPt" type="range" min="-3" max="3" step="0.05" value="0">
+    <div id="coords"><div id="readA"></div><div id="readB"></div></div>
+    <div class="stack" style="margin-top:4px">
+     <label class="switch"><input type="checkbox" id="chkInv">Ters fonksiyon grafiğini göster</label>
+     <label class="switch"><input type="checkbox" id="chkMirror" checked>y = x doğrusunu göster</label>
+     <label class="switch"><input type="checkbox" id="chkGuides" checked>Yardımcı çizgileri göster</label>
+    </div>
+   </section>
+
+   <div class="definitions" id="sets"></div>
+  </div>
+  <div class="foot"><button id="reset"><span data-icon="reset"></span>Grafiği Sıfırla</button></div>
+ </aside>
+</main>
+
+<!-- Karşılama Modalı -->
+<dialog id="welcome" aria-labelledby="welcomeTitle">
+ <div class="row"><h2 id="welcomeTitle">Üstel Fonksiyonların Tersini Oluşturma</h2><button class="icon theme" aria-label="Koyu temaya geç" data-icon="moon"></button></div>
+ <p>Bu etkinlikte üstel referans fonksiyondan türetilen fonksiyonların terslerinin cebirsel temsili adım adım oluşturulacak, fonksiyon ile tersi arasındaki grafik ilişkileri ve sınırlandırılmış tanım kümeleri incelenecektir.</p>
+ <div class="actions"><button class="primary" autofocus id="start">Başla<span data-icon="right"></span></button></div>
+</dialog>
+
+<!-- Nasıl Kullanılır Modalı -->
+<dialog id="manual" aria-labelledby="how">
+ <div class="row"><h2 id="how">Nasıl kullanılır?</h2><button class="icon" aria-label="Kapat" data-icon="close" data-close></button></div>
+ <ul>
+  <li><b>1. Adım:</b> Her işlem basamağında doğru cebirsel kartı seçerek ters fonksiyonun kuralını oluşturunuz. Adımlar tamamlandığında ters fonksiyonun grafiği otomatik çizilir.</li>
+  <li><b>2. Adım:</b> Sağ panelden farklı fonksiyonlar veya sürgü değerleri seçip grafikteki A noktasını sürükleyerek simetrik B noktasını ve artanlık-azalanlık ilişkisini inceleyiniz.</li>
+  <li><b>3. Adım:</b> Sınırlandırılmış tanım kümesinin başlangıç ve bitiş sürgülerini değiştirerek uç noktaların ve görüntü kümesinin ters fonksiyonda nasıl yer değiştirdiğini gözlemleyiniz.</li>
+  <li><b>Grafik alanı:</b> Sürükleyerek kaydırabilir, + / − düğmeleriyle yakınlaştırabilir, hedef simgesiyle grafiği ortalayabilirsiniz.</li>
+ </ul>
+ <div class="actions"><button class="primary" data-close>Kapat</button></div>
+</dialog>
+
+<!-- Tamamlama Modalı -->
+<dialog id="complete" aria-labelledby="completeTitle">
+ <div class="row"><h2 id="completeTitle">Etkinliği tamamladınız.</h2><span class="success" data-icon="check"></span></div>
+ <p>Üç adımı da doğru tamamladınız. Cebirsel adımları, grafikleri ve sınırlandırılmış tanım kümelerini yeniden inceleyebilirsiniz.</p>
+ <div class="actions"><button data-close>İncele</button><button class="primary" id="again">Etkinliği Yeniden Başlat</button></div>
+</dialog>
+
+<script>window.MathJax={startup:{typeset:false},svg:{fontCache:"none"},options:{enableMenu:false}};</script>
+<script src="vendor/tex-svg.js"></script>
+<script src="completion.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
