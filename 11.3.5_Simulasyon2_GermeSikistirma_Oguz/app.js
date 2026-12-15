@@ -280,11 +280,11 @@
     const step3Desc = step3Parts.length ? step3Parts.join(" ve ") : "Değişim yok";
 
     const msgs = [
-      `<strong>1. Adım — Logaritmik Referans Fonksiyon:</strong> f(x) = ${logH}(x) grafiği.`,
-      `<strong>2. Adım — x Ekseni Boyunca Öteleme:</strong> b(x) = ${logH}(${xrPart}) — ${st.r === 0 ? "öteleme yok" : `x ekseni boyunca ${st.r > 0 ? "negatif" : "pozitif"} yönde ${fmt(Math.abs(st.r))} birim öteleme`}.`,
-      `<strong>3. Adım — Yatay Sıkıştırma / Gerilme:</strong> c(x) = ${logH}(${rPart}) — ${step2Desc.toLowerCase()}.`,
-      `<strong>4. Adım — Dikey Gerilme / Sıkıştırma:</strong> d(x) = ${kPart}${logH}(${rPart}) — ${step3Desc.toLowerCase()}.`,
-      `<strong>5. Adım — y Ekseni Boyunca Öteleme:</strong> g(x) = ${kPart}${logH}(${rPart})${sPart} — ${st.s === 0 ? "öteleme yok" : `y ekseni boyunca ${st.s > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(st.s))} birim öteleme`}.`
+      `<strong>1. Adım:</strong> Logaritmik referans fonksiyon f(x) = ${logH}(x) grafiği.`,
+      `<strong>2. Adım:</strong> b(x) = ${logH}(${xrPart}), ${st.r === 0 ? "x ekseni boyunca öteleme yok" : `x ekseni boyunca ${st.r > 0 ? "negatif" : "pozitif"} yönde ${fmt(Math.abs(st.r))} birim öteleme`}.`,
+      `<strong>3. Adım:</strong> c(x) = ${logH}(${rPart}), ${step2Desc.toLowerCase()}.`,
+      `<strong>4. Adım:</strong> d(x) = ${kPart}${logH}(${rPart}), ${step3Desc.toLowerCase()}.`,
+      `<strong>5. Adım:</strong> g(x) = ${kPart}${logH}(${rPart})${sPart}, ${st.s === 0 ? "y ekseni boyunca öteleme yok" : `y ekseni boyunca ${st.s > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(st.s))} birim öteleme`}.`
     ];
     document.getElementById("stepSummary").innerHTML = msgs[st.step];
 
@@ -307,11 +307,11 @@
       `g(x) = ${kPart}${logH}(${rPart})${sPart}`
     ];
     const stepNames = [
-      "1. Adım — Logaritmik Referans Fonksiyon",
-      "2. Adım — x Ekseni Boyunca Öteleme",
-      "3. Adım — Yatay Sıkıştırma / Gerilme",
-      "4. Adım — Dikey Gerilme / Sıkıştırma",
-      "5. Adım — y Ekseni Boyunca Öteleme"
+      "1. Adım: Logaritmik Referans Fonksiyon",
+      "2. Adım: x Ekseni Boyunca Öteleme",
+      "3. Adım: Yatay Sıkıştırma / Gerilme",
+      "4. Adım: Dikey Gerilme / Sıkıştırma",
+      "5. Adım: y Ekseni Boyunca Öteleme"
     ];
 
     const y0 = Math.log(st.x0) / Math.log(st.a);
