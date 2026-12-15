@@ -52,7 +52,7 @@
         </div>
 
         <div class="ctrl-card">
-          <div class="ctrl-top"><span class="ctrl-label">k sürgüsü: Dikey Gerilme / Sıkıştırma</span><span class="ctrl-val"
+          <div class="ctrl-top"><span class="ctrl-label">k sürgüsü: Dikey Gerilme ve Sıkıştırma</span><span class="ctrl-val"
               id="valK">2</span></div>
           <div class="ctrl-sub">|k| &gt; 1 dikey gerilme, 0 &lt; |k| &lt; 1 dikey sıkıştırma, k &lt; 0 x eksenine
             yansıma.</div>
@@ -60,7 +60,7 @@
         </div>
 
         <div class="ctrl-card">
-          <div class="ctrl-top"><span class="ctrl-label">m sürgüsü: Yatay Sıkıştırma / Gerilme</span><span class="ctrl-val"
+          <div class="ctrl-top"><span class="ctrl-label">m sürgüsü: Yatay Sıkıştırma ve Gerilme</span><span class="ctrl-val"
               id="valM">1</span></div>
           <div class="ctrl-sub">|m| &gt; 1 yatay sıkıştırma, 0 &lt; |m| &lt; 1 yatay gerilme, m &lt; 0 y eksenine
             yansıma.</div>
@@ -86,7 +86,7 @@
               id="valX0">2</span></div>
           <div class="ctrl-sub">Referans eğrideki P₀(x₀, y₀) noktasının dönüşüm yolunu izleyin.</div>
           <input type="range" id="rx0" min="0.5" max="6" step="0.25" value="2" aria-label="Takip noktası sürgüsü" />
-          <label class="inline-chk"><input type="checkbox" id="chkArrows" checked /> <span>Gerilme / Sıkıştırma oklarını
+          <label class="inline-chk"><input type="checkbox" id="chkArrows" checked /> <span>Gerilme ve sıkıştırma oklarını
               göster</span></label>
         </div>
       </div>
@@ -105,11 +105,11 @@
           </div>
         </div>
         <div class="step-strip" role="tablist" aria-label="Adım Adım Dönüşüm Sırası">
-          <button type="button" class="step-pill" data-step="0">1. f(x)</button>
-          <button type="button" class="step-pill" data-step="1">2. x + r</button>
-          <button type="button" class="step-pill" data-step="2">3. mx + r</button>
-          <button type="button" class="step-pill" data-step="3">4. k·log</button>
-          <button type="button" class="step-pill active" data-step="4">5. + s</button>
+          <button type="button" class="step-pill" data-step="0">1. log<sub>a</sub>(x)</button>
+          <button type="button" class="step-pill" data-step="1">2. log<sub>a</sub>(x + r)</button>
+          <button type="button" class="step-pill" data-step="2">3. log<sub>a</sub>(mx + r)</button>
+          <button type="button" class="step-pill" data-step="3">4. k·log<sub>a</sub>(mx + r)</button>
+          <button type="button" class="step-pill active" data-step="4">5. k·log<sub>a</sub>(mx + r) + s</button>
           <button type="button" class="step-play-btn" id="btnPlaySteps" title="Adımları sırayla oynat">▶ Oynat</button>
         </div>
         <div class="mobile-jump-bar">
@@ -203,10 +203,10 @@
       <ul class="modal-list">
         <li><strong>Sürgü Değerleri:</strong> <strong>a, k, m, r ve s sürgülerini</strong>
           değiştirerek dönüşümü anlık görün.</li>
-        <li><strong>Adım Çubuğu &amp; ▶ Oynat:</strong> <em>1. f(x) → 2. x + r → 3. mx + r → 4. k·log → 5. + s</em>
+        <li><strong>Adım Çubuğu ve ▶ Oynat:</strong> <em>1. log<sub>a</sub>(x) → 2. log<sub>a</sub>(x + r) → 3. log<sub>a</sub>(mx + r) → 4. k·log<sub>a</sub>(mx + r) → 5. k·log<sub>a</sub>(mx + r) + s</em>
           adımlarını tek tek inceleyin veya oynatın.</li>
-        <li><strong>Takip Noktası x₀:</strong> Referans eğrideki P₀ noktasının yatay sıkıştırma/gerilme ve dikey
-          gerilme/sıkıştırma ile hangi koordinata taşındığını oklarla izleyin.</li>
+        <li><strong>Takip Noktası x₀:</strong> Referans eğrideki P₀ noktasının yatay sıkıştırma, yatay gerilme, dikey
+          gerilme ve dikey sıkıştırma ile hangi koordinata taşındığını oklarla izleyin.</li>
         <li><strong>Anlık Bilgiler:</strong> Sağ sütunda seçili adımın cebirsel temsili, uygulanan dönüşümler, nokta
           koordinatları ve tanım kümesinin güncel durumu anlık olarak gösterilir.</li>
       </ul>

@@ -309,8 +309,8 @@
     const stepNames = [
       "1. Adım: Logaritmik Referans Fonksiyon",
       "2. Adım: x Ekseni Boyunca Öteleme",
-      "3. Adım: Yatay Sıkıştırma / Gerilme",
-      "4. Adım: Dikey Gerilme / Sıkıştırma",
+      "3. Adım: Yatay Sıkıştırma ve Gerilme",
+      "4. Adım: Dikey Gerilme ve Sıkıştırma",
       "5. Adım: y Ekseni Boyunca Öteleme"
     ];
 
