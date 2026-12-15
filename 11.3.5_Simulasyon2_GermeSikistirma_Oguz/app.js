@@ -271,20 +271,20 @@
     if (st.m < 0) step2Parts.push("y eksenine göre yansıma");
     if (Math.abs(st.m) > 1) step2Parts.push(`${fmt(Math.abs(st.m))} kat yatay sıkıştırma`);
     else if (Math.abs(st.m) < 1) step2Parts.push(`${fmt(1 / Math.abs(st.m))} kat yatay gerilme`);
-    const step2Desc = step2Parts.length ? step2Parts.join(" ve ") : "bu adımda değişiklik yok";
+    const step2Desc = step2Parts.length ? step2Parts.join(" ve ") : "Değişim yok";
 
     const step3Parts = [];
     if (st.k < 0) step3Parts.push("x eksenine göre yansıma");
     if (Math.abs(st.k) > 1) step3Parts.push(`${fmt(Math.abs(st.k))} kat dikey gerilme`);
     else if (Math.abs(st.k) < 1) step3Parts.push(`${fmt(1 / Math.abs(st.k))} kat dikey sıkıştırma`);
-    const step3Desc = step3Parts.length ? step3Parts.join(" ve ") : "bu adımda değişiklik yok";
+    const step3Desc = step3Parts.length ? step3Parts.join(" ve ") : "Değişim yok";
 
     const msgs = [
-      `<strong>1. Adım — Referans:</strong> f(x) = ${logH}(x) logaritmik referans fonksiyonu.`,
-      `<strong>2. Adım — Yatay Öteleme:</strong> b(x) = ${logH}(${xrPart}) — ${st.r === 0 ? "bu adımda öteleme yok" : `x ekseni boyunca ${st.r > 0 ? "negatif" : "pozitif"} yönde ${fmt(Math.abs(st.r))} birim öteleme`}.`,
-      `<strong>3. Adım — Yatay Ölçekleme:</strong> c(x) = ${logH}(${rPart}) — ${step2Desc}.`,
-      `<strong>4. Adım — Dikey Ölçekleme:</strong> d(x) = ${kPart}${logH}(${rPart}) — ${step3Desc}.`,
-      `<strong>5. Adım — Dikey Öteleme:</strong> g(x) = ${kPart}${logH}(${rPart})${sPart} — ${st.s === 0 ? "bu adımda öteleme yok" : `y ekseni boyunca ${st.s > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(st.s))} birim öteleme`}.`
+      `<strong>1. Adım — Logaritmik Referans Fonksiyon:</strong> f(x) = ${logH}(x) grafiği.`,
+      `<strong>2. Adım — x Ekseni Boyunca Öteleme:</strong> b(x) = ${logH}(${xrPart}) — ${st.r === 0 ? "öteleme yok" : `x ekseni boyunca ${st.r > 0 ? "negatif" : "pozitif"} yönde ${fmt(Math.abs(st.r))} birim öteleme`}.`,
+      `<strong>3. Adım — Yatay Sıkıştırma / Gerilme:</strong> c(x) = ${logH}(${rPart}) — ${step2Desc.toLowerCase()}.`,
+      `<strong>4. Adım — Dikey Gerilme / Sıkıştırma:</strong> d(x) = ${kPart}${logH}(${rPart}) — ${step3Desc.toLowerCase()}.`,
+      `<strong>5. Adım — y Ekseni Boyunca Öteleme:</strong> g(x) = ${kPart}${logH}(${rPart})${sPart} — ${st.s === 0 ? "öteleme yok" : `y ekseni boyunca ${st.s > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(st.s))} birim öteleme`}.`
     ];
     document.getElementById("stepSummary").innerHTML = msgs[st.step];
 
@@ -307,11 +307,11 @@
       `g(x) = ${kPart}${logH}(${rPart})${sPart}`
     ];
     const stepNames = [
-      "1. Adım — Referans Fonksiyon",
-      "2. Adım — Yatay Öteleme",
-      "3. Adım — Yatay Ölçekleme",
-      "4. Adım — Dikey Ölçekleme",
-      "5. Adım — Dikey Öteleme"
+      "1. Adım — Logaritmik Referans Fonksiyon",
+      "2. Adım — x Ekseni Boyunca Öteleme",
+      "3. Adım — Yatay Sıkıştırma / Gerilme",
+      "4. Adım — Dikey Gerilme / Sıkıştırma",
+      "5. Adım — y Ekseni Boyunca Öteleme"
     ];
 
     const y0 = Math.log(st.x0) / Math.log(st.a);
@@ -325,8 +325,9 @@
     const curPt = pts[st.step];
     const { x: asymX, dir } = asymForStep(st.step);
     const domainStr = dir > 0 ? `(${fmt(asymX)}, ∞)` : `(−∞, ${fmt(asymX)})`;
-    const rDesc = st.r === 0 ? "Öteleme yok" : `x ekseni boyunca ${st.r > 0 ? "negatif" : "pozitif"} yönde ${fmt(Math.abs(st.r))} birim`;
-    const sDesc = st.s === 0 ? "Öteleme yok" : `y ekseni boyunca ${st.s > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(st.s))} birim`;
+    const sideStr = dir > 0 ? `x = ${fmt(asymX)} doğrusunun sağında` : `x = ${fmt(asymX)} doğrusunun solunda`;
+    const rDesc = st.r === 0 ? "Değişim yok" : `x ekseni boyunca ${st.r > 0 ? "negatif" : "pozitif"} yönde ${fmt(Math.abs(st.r))} birim öteleme`;
+    const sDesc = st.s === 0 ? "Değişim yok" : `y ekseni boyunca ${st.s > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(st.s))} birim öteleme`;
 
     host.innerHTML = `
       <div class="info-card highlight">
@@ -335,23 +336,23 @@
       </div>
 
       <div class="info-card">
-        <div class="info-head"><span>Parametre Etkileri</span></div>
-        <div class="info-row"><span>Yatay öteleme r</span><strong>${rDesc}</strong></div>
-        <div class="info-row"><span>Yatay etki m</span><strong>${step2Desc}</strong></div>
-        <div class="info-row"><span>Dikey etki k</span><strong>${step3Desc}</strong></div>
-        <div class="info-row"><span>Dikey öteleme s</span><strong>${sDesc}</strong></div>
+        <div class="info-head"><span>Sürgülerin Grafik Üzerindeki Etkisi</span></div>
+        <div class="info-row"><span>r sürgüsü</span><strong>${rDesc}</strong></div>
+        <div class="info-row"><span>m sürgüsü</span><strong>${step2Desc}</strong></div>
+        <div class="info-row"><span>k sürgüsü</span><strong>${step3Desc}</strong></div>
+        <div class="info-row"><span>s sürgüsü</span><strong>${sDesc}</strong></div>
       </div>
 
       <div class="info-card">
-        <div class="info-head"><span>Takip Noktası Dönüşümü</span></div>
-        <div class="info-row"><span>Referans P₀</span><strong>(${fmt(pts[0].x)}, ${fmt(pts[0].y)})</strong></div>
-        <div class="info-row"><span>Aktif adım P'</span><strong>(${fmt(curPt.x)}, ${fmt(curPt.y)})</strong></div>
-        <div class="info-sub">Yatayda x değerleri öteleme ve 1/m ölçeğiyle, dikeyde y değerleri k çarpımı ve s ötelemesiyle değişir.</div>
+        <div class="info-head"><span>Takip Noktasının Dönüşümü</span></div>
+        <div class="info-row"><span>Referans nokta P₀</span><strong>(${fmt(pts[0].x)}, ${fmt(pts[0].y)})</strong></div>
+        <div class="info-row"><span>Dönüşen nokta P'</span><strong>(${fmt(curPt.x)}, ${fmt(curPt.y)})</strong></div>
+        <div class="info-sub">Bağımsız değişken x yatay dönüşümlerle, fonksiyon değeri y ise k ile çarpma ve s ekleme ile değişir.</div>
       </div>
 
       <div class="info-card">
-        <div class="info-head"><span>Sınır Doğrusu ve Tanım Kümesi</span></div>
-        <div class="info-row"><span>Düşey sınır</span><strong>x = ${fmt(asymX)}</strong></div>
+        <div class="info-head"><span>Tanım Kümesi</span></div>
+        <div class="info-row"><span>Tanımlı bölge</span><strong>${sideStr}</strong></div>
         <div class="info-row"><span>Tanım kümesi</span><strong>${domainStr}</strong></div>
       </div>
     `;
