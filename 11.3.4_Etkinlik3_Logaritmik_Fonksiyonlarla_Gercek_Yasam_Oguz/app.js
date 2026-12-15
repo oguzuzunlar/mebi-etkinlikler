@@ -67,57 +67,59 @@ function math(tex, plain = tex) {
 }
 const fmt = n => String(Number(n.toFixed(2))).replace(".", ",").replace("-", "−");
 
-// Sabit Karbon-14 parçacık konumları (deterministik)
-const PARTICLES = Array.from({ length: 32 }, (_, i) => ({
- rx: 0.14 + ((i * 37) % 72) / 100,
- ry: 0.22 + ((i * 53) % 56) / 100
+// İlaç molekülü parçacıkları (deterministik)
+const MOLECULES = Array.from({ length: 32 }, (_, i) => ({
+ rx: 0.14 + ((i * 29) % 72) / 100,
+ ry: 0.22 + ((i * 47) % 62) / 100,
+ ph: i * 0.7,
+ sp: 0.8 + (i % 5) * 0.22
 }));
 
 const CONTEXTS = [
  {
-  id:0, short:"1. Soğuma", title:"Bir Cismin Soğuması",
-  modelTex:"f(t)=20+80\\left(\\frac{1}{2}\\right)^{t}",
-  modelPlain:"f(t) = 20 + 80·(1/2)^t",
+  id:0, short:"1. Sıcak İçecek", title:"Sıcak İçeceğin Soğuması",
+  modelTex:"f(t)=24+64\\left(\\frac{1}{2}\\right)^{t}",
+  modelPlain:"f(t) = 24 + 64·(1/2)^t",
   exploreHint:"Zamanı veya sıcaklığı değiştirerek soğuma grafiğini inceleyiniz.",
-  question:"Başlangıç sıcaklığı 100 °C, ortam sıcaklığı 20 °C olan cismin sıcaklığının 30 °C'a düşmesi için kaç dakika geçmelidir?",
+  question:"Başlangıç sıcaklığı 88 °C, oda sıcaklığı 24 °C olan bir içeceğin sıcaklığının 28 °C'a düşmesi için kaç dakika geçmelidir?",
   opts:["2 dk.", "3 dk.", "4 dk.", "5 dk."],
-  correct:1,
-  okMsg:"Doğru. 20 + 80·(1/2)³ = 30 olduğundan 3 dakika geçmelidir."
+  correct:2,
+  okMsg:"Doğru. 24 + 64·(1/2)⁴ = 28 olduğundan 4 dakika geçmelidir."
  },
  {
-  id:1, short:"2. Fosil Yaşı", title:"Fosillerin Yaşının Belirlenmesi",
-  modelTex:"A(t)=A_{0}\\cdot 2^{-\\frac{t}{5730}}",
-  modelPlain:"A(t) = A0·2^(-t/5730)",
-  exploreHint:"Fosilin yaşını veya kalan Karbon-14 oranını değiştirerek inceleyiniz.",
-  question:`Bir fosilde kalan Karbon-14 miktarının başlangıç miktarına oranı ${"FRAC18"} olduğuna göre fosil yaklaşık kaç yıllıktır?`,
-  opts:["5 730", "11 460", "17 190", "22 920"],
+  id:1, short:"2. İlaç Emilimi", title:"İlacın Vücuttaki Emilimi",
+  modelTex:"M(t)=320\\cdot 2^{-\\frac{t}{4}}",
+  modelPlain:"M(t) = 320·2^(-t/4)",
+  exploreHint:"Geçen süreyi veya kalan ilaç miktarını değiştirerek inceleyiniz.",
+  question:"Başlangıçta 320 mg alınan bir ilacın kandaki miktarının 20 mg'a düşmesi için kaç saat geçmelidir?",
+  opts:["8 saat", "12 saat", "16 saat", "20 saat"],
   correct:2,
-  okMsg:"Doğru. 1/8 = (1/2)³ olduğundan t = 3 · 5730 = 17 190 yıldır."
+  okMsg:"Doğru. 320 · 2⁻⁴ = 20 olduğundan t = 4 · 4 = 16 saat geçmelidir."
  },
  {
-  id:2, short:"3. Ses Düzeyi", title:"Ses Düzeyinin Belirlenmesi",
-  modelTex:"L=10\\cdot\\log_{10}\\left(\\frac{I}{10^{-12}}\\right)",
-  modelPlain:"L = 10·log10(I / 10^-12)",
-  exploreHint:"Ses şiddeti I ile ses düzeyi L arasındaki ilişkiyi iki yönlü inceleyiniz.",
-  question:"Bir spor salonunda ses düzeyi 80 dB ölçüldüğüne göre ses şiddeti kaç watt/m² olur?",
-  opts:["10⁻⁶", "10⁻⁵", "10⁻⁴", "10⁻³"],
+  id:2, short:"3. Deprem", title:"Deprem Büyüklüğü (Richter)",
+  modelTex:"M=\\log_{10}\\left(\\frac{A}{10^{-3}}\\right)",
+  modelPlain:"M = log10(A / 10^-3)",
+  exploreHint:"Dalga genliği A ile deprem büyüklüğü M arasındaki ilişkiyi iki yönlü inceleyiniz.",
+  question:"Bir sismografta deprem büyüklüğü M = 6 olarak ölçüldüğüne göre kaydedilen dalga genliği A kaç mm olur?",
+  opts:["10¹ mm", "10² mm", "10³ mm", "10⁴ mm"],
   correct:2,
-  okMsg:"Doğru. 80 = 10·log₁₀(I / 10⁻¹²) eşitliğinden I = 10⁻⁴ watt/m² bulunur."
+  okMsg:"Doğru. 6 = log₁₀(A / 10⁻³) eşitliğinden A = 10³ mm bulunur."
  }
 ];
 
 const st = {
- tab:0, mode:"explore", // "explore" | "quiz"
- coolT:1, // dk (0..5)
- fossilAge:5730, // yıl (0..22920)
- soundExp:-6, // I = 10^soundExp (-12..0)
+ tab:0, mode:"explore",
+ coolT:1,     // dk (0..5)
+ medH:4,      // saat (0..20)
+ quakeExp:2,  // A = 10^quakeExp mm (0..4 -> M = 3..7)
  answers:[null, null, null],
  done:[false, false, false],
  finished:false
 };
 
 const canvas = $("sceneCanvas"), ctx = canvas.getContext("2d"), wrap = $("visualWrap");
-let W = 640, H = 400;
+let W = 640, H = 400, animT = 0;
 function resize() {
  const r = wrap.getBoundingClientRect();
  if (r.width < 10 || r.height < 10) return;
@@ -134,7 +136,7 @@ function drawPlotArea(px, py, pw, ph, xLbl, yLbl, xMin, xMax, yMin, yMax, fn, cu
  ctx.strokeStyle = c.border; ctx.lineWidth = 1;
  ctx.beginPath(); ctx.roundRect(px, py, pw, ph, 10); ctx.fill(); ctx.stroke();
 
- const padL = 44, padR = 16, padT = 20, padB = 34;
+ const padL = 46, padR = 16, padT = 22, padB = 34;
  const gx = px + padL, gy = py + padT, gw = pw - padL - padR, gh = ph - padT - padB;
  const sx = x => gx + ((x - xMin) / (xMax - xMin)) * gw;
  const sy = y => gy + gh - ((y - yMin) / (yMax - yMin)) * gh;
@@ -173,6 +175,20 @@ function drawPlotArea(px, py, pw, ph, xLbl, yLbl, xMin, xMax, yMin, yMax, fn, cu
  ctx.textAlign = "left";
  ctx.fillText(yLbl, gx + 8, gy - 6);
 
+ // Eğri altı hafif dolgu
+ const grad = ctx.createLinearGradient(0, gy, 0, gy + gh);
+ grad.addColorStop(0, "rgba(26, 127, 75, 0.16)");
+ grad.addColorStop(1, "rgba(26, 127, 75, 0.0)");
+ ctx.fillStyle = grad;
+ ctx.beginPath();
+ ctx.moveTo(sx(xMin), gy + gh);
+ for (let i = 0; i <= 120; i++) {
+  const x = xMin + ((xMax - xMin) * i) / 120;
+  ctx.lineTo(sx(x), sy(fn(x)));
+ }
+ ctx.lineTo(sx(xMax), gy + gh);
+ ctx.closePath(); ctx.fill();
+
  // Eğri
  ctx.strokeStyle = c.g; ctx.lineWidth = 2.6; ctx.beginPath();
  for (let i = 0; i <= 120; i++) {
@@ -189,10 +205,194 @@ function drawPlotArea(px, py, pw, ph, xLbl, yLbl, xMin, xMax, yMin, yMax, fn, cu
   ctx.strokeStyle = c.f; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
   ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx, gy + gh); ctx.moveTo(cx, cy); ctx.lineTo(gx, cy); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.fillStyle = c.f; ctx.strokeStyle = c.paper; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = "rgba(196, 49, 49, 0.18)";
+  ctx.beginPath(); ctx.arc(cx, cy, 10, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = c.f; ctx.strokeStyle = c.paper; ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.arc(cx, cy, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
  }
  ctx.restore();
+}
+
+function drawCupScene(vx, vy, vw, vh, c) {
+ const T = 24 + 64 * Math.pow(0.5, st.coolT);
+ const ratio = st.mode === "explore" ? (T - 24) / 64 : 0.45;
+ const cupX = vx + vw * 0.36, cupY = vy + vh * 0.62;
+ const cupW = Math.min(vw * 0.38, 104), cupH = Math.min(vh * 0.28, 72);
+
+ // Fincan altlığı (tabak)
+ ctx.fillStyle = c.border;
+ ctx.beginPath(); ctx.ellipse(cupX, cupY + cupH * 0.56, cupW * 0.72, 10, 0, 0, Math.PI * 2); ctx.fill();
+ ctx.fillStyle = c.bg;
+ ctx.beginPath(); ctx.ellipse(cupX, cupY + cupH * 0.52, cupW * 0.66, 8, 0, 0, Math.PI * 2); ctx.fill();
+
+ // Kulp
+ ctx.strokeStyle = c.axis; ctx.lineWidth = 5;
+ ctx.beginPath(); ctx.arc(cupX + cupW * 0.5, cupY, cupH * 0.3, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
+
+ // Fincan gövdesi (porselen)
+ const bodyGrad = ctx.createLinearGradient(cupX - cupW / 2, cupY, cupX + cupW / 2, cupY);
+ bodyGrad.addColorStop(0, c.paper); bodyGrad.addColorStop(0.5, c.bg); bodyGrad.addColorStop(1, c.border);
+ ctx.fillStyle = bodyGrad; ctx.strokeStyle = c.axis; ctx.lineWidth = 1.6;
+ ctx.beginPath();
+ ctx.moveTo(cupX - cupW / 2, cupY - cupH * 0.42);
+ ctx.lineTo(cupX - cupW * 0.38, cupY + cupH * 0.5);
+ ctx.quadraticCurveTo(cupX, cupY + cupH * 0.62, cupX + cupW * 0.38, cupY + cupH * 0.5);
+ ctx.lineTo(cupX + cupW / 2, cupY - cupH * 0.42);
+ ctx.closePath(); ctx.fill(); ctx.stroke();
+
+ // Sıvı yüzeyi (sıcaklığa göre kırmızı-turuncudan ılık kehribara)
+ const rCol = Math.round(90 + 150 * ratio), gCol = Math.round(135 - 55 * ratio), bCol = Math.round(190 - 140 * ratio);
+ ctx.fillStyle = `rgb(${rCol},${gCol},${bCol})`;
+ ctx.beginPath(); ctx.ellipse(cupX, cupY - cupH * 0.42, cupW * 0.48, 10, 0, 0, Math.PI * 2); ctx.fill();
+ ctx.strokeStyle = c.axis; ctx.lineWidth = 1.2; ctx.stroke();
+
+ // Fincan üzerinde sıcaklık etiketi
+ ctx.fillStyle = c.ink; ctx.font = "800 13px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+ ctx.fillText(st.mode === "explore" ? `${fmt(T)} °C` : "? °C", cupX, cupY + 6);
+
+ // Animasyonlu buhar dalgaları
+ const steamAlpha = Math.max(0.05, ratio * 0.75);
+ ctx.strokeStyle = `rgba(${rCol},${gCol},${bCol},${steamAlpha.toFixed(2)})`;
+ ctx.lineWidth = 2.2; ctx.lineCap = "round";
+ for (let k = -1; k <= 1; k++) {
+  const sx0 = cupX + k * (cupW * 0.22);
+  const sy0 = cupY - cupH * 0.56;
+  const hSteam = 22 + ratio * 34;
+  ctx.beginPath();
+  for (let s = 0; s <= 16; s++) {
+   const u = s / 16;
+   const wx = sx0 + Math.sin(u * 5 - animT * 3.2 + k * 1.6) * (4 + u * 5);
+   const wy = sy0 - u * hSteam;
+   if (s === 0) ctx.moveTo(wx, wy); else ctx.lineTo(wx, wy);
+  }
+  ctx.stroke();
+ }
+
+ // Dereceli cam termometre
+ const tx = vx + vw * 0.78, ty = vy + vh * 0.14, th = vh * 0.62;
+ ctx.fillStyle = c.bg; ctx.strokeStyle = c.axis; ctx.lineWidth = 1.6;
+ ctx.beginPath(); ctx.roundRect(tx - 8, ty, 16, th, 8); ctx.fill(); ctx.stroke();
+ // Ölçek çizgileri
+ ctx.strokeStyle = c.muted; ctx.lineWidth = 1;
+ ctx.fillStyle = c.muted; ctx.font = "600 9px 'Segoe UI', sans-serif"; ctx.textAlign = "left";
+ for (const deg of [24, 40, 60, 88]) {
+  const py = ty + th - th * ((deg - 15) / 80);
+  ctx.beginPath(); ctx.moveTo(tx + 9, py); ctx.lineTo(tx + 14, py); ctx.stroke();
+  ctx.fillText(`${deg}°`, tx + 16, py + 3);
+ }
+ // Cıva sütunu ve hazne
+ const fillFrac = st.mode === "explore" ? Math.max(0.1, (T - 15) / 80) : 0.45;
+ const fillH = th * fillFrac;
+ ctx.fillStyle = `rgb(${rCol},${Math.max(45, gCol - 20)},${Math.max(45, bCol - 30)})`;
+ ctx.beginPath(); ctx.roundRect(tx - 4.5, ty + th - fillH, 9, fillH + 4, 4.5); ctx.fill();
+ ctx.beginPath(); ctx.arc(tx, ty + th + 6, 12, 0, Math.PI * 2); ctx.fill();
+ ctx.fillStyle = "rgba(255,255,255,0.45)";
+ ctx.beginPath(); ctx.arc(tx - 4, ty + th + 3, 3.5, 0, Math.PI * 2); ctx.fill();
+
+ ctx.fillStyle = c.muted; ctx.font = "600 11px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+ ctx.fillText("Oda sıcaklığı: 24 °C", vx + vw * 0.5, vy + vh - 12);
+}
+
+function drawMedScene(vx, vy, vw, vh, c) {
+ const mg = 320 * Math.pow(2, -st.medH / 4);
+ const frac = mg / 320;
+ const activeN = st.mode === "explore" ? Math.max(1, Math.round(MOLECULES.length * frac)) : 14;
+
+ // Laboratuvar tüpü / kap
+ const bx = vx + 16, by = vy + 22, bw = vw * 0.58, bh = vh - 58;
+ ctx.fillStyle = c.bg; ctx.strokeStyle = c.axis; ctx.lineWidth = 1.6;
+ ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, 14); ctx.fill(); ctx.stroke();
+ // Sıvı seviyesi arka planı
+ const liqGrad = ctx.createLinearGradient(bx, by, bx, by + bh);
+ liqGrad.addColorStop(0, "rgba(8, 126, 118, 0.06)");
+ liqGrad.addColorStop(1, "rgba(8, 126, 118, 0.22)");
+ ctx.fillStyle = liqGrad;
+ ctx.beginPath(); ctx.roundRect(bx + 2, by + 16, bw - 4, bh - 18, 12); ctx.fill();
+
+ // Hareketli molekül parçacıkları
+ MOLECULES.forEach((m, idx) => {
+  const active = idx < activeN;
+  const mx = bx + m.rx * bw + Math.sin(animT * m.sp + m.ph) * 4;
+  const my = by + m.ry * bh + Math.cos(animT * m.sp * 0.8 + m.ph) * 4;
+  if (active) {
+   ctx.fillStyle = "rgba(8, 126, 118, 0.22)";
+   ctx.beginPath(); ctx.arc(mx, my, 8.5, 0, Math.PI * 2); ctx.fill();
+   ctx.fillStyle = c.teal;
+   ctx.beginPath(); ctx.arc(mx, my, 4.6, 0, Math.PI * 2); ctx.fill();
+  } else {
+   ctx.fillStyle = c.border;
+   ctx.beginPath(); ctx.arc(mx, my, 2.5, 0, Math.PI * 2); ctx.fill();
+  }
+ });
+
+ // Sağ tarafta analog saat + doz çubuğu
+ const cx = vx + vw * 0.81, cy = vy + vh * 0.3, cr = Math.min(vw * 0.14, 30);
+ ctx.fillStyle = c.paper; ctx.strokeStyle = c.axis; ctx.lineWidth = 1.6;
+ ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+ const angle = -Math.PI / 2 + (st.mode === "explore" ? (st.medH / 12) * Math.PI * 2 : animT * 0.5);
+ ctx.strokeStyle = c.teal; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+ ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(angle) * (cr * 0.66), cy + Math.sin(angle) * (cr * 0.66)); ctx.stroke();
+ ctx.fillStyle = c.ink; ctx.font = "700 10px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+ ctx.fillText(st.mode === "explore" ? `${fmt(st.medH)} saat` : "? saat", cx, cy + cr + 14);
+
+ // Doz göstergesi çubuğu
+ const mx0 = cx - 10, my0 = cy + cr + 24, mh = Math.max(40, vy + vh - 40 - my0);
+ ctx.fillStyle = c.bg; ctx.strokeStyle = c.border; ctx.lineWidth = 1.2;
+ ctx.beginPath(); ctx.roundRect(mx0, my0, 20, mh, 6); ctx.fill(); ctx.stroke();
+ const fh = mh * (st.mode === "explore" ? frac : 0.45);
+ ctx.fillStyle = c.teal;
+ ctx.beginPath(); ctx.roundRect(mx0 + 2, my0 + mh - fh, 16, fh, 5); ctx.fill();
+
+ ctx.fillStyle = c.ink; ctx.font = "700 12px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+ ctx.fillText(st.mode === "explore" ? `Kalan ilaç: ${fmt(mg)} mg` : "Soru modunda ölçüm gizli", vx + vw * 0.5, vy + vh - 12);
+}
+
+function drawQuakeScene(vx, vy, vw, vh, c) {
+ const M = st.quakeExp + 3; // log10(10^e / 10^-3) = e + 3
+ const amp = st.mode === "explore" ? 5 + (M - 3) * 8.5 : 14;
+
+ // Üst: Deprem dalga halkaları (episantr)
+ const ex = vx + vw * 0.5, ey = vy + vh * 0.28;
+ for (let r = 0; r < 3; r++) {
+  const prog = (animT * 0.55 + r / 3) % 1;
+  const rad = 8 + prog * Math.min(vw * 0.36, vh * 0.22);
+  ctx.strokeStyle = `rgba(196, 49, 49, ${((1 - prog) * 0.65).toFixed(2)})`;
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.arc(ex, ey, rad, 0, Math.PI * 2); ctx.stroke();
+ }
+ ctx.fillStyle = c.f;
+ ctx.beginPath(); ctx.arc(ex, ey, 5, 0, Math.PI * 2); ctx.fill();
+
+ // Orta: Canlı sismograf şeridi
+ const sx0 = vx + 14, sy0 = vy + vh * 0.52, sw = vw - 28, sh = vh * 0.28;
+ ctx.fillStyle = c.bg; ctx.strokeStyle = c.border; ctx.lineWidth = 1.2;
+ ctx.beginPath(); ctx.roundRect(sx0, sy0, sw, sh, 8); ctx.fill(); ctx.stroke();
+ // Şerit çizgileri
+ ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
+ ctx.beginPath(); ctx.moveTo(sx0, sy0 + sh / 2); ctx.lineTo(sx0 + sw, sy0 + sh / 2); ctx.stroke();
+
+ // Canlı sismik dalga izi
+ ctx.strokeStyle = c.f; ctx.lineWidth = 2;
+ ctx.beginPath();
+ const midY = sy0 + sh / 2;
+ for (let i = 0; i <= 90; i++) {
+  const u = i / 90;
+  const px = sx0 + 8 + u * (sw - 22);
+  const env = Math.sin(u * Math.PI);
+  const wave = (Math.sin(u * 26 - animT * 7) * 0.65 + Math.sin(u * 43 - animT * 11) * 0.35) * amp * (0.35 + 0.65 * env);
+  const py = Math.max(sy0 + 5, Math.min(sy0 + sh - 5, midY + wave));
+  if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+ }
+ ctx.stroke();
+ // Kalem ucu
+ const tipX = sx0 + sw - 14;
+ const tipY = Math.max(sy0 + 5, Math.min(sy0 + sh - 5, midY + Math.sin(26 - animT * 7) * amp * 0.25));
+ ctx.fillStyle = c.ink;
+ ctx.beginPath(); ctx.arc(tipX, tipY, 3.5, 0, Math.PI * 2); ctx.fill();
+
+ // Dijital Richter rozeti
+ ctx.fillStyle = c.ink; ctx.font = "800 16px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
+ ctx.fillText(st.mode === "explore" ? `Richter: M = ${fmt(M)}` : "Richter: M = ?", vx + vw * 0.5, vy + vh - 14);
 }
 
 function draw() {
@@ -210,73 +410,29 @@ function draw() {
  const pad = 12;
  const split = W >= 520;
  const vx = pad, vy = pad;
- const vw = split ? Math.round(W * 0.42) - pad : W - pad * 2;
- const vh = split ? H - pad * 2 : Math.round(H * 0.44) - pad;
+ const vw = split ? Math.round(W * 0.43) - pad : W - pad * 2;
+ const vh = split ? H - pad * 2 : Math.round(H * 0.45) - pad;
  const gx = split ? vx + vw + pad : pad;
  const gy = split ? pad : vy + vh + pad;
  const gw = split ? W - gx - pad : W - pad * 2;
  const gh = split ? H - pad * 2 : H - gy - pad;
 
- // Sol / Üst bağlam görseli kartı
  ctx.save();
  ctx.fillStyle = c.paper; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
  ctx.beginPath(); ctx.roundRect(vx, vy, vw, vh, 10); ctx.fill(); ctx.stroke();
 
  if (st.tab === 0) {
-  // A. Cismin Soğuması
-  const T = 20 + 80 * Math.pow(0.5, st.coolT);
-  const ratio = (T - 20) / 80;
-  // Sıcak cisim
-  const bx = vx + vw * 0.32, by = vy + vh * 0.56, br = Math.min(vw, vh) * 0.22;
-  const rCol = Math.round(55 + 185 * ratio), bCol = Math.round(210 - 150 * ratio);
-  ctx.fillStyle = `rgb(${rCol}, 90, ${bCol})`;
-  ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = "#fff"; ctx.font = "700 13px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
-  ctx.fillText(st.mode === "explore" ? `${fmt(T)} °C` : "? °C", bx, by + 5);
-
-  // Termometre
-  const tx = vx + vw * 0.74, ty = vy + vh * 0.16, th = vh * 0.64;
-  ctx.fillStyle = c.bg; ctx.strokeStyle = c.axis; ctx.lineWidth = 1.8;
-  ctx.beginPath(); ctx.roundRect(tx - 8, ty, 16, th, 8); ctx.fill(); ctx.stroke();
-  const fillH = st.mode === "explore" ? th * Math.max(0.08, (T - 15) / 90) : th * 0.5;
-  ctx.fillStyle = c.f;
-  ctx.beginPath(); ctx.roundRect(tx - 5, ty + th - fillH, 10, fillH, 5); ctx.fill();
-  ctx.beginPath(); ctx.arc(tx, ty + th + 6, 12, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = c.muted; ctx.font = "600 11px 'Segoe UI', sans-serif";
-  ctx.fillText("Ortam: 20 °C", vx + vw * 0.5, vy + vh - 12);
-
-  drawPlotArea(gx, gy, gw, gh, "Zaman (dk.)", "Sıcaklık (°C)", 0, 5, 0, 105, t => 20 + 80 * Math.pow(0.5, t), st.coolT, T, c);
+  const T = 24 + 64 * Math.pow(0.5, st.coolT);
+  drawCupScene(vx, vy, vw, vh, c);
+  drawPlotArea(gx, gy, gw, gh, "Zaman t (dk.)", "Sıcaklık (°C)", 0, 5, 0, 96, t => 24 + 64 * Math.pow(0.5, t), st.coolT, T, c);
  } else if (st.tab === 1) {
-  // B. Fosil Yaşı (Karbon-14 parçacıkları)
-  const frac = Math.pow(2, -st.fossilAge / 5730);
-  const activeN = st.mode === "explore" ? Math.max(1, Math.round(PARTICLES.length * frac)) : 16;
-  const fx = vx + 16, fy = vy + 24, fw = vw - 32, fh = vh - 58;
-  ctx.fillStyle = c.bg; ctx.strokeStyle = c.border; ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.roundRect(fx, fy, fw, fh, 14); ctx.fill(); ctx.stroke();
-  PARTICLES.forEach((p, idx) => {
-   ctx.fillStyle = idx < activeN ? c.teal : c.border;
-   ctx.beginPath(); ctx.arc(fx + p.rx * fw, fy + p.ry * fh, 5.5, 0, Math.PI * 2); ctx.fill();
-  });
-  ctx.fillStyle = c.ink; ctx.font = "700 12px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
-  ctx.fillText(st.mode === "explore" ? `Kalan Karbon-14: %${fmt(frac * 100)}` : "Soru modunda ölçüm gizli", vx + vw / 2, vy + vh - 14);
-
-  drawPlotArea(gx, gy, gw, gh, "Yaş (bin yıl)", "Kalan Oran (A/A₀)", 0, 24, 0, 1.05, t => Math.pow(2, -(t * 1000) / 5730), st.fossilAge / 1000, frac, c);
+  const mg = 320 * Math.pow(2, -st.medH / 4);
+  drawMedScene(vx, vy, vw, vh, c);
+  drawPlotArea(gx, gy, gw, gh, "Zaman t (saat)", "İlaç Miktarı (mg)", 0, 20, 0, 340, t => 320 * Math.pow(2, -t / 4), st.medH, mg, c);
  } else {
-  // C. Ses Düzeyi (Spor Salonu / Dalgalar + Dijital dB)
-  const L = 10 * (st.soundExp + 12);
-  const cx0 = vx + vw * 0.34, cy0 = vy + vh * 0.52;
-  ctx.fillStyle = c.axis;
-  ctx.beginPath(); ctx.roundRect(cx0 - 24, cy0 - 16, 18, 32, 4); ctx.fill();
-  ctx.beginPath(); ctx.moveTo(cx0 - 6, cy0 - 16); ctx.lineTo(cx0 + 12, cy0 - 28); ctx.lineTo(cx0 + 12, cy0 + 28); ctx.lineTo(cx0 - 6, cy0 + 16); ctx.closePath(); ctx.fill();
-  const waves = st.mode === "explore" ? Math.max(1, Math.round(L / 25)) : 3;
-  ctx.strokeStyle = c.teal; ctx.lineWidth = 2.4;
-  for (let i = 1; i <= waves; i++) {
-   ctx.beginPath(); ctx.arc(cx0 + 14, cy0, 12 + i * 13, -0.7, 0.7); ctx.stroke();
-  }
-  ctx.fillStyle = c.ink; ctx.font = "800 18px 'Segoe UI', sans-serif"; ctx.textAlign = "center";
-  ctx.fillText(st.mode === "explore" ? `${L} dB` : "? dB", vx + vw * 0.5, vy + vh - 16);
-
-  drawPlotArea(gx, gy, gw, gh, "log₁₀(I)", "Ses Düzeyi L (dB)", -12, 0, 0, 125, e => 10 * (e + 12), st.soundExp, L, c);
+  const M = st.quakeExp + 3;
+  drawQuakeScene(vx, vy, vw, vh, c);
+  drawPlotArea(gx, gy, gw, gh, "log₁₀(A)", "Büyüklük M", 0, 4, 2, 8, e => e + 3, st.quakeExp, M, c);
  }
  ctx.restore();
 }
@@ -285,7 +441,7 @@ let lastCtrlKey = "";
 function syncControls() {
  if (st.mode === "quiz") return;
  if (st.tab === 0) {
-  const T = 20 + 80 * Math.pow(0.5, st.coolT);
+  const T = 24 + 64 * Math.pow(0.5, st.coolT);
   const slT = $("slCoolT"), slTemp = $("slCoolTemp");
   if (slT && document.activeElement !== slT) slT.value = st.coolT;
   if (slTemp && document.activeElement !== slTemp) slTemp.value = T.toFixed(1);
@@ -294,21 +450,21 @@ function syncControls() {
   if ($("rdCoolT")) $("rdCoolT").textContent = `${fmt(st.coolT)} dk.`;
   if ($("rdCoolTemp")) $("rdCoolTemp").textContent = `${fmt(T)} °C`;
  } else if (st.tab === 1) {
-  const frac = Math.pow(2, -st.fossilAge / 5730);
-  const slA = $("slAge");
-  if (slA && document.activeElement !== slA) slA.value = st.fossilAge;
-  if ($("outAge")) $("outAge").textContent = `${Math.round(st.fossilAge)} yıl`;
-  if ($("rdAge")) $("rdAge").textContent = `${Math.round(st.fossilAge)} yıl`;
-  if ($("rdFrac")) $("rdFrac").textContent = `%${fmt(frac * 100)}`;
-  $("controlsHost").querySelectorAll("[data-age]").forEach(b => b.setAttribute("aria-pressed", Math.abs(st.fossilAge - (+b.dataset.age)) < 10));
+  const mg = 320 * Math.pow(2, -st.medH / 4);
+  const slM = $("slMed");
+  if (slM && document.activeElement !== slM) slM.value = st.medH;
+  if ($("outMed")) $("outMed").textContent = `${fmt(st.medH)} saat`;
+  if ($("rdMedH")) $("rdMedH").textContent = `${fmt(st.medH)} saat`;
+  if ($("rdMedMg")) $("rdMedMg").textContent = `${fmt(mg)} mg`;
+  $("controlsHost").querySelectorAll("[data-med]").forEach(b => b.setAttribute("aria-pressed", Math.abs(st.medH - (+b.dataset.med)) < 0.1));
  } else {
-  const L = 10 * (st.soundExp + 12);
-  const slD = $("slDb");
-  if (slD && document.activeElement !== slD) slD.value = L;
-  if ($("outDb")) $("outDb").textContent = `${L} dB`;
-  if ($("rdI")) $("rdI").innerHTML = `10<sup>${fmt(st.soundExp)}</sup> watt/m²`;
-  if ($("rdL")) $("rdL").textContent = `${L} dB`;
-  $("controlsHost").querySelectorAll("[data-exp]").forEach(b => b.setAttribute("aria-pressed", st.soundExp === +b.dataset.exp));
+  const M = st.quakeExp + 3;
+  const slQ = $("slQuake");
+  if (slQ && document.activeElement !== slQ) slQ.value = M;
+  if ($("outQuake")) $("outQuake").textContent = `M = ${fmt(M)}`;
+  if ($("rdAmp")) $("rdAmp").innerHTML = `10<sup>${fmt(st.quakeExp)}</sup> mm`;
+  if ($("rdMag")) $("rdMag").textContent = fmt(M);
+  $("controlsHost").querySelectorAll("[data-exp]").forEach(b => b.setAttribute("aria-pressed", st.quakeExp === +b.dataset.exp));
  }
 }
 
@@ -330,55 +486,55 @@ function renderControls() {
     </div>
     <div class="slider-item">
      <div class="row"><label for="slCoolTemp">Sıcaklık T (°C)</label><output id="outCoolTemp"></output></div>
-     <input id="slCoolTemp" type="range" min="22.5" max="100" step="0.5" value="60">
+     <input id="slCoolTemp" type="range" min="26" max="88" step="0.5" value="56">
     </div>
    </section>
    <div class="readout-card">
     <div class="readout-row"><span>Geçen süre</span><strong id="rdCoolT"></strong></div>
-    <div class="readout-row"><span>Cismin sıcaklığı</span><strong id="rdCoolTemp"></strong></div>
+    <div class="readout-row"><span>İçecek sıcaklığı</span><strong id="rdCoolTemp"></strong></div>
    </div>
    <table><thead><tr><th>t (dk.)</th><th>0</th><th>1</th><th>2</th><th>3</th><th>4</th></tr></thead>
-   <tbody><tr><td><b>°C</b></td><td>100</td><td>60</td><td>40</td><td>30</td><td>25</td></tr></tbody></table>`;
+   <tbody><tr><td><b>°C</b></td><td>88</td><td>56</td><td>40</td><td>32</td><td>28</td></tr></tbody></table>`;
   $("slCoolT").oninput = e => { st.coolT = +e.target.value; syncControls(); draw(); };
   $("slCoolTemp").oninput = e => {
    const tv = +e.target.value;
-   st.coolT = Math.max(0, Math.min(5, Math.log((tv - 20) / 80) / Math.log(0.5)));
+   st.coolT = Math.max(0, Math.min(5, Math.log((tv - 24) / 64) / Math.log(0.5)));
    syncControls(); draw();
   };
  } else if (st.tab === 1) {
-  const ratios = [[0, "1"], [5730, math("\\frac{1}{2}", "1/2")], [11460, math("\\frac{1}{4}", "1/4")], [17190, math("\\frac{1}{8}", "1/8")], [22920, math("\\frac{1}{16}", "1/16")]];
+  const doses = [[0, "320 mg"], [4, "160 mg"], [8, "80 mg"], [12, "40 mg"], [16, "20 mg"]];
   host.innerHTML = `
    <section>
     <div class="slider-item">
-     <div class="row"><label for="slAge">Fosilin yaşı t (yıl)</label><output id="outAge"></output></div>
-     <input id="slAge" type="range" min="0" max="22920" step="573" value="${st.fossilAge}">
+     <div class="row"><label for="slMed">Geçen süre t (saat)</label><output id="outMed"></output></div>
+     <input id="slMed" type="range" min="0" max="20" step="1" value="${st.medH}">
     </div>
-    <h3>Kalan Karbon-14 oranı</h3>
-    <div class="chip-grid">${ratios.map(([age, lbl]) => `<button data-age="${age}">${lbl}</button>`).join("")}</div>
+    <h3>Kandaki ilaç miktarı</h3>
+    <div class="chip-grid">${doses.map(([h, lbl]) => `<button data-med="${h}">${lbl}</button>`).join("")}</div>
    </section>
    <div class="readout-card">
-    <div class="readout-row"><span>Fosilin yaşı</span><strong id="rdAge"></strong></div>
-    <div class="readout-row"><span>Kalan oran</span><strong id="rdFrac"></strong></div>
+    <div class="readout-row"><span>Geçen süre</span><strong id="rdMedH"></strong></div>
+    <div class="readout-row"><span>Kalan miktar</span><strong id="rdMedMg"></strong></div>
    </div>`;
-  $("slAge").oninput = e => { st.fossilAge = +e.target.value; syncControls(); draw(); };
-  host.querySelectorAll("[data-age]").forEach(b => b.onclick = () => { st.fossilAge = +b.dataset.age; syncControls(); draw(); tone(); });
+  $("slMed").oninput = e => { st.medH = +e.target.value; syncControls(); draw(); };
+  host.querySelectorAll("[data-med]").forEach(b => b.onclick = () => { st.medH = +b.dataset.med; syncControls(); draw(); tone(); });
  } else {
-  const exps = [-12, -10, -8, -6, -4, -2];
+  const exps = [0, 1, 2, 3, 4];
   host.innerHTML = `
    <section>
-    <h3>Ses şiddeti I (watt/m²)</h3>
-    <div class="chip-grid">${exps.map(e => `<button data-exp="${e}"><span>10<sup>${fmt(e)}</sup></span></button>`).join("")}</div>
+    <h3>Dalga genliği A (mm)</h3>
+    <div class="chip-grid">${exps.map(e => `<button data-exp="${e}"><span>10<sup>${e}</sup></span></button>`).join("")}</div>
     <div class="slider-item" style="margin-top:4px">
-     <div class="row"><label for="slDb">Ses düzeyi L (dB)</label><output id="outDb"></output></div>
-     <input id="slDb" type="range" min="0" max="120" step="10" value="60">
+     <div class="row"><label for="slQuake">Deprem büyüklüğü M</label><output id="outQuake"></output></div>
+     <input id="slQuake" type="range" min="3" max="7" step="0.5" value="5">
     </div>
    </section>
    <div class="readout-card">
-    <div class="readout-row"><span>Ses şiddeti I</span><strong id="rdI"></strong></div>
-    <div class="readout-row"><span>Ses düzeyi L</span><strong id="rdL"></strong></div>
+    <div class="readout-row"><span>Dalga genliği A</span><strong id="rdAmp"></strong></div>
+    <div class="readout-row"><span>Deprem büyüklüğü M</span><strong id="rdMag"></strong></div>
    </div>`;
-  $("slDb").oninput = e => { st.soundExp = (+e.target.value) / 10 - 12; syncControls(); draw(); };
-  host.querySelectorAll("[data-exp]").forEach(b => b.onclick = () => { st.soundExp = +b.dataset.exp; syncControls(); draw(); tone(); });
+  $("slQuake").oninput = e => { st.quakeExp = (+e.target.value) - 3; syncControls(); draw(); };
+  host.querySelectorAll("[data-exp]").forEach(b => b.onclick = () => { st.quakeExp = +b.dataset.exp; syncControls(); draw(); tone(); });
  }
  syncControls();
 }
@@ -400,8 +556,7 @@ function renderAll() {
   $("task").innerHTML = `<h3>${c.title}</h3><p>${c.exploreHint}</p><p class="readout-card" style="display:block;font-size:.92em">Modeli iki yönlü inceledikten sonra <b>Soru</b> aşamasına geçiniz.</p>`;
   feedback("");
  } else {
-  const qHtml = c.question.replace("FRAC18", math("\\frac{1}{8}", "1/8"));
-  $("task").innerHTML = `<h3>${c.title}</h3><p>${qHtml}</p><div class="options">${c.opts.map((o, j) => `<button data-opt="${j}" aria-pressed="${st.answers[st.tab] === j}" ${st.done[st.tab] ? "disabled" : ""}>${o}</button>`).join("")}</div>`;
+  $("task").innerHTML = `<h3>${c.title}</h3><p>${c.question}</p><div class="options">${c.opts.map((o, j) => `<button data-opt="${j}" aria-pressed="${st.answers[st.tab] === j}" ${st.done[st.tab] ? "disabled" : ""}>${o}</button>`).join("")}</div>`;
   feedback(st.done[st.tab] ? c.okMsg : "");
  }
 
@@ -444,7 +599,7 @@ $("next").onclick = () => {
 };
 
 $("reset").onclick = () => {
- st.coolT = 1; st.fossilAge = 5730; st.soundExp = -6;
+ st.coolT = 1; st.medH = 4; st.quakeExp = 2;
  renderAll(); tone();
 };
 
@@ -457,8 +612,19 @@ $("again").onclick = () => {
 if (typeof ResizeObserver !== "undefined") new ResizeObserver(resize).observe(wrap);
 window.addEventListener("resize", resize);
 
+let lastFrame = 0;
+function loop(ts) {
+ if (!document.hidden && ts - lastFrame > 32) {
+  animT = ts * 0.001;
+  lastFrame = ts;
+  draw();
+ }
+ requestAnimationFrame(loop);
+}
+
 renderAll();
 resize();
 $("welcome").showModal();
+requestAnimationFrame(loop);
 if (window.MathJax?.startup?.promise) MathJax.startup.promise.then(() => { ready = true; renderAll(); });
 })();
