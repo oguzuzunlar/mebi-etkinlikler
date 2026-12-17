@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Önerme 4 — Tek Hedeflerde Kutu Kapasitesi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="nav-pills">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="onerme_1.html">Önerme 1</a>
+        <a href="onerme_2.html">Önerme 2</a>
+        <a href="onerme_3.html">Önerme 3</a>
+        <a href="onerme_4.html" class="active">Önerme 4</a>
+        <a href="onerme_5.html">Önerme 5</a>
+        <a href="onerme_6.html">Önerme 6</a>
+        <a href="sonuc_1.html">Sonuç 1</a>
+      </nav>
+      <div class="controls">
+        <button id="btn-hints" class="btn">İpuçlarını Göster (H)</button>
+        <button id="btn-reveal-all" class="btn">Tüm Cevapları Göster (C)</button>
+        <button id="btn-print" class="btn">Yazdır</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="sheet">
+    <article class="paper">
+      <div class="doc-header">
+        <div>
+          <span class="badge-tag">ÖNERME 4  •  TEKLİK KİLİDİ</span>
+          <h1 class="doc-title">Tek Hedeflerde Kutu Kapasitesi</h1>
+        </div>
+        <div class="pen-tip">Ekran kaleminizle kesikli kutuları doldurun; kontrol için kutuya tıklayın.</div>
+      </div>
+
+      <section class="prop-box">
+        <div class="prop-label">Önerme 4 İfadesi</div>
+        <p class="prop-text">
+          <span class="m">Z</span> kısmi toplama zinciri, <span class="m">n</span> tek hedef tam sayı ve <span class="m">h ≥ 2</span> kalan hamle sayısı olsun.
+          <span class="m">Z</span>’den <span class="m">n</span>’ye <span class="m">h</span> hamlede ulaşılabiliyorsa
+          <span class="m"><b>P(Z, n) ≤ 3 · 2<sup>h−2</sup></b></span> sağlanır; dolayısıyla
+          <span class="m">P(Z, n) &gt; 3 · 2<sup>h−2</sup></span> ise hedefe <span class="m">h</span> hamlede ulaşılamaz.
+        </p>
+      </section>
+
+      <h2 class="proof-section-title">İspat — Boşlukları Doldurun</h2>
+
+      <div class="step-card">
+        <h3 class="step-head">1. Adım: Önceki Adımların Kapasitesi</h3>
+        <div class="step-body">
+          Başlangıçta <span class="m">Z</span>’nin her terimi tek bir parçadır ve Önerme 1 gereği <span class="m">t</span> hamlede üretilen her <span class="m">u</span> terimi için
+          <span class="blank blank-inline w-md"><span class="blank-num">1</span><span class="blank-answer">P(Z, u) ≤ 2<sup>t</sup></span></span>
+          sağlanır.
+        </div>
+        <div class="hint-line">İpucu 1: Önerme 1’i t hamlelik herhangi bir u terimi için yazın.</div>
+      </div>
+
+      <div class="step-card">
+        <h3 class="step-head">2. Adım: Son Hamlede Katlamanın Elenmesi</h3>
+        <div class="step-body">
+          Herhangi bir terimin kendisiyle toplanması <span class="m">x + x =</span>
+          <span class="blank blank-inline w-sm"><span class="blank-num">2</span><span class="blank-answer">2x</span></span>
+          daima <span class="blank blank-inline w-sm"><span class="blank-num">3</span><span class="blank-answer">çift</span></span>
+          sayı verir. Hedef <span class="m">n = a<sub>h</sub></span> tek sayı olduğundan son hamle katlama olamaz; mutlaka
+          <span class="blank blank-inline w-md"><span class="blank-num">4</span><span class="blank-answer">n = x + y &nbsp;(x ≠ y)</span></span>
+          biçimindedir.
+        </div>
+        <div class="hint-line">İpucu 2–4: Tek bir sayı iki eşit tam sayının toplamı olamaz. Bu yüzden son terimler farklı olmalıdır.</div>
+      </div>
+
+      <div class="step-card">
+        <h3 class="step-head">3. Adım: İki Farklı Terimin Üretim Sırası</h3>
+        <div class="step-body">
+          <span class="m">x</span> ve <span class="m">y</span> iki farklı terim olduğundan ikisi birden <span class="m">a<sub>h−1</sub></span> olamaz.
+          Daha yeni olan <span class="m">x</span> en geç
+          <span class="blank blank-inline w-sm"><span class="blank-num">5</span><span class="blank-answer">(h − 1).</span></span>
+          hamlede, <span class="m">y</span> ise en geç
+          <span class="blank blank-inline w-sm"><span class="blank-num">6</span><span class="blank-answer">(h − 2).</span></span>
+          hamlede üretilmiş (<span class="m">h = 2</span> iken doğrudan <span class="m">Z</span> içinde) olmalıdır.
+        </div>
+        <div class="hint-line">İpucu 5–6: Son hamle h. hamle ise önceki iki terimden en fazla biri (h−1). adımda oluşabilir; diğeri en az bir basamak daha eski olmalıdır.</div>
+      </div>
+
+      <div class="step-card">
+        <h3 class="step-head">4. Adım: Kutu Toplamı ve Sonuç</h3>
+        <div class="step-body">
+          <p>
+            Önerme 1’den
+            <span class="blank blank-inline w-lg"><span class="blank-num">7</span><span class="blank-answer">P(Z, x) ≤ 2<sup>h−1</sup>  ve  P(Z, y) ≤ 2<sup>h−2</sup></span></span>
+            olur. Alt-toplanırlık özelliğinden aşağıdaki eşitsizlik zincirini yazalım:
+          </p>
+          <div class="blank blank-block tall">
+            <span class="blank-num">8</span>
+            <span class="blank-answer">P(Z, n) = P(Z, x + y) ≤ P(Z, x) + P(Z, y) ≤ 2<sup>h−1</sup> + 2<sup>h−2</sup> = 3 · 2<sup>h−2</sup></span>
+          </div>
+          <p>Dolayısıyla <span class="m">P(Z, n) &gt; 3 · 2<sup>h−2</sup></span> ise bu daldan hedefe <span class="m">h</span> hamlede ulaşılamaz ve dal elenir. ■</p>
+        </div>
+        <div class="hint-line">İpucu 7–8: 2<sup>h−1</sup> = 2·2<sup>h−2</sup> olduğundan 2<sup>h−1</sup> + 2<sup>h−2</sup> = (2 + 1)·2<sup>h−2</sup> = 3·2<sup>h−2</sup> olur.</div>
+      </div>
+
+      <div class="scratch-pad">
+        <div class="scratch-label">Ekran Kalemi İçin Karalama Alanı (Örnek: h = 3 için 4 + 2 = 6 kutu birleşimini çizin; n = 89’u test edin)</div>
+      </div>
+
+      <nav class="pager">
+        <a href="onerme_3.html">← Önerme 3</a>
+        <a href="onerme_5.html">Önerme 5 →</a>
+      </nav>
+    </article>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

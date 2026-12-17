@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Önerme 6 — Ardışık 2 Kuvvetlerinde En Az Parça Sayısı</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="nav-pills">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="onerme_1.html">Önerme 1</a>
+        <a href="onerme_2.html">Önerme 2</a>
+        <a href="onerme_3.html">Önerme 3</a>
+        <a href="onerme_4.html">Önerme 4</a>
+        <a href="onerme_5.html">Önerme 5</a>
+        <a href="onerme_6.html" class="active">Önerme 6</a>
+        <a href="sonuc_1.html">Sonuç 1</a>
+      </nav>
+      <div class="controls">
+        <button id="btn-hints" class="btn">İpuçlarını Göster (H)</button>
+        <button id="btn-reveal-all" class="btn">Tüm Cevapları Göster (C)</button>
+        <button id="btn-print" class="btn">Yazdır</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="sheet">
+    <article class="paper">
+      <div class="doc-header">
+        <div>
+          <span class="badge-tag">ÖNERME 6  •  BÖLME VE ÇELİŞKİ</span>
+          <h1 class="doc-title">Ardışık 2 Kuvvetlerinde En Az Parça Sayısı</h1>
+        </div>
+        <div class="pen-tip">Ekran kaleminizle kesikli kutuları doldurun; kontrol için kutuya tıklayın.</div>
+      </div>
+
+      <section class="prop-box">
+        <div class="prop-label">Önerme 6 İfadesi</div>
+        <p class="prop-text">
+          Kısmi zincir <span class="m">Z = (1, 2, 4, …, B<sub>1</sub>)</span> (<span class="m">B<sub>1</sub> = 2<sup>k</sup></span>, <span class="m">k ≥ 1</span>) yalnızca ardışık 2 kuvvetlerinden oluşsun.
+          Herhangi bir <span class="m">n</span> pozitif tam sayısı <span class="m">n = m · B<sub>1</sub> + t</span> (<span class="m">m ≥ 0</span>, <span class="m">0 ≤ t &lt; B<sub>1</sub></span>) biçiminde yazıldığında
+          <span class="m"><b>P(Z, n) = m + P(Z, t)</b></span> eşitliği sağlanır.
+        </p>
+      </section>
+
+      <h2 class="proof-section-title">İspat — Boşlukları Doldurun</h2>
+
+      <div class="step-card">
+        <h3 class="step-head">1. Taşıma Kuralı (a + a = 2a)</h3>
+        <div class="step-body">
+          <span class="m">Z</span> içinde <span class="m">B<sub>1</sub></span>’den küçük herhangi bir <span class="m">a</span> parçası en az parçalı yazılışta en fazla
+          <span class="blank blank-inline w-sm"><span class="blank-num">1</span><span class="blank-answer">1</span></span>
+          kez kullanılabilir. Çünkü <span class="m">a &lt; B<sub>1</sub></span> olduğundan <span class="m">2a</span> da <span class="m">Z</span> içindedir; <span class="m">a</span> parçası iki kez kullanılsaydı,
+          <span class="blank blank-inline w-sm"><span class="blank-num">2</span><span class="blank-answer">a + a</span></span>
+          yerine tek bir
+          <span class="blank blank-inline w-sm"><span class="blank-num">3</span><span class="blank-answer">2a</span></span>
+          yazılarak parça sayısı 1 azaltılabilirdi (çelişki).
+        </div>
+        <div class="hint-line">İpucu 1–3: İki adet 8 yerine bir adet 16 kullanmak toplamı bozmaz ama parça sayısını 1 düşürür.</div>
+      </div>
+
+      <div class="step-card">
+        <h3 class="step-head">2. Yazılışın Tekliği (2<sup>r</sup> − 1 Özdeşliği)</h3>
+        <div class="step-body">
+          <p>Farklı 2 kuvvetlerinin toplamı biçiminde iki farklı yazılış olsaydı, ortak kuvvetler silindikten sonra kalan en büyük kuvvet <span class="m">2<sup>r</sup></span> olsun. Bu kuvveti içeren taraf <span class="m">≥ 2<sup>r</sup></span> iken, diğer taraf yalnızca <span class="m">2<sup>r</sup></span>’den küçük farklı kuvvetler içerir:</p>
+          <div class="blank blank-block">
+            <span class="blank-num">4</span>
+            <span class="blank-answer">1 + 2 + 4 + … + 2<sup>r−1</sup> = 2<sup>r</sup> − 1 &lt; 2<sup>r</sup> &nbsp; (çelişki)</span>
+          </div>
+        </div>
+        <div class="hint-line">İpucu 4: 2<sup>r</sup>’den küçük bütün 2 kuvvetlerini toplasak bile 2<sup>r</sup> − 1 eder; asla 2<sup>r</sup>’ye yetişemez!</div>
+      </div>
+
+      <div class="step-card">
+        <h3 class="step-head">3. Kalanın Parça Sayısı ve Özel Durum (B<sub>1</sub> − 1)</h3>
+        <div class="step-body">
+          <p>Dolayısıyla <span class="m">0 ≤ t &lt; B<sub>1</sub></span> aralığındaki her <span class="m">t</span>’nin farklı 2 kuvvetleri toplamı tektir ve <span class="m">P(Z, t)</span> bu toplamın terim sayısıdır. Özel olarak <span class="m">B<sub>1</sub> − 1</span> için:</p>
+          <div class="blank blank-block">
+            <span class="blank-num">5</span>
+            <span class="blank-answer">B<sub>1</sub> − 1 = 2<sup>k</sup> − 1 = 1 + 2 + … + B<sub>1</sub>/2 &nbsp; ⇒ &nbsp; P(Z, B<sub>1</sub> − 1) = k</span>
+          </div>
+        </div>
+        <div class="hint-line">İpucu 5: 1’den 2<sup>k−1</sup>’e kadar toplam kaç tane 2 kuvveti vardır? (Üsler 0, 1, …, k−1 → k tane).</div>
+      </div>
+
+      <div class="step-card">
+        <h3 class="step-head">4. Bölüm–Kalan İndirgemesi ve Sonuç</h3>
+        <div class="step-body">
+          <p>
+            Hedef <span class="m">n</span>’nin en az parçalı yazılışında <span class="m">B<sub>1</sub></span> parçası <span class="m">m′</span> kez, <span class="m">B<sub>1</sub></span>’den küçük parçalar ise her biri en fazla 1 kez kullanılarak <span class="m">t′</span> toplamını oluştursun:
+          </p>
+          <p>
+            <span class="blank blank-inline w-lg"><span class="blank-num">6</span><span class="blank-answer">n = m′ · B<sub>1</sub> + t′</span></span>
+            &nbsp; ve &nbsp;
+            <span class="blank blank-inline w-lg"><span class="blank-num">7</span><span class="blank-answer">0 ≤ t′ ≤ B<sub>1</sub> − 1 &lt; B<sub>1</sub></span></span>
+          </p>
+          <p>
+            Bir tam sayının <span class="m">B<sub>1</sub></span>’e bölümünde bölüm ve kalan tek olduğundan <span class="m">m′ = m</span> ve <span class="m">t′ = t</span> olur; böylece
+            <span class="blank blank-inline w-lg"><span class="blank-num">8</span><span class="blank-answer">P(Z, n) = m + P(Z, t)</span></span>
+            elde edilir. ■
+          </p>
+        </div>
+        <div class="hint-line">İpucu 6–8: Küçük parçaların hepsinden en fazla 1 tane seçtiğimiz için toplamları B₁ − 1’i geçemez; bu da Öklid bölmesindeki kalan t’nin ta kendisidir!</div>
+      </div>
+
+      <div class="scratch-pad">
+        <div class="scratch-label">Ekran Kalemi İçin Karalama Alanı (Örnek: Z=(1,2,4,8,16) ve n=43 için 8+8→16 birleşmesini gösterin)</div>
+      </div>
+
+      <nav class="pager">
+        <a href="onerme_5.html">← Önerme 5</a>
+        <a href="sonuc_1.html">Sonuç 1 →</a>
+      </nav>
+    </article>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

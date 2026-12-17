@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Önerme 5 — Katlamasız Devamlar ve Fibonacci Üst Sınırı</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <nav class="nav-pills">
+        <a href="index.html">Ana Sayfa</a>
+        <a href="onerme_1.html">Önerme 1</a>
+        <a href="onerme_2.html">Önerme 2</a>
+        <a href="onerme_3.html">Önerme 3</a>
+        <a href="onerme_4.html">Önerme 4</a>
+        <a href="onerme_5.html" class="active">Önerme 5</a>
+        <a href="onerme_6.html">Önerme 6</a>
+        <a href="sonuc_1.html">Sonuç 1</a>
+      </nav>
+      <div class="controls">
+        <button id="btn-hints" class="btn">İpuçlarını Göster (H)</button>
+        <button id="btn-reveal-all" class="btn">Tüm Cevapları Göster (C)</button>
+        <button id="btn-print" class="btn">Yazdır</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="sheet">
+    <article class="paper">
+      <div class="doc-header">
+        <div>
+          <span class="badge-tag">ÖNERME 5  •  İKİ TERİMLİ TÜMEVARIM</span>
+          <h1 class="doc-title">Katlamasız Devamlar ve Fibonacci Üst Sınırı</h1>
+        </div>
+        <div class="pen-tip">Ekran kaleminizle kesikli kutuları doldurun; kontrol için kutuya tıklayın.</div>
+      </div>
+
+      <section class="prop-box">
+        <div class="prop-label">Önerme 5 İfadesi</div>
+        <p class="prop-text">
+          En az iki terimli bir <span class="m">Z</span> kısmi toplama zinciri (<span class="m">|Z| ≥ 2</span>) ve <span class="m">h ≥ 0</span> kalan hamle sayısı olsun.
+          Kalan <span class="m">h</span> hamlenin hiçbirinde katlama yapılmazsa (her yeni terim iki farklı terimin toplamıysa), ulaşılan hedefin en az parça sayısı en fazla
+          <span class="m">F<sub>h+2</sub></span> olur (<span class="m">F<sub>1</sub> = F<sub>2</sub> = 1</span>):
+          <span class="m"><b>P(Z, n) ≤ F<sub>h+2</sub></b></span>.
+        </p>
+      </section>
+
+      <h2 class="proof-section-title">İspat (Tümevarım) — Boşlukları Doldurun</h2>
+
+      <div class="step-card">
+        <h3 class="step-head">1. Başlangıç Adımı (t = 0)</h3>
+        <div class="step-body">
+          Başlangıçta <span class="m">Z</span>’nin her terimi tek bir parçadır (<span class="m">|Z| ≥ 2</span>).
+          Dolayısıyla farklı iki terime ait en büyük iki parça sayısı
+          <span class="blank blank-inline w-sm"><span class="blank-num">1</span><span class="blank-answer">F<sub>2</sub> = 1</span></span>
+          ve
+          <span class="blank blank-inline w-sm"><span class="blank-num">2</span><span class="blank-answer">F<sub>1</sub> = 1</span></span>
+          ile üstten sınırlıdır.
+        </div>
+        <div class="hint-line">İpucu 1–2: Tek terimli varsayım yetmez! İki farklı terimi takip etmek için başlangıçta |Z| ≥ 2 sayesinde iki tane 1 parçalık elemanımız var.</div>
+      </div>
+
+      <div class="step-card">
+        <h3 class="step-head">2. Tümevarım Varsayımı (t = k: İki Terimli Değişmez)</h3>
+        <div class="step-body">
+          Bir <span class="m">k ≥ 0</span> için, <span class="m">k</span> katlamasız hamle sonunda eldeki farklı iki terime ait en büyük iki parça sayısının sırasıyla
+          <span class="blank blank-inline w-sm"><span class="blank-num">3</span><span class="blank-answer">F<sub>k+2</sub></span></span>
+          ve
+          <span class="blank blank-inline w-sm"><span class="blank-num">4</span><span class="blank-answer">F<sub>k+1</sub></span></span>
+          ile üstten sınırlı olduğunu kabul edelim.
+        </div>
+        <div class="hint-line">İpucu 3–4: Önermenin t = k hâli tek bir terim için F<sub>k+2</sub>, ondan önceki farklı terim için F<sub>k+1</sub> sınırını verir.</div>
+      </div>
+
+      <div class="step-card">
+        <h3 class="step-head">3. Tümevarım Adımı (t = k + 1)</h3>
+        <div class="step-body">
+          <p>Katlama yapılmadığından yeni terim <span class="m">a<sub>k+1</sub> = x + y</span> iki farklı mevcut terimin toplamıdır; dolayısıyla alt-toplanırlık ve Fibonacci tanımından:</p>
+          <div class="blank blank-block tall">
+            <span class="blank-num">5</span>
+            <span class="blank-answer">P(Z, a<sub>k+1</sub>) = P(Z, x + y) ≤ P(Z, x) + P(Z, y) ≤ F<sub>k+2</sub> + F<sub>k+1</sub> = F<sub>k+3</sub></span>
+          </div>
+          <p>
+            Yeni sınır çifti: Böylece <span class="m">(k + 1)</span>. hamle sonunda eldeki farklı iki terime ait en büyük iki parça sayısı
+            <span class="blank blank-inline w-sm"><span class="blank-num">6</span><span class="blank-answer">F<sub>k+3</sub></span></span>
+            ve
+            <span class="blank blank-inline w-sm"><span class="blank-num">7</span><span class="blank-answer">F<sub>k+2</sub></span></span>
+            ile üstten sınırlı olur.
+          </p>
+        </div>
+        <div class="hint-line">İpucu 5–7: İki farklı terim en fazla F<sub>k+2</sub> ve F<sub>k+1</sub> kutuya sahip olabilir; toplamları Fibonacci yinelemesiyle F<sub>k+3</sub> verir.</div>
+      </div>
+
+      <div class="step-card">
+        <h3 class="step-head">4. Sonuç</h3>
+        <div class="step-body">
+          Tümevarımla bütün <span class="m">t ≥ 0</span> için ve özel olarak <span class="m">t = h</span> için <span class="m">P(Z, n) ≤ F<sub>h+2</sub></span> elde edilir; dolayısıyla
+          <span class="blank blank-inline w-md"><span class="blank-num">8</span><span class="blank-answer">P(Z, n) &gt; F<sub>h+2</sub></span></span>
+          ise tamamen katlamasız devamlarla hedefe ulaşılamaz (en az bir katlama zorunludur). ■
+        </div>
+        <div class="hint-line">İpucu 8: Kalan h hamlelik F<sub>h+2</sub> tavanı aşılırsa katlamasız alt dallar elenir.</div>
+      </div>
+
+      <div class="scratch-pad">
+        <div class="scratch-label">Ekran Kalemi İçin Karalama Alanı (Fibonacci dizisi: 1, 1, 2, 3, 5, 8, 13... ile 2ʰ kıyaslayın)</div>
+      </div>
+
+      <nav class="pager">
+        <a href="onerme_4.html">← Önerme 4</a>
+        <a href="onerme_6.html">Önerme 6 →</a>
+      </nav>
+    </article>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
