@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1. Basamak Değerlendirme (Slayt) · Fonksiyonların Bileşkesi (MEB Standart)</title>
+  <link rel="stylesheet" href="mini-keyboard.css" />
+  <style>
+    :root {
+      --bg-page: radial-gradient(circle at 50% 30%, #f2fdf8 0%, #d1fae5 48%, #a7f3d0 82%, #6ee7b7 100%);
+      --bg-solid: #a7f3d0;
+      --surface: rgba(255, 255, 255, 0.96);
+      --surface-soft: #f3fbf7;
+      --surface-hover: #e6f9f0;
+      --border: #c5e6d6;
+      --border-strong: #6ee7b7;
+      --text: #0a2318;
+      --text-muted: #2d5141;
+      --primary: #059669;
+      --primary-hover: #047857;
+      --primary-light: #d1fae5;
+      --primary-text: #065f46;
+      --grad-start: #059669;
+      --grad-end: #065f46;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --shadow: 0 12px 32px rgba(6, 78, 59, 0.11);
+      --shadow-sm: 0 4px 14px rgba(6, 78, 59, 0.08);
+      --radius: 16px;
+      --grid-line: #dcebe3;
+      --axis-color: #1e293b;
+      --curve-a: #047857;
+      --curve-b: #0284c7;
+    }
+
+    body.dark {
+      --bg-page: radial-gradient(circle at 50% 30%, #13392c 0%, #0c251d 48%, #071812 82%, #040e0b 100%);
+      --bg-solid: #071812;
+      --surface: rgba(18, 36, 29, 0.95);
+      --surface-soft: #172e25;
+      --surface-hover: #1c3a2e;
+      --border: #234638;
+      --border-strong: #2f5e4b;
+      --text: #ecfdf5;
+      --text-muted: #9bc0b0;
+      --primary: #10b981;
+      --primary-hover: #34d399;
+      --primary-light: #133b2e;
+      --primary-text: #6ee7b7;
+      --success: #22c55e;
+      --success-bg: #143624;
+      --danger: #f87171;
+      --danger-bg: #3b1719;
+      --warn: #fbbf24;
+      --warn-bg: #3d2807;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.34);
+      --grid-line: #1e3b30;
+      --axis-color: #cbd5e1;
+      --curve-a: #34d399;
+      --curve-b: #38bdf8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+    button, select, input { font-family: inherit; touch-action: manipulation; }
+
+    body {
+      font-family: Arial, "Helvetica Neue", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-solid);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      line-height: 1.55;
+      padding: 16px 16px calc(30px + env(safe-area-inset-bottom, 0px));
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      transition: color 0.22s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--bg-page);
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header-card {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 13px 20px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    .level-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+
+    .header-center { text-align: center; }
+    .header-center h1 { font-size: 1.24rem; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+    .header-center p { font-size: 0.86rem; color: var(--primary-text); margin-top: 2px; font-weight: 700; }
+
+    .header-right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .icon-btn:hover { border-color: var(--primary); background: var(--surface-hover); }
+
+    /* Progress & Step Bar */
+    .nav-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pills { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .nav-pill {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-pill:hover { border-color: var(--primary); }
+    .nav-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    body.dark .nav-pill.active { color: #042f2e; }
+    .nav-pill.answered { border-color: var(--primary); background: var(--primary-light); color: var(--primary-text); }
+    .nav-pill.answered.active { background: var(--primary); color: #fff; }
+    body.dark .nav-pill.answered.active { color: #042f2e; }
+    .nav-pill.graded-ok { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+    .nav-pill.graded-part { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+    .nav-pill.graded-zero { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+
+    .progress-wrap { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .progress-label { font-size: 0.8rem; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+
+    /* Main Stage Card */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Split Layout (Slide mode & visual Classic questions) */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.02fr) minmax(360px, 1.18fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .context-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .split-layout .context-panel {
+      position: sticky;
+      top: 14px;
+      max-height: calc(100vh - 28px);
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .q-title { font-size: 1.06rem; font-weight: 800; color: var(--primary-text); }
+    .q-pts-badge {
+      background: var(--primary-light);
+      color: var(--primary-text);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .q-stem { font-size: 0.96rem; color: var(--text); display: flex; flex-direction: column; gap: 8px; }
+    .q-stem strong { color: var(--text); }
+    .math-nowrap { white-space: nowrap; }
+
+    .figure-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .figure-box svg { max-width: 100%; height: auto; display: block; }
+    .figure-caption { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-align: center; }
+    .dual-graph-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+    .dual-graph-grid svg { width: 100%; height: auto; }
+    .dual-graph-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .dual-graph-legend .lg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dual-graph-legend .lg-line { display: inline-block; width: 26px; height: 0; border-top: 3px solid var(--curve-a); }
+    .dual-graph-legend .lg-line.dashed { border-top: 2.8px dashed var(--curve-b); }
+
+    /* Data Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      font-size: 0.89rem;
+      background: var(--surface);
+    }
+    .data-table th {
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-weight: 800;
+      padding: 8px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 8px 10px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .data-table th:last-child, .data-table td:last-child { border-right: none; }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    /* Sub-part / Item Cards */
+    .parts-stack { display: flex; flex-direction: column; gap: 14px; }
+    .part-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: border-color 0.16s ease;
+    }
+    .part-card.is-correct { border-color: var(--success); background: var(--success-bg); }
+    .part-card.is-partial { border-color: var(--warn); background: var(--warn-bg); }
+    .part-card.is-wrong { border-color: var(--danger); background: var(--danger-bg); }
+
+    .part-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .part-prompt { font-size: 0.96rem; font-weight: 700; color: var(--text); line-height: 1.55; }
+    .part-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      padding: 2px 9px;
+      margin-right: 8px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      vertical-align: baseline;
+    }
+    body.dark .part-tag { color: #042f2e; }
+
+    /* Responsive direction word: desktop split -> Yandaki, mobile / single-col -> Aşağıdaki */
+    .dir-side { display: none; }
+    .dir-below { display: inline; }
+    .split-layout .dir-side { display: inline; }
+    .split-layout .dir-below { display: none; }
+    .part-pts {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--primary-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Inputs & Selects */
+    .inline-sentence {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+    .select-input {
+      min-height: 42px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    .select-input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .select-input:disabled { opacity: 0.85; cursor: default; }
+
+    .num-wrap { display: inline-flex; align-items: center; }
+    .num-input {
+      width: 68px;
+      min-height: 40px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 800;
+      text-align: center;
+    }
+    .num-input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .num-input:disabled { opacity: 0.88; cursor: default; }
+
+    /* Radio Options */
+    .mcq-list { display: flex; flex-direction: column; gap: 8px; }
+    .mcq-grid-inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .mcq-grid-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .mcq-table-head {
+      display: grid;
+      grid-template-columns: 56px 1fr 1fr;
+      gap: 10px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-align: center;
+      border: 1px solid var(--border-strong);
+      margin-bottom: 6px;
+    }
+    .mcq-table-cols {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: center;
+      align-items: center;
+    }
+    @media (max-width: 540px) {
+      .mcq-grid-2col { grid-template-columns: 1fr; }
+    }
+    .mcq-opt {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+    .mcq-opt:hover:not(.disabled) { border-color: var(--primary); background: var(--surface-hover); }
+    .mcq-opt.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-text); font-weight: 700; }
+    .mcq-opt.opt-correct { border-color: var(--success); background: var(--success-bg); color: var(--success); font-weight: 800; }
+    .mcq-opt.opt-wrong { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); font-weight: 800; }
+    .mcq-opt input { accent-color: var(--primary); width: 17px; height: 17px; flex-shrink: 0; }
+    .opt-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      font-weight: 800;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    /* Match & Matrix Rows */
+    .match-grid { display: grid; grid-template-columns: 1fr auto; gap: 10px 14px; align-items: center; }
+    .match-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .match-label { font-weight: 700; font-size: 0.94rem; }
+
+    .legend-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .legend-chip {
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+    }
+
+    /* Feedback & Solutions */
+    .part-feedback {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .part-feedback.ok { color: var(--success); border-color: var(--success); }
+    .part-feedback.part { color: var(--warn); border-color: var(--warn); }
+    .part-feedback.err { color: var(--danger); border-color: var(--danger); }
+
+    .solution-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+      line-height: 1.56;
+    }
+    .solution-box h4 { color: var(--primary-text); font-size: 0.95rem; font-weight: 800; }
+
+    /* Footer Buttons */
+    .stage-footer {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .step-info { font-size: 0.84rem; font-weight: 800; color: var(--text-muted); }
+    .footer-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      min-height: 44px;
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-hover); color: var(--text); }
+    .btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    body.dark .btn-primary { color: #042f2e; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); color: #ffffff; }
+    body.dark .btn-primary:hover:not(:disabled) { color: #042f2e; }
+    .btn-finish { background: var(--grad-end); color: #ffffff; border-color: var(--grad-end); }
+    .btn-finish:hover:not(:disabled) { background: var(--grad-end); border-color: var(--grad-end); color: #ffffff; filter: brightness(1.12); }
+    .btn-banner { background: #ffffff; color: var(--grad-end); border-color: rgba(255, 255, 255, 0.9); }
+    .btn-banner:hover:not(:disabled) { background: #f8fafc; color: var(--grad-end); border-color: #ffffff; filter: brightness(0.97); }
+
+    /* Result Banner */
+    .result-banner {
+      background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .result-score-big { font-size: 2rem; font-weight: 900; line-height: 1.1; }
+    .result-sub { font-size: 0.9rem; opacity: 0.94; margin-top: 4px; font-weight: 600; }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .rb-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .rb-card:hover { border-color: var(--primary); }
+    .rb-card.active-review { border-color: var(--primary); background: var(--primary-light); box-shadow: 0 0 0 2px var(--primary-light); }
+    .rb-label { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
+    .rb-pts { font-size: 1.12rem; font-weight: 900; margin-top: 4px; }
+    .rb-pts.ok { color: var(--success); }
+    .rb-pts.part { color: var(--warn); }
+    .rb-pts.zero { color: var(--danger); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat-tile {
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .stat-tile .st-num { font-size: 1.45rem; font-weight: 900; line-height: 1.15; }
+    .stat-tile .st-lbl { font-size: 0.78rem; font-weight: 800; margin-top: 3px; }
+    .stat-tile.st-ok { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .stat-tile.st-part { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .stat-tile.st-err { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .stat-tile.st-blank { background: var(--surface-soft); border-color: var(--border-strong); color: var(--text-muted); }
+
+    .part-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .p-chip {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+    .p-chip.ok { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .p-chip.part { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .p-chip.err { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+    .summary-eval-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .summary-eval-box strong { color: var(--primary-text); }
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Tone swatch */
+    .tone-cell { display: inline-flex; align-items: center; gap: 5px; margin: 0 4px; white-space: nowrap; }
+    .tone-box {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1px solid rgba(100, 116, 139, 0.55);
+      vertical-align: middle;
+    }
+
+    /* Truck SVG Animation (3. Basamak Soru 1) */
+    @keyframes roadMove {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 36; }
+    }
+    @keyframes truckBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-1.6px); }
+    }
+    @keyframes wheelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes windDrift {
+      0% { opacity: 0; transform: translateX(8px); }
+      40% { opacity: 0.7; }
+      100% { opacity: 0; transform: translateX(-16px); }
+    }
+    .road-dash { animation: roadMove 0.75s linear infinite; }
+    .truck-body { animation: truckBounce 0.65s ease-in-out infinite; }
+    .truck-wheel { transform-box: fill-box; transform-origin: center; animation: wheelSpin 0.9s linear infinite; }
+    .wind-line { animation: windDrift 1.1s ease-out infinite; }
+    .wind-line.w2 { animation-delay: 0.45s; }
+
+    /* Hazelnut Flow SVG Animation (3. Basamak Soru 2) */
+    @keyframes flowDash {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes stagePulse {
+      0%, 22%, 100% { stroke-width: 1.8; filter: none; }
+      8%, 16% { stroke-width: 3; filter: drop-shadow(0 0 6px rgba(217, 119, 6, 0.42)); }
+    }
+    @keyframes nutBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+    .flow-pipe { stroke-dasharray: 6 6; animation: flowDash 0.9s linear infinite; }
+    .stage-box { animation: stagePulse 6s ease-in-out infinite; }
+    .stage-box.s1 { animation-delay: 0s; }
+    .stage-box.s2 { animation-delay: 1.5s; }
+    .stage-box.s3 { animation-delay: 3.0s; }
+    .stage-box.s4 { animation-delay: 4.5s; }
+    .nut-dot { animation: nutBob 1.4s ease-in-out infinite; }
+    .nut-dot.n2 { animation-delay: 0.25s; }
+    .nut-dot.n3 { animation-delay: 0.5s; }
+    @media (prefers-reduced-motion: reduce) {
+      .road-dash, .truck-body, .truck-wheel, .wind-line,
+      .flow-pipe, .stage-box, .nut-dot { animation: none !important; }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(6px);
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      max-width: 540px;
+      width: 100%;
+      padding: 26px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .intro-modal-top {
+      position: relative;
+      text-align: center;
+      padding: 2px 44px 12px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .intro-modal-top h3 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--primary-text);
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+    .intro-modal-sub {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 5px;
+    }
+    .modal-theme-btn {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 1.08rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .modal-theme-btn:hover { border-color: var(--primary); background: var(--surface-hover); }
+    .intro-list {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--text);
+      margin: 4px 0 6px;
+    }
+    .intro-list li::marker { color: var(--primary); font-weight: 900; }
+    .intro-start-btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+      color: #ffffff;
+      font-size: 1.04rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .intro-start-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .modal-box h3.confirm-title { font-size: 1.12rem; font-weight: 800; color: var(--primary-text); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+    .math-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .header-card { grid-template-columns: 1fr; text-align: center; gap: 8px; }
+      .header-left { display: none; }
+      .header-right { justify-content: center; }
+      .split-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .split-layout > * { min-width: 0; }
+      .split-layout .context-panel { position: static; max-height: none; overflow-y: visible; }
+      .split-layout .dir-side { display: none; }
+      .split-layout .dir-below { display: inline; }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 6px 6px calc(22px + env(safe-area-inset-bottom, 0px));
+      }
+      .app-shell { gap: 8px; }
+      .header-card {
+        padding: 10px 10px;
+        border-radius: 12px;
+        gap: 6px;
+      }
+      .header-center h1 { font-size: 1.12rem; }
+      .header-center p { font-size: 0.82rem; }
+      .stage-card {
+        padding: 10px 8px;
+        border-radius: 12px;
+        gap: 12px;
+      }
+      .split-layout { gap: 10px; }
+      .context-panel {
+        padding: 10px 8px;
+        border-radius: 10px;
+        gap: 9px;
+      }
+      .q-head { padding-bottom: 8px; gap: 6px; }
+      .q-title { font-size: 1rem; }
+      .q-stem { font-size: 0.93rem; gap: 7px; }
+      .figure-box {
+        padding: 6px 4px;
+        border-radius: 9px;
+        gap: 6px;
+      }
+      .figure-box svg { width: 100%; height: auto; }
+      .dual-graph-grid { grid-template-columns: 1fr; gap: 8px; }
+      .parts-stack { gap: 10px; }
+      .part-card {
+        padding: 11px 9px;
+        border-radius: 10px;
+        gap: 9px;
+      }
+      .part-header { gap: 6px; }
+      .part-prompt { font-size: 0.93rem; }
+      .part-tag { margin-right: 6px; padding: 2px 7px; font-size: 0.82rem; }
+      .mcq-opt { padding: 8px 9px; gap: 8px; font-size: 0.9rem; }
+      .mcq-table-head {
+        grid-template-columns: 44px 1fr 1fr;
+        padding: 6px 8px;
+        gap: 6px;
+        font-size: 0.78rem;
+      }
+      .mcq-table-cols { gap: 6px; }
+      .match-row { padding: 8px 9px; gap: 8px; }
+      .match-label { font-size: 0.9rem; }
+      .select-input { padding: 6px 8px; font-size: 0.88rem; }
+      .data-table { font-size: 0.8rem; }
+      .data-table th, .data-table td { padding: 6px 4px; }
+      .tone-cell { margin: 1px 2px; gap: 3px; font-size: 0.78rem; }
+      .tone-box { width: 11px; height: 11px; }
+      .solution-box { padding: 10px 10px; font-size: 0.88rem; }
+      .result-banner { padding: 14px 12px; gap: 10px; border-radius: 12px; }
+      .result-score-big { font-size: 1.65rem; }
+      .summary-eval-box { padding: 10px 11px; font-size: 0.88rem; }
+      .stage-footer { padding-top: 10px; gap: 8px; }
+      .btn { padding: 8px 12px; font-size: 0.86rem; min-height: 42px; }
+      .modal-backdrop { padding: 10px; }
+      .modal-box { padding: 18px 16px 16px; border-radius: 16px; gap: 12px; }
+      .intro-modal-top { padding: 2px 36px 10px; }
+      .intro-modal-top h3 { font-size: 1.24rem; }
+    }
+  
+    /* MEB Ders Kitabı Tipografi Standardı: soru kökünde matematik ifadeleri normal/yarı-kalın */
+    .part-prompt .math-nowrap,
+    .part-prompt sup,
+    .part-prompt sub,
+    .part-prompt math { font-weight: 500; }
+
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header-card">
+      <div class="header-left" aria-hidden="true"></div>
+      <div class="header-center">
+        <h1>1. Basamak Değerlendirme</h1>
+        <p>Fonksiyonların Bileşkesi</p>
+      </div>
+      <div class="header-right">
+        <button type="button" class="icon-btn" id="guideBtn" title="Sınav yönergesi" aria-label="Sınav yönergesi">?</button>
+        <button type="button" class="icon-btn" id="themeBtn" title="Temayı değiştir" aria-label="Temayı değiştir">🌙</button>
+      </div>
+    </header>
+
+
+
+    <section id="resultArea" hidden></section>
+
+    <section class="stage-card" id="stageCard" aria-live="polite"></section>
+
+
+  </main>
+
+  <div class="modal-backdrop open" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-box">
+      <div class="intro-modal-top">
+        <h3 id="guideTitle">1. Basamak Değerlendirme</h3>
+        <div class="intro-modal-sub">Fonksiyonların Bileşkesi</div>
+        <button type="button" class="modal-theme-btn" id="modalThemeBtn" title="Temayı değiştir" aria-label="Temayı değiştir">🌙</button>
+      </div>
+      <ul class="intro-list">
+        <li>Bu sınavda, <strong>tablo değerleri ve cebirsel kurallar üzerinden fonksiyonların bileşkesi ile işlem sırası</strong> ile ilgili sorular çözeceksiniz.</li>
+        <li>Değerlendirme sınavı <strong>açılır liste, eşleştirme, çoktan seçmeli ve sayısal giriş</strong> sorularından oluşmaktadır.</li>
+        <li>Sınav toplam <strong>10 tam puan</strong> üzerinden değerlendirilmekte olup 2 sorudan oluşmaktadır (1. soru <strong>3 puan</strong>, 2. soru <strong>7 puan</strong>).</li>
+      </ul>
+      <button type="button" class="intro-start-btn" id="closeGuideBtn">Başla</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box">
+      <h3 class="confirm-title" id="confirmTitle">Sınavı Bitirmek İstiyor musunuz?</h3>
+      <p id="confirmMsg" style="font-size:0.93rem;font-weight:600;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelConfirmBtn">Vazgeç</button>
+        <button type="button" class="btn btn-finish" id="okConfirmBtn">Evet, Bitir ve Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="scorm.js"></script>
+  <script src="mini-keyboard.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    const EXAM = {"level":1,"maxScore":10,"hideNavBar":true,"hideMathNote":true,"introFocusHtml":"Bu sınavda, <strong>tablo değerleri ve cebirsel kurallar üzerinden fonksiyonların bileşkesi ile işlem sırası</strong> ile ilgili sorular çözeceksiniz.","introTypesHtml":"Değerlendirme sınavı <strong>açılır liste, eşleştirme, çoktan seçmeli ve sayısal giriş</strong> sorularından oluşmaktadır.","introPointsHtml":"Sınav toplam <strong>10 tam puan</strong> üzerinden değerlendirilmekte olup 2 sorudan oluşmaktadır (1. soru <strong>3 puan</strong>, 2. soru <strong>7 puan</strong>).","subtitle":"Soru 1–2 · İç Fonksiyondan Dış Fonksiyona ve Bileşke Sırası","questions":[{"num":1,"points":3,"title":"Tablo Değerleriyle Bileşke Fonksiyon","classicSplit":false,"singleSlide":true,"stemHtml":"<p><span class=\"math-nowrap\">f, g: ℝ → ℝ</span> fonksiyonlarının bazı değerleri Tablo 1’de verilmiştir.</p><p><strong>Buna göre verilen soruları cevaplayınız.</strong></p>","visualHtml":"\n            <div class=\"figure-box\">\n              <table class=\"data-table\">\n                <thead>\n                  <tr><th>x</th><th>−1</th><th>0</th><th>1</th><th>2</th><th>3</th></tr>\n                </thead>\n                <tbody>\n                  <tr><th>f(x)</th><td>2</td><td>1</td><td>0</td><td>−1</td><td>−2</td></tr>\n                  <tr><th>g(x)</th><td>0</td><td>2</td><td>−1</td><td>3</td><td>3</td></tr>\n                </tbody>\n              </table>\n              <span class=\"figure-caption\">Tablo 1</span>\n            </div>\n            ","parts":[{"id":"q1_a","shortLabel":"a","type":"multi_select","templateMode":"inline","allOrNothing":true,"points":1,"promptHtml":"a) (f ∘ g)(x) değeri bulunurken uygulanacak fonksiyon sırasını seçiniz.","segments":[{"text":"(f ∘ g)(x) değeri bulunurken önce"},{"fieldId":"q1_a1"},{"text":", ardından"},{"fieldId":"q1_a2"},{"text":"fonksiyonu uygulanır."}],"fields":[{"id":"q1_a1","label":"İlk fonksiyon","options":[{"value":"f","label":"f"},{"value":"g","label":"g"}],"answer":"g","points":0.5},{"id":"q1_a2","label":"İkinci fonksiyon","options":[{"value":"f","label":"f"},{"value":"g","label":"g"}],"answer":"f","points":0.5}],"answerDisplay":"önce g, ardından f"},{"id":"q1_b","shortLabel":"b","type":"number","points":1,"promptHtml":"b) Tablo 1’e göre (f ∘ g)(2) değerini yazınız.","prefixHtml":"(f ∘ g)(2) =","answer":-2,"ariaLabel":"(f bileşke g)(2)","answerDisplay":"−2"},{"id":"q1_c","shortLabel":"c","type":"number","points":1,"promptHtml":"c) Tablo 1’e göre (g ∘ f)(2) değerini yazınız.","prefixHtml":"(g ∘ f)(2) =","answer":0,"ariaLabel":"(g bileşke f)(2)","answerDisplay":"0"}],"solutionHtml":"<p><strong>a)</strong> (f ∘ g)(x) = f(g(x)) olduğundan önce g, ardından f uygulanır. g fonksiyonunun verdiği değer, f fonksiyonunun girdisidir.</p><p><strong>b)</strong> g(2) = 3 ve f(3) = −2 olduğundan (f ∘ g)(2) = −2’dir.</p><p><strong>c)</strong> f(2) = −1 ve g(−1) = 0 olduğundan (g ∘ f)(2) = 0’dır.</p>\n<div class=\"figure-box\">\n  <svg viewBox=\"0 0 560 156\" width=\"540\" aria-label=\"Bileşke fonksiyon akış şemaları\">\n    <defs>\n      <marker id=\"arr1\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n        <path d=\"M0,1 L9,5 L0,9 z\" fill=\"var(--primary)\" />\n      </marker>\n    </defs>\n    <!-- Row 1 -->\n    <rect x=\"12\" y=\"10\" width=\"120\" height=\"32\" rx=\"8\" fill=\"var(--surface-soft)\" stroke=\"var(--primary)\" stroke-width=\"1.6\"/>\n    <text x=\"72\" y=\"31\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text)\">x</text>\n    <line x1=\"136\" y1=\"26\" x2=\"196\" y2=\"26\" stroke=\"var(--primary)\" stroke-width=\"1.8\" marker-end=\"url(#arr1)\"/>\n    <text x=\"166\" y=\"19\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"var(--primary-text)\">g</text>\n    <rect x=\"202\" y=\"10\" width=\"126\" height=\"32\" rx=\"8\" fill=\"var(--surface-soft)\" stroke=\"var(--primary)\" stroke-width=\"1.6\"/>\n    <text x=\"265\" y=\"31\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text)\">g(x)</text>\n    <line x1=\"332\" y1=\"26\" x2=\"392\" y2=\"26\" stroke=\"var(--primary)\" stroke-width=\"1.8\" marker-end=\"url(#arr1)\"/>\n    <text x=\"362\" y=\"19\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"var(--primary-text)\">f</text>\n    <rect x=\"398\" y=\"10\" width=\"150\" height=\"32\" rx=\"8\" fill=\"var(--primary-light)\" stroke=\"var(--primary)\" stroke-width=\"1.8\"/>\n    <text x=\"473\" y=\"31\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"var(--primary-text)\">f(g(x))</text>\n\n    <!-- Row 2 -->\n    <rect x=\"12\" y=\"62\" width=\"120\" height=\"32\" rx=\"8\" fill=\"var(--surface-soft)\" stroke=\"var(--primary)\" stroke-width=\"1.6\"/>\n    <text x=\"72\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text)\">2</text>\n    <line x1=\"136\" y1=\"78\" x2=\"196\" y2=\"78\" stroke=\"var(--primary)\" stroke-width=\"1.8\" marker-end=\"url(#arr1)\"/>\n    <text x=\"166\" y=\"71\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"var(--primary-text)\">g</text>\n    <rect x=\"202\" y=\"62\" width=\"126\" height=\"32\" rx=\"8\" fill=\"var(--surface-soft)\" stroke=\"var(--primary)\" stroke-width=\"1.6\"/>\n    <text x=\"265\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text)\">3</text>\n    <line x1=\"332\" y1=\"78\" x2=\"392\" y2=\"78\" stroke=\"var(--primary)\" stroke-width=\"1.8\" marker-end=\"url(#arr1)\"/>\n    <text x=\"362\" y=\"71\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"var(--primary-text)\">f</text>\n    <rect x=\"398\" y=\"62\" width=\"150\" height=\"32\" rx=\"8\" fill=\"var(--primary-light)\" stroke=\"var(--primary)\" stroke-width=\"1.8\"/>\n    <text x=\"473\" y=\"83\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"var(--primary-text)\">−2</text>\n\n    <!-- Row 3 -->\n    <rect x=\"12\" y=\"114\" width=\"120\" height=\"32\" rx=\"8\" fill=\"var(--surface-soft)\" stroke=\"var(--primary)\" stroke-width=\"1.6\"/>\n    <text x=\"72\" y=\"135\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text)\">2</text>\n    <line x1=\"136\" y1=\"130\" x2=\"196\" y2=\"130\" stroke=\"var(--primary)\" stroke-width=\"1.8\" marker-end=\"url(#arr1)\"/>\n    <text x=\"166\" y=\"123\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"var(--primary-text)\">f</text>\n    <rect x=\"202\" y=\"114\" width=\"126\" height=\"32\" rx=\"8\" fill=\"var(--surface-soft)\" stroke=\"var(--primary)\" stroke-width=\"1.6\"/>\n    <text x=\"265\" y=\"135\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text)\">−1</text>\n    <line x1=\"332\" y1=\"130\" x2=\"392\" y2=\"130\" stroke=\"var(--primary)\" stroke-width=\"1.8\" marker-end=\"url(#arr1)\"/>\n    <text x=\"362\" y=\"123\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"var(--primary-text)\">g</text>\n    <rect x=\"398\" y=\"114\" width=\"150\" height=\"32\" rx=\"8\" fill=\"var(--primary-light)\" stroke=\"var(--primary)\" stroke-width=\"1.8\"/>\n    <text x=\"473\" y=\"135\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"var(--primary-text)\">0</text>\n  </svg>\n</div>\n<p>Aynı 2 girdisi için iki bileşkenin değerleri farklıdır. Bu örnek, bileşke işleminde sıranın her zaman değiştirilemeyeceğini gösterir.</p>"},{"num":2,"points":7,"title":"İki Bileşene Ayırma ve İşlem Sırası","classicSplit":false,"singleSlide":true,"stemHtml":"<p>Gerçek sayılarda tanımlı ve gerçek değerli f, g ve k fonksiyonlarının kuralları <span class=\"math-nowrap\">f(x) = x²</span>, <span class=\"math-nowrap\">g(x) = x − 2</span> ve <span class=\"math-nowrap\">k(x) = x + 3</span> olarak verilmiştir.</p><p><strong>Buna göre verilen soruları cevaplayınız.</strong></p>","visualHtml":"","parts":[{"id":"q2_a","shortLabel":"a","type":"match","points":3,"promptHtml":"a) I–III’teki ifadelerin hangi bileşke fonksiyonun kuralı olduğunu belirleyiniz. İlgili harfi seçiniz. Seçenekler birden fazla kullanılabilir.","legend":["A) g ∘ f","B) f ∘ k","C) k ∘ f","D) f ∘ g"],"fields":[{"id":"q2_a1","label":"I. (x − 2)²","ariaLabel":"I. ifade","options":[{"value":"A","label":"A) g ∘ f"},{"value":"B","label":"B) f ∘ k"},{"value":"C","label":"C) k ∘ f"},{"value":"D","label":"D) f ∘ g"}],"answer":"D","points":1},{"id":"q2_a2","label":"II. x² − 2","ariaLabel":"II. ifade","options":[{"value":"A","label":"A) g ∘ f"},{"value":"B","label":"B) f ∘ k"},{"value":"C","label":"C) k ∘ f"},{"value":"D","label":"D) f ∘ g"}],"answer":"A","points":1},{"id":"q2_a3","label":"III. x² + 3","ariaLabel":"III. ifade","options":[{"value":"A","label":"A) g ∘ f"},{"value":"B","label":"B) f ∘ k"},{"value":"C","label":"C) k ∘ f"},{"value":"D","label":"D) f ∘ g"}],"answer":"C","points":1}],"answerDisplay":"I–D, II–A, III–C"},{"id":"q2_b","shortLabel":"b","type":"mcq","points":2,"promptHtml":"b) q(x) = (2x − 1)² fonksiyonu q = f ∘ u biçiminde ifade edilecektir. u doğrusal bir fonksiyon olduğuna göre u fonksiyonunun kuralını seçiniz.","options":[{"key":"A","html":"u(x) = 4x² − 1"},{"key":"B","html":"u(x) = 2x − 1"},{"key":"C","html":"u(x) = x − 1"},{"key":"D","html":"u(x) = 2x + 1"}],"answer":"B","answerDisplay":"B) u(x) = 2x − 1"},{"id":"q2_c1","shortLabel":"c1","type":"select","points":1,"promptHtml":"c1) g ∘ k ile k ∘ g fonksiyonları eşit midir?","prefixHtml":"g ∘ k ile k ∘ g fonksiyonları:","options":[{"value":"Eşittir","label":"Eşittir"},{"value":"Eşit değildir","label":"Eşit değildir"}],"answer":"Eşittir","answerDisplay":"Eşittir"},{"id":"q2_c2","shortLabel":"c2","type":"select","points":1,"promptHtml":"c2) Bu sonuç, f ∘ g ile g ∘ f fonksiyonlarının da eşit olduğunu gösterir mi?","prefixHtml":"f ∘ g ile g ∘ f bileşkesinin eşitliğini:","options":[{"value":"Gösterir","label":"Gösterir"},{"value":"Göstermez","label":"Göstermez"}],"answer":"Göstermez","answerDisplay":"Göstermez"}],"solutionHtml":"<p><strong>a)</strong><br/><strong>I.</strong> ifadede önce 2 çıkarılıp sonra kare alındığından (f ∘ g)(x) = (x − 2)² olur → <strong>D</strong><br/><strong>II.</strong> ifadede önce kare alınıp sonra 2 çıkarıldığından (g ∘ f)(x) = x² − 2 olur → <strong>A</strong><br/><strong>III.</strong> ifadede önce kare alınıp sonra 3 eklendiğinden (k ∘ f)(x) = x² + 3 olur → <strong>C</strong></p><p><strong>b)</strong> f fonksiyonu karesini alır. (f ∘ u)(x) = f(2x − 1) = (2x − 1)² = q(x) olduğundan u(x) = 2x − 1 uygundur (u(x) = 1 − 2x de uygundur).</p>\n<div class=\"figure-box\">\n  <svg viewBox=\"0 0 540 54\" width=\"520\" aria-label=\"Bileşenlere ayırma şeması\">\n    <defs>\n      <marker id=\"arr2\" viewBox=\"0 0 10 10\" refX=\"8\" refY=\"5\" markerWidth=\"6\" markerHeight=\"6\" orient=\"auto-start-reverse\">\n        <path d=\"M0,1 L9,5 L0,9 z\" fill=\"var(--primary)\" />\n      </marker>\n    </defs>\n    <rect x=\"10\" y=\"10\" width=\"96\" height=\"34\" rx=\"8\" fill=\"var(--surface-soft)\" stroke=\"var(--primary)\" stroke-width=\"1.6\"/>\n    <text x=\"58\" y=\"32\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text)\">x</text>\n    <line x1=\"112\" y1=\"27\" x2=\"174\" y2=\"27\" stroke=\"var(--primary)\" stroke-width=\"1.8\" marker-end=\"url(#arr2)\"/>\n    <text x=\"143\" y=\"19\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"var(--primary-text)\">u</text>\n    <rect x=\"180\" y=\"10\" width=\"118\" height=\"34\" rx=\"8\" fill=\"var(--surface-soft)\" stroke=\"var(--primary)\" stroke-width=\"1.6\"/>\n    <text x=\"239\" y=\"32\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"700\" fill=\"var(--text)\">u(x) = 2x − 1</text>\n    <line x1=\"304\" y1=\"27\" x2=\"366\" y2=\"27\" stroke=\"var(--primary)\" stroke-width=\"1.8\" marker-end=\"url(#arr2)\"/>\n    <text x=\"335\" y=\"19\" text-anchor=\"middle\" font-size=\"12\" font-weight=\"800\" fill=\"var(--primary-text)\">f</text>\n    <rect x=\"372\" y=\"10\" width=\"158\" height=\"34\" rx=\"8\" fill=\"var(--primary-light)\" stroke=\"var(--primary)\" stroke-width=\"1.8\"/>\n    <text x=\"451\" y=\"32\" text-anchor=\"middle\" font-size=\"13\" font-weight=\"800\" fill=\"var(--primary-text)\">f(u(x)) = (2x − 1)²</text>\n  </svg>\n</div>\n<p><strong>c)</strong> (g ∘ k)(x) = (x + 3) − 2 = x + 1 ve (k ∘ g)(x) = (x − 2) + 3 = x + 1 olduğundan bu iki bileşke eşittir. Ancak (f ∘ g)(0) = 4 ve (g ∘ f)(0) = −2 olduğundan f ∘ g ile g ∘ f eşit değildir.</p>"}]};
+    const IS_SLIDE = true;
+    const THEME_KEY = "mat1137_theme";
+
+    const answers = {};
+    let locked = false;
+    let currentIdx = 0;
+    let gradeReport = null;
+
+    // Build slide list (in slide mode: one slide per part; in classic mode: one view per question)
+    const views = [];
+    if (IS_SLIDE) {
+      EXAM.questions.forEach((q, qi) => {
+        if (q.singleSlide) {
+          views.push({ qi, pi: -1, q, parts: q.parts, label: "Soru " + q.num + " (" + q.points + "p)" });
+        } else {
+          q.parts.forEach((p, pi) => {
+            views.push({ qi, pi, q, parts: [p], label: "S" + q.num + "·" + p.shortLabel });
+          });
+        }
+      });
+    } else {
+      EXAM.questions.forEach((q, qi) => {
+        views.push({ qi, pi: -1, q, parts: q.parts, label: "Soru " + q.num + " (" + q.points + "p)" });
+      });
+    }
+
+    const stageCard = document.getElementById("stageCard");
+    const navPills = document.getElementById("navPills");
+    const progressFill = document.getElementById("progressFill");
+    const progressLabel = document.getElementById("progressLabel");
+    const resultArea = document.getElementById("resultArea");
+    const themeBtn = document.getElementById("themeBtn");
+    const modalThemeBtn = document.getElementById("modalThemeBtn");
+    const closeGuideBtn = document.getElementById("closeGuideBtn");
+    const guideModal = document.getElementById("guideModal");
+    const confirmModal = document.getElementById("confirmModal");
+    const confirmMsg = document.getElementById("confirmMsg");
+    let examStarted = false;
+
+    // Theme
+    function applyTheme(dark) {
+      document.body.classList.toggle("dark", Boolean(dark));
+      const icon = dark ? "☀️" : "🌙";
+      themeBtn.textContent = icon;
+      if (modalThemeBtn) modalThemeBtn.textContent = icon;
+      try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
+    }
+    let initDark = false;
+    try { initDark = localStorage.getItem(THEME_KEY) === "dark"; } catch (e) {}
+    applyTheme(initDark);
+    themeBtn.addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
+    if (modalThemeBtn) {
+      modalThemeBtn.addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
+    }
+
+    // Parent theme sync
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "MEBI_SET_THEME") {
+        applyTheme(ev.data.theme === "dark");
+      }
+    });
+
+    // Modals
+    document.getElementById("guideBtn").addEventListener("click", () => {
+      if (closeGuideBtn) closeGuideBtn.textContent = examStarted ? "Devam Et" : "Başla";
+      guideModal.classList.add("open");
+    });
+    closeGuideBtn.addEventListener("click", () => {
+      examStarted = true;
+      guideModal.classList.remove("open");
+    });
+    guideModal.addEventListener("click", (e) => {
+      if (e.target === guideModal && examStarted) guideModal.classList.remove("open");
+    });
+    document.getElementById("cancelConfirmBtn").addEventListener("click", () => confirmModal.classList.remove("open"));
+    confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) confirmModal.classList.remove("open"); });
+    document.getElementById("okConfirmBtn").addEventListener("click", () => {
+      confirmModal.classList.remove("open");
+      finishExam();
+    });
+
+    // Numeric parser supporting Turkish comma, dot, minus sign, fractions
+    function parseNum(raw) {
+      if (raw == null) return NaN;
+      let s = String(raw).trim()
+        .replace(/−/g, "-")
+        .replace(/,/g, ".")
+        .replace(/\s+/g, "");
+      if (!s) return NaN;
+      if (s.includes("/")) {
+        const parts = s.split("/");
+        if (parts.length !== 2) return NaN;
+        const n = Number(parts[0]);
+        const d = Number(parts[1]);
+        if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0) return NaN;
+        return n / d;
+      }
+      const v = Number(s);
+      return Number.isFinite(v) ? v : NaN;
+    }
+
+    function numEq(raw, expected) {
+      const v = parseNum(raw);
+      if (!Number.isFinite(v)) return false;
+      return Math.abs(v - Number(expected)) < 1e-6;
+    }
+
+    function roundPts(val) {
+      return Math.round(val * 100) / 100;
+    }
+
+    function formatPts(val) {
+      const r = roundPts(val);
+      return String(r).replace(".", ",");
+    }
+
+    // Count answered sub-fields
+    function collectPartFieldIds(p, out) {
+      if (p.type === "mcq" || p.type === "select" || p.type === "number") out.push(p.id);
+      else if (p.type === "combo") {
+        collectPartFieldIds(p.primary, out);
+        collectPartFieldIds(p.secondary, out);
+      }
+      else if (p.type === "multi_select" || p.type === "multi_number" || p.type === "match") {
+        p.fields.forEach((f) => out.push(f.id));
+      }
+    }
+
+    function getAllFieldIds() {
+      const ids = [];
+      EXAM.questions.forEach((q) => {
+        q.parts.forEach((p) => collectPartFieldIds(p, ids));
+      });
+      return ids;
+    }
+
+    function isPartAnswered(p) {
+      if (p.type === "mcq" || p.type === "select" || p.type === "number") {
+        return String(answers[p.id] || "").trim() !== "";
+      }
+      if (p.type === "combo") {
+        return isPartAnswered(p.primary) && isPartAnswered(p.secondary);
+      }
+      if (p.type === "multi_select" || p.type === "multi_number" || p.type === "match") {
+        return p.fields.every((f) => String(answers[f.id] || "").trim() !== "");
+      }
+      return false;
+    }
+
+    function isViewAnswered(v) {
+      return v.parts.every(isPartAnswered);
+    }
+
+    function evaluatePart(p) {
+      if (p.type === "mcq" || p.type === "select") {
+        const val = String(answers[p.id] || "").trim();
+        const blank = val === "";
+        const ok = val === String(p.answer);
+        return { earned: ok ? p.points : 0, max: p.points, ok, partial: false, blank };
+      }
+      if (p.type === "number") {
+        const val = String(answers[p.id] || "").trim();
+        const blank = val === "";
+        const ok = numEq(answers[p.id], p.answer);
+        return { earned: ok ? p.points : 0, max: p.points, ok, partial: false, blank };
+      }
+      if (p.type === "multi_select" || p.type === "match") {
+        const blank = p.fields.every((f) => String(answers[f.id] || "").trim() === "");
+        if (p.allOrNothing) {
+          const ok = p.fields.every((f) => String(answers[f.id] || "").trim() === String(f.answer));
+          return { earned: ok ? p.points : 0, max: p.points, ok, partial: false, blank };
+        }
+        let earned = 0;
+        p.fields.forEach((f) => {
+          if (String(answers[f.id] || "").trim() === String(f.answer)) earned += f.points;
+        });
+        earned = roundPts(earned);
+        return { earned, max: p.points, ok: Math.abs(earned - p.points) < 1e-6, partial: earned > 0 && earned < p.points, blank };
+      }
+      if (p.type === "multi_number") {
+        const blank = p.fields.every((f) => String(answers[f.id] || "").trim() === "");
+        if (p.allOrNothing) {
+          const ok = p.fields.every((f) => numEq(answers[f.id], f.answer));
+          return { earned: ok ? p.points : 0, max: p.points, ok, partial: false, blank };
+        }
+        let earned = 0;
+        p.fields.forEach((f) => {
+          if (numEq(answers[f.id], f.answer)) earned += f.points;
+        });
+        earned = roundPts(earned);
+        return { earned, max: p.points, ok: Math.abs(earned - p.points) < 1e-6, partial: earned > 0 && earned < p.points, blank };
+      }
+      if (p.type === "combo") {
+        const r1 = evaluatePart(p.primary);
+        const r2 = evaluatePart(p.secondary);
+        const earned = roundPts(r1.earned + r2.earned);
+        const blank = r1.blank && r2.blank;
+        const ok = Math.abs(earned - p.points) < 1e-6;
+        const partial = earned > 0 && earned < p.points;
+        return { earned, max: p.points, ok, partial, blank };
+      }
+      return { earned: 0, max: p.points, ok: false, partial: false, blank: true };
+    }
+
+    function evaluateExam() {
+      let total = 0;
+      const byQuestion = [];
+      const byPart = {};
+      EXAM.questions.forEach((q) => {
+        let qEarned = 0;
+        q.parts.forEach((p) => {
+          const res = evaluatePart(p);
+          byPart[p.id] = res;
+          qEarned += res.earned;
+        });
+        qEarned = roundPts(qEarned);
+        total += qEarned;
+        byQuestion.push({ num: q.num, earned: qEarned, max: q.points });
+      });
+      total = roundPts(total);
+      return { total, max: EXAM.maxScore, byQuestion, byPart };
+    }
+
+    function updateProgress() {
+      if (!navPills || !progressFill || !progressLabel) return;
+      const allIds = getAllFieldIds();
+      const filled = allIds.filter((id) => String(answers[id] || "").trim() !== "").length;
+      const pct = allIds.length ? Math.round((filled / allIds.length) * 100) : 0;
+      progressFill.style.width = pct + "%";
+      progressLabel.textContent = filled + " / " + allIds.length + " alan";
+
+      navPills.innerHTML = "";
+      views.forEach((v, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-pill";
+        if (idx === currentIdx) btn.classList.add("active");
+        if (locked && gradeReport) {
+          let e = 0, m = 0;
+          v.parts.forEach((p) => {
+            const r = gradeReport.byPart[p.id];
+            e += r.earned;
+            m += r.max;
+          });
+          e = roundPts(e);
+          if (Math.abs(e - m) < 1e-6) btn.classList.add("graded-ok");
+          else if (e > 0) btn.classList.add("graded-part");
+          else btn.classList.add("graded-zero");
+          btn.textContent = v.label + " · " + formatPts(e) + "/" + formatPts(m);
+        } else {
+          if (isViewAnswered(v)) btn.classList.add("answered");
+          btn.textContent = (isViewAnswered(v) ? "✓ " : "") + v.label;
+        }
+        btn.addEventListener("click", () => {
+          currentIdx = idx;
+          renderStage();
+        });
+        navPills.appendChild(btn);
+      });
+    }
+
+    function renderPartControl(p) {
+      const wrap = document.createElement("div");
+
+      if (p.type === "mcq") {
+        if (p.tableHeaders && p.tableHeaders.length === 2) {
+          const thRow = document.createElement("div");
+          thRow.className = "mcq-table-head";
+          thRow.innerHTML = '<span></span><span>' + p.tableHeaders[0] + '</span><span>' + p.tableHeaders[1] + '</span>';
+          wrap.appendChild(thRow);
+        }
+        const list = document.createElement("div");
+        list.className = p.twoColGrid ? "mcq-grid-2col" : (p.inlineGrid ? "mcq-grid-inline" : "mcq-list");
+        p.options.forEach((opt) => {
+          const lbl = document.createElement("label");
+          lbl.className = "mcq-opt";
+          const isSel = String(answers[p.id] || "") === String(opt.key);
+          if (isSel) lbl.classList.add("selected");
+          if (locked) {
+            lbl.classList.add("disabled");
+            if (String(opt.key) === String(p.answer)) lbl.classList.add("opt-correct");
+            else if (isSel) lbl.classList.add("opt-wrong");
+          }
+          const inp = document.createElement("input");
+          inp.type = "radio";
+          inp.name = "rad_" + p.id;
+          inp.value = opt.key;
+          inp.checked = isSel;
+          inp.disabled = locked;
+          inp.addEventListener("change", () => {
+            if (locked) return;
+            answers[p.id] = opt.key;
+            renderStage();
+          });
+          const keyBadge = document.createElement("span");
+          keyBadge.className = "opt-key";
+          keyBadge.textContent = opt.key;
+          const txt = document.createElement("span");
+          if (opt.cols && opt.cols.length === 2) {
+            txt.className = "mcq-table-cols";
+            txt.innerHTML = '<span>' + opt.cols[0] + '</span><span>' + opt.cols[1] + '</span>';
+          } else {
+            txt.innerHTML = opt.html;
+          }
+          lbl.append(inp, keyBadge, txt);
+          list.appendChild(lbl);
+        });
+        wrap.appendChild(list);
+      } else if (p.type === "select") {
+        const row = document.createElement("div");
+        row.className = "inline-sentence";
+        if (p.prefixHtml) {
+          const sp = document.createElement("span");
+          sp.innerHTML = p.prefixHtml;
+          row.appendChild(sp);
+        }
+        const sel = document.createElement("select");
+        sel.className = "select-input";
+        sel.disabled = locked;
+        sel.setAttribute("aria-label", p.ariaLabel || p.shortLabel);
+        const def = document.createElement("option");
+        def.value = "";
+        def.textContent = "Seçiniz...";
+        sel.appendChild(def);
+        p.options.forEach((o) => {
+          const op = document.createElement("option");
+          op.value = o.value;
+          op.textContent = o.label;
+          if (String(answers[p.id] || "") === String(o.value)) op.selected = true;
+          sel.appendChild(op);
+        });
+        sel.addEventListener("change", () => {
+          if (locked) return;
+          answers[p.id] = sel.value;
+          updateProgress();
+        });
+        row.appendChild(sel);
+        if (p.suffixHtml) {
+          const sp2 = document.createElement("span");
+          sp2.innerHTML = p.suffixHtml;
+          row.appendChild(sp2);
+        }
+        wrap.appendChild(row);
+      } else if (p.type === "number") {
+        const row = document.createElement("div");
+        row.className = "inline-sentence";
+        if (p.prefixHtml) {
+          const sp = document.createElement("span");
+          sp.innerHTML = p.prefixHtml;
+          row.appendChild(sp);
+        }
+        const nw = document.createElement("span");
+        nw.className = "num-wrap";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "num-input";
+        inp.id = "in_" + p.id;
+        inp.placeholder = p.placeholder || "?";
+        inp.value = answers[p.id] || "";
+        inp.disabled = locked;
+        inp.setAttribute("aria-label", p.ariaLabel || p.shortLabel);
+        inp.addEventListener("input", () => {
+          if (locked) return;
+          answers[p.id] = inp.value;
+          updateProgress();
+        });
+        nw.appendChild(inp);
+        row.appendChild(nw);
+        if (p.suffixHtml) {
+          const sp2 = document.createElement("span");
+          sp2.innerHTML = p.suffixHtml;
+          row.appendChild(sp2);
+        }
+        wrap.appendChild(row);
+      } else if (p.type === "multi_select") {
+        if (p.templateMode === "inline") {
+          const row = document.createElement("div");
+          row.className = "inline-sentence";
+          p.segments.forEach((seg) => {
+            if (seg.text != null) {
+              const sp = document.createElement("span");
+              sp.innerHTML = seg.text;
+              row.appendChild(sp);
+            } else if (seg.fieldId) {
+              const f = p.fields.find((x) => x.id === seg.fieldId);
+              const sel = document.createElement("select");
+              sel.className = "select-input";
+              sel.disabled = locked;
+              sel.setAttribute("aria-label", f.label || f.id);
+              const def = document.createElement("option");
+              def.value = "";
+              def.textContent = "Seçiniz...";
+              sel.appendChild(def);
+              f.options.forEach((o) => {
+                const op = document.createElement("option");
+                op.value = o.value;
+                op.textContent = o.label;
+                if (String(answers[f.id] || "") === String(o.value)) op.selected = true;
+                sel.appendChild(op);
+              });
+              sel.addEventListener("change", () => {
+                if (locked) return;
+                answers[f.id] = sel.value;
+                updateProgress();
+              });
+              row.appendChild(sel);
+            }
+          });
+          wrap.appendChild(row);
+        } else {
+          const stack = document.createElement("div");
+          stack.className = "parts-stack";
+          stack.style.gap = "8px";
+          p.fields.forEach((f) => {
+            const row = document.createElement("div");
+            row.className = "match-row";
+            const lbl = document.createElement("span");
+            lbl.className = "match-label";
+            lbl.innerHTML = f.label;
+            const sel = document.createElement("select");
+            sel.className = "select-input";
+            sel.disabled = locked;
+            sel.setAttribute("aria-label", f.ariaLabel || f.id);
+            const def = document.createElement("option");
+            def.value = "";
+            def.textContent = "Seçiniz...";
+            sel.appendChild(def);
+            f.options.forEach((o) => {
+              const op = document.createElement("option");
+              op.value = o.value;
+              op.textContent = o.label;
+              if (String(answers[f.id] || "") === String(o.value)) op.selected = true;
+              sel.appendChild(op);
+            });
+            sel.addEventListener("change", () => {
+              if (locked) return;
+              answers[f.id] = sel.value;
+              updateProgress();
+            });
+            row.append(lbl, sel);
+            stack.appendChild(row);
+          });
+          wrap.appendChild(stack);
+        }
+      } else if (p.type === "match") {
+        if (p.legend && p.legend.length) {
+          const leg = document.createElement("div");
+          leg.className = "legend-box";
+          p.legend.forEach((item) => {
+            const chip = document.createElement("span");
+            chip.className = "legend-chip";
+            chip.innerHTML = item;
+            leg.appendChild(chip);
+          });
+          wrap.appendChild(leg);
+        }
+        const stack = document.createElement("div");
+        stack.className = "parts-stack";
+        stack.style.gap = "8px";
+        stack.style.marginTop = "8px";
+        p.fields.forEach((f) => {
+          const row = document.createElement("div");
+          row.className = "match-row";
+          const lbl = document.createElement("span");
+          lbl.className = "match-label";
+          lbl.innerHTML = f.label;
+          const sel = document.createElement("select");
+          sel.className = "select-input";
+          sel.disabled = locked;
+          sel.setAttribute("aria-label", f.ariaLabel || f.id);
+          const def = document.createElement("option");
+          def.value = "";
+          def.textContent = "Harf seçiniz...";
+          sel.appendChild(def);
+          f.options.forEach((o) => {
+            const op = document.createElement("option");
+            op.value = o.value;
+            op.textContent = o.label;
+            if (String(answers[f.id] || "") === String(o.value)) op.selected = true;
+            sel.appendChild(op);
+          });
+          sel.addEventListener("change", () => {
+            if (locked) return;
+            answers[f.id] = sel.value;
+            updateProgress();
+          });
+          row.append(lbl, sel);
+          stack.appendChild(row);
+        });
+        wrap.appendChild(stack);
+      } else if (p.type === "multi_number") {
+        const stack = document.createElement("div");
+        stack.className = "parts-stack";
+        stack.style.gap = "10px";
+        if (p.rows) {
+          p.rows.forEach((r) => {
+            const row = document.createElement("div");
+            row.className = "inline-sentence";
+            r.segments.forEach((seg) => {
+              if (seg.text != null) {
+                const sp = document.createElement("span");
+                sp.innerHTML = seg.text;
+                row.appendChild(sp);
+              } else if (seg.fieldId) {
+                const f = p.fields.find((x) => x.id === seg.fieldId);
+                const nw = document.createElement("span");
+                nw.className = "num-wrap";
+                const inp = document.createElement("input");
+                inp.type = "text";
+                inp.className = "num-input";
+                inp.id = "in_" + f.id;
+                inp.placeholder = f.placeholder || "?";
+                inp.value = answers[f.id] || "";
+                inp.disabled = locked;
+                inp.setAttribute("aria-label", f.ariaLabel || f.id);
+                inp.addEventListener("input", () => {
+                  if (locked) return;
+                  answers[f.id] = inp.value;
+                  updateProgress();
+                });
+                nw.appendChild(inp);
+                row.appendChild(nw);
+              }
+            });
+            stack.appendChild(row);
+          });
+        }
+        wrap.appendChild(stack);
+      } else if (p.type === "combo") {
+        const stack = document.createElement("div");
+        stack.className = "parts-stack";
+        stack.style.gap = "12px";
+        stack.appendChild(renderPartControl(p.primary));
+        if (p.secondaryLabel) {
+          const subLbl = document.createElement("div");
+          subLbl.style.cssText = "font-size:0.9rem;font-weight:800;color:var(--primary-text);margin-top:2px;";
+          subLbl.innerHTML = p.secondaryLabel;
+          stack.appendChild(subLbl);
+        }
+        stack.appendChild(renderPartControl(p.secondary));
+        wrap.appendChild(stack);
+      }
+
+      return wrap;
+    }
+
+    function renderStage() {
+      const v = views[currentIdx];
+      const q = v.q;
+      stageCard.innerHTML = "";
+
+      const useSplit = IS_SLIDE || Boolean(q.classicSplit);
+      const container = document.createElement("div");
+      if (useSplit) container.className = "split-layout";
+
+      // Context Panel
+      const ctx = document.createElement("div");
+      ctx.className = "context-panel";
+      ctx.innerHTML =
+        '<div class="q-head">' +
+          '<span class="q-title">Soru ' + q.num + '</span>' +
+          '<span class="q-pts-badge">' + q.points + ' Puan</span>' +
+        '</div>' +
+        '<div class="q-stem">' + q.stemHtml + '</div>' +
+        (q.visualHtml ? q.visualHtml : "");
+
+      // Parts Panel
+      const partsCol = document.createElement("div");
+      partsCol.className = "parts-stack";
+
+      v.parts.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "part-card";
+        if (locked && gradeReport) {
+          const gr = gradeReport.byPart[p.id];
+          if (gr.ok) card.classList.add("is-correct");
+          else if (gr.partial) card.classList.add("is-partial");
+          else card.classList.add("is-wrong");
+        }
+
+        const head = document.createElement("div");
+        head.className = "part-header";
+        const pr = document.createElement("div");
+        pr.className = "part-prompt";
+        pr.innerHTML = p.promptHtml.replace(/^([a-zçğıöşüA-ZÇĞİÖŞÜ0-9\-]+(?:\)|(?:\s+(?:Gerekçe|Sayısal Giriş)):))\s*/, '<span class="part-tag">$1</span>');
+        const pts = document.createElement("span");
+        pts.className = "part-pts";
+        if (locked && gradeReport) {
+          const gr = gradeReport.byPart[p.id];
+          pts.textContent = formatPts(gr.earned) + " / " + formatPts(gr.max) + " puan";
+        } else {
+          pts.textContent = formatPts(p.points) + " puan";
+        }
+        head.append(pr, pts);
+        card.appendChild(head);
+
+        card.appendChild(renderPartControl(p));
+
+        if (locked && gradeReport) {
+          const gr = gradeReport.byPart[p.id];
+          const fb = document.createElement("div");
+          fb.className = "part-feedback " + (gr.ok ? "ok" : (gr.partial ? "part" : "err"));
+          fb.innerHTML = (gr.ok ? "✓ Doğru · " : (gr.partial ? "◐ Kısmen Doğru · " : "✕ Yanlış / Boş · ")) +
+            "<strong>Beklenen yanıt:</strong> " + p.answerDisplay;
+          card.appendChild(fb);
+        }
+
+        partsCol.appendChild(card);
+      });
+
+      // Show solution after lock
+      if (locked && q.solutionHtml) {
+        const sol = document.createElement("div");
+        sol.className = "solution-box";
+        sol.innerHTML = "<h4>Soru " + q.num + " · Adım Adım Çözüm</h4>" + q.solutionHtml;
+        partsCol.appendChild(sol);
+      }
+
+      if (useSplit) {
+        container.append(ctx, partsCol);
+        stageCard.appendChild(container);
+      } else {
+        stageCard.append(ctx, partsCol);
+      }
+
+      // Footer Navigation
+      const footer = document.createElement("div");
+      footer.className = "stage-footer";
+
+      const info = document.createElement("span");
+      info.className = "step-info";
+      info.textContent = (IS_SLIDE && v.pi >= 0)
+        ? ("Soru " + q.num + " · Adım " + (currentIdx + 1) + " / " + views.length)
+        : ("Soru " + q.num + " / " + EXAM.questions.length);
+
+      const actions = document.createElement("div");
+      actions.className = "footer-actions";
+
+      const scrollAfterNav = () => {
+        if (locked) {
+          stageCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      };
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "btn";
+      prevBtn.textContent = "← Önceki";
+      prevBtn.disabled = currentIdx === 0;
+      prevBtn.addEventListener("click", () => {
+        if (currentIdx > 0) { currentIdx--; renderStage(); scrollAfterNav(); }
+      });
+      actions.appendChild(prevBtn);
+
+      if (currentIdx < views.length - 1) {
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "btn btn-primary";
+        nextBtn.textContent = "Sonraki →";
+        nextBtn.addEventListener("click", () => {
+          currentIdx++;
+          renderStage();
+          scrollAfterNav();
+        });
+        actions.appendChild(nextBtn);
+      } else if (locked) {
+        const topBtn = document.createElement("button");
+        topBtn.type = "button";
+        topBtn.className = "btn btn-primary";
+        topBtn.textContent = "Sonuç Özetine Dön ↑";
+        topBtn.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        actions.appendChild(topBtn);
+      }
+
+      if (!locked) {
+        const finishBtn = document.createElement("button");
+        finishBtn.type = "button";
+        finishBtn.className = "btn btn-finish";
+        finishBtn.textContent = "Sınavı Bitir ve Gönder";
+        finishBtn.addEventListener("click", openConfirm);
+        actions.appendChild(finishBtn);
+      }
+
+      footer.append(info, actions);
+      stageCard.appendChild(footer);
+
+      if (locked) {
+        resultArea.querySelectorAll(".rb-card").forEach((c) => {
+          c.classList.toggle("active-review", Number(c.dataset.qidx) === v.qi);
+        });
+      }
+
+      updateProgress();
+    }
+
+    function openConfirm() {
+      const allIds = getAllFieldIds();
+      const emptyCount = allIds.filter((id) => String(answers[id] || "").trim() === "").length;
+      confirmMsg.textContent = emptyCount > 0
+        ? "Henüz yanıtlanmamış " + emptyCount + " alan var. Yine de sınavı bitirmek istiyor musunuz?"
+        : "Tüm alanları yanıtladınız. Sınavı bitirip sonucunuzu görmek istiyor musunuz?";
+      confirmModal.classList.add("open");
+    }
+
+    function finishExam() {
+      if (locked) return;
+      locked = true;
+      currentIdx = 0;
+      gradeReport = evaluateExam();
+
+      if (typeof window.sendScoreToLMS === "function") {
+        window.sendScoreToLMS(gradeReport.total, gradeReport.byQuestion);
+      }
+
+      stageCard.hidden = true;
+      renderResultBanner();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderResultBanner() {
+      resultArea.hidden = false;
+      const pct = Math.round((gradeReport.total / gradeReport.max) * 100);
+
+      let cntOk = 0, cntPart = 0, cntWrong = 0, cntBlank = 0;
+      const weakLabels = [];
+      EXAM.questions.forEach((q) => {
+        q.parts.forEach((p) => {
+          const r = gradeReport.byPart[p.id];
+          if (r.ok) cntOk++;
+          else if (r.partial) { cntPart++; weakLabels.push("Soru " + q.num + " (" + p.shortLabel + ")"); }
+          else if (r.blank) { cntBlank++; weakLabels.push("Soru " + q.num + " (" + p.shortLabel + ")"); }
+          else { cntWrong++; weakLabels.push("Soru " + q.num + " (" + p.shortLabel + ")"); }
+        });
+      });
+
+      let summaryMsg = "";
+      if (pct === 100) {
+        summaryMsg = "<strong>Özet Değerlendirme:</strong> Tüm maddeleri eksiksiz ve doğru yanıtladınız. İsterseniz <strong>Yanıtları Göster</strong> butonundan adım adım çözümleri inceleyebilirsiniz.";
+      } else if (pct >= 75) {
+        summaryMsg = "<strong>Özet Değerlendirme:</strong> Genel başarı düzeyiniz yüksek (%" + pct + "). Eksik veya hatalı kalan <strong>" + weakLabels.slice(0, 4).join(", ") + (weakLabels.length > 4 ? "…" : "") + "</strong> maddelerinin çözümlerini gözden geçirmeniz önerilir.";
+      } else if (pct >= 45) {
+        summaryMsg = "<strong>Özet Değerlendirme:</strong> Orta düzeyde performans gösterdiniz (%" + pct + "). Özellikle <strong>" + weakLabels.slice(0, 5).join(", ") + (weakLabels.length > 5 ? "…" : "") + "</strong> adımlarında <strong>Yanıtları Göster</strong> ile çözümleri incelemeniz faydalı olacaktır.";
+      } else {
+        summaryMsg = "<strong>Özet Değerlendirme:</strong> Bu basamakta " + cntOk + " doğru, " + cntPart + " kısmen doğru, " + cntWrong + " yanlış ve " + cntBlank + " boş maddeniz bulunmaktadır. <strong>Yanıtları Göster</strong> butonuna tıklayarak 1. sorudan itibaren tüm adım adım çözümleri inceleyebilirsiniz.";
+      }
+
+      const cards = gradeReport.byQuestion.map((bq, idx) => {
+        const q = EXAM.questions[idx];
+        const cls = Math.abs(bq.earned - bq.max) < 1e-6 ? "ok" : (bq.earned > 0 ? "part" : "zero");
+        const chips = q.parts.map((p) => {
+          const r = gradeReport.byPart[p.id];
+          const cCls = r.ok ? "ok" : (r.partial ? "part" : (r.blank ? "" : "err"));
+          const sym = r.ok ? "✓" : (r.partial ? "◐" : (r.blank ? "○" : "✕"));
+          return '<span class="p-chip ' + cCls + '">' + p.shortLabel + ' ' + sym + '</span>';
+        }).join("");
+        return '<div class="rb-card" data-qidx="' + idx + '">' +
+          '<div class="rb-label">Soru ' + bq.num + '</div>' +
+          '<div class="rb-pts ' + cls + '">' + formatPts(bq.earned) + ' / ' + formatPts(bq.max) + '</div>' +
+          '<div class="part-chips">' + chips + '</div>' +
+        '</div>';
+      }).join("");
+
+      resultArea.innerHTML =
+        '<div class="stage-card">' +
+          '<div class="result-banner">' +
+            '<div>' +
+              '<div style="font-size:0.86rem;font-weight:800;opacity:0.9;">DEĞERLENDİRME TAMAMLANDI</div>' +
+              '<div class="result-score-big">' + formatPts(gradeReport.total) + ' / ' + gradeReport.max + ' Puan</div>' +
+              '<div class="result-sub">Başarı oranı: %' + pct + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-banner" id="showAnswersBtn">Yanıtları Göster</button>' +
+          '</div>' +
+          '<div class="stats-grid">' +
+            '<div class="stat-tile st-ok"><div class="st-num">' + cntOk + '</div><div class="st-lbl">Doğru</div></div>' +
+            '<div class="stat-tile st-part"><div class="st-num">' + cntPart + '</div><div class="st-lbl">Kısmen Doğru</div></div>' +
+            '<div class="stat-tile st-err"><div class="st-num">' + cntWrong + '</div><div class="st-lbl">Yanlış</div></div>' +
+            '<div class="stat-tile st-blank"><div class="st-num">' + cntBlank + '</div><div class="st-lbl">Boş</div></div>' +
+          '</div>' +
+          '<div class="result-grid">' + cards + '</div>' +
+          '<div class="summary-eval-box">' + summaryMsg + '</div>' +
+        '</div>';
+
+      const showAnswersBtn = document.getElementById("showAnswersBtn");
+      if (showAnswersBtn) {
+        showAnswersBtn.addEventListener("click", () => {
+          currentIdx = 0;
+          stageCard.hidden = false;
+          renderStage();
+          stageCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
+      resultArea.querySelectorAll(".rb-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const qIdx = Number(card.dataset.qidx);
+          const targetIdx = views.findIndex((v) => v.qi === qIdx);
+          if (targetIdx >= 0) {
+            currentIdx = targetIdx;
+            stageCard.hidden = false;
+            renderStage();
+            stageCard.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+    }
+
+    renderStage();
+  })();
+  </script>
+</body>
+</html>
