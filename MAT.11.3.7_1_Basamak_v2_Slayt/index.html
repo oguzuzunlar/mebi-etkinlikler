@@ -67,7 +67,7 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     [hidden] { display: none !important; }
-    html { overflow-x: hidden; -webkit-text-size-adjust: 100%; }
+    html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
     button, select, input { font-family: inherit; touch-action: manipulation; }
 
     body {
@@ -78,7 +78,7 @@
       min-height: 100dvh;
       line-height: 1.55;
       padding: 16px 16px calc(30px + env(safe-area-inset-bottom, 0px));
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       transition: color 0.22s ease;
     }
@@ -245,6 +245,10 @@
     .split-layout .context-panel {
       position: sticky;
       top: 14px;
+      max-height: calc(100vh - 28px);
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      scrollbar-width: thin;
     }
 
     .q-head {
@@ -855,7 +859,7 @@
       .header-right { justify-content: center; }
       .split-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
       .split-layout > * { min-width: 0; }
-      .split-layout .context-panel { position: static; }
+      .split-layout .context-panel { position: static; max-height: none; overflow-y: visible; }
       .split-layout .dir-side { display: none; }
       .split-layout .dir-below { display: inline; }
     }
