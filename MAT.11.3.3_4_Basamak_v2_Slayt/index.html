@@ -67,7 +67,7 @@
     }
 
     html {
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-text-size-adjust: 100%;
     }
 
@@ -88,7 +88,7 @@
       min-height: 100dvh;
       line-height: 1.52;
       padding: 14px 16px calc(24px + env(safe-area-inset-bottom, 0px));
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       transition: color 0.25s ease;
     }
@@ -215,6 +215,10 @@
     .context-panel {
       position: sticky;
       top: 14px;
+      max-height: calc(100vh - 28px);
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      scrollbar-width: thin;
     }
 
     .slide-panel {
@@ -866,7 +870,7 @@
         grid-template-columns: 1fr;
       }
       .context-panel {
-        position: static;
+        position: static; max-height: none; overflow-y: visible;
       }
       .slide-panel {
         min-height: 0;

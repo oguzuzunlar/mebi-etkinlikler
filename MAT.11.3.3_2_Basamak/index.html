@@ -67,7 +67,7 @@
     }
 
     html {
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-text-size-adjust: 100%;
     }
 
@@ -88,7 +88,7 @@
       min-height: 100dvh;
       line-height: 1.55;
       padding: 20px 16px calc(32px + env(safe-area-inset-bottom, 0px));
-      overflow-x: hidden;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       transition: color 0.25s ease;
     }
@@ -320,6 +320,10 @@
     .graph-sticky {
       position: sticky;
       top: 18px;
+      max-height: calc(100vh - 36px);
+      max-height: calc(100dvh - 36px);
+      overflow-y: auto;
+      scrollbar-width: thin;
       background: var(--surface-soft);
       border: 1px solid var(--border);
       border-radius: 14px;
@@ -808,7 +812,7 @@
         grid-template-columns: 1fr;
       }
       .graph-sticky {
-        position: static;
+        position: static; max-height: none; overflow-y: visible;
       }
       .graph-card {
         max-width: 440px;
