@@ -1652,7 +1652,8 @@
         [0.5, 1, 2, 4].forEach((ty) => {
           const py = mapY(ty);
           svg1.appendChild(svgEl("line", { x1: ox - 4.5, y1: py, x2: ox + 4.5, y2: py, stroke: axisColor, "stroke-width": "1.5" }));
-          svg1.appendChild(svgEl("text", { x: ox - 11, y: py + 4.5, fill: axisColor, "font-size": "13", "font-weight": "700", "text-anchor": "end" }, fmtTR(ty)));
+          const labelY = ty === 4 ? py - 7 : py + 4.5;
+          svg1.appendChild(svgEl("text", { x: ox - 11, y: labelY, fill: axisColor, "font-size": "13", "font-weight": "700", "text-anchor": "end" }, fmtTR(ty)));
         });
         [{ x: -2, y: 4 }, { x: 1, y: 0.5 }].forEach((pt) => {
           const px = mapX(pt.x), py = mapY(pt.y);

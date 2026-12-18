@@ -519,20 +519,21 @@
 
     .legend-box {
       display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      padding: 9px 12px;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 13px;
       border-radius: 10px;
       background: var(--surface);
-      border: 1px dashed var(--border-strong);
-      font-size: 0.88rem;
-      font-weight: 700;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      font-weight: 600;
     }
     .legend-chip {
-      padding: 3px 9px;
-      border-radius: 8px;
-      background: var(--primary-light);
-      color: var(--primary-text);
+      padding: 2px 2px;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--text);
+      line-height: 1.45;
     }
 
     /* Feedback & Solutions */
@@ -1664,7 +1665,8 @@
       [0.5, 1, 2, 3].forEach((ty) => {
         const py = mapY(ty);
         svg.appendChild(svgEl("line", { x1: ox - 4.5, y1: py, x2: ox + 4.5, y2: py, stroke: axisColor, "stroke-width": "1.5" }));
-        svg.appendChild(svgEl("text", { x: ox - 12, y: py + 4.5, fill: axisColor, "font-size": "13", "font-weight": "700", "text-anchor": "end" }, fmtTR(ty)));
+        const labelY = ty === 2 ? py - 7 : py + 4.5;
+        svg.appendChild(svgEl("text", { x: ox - 12, y: labelY, fill: axisColor, "font-size": "13", "font-weight": "700", "text-anchor": "end" }, fmtTR(ty)));
       });
 
       const pts = [];
