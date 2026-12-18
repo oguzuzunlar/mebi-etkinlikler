@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2. Basamak Değerlendirme (Slayt) · Üstel Fonksiyonlar ve Nitel Özellikleri</title>
+  <link rel="stylesheet" href="mini-keyboard.css" />
+  <style>
+    :root {
+      --bg-page: radial-gradient(circle at 50% 30%, #f0f9ff 0%, #e0f2fe 48%, #bae6fd 82%, #7dd3fc 100%);
+      --bg-solid: #bae6fd;
+      --surface: rgba(255, 255, 255, 0.96);
+      --surface-soft: #f2f9ff;
+      --surface-hover: #e5f3fe;
+      --border: #c3e2f7;
+      --border-strong: #7dd3fc;
+      --text: #0c2233;
+      --text-muted: #2d516c;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-light: #e0f2fe;
+      --primary-text: #075985;
+      --grad-start: #0284c7;
+      --grad-end: #075985;
+      --success: #16a34a;
+      --success-bg: #dcfce7;
+      --danger: #dc2626;
+      --danger-bg: #fee2e2;
+      --warn: #d97706;
+      --warn-bg: #fef3c7;
+      --shadow: 0 12px 32px rgba(7, 89, 133, 0.11);
+      --shadow-sm: 0 4px 14px rgba(7, 89, 133, 0.08);
+      --radius: 16px;
+      --grid-line: #d6eaf8;
+      --axis-color: #1e293b;
+      --curve-a: #0369a1;
+      --curve-b: #d97706;
+    }
+
+    body.dark {
+      --bg-page: radial-gradient(circle at 50% 30%, #0e3250 0%, #092136 48%, #061524 82%, #040d17 100%);
+      --bg-solid: #061524;
+      --surface: rgba(15, 31, 46, 0.95);
+      --surface-soft: #152b40;
+      --surface-hover: #1b3854;
+      --border: #234666;
+      --border-strong: #32608a;
+      --text: #f0f9ff;
+      --text-muted: #9bc3df;
+      --primary: #38bdf8;
+      --primary-hover: #7dd3fc;
+      --primary-light: #0f2e47;
+      --primary-text: #7dd3fc;
+      --success: #22c55e;
+      --success-bg: #143624;
+      --danger: #f87171;
+      --danger-bg: #3b1719;
+      --warn: #fbbf24;
+      --warn-bg: #3d2807;
+      --shadow: 0 12px 34px rgba(0, 0, 0, 0.48);
+      --shadow-sm: 0 4px 14px rgba(0, 0, 0, 0.34);
+      --grid-line: #1c3a54;
+      --axis-color: #cbd5e1;
+      --curve-a: #38bdf8;
+      --curve-b: #fbbf24;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+    html { overflow-x: clip; -webkit-text-size-adjust: 100%; }
+    button, select, input { font-family: inherit; touch-action: manipulation; }
+
+    body {
+      font-family: Arial, "Helvetica Neue", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-solid);
+      color: var(--text);
+      min-height: 100vh;
+      min-height: 100dvh;
+      line-height: 1.55;
+      padding: 16px 16px calc(30px + env(safe-area-inset-bottom, 0px));
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+      transition: color 0.22s ease;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: var(--bg-page);
+      pointer-events: none;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Header */
+    .header-card {
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 13px 20px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-left { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-weight: 800;
+      font-size: 0.78rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    .level-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); }
+
+    .header-center { text-align: center; }
+    .header-center h1 { font-size: 1.24rem; font-weight: 800; color: var(--text); letter-spacing: -0.01em; }
+    .header-center p { font-size: 0.86rem; color: var(--primary-text); margin-top: 2px; font-weight: 700; }
+
+    .header-right { display: flex; justify-content: flex-end; align-items: center; gap: 8px; }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .icon-btn:hover { border-color: var(--primary); background: var(--surface-hover); }
+
+    /* Progress & Step Bar */
+    .nav-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nav-pills { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .nav-pill {
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-pill:hover { border-color: var(--primary); }
+    .nav-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    body.dark .nav-pill.active { color: #082f49; }
+    .nav-pill.answered { border-color: var(--primary); background: var(--primary-light); color: var(--primary-text); }
+    .nav-pill.answered.active { background: var(--primary); color: #fff; }
+    body.dark .nav-pill.answered.active { color: #082f49; }
+    .nav-pill.graded-ok { border-color: var(--success); background: var(--success-bg); color: var(--success); }
+    .nav-pill.graded-part { border-color: var(--warn); background: var(--warn-bg); color: var(--warn); }
+    .nav-pill.graded-zero { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); }
+
+    .progress-wrap { display: flex; align-items: center; gap: 10px; min-width: 180px; }
+    .progress-track {
+      flex: 1;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-hover);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .progress-label { font-size: 0.8rem; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+
+    /* Main Stage Card */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Split Layout (Slide mode & visual Classic questions) */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(320px, 1.02fr) minmax(360px, 1.18fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .context-panel {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .split-layout .context-panel {
+      position: sticky;
+      top: 14px;
+      max-height: calc(100vh - 28px);
+      max-height: calc(100dvh - 28px);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+
+    .q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .q-title { font-size: 1.06rem; font-weight: 800; color: var(--primary-text); }
+    .q-pts-badge {
+      background: var(--primary-light);
+      color: var(--primary-text);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .q-stem { font-size: 0.96rem; color: var(--text); display: flex; flex-direction: column; gap: 8px; }
+    .q-stem strong { color: var(--text); }
+    .math-nowrap { white-space: nowrap; }
+
+    .figure-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .figure-box svg { max-width: 100%; height: auto; display: block; }
+    .figure-caption { font-size: 0.8rem; font-weight: 700; color: var(--text-muted); text-align: center; }
+    .dual-graph-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: center;
+    }
+    .dual-graph-grid svg { width: 100%; height: auto; }
+    .dual-graph-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .dual-graph-legend .lg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .dual-graph-legend .lg-line { display: inline-block; width: 26px; height: 0; border-top: 3px solid var(--curve-a); }
+    .dual-graph-legend .lg-line.dashed { border-top: 2.8px dashed var(--curve-b); }
+
+    /* Data Tables */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      font-size: 0.89rem;
+      background: var(--surface);
+    }
+    .data-table th {
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-weight: 800;
+      padding: 8px 10px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-strong);
+      border-right: 1px solid var(--border);
+    }
+    .data-table td {
+      padding: 8px 10px;
+      text-align: center;
+      font-weight: 700;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+    .data-table th:last-child, .data-table td:last-child { border-right: none; }
+    .data-table tr:last-child td { border-bottom: none; }
+
+    /* Sub-part / Item Cards */
+    .parts-stack { display: flex; flex-direction: column; gap: 14px; }
+    .part-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: border-color 0.16s ease;
+    }
+    .part-card.is-correct { border-color: var(--success); background: var(--success-bg); }
+    .part-card.is-partial { border-color: var(--warn); background: var(--warn-bg); }
+    .part-card.is-wrong { border-color: var(--danger); background: var(--danger-bg); }
+
+    .part-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .part-prompt { font-size: 0.96rem; font-weight: 700; color: var(--text); line-height: 1.55; }
+    .part-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      padding: 2px 9px;
+      margin-right: 8px;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.86rem;
+      font-weight: 900;
+      letter-spacing: 0.01em;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+      vertical-align: baseline;
+    }
+    body.dark .part-tag { color: #082f49; }
+
+    /* Responsive direction word: desktop split -> Yandaki, mobile / single-col -> Aşağıdaki */
+    .dir-side { display: none; }
+    .dir-below { display: inline; }
+    .split-layout .dir-side { display: inline; }
+    .split-layout .dir-below { display: none; }
+    .part-pts {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      color: var(--primary-text);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Inputs & Selects */
+    .inline-sentence {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.8;
+    }
+    .select-input {
+      min-height: 42px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      max-width: 100%;
+    }
+    .select-input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .select-input:disabled { opacity: 0.85; cursor: default; }
+
+    .num-wrap { display: inline-flex; align-items: center; }
+    .num-input {
+      width: 68px;
+      min-height: 40px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 800;
+      text-align: center;
+    }
+    .num-input:focus { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .num-input:disabled { opacity: 0.88; cursor: default; }
+
+    /* Radio Options */
+    .mcq-list { display: flex; flex-direction: column; gap: 8px; }
+    .mcq-grid-inline { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; }
+    .mcq-grid-2col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .mcq-table-head {
+      display: grid;
+      grid-template-columns: 56px 1fr 1fr;
+      gap: 10px;
+      padding: 8px 13px;
+      border-radius: 10px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-align: center;
+      border: 1px solid var(--border-strong);
+      margin-bottom: 6px;
+    }
+    .mcq-table-cols {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      text-align: center;
+      align-items: center;
+    }
+    @media (max-width: 540px) {
+      .mcq-grid-2col { grid-template-columns: 1fr; }
+    }
+    .mcq-opt {
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 13px;
+      border-radius: 11px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      cursor: pointer;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      transition: all 0.14s ease;
+    }
+    .mcq-opt:hover:not(.disabled) { border-color: var(--primary); background: var(--surface-hover); }
+    .mcq-opt.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary-text); font-weight: 700; }
+    .mcq-opt.opt-correct { border-color: var(--success); background: var(--success-bg); color: var(--success); font-weight: 800; }
+    .mcq-opt.opt-wrong { border-color: var(--danger); background: var(--danger-bg); color: var(--danger); font-weight: 800; }
+    .mcq-opt input { accent-color: var(--primary); width: 17px; height: 17px; flex-shrink: 0; }
+    .opt-key {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      font-weight: 800;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
+    /* Match & Matrix Rows */
+    .match-grid { display: grid; grid-template-columns: 1fr auto; gap: 10px 14px; align-items: center; }
+    .match-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .match-label { font-weight: 700; font-size: 0.94rem; }
+
+    .legend-box {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .legend-chip {
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+    }
+
+    /* Feedback & Solutions */
+    .part-feedback {
+      font-size: 0.85rem;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 9px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .part-feedback.ok { color: var(--success); border-color: var(--success); }
+    .part-feedback.part { color: var(--warn); border-color: var(--warn); }
+    .part-feedback.err { color: var(--danger); border-color: var(--danger); }
+
+    .solution-box {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+      line-height: 1.56;
+    }
+    .solution-box h4 { color: var(--primary-text); font-size: 0.95rem; font-weight: 800; }
+
+    /* Footer Buttons */
+    .stage-footer {
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .step-info { font-size: 0.84rem; font-weight: 800; color: var(--text-muted); }
+    .footer-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      min-height: 44px;
+      padding: 9px 16px;
+      border-radius: 11px;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-hover); color: var(--text); }
+    .btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #ffffff; border-color: var(--primary); }
+    body.dark .btn-primary { color: #082f49; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); color: #ffffff; }
+    body.dark .btn-primary:hover:not(:disabled) { color: #082f49; }
+    .btn-finish { background: var(--grad-end); color: #ffffff; border-color: var(--grad-end); }
+    .btn-finish:hover:not(:disabled) { background: var(--grad-end); border-color: var(--grad-end); color: #ffffff; filter: brightness(1.12); }
+    .btn-banner { background: #ffffff; color: var(--grad-end); border-color: rgba(255, 255, 255, 0.9); }
+    .btn-banner:hover:not(:disabled) { background: #f8fafc; color: var(--grad-end); border-color: #ffffff; filter: brightness(0.97); }
+
+    /* Result Banner */
+    .result-banner {
+      background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+      color: #ffffff;
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .result-score-big { font-size: 2rem; font-weight: 900; line-height: 1.1; }
+    .result-sub { font-size: 0.9rem; opacity: 0.94; margin-top: 4px; font-weight: 600; }
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+    .rb-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .rb-card:hover { border-color: var(--primary); }
+    .rb-card.active-review { border-color: var(--primary); background: var(--primary-light); box-shadow: 0 0 0 2px var(--primary-light); }
+    .rb-label { font-size: 0.82rem; font-weight: 700; color: var(--text-muted); }
+    .rb-pts { font-size: 1.12rem; font-weight: 900; margin-top: 4px; }
+    .rb-pts.ok { color: var(--success); }
+    .rb-pts.part { color: var(--warn); }
+    .rb-pts.zero { color: var(--danger); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .stat-tile {
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+    }
+    .stat-tile .st-num { font-size: 1.45rem; font-weight: 900; line-height: 1.15; }
+    .stat-tile .st-lbl { font-size: 0.78rem; font-weight: 800; margin-top: 3px; }
+    .stat-tile.st-ok { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .stat-tile.st-part { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .stat-tile.st-err { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .stat-tile.st-blank { background: var(--surface-soft); border-color: var(--border-strong); color: var(--text-muted); }
+
+    .part-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .p-chip {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+    }
+    .p-chip.ok { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .p-chip.part { background: var(--warn-bg); border-color: var(--warn); color: var(--warn); }
+    .p-chip.err { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+
+    .summary-eval-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .summary-eval-box strong { color: var(--primary-text); }
+    @media (max-width: 640px) {
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Tone swatch */
+    .tone-cell { display: inline-flex; align-items: center; gap: 5px; margin: 0 4px; white-space: nowrap; }
+    .tone-box {
+      display: inline-block;
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      border: 1px solid rgba(100, 116, 139, 0.55);
+      vertical-align: middle;
+    }
+
+    /* Truck SVG Animation (3. Basamak Soru 1) */
+    @keyframes roadMove {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 36; }
+    }
+    @keyframes truckBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-1.6px); }
+    }
+    @keyframes wheelSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes windDrift {
+      0% { opacity: 0; transform: translateX(8px); }
+      40% { opacity: 0.7; }
+      100% { opacity: 0; transform: translateX(-16px); }
+    }
+    .road-dash { animation: roadMove 0.75s linear infinite; }
+    .truck-body { animation: truckBounce 0.65s ease-in-out infinite; }
+    .truck-wheel { transform-box: fill-box; transform-origin: center; animation: wheelSpin 0.9s linear infinite; }
+    .wind-line { animation: windDrift 1.1s ease-out infinite; }
+    .wind-line.w2 { animation-delay: 0.45s; }
+
+    /* Hazelnut Flow SVG Animation (3. Basamak Soru 2) */
+    @keyframes flowDash {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes stagePulse {
+      0%, 22%, 100% { stroke-width: 1.8; filter: none; }
+      8%, 16% { stroke-width: 3; filter: drop-shadow(0 0 6px rgba(217, 119, 6, 0.42)); }
+    }
+    @keyframes nutBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+    .flow-pipe { stroke-dasharray: 6 6; animation: flowDash 0.9s linear infinite; }
+    .stage-box { animation: stagePulse 6s ease-in-out infinite; }
+    .stage-box.s1 { animation-delay: 0s; }
+    .stage-box.s2 { animation-delay: 1.5s; }
+    .stage-box.s3 { animation-delay: 3.0s; }
+    .stage-box.s4 { animation-delay: 4.5s; }
+    .nut-dot { animation: nutBob 1.4s ease-in-out infinite; }
+    .nut-dot.n2 { animation-delay: 0.25s; }
+    .nut-dot.n3 { animation-delay: 0.5s; }
+    @media (prefers-reduced-motion: reduce) {
+      .road-dash, .truck-body, .truck-wheel, .wind-line,
+      .flow-pipe, .stage-box, .nut-dot { animation: none !important; }
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(6px);
+      z-index: 900;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+      max-width: 540px;
+      width: 100%;
+      padding: 26px 28px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .intro-modal-top {
+      position: relative;
+      text-align: center;
+      padding: 2px 44px 12px;
+      border-bottom: 1.5px solid var(--border);
+    }
+    .intro-modal-top h3 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--primary-text);
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+    .intro-modal-sub {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-top: 5px;
+    }
+    .modal-theme-btn {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 1.08rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .modal-theme-btn:hover { border-color: var(--primary); background: var(--surface-hover); }
+    .intro-list {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: var(--text);
+      margin: 4px 0 6px;
+    }
+    .intro-list li::marker { color: var(--primary); font-weight: 900; }
+    .intro-start-btn {
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--grad-start), var(--grad-end));
+      color: #ffffff;
+      font-size: 1.04rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.18);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .intro-start-btn:hover { filter: brightness(1.07); transform: translateY(-1px); }
+    .modal-box h3.confirm-title { font-size: 1.12rem; font-weight: 800; color: var(--primary-text); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 6px; }
+
+    .math-note {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      font-weight: 600;
+    }
+
+    @media (max-width: 900px) {
+      .header-card { grid-template-columns: 1fr; text-align: center; gap: 8px; }
+      .header-left { display: none; }
+      .header-right { justify-content: center; }
+      .split-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+      .split-layout > * { min-width: 0; }
+      .split-layout .context-panel { position: static; max-height: none; overflow-y: visible; }
+      .split-layout .dir-side { display: none; }
+      .split-layout .dir-below { display: inline; }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 6px 6px calc(22px + env(safe-area-inset-bottom, 0px));
+      }
+      .app-shell { gap: 8px; }
+      .header-card {
+        padding: 10px 10px;
+        border-radius: 12px;
+        gap: 6px;
+      }
+      .header-center h1 { font-size: 1.12rem; }
+      .header-center p { font-size: 0.82rem; }
+      .stage-card {
+        padding: 10px 8px;
+        border-radius: 12px;
+        gap: 12px;
+      }
+      .split-layout { gap: 10px; }
+      .context-panel {
+        padding: 10px 8px;
+        border-radius: 10px;
+        gap: 9px;
+      }
+      .q-head { padding-bottom: 8px; gap: 6px; }
+      .q-title { font-size: 1rem; }
+      .q-stem { font-size: 0.93rem; gap: 7px; }
+      .figure-box {
+        padding: 6px 4px;
+        border-radius: 9px;
+        gap: 6px;
+      }
+      .figure-box svg { width: 100%; height: auto; }
+      .dual-graph-grid { grid-template-columns: 1fr; gap: 8px; }
+      .parts-stack { gap: 10px; }
+      .part-card {
+        padding: 11px 9px;
+        border-radius: 10px;
+        gap: 9px;
+      }
+      .part-header { gap: 6px; }
+      .part-prompt { font-size: 0.93rem; }
+      .part-tag { margin-right: 6px; padding: 2px 7px; font-size: 0.82rem; }
+      .mcq-opt { padding: 8px 9px; gap: 8px; font-size: 0.9rem; }
+      .mcq-table-head {
+        grid-template-columns: 44px 1fr 1fr;
+        padding: 6px 8px;
+        gap: 6px;
+        font-size: 0.78rem;
+      }
+      .mcq-table-cols { gap: 6px; }
+      .match-row { padding: 8px 9px; gap: 8px; }
+      .match-label { font-size: 0.9rem; }
+      .select-input { padding: 6px 8px; font-size: 0.88rem; }
+      .data-table { font-size: 0.8rem; }
+      .data-table th, .data-table td { padding: 6px 4px; }
+      .tone-cell { margin: 1px 2px; gap: 3px; font-size: 0.78rem; }
+      .tone-box { width: 11px; height: 11px; }
+      .solution-box { padding: 10px 10px; font-size: 0.88rem; }
+      .result-banner { padding: 14px 12px; gap: 10px; border-radius: 12px; }
+      .result-score-big { font-size: 1.65rem; }
+      .summary-eval-box { padding: 10px 11px; font-size: 0.88rem; }
+      .stage-footer { padding-top: 10px; gap: 8px; }
+      .btn { padding: 8px 12px; font-size: 0.86rem; min-height: 42px; }
+      .modal-backdrop { padding: 10px; }
+      .modal-box { padding: 18px 16px 16px; border-radius: 16px; gap: 12px; }
+      .intro-modal-top { padding: 2px 36px 10px; }
+      .intro-modal-top h3 { font-size: 1.24rem; }
+    }
+  
+    /* 11.3.3 Formula & SVG Animation Helpers */
+    .formula-highlight {
+      text-align: center;
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: var(--primary-text);
+      background: var(--primary-light);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 10px 14px;
+      letter-spacing: 0.01em;
+    }
+    .func-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 0.94rem;
+      font-weight: 700;
+    }
+    .func-item { display: flex; align-items: baseline; gap: 8px; }
+    .roman-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      padding: 1px 7px;
+      border-radius: 7px;
+      background: var(--primary-light);
+      color: var(--primary-text);
+      border: 1px solid var(--border-strong);
+      font-weight: 900;
+      font-size: 0.82rem;
+    }
+    @keyframes dashMove1133 { to { stroke-dashoffset: -20; } }
+    @keyframes pulseSoft1133 { 0%, 100% { opacity: 1; } 50% { opacity: 0.48; } }
+    @keyframes floatSoft1133 { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-2.5px); } }
+    @keyframes spinFan1133 { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .anim-dash { animation: dashMove1133 1.4s linear infinite; }
+    .anim-pulse, .anim-pulse-soft, .anim-dna { animation: pulseSoft1133 2.2s ease-in-out infinite; }
+    .anim-float { animation: floatSoft1133 3s ease-in-out infinite; }
+    .anim-fan { transform-box: fill-box; transform-origin: center; animation: spinFan1133 3.2s linear infinite; }
+    .anim-bubble-1 { animation: pulseSoft1133 1.6s ease-in-out infinite; }
+    .anim-bubble-2 { animation: pulseSoft1133 2.1s ease-in-out 0.3s infinite; }
+    .anim-bubble-3 { animation: pulseSoft1133 1.9s ease-in-out 0.6s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-dash, .anim-pulse, .anim-pulse-soft, .anim-dna, .anim-float, .anim-fan,
+      .anim-bubble-1, .anim-bubble-2, .anim-bubble-3 { animation: none !important; }
+    }
+
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="header-card">
+      <div class="header-left" aria-hidden="true"></div>
+      <div class="header-center">
+        <h1>2. Basamak Değerlendirme</h1>
+        <p>Üstel Fonksiyonlar ve Nitel Özellikleri</p>
+      </div>
+      <div class="header-right">
+        <button type="button" class="icon-btn" id="guideBtn" title="Sınav yönergesi" aria-label="Sınav yönergesi">?</button>
+        <button type="button" class="icon-btn" id="themeBtn" title="Temayı değiştir" aria-label="Temayı değiştir">🌙</button>
+      </div>
+    </header>
+
+
+
+    <section id="resultArea" hidden></section>
+
+    <section class="stage-card" id="stageCard" aria-live="polite"></section>
+
+
+  </main>
+
+  <div class="modal-backdrop open" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="modal-box">
+      <div class="intro-modal-top">
+        <h3 id="guideTitle">2. Basamak Değerlendirme</h3>
+        <div class="intro-modal-sub">Üstel Fonksiyonlar ve Nitel Özellikleri</div>
+        <button type="button" class="modal-theme-btn" id="modalThemeBtn" title="Temayı değiştir" aria-label="Temayı değiştir">🌙</button>
+      </div>
+      <ul class="intro-list">
+        <li>Bu sınavda, <strong>kapalı aralıkta üstel fonksiyon grafiği okuma, görüntü kümesi, ekstremum değerler ve grafik öteleme dönüşümleri</strong> ile ilgili sorular çözeceksiniz.</li>
+        <li>Değerlendirme sınavı <strong>çoktan seçmeli ve sayısal giriş</strong> sorularından oluşmaktadır.</li>
+        <li>Sınav toplam <strong>15 tam puan</strong> üzerinden değerlendirilmekte olup 2 sorudan oluşmaktadır (1. soru <strong>7 puan</strong>, 2. soru <strong>8 puan</strong>).</li>
+      </ul>
+      <button type="button" class="intro-start-btn" id="closeGuideBtn">Başla</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-box">
+      <h3 class="confirm-title" id="confirmTitle">Sınavı Bitirmek İstiyor musunuz?</h3>
+      <p id="confirmMsg" style="font-size:0.93rem;font-weight:600;"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn" id="cancelConfirmBtn">Vazgeç</button>
+        <button type="button" class="btn btn-finish" id="okConfirmBtn">Evet, Bitir ve Gönder</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="scorm.js"></script>
+  <script src="mini-keyboard.js"></script>
+  <script>
+  (function () {
+    "use strict";
+
+    const EXAM = {"level":2,"maxScore":15,"hideNavBar":true,"hideMathNote":true,"introFocusHtml":"Bu sınavda, <strong>kapalı aralıkta üstel fonksiyon grafiği okuma, görüntü kümesi, ekstremum değerler ve grafik öteleme dönüşümleri</strong> ile ilgili sorular çözeceksiniz.","introTypesHtml":"Değerlendirme sınavı <strong>çoktan seçmeli ve sayısal giriş</strong> sorularından oluşmaktadır.","introPointsHtml":"Sınav toplam <strong>15 tam puan</strong> üzerinden değerlendirilmekte olup 2 sorudan oluşmaktadır (1. soru <strong>7 puan</strong>, 2. soru <strong>8 puan</strong>).","subtitle":"Üstel Fonksiyonlar ve Nitel Özellikleri","questions":[{"num":1,"points":7,"title":"Grafikten Görüntü Kümesi ve Kural Okuma","classicSplit":true,"singleSlide":true,"stemHtml":"<p>Aşağıda, tanım kümesi <strong class=\"math-nowrap\">[−2, 1]</strong> olan <strong class=\"math-nowrap\">f(x) = a<sup>x</sup> (a &gt; 0, a ≠ 1)</strong> fonksiyonunun grafiği verilmiştir.</p><p><strong>Grafikten yararlanarak verilen soruları cevaplayınız.</strong></p>","visualHtml":"<div class=\"figure-box\"><svg id=\"graphQ1\" viewBox=\"0 0 440 350\" role=\"img\" aria-label=\"Tanım kümesi [-2, 1] olan y = f(x) fonksiyonunun grafiği\"></svg><span class=\"figure-caption\">Grafik: y = f(x) &nbsp;(−2 ≤ x ≤ 1)</span></div>","parts":[{"id":"q1a","shortLabel":"a","type":"mcq","twoColGrid":true,"points":2,"promptHtml":"a) f nin görüntü kümesi aşağıdakilerden hangisidir?","options":[{"key":"A","html":"(0; 4]"},{"key":"B","html":"[0,5; 4]"},{"key":"C","html":"[−2; 1]"},{"key":"D","html":"(0,5; 4)"}],"answer":"B","answerDisplay":"B) [0,5; 4]"},{"id":"q1b","shortLabel":"b","type":"multi_number","allOrNothing":true,"points":1,"promptHtml":"b) En küçük değerin alındığı grafik noktasının koordinatlarını yazınız. (0,5 veya 1/2 yazabilirsiniz.)","rows":[{"segments":[{"text":"("},{"fieldId":"q1b_x"},{"text":";"},{"fieldId":"q1b_y"},{"text":")"}]}],"fields":[{"id":"q1b_x","placeholder":"x","ariaLabel":"Apsis değeri","answer":1,"points":0.5},{"id":"q1b_y","placeholder":"y","ariaLabel":"Ordinat değeri","answer":0.5,"points":0.5}],"answerDisplay":"(1 ; 0,5)"},{"id":"q1c","shortLabel":"c","type":"number","points":2,"promptHtml":"c) Fonksiyonun maksimum değerini yazınız.","prefixHtml":"Maksimum değer =","answer":4,"ariaLabel":"Maksimum değer","answerDisplay":"4"},{"id":"q1d","shortLabel":"ç","type":"number","points":2,"promptHtml":"ç) Fonksiyonun kuralındaki taban değerini yazınız. (Ondalık veya kesir yazımı kabul edilir.)","prefixHtml":"f(x) = (","suffixHtml":")<sup>x</sup>","answer":0.5,"ariaLabel":"Taban değeri a","answerDisplay":"0,5 (veya 1/2)"}],"solutionHtml":"<p>Grafikte f fonksiyonunun [−2, 1] aralığında azalan olduğu, sol uçtaki (−2, 4) ve sağ uçtaki (1; 0,5) noktalarının grafiğe dâhil olduğu görülür.</p><p><strong>a)</strong> Fonksiyon 0,5 ile 4 arasındaki tüm değerleri uçlar dâhil aldığından görüntü kümesi <strong>[0,5; 4]</strong> (B) olur.</p><p><strong>b)</strong> En küçük değer x = 1 için 0,5 olduğundan noktanın koordinatları <strong>(1; 0,5)</strong> olur.</p><p><strong>c)</strong> Alınan en büyük değer <strong>4</strong> olduğundan maksimum değer 4’tür.</p><p><strong>ç)</strong> f(x) = a<sup>x</sup> kuralında f(1) = a = 0,5 bulunur; f(−2) = (0,5)<sup>−2</sup> = 4 ile doğrulanır. Kural <strong>f(x) = (0,5)<sup>x</sup></strong> olur.</p>"},{"num":2,"points":8,"title":"Grafik Öteleme ile Cebirsel Temsil","classicSplit":true,"singleSlide":true,"stemHtml":"<p>f: ℝ → ℝ, <strong class=\"math-nowrap\">f(x) = 2<sup>x</sup></strong> fonksiyonunun grafiğine yalnızca yatay ve dikey ötelemeler uygulanarak g fonksiyonu elde ediliyor. Aşağıda g grafiğinin bir bölümü verilmiştir.</p><p><strong>Buna göre verilen soruyu cevaplayınız.</strong></p>","visualHtml":"<div class=\"figure-box\"><svg id=\"graphQ2\" viewBox=\"0 0 440 350\" role=\"img\" aria-label=\"y = g(x) fonksiyonunun grafiği\"></svg><span class=\"figure-caption\">Grafik: y = g(x)</span></div>","parts":[{"id":"q2","shortLabel":"2","type":"mcq","points":8,"promptHtml":"2) g fonksiyonunun cebirsel temsili aşağıdakilerden hangisidir?","options":[{"key":"A","html":"g(x) = 2<sup>x+1</sup> − 2"},{"key":"B","html":"g(x) = 2<sup>x−2</sup> − 1"},{"key":"C","html":"g(x) = 2<sup>x</sup> − 3"},{"key":"D","html":"g(x) = 2<sup>x−1</sup> − 1"},{"key":"E","html":"g(x) = 2<sup>x−1</sup> − 2"}],"answer":"E","answerDisplay":"E) g(x) = 2^(x−1) − 2"}],"solutionHtml":"<p>Grafikten g(1) = −1 ve g(2) = 0 okunur. Yalnızca yatay ve dikey ötelemeler uygulandığından g(x) = 2<sup>x+r</sup> + s biçimindedir.</p><p>2<sup>1+r</sup> + s = −1 ve 2<sup>2+r</sup> + s = 0 eşitlikleri taraf tarafa çıkarılırsa 2<sup>2+r</sup> − 2<sup>1+r</sup> = 1 ⇒ 2<sup>1+r</sup> = 1 = 2<sup>0</sup> ⇒ r = −1 bulunur. İlk eşitlikte yerine yazılırsa 1 + s = −1 ⇒ s = −2 elde edilir.</p><p>Böylece f grafiği 1 birim sağa ve 2 birim aşağı ötelenmiştir: <strong>g(x) = 2<sup>x−1</sup> − 2</strong> (E seçeneği).</p>"}]};
+    const IS_SLIDE = true;
+    const THEME_KEY = "mat1133_theme";
+
+    const answers = {};
+    let locked = false;
+    let currentIdx = 0;
+    let gradeReport = null;
+
+    // Build slide list (in slide mode: one slide per part; in classic mode: one view per question)
+    const views = [];
+    if (IS_SLIDE) {
+      EXAM.questions.forEach((q, qi) => {
+        if (q.singleSlide) {
+          views.push({ qi, pi: -1, q, parts: q.parts, label: "Soru " + q.num + " (" + q.points + "p)" });
+        } else {
+          q.parts.forEach((p, pi) => {
+            views.push({ qi, pi, q, parts: [p], label: "S" + q.num + "·" + p.shortLabel });
+          });
+        }
+      });
+    } else {
+      EXAM.questions.forEach((q, qi) => {
+        views.push({ qi, pi: -1, q, parts: q.parts, label: "Soru " + q.num + " (" + q.points + "p)" });
+      });
+    }
+
+    const stageCard = document.getElementById("stageCard");
+    const navPills = document.getElementById("navPills");
+    const progressFill = document.getElementById("progressFill");
+    const progressLabel = document.getElementById("progressLabel");
+    const resultArea = document.getElementById("resultArea");
+    const themeBtn = document.getElementById("themeBtn");
+    const modalThemeBtn = document.getElementById("modalThemeBtn");
+    const closeGuideBtn = document.getElementById("closeGuideBtn");
+    const guideModal = document.getElementById("guideModal");
+    const confirmModal = document.getElementById("confirmModal");
+    const confirmMsg = document.getElementById("confirmMsg");
+    let examStarted = false;
+
+    // Theme
+    function applyTheme(dark) {
+      document.body.classList.toggle("dark", Boolean(dark));
+      const icon = dark ? "☀️" : "🌙";
+      themeBtn.textContent = icon;
+      if (modalThemeBtn) modalThemeBtn.textContent = icon;
+      try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
+      if (typeof runAfterRenderSvgs === "function") runAfterRenderSvgs();
+    }
+    let initDark = false;
+    try { initDark = localStorage.getItem(THEME_KEY) === "dark"; } catch (e) {}
+    applyTheme(initDark);
+    themeBtn.addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
+    if (modalThemeBtn) {
+      modalThemeBtn.addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
+    }
+
+    // Parent theme sync
+    window.addEventListener("message", (ev) => {
+      if (ev.data && ev.data.type === "MEBI_SET_THEME") {
+        applyTheme(ev.data.theme === "dark");
+      }
+    });
+
+    // Modals
+    document.getElementById("guideBtn").addEventListener("click", () => {
+      if (closeGuideBtn) closeGuideBtn.textContent = examStarted ? "Devam Et" : "Başla";
+      guideModal.classList.add("open");
+    });
+    closeGuideBtn.addEventListener("click", () => {
+      examStarted = true;
+      guideModal.classList.remove("open");
+    });
+    guideModal.addEventListener("click", (e) => {
+      if (e.target === guideModal && examStarted) guideModal.classList.remove("open");
+    });
+    document.getElementById("cancelConfirmBtn").addEventListener("click", () => confirmModal.classList.remove("open"));
+    confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) confirmModal.classList.remove("open"); });
+    document.getElementById("okConfirmBtn").addEventListener("click", () => {
+      confirmModal.classList.remove("open");
+      finishExam();
+    });
+
+    // Numeric parser supporting Turkish comma, dot, minus sign, fractions
+    function parseNum(raw) {
+      if (raw == null) return NaN;
+      let s = String(raw).trim()
+        .replace(/−/g, "-")
+        .replace(/,/g, ".")
+        .replace(/\s+/g, "");
+      if (!s) return NaN;
+      if (s.includes("/")) {
+        const parts = s.split("/");
+        if (parts.length !== 2) return NaN;
+        const n = Number(parts[0]);
+        const d = Number(parts[1]);
+        if (!Number.isFinite(n) || !Number.isFinite(d) || d === 0) return NaN;
+        return n / d;
+      }
+      const v = Number(s);
+      return Number.isFinite(v) ? v : NaN;
+    }
+
+    function numEq(raw, expected) {
+      const v = parseNum(raw);
+      if (!Number.isFinite(v)) return false;
+      return Math.abs(v - Number(expected)) < 1e-6;
+    }
+
+    function roundPts(val) {
+      return Math.round(val * 100) / 100;
+    }
+
+    function formatPts(val) {
+      const r = roundPts(val);
+      return String(r).replace(".", ",");
+    }
+
+    // Count answered sub-fields
+    function collectPartFieldIds(p, out) {
+      if (p.type === "mcq" || p.type === "select" || p.type === "number") out.push(p.id);
+      else if (p.type === "combo") {
+        collectPartFieldIds(p.primary, out);
+        collectPartFieldIds(p.secondary, out);
+      }
+      else if (p.type === "multi_select" || p.type === "multi_number" || p.type === "match") {
+        p.fields.forEach((f) => out.push(f.id));
+      }
+    }
+
+    function getAllFieldIds() {
+      const ids = [];
+      EXAM.questions.forEach((q) => {
+        q.parts.forEach((p) => collectPartFieldIds(p, ids));
+      });
+      return ids;
+    }
+
+    function isPartAnswered(p) {
+      if (p.type === "mcq" || p.type === "select" || p.type === "number") {
+        return String(answers[p.id] || "").trim() !== "";
+      }
+      if (p.type === "combo") {
+        return isPartAnswered(p.primary) && isPartAnswered(p.secondary);
+      }
+      if (p.type === "multi_select" || p.type === "multi_number" || p.type === "match") {
+        return p.fields.every((f) => String(answers[f.id] || "").trim() !== "");
+      }
+      return false;
+    }
+
+    function isViewAnswered(v) {
+      return v.parts.every(isPartAnswered);
+    }
+
+    function evaluatePart(p) {
+      if (p.type === "mcq" || p.type === "select") {
+        const val = String(answers[p.id] || "").trim();
+        const blank = val === "";
+        const ok = val === String(p.answer);
+        return { earned: ok ? p.points : 0, max: p.points, ok, partial: false, blank };
+      }
+      if (p.type === "number") {
+        const val = String(answers[p.id] || "").trim();
+        const blank = val === "";
+        const ok = numEq(answers[p.id], p.answer);
+        return { earned: ok ? p.points : 0, max: p.points, ok, partial: false, blank };
+      }
+      if (p.type === "multi_select" || p.type === "match") {
+        const blank = p.fields.every((f) => String(answers[f.id] || "").trim() === "");
+        if (p.allOrNothing) {
+          const ok = p.fields.every((f) => String(answers[f.id] || "").trim() === String(f.answer));
+          return { earned: ok ? p.points : 0, max: p.points, ok, partial: false, blank };
+        }
+        let earned = 0;
+        p.fields.forEach((f) => {
+          if (String(answers[f.id] || "").trim() === String(f.answer)) earned += f.points;
+        });
+        earned = roundPts(earned);
+        return { earned, max: p.points, ok: Math.abs(earned - p.points) < 1e-6, partial: earned > 0 && earned < p.points, blank };
+      }
+      if (p.type === "multi_number") {
+        const blank = p.fields.every((f) => String(answers[f.id] || "").trim() === "");
+        if (p.allOrNothing) {
+          const ok = p.fields.every((f) => numEq(answers[f.id], f.answer));
+          return { earned: ok ? p.points : 0, max: p.points, ok, partial: false, blank };
+        }
+        let earned = 0;
+        p.fields.forEach((f) => {
+          if (numEq(answers[f.id], f.answer)) earned += f.points;
+        });
+        earned = roundPts(earned);
+        return { earned, max: p.points, ok: Math.abs(earned - p.points) < 1e-6, partial: earned > 0 && earned < p.points, blank };
+      }
+      if (p.type === "combo") {
+        const r1 = evaluatePart(p.primary);
+        const r2 = evaluatePart(p.secondary);
+        const earned = roundPts(r1.earned + r2.earned);
+        const blank = r1.blank && r2.blank;
+        const ok = Math.abs(earned - p.points) < 1e-6;
+        const partial = earned > 0 && earned < p.points;
+        return { earned, max: p.points, ok, partial, blank };
+      }
+      return { earned: 0, max: p.points, ok: false, partial: false, blank: true };
+    }
+
+    function evaluateExam() {
+      let total = 0;
+      const byQuestion = [];
+      const byPart = {};
+      EXAM.questions.forEach((q) => {
+        let qEarned = 0;
+        q.parts.forEach((p) => {
+          const res = evaluatePart(p);
+          byPart[p.id] = res;
+          qEarned += res.earned;
+        });
+        qEarned = roundPts(qEarned);
+        total += qEarned;
+        byQuestion.push({ num: q.num, earned: qEarned, max: q.points });
+      });
+      total = roundPts(total);
+      return { total, max: EXAM.maxScore, byQuestion, byPart };
+    }
+
+    function updateProgress() {
+      if (!navPills || !progressFill || !progressLabel) return;
+      const allIds = getAllFieldIds();
+      const filled = allIds.filter((id) => String(answers[id] || "").trim() !== "").length;
+      const pct = allIds.length ? Math.round((filled / allIds.length) * 100) : 0;
+      progressFill.style.width = pct + "%";
+      progressLabel.textContent = filled + " / " + allIds.length + " alan";
+
+      navPills.innerHTML = "";
+      views.forEach((v, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-pill";
+        if (idx === currentIdx) btn.classList.add("active");
+        if (locked && gradeReport) {
+          let e = 0, m = 0;
+          v.parts.forEach((p) => {
+            const r = gradeReport.byPart[p.id];
+            e += r.earned;
+            m += r.max;
+          });
+          e = roundPts(e);
+          if (Math.abs(e - m) < 1e-6) btn.classList.add("graded-ok");
+          else if (e > 0) btn.classList.add("graded-part");
+          else btn.classList.add("graded-zero");
+          btn.textContent = v.label + " · " + formatPts(e) + "/" + formatPts(m);
+        } else {
+          if (isViewAnswered(v)) btn.classList.add("answered");
+          btn.textContent = (isViewAnswered(v) ? "✓ " : "") + v.label;
+        }
+        btn.addEventListener("click", () => {
+          currentIdx = idx;
+          renderStage();
+        });
+        navPills.appendChild(btn);
+      });
+    }
+
+    function renderPartControl(p) {
+      const wrap = document.createElement("div");
+
+      if (p.type === "mcq") {
+        if (p.tableHeaders && p.tableHeaders.length === 2) {
+          const thRow = document.createElement("div");
+          thRow.className = "mcq-table-head";
+          thRow.innerHTML = '<span></span><span>' + p.tableHeaders[0] + '</span><span>' + p.tableHeaders[1] + '</span>';
+          wrap.appendChild(thRow);
+        }
+        const list = document.createElement("div");
+        list.className = p.twoColGrid ? "mcq-grid-2col" : (p.inlineGrid ? "mcq-grid-inline" : "mcq-list");
+        p.options.forEach((opt) => {
+          const lbl = document.createElement("label");
+          lbl.className = "mcq-opt";
+          const isSel = String(answers[p.id] || "") === String(opt.key);
+          if (isSel) lbl.classList.add("selected");
+          if (locked) {
+            lbl.classList.add("disabled");
+            if (String(opt.key) === String(p.answer)) lbl.classList.add("opt-correct");
+            else if (isSel) lbl.classList.add("opt-wrong");
+          }
+          const inp = document.createElement("input");
+          inp.type = "radio";
+          inp.name = "rad_" + p.id;
+          inp.value = opt.key;
+          inp.checked = isSel;
+          inp.disabled = locked;
+          inp.addEventListener("change", () => {
+            if (locked) return;
+            answers[p.id] = opt.key;
+            renderStage();
+          });
+          const keyBadge = document.createElement("span");
+          keyBadge.className = "opt-key";
+          keyBadge.textContent = opt.key;
+          const txt = document.createElement("span");
+          if (opt.cols && opt.cols.length === 2) {
+            txt.className = "mcq-table-cols";
+            txt.innerHTML = '<span>' + opt.cols[0] + '</span><span>' + opt.cols[1] + '</span>';
+          } else {
+            txt.innerHTML = opt.html;
+          }
+          lbl.append(inp, keyBadge, txt);
+          list.appendChild(lbl);
+        });
+        wrap.appendChild(list);
+      } else if (p.type === "select") {
+        const row = document.createElement("div");
+        row.className = "inline-sentence";
+        if (p.prefixHtml) {
+          const sp = document.createElement("span");
+          sp.innerHTML = p.prefixHtml;
+          row.appendChild(sp);
+        }
+        const sel = document.createElement("select");
+        sel.className = "select-input";
+        sel.disabled = locked;
+        sel.setAttribute("aria-label", p.ariaLabel || p.shortLabel);
+        const def = document.createElement("option");
+        def.value = "";
+        def.textContent = "Seçiniz...";
+        sel.appendChild(def);
+        p.options.forEach((o) => {
+          const op = document.createElement("option");
+          op.value = o.value;
+          op.textContent = o.label;
+          if (String(answers[p.id] || "") === String(o.value)) op.selected = true;
+          sel.appendChild(op);
+        });
+        sel.addEventListener("change", () => {
+          if (locked) return;
+          answers[p.id] = sel.value;
+          updateProgress();
+        });
+        row.appendChild(sel);
+        if (p.suffixHtml) {
+          const sp2 = document.createElement("span");
+          sp2.innerHTML = p.suffixHtml;
+          row.appendChild(sp2);
+        }
+        wrap.appendChild(row);
+      } else if (p.type === "number") {
+        const row = document.createElement("div");
+        row.className = "inline-sentence";
+        if (p.prefixHtml) {
+          const sp = document.createElement("span");
+          sp.innerHTML = p.prefixHtml;
+          row.appendChild(sp);
+        }
+        const nw = document.createElement("span");
+        nw.className = "num-wrap";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "num-input";
+        inp.id = "in_" + p.id;
+        inp.placeholder = p.placeholder || "?";
+        inp.value = answers[p.id] || "";
+        inp.disabled = locked;
+        inp.setAttribute("aria-label", p.ariaLabel || p.shortLabel);
+        inp.addEventListener("input", () => {
+          if (locked) return;
+          answers[p.id] = inp.value;
+          updateProgress();
+        });
+        nw.appendChild(inp);
+        row.appendChild(nw);
+        if (p.suffixHtml) {
+          const sp2 = document.createElement("span");
+          sp2.innerHTML = p.suffixHtml;
+          row.appendChild(sp2);
+        }
+        wrap.appendChild(row);
+      } else if (p.type === "multi_select") {
+        if (p.templateMode === "inline") {
+          const row = document.createElement("div");
+          row.className = "inline-sentence";
+          p.segments.forEach((seg) => {
+            if (seg.text != null) {
+              const sp = document.createElement("span");
+              sp.innerHTML = seg.text;
+              row.appendChild(sp);
+            } else if (seg.fieldId) {
+              const f = p.fields.find((x) => x.id === seg.fieldId);
+              const sel = document.createElement("select");
+              sel.className = "select-input";
+              sel.disabled = locked;
+              sel.setAttribute("aria-label", f.label || f.id);
+              const def = document.createElement("option");
+              def.value = "";
+              def.textContent = "Seçiniz...";
+              sel.appendChild(def);
+              f.options.forEach((o) => {
+                const op = document.createElement("option");
+                op.value = o.value;
+                op.textContent = o.label;
+                if (String(answers[f.id] || "") === String(o.value)) op.selected = true;
+                sel.appendChild(op);
+              });
+              sel.addEventListener("change", () => {
+                if (locked) return;
+                answers[f.id] = sel.value;
+                updateProgress();
+              });
+              row.appendChild(sel);
+            }
+          });
+          wrap.appendChild(row);
+        } else {
+          const stack = document.createElement("div");
+          stack.className = "parts-stack";
+          stack.style.gap = "8px";
+          p.fields.forEach((f) => {
+            const row = document.createElement("div");
+            row.className = "match-row";
+            const lbl = document.createElement("span");
+            lbl.className = "match-label";
+            lbl.innerHTML = f.label;
+            const sel = document.createElement("select");
+            sel.className = "select-input";
+            sel.disabled = locked;
+            sel.setAttribute("aria-label", f.ariaLabel || f.id);
+            const def = document.createElement("option");
+            def.value = "";
+            def.textContent = "Seçiniz...";
+            sel.appendChild(def);
+            f.options.forEach((o) => {
+              const op = document.createElement("option");
+              op.value = o.value;
+              op.textContent = o.label;
+              if (String(answers[f.id] || "") === String(o.value)) op.selected = true;
+              sel.appendChild(op);
+            });
+            sel.addEventListener("change", () => {
+              if (locked) return;
+              answers[f.id] = sel.value;
+              updateProgress();
+            });
+            row.append(lbl, sel);
+            stack.appendChild(row);
+          });
+          wrap.appendChild(stack);
+        }
+      } else if (p.type === "match") {
+        if (p.legend && p.legend.length) {
+          const leg = document.createElement("div");
+          leg.className = "legend-box";
+          p.legend.forEach((item) => {
+            const chip = document.createElement("span");
+            chip.className = "legend-chip";
+            chip.innerHTML = item;
+            leg.appendChild(chip);
+          });
+          wrap.appendChild(leg);
+        }
+        const stack = document.createElement("div");
+        stack.className = "parts-stack";
+        stack.style.gap = "8px";
+        stack.style.marginTop = "8px";
+        p.fields.forEach((f) => {
+          const row = document.createElement("div");
+          row.className = "match-row";
+          const lbl = document.createElement("span");
+          lbl.className = "match-label";
+          lbl.innerHTML = f.label;
+          const sel = document.createElement("select");
+          sel.className = "select-input";
+          sel.disabled = locked;
+          sel.setAttribute("aria-label", f.ariaLabel || f.id);
+          const def = document.createElement("option");
+          def.value = "";
+          def.textContent = "Harf seçiniz...";
+          sel.appendChild(def);
+          f.options.forEach((o) => {
+            const op = document.createElement("option");
+            op.value = o.value;
+            op.textContent = o.label;
+            if (String(answers[f.id] || "") === String(o.value)) op.selected = true;
+            sel.appendChild(op);
+          });
+          sel.addEventListener("change", () => {
+            if (locked) return;
+            if (p.uniqueMatch && sel.value) {
+              p.fields.forEach((other) => {
+                if (other.id !== f.id && answers[other.id] === sel.value) answers[other.id] = "";
+              });
+              answers[f.id] = sel.value;
+              renderStage();
+              return;
+            }
+            answers[f.id] = sel.value;
+            updateProgress();
+          });
+          row.append(lbl, sel);
+          stack.appendChild(row);
+        });
+        wrap.appendChild(stack);
+      } else if (p.type === "multi_number") {
+        const stack = document.createElement("div");
+        stack.className = "parts-stack";
+        stack.style.gap = "10px";
+        if (p.rows) {
+          p.rows.forEach((r) => {
+            const row = document.createElement("div");
+            row.className = "inline-sentence";
+            r.segments.forEach((seg) => {
+              if (seg.text != null) {
+                const sp = document.createElement("span");
+                sp.innerHTML = seg.text;
+                row.appendChild(sp);
+              } else if (seg.fieldId) {
+                const f = p.fields.find((x) => x.id === seg.fieldId);
+                const nw = document.createElement("span");
+                nw.className = "num-wrap";
+                const inp = document.createElement("input");
+                inp.type = "text";
+                inp.className = "num-input";
+                inp.id = "in_" + f.id;
+                inp.placeholder = f.placeholder || "?";
+                inp.value = answers[f.id] || "";
+                inp.disabled = locked;
+                inp.setAttribute("aria-label", f.ariaLabel || f.id);
+                inp.addEventListener("input", () => {
+                  if (locked) return;
+                  answers[f.id] = inp.value;
+                  updateProgress();
+                });
+                nw.appendChild(inp);
+                row.appendChild(nw);
+              }
+            });
+            stack.appendChild(row);
+          });
+        }
+        wrap.appendChild(stack);
+      } else if (p.type === "combo") {
+        const stack = document.createElement("div");
+        stack.className = "parts-stack";
+        stack.style.gap = "12px";
+        stack.appendChild(renderPartControl(p.primary));
+        if (p.secondaryLabel) {
+          const subLbl = document.createElement("div");
+          subLbl.style.cssText = "font-size:0.9rem;font-weight:800;color:var(--primary-text);margin-top:2px;";
+          subLbl.innerHTML = p.secondaryLabel;
+          stack.appendChild(subLbl);
+        }
+        stack.appendChild(renderPartControl(p.secondary));
+        wrap.appendChild(stack);
+      }
+
+      return wrap;
+    }
+
+    
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    function fmtTR(num) {
+      if (Math.abs(num - Math.round(num)) < 1e-6) return String(Math.round(num)).replace("-", "−");
+      return num.toFixed(1).replace(".", ",").replace("-", "−");
+    }
+    function svgEl(tag, attrs, text) {
+      const el = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      }
+      if (text != null) el.textContent = text;
+      return el;
+    }
+
+    function runAfterRenderSvgs() {
+      const st = getComputedStyle(document.body);
+      const gridColor = st.getPropertyValue("--grid-line").trim() || "#d6eaf8";
+      const axisColor = st.getPropertyValue("--axis-color").trim() || "#1e293b";
+      const projColor = st.getPropertyValue("--text-muted").trim() || "#475569";
+      const cColor = st.getPropertyValue("--curve-a").trim() || "#0284c7";
+
+      const svg1 = document.getElementById("graphQ1");
+      if (svg1) {
+        svg1.innerHTML = "";
+        const W = 440, H = 350, pad = { left: 44, right: 34, top: 30, bottom: 32 };
+        const xMin = -2.6, xMax = 1.65, yMin = -0.6, yMax = 4.6;
+        const mapX = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * (W - pad.left - pad.right);
+        const mapY = (y) => pad.top + ((yMax - y) / (yMax - yMin)) * (H - pad.top - pad.bottom);
+        const defs = svgEl("defs");
+        const mkEnd = (id, col) => { const m = svgEl("marker", { id, viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "7.5", markerHeight: "7.5", orient: "auto" }); m.appendChild(svgEl("path", { d: "M 0 1 L 9.6 5 L 0 9 z", fill: col })); return m; };
+        const mkStart = (id, col) => { const m = svgEl("marker", { id, viewBox: "0 0 10 10", refX: "2", refY: "5", markerWidth: "7.5", markerHeight: "7.5", orient: "auto" }); m.appendChild(svgEl("path", { d: "M 10 1 L 0.4 5 L 10 9 z", fill: col })); return m; };
+        defs.append(mkEnd("q1-ax-end", axisColor), mkStart("q1-ax-start", axisColor));
+        svg1.appendChild(defs);
+        const gridG = svgEl("g", { stroke: gridColor, "stroke-width": "1.1" });
+        for (let gx = -2; gx <= 1; gx++) gridG.appendChild(svgEl("line", { x1: mapX(gx), y1: pad.top, x2: mapX(gx), y2: H - pad.bottom }));
+        for (let gy = 0; gy <= 4; gy++) gridG.appendChild(svgEl("line", { x1: pad.left, y1: mapY(gy), x2: W - pad.right, y2: mapY(gy) }));
+        svg1.appendChild(gridG);
+        const ox = mapX(0), oy = mapY(0);
+        svg1.appendChild(svgEl("line", { x1: pad.left - 10, y1: oy, x2: W - pad.right + 12, y2: oy, stroke: axisColor, "stroke-width": "1.9", "marker-start": "url(#q1-ax-start)", "marker-end": "url(#q1-ax-end)" }));
+        svg1.appendChild(svgEl("line", { x1: ox, y1: H - pad.bottom + 10, x2: ox, y2: pad.top - 12, stroke: axisColor, "stroke-width": "1.9", "marker-start": "url(#q1-ax-start)", "marker-end": "url(#q1-ax-end)" }));
+        svg1.appendChild(svgEl("text", { x: W - pad.right + 18, y: oy + 5, fill: axisColor, "font-size": "15", "font-weight": "700" }, "x"));
+        svg1.appendChild(svgEl("text", { x: ox - 5, y: pad.top - 16, fill: axisColor, "font-size": "15", "font-weight": "700" }, "y"));
+        svg1.appendChild(svgEl("text", { x: ox - 16, y: oy + 19, fill: axisColor, "font-size": "13.5", "font-weight": "700" }, "O"));
+        [-2, -1, 1].forEach((tx) => {
+          const px = mapX(tx);
+          svg1.appendChild(svgEl("line", { x1: px, y1: oy - 4.5, x2: px, y2: oy + 4.5, stroke: axisColor, "stroke-width": "1.5" }));
+          svg1.appendChild(svgEl("text", { x: px, y: oy + 20, fill: axisColor, "font-size": "13", "font-weight": "700", "text-anchor": "middle" }, fmtTR(tx)));
+        });
+        [0.5, 1, 2, 4].forEach((ty) => {
+          const py = mapY(ty);
+          svg1.appendChild(svgEl("line", { x1: ox - 4.5, y1: py, x2: ox + 4.5, y2: py, stroke: axisColor, "stroke-width": "1.5" }));
+          svg1.appendChild(svgEl("text", { x: ox - 11, y: py + 4.5, fill: axisColor, "font-size": "13", "font-weight": "700", "text-anchor": "end" }, fmtTR(ty)));
+        });
+        [{ x: -2, y: 4 }, { x: 1, y: 0.5 }].forEach((pt) => {
+          const px = mapX(pt.x), py = mapY(pt.y);
+          svg1.appendChild(svgEl("line", { x1: px, y1: oy, x2: px, y2: py, stroke: projColor, "stroke-width": "1.5", "stroke-dasharray": "4 3" }));
+          svg1.appendChild(svgEl("line", { x1: ox, y1: py, x2: px, y2: py, stroke: projColor, "stroke-width": "1.5", "stroke-dasharray": "4 3" }));
+        });
+        const pts = [];
+        for (let i = 0; i <= 160; i++) { const x = -2 + (3 * i) / 160; pts.push([mapX(x), mapY(Math.pow(0.5, x))]); }
+        svg1.appendChild(svgEl("path", { d: pts.map((p, i) => (i === 0 ? "M" : "L") + " " + p[0].toFixed(2) + " " + p[1].toFixed(2)).join(" "), fill: "none", stroke: cColor, "stroke-width": "3.1", "stroke-linecap": "round" }));
+        [{ x: -2, y: 4 }, { x: 0, y: 1 }, { x: 1, y: 0.5 }].forEach((pt) => {
+          svg1.appendChild(svgEl("circle", { cx: mapX(pt.x), cy: mapY(pt.y), r: "5.2", fill: cColor, stroke: "#ffffff", "stroke-width": "1.8" }));
+        });
+        svg1.appendChild(svgEl("text", { x: mapX(-1.25), y: mapY(2.75), fill: cColor, "font-size": "15.5", "font-weight": "700" }, "y = f(x)"));
+      }
+
+      const svg2 = document.getElementById("graphQ2");
+      if (svg2) {
+        svg2.innerHTML = "";
+        const W = 440, H = 350, pad = { left: 40, right: 34, top: 30, bottom: 32 };
+        const xMin = -2.5, xMax = 3.55, yMin = -2.55, yMax = 2.95;
+        const mapX = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * (W - pad.left - pad.right);
+        const mapY = (y) => pad.top + ((yMax - y) / (yMax - yMin)) * (H - pad.top - pad.bottom);
+        const defs = svgEl("defs");
+        const mkEnd = (id, col) => { const m = svgEl("marker", { id, viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "7.5", markerHeight: "7.5", orient: "auto" }); m.appendChild(svgEl("path", { d: "M 0 1 L 9.6 5 L 0 9 z", fill: col })); return m; };
+        const mkStart = (id, col) => { const m = svgEl("marker", { id, viewBox: "0 0 10 10", refX: "2", refY: "5", markerWidth: "7.5", markerHeight: "7.5", orient: "auto" }); m.appendChild(svgEl("path", { d: "M 10 1 L 0.4 5 L 10 9 z", fill: col })); return m; };
+        defs.append(mkEnd("q2-ax-end", axisColor), mkStart("q2-ax-start", axisColor), mkEnd("q2-cv-end", cColor), mkStart("q2-cv-start", cColor));
+        svg2.appendChild(defs);
+        const gridG = svgEl("g", { stroke: gridColor, "stroke-width": "1.1" });
+        for (let gx = -2; gx <= 3; gx++) gridG.appendChild(svgEl("line", { x1: mapX(gx), y1: pad.top, x2: mapX(gx), y2: H - pad.bottom }));
+        for (let gy = -2; gy <= 2; gy++) gridG.appendChild(svgEl("line", { x1: pad.left, y1: mapY(gy), x2: W - pad.right, y2: mapY(gy) }));
+        svg2.appendChild(gridG);
+        const ox = mapX(0), oy = mapY(0);
+        svg2.appendChild(svgEl("line", { x1: pad.left - 10, y1: oy, x2: W - pad.right + 12, y2: oy, stroke: axisColor, "stroke-width": "1.9", "marker-start": "url(#q2-ax-start)", "marker-end": "url(#q2-ax-end)" }));
+        svg2.appendChild(svgEl("line", { x1: ox, y1: H - pad.bottom + 10, x2: ox, y2: pad.top - 12, stroke: axisColor, "stroke-width": "1.9", "marker-start": "url(#q2-ax-start)", "marker-end": "url(#q2-ax-end)" }));
+        svg2.appendChild(svgEl("text", { x: W - pad.right + 18, y: oy + 5, fill: axisColor, "font-size": "15", "font-weight": "700" }, "x"));
+        svg2.appendChild(svgEl("text", { x: ox - 5, y: pad.top - 16, fill: axisColor, "font-size": "15", "font-weight": "700" }, "y"));
+        svg2.appendChild(svgEl("text", { x: ox - 16, y: oy + 19, fill: axisColor, "font-size": "13.5", "font-weight": "700" }, "O"));
+        [-2, -1, 1, 2, 3].forEach((tx) => {
+          const px = mapX(tx);
+          svg2.appendChild(svgEl("line", { x1: px, y1: oy - 4.5, x2: px, y2: oy + 4.5, stroke: axisColor, "stroke-width": "1.5" }));
+          svg2.appendChild(svgEl("text", { x: px, y: oy + 20, fill: axisColor, "font-size": "13", "font-weight": "700", "text-anchor": "middle" }, fmtTR(tx)));
+        });
+        [-2, -1, 1, 2].forEach((ty) => {
+          const py = mapY(ty);
+          svg2.appendChild(svgEl("line", { x1: ox - 4.5, y1: py, x2: ox + 4.5, y2: py, stroke: axisColor, "stroke-width": "1.5" }));
+          svg2.appendChild(svgEl("text", { x: ox - 11, y: py + 4.5, fill: axisColor, "font-size": "13", "font-weight": "700", "text-anchor": "end" }, fmtTR(ty)));
+        });
+        const p1x = mapX(1), p1y = mapY(-1);
+        svg2.appendChild(svgEl("line", { x1: p1x, y1: oy, x2: p1x, y2: p1y, stroke: projColor, "stroke-width": "1.5", "stroke-dasharray": "4 3" }));
+        svg2.appendChild(svgEl("line", { x1: ox, y1: p1y, x2: p1x, y2: p1y, stroke: projColor, "stroke-width": "1.5", "stroke-dasharray": "4 3" }));
+        const pts = [];
+        for (let i = 0; i <= 200; i++) {
+          const x = -2.35 + (5.65 * i) / 200;
+          const y = Math.pow(2, x - 1) - 2;
+          if (y <= 2.75 && y >= -1.96) pts.push([mapX(x), mapY(y)]);
+        }
+        svg2.appendChild(svgEl("path", { d: pts.map((p, i) => (i === 0 ? "M" : "L") + " " + p[0].toFixed(2) + " " + p[1].toFixed(2)).join(" "), fill: "none", stroke: cColor, "stroke-width": "3.1", "stroke-linecap": "round", "marker-start": "url(#q2-cv-start)", "marker-end": "url(#q2-cv-end)" }));
+        [{ x: 1, y: -1 }, { x: 2, y: 0 }].forEach((pt) => {
+          svg2.appendChild(svgEl("circle", { cx: mapX(pt.x), cy: mapY(pt.y), r: "5.2", fill: cColor, stroke: "#ffffff", "stroke-width": "1.8" }));
+        });
+        svg2.appendChild(svgEl("text", { x: mapX(1.35), y: mapY(2.25), fill: cColor, "font-size": "15.5", "font-weight": "700" }, "y = g(x)"));
+      }
+    }
+
+    function renderStage() {
+      const v = views[currentIdx];
+      const q = v.q;
+      stageCard.innerHTML = "";
+
+      const useSplit = IS_SLIDE || Boolean(q.classicSplit);
+      const container = document.createElement("div");
+      if (useSplit) container.className = "split-layout";
+
+      // Context Panel
+      const ctx = document.createElement("div");
+      ctx.className = "context-panel";
+      ctx.innerHTML =
+        '<div class="q-head">' +
+          '<span class="q-title">Soru ' + q.num + '</span>' +
+          '<span class="q-pts-badge">' + q.points + ' Puan</span>' +
+        '</div>' +
+        '<div class="q-stem">' + q.stemHtml + '</div>' +
+        (q.visualHtml ? q.visualHtml : "");
+
+      // Parts Panel
+      const partsCol = document.createElement("div");
+      partsCol.className = "parts-stack";
+
+      v.parts.forEach((p) => {
+        const card = document.createElement("div");
+        card.className = "part-card";
+        if (locked && gradeReport) {
+          const gr = gradeReport.byPart[p.id];
+          if (gr.ok) card.classList.add("is-correct");
+          else if (gr.partial) card.classList.add("is-partial");
+          else card.classList.add("is-wrong");
+        }
+
+        const head = document.createElement("div");
+        head.className = "part-header";
+        const pr = document.createElement("div");
+        pr.className = "part-prompt";
+        pr.innerHTML = p.promptHtml.replace(/^([a-zçğıöşüA-ZÇĞİÖŞÜ0-9\-]+(?:\)|(?:\s+(?:Gerekçe|Sayısal Giriş)):))\s*/, '<span class="part-tag">$1</span>');
+        const pts = document.createElement("span");
+        pts.className = "part-pts";
+        if (locked && gradeReport) {
+          const gr = gradeReport.byPart[p.id];
+          pts.textContent = formatPts(gr.earned) + " / " + formatPts(gr.max) + " puan";
+        } else {
+          pts.textContent = formatPts(p.points) + " puan";
+        }
+        head.append(pr, pts);
+        card.appendChild(head);
+
+        card.appendChild(renderPartControl(p));
+
+        if (locked && gradeReport) {
+          const gr = gradeReport.byPart[p.id];
+          const fb = document.createElement("div");
+          fb.className = "part-feedback " + (gr.ok ? "ok" : (gr.partial ? "part" : "err"));
+          fb.innerHTML = (gr.ok ? "✓ Doğru · " : (gr.partial ? "◐ Kısmen Doğru · " : "✕ Yanlış / Boş · ")) +
+            "<strong>Beklenen yanıt:</strong> " + p.answerDisplay;
+          card.appendChild(fb);
+        }
+
+        partsCol.appendChild(card);
+      });
+
+      // Show solution after lock
+      if (locked && q.solutionHtml) {
+        const sol = document.createElement("div");
+        sol.className = "solution-box";
+        sol.innerHTML = "<h4>Soru " + q.num + " · Adım Adım Çözüm</h4>" + q.solutionHtml;
+        partsCol.appendChild(sol);
+      }
+
+      if (useSplit) {
+        container.append(ctx, partsCol);
+        stageCard.appendChild(container);
+      } else {
+        stageCard.append(ctx, partsCol);
+      }
+
+      // Footer Navigation
+      const footer = document.createElement("div");
+      footer.className = "stage-footer";
+
+      const info = document.createElement("span");
+      info.className = "step-info";
+      info.textContent = (IS_SLIDE && v.pi >= 0)
+        ? ("Soru " + q.num + " · Adım " + (currentIdx + 1) + " / " + views.length)
+        : ("Soru " + q.num + " / " + EXAM.questions.length);
+
+      const actions = document.createElement("div");
+      actions.className = "footer-actions";
+
+      const scrollAfterNav = () => {
+        if (locked) {
+          stageCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      };
+
+      const prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "btn";
+      prevBtn.textContent = "← Önceki";
+      prevBtn.disabled = currentIdx === 0;
+      prevBtn.addEventListener("click", () => {
+        if (currentIdx > 0) { currentIdx--; renderStage(); scrollAfterNav(); }
+      });
+      actions.appendChild(prevBtn);
+
+      if (currentIdx < views.length - 1) {
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.className = "btn btn-primary";
+        nextBtn.textContent = "Sonraki →";
+        nextBtn.addEventListener("click", () => {
+          currentIdx++;
+          renderStage();
+          scrollAfterNav();
+        });
+        actions.appendChild(nextBtn);
+      } else if (locked) {
+        const topBtn = document.createElement("button");
+        topBtn.type = "button";
+        topBtn.className = "btn btn-primary";
+        topBtn.textContent = "Sonuç Özetine Dön ↑";
+        topBtn.addEventListener("click", () => {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+        actions.appendChild(topBtn);
+      }
+
+      if (!locked) {
+        const finishBtn = document.createElement("button");
+        finishBtn.type = "button";
+        finishBtn.className = "btn btn-finish";
+        finishBtn.textContent = "Sınavı Bitir ve Gönder";
+        finishBtn.addEventListener("click", openConfirm);
+        actions.appendChild(finishBtn);
+      }
+
+      footer.append(info, actions);
+      stageCard.appendChild(footer);
+
+      if (locked) {
+        resultArea.querySelectorAll(".rb-card").forEach((c) => {
+          c.classList.toggle("active-review", Number(c.dataset.qidx) === v.qi);
+        });
+      }
+
+      updateProgress();
+      if (typeof runAfterRenderSvgs === "function") runAfterRenderSvgs();
+    }
+
+    function openConfirm() {
+      const allIds = getAllFieldIds();
+      const emptyCount = allIds.filter((id) => String(answers[id] || "").trim() === "").length;
+      confirmMsg.textContent = emptyCount > 0
+        ? "Henüz yanıtlanmamış " + emptyCount + " alan var. Yine de sınavı bitirmek istiyor musunuz?"
+        : "Tüm alanları yanıtladınız. Sınavı bitirip sonucunuzu görmek istiyor musunuz?";
+      confirmModal.classList.add("open");
+    }
+
+    function finishExam() {
+      if (locked) return;
+      locked = true;
+      currentIdx = 0;
+      gradeReport = evaluateExam();
+
+      if (typeof window.sendScoreToLMS === "function") {
+        window.sendScoreToLMS(gradeReport.total, gradeReport.byQuestion);
+      }
+
+      stageCard.hidden = true;
+      renderResultBanner();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderResultBanner() {
+      resultArea.hidden = false;
+      const pct = Math.round((gradeReport.total / gradeReport.max) * 100);
+
+      let cntOk = 0, cntPart = 0, cntWrong = 0, cntBlank = 0;
+      const weakLabels = [];
+      EXAM.questions.forEach((q) => {
+        q.parts.forEach((p) => {
+          const r = gradeReport.byPart[p.id];
+          if (r.ok) cntOk++;
+          else if (r.partial) { cntPart++; weakLabels.push("Soru " + q.num + " (" + p.shortLabel + ")"); }
+          else if (r.blank) { cntBlank++; weakLabels.push("Soru " + q.num + " (" + p.shortLabel + ")"); }
+          else { cntWrong++; weakLabels.push("Soru " + q.num + " (" + p.shortLabel + ")"); }
+        });
+      });
+
+      let summaryMsg = "";
+      if (pct === 100) {
+        summaryMsg = "<strong>Özet Değerlendirme:</strong> Tüm maddeleri eksiksiz ve doğru yanıtladınız. İsterseniz <strong>Yanıtları Göster</strong> butonundan adım adım çözümleri inceleyebilirsiniz.";
+      } else if (pct >= 75) {
+        summaryMsg = "<strong>Özet Değerlendirme:</strong> Genel başarı düzeyiniz yüksek (%" + pct + "). Eksik veya hatalı kalan <strong>" + weakLabels.slice(0, 4).join(", ") + (weakLabels.length > 4 ? "…" : "") + "</strong> maddelerinin çözümlerini gözden geçirmeniz önerilir.";
+      } else if (pct >= 45) {
+        summaryMsg = "<strong>Özet Değerlendirme:</strong> Orta düzeyde performans gösterdiniz (%" + pct + "). Özellikle <strong>" + weakLabels.slice(0, 5).join(", ") + (weakLabels.length > 5 ? "…" : "") + "</strong> adımlarında <strong>Yanıtları Göster</strong> ile çözümleri incelemeniz faydalı olacaktır.";
+      } else {
+        summaryMsg = "<strong>Özet Değerlendirme:</strong> Bu basamakta " + cntOk + " doğru, " + cntPart + " kısmen doğru, " + cntWrong + " yanlış ve " + cntBlank + " boş maddeniz bulunmaktadır. <strong>Yanıtları Göster</strong> butonuna tıklayarak 1. sorudan itibaren tüm adım adım çözümleri inceleyebilirsiniz.";
+      }
+
+      const cards = gradeReport.byQuestion.map((bq, idx) => {
+        const q = EXAM.questions[idx];
+        const cls = Math.abs(bq.earned - bq.max) < 1e-6 ? "ok" : (bq.earned > 0 ? "part" : "zero");
+        const chips = q.parts.map((p) => {
+          const r = gradeReport.byPart[p.id];
+          const cCls = r.ok ? "ok" : (r.partial ? "part" : (r.blank ? "" : "err"));
+          const sym = r.ok ? "✓" : (r.partial ? "◐" : (r.blank ? "○" : "✕"));
+          return '<span class="p-chip ' + cCls + '">' + p.shortLabel + ' ' + sym + '</span>';
+        }).join("");
+        return '<div class="rb-card" data-qidx="' + idx + '">' +
+          '<div class="rb-label">Soru ' + bq.num + '</div>' +
+          '<div class="rb-pts ' + cls + '">' + formatPts(bq.earned) + ' / ' + formatPts(bq.max) + '</div>' +
+          '<div class="part-chips">' + chips + '</div>' +
+        '</div>';
+      }).join("");
+
+      resultArea.innerHTML =
+        '<div class="stage-card">' +
+          '<div class="result-banner">' +
+            '<div>' +
+              '<div style="font-size:0.86rem;font-weight:800;opacity:0.9;">DEĞERLENDİRME TAMAMLANDI</div>' +
+              '<div class="result-score-big">' + formatPts(gradeReport.total) + ' / ' + gradeReport.max + ' Puan</div>' +
+              '<div class="result-sub">Başarı oranı: %' + pct + '</div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-banner" id="showAnswersBtn">Yanıtları Göster</button>' +
+          '</div>' +
+          '<div class="stats-grid">' +
+            '<div class="stat-tile st-ok"><div class="st-num">' + cntOk + '</div><div class="st-lbl">Doğru</div></div>' +
+            '<div class="stat-tile st-part"><div class="st-num">' + cntPart + '</div><div class="st-lbl">Kısmen Doğru</div></div>' +
+            '<div class="stat-tile st-err"><div class="st-num">' + cntWrong + '</div><div class="st-lbl">Yanlış</div></div>' +
+            '<div class="stat-tile st-blank"><div class="st-num">' + cntBlank + '</div><div class="st-lbl">Boş</div></div>' +
+          '</div>' +
+          '<div class="result-grid">' + cards + '</div>' +
+          '<div class="summary-eval-box">' + summaryMsg + '</div>' +
+        '</div>';
+
+      const showAnswersBtn = document.getElementById("showAnswersBtn");
+      if (showAnswersBtn) {
+        showAnswersBtn.addEventListener("click", () => {
+          currentIdx = 0;
+          stageCard.hidden = false;
+          renderStage();
+          stageCard.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+
+      resultArea.querySelectorAll(".rb-card").forEach((card) => {
+        card.addEventListener("click", () => {
+          const qIdx = Number(card.dataset.qidx);
+          const targetIdx = views.findIndex((v) => v.qi === qIdx);
+          if (targetIdx >= 0) {
+            currentIdx = targetIdx;
+            stageCard.hidden = false;
+            renderStage();
+            stageCard.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+    }
+
+    renderStage();
+  })();
+  </script>
+</body>
+</html>
