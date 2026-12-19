@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2. Basamak Değerlendirme (Slayt) · Fonksiyonların Bileşkesi (MEB Standart)</title>
+  <title>2. Basamak Değerlendirme · Fonksiyonların Bileşkesi</title>
   <link rel="stylesheet" href="mini-keyboard.css" />
   <style>
     :root {
@@ -1052,8 +1052,23 @@
       try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
     }
     let initDark = false;
-    try { initDark = localStorage.getItem(THEME_KEY) === "dark"; } catch (e) {}
+    let savedTheme = null;
+    try { savedTheme = localStorage.getItem(THEME_KEY); } catch (e) {}
+    if (savedTheme === "dark" || savedTheme === "light") {
+      initDark = savedTheme === "dark";
+    } else if (window.matchMedia) {
+      initDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
     applyTheme(initDark);
+    if (window.matchMedia) {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      const onMq = (ev) => {
+        let s = null;
+        try { s = localStorage.getItem(THEME_KEY); } catch (e) {}
+        if (!s) applyTheme(ev.matches);
+      };
+      if (typeof mq.addEventListener === "function") mq.addEventListener("change", onMq);
+    }
     themeBtn.addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
     if (modalThemeBtn) {
       modalThemeBtn.addEventListener("click", () => applyTheme(!document.body.classList.contains("dark")));
@@ -1066,20 +1081,75 @@
       }
     });
 
+    
+    // Modal keyboard focus trap & focus restoration (WCAG / tasarim-oyun-v3)
+    const FOCUSABLE_SEL = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    let lastFocusTrigger = null;
+    function getOpenModal() {
+      if (confirmModal.classList.contains("open")) return confirmModal;
+      if (guideModal.classList.contains("open")) return guideModal;
+      return null;
+    }
+    function focusModalFirst(modal) {
+      if (!modal) return;
+      const items = modal.querySelectorAll(FOCUSABLE_SEL);
+      if (items.length) items[0].focus();
+    }
+    function openModalWithFocus(modal) {
+      lastFocusTrigger = document.activeElement;
+      modal.classList.add("open");
+      setTimeout(() => focusModalFirst(modal), 0);
+    }
+    function closeModalRestoreFocus(modal) {
+      modal.classList.remove("open");
+      if (lastFocusTrigger && typeof lastFocusTrigger.focus === "function") {
+        lastFocusTrigger.focus();
+      }
+      lastFocusTrigger = null;
+    }
+    document.addEventListener("keydown", (e) => {
+      const modal = getOpenModal();
+      if (!modal) return;
+      if (e.key === "Escape") {
+        if (modal === confirmModal) {
+          e.preventDefault();
+          closeModalRestoreFocus(confirmModal);
+        } else if (modal === guideModal && examStarted) {
+          e.preventDefault();
+          closeModalRestoreFocus(guideModal);
+        }
+        return;
+      }
+      if (e.key === "Tab") {
+        const items = Array.from(modal.querySelectorAll(FOCUSABLE_SEL));
+        if (!items.length) return;
+        const first = items[0];
+        const last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    });
+    setTimeout(() => focusModalFirst(getOpenModal()), 0);
+
     // Modals
     document.getElementById("guideBtn").addEventListener("click", () => {
       if (closeGuideBtn) closeGuideBtn.textContent = examStarted ? "Devam Et" : "Başla";
-      guideModal.classList.add("open");
+      openModalWithFocus(guideModal);
     });
     closeGuideBtn.addEventListener("click", () => {
       examStarted = true;
-      guideModal.classList.remove("open");
+      closeModalRestoreFocus(guideModal);
     });
     guideModal.addEventListener("click", (e) => {
-      if (e.target === guideModal && examStarted) guideModal.classList.remove("open");
+      if (e.target === guideModal && examStarted) closeModalRestoreFocus(guideModal);
     });
-    document.getElementById("cancelConfirmBtn").addEventListener("click", () => confirmModal.classList.remove("open"));
-    confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) confirmModal.classList.remove("open"); });
+    document.getElementById("cancelConfirmBtn").addEventListener("click", () => closeModalRestoreFocus(confirmModal));
+    confirmModal.addEventListener("click", (e) => { if (e.target === confirmModal) closeModalRestoreFocus(confirmModal); });
     document.getElementById("okConfirmBtn").addEventListener("click", () => {
       confirmModal.classList.remove("open");
       finishExam();
@@ -1709,7 +1779,7 @@
       confirmMsg.textContent = emptyCount > 0
         ? "Henüz yanıtlanmamış " + emptyCount + " alan var. Yine de sınavı bitirmek istiyor musunuz?"
         : "Tüm alanları yanıtladınız. Sınavı bitirip sonucunuzu görmek istiyor musunuz?";
-      confirmModal.classList.add("open");
+      openModalWithFocus(confirmModal);
     }
 
     function finishExam() {
