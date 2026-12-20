@@ -162,7 +162,7 @@
       shortRule: "logₐ(b·x)",
       formulaHtml: "log<sub>a</sub>(b · x) = log<sub>a</sub>b + log<sub>a</sub>x",
       desc: "Aynı tabanlı çarpımın logaritması, çarpanların ayrı ayrı logaritmalarının toplamına eşittir.",
-      noteHtml: "Grafikte log<sub>a</sub>(b · x) eğrisi, y = log<sub>a</sub>x referans eğrisinin y ekseni boyunca <strong>log<sub>a</sub>b</strong> kadar ötelenmiş hâlidir.",
+      noteHtml: "Grafikte log<sub>a</sub>(b · x) fonksiyonunun grafiği, y = log<sub>a</sub>x referans fonksiyonun grafiğinin y ekseni boyunca <strong>log<sub>a</sub>b</strong> birim ötelenmiş hâlidir.",
       openText: "Grafikte Göster",
       activeText: "Grafikte Gösteriliyor"
     },
@@ -172,7 +172,7 @@
       shortRule: "logₐ(x/b)",
       formulaHtml: `log<sub>a</sub>${mathFrac("<mi>x</mi>", "<mi>b</mi>")} = log<sub>a</sub>x − log<sub>a</sub>b`,
       desc: "Aynı tabanlı bölümün logaritması, bölünenin logaritmasından bölenin logaritmasının farkına eşittir.",
-      noteHtml: "Grafikte log<sub>a</sub>(x / b) eğrisi, y = log<sub>a</sub>x referans eğrisinin y ekseni boyunca <strong>−log<sub>a</sub>b</strong> kadar ötelenmiş hâlidir.",
+      noteHtml: `Grafikte log<sub>a</sub>(${mathFrac("<mi>x</mi>", "<mi>b</mi>")}) fonksiyonunun grafiği, y = log<sub>a</sub>x referans fonksiyonun grafiğinin y ekseni boyunca <strong>−log<sub>a</sub>b</strong> birim ötelenmiş hâlidir.`,
       openText: "Grafikte Göster",
       activeText: "Grafikte Gösteriliyor"
     },
@@ -260,7 +260,7 @@
       const note = `Özellik: log<sub>a</sub>(b · x) = log<sub>a</sub>b + log<sub>a</sub>x (a &gt; 0, a ≠ 1, b &gt; 0, x &gt; 0)`;
       const shift = logOf(st.a, st.b);
       const dir = Math.abs(shift) < 1e-6 ? "değişim yok (b = 1)" : `y ekseni boyunca ${shift > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(shift))} birim öteleme`;
-      const summary = `<strong>Gözlem:</strong> b = ${bStr} iken ${logPlainTerm(st.aMode, st.a, "b", false)} = ${fmt(shift)} olur. f ve g eğrileri x &gt; 0 için birebir çakışır; y = ${logPlainTerm(st.aMode, st.a, "x", false)} referansına göre ${dir} oluşur.`;
+      const summary = `<strong>Gözlem:</strong> b = ${bStr} iken ${logPlainTerm(st.aMode, st.a, "b", false)} = ${fmt(shift)} olur. f ve g fonksiyonlarının grafikleri x &gt; 0 için çakışır; y = ${logPlainTerm(st.aMode, st.a, "x", false)} referans fonksiyonunun grafiğine göre ${dir} oluşur.`;
       return { lhs, rhs, note, summary };
     }
     if (st.mode === "quot") {
@@ -269,7 +269,7 @@
       const note = `Özellik: log<sub>a</sub>(${mathFrac("<mi>x</mi>", "<mi>b</mi>")}) = log<sub>a</sub>x − log<sub>a</sub>b (a &gt; 0, a ≠ 1, b &gt; 0, x &gt; 0)`;
       const shift = -logOf(st.a, st.b);
       const dir = Math.abs(shift) < 1e-6 ? "değişim yok (b = 1)" : `y ekseni boyunca ${shift > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(shift))} birim öteleme`;
-      const summary = `<strong>Gözlem:</strong> b = ${bStr} iken −${logPlainTerm(st.aMode, st.a, "b", false)} = ${fmt(shift)} olur. f ve g eğrileri x &gt; 0 için birebir çakışır; referansa göre ${dir} oluşur.`;
+      const summary = `<strong>Gözlem:</strong> b = ${bStr} iken −${logPlainTerm(st.aMode, st.a, "b", false)} = ${fmt(shift)} olur. f ve g fonksiyonlarının grafikleri x &gt; 0 için çakışır; referans fonksiyonun grafiğine göre ${dir} oluşur.`;
       return { lhs, rhs, note, summary };
     }
     if (st.mode === "pow") {
@@ -281,8 +281,8 @@
         ? "b = 0 olduğundan her iki ifade de y = 0 doğrusuyla çakışır."
         : st.b === 1
           ? "b = 1 olduğundan f ve g referans fonksiyonun kendisidir."
-          : `b = ${bStr} katsayısı referans eğriye ${Math.abs(st.b) > 1 ? `${fmt(Math.abs(st.b))} kat dikey gerilme` : Math.abs(st.b) < 1 ? `${fmt(1 / Math.abs(st.b))} kat dikey sıkıştırma` : "ölçek değişimi olmadan"}${st.b < 0 ? " ve x eksenine göre yansıma" : ""} uygular.`;
-      const summary = `<strong>Gözlem:</strong> f ve g eğrileri tüm x &gt; 0 için birebir çakışır; ${eff}`;
+          : `b = ${bStr} katsayısı referans fonksiyonun grafiğine ${Math.abs(st.b) > 1 ? `${fmt(Math.abs(st.b))} kat dikey gerilme` : Math.abs(st.b) < 1 ? `${fmt(1 / Math.abs(st.b))} kat dikey sıkıştırma` : "ölçek değişimi olmadan"}${st.b < 0 ? " ve x eksenine göre yansıma" : ""} uygular.`;
+      const summary = `<strong>Gözlem:</strong> f ve g fonksiyonlarının grafikleri tüm x &gt; 0 için çakışır; ${eff}`;
       return { lhs, rhs, note, summary };
     }
     if (st.mode === "basepow") {
@@ -294,21 +294,21 @@
       const lhs = `f(x) = log<sub>${aL}<sup>${mStr}</sup></sub>(x<sup>${nStr}</sup>)`;
       const rhs = `g(x) = ${mathFrac(`<mn>${nStr}</mn>`, `<mn>${mStr}</mn>`)} · ${logPlainTerm(st.aMode, st.a, "x", false)}`;
       const note = `Özellik: log<sub>a<sup>m</sup></sub>(x<sup>n</sup>) = ${mathFrac("<mi>n</mi>", "<mi>m</mi>")} · log<sub>a</sub>x (a &gt; 0, a ≠ 1, m ≠ 0, x &gt; 0)`;
-      const summary = `<strong>Gözlem:</strong> Taban a<sup>m</sup> = ${fmtCompact(amVal)} ve katsayı ${mathFrac("<mi>n</mi>", "<mi>m</mi>")} = ${fracMl} (${fmt(st.n / st.m)}) olur. f ve g eğrileri tüm x &gt; 0 için birebir çakışır.`;
+      const summary = `<strong>Gözlem:</strong> Taban a<sup>m</sup> = ${fmtCompact(amVal)} ve katsayı ${mathFrac("<mi>n</mi>", "<mi>m</mi>")} = ${fracMl} (${fmt(st.n / st.m)}) olur. f ve g fonksiyonlarının grafikleri tüm x &gt; 0 için çakışır.`;
       return { lhs, rhs, note, summary };
     }
     if (st.mode === "changebase") {
       const lhs = `f(x) = ${logPlainTerm(st.aMode, st.a, "x", false)}`;
       const rhs = `g(x) = ${mathFrac(logMathMl(st.cMode, st.c, "<mi>x</mi>"), logMathMl(st.cMode, st.c, `<mn>${aL}</mn>`))}`;
       const note = `Özellik: log<sub>a</sub>x = ${mathFrac("<msub><mi>log</mi><mi>c</mi></msub><mi>x</mi>", "<msub><mi>log</mi><mi>c</mi></msub><mi>a</mi>")} (a, c &gt; 0, a ≠ 1, c ≠ 1, x &gt; 0)`;
-      const summary = `<strong>Gözlem:</strong> c = ${cL} tabanı değiştiğinde pay ve payda birlikte değişir; oranları her x &gt; 0 için sabit kalarak f(x) = ${logPlainTerm(st.aMode, st.a, "x", false)} eğrisiyle çakışır.`;
+      const summary = `<strong>Gözlem:</strong> c = ${cL} tabanı değiştiğinde pay ve payda birlikte değişir; oranları her x &gt; 0 için sabit kalarak f(x) = ${logPlainTerm(st.aMode, st.a, "x", false)} fonksiyonunun grafiğiyle çakışır.`;
       return { lhs, rhs, note, summary };
     }
     // explog
     const lhs = `f(x) = ${aL}<sup>${logPlainTerm(st.aMode, st.a, "x", false)}</sup>`;
     const rhs = `g(x) = x`;
     const note = `Özellik: a<sup>log<sub>a</sub>x</sup> = x (a &gt; 0, a ≠ 1, x &gt; 0)`;
-    const summary = `<strong>Gözlem:</strong> a = ${aL} değeri değişse bile x &gt; 0 için üstel ve logaritmik işlem birbirini sadeleştirir; f ve g eğrileri y = x ışını üzerinde birebir çakışır. Referans üzerinde log<sub>a</sub>1 = 0 ve log<sub>a</sub>a = 1 noktaları sabittir.`;
+    const summary = `<strong>Gözlem:</strong> a = ${aL} değeri değişse bile x &gt; 0 için üstel ve logaritmik fonksiyonlar birbirinin tersi olduğundan bileşkeleri birim fonksiyonu verir; f ve g fonksiyonlarının grafikleri y = x ışını üzerinde çakışır. Referans fonksiyonun grafiğinde log<sub>a</sub>1 = 0 ve log<sub>a</sub>a = 1 noktaları sabittir.`;
     return { lhs, rhs, note, summary };
   }
 
@@ -678,7 +678,7 @@
     overlayHud.innerHTML = `
       <div class="hud-top">
         <span class="hud-title" id="hudTitle">Sayısal Doğrulama (x₀)</span>
-        <span class="hud-eq-badge" id="hudEqBadge">f(x₀) = g(x₀) → Çakışır</span>
+        <span class="hud-eq-badge" id="hudEqBadge">f(x₀) = g(x₀) · Grafikler çakışır</span>
       </div>
       <div class="hud-eq-grid">
         <div class="hud-eq-pill lhs" id="hudLhsCalc"></div>
@@ -732,7 +732,7 @@
     document.getElementById("hudLhsCalc").innerHTML = lhsCalc;
     document.getElementById("hudRhsCalc").innerHTML = rhsCalc;
     const eq = Math.abs(yL - yR) < 1e-6;
-    document.getElementById("hudEqBadge").textContent = eq ? "f(x₀) = g(x₀) → Çakışır" : "Yaklaşık eşit";
+    document.getElementById("hudEqBadge").textContent = eq ? "f(x₀) = g(x₀) · Grafikler çakışır" : "Yaklaşık eşit";
 
     const wrapRef = document.getElementById("wrapChkRef");
     wrapRef.hidden = st.mode === "changebase";
@@ -805,8 +805,8 @@
     let html = sliderCardHtml(
       "a", "a sürgüsü (Taban)", "valA", 0.25, 10, 0.25, st.aMode === "e" ? 2.75 : st.a, aTicks,
       [
-        `<span class="math-nowrap">a &gt; 1</span>: Artan logaritma`,
-        `<span class="math-nowrap">0 &lt; a &lt; 1</span>: Azalan logaritma`,
+        `<span class="math-nowrap">a &gt; 1</span>: Artan logaritma fonksiyonu`,
+        `<span class="math-nowrap">0 &lt; a &lt; 1</span>: Azalan logaritma fonksiyonu`,
         `Koşul: <span class="math-nowrap">a &gt; 0, a ≠ 1</span>`
       ],
       aChips
@@ -814,14 +814,14 @@
 
     if (st.mode === "prod") {
       html += sliderCardHtml("b", "b sürgüsü (Çarpan)", "valB", 0.25, 10, 0.25, st.b, posTicks, [
-        `<span class="math-nowrap">b &gt; 1</span>: Dikey öteleme (+)`,
-        `<span class="math-nowrap">0 &lt; b &lt; 1</span>: Dikey öteleme (−)`,
+        `y ekseni boyunca <span class="math-nowrap">log<sub>a</sub>b</span> birim öteleme oluşturur`,
+        `<span class="math-nowrap">b = 1</span>: Grafik değişmez (<span class="math-nowrap">log<sub>a</sub>1 = 0</span>)`,
         `Koşul: <span class="math-nowrap">b &gt; 0</span>`
       ]);
     } else if (st.mode === "quot") {
       html += sliderCardHtml("b", "b sürgüsü (Bölen)", "valB", 0.25, 10, 0.25, st.b, posTicks, [
-        `<span class="math-nowrap">b &gt; 1</span>: Dikey öteleme (−)`,
-        `<span class="math-nowrap">0 &lt; b &lt; 1</span>: Dikey öteleme (+)`,
+        `y ekseni boyunca <span class="math-nowrap">−log<sub>a</sub>b</span> birim öteleme oluşturur`,
+        `<span class="math-nowrap">b = 1</span>: Grafik değişmez (<span class="math-nowrap">log<sub>a</sub>1 = 0</span>)`,
         `Koşul: <span class="math-nowrap">b &gt; 0</span>`
       ]);
     } else if (st.mode === "pow") {
@@ -834,7 +834,7 @@
     } else if (st.mode === "basepow") {
       html += sliderCardHtml("m", "m sürgüsü (Taban üssü)", "valM", -4, 4, 0.5, st.m, mTicks, [
         `Taban <span class="math-nowrap">a<sup>m</sup></span> olarak değişir`,
-        `Katsayı <span class="math-nowrap">n / m</span> olur`,
+        `Katsayı ${mathFrac("<mi>n</mi>", "<mi>m</mi>")} olur`,
         `Koşul: <span class="math-nowrap">m ≠ 0</span>`
       ]);
       html += sliderCardHtml("n", "n sürgüsü (Sayı üssü)", "valN", -5, 5, 0.5, st.n, bPowTicks, [

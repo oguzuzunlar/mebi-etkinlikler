@@ -981,8 +981,8 @@
         </div>
         <div class="ctrl-sub" id="ctrlInfo_a" hidden>
           <ul class="ctrl-sub-list">
-            <li><span class="math-nowrap">a &gt; 1</span>: Artan referans</li>
-            <li><span class="math-nowrap">0 &lt; a &lt; 1</span>: Azalan referans</li>
+            <li><span class="math-nowrap">a &gt; 1</span>: Artan logaritma fonksiyonu</li>
+            <li><span class="math-nowrap">0 &lt; a &lt; 1</span>: Azalan logaritma fonksiyonu</li>
             <li>Koşul: <span class="math-nowrap">a &gt; 0, a ≠ 1</span></li>
           </ul>
         </div>
