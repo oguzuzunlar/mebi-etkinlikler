@@ -1462,7 +1462,10 @@
   document.getElementById("btnShowRight").onclick = () => setPanelHidden("right", false);
 
   const darkMql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-  const btnThemeEl = document.getElementById("btnTheme");
+  const themeBtns = [
+    document.getElementById("btnTheme"),
+    document.getElementById("btnModalTheme")
+  ].filter(Boolean);
   let userThemeOverride = false;
   const moonIconSvg = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
   const sunIconSvg = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/><line x1="4.9" y1="4.9" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.1" y2="19.1"/><line x1="2.5" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.5" y2="12"/><line x1="4.9" y1="19.1" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.1" y2="4.9"/></svg>`;
@@ -1470,12 +1473,12 @@
   function applyTheme(theme, shouldDraw) {
     st.theme = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", st.theme);
-    if (btnThemeEl) {
-      const isDark = st.theme === "dark";
-      btnThemeEl.innerHTML = isDark ? sunIconSvg : moonIconSvg;
-      btnThemeEl.setAttribute("aria-label", isDark ? "Gündüz moduna geç" : "Gece moduna geç");
-      btnThemeEl.setAttribute("aria-pressed", String(isDark));
-    }
+    const isDark = st.theme === "dark";
+    themeBtns.forEach(btn => {
+      btn.innerHTML = isDark ? sunIconSvg : moonIconSvg;
+      btn.setAttribute("aria-label", isDark ? "Gündüz moduna geç" : "Gece moduna geç");
+      btn.setAttribute("aria-pressed", String(isDark));
+    });
     if (shouldDraw) drawGraph();
   }
   if (darkMql) {
@@ -1483,13 +1486,13 @@
     if (typeof darkMql.addEventListener === "function") darkMql.addEventListener("change", onThemeChange);
     else if (typeof darkMql.addListener === "function") darkMql.addListener(onThemeChange);
   }
-  if (btnThemeEl) {
-    btnThemeEl.onclick = () => {
+  themeBtns.forEach(btn => {
+    btn.onclick = () => {
       userThemeOverride = true;
       clkSfx();
       applyTheme(st.theme === "light" ? "dark" : "light", true);
     };
-  }
+  });
 
   document.getElementById("btnSound").onclick = e => { st.sound = !st.sound; e.target.textContent = st.sound ? "🔊" : "🔇"; };
 
