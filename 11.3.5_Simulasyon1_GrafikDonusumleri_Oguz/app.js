@@ -147,7 +147,7 @@
       const dirY = st.s > 0 ? "pozitif" : "negatif";
       parts.push(`y ekseni boyunca ${dirY} yönde ${fmt(Math.abs(st.s))} birim öteleme`);
     }
-    const refLabel = st.aMode === "e" ? "ln(x)" : st.aMode === "10" ? "log(x)" : `log<sub>${fmt(st.a)}</sub>(x)`;
+    const refLabel = st.aMode === "e" ? "ln x" : st.aMode === "10" ? "log x" : `log<sub>${st.aMode === "0.5" ? "1/2" : fmt(st.a)}</sub>x`;
     if (parts.length === 0) {
       return `<strong>Uygulanan Dönüşüm:</strong> g(x), f(x) = ${refLabel} logaritmik referans fonksiyonunun kendisidir.`;
     }
@@ -261,10 +261,10 @@
 
   function drawPillTag(sx, sy, text, bg, fg) {
     ctx.save();
-    ctx.font = "700 12px 'Segoe UI', system-ui, sans-serif";
-    const padX = 7;
+    ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
+    const padX = 8;
     const bw = ctx.measureText(text).width + padX * 2;
-    const bh = 22;
+    const bh = 25;
     const clampX = x => Math.max(8, Math.min(W - bw - 8, x));
     const clampY = y => Math.max(8, Math.min(H - bh - 8, y));
 
@@ -309,7 +309,7 @@
     ctx.roundRect(bx, by, bw, bh, 6);
     ctx.fill();
     ctx.fillStyle = fg;
-    ctx.fillText(text, bx + padX, by + 15);
+    ctx.fillText(text, bx + padX, by + 17);
     ctx.restore();
   }
 
@@ -381,7 +381,7 @@
       const drawRegionBadge = (rx0, rw, text, bg, fg, borderCol) => {
         if (rw < 105) return;
         ctx.save();
-        ctx.font = W < 480 ? "800 11px 'Segoe UI', system-ui, sans-serif" : "800 12px 'Segoe UI', system-ui, sans-serif";
+        ctx.font = W < 480 ? "800 12px 'Segoe UI', system-ui, sans-serif" : "800 13px 'Segoe UI', system-ui, sans-serif";
         const padX = 9;
         const tw = ctx.measureText(text).width + padX * 2;
         if (tw > rw - 12) { ctx.restore(); return; }
@@ -390,12 +390,12 @@
         ctx.strokeStyle = borderCol;
         ctx.lineWidth = 1.2;
         ctx.beginPath();
-        ctx.roundRect(bx, tagY, tw, 24, 7);
+        ctx.roundRect(bx, tagY, tw, 26, 7);
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = fg;
         ctx.textAlign = "center";
-        ctx.fillText(text, bx + tw / 2, tagY + 16);
+        ctx.fillText(text, bx + tw / 2, tagY + 17);
         ctx.restore();
       };
 
@@ -491,20 +491,20 @@
       drawArrow(12, oy, W - 12, oy, col.axis, 2);
       drawArrow(W - 12, oy, 12, oy, col.axis, 2);
       ctx.fillStyle = col.axis;
-      ctx.font = "800 13.5px 'Segoe UI', system-ui, sans-serif";
+      ctx.font = "800 15px 'Segoe UI', system-ui, sans-serif";
       ctx.fillText("x", W - 22, oy - 10);
     }
     if (ox >= -20 && ox <= W + 20) {
       drawArrow(ox, H - 12, ox, 12, col.axis, 2);
       drawArrow(ox, 12, ox, H - 12, col.axis, 2);
       ctx.fillStyle = col.axis;
-      ctx.font = "800 13.5px 'Segoe UI', system-ui, sans-serif";
+      ctx.font = "800 15px 'Segoe UI', system-ui, sans-serif";
       ctx.fillText("y", ox + 10, 22);
     }
 
     // Eksen sayıları
     ctx.fillStyle = col.muted;
-    ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
+    ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
     ctx.textAlign = "center";
     const labelY = Math.max(16, Math.min(H - 12, oy + 16));
     for (let x = Math.floor(xMin / step) * step; x <= xMax; x += step) {
@@ -549,10 +549,10 @@
     const legendBottom = W < 480 ? 86 : 56;
     function placeCurveLabel(fn, text, colorHex) {
       ctx.save();
-      ctx.font = "800 12.5px 'Segoe UI', system-ui, sans-serif";
-      const padX = 6;
+      ctx.font = "800 13.5px 'Segoe UI', system-ui, sans-serif";
+      const padX = 7;
       const bw = ctx.measureText(text).width + padX * 2;
-      const bh = 20;
+      const bh = 23;
       let best = null;
       let bestScore = -1e9;
 
@@ -636,7 +636,7 @@
         ctx.fill();
         ctx.stroke();
         ctx.fillStyle = colorHex;
-        ctx.fillText(text, best.x + padX, best.y + 14);
+        ctx.fillText(text, best.x + padX, best.y + 16);
       }
       ctx.restore();
     }
@@ -862,7 +862,7 @@
       title = "Görüntü Kümesi (ℝ) İncelemesi";
       const px = getAsymX() + dir * st.rangeOffset;
       const py = evalG(px);
-      body = `P${fmtPair(px, py)} noktasının y eksenindeki görüntüsü <strong>${fmt(py)}</strong> olur. g fonksiyonu tüm gerçek sayı değerlerini alır.`;
+      body = `P${fmtPair(px, py)} noktasının y eksenindeki görüntüsü <strong>${fmt(py)}</strong> olur. g fonksiyonu tüm gerçek sayı değerlerini alır. Görüntü kümesi ℝ olduğundan maksimum ve minimum noktası yoktur.`;
       ctrlHtml = `<div class="hud-ctrl"><label>Nokta konumu: <input type="range" id="hudRangeSlider" min="0.1" max="6" step="0.05" value="${st.rangeOffset}"></label></div>`;
     } else if (st.activeProp === "mono") {
       title = `Artanlık-Azalanlık İncelemesi (${inc ? "Artan" : "Azalan"})`;
@@ -884,8 +884,8 @@
       body = `<strong>y = ${fmt(st.hlineY)}</strong> doğrusunu yukarı-aşağı sürükleyiniz. Her y değeri için tanım kümesinde yalnızca bir x değeri bulunduğundan g <strong>bire bir ve örten</strong>dir.`;
       ctrlHtml = `<div class="hud-ctrl"><label>y değeri: <input type="range" id="hudHline" min="-4" max="5" step="0.05" value="${st.hlineY}"></label></div>`;
     } else if (st.activeProp === "parity") {
-      title = "Teklik-Çiftlik İncelemesi";
-      body = `Mor kesikli <strong>g(−x)</strong> (y eksenine göre yansıma) ve turkuaz <strong>−g(−x)</strong> (orijine göre yansıma) grafikleri g ile çakışmadığından g <strong>tek veya çift fonksiyon değildir</strong>.`;
+      title = "Teklik-Çiftlik ve Periyot İncelemesi";
+      body = `Mor kesikli <strong>g(−x)</strong> (y eksenine göre yansıma) ve turkuaz <strong>−g(−x)</strong> (orijine göre yansıma) grafikleri g ile çakışmadığından g <strong>tek veya çift fonksiyon değildir</strong>. Ayrıca logaritmik fonksiyon periyodik değildir.`;
     } else if (st.activeProp === "inverse") {
       title = "Ters Fonksiyon (g⁻¹) ve y = x Simetrisi";
       const px0 = getAsymX() + dir * st.invOffset;
@@ -970,8 +970,14 @@
 
     ctrlStrip.innerHTML = `
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">a sürgüsü (Taban)</span><span class="ctrl-val" id="valA"></span></div>
-        <div class="ctrl-sub">Referans fonksiyonun tabanını belirler (a &gt; 0, a ≠ 1).</div>
+        <div class="ctrl-top">
+          <span class="ctrl-label-wrap">
+            <span class="ctrl-label">a sürgüsü (Taban)</span>
+            <button type="button" class="ctrl-info-btn" data-ctrl-info="a" aria-expanded="false" aria-controls="ctrlInfo_a" aria-label="a sürgüsü açıklaması">ⓘ</button>
+          </span>
+          <span class="ctrl-val" id="valA"></span>
+        </div>
+        <div class="ctrl-sub" id="ctrlInfo_a" hidden>a &gt; 1: artan referans · 0 &lt; a &lt; 1: azalan referans (a &gt; 0, a ≠ 1).</div>
         <div class="slider-wrap">
           <input type="range" id="ra" min="0.25" max="10" step="0.25" value="${st.a}" aria-label="a sürgüsü">
           ${aTicks}
@@ -984,38 +990,74 @@
         </div>
       </div>
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">k sürgüsü</span><span class="ctrl-val" id="valK"></span></div>
-        <div class="ctrl-sub">Dikey gerilme-sıkıştırma ve x eksenine göre yansıma uygular (k ≠ 0).</div>
+        <div class="ctrl-top">
+          <span class="ctrl-label-wrap">
+            <span class="ctrl-label">k sürgüsü</span>
+            <button type="button" class="ctrl-info-btn" data-ctrl-info="k" aria-expanded="false" aria-controls="ctrlInfo_k" aria-label="k sürgüsü açıklaması">ⓘ</button>
+          </span>
+          <span class="ctrl-val" id="valK"></span>
+        </div>
+        <div class="ctrl-sub" id="ctrlInfo_k" hidden>|k| &gt; 1: dikey gerilme · 0 &lt; |k| &lt; 1: dikey sıkıştırma · k &lt; 0: x eksenine göre yansıma (k ≠ 0).</div>
         <div class="slider-wrap">
           <input type="range" id="rk" min="-5" max="5" step="0.5" value="${st.k}" aria-label="k sürgüsü">
           ${symTicks}
         </div>
       </div>
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">m sürgüsü</span><span class="ctrl-val" id="valM"></span></div>
-        <div class="ctrl-sub">Yatay sıkıştırma-gerilme ve y eksenine göre yansıma uygular (m ≠ 0).</div>
+        <div class="ctrl-top">
+          <span class="ctrl-label-wrap">
+            <span class="ctrl-label">m sürgüsü</span>
+            <button type="button" class="ctrl-info-btn" data-ctrl-info="m" aria-expanded="false" aria-controls="ctrlInfo_m" aria-label="m sürgüsü açıklaması">ⓘ</button>
+          </span>
+          <span class="ctrl-val" id="valM"></span>
+        </div>
+        <div class="ctrl-sub" id="ctrlInfo_m" hidden>|m| &gt; 1: yatay sıkıştırma · 0 &lt; |m| &lt; 1: yatay gerilme · m &lt; 0: y eksenine göre yansıma (m ≠ 0).</div>
         <div class="slider-wrap">
           <input type="range" id="rm" min="-5" max="5" step="0.5" value="${st.m}" aria-label="m sürgüsü">
           ${symTicks}
         </div>
       </div>
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">r sürgüsü</span><span class="ctrl-val" id="valR"></span></div>
-        <div class="ctrl-sub">Grafiği x ekseni boyunca öteler (−5 ile 5).</div>
+        <div class="ctrl-top">
+          <span class="ctrl-label-wrap">
+            <span class="ctrl-label">r sürgüsü</span>
+            <button type="button" class="ctrl-info-btn" data-ctrl-info="r" aria-expanded="false" aria-controls="ctrlInfo_r" aria-label="r sürgüsü açıklaması">ⓘ</button>
+          </span>
+          <span class="ctrl-val" id="valR"></span>
+        </div>
+        <div class="ctrl-sub" id="ctrlInfo_r" hidden>r &gt; 0: x ekseni boyunca negatif yönde · r &lt; 0: pozitif yönde öteleme (−5 ile 5).</div>
         <div class="slider-wrap">
           <input type="range" id="rr" min="-5" max="5" step="0.5" value="${st.r}" aria-label="r sürgüsü">
           ${symTicks}
         </div>
       </div>
       <div class="ctrl-card">
-        <div class="ctrl-top"><span class="ctrl-label">s sürgüsü</span><span class="ctrl-val" id="valS"></span></div>
-        <div class="ctrl-sub">Grafiği y ekseni boyunca öteler (−5 ile 5).</div>
+        <div class="ctrl-top">
+          <span class="ctrl-label-wrap">
+            <span class="ctrl-label">s sürgüsü</span>
+            <button type="button" class="ctrl-info-btn" data-ctrl-info="s" aria-expanded="false" aria-controls="ctrlInfo_s" aria-label="s sürgüsü açıklaması">ⓘ</button>
+          </span>
+          <span class="ctrl-val" id="valS"></span>
+        </div>
+        <div class="ctrl-sub" id="ctrlInfo_s" hidden>s &gt; 0: y ekseni boyunca pozitif yönde · s &lt; 0: negatif yönde öteleme (−5 ile 5).</div>
         <div class="slider-wrap">
           <input type="range" id="rs" min="-5" max="5" step="0.5" value="${st.s}" aria-label="s sürgüsü">
           ${symTicks}
         </div>
       </div>
     `;
+
+    ctrlStrip.querySelectorAll("[data-ctrl-info]").forEach(btn => {
+      btn.onclick = () => {
+        clkSfx();
+        const infoEl = document.getElementById(`ctrlInfo_${btn.dataset.ctrlInfo}`);
+        if (!infoEl) return;
+        const willOpen = infoEl.hidden;
+        infoEl.hidden = !willOpen;
+        btn.setAttribute("aria-expanded", String(willOpen));
+        btn.classList.toggle("active", willOpen);
+      };
+    });
 
     const ra = document.getElementById("ra");
     const rk = document.getElementById("rk");
@@ -1078,13 +1120,15 @@
       return withDot ? `${fmt(val)} · ` : fmt(val);
     };
 
-    const refSub = st.aMode === "e" ? "ln(x)" : st.aMode === "10" ? "log(x)" : `log<sub>${st.aMode === "0.5" ? "1/2" : fmt(st.a)}</sub>(x)`;
+    const refSub = st.aMode === "e" ? "ln x" : st.aMode === "10" ? "log x" : `log<sub>${st.aMode === "0.5" ? "1/2" : fmt(st.a)}</sub>x`;
     const logHeadHtml = st.aMode === "e" ? "ln" : st.aMode === "10" ? "log" : `log<sub>${st.aMode === "0.5" ? "1/2" : fmt(st.a)}</sub>`;
     const kHtml = fmtCoefHtml(st.k, true);
     const mHtml = fmtCoefHtml(st.m, false) + "x";
     const rHtml = st.r === 0 ? mHtml : st.r > 0 ? `${mHtml} + ${fmt(st.r)}` : `${mHtml} − ${fmt(Math.abs(st.r))}`;
+    const isPlainX = st.m === 1 && st.r === 0;
+    const argHtml = isPlainX ? (st.aMode === "e" || st.aMode === "10" ? " x" : "x") : `(${rHtml})`;
     const sHtml = st.s === 0 ? "" : st.s > 0 ? ` + ${fmt(st.s)}` : ` − ${fmt(Math.abs(st.s))}`;
-    const liveGHtml = `g(x) = ${kHtml}${logHeadHtml}(${rHtml})${sHtml}`;
+    const liveGHtml = `g(x) = ${kHtml}${logHeadHtml}${argHtml}${sHtml}`;
 
     stageRefRule.innerHTML = `Referans: f(x) = ${refSub}`;
     formulaLive.innerHTML = liveGHtml;
@@ -1127,7 +1171,7 @@
       id: "range",
       k: "Görüntü Kümesi",
       staticVal: "ℝ",
-      desc: "Fonksiyonun y ekseni üzerinde aldığı tüm gerçek sayı değerleridir.",
+      desc: "Fonksiyonun y ekseni üzerinde aldığı tüm gerçek sayı değerleridir. Görüntü kümesi ℝ olduğundan maksimum ve minimum noktası ve değeri yoktur.",
       openText: "y Ekseni İzdüşümünü Grafikte İncele",
       closeText: "y Ekseni İzdüşümünü Kapat"
     },
@@ -1155,9 +1199,9 @@
     },
     {
       id: "parity",
-      k: "Teklik-Çiftlik",
-      staticVal: "Tek veya çift değil",
-      desc: "Grafiğin y eksenine veya orijine göre simetrik olup olmadığını inceler.",
+      k: "Teklik-Çiftlik ve Periyot",
+      staticVal: "Tek/çift ve periyodik değil",
+      desc: "Grafiğin y eksenine veya orijine göre simetrik olup olmadığını ve periyodikliğini inceler. Logaritmik fonksiyonlar tek ya da çift değildir ve periyodik değildir.",
       openText: "Eksen ve Orijin Yansımalarını İncele",
       closeText: "Yansıma Grafiklerini Kapat"
     },

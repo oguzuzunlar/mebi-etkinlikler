@@ -11,6 +11,12 @@ Bu belge geliştirme/denetim teslim notudur; öğrenci arayüzünde gösterilmez
 ## Tasarım Kapsam Notu
 Bu simülasyon, kullanıcının öğretim tasarımı tercihi doğrultusunda yalnızca **etkileşimli parametre manipülasyonu ve nitel özellik görselleştirmesi** sunar. Değerlendirme, varsayım kontrolü, hata ayıklama, doğrulama/ispat ve gerçek yaşam kullanışlılığı etkinlikleri ayrı materyallerde yürütüldüğünden bu modüle soru/sınav akışı eklenmemiştir.
 
+## Ders Kitabı (`1135.pdf`) Uyumu ve Okunurluk İyileştirmeleri
+- **Kapsam:** MEB 11. sınıf matematik ders kitabı *4.3. Logaritmik Fonksiyonlar ve Nitel Özellikleri* (s. 279–301), özellikle *7. Uygulama* (*Logaritmik Referans Fonksiyonlardan Türetilen Fonksiyonlar*) ile uyumludur.
+- **Notasyon ve nitel özellikler:** Tek terimli logaritmalar kitap yazımıyla (`logₐx`, `ln x`, `log x`) gösterilir. Sağ paneldeki **Görüntü Kümesi** kartına maksimum-minimum noktası ve değeri bilgisi, **Teklik-Çiftlik ve Periyot** kartına ise periyodik olmama özelliği eklenmiştir.
+- **Açılır-kapanır sürgü açıklamaları (`ⓘ`):** Sol panelde dikey alan ve bilişsel yükü korumak amacıyla her sürgünün (`a, k, m, r, s`) koşullu etkisi varsayılan kapalı `ⓘ` bilgi düğmeleriyle erişilebilir hâle getirilmiş ve `|k| > 1`, `0 < |k| < 1`, `k < 0` biçiminde netleştirilmiştir.
+- **Punto ve yerleşim:** Masaüstü ve akıllı tahta okunurluğu için arayüz ve Canvas puntoları yükseltilmiş (`13.5px–16px`, eksen/çentik etiketleri `11.5px–12.5px`, etiket pill/rozet `12px–13.5px`), yan sütunlar (`265–295px` / `310–350px`) ve alt dönüşüm şeridi (`min-height: 52px; max-height: 96px`) kırpılmayı önleyecek biçimde esnetilmiştir.
+
 ## Kullanılan Matematiksel Araçlar (`kullanilan_matematiksel_araclar`)
 - Logaritmik referans fonksiyon: $f(x) = \log_a x$ ($a > 0, a \neq 1, x > 0$), doğal logaritma ($\ln x$) ve onluk logaritma ($\log x$)
 - Logaritmik fonksiyon dönüşümleri: yatay öteleme ($r$), y eksenine göre yansıma ve yatay gerilme/sıkıştırma ($m$), x eksenine göre yansıma ve dikey gerilme/sıkıştırma ($k$), dikey öteleme ($s$)

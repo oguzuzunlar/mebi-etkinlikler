@@ -151,7 +151,7 @@ math {
 }
 
 .material-title {
-  font-size: clamp(16px, 1.7vw, 20px);
+  font-size: clamp(18px, 1.8vw, 22px);
   font-weight: 800;
   color: var(--ms-text);
   white-space: nowrap;
@@ -201,18 +201,18 @@ math {
   width: 100%;
   padding: 10px 12px;
   display: grid;
-  grid-template-columns: minmax(255px, 285px) minmax(0, 1fr) minmax(295px, 330px);
+  grid-template-columns: minmax(265px, 295px) minmax(0, 1fr) minmax(310px, 350px);
   gap: 10px;
   overflow: hidden;
 }
 
 /* Bağımsız Panel Gizleme Durumları (Sol, Sağ veya Her İkisi) */
 body.hide-left .workspace-3col {
-  grid-template-columns: minmax(0, 1fr) minmax(295px, 330px);
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 350px);
 }
 
 body.hide-right .workspace-3col {
-  grid-template-columns: minmax(255px, 285px) minmax(0, 1fr);
+  grid-template-columns: minmax(265px, 295px) minmax(0, 1fr);
 }
 
 body.hide-left.hide-right .workspace-3col {
@@ -326,7 +326,7 @@ body.hide-right #btnShowRight {
 }
 
 .section-head {
-  font-size: 13.5px;
+  font-size: 15px;
   font-weight: 800;
   color: var(--ms-text);
   padding-bottom: 5px;
@@ -361,28 +361,66 @@ body.hide-right #btnShowRight {
   gap: 6px;
 }
 
+.ctrl-label-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
 .ctrl-label {
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ms-text);
 }
 
+.ctrl-info-btn {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--ms-border);
+  background: var(--ms-surface);
+  color: var(--ms-primary);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-grid;
+  place-items: center;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+
+.ctrl-info-btn:hover,
+.ctrl-info-btn.active {
+  background: var(--ms-primary);
+  color: var(--ms-primary-text);
+  border-color: var(--ms-primary);
+}
+
 .ctrl-sub {
-  font-size: 11px;
-  font-weight: 700;
-  color: var(--ms-text-muted);
+  font-size: 13.5px;
+  line-height: 1.48;
+  font-weight: 600;
+  color: var(--ms-text);
+  background: var(--ms-surface);
+  border: 1px solid var(--ms-divider);
+  border-left: 3px solid var(--ms-primary);
+  border-radius: 8px;
+  padding: 6px 8px;
 }
 
 .ctrl-val {
-  width: 58px;
-  flex: 0 0 58px;
+  width: 64px;
+  flex: 0 0 64px;
   text-align: center;
   padding: 2px 6px;
   border-radius: 6px;
   background: var(--ms-surface);
   border: 1px solid var(--ms-border);
   color: var(--ms-primary);
-  font-size: 12.5px;
+  font-size: 14px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
@@ -395,13 +433,13 @@ body.hide-right #btnShowRight {
 
 .chip-btn {
   flex: 1 1 36px;
-  min-height: 32px;
+  min-height: 34px;
   padding: 4px 5px;
   border-radius: 7px;
   border: 1px solid var(--ms-border);
   background: var(--ms-surface);
   color: var(--ms-text);
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 800;
   cursor: pointer;
   transition: background 0.14s, color 0.14s, border-color 0.14s;
@@ -474,7 +512,7 @@ input[type="range"]::-moz-range-thumb {
 
 .slider-ticks {
   position: relative;
-  height: 19px;
+  height: 22px;
   margin: 0 8px;
   pointer-events: none;
   user-select: none;
@@ -513,7 +551,7 @@ input[type="range"]::-moz-range-thumb {
 
 .slider-tick .tick-lbl {
   margin-top: 1px;
-  font-size: 9.5px;
+  font-size: 11.5px;
   font-weight: 700;
   line-height: 1;
   color: var(--ms-text-muted);
@@ -533,23 +571,23 @@ input[type="range"]::-moz-range-thumb {
   border: 1px solid var(--ms-divider);
   border-left: 4px solid var(--ms-primary);
   color: var(--ms-text);
-  font-size: 12.2px;
+  font-size: 13.5px;
   line-height: 1.48;
   font-variant-numeric: tabular-nums;
 }
 
 .stage-bottom-bar {
-  flex: 0 0 54px;
-  height: 54px;
-  min-height: 54px;
-  max-height: 54px;
+  flex: 0 0 auto;
+  height: auto;
+  min-height: 52px;
+  max-height: 96px;
   overflow-y: auto;
-  padding: 8px 14px;
+  padding: 9px 14px;
   border-top: 1px solid var(--ms-divider);
   border-left: 4px solid var(--ms-primary);
   background: var(--ms-info-bg);
   color: var(--ms-text);
-  font-size: 12.5px;
+  font-size: 14px;
   line-height: 1.45;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -620,7 +658,7 @@ sub {
   border: 1px solid var(--ms-divider);
   border-left: 4px solid var(--col-tr);
   color: var(--ms-text);
-  font-size: 14px;
+  font-size: 15.5px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: normal;
@@ -638,7 +676,7 @@ sub {
   background: var(--ms-surface-alt);
   border: 1px solid var(--ms-divider);
   border-left: 4px solid var(--col-ref);
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ms-text);
   font-variant-numeric: tabular-nums;
@@ -650,7 +688,7 @@ sub {
   display: inline-flex;
   align-items: center;
   min-height: 38px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ms-text);
   background: var(--ms-info-bg);
@@ -707,7 +745,7 @@ sub {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--ms-text);
   box-shadow: 0 3px 12px var(--ms-shadow);
@@ -798,7 +836,7 @@ sub {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  font-size: 12.5px;
+  font-size: 13.8px;
   font-variant-numeric: tabular-nums;
   z-index: 10;
 }
@@ -813,7 +851,7 @@ sub {
 .hud-title {
   font-weight: 800;
   color: var(--ms-primary);
-  font-size: 12.5px;
+  font-size: 14px;
 }
 
 .hud-close {
@@ -824,7 +862,7 @@ sub {
   min-width: 32px;
   min-height: 32px;
   padding: 4px 10px;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 800;
   cursor: pointer;
 }
@@ -841,7 +879,7 @@ sub {
 }
 
 .hud-ctrl label {
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 700;
   color: var(--ms-text-muted);
   display: inline-flex;
@@ -921,7 +959,7 @@ sub {
 }
 
 .prop-k {
-  font-size: 12.3px;
+  font-size: 14px;
   font-weight: 800;
   color: var(--ms-text);
   line-height: 1.25;
@@ -935,12 +973,12 @@ sub {
 }
 
 .prop-v {
-  font-size: 12px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--ms-primary);
   white-space: normal;
   flex: 0 1 auto;
-  max-width: 150px;
+  max-width: 165px;
   overflow-wrap: anywhere;
   text-align: right;
   font-variant-numeric: tabular-nums;
@@ -976,7 +1014,7 @@ sub {
 }
 
 .prop-desc {
-  font-size: 11.8px;
+  font-size: 13.5px;
   line-height: 1.48;
   color: var(--ms-text-muted);
   font-weight: 600;
@@ -987,11 +1025,12 @@ sub {
   align-items: center;
   justify-content: center;
   align-self: flex-start;
+  min-height: 34px;
   padding: 6px 11px;
   border-radius: 8px;
   background: var(--ms-surface);
   border: 1.5px solid var(--ms-primary);
-  font-size: 11.8px;
+  font-size: 13.5px;
   font-weight: 800;
   color: var(--ms-primary);
   cursor: pointer;
@@ -1014,7 +1053,7 @@ sub {
   min-height: 40px;
   padding: 7px 12px;
   border-radius: 10px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -1086,7 +1125,7 @@ sub {
 }
 
 .modal-card h2 {
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 800;
   color: var(--ms-text);
 }
@@ -1100,7 +1139,7 @@ sub {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  font-size: 13.8px;
+  font-size: 15px;
   color: var(--ms-text);
   line-height: 1.55;
   margin-bottom: 16px;
@@ -1235,7 +1274,7 @@ sub {
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
-    font-size: 15px;
+    font-size: 16.5px;
     line-height: 1.25;
   }
 
@@ -1271,7 +1310,7 @@ sub {
     min-width: 0;
     min-height: 30px;
     padding: 4px 7px;
-    font-size: 11px;
+    font-size: 13px;
     border-left-width: 3px;
   }
 
@@ -1280,7 +1319,7 @@ sub {
     white-space: normal;
     overflow: visible;
     line-height: 1.35;
-    font-size: 10.5px;
+    font-size: 12.5px;
     padding: 5px 8px;
     min-height: auto;
   }
@@ -1292,13 +1331,13 @@ sub {
 
   .float-legend {
     max-width: calc(100% - 20px);
-    font-size: 10.5px;
+    font-size: 12px;
     gap: 5px 8px;
     padding: 5px 8px;
   }
 
   .stage-bottom-bar {
-    font-size: 12px;
+    font-size: 13.5px;
     padding: 8px 10px;
   }
 }
