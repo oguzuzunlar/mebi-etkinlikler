@@ -1462,22 +1462,36 @@
   document.getElementById("btnShowRight").onclick = () => setPanelHidden("right", false);
 
   const darkMql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-  function applySystemTheme(isDark, shouldDraw) {
-    st.theme = isDark ? "dark" : "light";
+  const btnThemeEl = document.getElementById("btnTheme");
+  let userThemeOverride = false;
+  const moonIconSvg = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
+  const sunIconSvg = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/><line x1="4.9" y1="4.9" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.1" y2="19.1"/><line x1="2.5" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.5" y2="12"/><line x1="4.9" y1="19.1" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.1" y2="4.9"/></svg>`;
+
+  function applyTheme(theme, shouldDraw) {
+    st.theme = theme === "dark" ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", st.theme);
+    if (btnThemeEl) {
+      const isDark = st.theme === "dark";
+      btnThemeEl.innerHTML = isDark ? sunIconSvg : moonIconSvg;
+      btnThemeEl.setAttribute("aria-label", isDark ? "Gündüz moduna geç" : "Gece moduna geç");
+      btnThemeEl.setAttribute("aria-pressed", String(isDark));
+    }
     if (shouldDraw) drawGraph();
   }
   if (darkMql) {
-    const onThemeChange = e => applySystemTheme(e.matches, true);
+    const onThemeChange = e => { if (!userThemeOverride) applyTheme(e.matches ? "dark" : "light", true); };
     if (typeof darkMql.addEventListener === "function") darkMql.addEventListener("change", onThemeChange);
     else if (typeof darkMql.addListener === "function") darkMql.addListener(onThemeChange);
   }
+  if (btnThemeEl) {
+    btnThemeEl.onclick = () => {
+      userThemeOverride = true;
+      clkSfx();
+      applyTheme(st.theme === "light" ? "dark" : "light", true);
+    };
+  }
 
   document.getElementById("btnSound").onclick = e => { st.sound = !st.sound; e.target.textContent = st.sound ? "🔊" : "🔇"; };
-  document.getElementById("btnFs").onclick = () => {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
-    else document.exitFullscreen && document.exitFullscreen();
-  };
 
   // ── Modal Odak Tuzağı ve Odak Dönüşü ───────────────────────────
   const helpModal = document.getElementById("helpModal");
@@ -1578,7 +1592,7 @@
   }
   window.addEventListener("resize", resizeCanvas);
 
-  applySystemTheme(Boolean(darkMql && darkMql.matches), false);
+  applyTheme(darkMql && darkMql.matches ? "dark" : "light", false);
   syncAll();
   resizeCanvas();
   openModal(introModal, document.getElementById("introTitle"), null);
