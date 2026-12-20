@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fonksiyonların Bileşkesi · Etkileşimli Etkinlik ve Simülasyon</title>
+  <style>
+    :root {
+      --olive: #6b7345;
+      --olive-dark: #545b35;
+      --olive-soft: #f2f4ea;
+      --sage: #4f7a5a;
+      --sage-soft: #eef6f0;
+      --terra: #8c5a3c;
+      --terra-soft: #f8f1ec;
+      --slate: #3f6380;
+      --slate-soft: #edf4f9;
+      --plum: #7a3f5c;
+      --plum-soft: #f8eff4;
+      --charcoal: #374151;
+      --charcoal-soft: #f3f4f6;
+      --accent: #6b7345;
+      --accent-soft: #f2f4ea;
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --cream: #faf8f2;
+      --border: #dcdad0;
+      --text: #1f2937;
+      --muted: #5b636e;
+      --board-bg: #13342e;
+      --board-text: #f3f7f4;
+      --board-lime: #a3e635;
+      --board-yellow: #fde047;
+      --ok: #15803d;
+      --ok-bg: #dcfce7;
+      --err: #b91c1c;
+      --err-bg: #fee2e2;
+      --shadow: 0 6px 20px rgba(31, 41, 55, 0.08);
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: clip; }
+    body {
+      font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.52;
+      min-height: 100vh;
+    }
+
+    /* Persistent Video-Style Olive Header Bar */
+    .mebi-topbar {
+      background: var(--olive);
+      color: #ffffff;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .topbar-left {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      opacity: 0.96;
+    }
+    .topbar-right {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .app-wrap {
+      max-width: 1260px;
+      margin: 18px auto 34px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Module Navigation Tabs */
+    .module-nav {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .mod-tab {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+      text-align: left;
+      transition: all 0.16s ease;
+      border-top: 4px solid var(--tab-col, var(--olive));
+    }
+    .mod-tab:hover { background: var(--cream); transform: translateY(-1px); }
+    .mod-tab.active {
+      background: var(--tab-col, var(--olive));
+      color: #ffffff;
+      border-color: var(--tab-col, var(--olive));
+      box-shadow: var(--shadow);
+    }
+    .mod-tab .tab-num {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      opacity: 0.82;
+    }
+
+    /* Section Card */
+    .module-panel { display: none; flex-direction: column; gap: 16px; }
+    .module-panel.active { display: flex; }
+
+    .section-head {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 6px solid var(--sec-col, var(--olive));
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--sec-col, var(--olive));
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    .section-sub {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Video-Style Chevron Callout Banner (Varsayım / Çıkarım / Genelleme) */
+    .callout-banner {
+      display: flex;
+      align-items: stretch;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+    .callout-tag {
+      background: var(--sec-col, var(--olive));
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 11px 18px 11px 14px;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 50%, calc(100% - 12px) 100%, 0 100%);
+    }
+    .callout-body {
+      padding: 10px 16px;
+      font-size: 0.93rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+    }
+
+    /* Two-column Workspace */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(320px, 0.95fr) minmax(380px, 1.25fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .card h3 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--sec-col, var(--olive));
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* Controls */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    .pill-btn {
+      border: 1.5px solid var(--border);
+      background: var(--cream);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 7px 11px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .pill-btn:hover { border-color: var(--sec-col, var(--olive)); }
+    .pill-btn.active {
+      background: var(--sec-col, var(--olive));
+      color: #ffffff;
+      border-color: var(--sec-col, var(--olive));
+    }
+
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+    .slider-val {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-weight: 800;
+      color: var(--sec-col, var(--olive));
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--sec-col, var(--olive));
+      cursor: pointer;
+    }
+
+    /* Flow Machine */
+    .flow-machine {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 12px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .flow-box {
+      background: var(--surface);
+      border: 1.5px solid var(--sec-col, var(--olive));
+      border-radius: 8px;
+      padding: 7px 12px;
+      text-align: center;
+      min-width: 78px;
+    }
+    .flow-box .fb-lbl { font-size: 0.74rem; color: var(--muted); font-weight: 700; }
+    .flow-box .fb-val { font-size: 1rem; font-weight: 800; color: var(--text); }
+    .flow-box.out { background: var(--sec-col, var(--olive)); color: #ffffff; }
+    .flow-box.out .fb-lbl, .flow-box.out .fb-val { color: #ffffff; }
+    .flow-arrow { font-size: 1.15rem; font-weight: 800; color: var(--sec-col, var(--olive)); }
+
+    /* Graph Canvas Box */
+    .graph-box {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .graph-box svg { width: 100%; height: auto; display: block; max-width: 540px; }
+    .graph-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .lg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .lg-swatch { width: 24px; height: 0; border-top: 3px solid #4f7a5a; display: inline-block; }
+    .lg-swatch.dashed { border-top-style: dashed; border-top-width: 2.2px; }
+
+    /* Video-Style Tables (Dark Header + Alternating Cream Rows) */
+    .mebi-table {
+      width: 100%;
+      border-collapse: collapse;
+      border-radius: 9px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+      font-size: 0.88rem;
+    }
+    .mebi-table th {
+      background: var(--sec-col, var(--charcoal));
+      color: #ffffff;
+      padding: 9px 10px;
+      font-weight: 800;
+      text-align: center;
+      border-right: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .mebi-table td {
+      padding: 8px 10px;
+      text-align: center;
+      border-bottom: 1px solid #ffffff;
+      border-right: 1px solid #ffffff;
+      background: #f3f1e9;
+      font-weight: 400;
+    }
+    .mebi-table tbody tr:nth-child(even) td { background: #e8e5d8; }
+    .mebi-table td.hl-ok { background: var(--ok-bg); color: var(--ok); font-weight: 700; }
+    .mebi-table td.hl-err { background: var(--err-bg); color: var(--err); font-weight: 700; }
+
+    /* Video-Style Dark-Teal Chalkboard Solution Box */
+    .chalkboard {
+      background: var(--board-bg);
+      color: var(--board-text);
+      border-radius: 10px;
+      padding: 13px 16px;
+      border: 2px solid #1e4d44;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.92rem;
+    }
+    .chalkboard .cb-title {
+      color: var(--board-yellow);
+      font-weight: 800;
+      font-size: 0.88rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .chalkboard .cb-step { display: flex; gap: 8px; align-items: baseline; }
+    .chalkboard .cb-hand { color: var(--board-lime); font-weight: 800; }
+    .chalkboard .cb-key { color: var(--board-lime); font-weight: 700; }
+
+    /* Video-Style ? | SORU Quiz Cards */
+    .soru-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+    .soru-head {
+      background: #ebe9e0;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .soru-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--olive-dark);
+      letter-spacing: 0.04em;
+    }
+    .soru-qmark {
+      background: var(--olive);
+      color: #ffffff;
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+    .soru-body { padding: 14px 16px; display: flex; flex-direction: column; gap: 11px; }
+    .soru-context { font-size: 0.94rem; font-weight: 400; color: var(--text); }
+    .soru-stem { font-size: 0.95rem; font-weight: 700; color: var(--text); }
+    .soru-stem math { font-weight: 400; }
+    .opt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .opt-btn {
+      border: 1.5px solid var(--border);
+      background: var(--cream);
+      border-radius: 9px;
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      font-size: 0.91rem;
+      font-weight: 400;
+      color: var(--text);
+      text-align: left;
+      transition: all 0.14s ease;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--olive); background: #ffffff; }
+    .opt-key {
+      min-width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.8rem;
+      color: var(--olive-dark);
+    }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+    .opt-btn.wrong { background: var(--err-bg); border-color: var(--err); color: var(--err); }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+    .status-pill.ok { background: var(--ok-bg); color: var(--ok); }
+    .status-pill.err { background: var(--err-bg); color: var(--err); }
+    .status-pill.info { background: var(--slate-soft); color: var(--slate); }
+
+    .toggle-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    math { font-size: 1.05em; vertical-align: middle; }
+
+    @media (max-width: 920px) {
+      .module-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-grid { grid-template-columns: 1fr; }
+      .opt-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="mebi-topbar">
+    <div class="topbar-left">MATEMATİK – 11. SINIF</div>
+    <div class="topbar-right">FONKSİYONLARIN BİLEŞKESİ</div>
+  </header>
+
+  <main class="app-wrap">
+    <nav class="module-nav" aria-label="Etkinlik bölümleri">
+      <button type="button" class="mod-tab active" data-mod="m1" style="--tab-col: var(--olive);">
+        <span class="tab-num">1. Bölüm</span>
+        <span>Bileşke Makinesi &amp; Sıra</span>
+      </button>
+      <button type="button" class="mod-tab" data-mod="m2" style="--tab-col: var(--sage);">
+        <span class="tab-num">2. Bölüm</span>
+        <span>Tanım Şartı &amp; Venn Şeması</span>
+      </button>
+      <button type="button" class="mod-tab" data-mod="m3" style="--tab-col: var(--slate);">
+        <span class="tab-num">3. Bölüm</span>
+        <span>Artan–Azalan &amp; Tek–Çift</span>
+      </button>
+      <button type="button" class="mod-tab" data-mod="m4" style="--tab-col: var(--charcoal);">
+        <span class="tab-num">4. Bölüm</span>
+        <span>Maksimum – Minimum</span>
+      </button>
+      <button type="button" class="mod-tab" data-mod="m5" style="--tab-col: var(--plum);">
+        <span class="tab-num">5. Bölüm</span>
+        <span>Video Soruları (6 Soru)</span>
+      </button>
+    </nav>
+
+    <!-- ==================== MODÜL 1: BİLEŞKE MAKİNESİ & İŞLEM SIRASI ==================== -->
+    <section class="module-panel active" id="m1" style="--sec-col: var(--olive);">
+      <div class="section-head">
+        <div>
+          <div class="section-title">1. BİLEŞKE FONKSİYON VE İŞLEM SIRASI</div>
+          <div class="section-sub">f ve g fonksiyonları için f(g(x)) işlemi (f ∘ g)(x) şeklinde gösterilir ve “f bileşke g” şeklinde okunur.</div>
+        </div>
+        <label class="toggle-inline">
+          <input type="checkbox" id="m1GridToggle" checked />
+          MATBİS Kareli Zemin
+        </label>
+      </div>
+
+      <div class="callout-banner">
+        <div class="callout-tag">Çıkarım</div>
+        <div class="callout-body">
+          Bileşke işleminde uygulama sırası önemlidir; genel olarak (f ∘ g)(x) ≠ (g ∘ f)(x) olur. Aşağıdaki örneklerde x girdisini değiştirerek iki sıranın farkını gözlemleyiniz.
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h3>Videodaki Örnekleri Seçiniz</h3>
+          <div class="preset-row" id="m1Presets">
+            <button type="button" class="pill-btn active" data-p="matbis">f(x) = x + 3, g(x) = x²</button>
+            <button type="button" class="pill-btn" data-p="ref">f(x) = x², g(x) = x − 2</button>
+            <button type="button" class="pill-btn" data-p="alg">f(x) = 4x + 3, g(x) = x² + 1</button>
+            <button type="button" class="pill-btn" data-p="eticaret">E-Ticaret (%20 İndirim + %10 KDV)</button>
+            <button type="button" class="pill-btn" data-p="enerji">Enerji Modeli E(s(t))</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head">
+              <span id="m1InputLabel">Girdi değeri (x)</span>
+              <span class="slider-val" id="m1XVal">2</span>
+            </div>
+            <input type="range" id="m1XSlider" min="-4" max="4" step="0.5" value="2" />
+          </div>
+
+          <div class="preset-row">
+            <button type="button" class="pill-btn active" id="m1OrderFG">(f ∘ g)(x) = f(g(x))</button>
+            <button type="button" class="pill-btn" id="m1OrderGF">(g ∘ f)(x) = g(f(x))</button>
+          </div>
+
+          <div class="flow-machine" id="m1Flow"></div>
+
+          <div class="chalkboard" id="m1Board"></div>
+        </div>
+
+        <div class="card">
+          <h3>Grafik Temsili (Bileşenler Kesikli, Bileşke Düz Eğri)</h3>
+          <div class="graph-box">
+            <svg id="m1Svg" viewBox="0 0 520 380" role="img" aria-label="f, g ve bileşke fonksiyon grafiği"></svg>
+            <div class="graph-legend" id="m1Legend"></div>
+          </div>
+          <div id="m1CompareNote" style="font-size:0.9rem;color:var(--muted);"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODÜL 2: TANIM ŞARTI & VENN ŞEMASI ==================== -->
+    <section class="module-panel" id="m2" style="--sec-col: var(--sage);">
+      <div class="section-head">
+        <div>
+          <div class="section-title">2. TANIM–GÖRÜNTÜ ŞARTI, BİRE BİRLİK VE ÖRTENLİK</div>
+          <div class="section-sub">f: A → B ve g: B → C fonksiyonları için Venn şeması üzerinde (g ∘ f): A → C bileşkesini inceleyiniz.</div>
+        </div>
+      </div>
+
+      <div class="callout-banner" id="m2Callout">
+        <div class="callout-tag">Çıkarım 1</div>
+        <div class="callout-body" id="m2CalloutText">
+          Gerçek sayıların alt kümelerinde tanımlı f ve g fonksiyonları için (g ∘ f)(x) işleminin bir fonksiyon belirtebilmesi için f fonksiyonunun görüntü kümesindeki her eleman, g fonksiyonunun tanım kümesinin bir elemanı olmalıdır.
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h3>Senaryo Seçiniz</h3>
+          <div class="preset-row" id="m2Modes">
+            <button type="button" class="pill-btn active" data-mode="cikarim1">Çıkarım 1: Tanım Şartı Bozuk (Video 04:04)</button>
+            <button type="button" class="pill-btn" data-mode="cikarim1_ok">Çıkarım 1: Onarılmış Hâli</button>
+            <button type="button" class="pill-btn" data-mode="birebir">Bire Bir ∘ Bire Bir (Video 19:05)</button>
+            <button type="button" class="pill-btn" data-mode="rozet">Bire Bir Değil: Rozet Örneği (Video 24:06)</button>
+            <button type="button" class="pill-btn" data-mode="orten">Örtenlik Şeması (Video 21:37)</button>
+          </div>
+
+          <div id="m2StatusRow" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+
+          <div id="m2TableWrap"></div>
+
+          <div class="chalkboard" id="m2Board"></div>
+        </div>
+
+        <div class="card">
+          <h3>Etkileşimli Venn Şeması (A → B → C)</h3>
+          <div class="graph-box">
+            <svg id="m2Svg" viewBox="0 0 540 330" role="img" aria-label="A, B ve C kümeleri arasında f, g ve g bileşke f Venn şeması"></svg>
+          </div>
+          <p id="m2VennNote" style="font-size:0.89rem;color:var(--muted);"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODÜL 3: ARTAN–AZALAN & TEK–ÇİFT ==================== -->
+    <section class="module-panel" id="m3" style="--sec-col: var(--slate);">
+      <div class="section-head">
+        <div>
+          <div class="section-title">3. ARTAN–AZALANLIK VE TEK–ÇİFT FONKSİYONLAR</div>
+          <div class="section-sub">Videodaki MATBİS doğrulaması: f(x) = p · x, g(x) = q · x³ ile monotonluk ve çift–tek bileşke genellemeleri.</div>
+        </div>
+      </div>
+
+      <div class="callout-banner">
+        <div class="callout-tag">Varsayım &amp; Genelleme</div>
+        <div class="callout-body" id="m3CalloutText">
+          Tanımlı oldukları aralıklarda f azalan, g artan fonksiyon olmak üzere (g ∘ f)(x) fonksiyonu azalandır. Sürgüleri hareket ettirerek tüm işaret durumlarını doğrulayınız.
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h3>İnceleme Kipini Seçiniz</h3>
+          <div class="preset-row" id="m3SubModes">
+            <button type="button" class="pill-btn active" data-sub="mono">Artan – Azalan (MATBİS: p · x ve q · x³)</button>
+            <button type="button" class="pill-btn" data-sub="parity">Tek – Çift Fonksiyon Bileşkesi</button>
+          </div>
+
+          <div id="m3MonoControls">
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>f(x) = p · x için p katsayısı</span>
+                <span class="slider-val" id="m3PVal">−1</span>
+              </div>
+              <input type="range" id="m3PSlider" min="-3" max="3" step="0.5" value="-1" />
+            </div>
+            <div class="slider-group" style="margin-top:8px;">
+              <div class="slider-head">
+                <span>g(x) = q · x³ için q katsayısı</span>
+                <span class="slider-val" id="m3QVal">1</span>
+              </div>
+              <input type="range" id="m3QSlider" min="-2" max="2" step="0.5" value="1" />
+            </div>
+          </div>
+
+          <div id="m3ParityControls" style="display:none;">
+            <div class="preset-row" id="m3ParityPresets">
+              <button type="button" class="pill-btn active" data-pp="te_ci">f tek (x), g çift (x²)</button>
+              <button type="button" class="pill-btn" data-pp="te_te">f tek (x), g tek (x³)</button>
+              <button type="button" class="pill-btn" data-pp="ci_te">f çift (x²), g tek (x³)</button>
+              <button type="button" class="pill-btn" data-pp="ci_ne">f çift (x²), g ne tek ne çift (x + 1)</button>
+            </div>
+          </div>
+
+          <div id="m3StatusPills" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+
+          <div id="m3GenTableWrap"></div>
+        </div>
+
+        <div class="card">
+          <h3>Canlı Grafik Doğrulaması</h3>
+          <div class="graph-box">
+            <svg id="m3Svg" viewBox="0 0 520 360" role="img" aria-label="Artan azalan ve tek çift bileşke grafiği"></svg>
+            <div class="graph-legend" id="m3Legend"></div>
+          </div>
+          <div class="chalkboard" id="m3Board"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODÜL 4: MAKSİMUM – MİNİMUM (VİDEO 31:06) ==================== -->
+    <section class="module-panel" id="m4" style="--sec-col: var(--charcoal);">
+      <div class="section-head">
+        <div>
+          <div class="section-title">4. MAKSİMUM – MİNİMUM NOKTALAR (VİDEO 31:06 ÖRNEĞİ)</div>
+          <div class="section-sub">Grafiği verilen f fonksiyonu ([−5, 6] üzerinde) ile g(x) = 10 + m · x fonksiyonunun bileşkesi h = g ∘ f.</div>
+        </div>
+      </div>
+
+      <div class="callout-banner">
+        <div class="callout-tag">Varsayım</div>
+        <div class="callout-body">
+          Tanımlı oldukları aralıklarda f fonksiyonunun bir maksimum noktası olsun ve g azalan bir fonksiyon olsun. O hâlde g ∘ f fonksiyonunun minimum noktası vardır.
+        </div>
+      </div>
+
+      <div class="split-grid">
+        <div class="card">
+          <h3>Dış Fonksiyon g(x) = 10 + m · x Eğimini Değiştiriniz</h3>
+          <div class="slider-group">
+            <div class="slider-head">
+              <span>g(x) = 10 + m · x için m katsayısı (Videoda m = −2)</span>
+              <span class="slider-val" id="m4MVal">−2</span>
+            </div>
+            <input type="range" id="m4MSlider" min="-3" max="3" step="0.5" value="-2" />
+          </div>
+
+          <div class="preset-row">
+            <button type="button" class="pill-btn active" id="m4BtnVideo">Videodaki Örnek: g(x) = 10 − 2x</button>
+            <button type="button" class="pill-btn" id="m4BtnInc">Artan Durum: g(x) = 10 + 2x</button>
+          </div>
+
+          <div id="m4ResultPills" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+
+          <table class="mebi-table" aria-label="Maksimum Minimum Genelleme Tablosu">
+            <thead>
+              <tr><th>f</th><th>g</th><th>g ∘ f</th></tr>
+            </thead>
+            <tbody>
+              <tr id="m4Row1"><td>maksimumu var</td><td>artan</td><td>maksimumu var</td></tr>
+              <tr id="m4Row2"><td>minimumu var</td><td>artan</td><td>minimumu var</td></tr>
+              <tr id="m4Row3"><td>maksimumu var</td><td>azalan</td><td>minimumu var</td></tr>
+              <tr id="m4Row4"><td>minimumu var</td><td>azalan</td><td>maksimumu var</td></tr>
+            </tbody>
+          </table>
+
+          <div class="chalkboard" id="m4Board"></div>
+        </div>
+
+        <div class="card">
+          <h3>Videodaki Resmi Grafik Standardı: f ve h = g ∘ f</h3>
+          <div class="graph-box">
+            <svg id="m4SvgF" viewBox="0 0 520 270" role="img" aria-label="[-5, 6] aralığında y = f(x) grafiği"></svg>
+          </div>
+          <div class="graph-box">
+            <svg id="m4SvgH" viewBox="0 0 520 250" role="img" aria-label="h = g bileşke f fonksiyonunun grafiği"></svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODÜL 5: VİDEO SORULARI (6 SORU) ==================== -->
+    <section class="module-panel" id="m5" style="--sec-col: var(--plum);">
+      <div class="section-head">
+        <div>
+          <div class="section-title">5. VİDEO KAZANIM KONTROL ETKİNLİĞİ</div>
+          <div class="section-sub">Videoda işlenen tüm alt başlıklardan 6 seçme soru. Her sorudan sonra kara tahta çözümünü inceleyebilirsiniz.</div>
+        </div>
+        <div class="status-pill info" id="m5ScoreBadge">Doğru: 0 / 6</div>
+      </div>
+
+      <div id="m5QuizList" style="display:flex;flex-direction:column;gap:14px;"></div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    "use strict";
+    const SVG_NS = "http://www.w3.org/2000/svg";
+
+    function fmtTR(val) {
+      const n = Math.abs(val) < 1e-9 ? 0 : val;
+      if (Math.abs(n - Math.round(n)) < 1e-6) return String(Math.round(n)).replace("-", "−");
+      return Number(n.toFixed(2)).toString().replace(".", ",").replace("-", "−");
+    }
+
+    function svgEl(tag, attrs, text) {
+      const el = document.createElementNS(SVG_NS, tag);
+      if (attrs) {
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      }
+      if (text != null) el.textContent = text;
+      return el;
+    }
+
+    // Shared MEBİ Video Coordinate System Builder (4-way chevron arrowheads, upright labels)
+    function drawCoordBase(svg, opts) {
+      svg.innerHTML = "";
+      const { W, H, pad, xMin, xMax, yMin, yMax, showGrid, xTicks, yTicks } = opts;
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+      const mapX = (x) => pad.left + ((x - xMin) / (xMax - xMin)) * plotW;
+      const mapY = (y) => pad.top + ((yMax - y) / (yMax - yMin)) * plotH;
+      const ox = mapX(0);
+      const oy = mapY(0);
+
+      // Optional MATBİS square grid
+      if (showGrid) {
+        const gGrid = svgEl("g", { stroke: "#e5e7eb", "stroke-width": "1" });
+        xTicks.forEach((tx) => {
+          const px = mapX(tx);
+          gGrid.appendChild(svgEl("line", { x1: px, y1: pad.top, x2: px, y2: H - pad.bottom }));
+        });
+        yTicks.forEach((ty) => {
+          const py = mapY(ty);
+          gGrid.appendChild(svgEl("line", { x1: pad.left, y1: py, x2: W - pad.right, y2: py }));
+        });
+        svg.appendChild(gGrid);
+      }
+
+      // 4-way open chevron arrowheads (video 31:06 standard)
+      const axCol = "#374151";
+      const axG = svgEl("g", { stroke: axCol, "stroke-width": "1.6", fill: "none", "stroke-linecap": "round", "stroke-linejoin": "round" });
+      const xL = pad.left - 8, xR = W - pad.right + 10;
+      const yT = pad.top - 10, yB = H - pad.bottom + 8;
+
+      if (oy >= pad.top - 5 && oy <= H - pad.bottom + 5) {
+        axG.appendChild(svgEl("line", { x1: xL, y1: oy, x2: xR, y2: oy }));
+        axG.appendChild(svgEl("polyline", { points: `${xR - 7},${oy - 4.5} ${xR},${oy} ${xR - 7},${oy + 4.5}` }));
+        axG.appendChild(svgEl("polyline", { points: `${xL + 7},${oy - 4.5} ${xL},${oy} ${xL + 7},${oy + 4.5}` }));
+      }
+      if (ox >= pad.left - 5 && ox <= W - pad.right + 5) {
+        axG.appendChild(svgEl("line", { x1: ox, y1: yB, x2: ox, y2: yT }));
+        axG.appendChild(svgEl("polyline", { points: `${ox - 4.5},${yT + 7} ${ox},${yT} ${ox + 4.5},${yT + 7}` }));
+        axG.appendChild(svgEl("polyline", { points: `${ox - 4.5},${yB - 7} ${ox},${yB} ${ox + 4.5},${yB - 7}` }));
+      }
+      svg.appendChild(axG);
+
+      // Upright axis labels x, y, 0
+      if (oy >= pad.top - 5 && oy <= H - pad.bottom + 5) {
+        svg.appendChild(svgEl("text", { x: xR - 2, y: oy + 18, fill: axCol, "font-size": "13.5", "font-weight": "700", "text-anchor": "middle" }, "x"));
+      }
+      if (ox >= pad.left - 5 && ox <= W - pad.right + 5) {
+        svg.appendChild(svgEl("text", { x: ox - 14, y: yT + 8, fill: axCol, "font-size": "13.5", "font-weight": "700", "text-anchor": "end" }, "y"));
+      }
+      if (ox >= pad.left && ox <= W - pad.right && oy >= pad.top && oy <= H - pad.bottom) {
+        svg.appendChild(svgEl("text", { x: ox - 9, y: oy + 15, fill: "#6b7280", "font-size": "11.5", "font-weight": "700", "text-anchor": "end" }, "0"));
+      }
+
+      // Ticks
+      xTicks.forEach((tx) => {
+        if (Math.abs(tx) < 1e-6) return;
+        const px = mapX(tx);
+        if (oy >= pad.top && oy <= H - pad.bottom) {
+          svg.appendChild(svgEl("line", { x1: px, y1: oy - 3.5, x2: px, y2: oy + 3.5, stroke: axCol, "stroke-width": "1.2" }));
+          svg.appendChild(svgEl("text", { x: px, y: oy + 16, fill: "#4b5563", "font-size": "11", "font-weight": "700", "text-anchor": "middle" }, fmtTR(tx)));
+        }
+      });
+      yTicks.forEach((ty) => {
+        if (Math.abs(ty) < 1e-6) return;
+        const py = mapY(ty);
+        if (ox >= pad.left && ox <= W - pad.right) {
+          svg.appendChild(svgEl("line", { x1: ox - 3.5, y1: py, x2: ox + 3.5, y2: py, stroke: axCol, "stroke-width": "1.2" }));
+          svg.appendChild(svgEl("text", { x: ox - 9, y: py + 4, fill: "#4b5563", "font-size": "11", "font-weight": "700", "text-anchor": "end" }, fmtTR(ty)));
+        }
+      });
+
+      return { mapX, mapY, ox, oy };
+    }
+
+    function drawCurve(svg, mapX, mapY, xMin, xMax, yMin, yMax, fn, attrs) {
+      let d = "";
+      let pen = false;
+      const N = 220;
+      for (let i = 0; i <= N; i++) {
+        const x = xMin + ((xMax - xMin) * i) / N;
+        const y = fn(x);
+        if (!Number.isFinite(y) || y < yMin - 1 || y > yMax + 1) { pen = false; continue; }
+        const yc = Math.max(yMin, Math.min(yMax, y));
+        d += (pen ? "L " : "M ") + mapX(x).toFixed(1) + " " + mapY(yc).toFixed(1) + " ";
+        pen = true;
+      }
+      if (d) svg.appendChild(svgEl("path", Object.assign({ d, fill: "none", "stroke-linecap": "round" }, attrs)));
+    }
+
+    // ==================== TAB SWITCHING ====================
+    document.querySelectorAll(".mod-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mod-tab").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".module-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.mod).classList.add("active");
+      });
+    });
+
+    // ==================== MODÜL 1 LOGIC ====================
+    const M1_PRESETS = {
+      matbis: {
+        fName: "f(x) = x + 3", gName: "g(x) = x²",
+        fgRule: "(f ∘ g)(x) = x² + 3", gfRule: "(g ∘ f)(x) = (x + 3)²",
+        f: (x) => x + 3, g: (x) => x * x,
+        min: -4, max: 4, step: 0.5, defX: 1, xRange: [-5, 5], yRange: [-3, 12],
+        xTicks: [-4,-3,-2,-1,1,2,3,4], yTicks: [-2,2,4,6,8,10],
+        unit: "", label: "Girdi değeri (x)",
+        note: "Videoda (06:07) MATBİS üzerinde gösterildiği gibi (f ∘ g)(x) = x² + 3 dikey öteleme, (g ∘ f)(x) = (x + 3)² ise yatay ötelemedir; yani f ∘ g ≠ g ∘ f."
+      },
+      ref: {
+        fName: "f(x) = x²", gName: "g(x) = x − 2",
+        fgRule: "(f ∘ g)(x) = (x − 2)²", gfRule: "(g ∘ f)(x) = x² − 2",
+        f: (x) => x * x, g: (x) => x - 2,
+        min: -3, max: 5, step: 0.5, defX: 3, xRange: [-4, 6], yRange: [-4, 12],
+        xTicks: [-3,-2,-1,1,2,3,4,5], yTicks: [-2,2,4,6,8,10],
+        unit: "", label: "Girdi değeri (x)",
+        note: "Karesel referans fonksiyonu f(x) = x² içine g(x) = x − 2 yazıldığında h(x) = (x − 2)² elde edilir (Video 01:15)."
+      },
+      alg: {
+        fName: "f(x) = 4x + 3", gName: "g(x) = x² + 1",
+        fgRule: "(f ∘ g)(x) = 4x² + 7", gfRule: "(g ∘ f)(x) = 16x² + 24x + 10",
+        f: (x) => 4 * x + 3, g: (x) => x * x + 1,
+        min: -3, max: 3, step: 1, defX: 2, xRange: [-4, 4], yRange: [-5, 45],
+        xTicks: [-3,-2,-1,1,2,3], yTicks: [10,20,30,40],
+        unit: "", label: "Girdi değeri (x)",
+        note: "Videodaki soru (07:22): x = 2 için (f ∘ g)(2) = f(5) = 23 iken (g ∘ f)(2) = g(11) = 122 bulunur."
+      },
+      eticaret: {
+        fName: "f(y) = 1,1y (%10 KDV)", gName: "g(x) = 0,8x (%20 İndirim)",
+        fgRule: "(f ∘ g)(x) = 0,88x", gfRule: "(g ∘ f)(x) = 0,88x",
+        f: (x) => 1.1 * x, g: (x) => 0.8 * x,
+        min: 100, max: 1000, step: 50, defX: 500, xRange: [0, 1100], yRange: [0, 1200],
+        xTicks: [200,400,600,800,1000], yTicks: [200,400,600,800,1000],
+        unit: " TL", label: "Etiket fiyatı (x TL)",
+        note: "Videodaki e-ticaret örneği (03:16): Önce %20 indirimle g(x) = 0,8x, sonra %10 KDV ile f(g(x)) = 1,1 · 0,8x = 0,88x olur. İki doğrusal oran çarpımı olduğu için bu özel durumda f ∘ g = g ∘ f çıkar."
+      },
+      enerji: {
+        fName: "E(s) = 0,15s + 2", gName: "s(t) = 90t",
+        fgRule: "(E ∘ s)(t) = 13,5t + 2", gfRule: "(s ∘ E)(t) = 13,5t + 180",
+        f: (x) => 0.15 * x + 2, g: (x) => 90 * x,
+        min: 0, max: 6, step: 0.5, defX: 2, xRange: [0, 6.5], yRange: [0, 100],
+        xTicks: [1,2,3,4,5,6], yTicks: [20,40,60,80],
+        unit: "", label: "Süre (t saat)",
+        note: "Videodaki gerçek yaşam örneği (14:05): s(t) = 90t mesafeyi, E(s) = 0,15s + 2 tüketimi verir; (E ∘ s)(t) = 13,5t + 2."
+      }
+    };
+
+    let m1Key = "matbis";
+    let m1Order = "fg";
+    const m1Slider = document.getElementById("m1XSlider");
+
+    function renderM1() {
+      const P = M1_PRESETS[m1Key];
+      const x = Number(m1Slider.value);
+      document.getElementById("m1XVal").textContent = fmtTR(x) + P.unit;
+      document.getElementById("m1InputLabel").textContent = P.label;
+
+      const isFG = m1Order === "fg";
+      const midVal = isFG ? P.g(x) : P.f(x);
+      const outVal = isFG ? P.f(midVal) : P.g(midVal);
+      const firstLbl = isFG ? "g" : "f";
+      const secondLbl = isFG ? "f" : "g";
+      const compLbl = isFG ? "(f ∘ g)" : "(g ∘ f)";
+      const compRule = isFG ? P.fgRule : P.gfRule;
+
+      document.getElementById("m1Flow").innerHTML = `
+        <div class="flow-box"><div class="fb-lbl">Girdi</div><div class="fb-val">${fmtTR(x)}${P.unit}</div></div>
+        <div class="flow-arrow">→ ${firstLbl} →</div>
+        <div class="flow-box"><div class="fb-lbl">${firstLbl}(${fmtTR(x)})</div><div class="fb-val">${fmtTR(midVal)}</div></div>
+        <div class="flow-arrow">→ ${secondLbl} →</div>
+        <div class="flow-box out"><div class="fb-lbl">${compLbl}(${fmtTR(x)})</div><div class="fb-val">${fmtTR(outVal)}${P.unit}</div></div>
+      `;
+
+      document.getElementById("m1Board").innerHTML = `
+        <div class="cb-title">Kara Tahta Adımları</div>
+        <div class="cb-step"><span class="cb-hand">☞</span><span>Bileşenler: ${P.fName} ve ${P.gName}</span></div>
+        <div class="cb-step"><span class="cb-hand">☞</span><span>Seçili bileşke kuralı: <span class="cb-key">${compRule}</span></span></div>
+        <div class="cb-step"><span class="cb-hand">☞</span><span>x = ${fmtTR(x)} için önce ${firstLbl}(${fmtTR(x)}) = ${fmtTR(midVal)}, ardından ${secondLbl}(${fmtTR(midVal)}) = <span class="cb-key">${fmtTR(outVal)}${P.unit}</span></span></div>
+      `;
+
+      document.getElementById("m1CompareNote").textContent = P.note;
+
+      // Graph
+      const svg = document.getElementById("m1Svg");
+      const showGrid = document.getElementById("m1GridToggle").checked;
+      const { mapX, mapY, ox, oy } = drawCoordBase(svg, {
+        W: 520, H: 380, pad: { left: 46, right: 24, top: 26, bottom: 28 },
+        xMin: P.xRange[0], xMax: P.xRange[1], yMin: P.yRange[0], yMax: P.yRange[1],
+        showGrid, xTicks: P.xTicks, yTicks: P.yTicks
+      });
+
+      const compFn = (t) => (isFG ? P.f(P.g(t)) : P.g(P.f(t)));
+      // Component curves dashed (MATBİS convention)
+      if (m1Key !== "enerji") {
+        drawCurve(svg, mapX, mapY, P.xRange[0], P.xRange[1], P.yRange[0], P.yRange[1], P.f, { stroke: "#6b7345", "stroke-width": "2", "stroke-dasharray": "6 4", opacity: "0.75" });
+        drawCurve(svg, mapX, mapY, P.xRange[0], P.xRange[1], P.yRange[0], P.yRange[1], P.g, { stroke: "#8c5a3c", "stroke-width": "2", "stroke-dasharray": "4 4", opacity: "0.75" });
+      }
+      // Composite curve solid
+      drawCurve(svg, mapX, mapY, P.xRange[0], P.xRange[1], P.yRange[0], P.yRange[1], compFn, { stroke: "#2563eb", "stroke-width": "3" });
+
+      // Marked active point with dashed projections (video standard)
+      if (outVal >= P.yRange[0] && outVal <= P.yRange[1]) {
+        const px = mapX(x), py = mapY(outVal);
+        svg.appendChild(svgEl("line", { x1: px, y1: oy, x2: px, y2: py, stroke: "#4b5563", "stroke-width": "1.3", "stroke-dasharray": "4 3" }));
+        svg.appendChild(svgEl("line", { x1: ox, y1: py, x2: px, y2: py, stroke: "#4b5563", "stroke-width": "1.3", "stroke-dasharray": "4 3" }));
+        svg.appendChild(svgEl("circle", { cx: px, cy: py, r: "5.2", fill: "#1e40af", stroke: "#ffffff", "stroke-width": "1.8" }));
+        svg.appendChild(svgEl("text", { x: px + 8, y: py - 8, fill: "#1e40af", "font-size": "12", "font-weight": "700" }, `(${fmtTR(x)}; ${fmtTR(outVal)})`));
+      }
+
+      document.getElementById("m1Legend").innerHTML = `
+        ${m1Key !== "enerji" ? `<span class="lg-item"><span class="lg-swatch dashed" style="border-color:#6b7345;"></span>${P.fName}</span>` : ""}
+        ${m1Key !== "enerji" ? `<span class="lg-item"><span class="lg-swatch dashed" style="border-color:#8c5a3c;"></span>${P.gName}</span>` : ""}
+        <span class="lg-item"><span class="lg-swatch" style="border-color:#2563eb;"></span>${compRule}</span>
+      `;
+    }
+
+    document.querySelectorAll("#m1Presets .pill-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#m1Presets .pill-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        m1Key = b.dataset.p;
+        const P = M1_PRESETS[m1Key];
+        m1Slider.min = P.min; m1Slider.max = P.max; m1Slider.step = P.step; m1Slider.value = P.defX;
+        renderM1();
+      });
+    });
+    document.getElementById("m1OrderFG").addEventListener("click", () => {
+      m1Order = "fg";
+      document.getElementById("m1OrderFG").classList.add("active");
+      document.getElementById("m1OrderGF").classList.remove("active");
+      renderM1();
+    });
+    document.getElementById("m1OrderGF").addEventListener("click", () => {
+      m1Order = "gf";
+      document.getElementById("m1OrderGF").classList.add("active");
+      document.getElementById("m1OrderFG").classList.remove("active");
+      renderM1();
+    });
+    m1Slider.addEventListener("input", renderM1);
+    document.getElementById("m1GridToggle").addEventListener("change", renderM1);
+
+    // ==================== MODÜL 2: VENN ŞEMASI ====================
+    const M2_SCENARIOS = {
+      cikarim1: {
+        tag: "Çıkarım 1",
+        callout: "f fonksiyonunun görüntü kümesindeki her eleman, g fonksiyonunun tanım kümesinin bir elemanı olmalıdır. Burada f(3) = 6 ∉ Tanım(g) = {4, 5, 8} olduğundan g ∘ f bir fonksiyon tanımlamaz.",
+        A: ["1", "2", "3"], B: ["4", "5", "6", "8"], C: ["10", "20", "30"],
+        fMap: [[0, 0], [1, 1], [2, 2]],
+        gMap: [[0, 0], [1, 1], [3, 2]],
+        brokenIdx: 2,
+        accent: "#8c5a3c",
+        pills: [["err", "g ∘ f Fonksiyon Değildir"], ["err", "f(3) = 6 için g(6) tanımsız"]],
+        table: `<table class="mebi-table"><thead><tr><th>x</th><th>f(x)</th><th>g(f(x))</th></tr></thead><tbody><tr><td>1</td><td>4</td><td class="hl-ok">g(4) = 10</td></tr><tr><td>2</td><td>5</td><td class="hl-ok">g(5) = 20</td></tr><tr><td>3</td><td>6</td><td class="hl-err">g(6) tanımsız!</td></tr></tbody></table>`,
+        board: ["f fonksiyonunun görüntü kümesi {4, 5, 6}, g fonksiyonunun tanım kümesi {4, 5, 8} kümesidir.", "6 ∈ Görüntü(f) olmasına karşın 6 ∉ Tanım(g) olduğundan (g ∘ f)(3) hesaplanamaz.", "Bu şart sağlanmadığında elde edilen işlem bir fonksiyon belirtmez."],
+        note: "Videodaki tablo (04:04): 3 elemanı 6’ya gider; ancak 6’dan C kümesine çıkan ok yoktur."
+      },
+      cikarim1_ok: {
+        tag: "Çıkarım 1 (Sağlandı)",
+        callout: "f(3) = 8 olarak düzenlendiğinde Görüntü(f) = {4, 5, 8} ⊆ Tanım(g) = {4, 5, 8} koşulu sağlanır ve g ∘ f bir fonksiyon belirtir.",
+        A: ["1", "2", "3"], B: ["4", "5", "8"], C: ["10", "20", "30"],
+        fMap: [[0, 0], [1, 1], [2, 2]],
+        gMap: [[0, 0], [1, 1], [2, 2]],
+        brokenIdx: -1,
+        accent: "#4f7a5a",
+        pills: [["ok", "g ∘ f Fonksiyondur"], ["ok", "Görüntü(f) ⊆ Tanım(g)"]],
+        table: `<table class="mebi-table"><thead><tr><th>x</th><th>f(x)</th><th>(g ∘ f)(x)</th></tr></thead><tbody><tr><td>1</td><td>4</td><td class="hl-ok">10</td></tr><tr><td>2</td><td>5</td><td class="hl-ok">20</td></tr><tr><td>3</td><td>8</td><td class="hl-ok">30</td></tr></tbody></table>`,
+        board: ["Her x ∈ A için f(x) ∈ Tanım(g) koşulu sağlanmıştır.", "(g ∘ f)(1) = 10, (g ∘ f)(2) = 20, (g ∘ f)(3) = 30 ile fonksiyon eksiksiz tanımlanır."],
+        note: "Görüntü(f) ⊆ Tanım(g) olduğunda her eleman A’dan C’ye tek bir çıktıya eşlenir."
+      },
+      birebir: {
+        tag: "Genelleme (Bire Birlik)",
+        callout: "f: A → B ve g: B → C fonksiyonlarının her ikisi de bire bir ise (g ∘ f): A → C bileşke fonksiyonu da bire birdir.",
+        A: ["x₁", "x₂", "x₃"], B: ["y₁", "y₂", "y₃"], C: ["z₁", "z₂", "z₃"],
+        fMap: [[0, 0], [1, 1], [2, 2]],
+        gMap: [[0, 0], [1, 1], [2, 2]],
+        brokenIdx: -1,
+        accent: "#4f7a5a",
+        pills: [["ok", "f: Bire bir"], ["ok", "g: Bire bir"], ["ok", "g ∘ f: Bire bir"]],
+        table: "",
+        board: ["x₁ ≠ x₂ ⇒ f(x₁) ≠ f(x₂) (f bire bir olduğu için).", "f(x₁) ≠ f(x₂) ⇒ g(f(x₁)) ≠ g(f(x₂)) (g bire bir olduğu için).", "Dolayısıyla farklı girdiler farklı çıktılara eşlenir: g ∘ f bire birdir."],
+        note: "Videodaki 3 kümeli Venn şeması (19:05): A’daki her farklı eleman C’de farklı bir elemana ulaşır."
+      },
+      rozet: {
+        tag: "Karşı-Örnek (Rozet)",
+        callout: "Videodaki rozet örneğinde (24:06) t = 2 ve t = 5 farklı süreler olmasına rağmen her ikisi de “Bronz Rozet” çıktısına eşlendiğinden g ∘ f bire bir değildir.",
+        A: ["t = 2", "t = 5", "t = 15", "t = 30"], B: ["10 puan", "25 puan", "75 puan", "150 puan"], C: ["Bronz Rozet", "Gümüş Rozet", "Altın Rozet"],
+        fMap: [[0, 0], [1, 1], [2, 2], [3, 3]],
+        gMap: [[0, 0], [1, 0], [2, 1], [3, 2]],
+        brokenIdx: -1,
+        accent: "#8c5a3c",
+        pills: [["ok", "f: Bire bir"], ["err", "g: Bire bir değil"], ["err", "g ∘ f: Bire bir değil"]],
+        table: `<table class="mebi-table"><thead><tr><th>Süre Aralığı (t)</th><th>Ödül (g ∘ f)(t)</th></tr></thead><tbody><tr><td>0 ≤ t ≤ 10</td><td class="hl-err">Bronz Rozet (t = 2 ve t = 5 aynı!)</td></tr><tr><td>10 &lt; t ≤ 20</td><td>Gümüş Rozet</td></tr><tr><td>20 &lt; t ≤ 40</td><td>Altın Rozet</td></tr></tbody></table>`,
+        board: ["t₁ = 2 ≠ t₂ = 5 iken (g ∘ f)(2) = “Bronz Rozet” ve (g ∘ f)(5) = “Bronz Rozet”.", "Farklı iki girdinin görüntüsü eşit olduğundan g ∘ f bire bir değildir."],
+        note: "g fonksiyonu farklı puan aralıklarını aynı rozete topladığı için bileşke bire birliğini kaybeder."
+      },
+      orten: {
+        tag: "Genelleme (Örtenlik)",
+        callout: "f: A → B ve g: B → C fonksiyonlarının her ikisi de örten ise değer kümesi C’de açıkta eleman kalmaz; (g ∘ f): A → C fonksiyonu da örtendir.",
+        A: ["a₁", "a₂", "a₃"], B: ["b₁", "b₂", "b₃"], C: ["c₁", "c₂"],
+        fMap: [[0, 0], [1, 1], [2, 2]],
+        gMap: [[0, 0], [1, 0], [2, 1]],
+        brokenIdx: -1,
+        accent: "#8c5a3c",
+        pills: [["ok", "f: Örten"], ["ok", "g: Örten"], ["ok", "g ∘ f: Örten (C’de boşta eleman yok)"]],
+        table: "",
+        board: ["g örten olduğundan C’deki her c elemanı için g(b) = c olacak b ∈ B vardır.", "f örten olduğundan bu b için f(a) = b olacak a ∈ A vardır.", "Böylece (g ∘ f)(a) = c sağlanır; C’de açıkta eleman kalmaz."],
+        note: "Videodaki örtenlik şeması (21:37): Değer kümesindeki her elemana en az bir ok ulaşır."
+      }
+    };
+
+    function renderM2(modeKey) {
+      const S = M2_SCENARIOS[modeKey];
+      document.querySelector("#m2 .callout-tag").textContent = S.tag;
+      document.getElementById("m2CalloutText").textContent = S.callout;
+      document.getElementById("m2StatusRow").innerHTML = S.pills.map(([c, t]) => `<span class="status-pill ${c}">${t}</span>`).join("");
+      document.getElementById("m2TableWrap").innerHTML = S.table;
+      document.getElementById("m2VennNote").textContent = S.note;
+      document.getElementById("m2Board").innerHTML = `<div class="cb-title">Kara Tahta Özeti</div>` +
+        S.board.map((line) => `<div class="cb-step"><span class="cb-hand">☞</span><span>${line}</span></div>`).join("");
+
+      // Draw video-style 3-oval cream Venn diagram
+      const svg = document.getElementById("m2Svg");
+      svg.innerHTML = "";
+      const defs = svgEl("defs");
+      const mkArr = (id, col) => {
+        const m = svgEl("marker", { id, viewBox: "0 0 10 10", refX: "8", refY: "5", markerWidth: "6.5", markerHeight: "6.5", orient: "auto" });
+        m.appendChild(svgEl("path", { d: "M 0 1 L 9.5 5 L 0 9 z", fill: col }));
+        return m;
+      };
+      defs.append(mkArr("vArr", S.accent), mkArr("vArrErr", "#b91c1c"), mkArr("vArrComp", "#2563eb"));
+      svg.appendChild(defs);
+
+      const cols = [
+        { cx: 95, lbl: "A", items: S.A },
+        { cx: 270, lbl: "B", items: S.B },
+        { cx: 445, lbl: "C", items: S.C }
+      ];
+      const pos = [[], [], []];
+
+      cols.forEach((col, ci) => {
+        svg.appendChild(svgEl("ellipse", {
+          cx: col.cx, cy: 162, rx: 64, ry: 108,
+          fill: "#faf6ea", stroke: S.accent, "stroke-width": "2.2"
+        }));
+        svg.appendChild(svgEl("text", { x: col.cx, y: 40, "text-anchor": "middle", fill: S.accent, "font-size": "16", "font-weight": "800" }, col.lbl));
+        const n = col.items.length;
+        col.items.forEach((it, idx) => {
+          const py = 96 + (n === 1 ? 66 : (idx * 132) / (n - 1));
+          pos[ci].push({ x: col.cx, y: py });
+          const isBad = ci === 1 && idx === S.brokenIdx;
+          svg.appendChild(svgEl("circle", { cx: col.cx - 24, cy: py, r: "3.5", fill: isBad ? "#b91c1c" : S.accent }));
+          svg.appendChild(svgEl("text", { x: col.cx - 14, y: py + 4, fill: isBad ? "#b91c1c" : "#1f2937", "font-size": "12", "font-weight": "700" }, it));
+        });
+      });
+
+      // Mapping arrows f (A->B)
+      S.fMap.forEach(([i, j]) => {
+        const isBad = j === S.brokenIdx;
+        svg.appendChild(svgEl("line", {
+          x1: pos[0][i].x + 36, y1: pos[0][i].y, x2: pos[1][j].x - 32, y2: pos[1][j].y,
+          stroke: isBad ? "#b91c1c" : S.accent, "stroke-width": "1.9",
+          "marker-end": isBad ? "url(#vArrErr)" : "url(#vArr)"
+        }));
+      });
+      // Mapping arrows g (B->C)
+      S.gMap.forEach(([i, j]) => {
+        svg.appendChild(svgEl("line", {
+          x1: pos[1][i].x + 36, y1: pos[1][i].y, x2: pos[2][j].x - 32, y2: pos[2][j].y,
+          stroke: S.accent, "stroke-width": "1.9", "stroke-dasharray": modeKey === "orten" ? "5 3" : "",
+          "marker-end": "url(#vArr)"
+        }));
+      });
+
+      // Top curved arrows f and g
+      svg.appendChild(svgEl("path", { d: "M 110 52 Q 182 14 252 52", fill: "none", stroke: S.accent, "stroke-width": "2", "marker-end": "url(#vArr)" }));
+      svg.appendChild(svgEl("text", { x: 182, y: 24, "text-anchor": "middle", fill: S.accent, "font-size": "14", "font-weight": "800" }, "f"));
+      svg.appendChild(svgEl("path", { d: "M 288 52 Q 358 14 428 52", fill: "none", stroke: S.accent, "stroke-width": "2", "marker-end": "url(#vArr)" }));
+      svg.appendChild(svgEl("text", { x: 358, y: 24, "text-anchor": "middle", fill: S.accent, "font-size": "14", "font-weight": "800" }, "g"));
+
+      // Bottom composite arrow g ∘ f
+      const compCol = S.brokenIdx >= 0 ? "#b91c1c" : "#2563eb";
+      svg.appendChild(svgEl("path", {
+        d: "M 105 276 Q 270 326 435 276", fill: "none", stroke: compCol, "stroke-width": "2.2",
+        "stroke-dasharray": S.brokenIdx >= 0 ? "6 4" : "",
+        "marker-end": S.brokenIdx >= 0 ? "url(#vArrErr)" : "url(#vArrComp)"
+      }));
+      svg.appendChild(svgEl("text", { x: 270, y: 318, "text-anchor": "middle", fill: compCol, "font-size": "13.5", "font-weight": "800" },
+        S.brokenIdx >= 0 ? "g ∘ f (Fonksiyon Değil!)" : "g ∘ f"));
+    }
+
+    document.querySelectorAll("#m2Modes .pill-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#m2Modes .pill-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        renderM2(b.dataset.mode);
+      });
+    });
+
+    // ==================== MODÜL 3: ARTAN–AZALAN & TEK–ÇİFT ====================
+    let m3Sub = "mono";
+    let m3ParityKey = "te_ci";
+    const m3P = document.getElementById("m3PSlider");
+    const m3Q = document.getElementById("m3QSlider");
+
+    const PARITY_DATA = {
+      te_ci: { fName: "f(x) = x (Tek)", gName: "g(x) = x² (Çift)", hName: "(g ∘ f)(x) = x² (Çift)", f: (x) => x, g: (x) => x * x, res: "Çift", proof: "(g ∘ f)(−x) = g(f(−x)) = g(−f(x)) = g(f(x)) = (g ∘ f)(x) → ÇİFT" },
+      te_te: { fName: "f(x) = x (Tek)", gName: "g(x) = 0,25x³ (Tek)", hName: "(g ∘ f)(x) = 0,25x³ (Tek)", f: (x) => x, g: (x) => 0.25 * x * x * x, res: "Tek", proof: "(g ∘ f)(−x) = g(−f(x)) = −g(f(x)) = −(g ∘ f)(x) → TEK" },
+      ci_te: { fName: "f(x) = x² (Çift)", gName: "g(x) = 0,1x³ (Tek)", hName: "(g ∘ f)(x) = 0,1x⁶ (Çift)", f: (x) => x * x, g: (x) => 0.1 * x * x * x, res: "Çift", proof: "(g ∘ f)(−x) = g(f(−x)) = g(f(x)) = (g ∘ f)(x) → ÇİFT" },
+      ci_ne: { fName: "f(x) = x² (Çift)", gName: "g(x) = x + 1 (Tek/Çift değil)", hName: "(g ∘ f)(x) = x² + 1 (Çift)", f: (x) => x * x, g: (x) => x + 1, res: "Çift", proof: "f çift olduğundan g ne olursa olsun g(f(−x)) = g(f(x)) → ÇİFT" }
+    };
+
+    function renderM3() {
+      const svg = document.getElementById("m3Svg");
+      const { mapX, mapY } = drawCoordBase(svg, {
+        W: 520, H: 360, pad: { left: 42, right: 24, top: 24, bottom: 26 },
+        xMin: -3.5, xMax: 3.5, yMin: -6, yMax: 6,
+        showGrid: true, xTicks: [-3,-2,-1,1,2,3], yTicks: [-5,-4,-3,-2,-1,1,2,3,4,5]
+      });
+
+      if (m3Sub === "mono") {
+        let p = Number(m3P.value);
+        let q = Number(m3Q.value);
+        if (p === 0) p = 0.5;
+        if (q === 0) q = 0.5;
+        document.getElementById("m3PVal").textContent = fmtTR(p);
+        document.getElementById("m3QVal").textContent = fmtTR(q);
+
+        const f = (x) => p * x;
+        const g = (x) => q * x * x * x * 0.25;
+        const h = (x) => g(f(x));
+        const fInc = p > 0, gInc = q > 0, hInc = (p * q) > 0;
+
+        drawCurve(svg, mapX, mapY, -3.5, 3.5, -6, 6, f, { stroke: "#4f7a5a", "stroke-width": "2", "stroke-dasharray": "6 4" });
+        drawCurve(svg, mapX, mapY, -3.5, 3.5, -6, 6, g, { stroke: "#8c5a3c", "stroke-width": "2", "stroke-dasharray": "4 4" });
+        drawCurve(svg, mapX, mapY, -3.5, 3.5, -6, 6, h, { stroke: "#2563eb", "stroke-width": "3" });
+
+        document.getElementById("m3StatusPills").innerHTML = `
+          <span class="status-pill ${fInc ? "ok" : "err"}">f: ${fInc ? "Artan" : "Azalan"}</span>
+          <span class="status-pill ${gInc ? "ok" : "err"}">g: ${gInc ? "Artan" : "Azalan"}</span>
+          <span class="status-pill info">h = g ∘ f: ${hInc ? "ARTAN" : "AZALAN"}</span>
+        `;
+        document.getElementById("m3Legend").innerHTML = `
+          <span class="lg-item"><span class="lg-swatch dashed" style="border-color:#4f7a5a;"></span>f(x) = ${fmtTR(p)}x</span>
+          <span class="lg-item"><span class="lg-swatch dashed" style="border-color:#8c5a3c;"></span>g(x) = ${fmtTR(q)} · 0,25x³</span>
+          <span class="lg-item"><span class="lg-swatch" style="border-color:#2563eb;"></span>h(x) = (g ∘ f)(x)</span>
+        `;
+        document.getElementById("m3GenTableWrap").innerHTML = `
+          <table class="mebi-table">
+            <thead><tr><th>f</th><th>g</th><th>g ∘ f</th></tr></thead>
+            <tbody>
+              <tr><td>Artan</td><td>Artan</td><td class="${fInc && gInc ? "hl-ok" : ""}">Artan</td></tr>
+              <tr><td>Azalan</td><td>Azalan</td><td class="${!fInc && !gInc ? "hl-ok" : ""}">Artan</td></tr>
+              <tr><td>Artan</td><td>Azalan</td><td class="${fInc && !gInc ? "hl-err" : ""}">Azalan</td></tr>
+              <tr><td>Azalan</td><td>Artan</td><td class="${!fInc && gInc ? "hl-err" : ""}">Azalan</td></tr>
+            </tbody>
+          </table>
+        `;
+        document.getElementById("m3Board").innerHTML = `
+          <div class="cb-title">MATBİS Doğrulama Notu</div>
+          <div class="cb-step"><span class="cb-hand">☞</span><span>f ve g aynı yönlü (ikisi de artan ya da ikisi de azalan) ise g ∘ f <span class="cb-key">artandır</span>.</span></div>
+          <div class="cb-step"><span class="cb-hand">☞</span><span>f ve g zıt yönlü (biri artan, biri azalan) ise g ∘ f <span class="cb-key">azalandır</span>.</span></div>
+        `;
+      } else {
+        const D = PARITY_DATA[m3ParityKey];
+        const h = (x) => D.g(D.f(x));
+        drawCurve(svg, mapX, mapY, -3.5, 3.5, -6, 6, D.f, { stroke: "#4f7a5a", "stroke-width": "2", "stroke-dasharray": "6 4" });
+        drawCurve(svg, mapX, mapY, -3.5, 3.5, -6, 6, D.g, { stroke: "#8c5a3c", "stroke-width": "2", "stroke-dasharray": "4 4" });
+        drawCurve(svg, mapX, mapY, -3.5, 3.5, -6, 6, h, { stroke: "#7a3f5c", "stroke-width": "3" });
+
+        // Mirror points at x = 1.5 and x = -1.5
+        [1.5, -1.5].forEach((xv) => {
+          const yv = h(xv);
+          if (Math.abs(yv) <= 5.8) {
+            svg.appendChild(svgEl("circle", { cx: mapX(xv), cy: mapY(yv), r: "5", fill: "#7a3f5c", stroke: "#ffffff", "stroke-width": "1.6" }));
+          }
+        });
+
+        document.getElementById("m3StatusPills").innerHTML = `
+          <span class="status-pill info">Sonuç: g ∘ f ${D.res} Fonksiyondur</span>
+          <span class="status-pill ok">Simetri: ${D.res === "Çift" ? "y eksenine göre" : "Orijine göre"}</span>
+        `;
+        document.getElementById("m3Legend").innerHTML = `
+          <span class="lg-item"><span class="lg-swatch dashed" style="border-color:#4f7a5a;"></span>${D.fName}</span>
+          <span class="lg-item"><span class="lg-swatch dashed" style="border-color:#8c5a3c;"></span>${D.gName}</span>
+          <span class="lg-item"><span class="lg-swatch" style="border-color:#7a3f5c;"></span>${D.hName}</span>
+        `;
+        document.getElementById("m3GenTableWrap").innerHTML = `
+          <table class="mebi-table">
+            <thead><tr><th>f</th><th>g</th><th>g ∘ f</th></tr></thead>
+            <tbody>
+              <tr><td>Çift</td><td>Çift / Tek / Tek veya çift değil</td><td class="${m3ParityKey.startsWith("ci") ? "hl-ok" : ""}">Çift</td></tr>
+              <tr><td>Tek</td><td>Tek</td><td class="${m3ParityKey === "te_te" ? "hl-ok" : ""}">Tek</td></tr>
+              <tr><td>Tek</td><td>Çift</td><td class="${m3ParityKey === "te_ci" ? "hl-ok" : ""}">Çift</td></tr>
+            </tbody>
+          </table>
+        `;
+        document.getElementById("m3Board").innerHTML = `
+          <div class="cb-title">Cebirsel İspat (Video 27:36)</div>
+          <div class="cb-step"><span class="cb-hand">☞</span><span><span class="cb-key">${D.proof}</span></span></div>
+        `;
+      }
+    }
+
+    document.querySelectorAll("#m3SubModes .pill-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#m3SubModes .pill-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        m3Sub = b.dataset.sub;
+        document.getElementById("m3MonoControls").style.display = m3Sub === "mono" ? "block" : "none";
+        document.getElementById("m3ParityControls").style.display = m3Sub === "parity" ? "block" : "none";
+        renderM3();
+      });
+    });
+    document.querySelectorAll("#m3ParityPresets .pill-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll("#m3ParityPresets .pill-btn").forEach((x) => x.classList.remove("active"));
+        b.classList.add("active");
+        m3ParityKey = b.dataset.pp;
+        renderM3();
+      });
+    });
+    m3P.addEventListener("input", renderM3);
+    m3Q.addEventListener("input", renderM3);
+
+    // ==================== MODÜL 4: MAKSİMUM – MİNİMUM (VİDEO 31:06) ====================
+    // Smooth piecewise cosine-interpolated f on [-5, 6] passing EXACTLY through (-5,2), (-2,-4), (3,4), (6,1)
+    function fVideo31(x) {
+      const cosInterp = (t, a, b, ya, yb) => {
+        const u = (t - a) / (b - a);
+        return ya + (yb - ya) * (1 - Math.cos(Math.PI * u)) / 2;
+      };
+      if (x <= -2) return cosInterp(x, -5, -2, 2, -4);
+      if (x <= 3) return cosInterp(x, -2, 3, -4, 4);
+      return cosInterp(x, 3, 6, 4, 1);
+    }
+
+    const m4Slider = document.getElementById("m4MSlider");
+    function renderM4() {
+      let m = Number(m4Slider.value);
+      if (m === 0) m = -0.5;
+      document.getElementById("m4MVal").textContent = fmtTR(m);
+      const g = (y) => 10 + m * y;
+      const gDec = m < 0;
+
+      // Highlight active rows in Genelleme Table
+      ["m4Row1", "m4Row2", "m4Row3", "m4Row4"].forEach((id) => {
+        document.getElementById(id).querySelectorAll("td").forEach((td) => td.classList.remove("hl-ok"));
+      });
+      if (gDec) {
+        document.getElementById("m4Row3").querySelectorAll("td").forEach((td) => td.classList.add("hl-ok"));
+        document.getElementById("m4Row4").querySelectorAll("td").forEach((td) => td.classList.add("hl-ok"));
+      } else {
+        document.getElementById("m4Row1").querySelectorAll("td").forEach((td) => td.classList.add("hl-ok"));
+        document.getElementById("m4Row2").querySelectorAll("td").forEach((td) => td.classList.add("hl-ok"));
+      }
+
+      const hAtMinF = g(-4); // at x = -2
+      const hAtMaxF = g(4);  // at x = 3
+      const hMax = Math.max(hAtMinF, hAtMaxF);
+      const hMin = Math.min(hAtMinF, hAtMaxF);
+      const xMaxH = gDec ? -2 : 3;
+      const xMinH = gDec ? 3 : -2;
+
+      document.getElementById("m4ResultPills").innerHTML = `
+        <span class="status-pill ${gDec ? "err" : "ok"}">g(x) = 10 ${m < 0 ? "− " + fmtTR(-m) : "+ " + fmtTR(m)}x (${gDec ? "Azalan" : "Artan"})</span>
+        <span class="status-pill info">h maksimum: ${fmtTR(hMax)} (x = ${fmtTR(xMaxH)})</span>
+        <span class="status-pill info">h minimum: ${fmtTR(hMin)} (x = ${fmtTR(xMinH)})</span>
+      `;
+
+      document.getElementById("m4Board").innerHTML = `
+        <div class="cb-title">Kara Tahta Çözümü (Video 31:06)</div>
+        <div class="cb-step"><span class="cb-hand">☞</span><span>f fonksiyonunun minimum noktası (−2, −4), maksimum noktası (3, 4)’tür.</span></div>
+        <div class="cb-step"><span class="cb-hand">☞</span><span>g(x) = 10 ${m < 0 ? "− " + fmtTR(-m) : "+ " + fmtTR(m)}x fonksiyonu ${gDec ? "azalan olduğundan sıralamayı tersine çevirir" : "artan olduğundan sıralamayı korur"}.</span></div>
+        <div class="cb-step"><span class="cb-hand">☞</span><span>h = g ∘ f en büyük değeri <span class="cb-key">h(${fmtTR(xMaxH)}) = ${fmtTR(hMax)}</span>, en küçük değeri <span class="cb-key">h(${fmtTR(xMinH)}) = ${fmtTR(hMin)}</span> olur.</span></div>
+      `;
+
+      // Graph 1: Official Video 31:06 Graph of f (NO grid, sage green, 4-way chevrons, dashed projections)
+      const svgF = document.getElementById("m4SvgF");
+      const bF = drawCoordBase(svgF, {
+        W: 520, H: 270, pad: { left: 42, right: 26, top: 24, bottom: 26 },
+        xMin: -5.8, xMax: 6.8, yMin: -4.8, yMax: 4.8,
+        showGrid: false, xTicks: [-5,-4,-3,-2,-1,1,2,3,4,5,6], yTicks: [-4,-3,-2,-1,1,2,3,4]
+      });
+      drawCurve(svgF, bF.mapX, bF.mapY, -5, 6, -4.8, 4.8, fVideo31, { stroke: "#4f7a5a", "stroke-width": "2.8" });
+      svgF.appendChild(svgEl("text", { x: bF.mapX(-5.3), y: bF.mapY(2.6), fill: "#4f7a5a", "font-size": "15", "font-weight": "700" }, "f"));
+      [[-5, 2], [-2, -4], [3, 4], [6, 1]].forEach(([px0, py0]) => {
+        const px = bF.mapX(px0), py = bF.mapY(py0);
+        svgF.appendChild(svgEl("line", { x1: px, y1: bF.oy, x2: px, y2: py, stroke: "#4b5563", "stroke-width": "1.2", "stroke-dasharray": "4 3" }));
+        svgF.appendChild(svgEl("line", { x1: bF.ox, y1: py, x2: px, y2: py, stroke: "#4b5563", "stroke-width": "1.2", "stroke-dasharray": "4 3" }));
+        svgF.appendChild(svgEl("circle", { cx: px, cy: py, r: "4.6", fill: "#1f4d36", stroke: "#ffffff", "stroke-width": "1.5" }));
+      });
+
+      // Graph 2: Resulting h(x) = g(f(x))
+      const svgH = document.getElementById("m4SvgH");
+      const yLo = Math.min(-4, hMin - 4), yHi = Math.max(20, hMax + 4);
+      const yStep = yHi - yLo > 24 ? 6 : 4;
+      const yT = [];
+      for (let t = Math.ceil(yLo / yStep) * yStep; t <= yHi; t += yStep) yT.push(t);
+      const bH = drawCoordBase(svgH, {
+        W: 520, H: 250, pad: { left: 42, right: 26, top: 24, bottom: 26 },
+        xMin: -5.8, xMax: 6.8, yMin: yLo, yMax: yHi,
+        showGrid: false, xTicks: [-5,-2,3,6], yTicks: yT
+      });
+      drawCurve(svgH, bH.mapX, bH.mapY, -5, 6, yLo, yHi, (x) => g(fVideo31(x)), { stroke: "#2563eb", "stroke-width": "2.8" });
+      svgH.appendChild(svgEl("text", { x: bH.mapX(-5.3), y: bH.mapY(g(2)) - 8, fill: "#2563eb", "font-size": "13.5", "font-weight": "700" }, "h = g ∘ f"));
+      [[-2, hAtMinF], [3, hAtMaxF]].forEach(([px0, py0]) => {
+        const px = bH.mapX(px0), py = bH.mapY(py0);
+        svgH.appendChild(svgEl("line", { x1: px, y1: bH.oy, x2: px, y2: py, stroke: "#4b5563", "stroke-width": "1.2", "stroke-dasharray": "4 3" }));
+        svgH.appendChild(svgEl("circle", { cx: px, cy: py, r: "4.8", fill: "#1d4ed8", stroke: "#ffffff", "stroke-width": "1.5" }));
+        svgH.appendChild(svgEl("text", { x: px + 7, y: py - 7, fill: "#1d4ed8", "font-size": "11.5", "font-weight": "700" }, `(${fmtTR(px0)}; ${fmtTR(py0)})`));
+      });
+    }
+
+    m4Slider.addEventListener("input", renderM4);
+    document.getElementById("m4BtnVideo").addEventListener("click", () => { m4Slider.value = -2; renderM4(); });
+    document.getElementById("m4BtnInc").addEventListener("click", () => { m4Slider.value = 2; renderM4(); });
+
+    // ==================== MODÜL 5: 6 VIDEO SORUSU ====================
+    const QUIZ_ITEMS = [
+      {
+        num: 1,
+        ctx: "Bir e-ticaret sitesi, etiket fiyatı x TL olan bir ürüne önce %20 indirim uygulamakta, ardından indirimli fiyat üzerinden %10 KDV eklemektedir.",
+        stem: "Buna göre son satış fiyatını veren tek fonksiyonun cebirsel temsili aşağıdakilerden hangisidir?",
+        opts: [
+          { k: "A", h: "h(x) = 0,70x" },
+          { k: "B", h: "h(x) = 0,88x" },
+          { k: "C", h: "h(x) = 0,90x" },
+          { k: "D", h: "h(x) = 0,92x" }
+        ],
+        ans: "B",
+        steps: [
+          "İndirimli fiyat: g(x) = x − x · <math><mfrac><mn>20</mn><mn>100</mn></mfrac></math> = 0,8x",
+          "KDV ekleme: f(y) = 1,1y ⇒ (f ∘ g)(x) = 1,1 · (0,8x) = 0,88x (B seçeneği)."
+        ]
+      },
+      {
+        num: 2,
+        ctx: "Gerçek sayıların alt kümelerinde tanımlı f: {1, 2, 3} → {4, 5, 6} ve g: {4, 5, 8} → {10, 20, 30} fonksiyonları veriliyor.",
+        stem: "Buna göre (g ∘ f)(x) işleminin bir fonksiyon belirtmemesinin nedeni aşağıdakilerden hangisidir?",
+        opts: [
+          { k: "A", h: "f fonksiyonunun görüntü kümesindeki 6 elemanı, g fonksiyonunun tanım kümesinde bulunmamaktadır." },
+          { k: "B", h: "g fonksiyonunun görüntü kümesi f fonksiyonunun tanım kümesinden büyüktür." },
+          { k: "C", h: "f ve g fonksiyonlarının tanım kümeleri kesişmektedir." },
+          { k: "D", h: "1, 2 ve 3 sayıları tek sayı değildir." }
+        ],
+        ans: "A",
+        steps: [
+          "Çıkarım 1 gereği Görüntü(f) ⊆ Tanım(g) olmalıdır.",
+          "6 ∈ Görüntü(f) olmasına karşın 6 ∉ {4, 5, 8} olduğundan g(6) tanımsızdır (A seçeneği)."
+        ]
+      },
+      {
+        num: 3,
+        ctx: "f, g: ℝ → ℝ olmak üzere f(x) = 4x + 3 ve g(x) = x² + 1 fonksiyonları tanımlanıyor.",
+        stem: "Buna göre (f ∘ g)(2) değeri kaçtır?",
+        opts: [
+          { k: "A", h: "19" },
+          { k: "B", h: "23" },
+          { k: "C", h: "45" },
+          { k: "D", h: "122" }
+        ],
+        ans: "B",
+        steps: [
+          "Önce iç fonksiyon: g(2) = 2² + 1 = 5.",
+          "Ardından dış fonksiyon: f(5) = 4 · 5 + 3 = 23 (B seçeneği)."
+        ]
+      },
+      {
+        num: 4,
+        ctx: "Bir spor uygulamasında t saatlik çalışma süresine göre kazanılan rozet (g ∘ f)(t) bileşke fonksiyonuyla belirleniyor; 0 ≤ t ≤ 10 aralığındaki tüm süreler “Bronz Rozet” sonucunu veriyor.",
+        stem: "Buna göre (g ∘ f) fonksiyonunun bire bir olmaması aşağıdakilerden hangisiyle gerekçelendirilir?",
+        opts: [
+          { k: "A", h: "Tanım kümesi negatif sayıları içermemektedir." },
+          { k: "B", h: "t = 2 ve t = 5 gibi farklı iki girdinin görüntüsü aynı (“Bronz Rozet”) olmaktadır." },
+          { k: "C", h: "Görüntü kümesinde yalnız üç eleman vardır ve bu her zaman bire birlik sağlar." },
+          { k: "D", h: "Süre arttıkça rozet sayısı azalmaktadır." }
+        ],
+        ans: "B",
+        steps: [
+          "Bire bir fonksiyon için x₁ ≠ x₂ ⇒ h(x₁) ≠ h(x₂) olmalıdır.",
+          "t = 2 ≠ 5 için (g ∘ f)(2) = (g ∘ f)(5) = “Bronz Rozet” olduğundan bire bir değildir (B seçeneği)."
+        ]
+      },
+      {
+        num: 5,
+        ctx: "Gerçek sayılarda tanımlı f tek fonksiyon, g ise çift fonksiyon olarak veriliyor.",
+        stem: "Buna göre (g ∘ f)(x) bileşke fonksiyonunun tekliği–çiftliği için aşağıdakilerden hangisi her zaman doğrudur?",
+        opts: [
+          { k: "A", h: "Tek fonksiyondur." },
+          { k: "B", h: "Tek veya çift değildir." },
+          { k: "C", h: "Çift fonksiyondur." },
+          { k: "D", h: "Sabit fonksiyondur." }
+        ],
+        ans: "C",
+        steps: [
+          "f tek ⇒ f(−x) = −f(x); g çift ⇒ g(−u) = g(u).",
+          "(g ∘ f)(−x) = g(f(−x)) = g(−f(x)) = g(f(x)) = (g ∘ f)(x) ⇒ Çift fonksiyondur (C seçeneği)."
+        ]
+      },
+      {
+        num: 6,
+        ctx: "4. Bölümdeki grafikte [−5, 6] aralığında tanımlı f fonksiyonunun minimum noktası (−2, −4) ve maksimum noktası (3, 4)’tür. Dış fonksiyon g(x) = 10 − 2x olarak veriliyor.",
+        stem: "Buna göre h = g ∘ f bileşke fonksiyonunun alabileceği en büyük değer kaçtır?",
+        opts: [
+          { k: "A", h: "2" },
+          { k: "B", h: "8" },
+          { k: "C", h: "14" },
+          { k: "D", h: "18" }
+        ],
+        ans: "D",
+        steps: [
+          "g(x) = 10 − 2x azalan olduğundan h = g ∘ f en büyük değerini f fonksiyonunun minimum noktasında alır.",
+          "f(−2) = −4 ⇒ h(−2) = g(−4) = 10 − 2 · (−4) = 18 (D seçeneği)."
+        ]
+      }
+    ];
+
+    const quizState = {};
+    function renderQuiz() {
+      const wrap = document.getElementById("m5QuizList");
+      let okCnt = 0;
+      wrap.innerHTML = QUIZ_ITEMS.map((q) => {
+        const picked = quizState[q.num];
+        if (picked === q.ans) okCnt++;
+        return `
+          <article class="soru-card">
+            <div class="soru-head">
+              <span class="soru-badge"><span class="soru-qmark">?</span> SORU ${q.num}</span>
+              ${picked ? `<span class="status-pill ${picked === q.ans ? "ok" : "err"}">${picked === q.ans ? "✓ Doğru" : "✕ Yanlış · Doğru: " + q.ans}</span>` : ""}
+            </div>
+            <div class="soru-body">
+              <p class="soru-context">${q.ctx}</p>
+              <p class="soru-stem">${q.stem}</p>
+              <div class="opt-grid">
+                ${q.opts.map((o) => {
+                  let cls = "opt-btn";
+                  if (picked) {
+                    if (o.k === q.ans) cls += " correct";
+                    else if (o.k === picked) cls += " wrong";
+                  }
+                  return `<button type="button" class="${cls}" data-q="${q.num}" data-k="${o.k}" ${picked ? "disabled" : ""}><span class="opt-key">${o.k}</span><span>${o.h}</span></button>`;
+                }).join("")}
+              </div>
+              ${picked ? `
+                <div class="chalkboard">
+                  <div class="cb-title">Kara Tahta Çözümü</div>
+                  ${q.steps.map((st) => `<div class="cb-step"><span class="cb-hand">☞</span><span>${st}</span></div>`).join("")}
+                </div>
+              ` : ""}
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.getElementById("m5ScoreBadge").textContent = `Doğru: ${okCnt} / ${QUIZ_ITEMS.length}`;
+      wrap.querySelectorAll(".opt-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          quizState[Number(btn.dataset.q)] = btn.dataset.k;
+          renderQuiz();
+        });
+      });
+    }
+
+    // Initial Renders
+    renderM1();
+    renderM2("cikarim1");
+    renderM3();
+    renderM4();
+    renderQuiz();
+  })();
+  </script>
+</body>
+</html>
