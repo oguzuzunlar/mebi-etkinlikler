@@ -968,7 +968,7 @@
     const symTicks = buildTicksHtml(-5, 5, 0.5, [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], [-5, -2.5, 0, 2.5, 5], 0);
     const aTicks = buildTicksHtml(0.25, 10, 0.25, [0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0.5, 2, 4, 6, 8, 10], null);
 
-    const infoIconSvg = `<svg class="ctrl-info-svg" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="6" r="1.45" fill="currentColor"/><rect x="8.85" y="9" width="2.3" height="6.2" rx="1.15" fill="currentColor"/></svg>`;
+    const infoIconSvg = `<svg class="ctrl-info-svg" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="5.4" r="1.8" fill="currentColor"/><rect x="8.5" y="8.8" width="3" height="6.8" rx="1.5" fill="currentColor"/></svg>`;
 
     ctrlStrip.innerHTML = `
       <div class="ctrl-card">

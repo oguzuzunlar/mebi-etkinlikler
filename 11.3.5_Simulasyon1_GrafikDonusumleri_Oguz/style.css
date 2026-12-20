@@ -30,6 +30,10 @@
   --ms-error-bg: #FFF0F2;
   --ms-brand-grad: linear-gradient(115deg, #EBF2FF 0%, #F0EBFC 58%, #EAF2FC 100%);
   --ms-shadow: rgba(20, 36, 72, 0.12);
+  --ms-info-icon-bg: linear-gradient(135deg, #F97316 0%, #D9480F 100%);
+  --ms-info-icon-hover: linear-gradient(135deg, #EA580C 0%, #C2410C 100%);
+  --ms-info-icon-active: linear-gradient(135deg, #0D9488 0%, #096D60 100%);
+  --ms-info-icon-shadow: rgba(217, 72, 15, 0.38);
 
   /* Grafik Motoru Renkleri */
   --col-ref: #285CD1;
@@ -70,6 +74,10 @@
   --ms-error-bg: #381F30;
   --ms-brand-grad: linear-gradient(115deg, #142C56 0%, #28264F 58%, #1A3154 100%);
   --ms-shadow: rgba(0, 0, 0, 0.5);
+  --ms-info-icon-bg: linear-gradient(135deg, #FB923C 0%, #EA580C 100%);
+  --ms-info-icon-hover: linear-gradient(135deg, #F97316 0%, #D9480F 100%);
+  --ms-info-icon-active: linear-gradient(135deg, #14B8A6 0%, #0D9488 100%);
+  --ms-info-icon-shadow: rgba(251, 146, 60, 0.38);
 
   --col-ref: #60A5FA;
   --col-tr: #FB923C;
@@ -343,7 +351,7 @@ body.hide-right #btnShowRight {
   color: var(--ms-text-muted);
 }
 
-/* ── Sol Sütun: Parametre Kontrolleri ─────────────────────────── */
+/* ── Sol Sütun: Sürgü Kontrolleri ─────────────────────────────── */
 .ctrl-card {
   background: var(--ms-surface-alt);
   border: 1px solid var(--ms-divider);
@@ -380,26 +388,29 @@ body.hide-right #btnShowRight {
   min-width: 28px;
   min-height: 28px;
   border-radius: 50%;
-  border: 1.5px solid var(--ms-primary);
-  background: var(--ms-info-bg);
-  color: var(--ms-primary);
-  box-shadow: 0 1px 4px var(--ms-shadow);
+  border: 2px solid var(--ms-surface);
+  background: var(--ms-info-icon-bg);
+  color: #FFFFFF;
+  box-shadow: 0 2px 7px var(--ms-info-icon-shadow);
   line-height: 1;
   cursor: pointer;
   display: inline-grid;
   place-items: center;
-  transition: background 0.14s, color 0.14s, border-color 0.14s;
+  transition: transform 0.14s, background 0.14s, box-shadow 0.14s;
 }
 
 .ctrl-info-svg {
   display: block;
 }
 
-.ctrl-info-btn:hover,
+.ctrl-info-btn:hover {
+  background: var(--ms-info-icon-hover);
+  transform: scale(1.08);
+}
+
 .ctrl-info-btn.active {
-  background: var(--ms-primary);
-  color: var(--ms-primary-text);
-  border-color: var(--ms-primary);
+  background: var(--ms-info-icon-active);
+  box-shadow: 0 0 0 2px var(--ms-surface), 0 0 0 4px var(--ms-success-text);
 }
 
 .ctrl-sub {
