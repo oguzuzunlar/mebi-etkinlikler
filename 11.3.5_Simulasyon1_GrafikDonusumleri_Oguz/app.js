@@ -968,16 +968,24 @@
     const symTicks = buildTicksHtml(-5, 5, 0.5, [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], [-5, -2.5, 0, 2.5, 5], 0);
     const aTicks = buildTicksHtml(0.25, 10, 0.25, [0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0.5, 2, 4, 6, 8, 10], null);
 
+    const infoIconSvg = `<svg class="ctrl-info-svg" viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><circle cx="10" cy="6" r="1.45" fill="currentColor"/><rect x="8.85" y="9" width="2.3" height="6.2" rx="1.15" fill="currentColor"/></svg>`;
+
     ctrlStrip.innerHTML = `
       <div class="ctrl-card">
         <div class="ctrl-top">
           <span class="ctrl-label-wrap">
             <span class="ctrl-label">a sürgüsü (Taban)</span>
-            <button type="button" class="ctrl-info-btn" data-ctrl-info="a" aria-expanded="false" aria-controls="ctrlInfo_a" aria-label="a sürgüsü açıklaması">ⓘ</button>
+            <button type="button" class="ctrl-info-btn" data-ctrl-info="a" aria-expanded="false" aria-controls="ctrlInfo_a" aria-label="a sürgüsü açıklaması">${infoIconSvg}</button>
           </span>
           <span class="ctrl-val" id="valA"></span>
         </div>
-        <div class="ctrl-sub" id="ctrlInfo_a" hidden>a &gt; 1: artan referans · 0 &lt; a &lt; 1: azalan referans (a &gt; 0, a ≠ 1).</div>
+        <div class="ctrl-sub" id="ctrlInfo_a" hidden>
+          <ul class="ctrl-sub-list">
+            <li><span class="math-nowrap">a &gt; 1</span>: Artan referans</li>
+            <li><span class="math-nowrap">0 &lt; a &lt; 1</span>: Azalan referans</li>
+            <li>Koşul: <span class="math-nowrap">a &gt; 0, a ≠ 1</span></li>
+          </ul>
+        </div>
         <div class="slider-wrap">
           <input type="range" id="ra" min="0.25" max="10" step="0.25" value="${st.a}" aria-label="a sürgüsü">
           ${aTicks}
@@ -993,11 +1001,18 @@
         <div class="ctrl-top">
           <span class="ctrl-label-wrap">
             <span class="ctrl-label">k sürgüsü</span>
-            <button type="button" class="ctrl-info-btn" data-ctrl-info="k" aria-expanded="false" aria-controls="ctrlInfo_k" aria-label="k sürgüsü açıklaması">ⓘ</button>
+            <button type="button" class="ctrl-info-btn" data-ctrl-info="k" aria-expanded="false" aria-controls="ctrlInfo_k" aria-label="k sürgüsü açıklaması">${infoIconSvg}</button>
           </span>
           <span class="ctrl-val" id="valK"></span>
         </div>
-        <div class="ctrl-sub" id="ctrlInfo_k" hidden>|k| &gt; 1: dikey gerilme · 0 &lt; |k| &lt; 1: dikey sıkıştırma · k &lt; 0: x eksenine göre yansıma (k ≠ 0).</div>
+        <div class="ctrl-sub" id="ctrlInfo_k" hidden>
+          <ul class="ctrl-sub-list">
+            <li><span class="math-nowrap">|k| &gt; 1</span>: Dikey gerilme</li>
+            <li><span class="math-nowrap">0 &lt; |k| &lt; 1</span>: Dikey sıkıştırma</li>
+            <li><span class="math-nowrap">k &lt; 0</span>: x eksenine göre yansıma</li>
+            <li>Koşul: <span class="math-nowrap">k ≠ 0</span></li>
+          </ul>
+        </div>
         <div class="slider-wrap">
           <input type="range" id="rk" min="-5" max="5" step="0.5" value="${st.k}" aria-label="k sürgüsü">
           ${symTicks}
@@ -1007,11 +1022,18 @@
         <div class="ctrl-top">
           <span class="ctrl-label-wrap">
             <span class="ctrl-label">m sürgüsü</span>
-            <button type="button" class="ctrl-info-btn" data-ctrl-info="m" aria-expanded="false" aria-controls="ctrlInfo_m" aria-label="m sürgüsü açıklaması">ⓘ</button>
+            <button type="button" class="ctrl-info-btn" data-ctrl-info="m" aria-expanded="false" aria-controls="ctrlInfo_m" aria-label="m sürgüsü açıklaması">${infoIconSvg}</button>
           </span>
           <span class="ctrl-val" id="valM"></span>
         </div>
-        <div class="ctrl-sub" id="ctrlInfo_m" hidden>|m| &gt; 1: yatay sıkıştırma · 0 &lt; |m| &lt; 1: yatay gerilme · m &lt; 0: y eksenine göre yansıma (m ≠ 0).</div>
+        <div class="ctrl-sub" id="ctrlInfo_m" hidden>
+          <ul class="ctrl-sub-list">
+            <li><span class="math-nowrap">|m| &gt; 1</span>: Yatay sıkıştırma</li>
+            <li><span class="math-nowrap">0 &lt; |m| &lt; 1</span>: Yatay gerilme</li>
+            <li><span class="math-nowrap">m &lt; 0</span>: y eksenine göre yansıma</li>
+            <li>Koşul: <span class="math-nowrap">m ≠ 0</span></li>
+          </ul>
+        </div>
         <div class="slider-wrap">
           <input type="range" id="rm" min="-5" max="5" step="0.5" value="${st.m}" aria-label="m sürgüsü">
           ${symTicks}
@@ -1021,11 +1043,16 @@
         <div class="ctrl-top">
           <span class="ctrl-label-wrap">
             <span class="ctrl-label">r sürgüsü</span>
-            <button type="button" class="ctrl-info-btn" data-ctrl-info="r" aria-expanded="false" aria-controls="ctrlInfo_r" aria-label="r sürgüsü açıklaması">ⓘ</button>
+            <button type="button" class="ctrl-info-btn" data-ctrl-info="r" aria-expanded="false" aria-controls="ctrlInfo_r" aria-label="r sürgüsü açıklaması">${infoIconSvg}</button>
           </span>
           <span class="ctrl-val" id="valR"></span>
         </div>
-        <div class="ctrl-sub" id="ctrlInfo_r" hidden>r &gt; 0: x ekseni boyunca negatif yönde · r &lt; 0: pozitif yönde öteleme (−5 ile 5).</div>
+        <div class="ctrl-sub" id="ctrlInfo_r" hidden>
+          <ul class="ctrl-sub-list">
+            <li><span class="math-nowrap">r &gt; 0</span>: x ekseninde negatif yönde öteleme</li>
+            <li><span class="math-nowrap">r &lt; 0</span>: x ekseninde pozitif yönde öteleme</li>
+          </ul>
+        </div>
         <div class="slider-wrap">
           <input type="range" id="rr" min="-5" max="5" step="0.5" value="${st.r}" aria-label="r sürgüsü">
           ${symTicks}
@@ -1035,11 +1062,16 @@
         <div class="ctrl-top">
           <span class="ctrl-label-wrap">
             <span class="ctrl-label">s sürgüsü</span>
-            <button type="button" class="ctrl-info-btn" data-ctrl-info="s" aria-expanded="false" aria-controls="ctrlInfo_s" aria-label="s sürgüsü açıklaması">ⓘ</button>
+            <button type="button" class="ctrl-info-btn" data-ctrl-info="s" aria-expanded="false" aria-controls="ctrlInfo_s" aria-label="s sürgüsü açıklaması">${infoIconSvg}</button>
           </span>
           <span class="ctrl-val" id="valS"></span>
         </div>
-        <div class="ctrl-sub" id="ctrlInfo_s" hidden>s &gt; 0: y ekseni boyunca pozitif yönde · s &lt; 0: negatif yönde öteleme (−5 ile 5).</div>
+        <div class="ctrl-sub" id="ctrlInfo_s" hidden>
+          <ul class="ctrl-sub-list">
+            <li><span class="math-nowrap">s &gt; 0</span>: y ekseninde pozitif yönde öteleme</li>
+            <li><span class="math-nowrap">s &lt; 0</span>: y ekseninde negatif yönde öteleme</li>
+          </ul>
+        </div>
         <div class="slider-wrap">
           <input type="range" id="rs" min="-5" max="5" step="0.5" value="${st.s}" aria-label="s sürgüsü">
           ${symTicks}
