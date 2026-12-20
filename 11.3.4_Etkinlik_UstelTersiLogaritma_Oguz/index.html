@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Üstel Fonksiyonların Ters Fonksiyonları Etkinliği</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header id="material-header">
+    <h1 class="material-title">Üstel Fonksiyonların Ters Fonksiyonları</h1>
+    <div class="top-actions">
+      <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
+      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <main class="activity-shell">
+    <nav class="step-nav" aria-label="Etkinlik adımları">
+      <button type="button" class="step-tab active" data-step="0" aria-current="step">
+        <span class="step-num">1</span>
+        <span class="step-label">Tersinin Fonksiyon Olma Şartı</span>
+      </button>
+      <button type="button" class="step-tab" data-step="1">
+        <span class="step-num">2</span>
+        <span class="step-label">Üstel ve Logaritmik Eşleştirme</span>
+      </button>
+      <button type="button" class="step-tab" data-step="2">
+        <span class="step-num">3</span>
+        <span class="step-label">y = x Simetrisi ve Artanlık-Azalanlık</span>
+      </button>
+      <button type="button" class="step-tab" data-step="3">
+        <span class="step-num">4</span>
+        <span class="step-label">Gerçek Yaşam Uygulamaları</span>
+      </button>
+    </nav>
+
+    <!-- ADIM 1 -->
+    <section class="step-panel" id="stepPanel_0" aria-labelledby="stepTitle_0">
+      <div class="step-header">
+        <h2 class="step-title" id="stepTitle_0">1. Tersinin Fonksiyon Olma Şartı</h2>
+        <p class="step-prompt">Aşağıdaki üstel fonksiyonların tanım ve değer kümelerini inceleyerek terslerinin fonksiyon olup olmadığını belirtiniz.</p>
+        <div class="reminder-strip">Bir fonksiyonun tersinin de fonksiyon olabilmesi için fonksiyonun <strong>bire bir</strong> ve <strong>örten</strong> olması gerekir.</div>
+      </div>
+
+      <div class="tf-grid" id="tfGrid"></div>
+      <div class="step-feedback" id="fbStep0" hidden aria-live="polite"></div>
+
+      <div class="step-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnReset0">Seçimleri Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheck0">Kontrol Et</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" data-goto="1">Sonraki Adım →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 2 -->
+    <section class="step-panel" id="stepPanel_1" hidden aria-labelledby="stepTitle_1">
+      <div class="step-header">
+        <h2 class="step-title" id="stepTitle_1">2. Üstel ve Logaritmik Ters Eşleştirme</h2>
+        <p class="step-prompt">Uygun tanım ve değer kümesinde verilen her üstel fonksiyonu soldan seçip sağdaki ters fonksiyonuyla eşleştiriniz.</p>
+        <div class="reminder-strip">a, b ∈ ℝ<sup>+</sup>, c ∈ ℝ ve a ≠ 1 olmak üzere <strong>a<sup>c</sup> = b ⇔ c = log<sub>a</sub>b</strong></div>
+      </div>
+
+      <div class="match-layout">
+        <div class="match-col">
+          <div class="match-col-head">Üstel Fonksiyon</div>
+          <div id="matchLeft" class="match-col"></div>
+        </div>
+        <div class="match-col">
+          <div class="match-col-head">Ters Fonksiyon (Logaritmik)</div>
+          <div id="matchRight" class="match-col"></div>
+        </div>
+      </div>
+
+      <div class="match-feedback-list" id="matchFbList"></div>
+      <div class="step-feedback" id="fbStep1" hidden aria-live="polite"></div>
+
+      <div class="step-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" data-goto="0">← Önceki Adım</button>
+          <button type="button" class="btn-secondary" id="btnReset1">Eşleşmeleri Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheck1">Kontrol Et</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" data-goto="2">Sonraki Adım →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 3 -->
+    <section class="step-panel" id="stepPanel_2" hidden aria-labelledby="stepTitle_2">
+      <div class="step-header">
+        <h2 class="step-title" id="stepTitle_2">3. y = x Simetrisi ve Artanlık-Azalanlık</h2>
+        <p class="step-prompt">Taban düğmelerini kullanarak grafikleri inceleyiniz ve sağdaki soruları cevaplayınız.</p>
+      </div>
+
+      <div class="sym-layout">
+        <div class="sym-graph-box">
+          <div class="sym-controls" role="group" aria-label="Taban seçimi">
+            <button type="button" class="choice-btn selected" id="btnBase2">a = 2 (a &gt; 1)</button>
+            <button type="button" class="choice-btn" id="btnBaseHalf">a = <math><mfrac linethickness="1.6px"><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></math> (0 &lt; a &lt; 1)</button>
+          </div>
+          <div class="sym-legend" aria-label="Grafik açıklaması">
+            <span class="leg-item"><span class="leg-line exp"></span><span id="legExp">g(x) = 2<sup>x</sup></span></span>
+            <span class="leg-item"><span class="leg-line log"></span><span id="legLog">f(x) = log<sub>2</sub>x</span></span>
+            <span class="leg-item"><span class="leg-line sym"></span><span>y = x</span></span>
+          </div>
+          <div class="canvas-wrap" id="symCanvasWrap">
+            <canvas id="symCanvas" aria-label="Üstel fonksiyon, logaritmik ters fonksiyon ve y = x simetri doğrusunun grafiği"></canvas>
+          </div>
+        </div>
+
+        <div class="q-list" id="symQuestions"></div>
+      </div>
+
+      <div class="step-feedback" id="fbStep2" hidden aria-live="polite"></div>
+
+      <div class="step-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" data-goto="1">← Önceki Adım</button>
+          <button type="button" class="btn-secondary" id="btnReset2">Seçimleri Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheck2">Kontrol Et</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" data-goto="3">Sonraki Adım →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADIM 4 -->
+    <section class="step-panel" id="stepPanel_3" hidden aria-labelledby="stepTitle_3">
+      <div class="step-header">
+        <h2 class="step-title" id="stepTitle_3">4. Gerçek Yaşam Uygulamaları</h2>
+        <p class="step-prompt">Aşağıdaki günlük yaşam durumlarını inceleyerek doğru seçeneği işaretleyiniz.</p>
+      </div>
+
+      <div class="q-list" id="realQuestions"></div>
+      <div class="step-feedback" id="fbStep3" hidden aria-live="polite"></div>
+
+      <div class="step-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" data-goto="2">← Önceki Adım</button>
+          <button type="button" class="btn-secondary" id="btnReset3">Seçimleri Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheck3">Kontrol Et</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" id="btnDone">Etkinliği Tamamla</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Giriş Penceresi -->
+  <div class="modal-backdrop" id="introModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="modal-head">
+        <h2 id="introTitle" tabindex="-1">Üstel Fonksiyonların Ters Fonksiyonları</h2>
+        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+      </div>
+      <p style="font-size:15px;line-height:1.55;margin-bottom:10px;color:var(--ms-text);">
+        Bu etkinlikte üstel fonksiyonların tersi olan <strong>logaritmik fonksiyonların</strong> temel özelliklerini dört kısa adımda pekiştireceksiniz:
+      </p>
+      <ul class="modal-list">
+        <li>Üstel bir fonksiyonun tersinin ne zaman fonksiyon olduğunu belirleyeceksiniz.</li>
+        <li>Üstel fonksiyonlar ile logaritmik terslerini eşleştireceksiniz.</li>
+        <li><strong>y = x</strong> simetrisini, artanlık-azalanlık durumunu ve gerçek yaşam örneklerini inceleyeceksiniz.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnStart">Başla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kullanım Kılavuzu -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <h2 id="helpTitle" tabindex="-1">Kullanım Kılavuzu</h2>
+      </div>
+      <ul class="modal-list">
+        <li>Üstteki adım sekmelerinden veya alttaki <strong>Sonraki Adım / Önceki Adım</strong> düğmelerinden adımlar arasında serbestçe geçebilirsiniz.</li>
+        <li><strong>2. adımda</strong> önce soldaki bir üstel fonksiyona, ardından sağdaki ters fonksiyonuna tıklayarak eşleştiriniz. Eşleşmeyi değiştirmek için ilgili öğeye yeniden tıklayabilirsiniz.</li>
+        <li><strong>Kontrol Et</strong> düğmesiyle her adımda anında geri bildirim alabilirsiniz.</li>
+        <li>Son adımda <strong>Etkinliği Tamamla</strong> düğmesine tıklayarak konu özetini görebilirsiniz.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tamamlama ve Özet Penceresi -->
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <div class="modal-head">
+        <h2 id="doneTitle" tabindex="-1">Etkinlik Özeti</h2>
+      </div>
+      <p id="doneText" style="font-size:15px;margin-bottom:12px;"></p>
+      <div class="summary-box">
+        <h3>Kontrol Noktası — Akılda Kalması Gerekenler</h3>
+        <ul>
+          <li><strong>f: ℝ → ℝ<sup>+</sup>, f(x) = a<sup>x</sup></strong> (a &gt; 0, a ≠ 1) üstel referans fonksiyonunun tersi <strong>f<sup>−1</sup>: ℝ<sup>+</sup> → ℝ, f<sup>−1</sup>(x) = log<sub>a</sub>x</strong> logaritmik referans fonksiyondur.</li>
+          <li><strong>a<sup>c</sup> = b ⇔ c = log<sub>a</sub>b</strong> ilişkisi üstel ve logaritmik gösterim arasında geçiş sağlar; <strong>a = e</strong> için <strong>f<sup>−1</sup>(x) = ln x</strong> doğal logaritmik referans fonksiyondur.</li>
+          <li><strong>f(x) = a<sup>x</sup></strong> ve <strong>f<sup>−1</sup>(x) = log<sub>a</sub>x</strong> fonksiyonlarının grafikleri <strong>y = x</strong> doğrusuna göre simetriktir; <strong>a &gt; 1</strong> iken artan, <strong>0 &lt; a &lt; 1</strong> iken azalandır.</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
