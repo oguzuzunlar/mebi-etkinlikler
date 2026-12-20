@@ -136,7 +136,13 @@
   }
 
   function mathFrac(numHtml, denHtml) {
-    return `<math><mfrac><mrow>${numHtml}</mrow><mrow>${denHtml}</mrow></mfrac></math>`;
+    return `<math><mfrac linethickness="1.6px"><mrow>${numHtml}</mrow><mrow>${denHtml}</mrow></mfrac></math>`;
+  }
+
+  function logMathMl(modeVal, numVal, argMl) {
+    if (modeVal === "e") return `<mrow><mi>ln</mi><mspace width="0.16em"/>${argMl}</mrow>`;
+    if (modeVal === "10") return `<mrow><mi>log</mi><mspace width="0.16em"/>${argMl}</mrow>`;
+    return `<mrow><msub><mi>log</mi><mn>${baseLabel(modeVal, numVal)}</mn></msub>${argMl}</mrow>`;
   }
 
   function logOf(base, x) {
@@ -251,7 +257,7 @@
       const fArg = `${bStr} · x`;
       const lhs = `f(x) = ${logPlainTerm(st.aMode, st.a, fArg, true)}`;
       const rhs = `g(x) = ${logPlainTerm(st.aMode, st.a, bStr, false)} + ${logPlainTerm(st.aMode, st.a, "x", false)}`;
-      const note = `Özellik: log<sub>a</sub>(b · x) = log<sub>a</sub>b + log<sub>a</sub>x &nbsp;|&nbsp; a &gt; 0, a ≠ 1, b &gt; 0, x &gt; 0`;
+      const note = `Özellik: log<sub>a</sub>(b · x) = log<sub>a</sub>b + log<sub>a</sub>x (a &gt; 0, a ≠ 1, b &gt; 0, x &gt; 0)`;
       const shift = logOf(st.a, st.b);
       const dir = Math.abs(shift) < 1e-6 ? "değişim yok (b = 1)" : `y ekseni boyunca ${shift > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(shift))} birim öteleme`;
       const summary = `<strong>Gözlem:</strong> b = ${bStr} iken ${logPlainTerm(st.aMode, st.a, "b", false)} = ${fmt(shift)} olur. f ve g eğrileri x &gt; 0 için birebir çakışır; y = ${logPlainTerm(st.aMode, st.a, "x", false)} referansına göre ${dir} oluşur.`;
@@ -260,7 +266,7 @@
     if (st.mode === "quot") {
       const lhs = `f(x) = ${logHeadHtml(st.aMode, st.a)}${mathFrac("<mi>x</mi>", `<mn>${bStr}</mn>`)}`;
       const rhs = `g(x) = ${logPlainTerm(st.aMode, st.a, "x", false)} − ${logPlainTerm(st.aMode, st.a, bStr, false)}`;
-      const note = `Özellik: log<sub>a</sub>(x / b) = log<sub>a</sub>x − log<sub>a</sub>b &nbsp;|&nbsp; a &gt; 0, a ≠ 1, b &gt; 0, x &gt; 0`;
+      const note = `Özellik: log<sub>a</sub>(${mathFrac("<mi>x</mi>", "<mi>b</mi>")}) = log<sub>a</sub>x − log<sub>a</sub>b (a &gt; 0, a ≠ 1, b &gt; 0, x &gt; 0)`;
       const shift = -logOf(st.a, st.b);
       const dir = Math.abs(shift) < 1e-6 ? "değişim yok (b = 1)" : `y ekseni boyunca ${shift > 0 ? "pozitif" : "negatif"} yönde ${fmt(Math.abs(shift))} birim öteleme`;
       const summary = `<strong>Gözlem:</strong> b = ${bStr} iken −${logPlainTerm(st.aMode, st.a, "b", false)} = ${fmt(shift)} olur. f ve g eğrileri x &gt; 0 için birebir çakışır; referansa göre ${dir} oluşur.`;
@@ -270,7 +276,7 @@
       const bCoef = st.b === 1 ? "" : st.b === -1 ? "−" : `${bStr} · `;
       const lhs = `f(x) = ${logPlainTerm(st.aMode, st.a, `x<sup>${bStr}</sup>`, true)}`;
       const rhs = `g(x) = ${bCoef}${logPlainTerm(st.aMode, st.a, "x", false)}`;
-      const note = `Özellik: log<sub>a</sub>(x<sup>b</sup>) = b · log<sub>a</sub>x &nbsp;|&nbsp; a &gt; 0, a ≠ 1, b ∈ ℝ, x &gt; 0`;
+      const note = `Özellik: log<sub>a</sub>(x<sup>b</sup>) = b · log<sub>a</sub>x (a &gt; 0, a ≠ 1, b ∈ ℝ, x &gt; 0)`;
       const eff = st.b === 0
         ? "b = 0 olduğundan her iki ifade de y = 0 doğrusuyla çakışır."
         : st.b === 1
@@ -282,23 +288,26 @@
     if (st.mode === "basepow") {
       const amVal = Math.pow(st.a, st.m);
       const fracTxt = fmtFrac(st.n, st.m);
+      const fracMl = fracTxt.includes("/")
+        ? mathFrac(`<mn>${fracTxt.split("/")[0]}</mn>`, `<mn>${fracTxt.split("/")[1]}</mn>`)
+        : fracTxt;
       const lhs = `f(x) = log<sub>${aL}<sup>${mStr}</sup></sub>(x<sup>${nStr}</sup>)`;
       const rhs = `g(x) = ${mathFrac(`<mn>${nStr}</mn>`, `<mn>${mStr}</mn>`)} · ${logPlainTerm(st.aMode, st.a, "x", false)}`;
-      const note = `Özellik: log<sub>a<sup>m</sup></sub>(x<sup>n</sup>) = (n / m) · log<sub>a</sub>x &nbsp;|&nbsp; a &gt; 0, a ≠ 1, m ≠ 0, x &gt; 0`;
-      const summary = `<strong>Gözlem:</strong> Taban a<sup>m</sup> = ${fmtCompact(amVal)} ve katsayı n/m = ${fracTxt} (${fmt(st.n / st.m)}) olur. f ve g eğrileri tüm x &gt; 0 için birebir çakışır.`;
+      const note = `Özellik: log<sub>a<sup>m</sup></sub>(x<sup>n</sup>) = ${mathFrac("<mi>n</mi>", "<mi>m</mi>")} · log<sub>a</sub>x (a &gt; 0, a ≠ 1, m ≠ 0, x &gt; 0)`;
+      const summary = `<strong>Gözlem:</strong> Taban a<sup>m</sup> = ${fmtCompact(amVal)} ve katsayı ${mathFrac("<mi>n</mi>", "<mi>m</mi>")} = ${fracMl} (${fmt(st.n / st.m)}) olur. f ve g eğrileri tüm x &gt; 0 için birebir çakışır.`;
       return { lhs, rhs, note, summary };
     }
     if (st.mode === "changebase") {
       const lhs = `f(x) = ${logPlainTerm(st.aMode, st.a, "x", false)}`;
-      const rhs = `g(x) = ${mathFrac(`<msub><mi>log</mi><mn>${cL}</mn></msub><mi>x</mi>`, `<msub><mi>log</mi><mn>${cL}</mn></msub><mn>${aL}</mn>`)}`;
-      const note = `Özellik: log<sub>a</sub>x = log<sub>c</sub>x / log<sub>c</sub>a &nbsp;|&nbsp; a, c &gt; 0, a ≠ 1, c ≠ 1, x &gt; 0`;
+      const rhs = `g(x) = ${mathFrac(logMathMl(st.cMode, st.c, "<mi>x</mi>"), logMathMl(st.cMode, st.c, `<mn>${aL}</mn>`))}`;
+      const note = `Özellik: log<sub>a</sub>x = ${mathFrac("<msub><mi>log</mi><mi>c</mi></msub><mi>x</mi>", "<msub><mi>log</mi><mi>c</mi></msub><mi>a</mi>")} (a, c &gt; 0, a ≠ 1, c ≠ 1, x &gt; 0)`;
       const summary = `<strong>Gözlem:</strong> c = ${cL} tabanı değiştiğinde pay ve payda birlikte değişir; oranları her x &gt; 0 için sabit kalarak f(x) = ${logPlainTerm(st.aMode, st.a, "x", false)} eğrisiyle çakışır.`;
       return { lhs, rhs, note, summary };
     }
     // explog
     const lhs = `f(x) = ${aL}<sup>${logPlainTerm(st.aMode, st.a, "x", false)}</sup>`;
     const rhs = `g(x) = x`;
-    const note = `Özellik: a<sup>log<sub>a</sub>x</sup> = x &nbsp;|&nbsp; a &gt; 0, a ≠ 1, x &gt; 0`;
+    const note = `Özellik: a<sup>log<sub>a</sub>x</sup> = x (a &gt; 0, a ≠ 1, x &gt; 0)`;
     const summary = `<strong>Gözlem:</strong> a = ${aL} değeri değişse bile x &gt; 0 için üstel ve logaritmik işlem birbirini sadeleştirir; f ve g eğrileri y = x ışını üzerinde birebir çakışır. Referans üzerinde log<sub>a</sub>1 = 0 ve log<sub>a</sub>a = 1 noktaları sabittir.`;
     return { lhs, rhs, note, summary };
   }
@@ -703,18 +712,17 @@
       lhsCalc = `${lhsH}(${bStr} · ${x0Str}) = ${lhsH}(${fmtCompact(st.b * x0)}) = <strong>${fmt(yL)}</strong>`;
       rhsCalc = `${lhsH} ${bStr} + ${lhsH} ${x0Str} = ${fmt(logOf(st.a, st.b))} + ${fmt(logOf(st.a, x0))} = <strong>${fmt(yR)}</strong>`;
     } else if (st.mode === "quot") {
-      lhsCalc = `${lhsH}(${x0Str} / ${bStr}) = ${lhsH}(${fmtCompact(x0 / st.b)}) = <strong>${fmt(yL)}</strong>`;
+      lhsCalc = `${lhsH}(${mathFrac(`<mn>${x0Str}</mn>`, `<mn>${bStr}</mn>`)}) = ${lhsH}(${fmtCompact(x0 / st.b)}) = <strong>${fmt(yL)}</strong>`;
       rhsCalc = `${lhsH} ${x0Str} − ${lhsH} ${bStr} = ${fmt(logOf(st.a, x0))} − ${fmt(logOf(st.a, st.b))} = <strong>${fmt(yR)}</strong>`;
     } else if (st.mode === "pow") {
       lhsCalc = `${lhsH}(${x0Str}<sup>${bStr}</sup>) = ${lhsH}(${safePowVal(x0, st.b)}) = <strong>${fmt(yL)}</strong>`;
       rhsCalc = `${bStr} · ${lhsH} ${x0Str} = ${bStr} · ${fmt(logOf(st.a, x0))} = <strong>${fmt(yR)}</strong>`;
     } else if (st.mode === "basepow") {
       lhsCalc = `log<sub>${fmtCompact(Math.pow(st.a, st.m))}</sub>(${safePowVal(x0, st.n)}) = <strong>${fmt(yL)}</strong>`;
-      rhsCalc = `(${fmtFrac(st.n, st.m)}) · ${lhsH} ${x0Str} = ${fmt(st.n / st.m)} · ${fmt(logOf(st.a, x0))} = <strong>${fmt(yR)}</strong>`;
+      rhsCalc = `${mathFrac(`<mn>${fmt(st.n)}</mn>`, `<mn>${fmt(st.m)}</mn>`)} · ${lhsH} ${x0Str} = ${fmt(st.n / st.m)} · ${fmt(logOf(st.a, x0))} = <strong>${fmt(yR)}</strong>`;
     } else if (st.mode === "changebase") {
-      const cH = logHeadHtml(st.cMode, st.c);
       lhsCalc = `${lhsH} ${x0Str} = <strong>${fmt(yL)}</strong>`;
-      rhsCalc = `${cH} ${x0Str} / ${cH} ${aL} = ${fmt(logOf(st.c, x0))} / ${fmt(logOf(st.c, st.a))} = <strong>${fmt(yR)}</strong>`;
+      rhsCalc = `${mathFrac(logMathMl(st.cMode, st.c, `<mn>${x0Str}</mn>`), logMathMl(st.cMode, st.c, `<mn>${aL}</mn>`))} = ${mathFrac(`<mn>${fmt(logOf(st.c, x0))}</mn>`, `<mn>${fmt(logOf(st.c, st.a))}</mn>`)} = <strong>${fmt(yR)}</strong>`;
     } else {
       lhsCalc = `${aL}<sup>${lhsH} ${x0Str}</sup> = ${aL}<sup>${fmt(logOf(st.a, x0))}</sup> = <strong>${fmt(yL)}</strong>`;
       rhsCalc = `g(${x0Str}) = <strong>${fmt(yR)}</strong>`;
