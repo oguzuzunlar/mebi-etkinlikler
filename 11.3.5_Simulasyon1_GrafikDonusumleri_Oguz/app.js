@@ -1514,9 +1514,7 @@
     openModal(helpModal, document.getElementById("helpTitle"), document.getElementById("btnHelp"));
   };
   const btnCloseHelp = document.getElementById("btnCloseHelp");
-  const btnCloseHelpX = document.getElementById("btnCloseHelpX");
   if (btnCloseHelp) btnCloseHelp.onclick = () => { clkSfx(); closeModal(helpModal); };
-  if (btnCloseHelpX) btnCloseHelpX.onclick = () => { clkSfx(); closeModal(helpModal); };
   if (helpModal) helpModal.addEventListener("click", e => { if (e.target === helpModal) closeModal(helpModal); });
 
   document.getElementById("btnStart").onclick = () => {
