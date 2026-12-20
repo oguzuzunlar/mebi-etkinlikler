@@ -54,7 +54,6 @@
     } catch (e) { }
   }
   const okSfx = () => { beep(523, 0.1, "triangle"); setTimeout(() => beep(659, 0.14, "triangle"), 80); };
-  const errSfx = () => beep(220, 0.16, "sawtooth");
   const clkSfx = () => beep(420, 0.045, "sine");
 
   const canvas = document.getElementById("graphCanvas");
@@ -68,13 +67,6 @@
   const overlayHud = document.getElementById("overlayHud");
   const introModal = document.getElementById("introModal");
   const doneModal = document.getElementById("doneModal");
-
-  function typeset(el) {
-    if (window.MathJax && window.MathJax.typesetPromise) {
-      window.MathJax.typesetClear && window.MathJax.typesetClear([el]);
-      window.MathJax.typesetPromise([el]).catch(() => { });
-    }
-  }
 
   function fmt(n) {
     if (!Number.isFinite(n)) return "—";
@@ -159,7 +151,10 @@
     if (parts.length === 0) {
       return `<strong>Uygulanan Dönüşüm:</strong> g(x), f(x) = ${refLabel} logaritmik referans fonksiyonunun kendisidir.`;
     }
-    return `<strong>Uygulanan Dönüşümler (f → g):</strong> ${parts.join(" · ")}.`;
+    if (parts.length === 1) {
+      return `<strong>Uygulanan Dönüşüm (f → g):</strong> ${parts[0]}.`;
+    }
+    return `<strong>Uygulanan Dönüşümler (f → g, sırasıyla):</strong> ${parts.join(" → ")}.`;
   }
 
   // ── GeoGebra-Benzeri Yüksek-DPI Canvas Grafik Motoru ───────────
@@ -746,7 +741,7 @@
         ctx.restore();
         drawPillTag(isx + 10, sy - 28, `Tek kesişim: ${fmtPair(ix, st.hlineY)}`, col.ghost1, "#ffffff");
       }
-      drawPillTag(14, sy - 26, `y = ${fmt(st.hlineY)} (sürükleyin)`, col.ghost1, "#ffffff");
+      drawPillTag(14, sy - 26, `y = ${fmt(st.hlineY)} (sürükleyiniz)`, col.ghost1, "#ffffff");
     } else if (st.activeProp === "parity") {
       // g(-x) (y eksenine yansıma - çift testi) ve -g(-x) (orijine yansıma - tek testi)
       const ptEven = drawLogPath(x => evalG(-x), -asymX, -dir, col.ghost1, 2.2, [5, 5]);
@@ -868,7 +863,7 @@
       const px = getAsymX() + dir * st.rangeOffset;
       const py = evalG(px);
       body = `P${fmtPair(px, py)} noktasının y eksenindeki görüntüsü <strong>${fmt(py)}</strong> olur. g fonksiyonu tüm gerçek sayı değerlerini alır.`;
-      ctrlHtml = `<div class="hud-ctrl"><label>Noktayı kaydır: <input type="range" id="hudRangeSlider" min="0.1" max="6" step="0.05" value="${st.rangeOffset}"></label></div>`;
+      ctrlHtml = `<div class="hud-ctrl"><label>Nokta konumu: <input type="range" id="hudRangeSlider" min="0.1" max="6" step="0.05" value="${st.rangeOffset}"></label></div>`;
     } else if (st.activeProp === "mono") {
       title = `Artanlık-Azalanlık İncelemesi (${inc ? "Artan" : "Azalan"})`;
       const baseX = getAsymX() + dir * st.monoOffset;
@@ -880,11 +875,13 @@
       ctrlHtml = `<div class="hud-ctrl"><label>Başlangıç: <input type="range" id="hudMonoOff" min="0.2" max="4" step="0.05" value="${st.monoOffset}"></label><label>Aralık (Δx): <input type="range" id="hudMonoDx" min="0.5" max="4" step="0.1" value="${st.monoDx}"></label></div>`;
     } else if (st.activeProp === "zero") {
       title = "Fonksiyonun Sıfırı ve İşareti";
-      const posRange = inc ? fmtPair(zeroX, "∞") : (st.m > 0 ? fmtPair(boundStr, zeroX) : fmtPair("−∞", zeroX));
+      const posRange = inc
+        ? (st.m > 0 ? fmtPair(zeroX, "∞") : fmtPair(zeroX, boundStr))
+        : (st.m > 0 ? fmtPair(boundStr, zeroX) : fmtPair("−∞", zeroX));
       body = `g(x) = 0 eşitliğini sağlayan <strong>x = ${fmt(zeroX)}</strong> değeri fonksiyonun sıfırıdır. Üst bölge pozitif (+), alt bölge negatif (−) değerlidir (pozitif aralık: ${posRange}).`;
     } else if (st.activeProp === "bijective") {
       title = "Bire Birlik ve Örtenlik İncelemesi";
-      body = `<strong>y = ${fmt(st.hlineY)}</strong> doğrusunu yukarı-aşağı sürükleyiniz. Her y değeri için tanım kümesinde yalnızca 1 x değeri bulunduğundan g <strong>bire bir ve örten</strong>dir.`;
+      body = `<strong>y = ${fmt(st.hlineY)}</strong> doğrusunu yukarı-aşağı sürükleyiniz. Her y değeri için tanım kümesinde yalnızca bir x değeri bulunduğundan g <strong>bire bir ve örten</strong>dir.`;
       ctrlHtml = `<div class="hud-ctrl"><label>y değeri: <input type="range" id="hudHline" min="-4" max="5" step="0.05" value="${st.hlineY}"></label></div>`;
     } else if (st.activeProp === "parity") {
       title = "Teklik-Çiftlik İncelemesi";
@@ -894,7 +891,7 @@
       const px0 = getAsymX() + dir * st.invOffset;
       const py0 = evalG(px0);
       body = `g logaritmik fonksiyonu ile <strong>g⁻¹</strong> üstel fonksiyonunun grafikleri <strong>y = x</strong> doğrusuna göre simetriktir: P${fmtPair(px0, py0)} ↔ P'${fmtPair(py0, px0)}.`;
-      ctrlHtml = `<div class="hud-ctrl"><label>Simetrik noktayı kaydır: <input type="range" id="hudInvSlider" min="0.2" max="6" step="0.05" value="${st.invOffset}"></label></div>`;
+      ctrlHtml = `<div class="hud-ctrl"><label>Simetrik nokta konumu: <input type="range" id="hudInvSlider" min="0.2" max="6" step="0.05" value="${st.invOffset}"></label></div>`;
     }
 
     if (lastHudProp !== st.activeProp) {
@@ -944,15 +941,6 @@
 
   // ── Sol Sütun Kontrolleri (5 Sürgü: a, k, m, r, s) ve Canlı Formül ──
   let controlsMounted = false;
-
-  function fmtTexCoef(val, withDot) {
-    if (val === 1) return "";
-    if (val === -1) return "-";
-    if (val === 0.5) return withDot ? "\\tfrac{1}{2} \\cdot " : "\\tfrac{1}{2}";
-    if (val === -0.5) return withDot ? "-\\tfrac{1}{2} \\cdot " : "-\\tfrac{1}{2}";
-    const s = String(val).replace(".", "{,}");
-    return withDot ? `${s} \\cdot ` : s;
-  }
 
   function buildTicksHtml(min, max, tickStep, majorList, labelSet, zeroVal) {
     const items = [];
@@ -1212,7 +1200,7 @@
           </div>
         `).join("")}
       </div>
-      <div class="transform-box" style="margin-top:4px;">
+      <div class="transform-box" id="exploredStatus" style="margin-top:4px;">
         <strong>İnceleme Durumu:</strong> <span id="exploredCount">0</span> / 7 nitel özellik grafik üzerinde incelendi.
       </div>
     `;
@@ -1263,13 +1251,10 @@
     const btnDoneEl = document.getElementById("btnDone");
     if (btnDoneEl) {
       const allDone = exploredCount >= totalProps;
-      btnDoneEl.disabled = !allDone;
+      btnDoneEl.disabled = false;
       btnDoneEl.textContent = allDone
         ? "Simülasyonu Tamamla ✓"
         : `Simülasyonu Tamamla (${exploredCount} / ${totalProps})`;
-      btnDoneEl.title = allDone
-        ? "Simülasyonu tamamla"
-        : `Tamamlamak için kalan ${totalProps - exploredCount} nitel özelliği grafikte inceleyin.`;
     }
 
     for (const p of PROP_DEFS) {
@@ -1372,6 +1357,17 @@
   document.getElementById("btnZoomOut").onclick = () => { clkSfx(); st.scale = Math.max(16, st.scale / 1.25); drawGraph(); };
   document.getElementById("btnZoomReset").onclick = () => { clkSfx(); st.cx = 1.5; st.cy = 0.5; st.scale = 46; drawGraph(); };
 
+  canvas.addEventListener("keydown", e => {
+    const panStep = 36 / st.scale;
+    if (e.key === "ArrowLeft") { e.preventDefault(); st.cx -= panStep; drawGraph(); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); st.cx += panStep; drawGraph(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); st.cy += panStep; drawGraph(); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); st.cy -= panStep; drawGraph(); }
+    else if (e.key === "+" || e.key === "=") { e.preventDefault(); st.scale = Math.min(180, st.scale * 1.25); drawGraph(); }
+    else if (e.key === "-") { e.preventDefault(); st.scale = Math.max(16, st.scale / 1.25); drawGraph(); }
+    else if (e.key === "0") { e.preventDefault(); st.cx = 1.5; st.cy = 0.5; st.scale = 46; drawGraph(); }
+  });
+
   // ── Sol ve Sağ Panelleri Ayrı Ayrı Gizleme / Gösterme ──────────
   function setPanelHidden(side, hidden) {
     clkSfx();
@@ -1389,43 +1385,68 @@
   document.getElementById("btnShowLeft").onclick = () => setPanelHidden("left", false);
   document.getElementById("btnShowRight").onclick = () => setPanelHidden("right", false);
 
-  function toggleTheme() {
-    st.theme = st.theme === "light" ? "dark" : "light";
+  const darkMql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function applySystemTheme(isDark, shouldDraw) {
+    st.theme = isDark ? "dark" : "light";
     document.documentElement.setAttribute("data-theme", st.theme);
-    const icon = st.theme === "light" ? "🌙" : "☀️";
-    document.getElementById("btnTheme").textContent = icon;
-    document.getElementById("btnModalTheme").textContent = icon;
-    drawGraph();
+    if (shouldDraw) drawGraph();
+  }
+  if (darkMql) {
+    const onThemeChange = e => applySystemTheme(e.matches, true);
+    if (typeof darkMql.addEventListener === "function") darkMql.addEventListener("change", onThemeChange);
+    else if (typeof darkMql.addListener === "function") darkMql.addListener(onThemeChange);
   }
 
-  document.getElementById("btnTheme").onclick = toggleTheme;
-  document.getElementById("btnModalTheme").onclick = toggleTheme;
   document.getElementById("btnSound").onclick = e => { st.sound = !st.sound; e.target.textContent = st.sound ? "🔊" : "🔇"; };
   document.getElementById("btnFs").onclick = () => {
     if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
     else document.exitFullscreen && document.exitFullscreen();
   };
+
+  // ── Modal Odak Tuzağı ve Odak Dönüşü ───────────────────────────
   const helpModal = document.getElementById("helpModal");
-  const closeHelp = () => { if (helpModal) helpModal.hidden = true; };
+  let activeModal = null;
+  let lastModalTrigger = null;
+
+  function getModalFocusable(modalEl) {
+    if (!modalEl) return [];
+    const selector = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+    return Array.from(modalEl.querySelectorAll(selector)).filter(el => el.offsetParent !== null);
+  }
+
+  function openModal(modalEl, focusTarget, triggerEl) {
+    if (!modalEl) return;
+    lastModalTrigger = triggerEl || null;
+    activeModal = modalEl;
+    modalEl.hidden = false;
+    if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus();
+  }
+
+  function closeModal(modalEl, fallbackFocusEl) {
+    if (!modalEl) return;
+    modalEl.hidden = true;
+    const returnTarget = fallbackFocusEl || lastModalTrigger;
+    if (activeModal === modalEl) {
+      activeModal = null;
+      lastModalTrigger = null;
+    }
+    if (returnTarget && typeof returnTarget.focus === "function") returnTarget.focus();
+  }
 
   document.getElementById("btnHelp").onclick = () => {
     clkSfx();
-    if (helpModal) {
-      helpModal.hidden = false;
-      const closeBtn = document.getElementById("btnCloseHelp");
-      if (closeBtn) closeBtn.focus();
-    }
+    openModal(helpModal, document.getElementById("helpTitle"), document.getElementById("btnHelp"));
   };
   const btnCloseHelp = document.getElementById("btnCloseHelp");
   const btnCloseHelpX = document.getElementById("btnCloseHelpX");
-  if (btnCloseHelp) btnCloseHelp.onclick = () => { clkSfx(); closeHelp(); };
-  if (btnCloseHelpX) btnCloseHelpX.onclick = () => { clkSfx(); closeHelp(); };
-  if (helpModal) helpModal.addEventListener("click", e => { if (e.target === helpModal) closeHelp(); });
+  if (btnCloseHelp) btnCloseHelp.onclick = () => { clkSfx(); closeModal(helpModal); };
+  if (btnCloseHelpX) btnCloseHelpX.onclick = () => { clkSfx(); closeModal(helpModal); };
+  if (helpModal) helpModal.addEventListener("click", e => { if (e.target === helpModal) closeModal(helpModal); });
 
   document.getElementById("btnStart").onclick = () => {
     clkSfx();
     st.started = true;
-    introModal.hidden = true;
+    closeModal(introModal, document.getElementById("ra"));
     requestAnimationFrame(resizeCanvas);
   };
   document.getElementById("btnReset").onclick = () => {
@@ -1435,19 +1456,46 @@
     syncAll();
   };
   document.getElementById("btnDone").onclick = () => {
-    if (st.exploredProps.size < PROP_DEFS.length) return;
     okSfx();
-    document.getElementById("doneText").textContent = `${PROP_DEFS.length} nitel özelliğin tamamını grafik üzerinde incelediniz. Simülasyon başarıyla tamamlandı!`;
-    doneModal.hidden = false;
-    document.getElementById("btnCloseDone").focus();
-    if (typeof sinyalYolla === "function") sinyalYolla();
+    const exploredCount = st.exploredProps.size;
+    const doneMsg = exploredCount >= PROP_DEFS.length
+      ? `${PROP_DEFS.length} nitel özelliğin tamamını grafik üzerinde incelediniz. Simülasyon başarıyla tamamlandı.`
+      : `${exploredCount} / ${PROP_DEFS.length} nitel özelliği grafik üzerinde incelediniz. Dilerseniz pencereyi kapatarak kalan nitel özellikleri de inceleyebilirsiniz.`;
+    document.getElementById("doneText").textContent = doneMsg;
+    openModal(doneModal, document.getElementById("doneTitle"), document.getElementById("btnDone"));
+    sinyalYolla();
   };
-  document.getElementById("btnCloseDone").onclick = () => { clkSfx(); doneModal.hidden = true; };
+  document.getElementById("btnCloseDone").onclick = () => { clkSfx(); closeModal(doneModal); };
+  if (doneModal) doneModal.addEventListener("click", e => { if (e.target === doneModal) closeModal(doneModal); });
+
   document.addEventListener("keydown", e => {
+    if (e.key === "Tab" && activeModal && !activeModal.hidden) {
+      const focusables = getModalFocusable(activeModal);
+      if (focusables.length === 0) {
+        e.preventDefault();
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const current = document.activeElement;
+      if (e.shiftKey) {
+        if (!activeModal.contains(current) || current === first || (current && current.getAttribute("tabindex") === "-1")) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else {
+        if (!activeModal.contains(current) || current === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+      return;
+    }
+
     if (e.key === "Escape") {
-      if (helpModal && !helpModal.hidden) closeHelp();
-      else if (!doneModal.hidden) doneModal.hidden = true;
-      else if (!introModal.hidden && st.started) introModal.hidden = true;
+      if (helpModal && !helpModal.hidden) closeModal(helpModal);
+      else if (doneModal && !doneModal.hidden) closeModal(doneModal);
+      else if (introModal && !introModal.hidden && st.started) closeModal(introModal, document.getElementById("ra"));
     }
   });
 
@@ -1456,7 +1504,8 @@
   }
   window.addEventListener("resize", resizeCanvas);
 
+  applySystemTheme(Boolean(darkMql && darkMql.matches), false);
   syncAll();
   resizeCanvas();
-  document.getElementById("btnStart").focus();
+  openModal(introModal, document.getElementById("introTitle"), null);
 })();

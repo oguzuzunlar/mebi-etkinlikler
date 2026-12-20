@@ -118,6 +118,16 @@ select:focus-visible {
   outline-offset: 2px !important;
 }
 
+#graphCanvas:focus-visible {
+  outline: 3px solid var(--ms-focus);
+  outline-offset: -3px;
+}
+
+math {
+  font-family: inherit;
+  font-size: 1em;
+}
+
 /* ── Üst Başlık Çubuğu (MATBİS) ───────────────────────────────── */
 #material-header {
   flex-shrink: 0;
@@ -179,30 +189,6 @@ select:focus-visible {
 }
 
 .icon-circle-btn:hover {
-  background: var(--ms-primary);
-  color: var(--ms-primary-text);
-  border-color: var(--ms-primary);
-}
-
-.pill-toggle-btn {
-  min-height: 40px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1.5px solid var(--ms-border);
-  background: var(--ms-surface);
-  color: var(--ms-text);
-  font-size: 12.5px;
-  font-weight: 800;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  box-shadow: 0 3px 10px var(--ms-shadow);
-  transition: background 0.15s, color 0.15s, border-color 0.15s;
-}
-
-.pill-toggle-btn:hover,
-.pill-toggle-btn.active {
   background: var(--ms-primary);
   color: var(--ms-primary-text);
   border-color: var(--ms-primary);
@@ -401,54 +387,6 @@ body.hide-right #btnShowRight {
   font-variant-numeric: tabular-nums;
 }
 
-.rules-card {
-  background: var(--ms-surface-alt);
-  border: 1px solid var(--ms-divider);
-  border-left: 4px solid var(--ms-primary);
-  border-radius: 10px;
-  padding: 9px 10px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.rule-row {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: 5px 8px;
-  border-radius: 8px;
-  background: var(--ms-surface);
-  border: 1px solid var(--ms-divider);
-  min-height: 46px;
-  justify-content: center;
-}
-
-.rule-label {
-  font-size: 10.5px;
-  font-weight: 800;
-  color: var(--ms-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-}
-
-.rule-expr {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--ms-text);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow-x: auto;
-}
-
-.rule-row.rule-ref .rule-expr {
-  color: var(--col-ref);
-}
-
-.rule-row.rule-live .rule-expr {
-  color: var(--col-tr);
-}
-
 .chip-row {
   display: flex;
   gap: 4px;
@@ -489,7 +427,7 @@ input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 22px;
+  height: 28px;
   background: transparent;
   cursor: pointer;
   margin: 0;
@@ -672,8 +610,9 @@ sub {
 .formula-banner {
   display: inline-flex;
   align-items: center;
-  width: 348px;
-  flex: 0 0 348px;
+  min-width: 240px;
+  flex: 1 1 280px;
+  max-width: 100%;
   min-height: 38px;
   padding: 5px 13px;
   border-radius: 9px;
@@ -684,16 +623,15 @@ sub {
   font-size: 14px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .ref-pill {
   display: inline-flex;
   align-items: center;
-  width: 204px;
-  flex: 0 0 204px;
+  flex: 0 1 auto;
+  max-width: 100%;
   min-height: 38px;
   padding: 5px 12px;
   border-radius: 9px;
@@ -705,8 +643,7 @@ sub {
   color: var(--ms-text);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-x: auto;
 }
 
 .domain-note {
@@ -720,7 +657,7 @@ sub {
   border: 1.5px solid var(--ms-primary);
   padding: 5px 12px;
   border-radius: 9px;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .domain-note .gen-tag {
@@ -884,7 +821,9 @@ sub {
   background: var(--ms-surface-alt);
   color: var(--ms-text);
   border-radius: 6px;
-  padding: 2px 8px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 4px 10px;
   font-size: 11.5px;
   font-weight: 800;
   cursor: pointer;
@@ -912,7 +851,7 @@ sub {
 
 .hud-ctrl input[type="range"] {
   width: 120px;
-  min-height: 22px;
+  min-height: 28px;
 }
 
 /* ── Sağ Sütun: Akordiyon Nitel Özellikler Menüsü ─────────────── */
@@ -999,11 +938,10 @@ sub {
   font-size: 12px;
   font-weight: 800;
   color: var(--ms-primary);
-  white-space: nowrap;
-  flex: 0 0 116px;
-  width: 116px;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  white-space: normal;
+  flex: 0 1 auto;
+  max-width: 150px;
+  overflow-wrap: anywhere;
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
@@ -1068,98 +1006,6 @@ sub {
   background: var(--ms-primary);
   border-color: var(--ms-primary);
   color: var(--ms-primary-text);
-}
-
-/* Sayısal Doğrulama */
-.num-q-list {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-.num-row {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: 10px;
-  background: var(--ms-surface-alt);
-  border: 1px solid var(--ms-divider);
-}
-
-.num-row.ok {
-  background: var(--ms-success-bg);
-  border-color: var(--ms-success-text);
-  border-left: 4px solid var(--ms-success-text);
-}
-
-.num-row.err {
-  background: var(--ms-error-bg);
-  border-color: var(--ms-error-text);
-  border-left: 4px solid var(--ms-error-text);
-}
-
-.num-prompt {
-  font-size: 12.8px;
-  font-weight: 700;
-  color: var(--ms-text);
-}
-
-.num-input-wrap {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.num-input {
-  width: 72px;
-  min-height: 36px;
-  padding: 4px 7px;
-  border-radius: 8px;
-  border: 1.5px solid var(--ms-border);
-  background: var(--ms-surface);
-  color: var(--ms-text);
-  font-size: 13.5px;
-  font-weight: 800;
-  text-align: center;
-}
-
-.check-mini {
-  min-height: 36px;
-  padding: 5px 11px;
-  border-radius: 8px;
-  border: 1px solid var(--ms-primary);
-  background: var(--ms-primary);
-  color: var(--ms-primary-text);
-  font-size: 12.5px;
-  font-weight: 700;
-  cursor: pointer;
-}
-
-.check-mini:hover {
-  background: var(--ms-primary-hover);
-}
-
-.feedback-box {
-  padding: 8px 10px;
-  border-radius: 9px;
-  font-size: 12.5px;
-  font-weight: 700;
-  line-height: 1.45;
-}
-
-.feedback-box.ok {
-  background: var(--ms-success-bg);
-  color: var(--ms-success-text);
-  border: 1px solid var(--ms-success-text);
-  border-left: 4px solid var(--ms-success-text);
-}
-
-.feedback-box.err {
-  background: var(--ms-error-bg);
-  color: var(--ms-error-text);
-  border: 1px solid var(--ms-error-text);
-  border-left: 4px solid var(--ms-error-text);
 }
 
 .btn-primary,
@@ -1245,6 +1091,10 @@ sub {
   color: var(--ms-text);
 }
 
+.modal-card h2[tabindex="-1"]:focus {
+  outline: none;
+}
+
 .modal-list {
   padding-left: 20px;
   display: flex;
@@ -1262,12 +1112,6 @@ sub {
   gap: 10px;
   padding-top: 11px;
   border-top: 1px solid var(--ms-divider);
-}
-
-mjx-container {
-  font-style: normal !important;
-  display: inline-block !important;
-  vertical-align: middle;
 }
 
 /* ── Mobil Hızlı Geçiş Çubukları (Masaüstünde gizli) ─────────── */
