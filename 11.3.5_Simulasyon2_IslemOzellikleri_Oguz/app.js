@@ -64,6 +64,7 @@
   const canvas = document.getElementById("graphCanvas");
   const ctx = canvas.getContext("2d");
   const canvasStage = document.getElementById("canvasStage");
+  const canvasWrap = document.getElementById("canvasWrap") || canvasStage;
   const stageLhsRule = document.getElementById("stageLhsRule");
   const stageRhsRule = document.getElementById("stageRhsRule");
   const stagePropNote = document.getElementById("stagePropNote");
@@ -315,7 +316,7 @@
   // ── Yüksek-DPI Canvas Grafik Motoru ────────────────────────────
   let W = 640, H = 420;
   function resizeCanvas() {
-    const rect = canvasStage.getBoundingClientRect();
+    const rect = canvasWrap.getBoundingClientRect();
     W = Math.max(280, Math.floor(rect.width));
     H = Math.max(240, Math.floor(rect.height));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -411,9 +412,11 @@
     const clampY = y => Math.max(8, Math.min(H - bh - 8, y));
 
     const collides = (x, y) => {
-      const legW = W < 520 ? W - 20 : 410;
-      const legH = W < 520 ? 84 : 46;
-      if (x < legW && y < legH) return true;
+      if (window.innerWidth > 768) {
+        const legW = W < 520 ? W - 20 : 410;
+        const legH = W < 520 ? 84 : 46;
+        if (x < legW && y < legH) return true;
+      }
       for (const b of activePillBoxes) {
         if (x < b.x + b.w + 6 && x + bw + 6 > b.x && y < b.y + b.h + 6 && y + bh + 6 > b.y) return true;
       }
@@ -1293,7 +1296,7 @@
   });
 
   if (typeof ResizeObserver !== "undefined") {
-    new ResizeObserver(() => resizeCanvas()).observe(canvasStage);
+    new ResizeObserver(() => resizeCanvas()).observe(canvasWrap);
   }
   window.addEventListener("resize", resizeCanvas);
 

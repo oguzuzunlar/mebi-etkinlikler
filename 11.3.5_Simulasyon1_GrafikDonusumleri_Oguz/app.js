@@ -59,6 +59,7 @@
   const canvas = document.getElementById("graphCanvas");
   const ctx = canvas.getContext("2d");
   const canvasStage = document.getElementById("canvasStage");
+  const canvasWrap = document.getElementById("canvasWrap") || canvasStage;
   const formulaLive = document.getElementById("formulaLive");
   const stageRefRule = document.getElementById("stageRefRule");
   const ctrlStrip = document.getElementById("ctrlStrip");
@@ -160,7 +161,7 @@
   // ── GeoGebra-Benzeri Yüksek-DPI Canvas Grafik Motoru ───────────
   let W = 640, H = 420;
   function resizeCanvas() {
-    const rect = canvasStage.getBoundingClientRect();
+    const rect = canvasWrap.getBoundingClientRect();
     W = Math.max(280, Math.floor(rect.width));
     H = Math.max(240, Math.floor(rect.height));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -269,10 +270,12 @@
     const clampY = y => Math.max(8, Math.min(H - bh - 8, y));
 
     const collides = (x, y) => {
-      // Üst sol açıklama kutusundan kaçın
-      const legW = W < 480 ? W - 20 : 350;
-      const legH = W < 480 ? 82 : 42;
-      if (x < legW && y < legH) return true;
+      // Üst sol açıklama kutusundan kaçın (yalnız masaüstünde grafik üstünde yüzer)
+      if (window.innerWidth > 768) {
+        const legW = W < 480 ? W - 20 : 350;
+        const legH = W < 480 ? 82 : 42;
+        if (x < legW && y < legH) return true;
+      }
       for (const b of activePillBoxes) {
         if (x < b.x + b.w + 6 && x + bw + 6 > b.x && y < b.y + b.h + 6 && y + bh + 6 > b.y) {
           return true;
@@ -377,7 +380,8 @@
       }
 
       // Bölge etiketleri ("Tanımsız Olduğu Bölge" / "Tanımlı Olduğu Bölge")
-      const tagY = W < 480 ? 112 : 76;
+      const hasFloatLegend = window.innerWidth > 768;
+      const tagY = hasFloatLegend ? (W < 480 ? 112 : 76) : 14;
       const drawRegionBadge = (rx0, rw, text, bg, fg, borderCol) => {
         if (rw < 105) return;
         ctx.save();
@@ -537,7 +541,8 @@
       ctx.stroke();
       ctx.restore();
       const asymText = `x = ${fmtFrac(-st.r, st.m)}`;
-      drawPillTag(ax > W - 100 ? ax - 76 : ax + 7, W < 480 ? 84 : 46, asymText, col.asym, "#ffffff");
+      const hasFloatLegend = window.innerWidth > 768;
+      drawPillTag(ax > W - 100 ? ax - 76 : ax + 7, hasFloatLegend ? (W < 480 ? 84 : 46) : 14, asymText, col.asym, "#ffffff");
     }
 
     // ── Referans f(x) ve Dönüştürülmüş g(x) Eğrileri ────────────
@@ -674,7 +679,7 @@
         const rangeTagText = "Görüntü Kümesi: ℝ = (−∞, +∞)";
         const rangeTagW = 205;
         const rangeTagX = ox > rangeTagW + 18 ? ox - rangeTagW - 10 : ox + 12;
-        const rangeTagY = W < 480 ? 112 : 66;
+        const rangeTagY = window.innerWidth > 768 ? (W < 480 ? 112 : 66) : 14;
         drawPillTag(rangeTagX, rangeTagY, rangeTagText, col.zero, "#ffffff");
       }
       if (Number.isFinite(py)) {
@@ -1591,7 +1596,7 @@
   });
 
   if (typeof ResizeObserver !== "undefined") {
-    new ResizeObserver(() => resizeCanvas()).observe(canvasStage);
+    new ResizeObserver(() => resizeCanvas()).observe(canvasWrap);
   }
   window.addEventListener("resize", resizeCanvas);
 
