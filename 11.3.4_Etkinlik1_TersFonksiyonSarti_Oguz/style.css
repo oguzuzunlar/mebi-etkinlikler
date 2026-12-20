@@ -505,6 +505,77 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 .status-banner.err { background: var(--ms-error-bg); color: var(--ms-error-text); }
 .status-banner.warn { background: var(--ms-warn-bg); color: var(--ms-warn-text); }
 
+/* ── Slayt Çubuğu ─────────────────────────────────────────────── */
+.q-slide-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: var(--ms-surface-alt);
+  border: 1px solid var(--ms-divider);
+}
+
+.q-slide-pills {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.q-slide-pill {
+  min-height: 38px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ms-border);
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s;
+}
+
+.q-slide-pill:hover { background: var(--ms-select-bg); }
+
+.q-slide-pill.active {
+  background: var(--ms-primary);
+  border-color: var(--ms-primary);
+  color: var(--ms-primary-text);
+}
+
+.q-slide-pill.done:not(.active) {
+  background: var(--ms-success-bg);
+  border-color: var(--ms-success-text);
+  color: var(--ms-success-text);
+}
+
+.q-slide-pill.err:not(.active) {
+  background: var(--ms-error-bg);
+  border-color: var(--ms-error-text);
+  color: var(--ms-error-text);
+}
+
+.q-slide-counter {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--ms-info-text);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ms-info-bg);
+  border: 1px solid var(--ms-divider);
+}
+
+@keyframes slideFadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.q-card:not([hidden]) {
+  animation: slideFadeIn 0.18s ease-out;
+}
+
 /* ── Soru Kartları ve Soru Başlığı ────────────────────────────── */
 .q-card {
   background: var(--ms-surface-alt);
@@ -842,6 +913,8 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
   .stage-nav { grid-template-columns: 1fr; gap: 6px; }
   .stage-tab { min-height: 44px; padding: 7px 10px; font-size: 13.5px; }
   .stage-panel { padding: 14px 12px; }
+  .q-slide-bar { padding: 7px 9px; }
+  .q-slide-pill { min-height: 36px; padding: 5px 11px; }
   .q-card { padding: 12px; }
   .canvas-wrap { height: 300px; }
   .stage-footer { flex-direction: column; align-items: stretch; }

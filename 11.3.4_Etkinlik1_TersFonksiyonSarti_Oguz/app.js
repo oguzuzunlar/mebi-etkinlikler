@@ -92,6 +92,8 @@
   // ── Uygulama Durumu ────────────────────────────────────────────
   const st = {
     stage: 0,
+    stage1Slide: 0,
+    stage2Slide: 0,
     theme: "light",
     sound: true,
     started: false,
@@ -108,8 +110,20 @@
     q3Sel: null,
     q4Sel: null,
     q5Sel: null,
-    stage2Checked: false,
-    solvedQs: new Set() // "q1".."q5"
+    solvedQs: new Set(), // "q1".."q5"
+    checkedErrQs: new Set() // "q1".."q5"
+  };
+
+  const STAGE_SLIDES = {
+    1: [
+      { cardId: "cardQ1", key: "q1", label: "Soru 1" },
+      { cardId: "cardQ2", key: "q2", label: "Soru 2" }
+    ],
+    2: [
+      { cardId: "cardQ3", key: "q3", label: "Soru 3" },
+      { cardId: "cardQ4", key: "q4", label: "Soru 4" },
+      { cardId: "cardQ5", key: "q5", label: "Soru 5" }
+    ]
   };
 
   let ac = null;
@@ -334,7 +348,71 @@
     ctx.restore();
   }
 
-  // ── Aşama Navigasyonu ──────────────────────────────────────────
+  // ── Aşama ve Slayt Navigasyonu ─────────────────────────────────
+  function redrawActiveCanvases() {
+    if (st.stage === 0) drawDiscover();
+    if (st.stage === 1 && st.stage1Slide === 0) drawQ1();
+    if (st.stage === 1 && st.stage1Slide === 1) drawQ2();
+    if (st.stage === 2 && st.stage2Slide === 1) drawQ4();
+  }
+
+  function updateSlides(redraw) {
+    STAGE_SLIDES[1].forEach((s, i) => {
+      const card = document.getElementById(s.cardId);
+      if (card) card.hidden = i !== st.stage1Slide;
+    });
+    const c1 = document.getElementById("stage1Counter");
+    if (c1) c1.textContent = `${st.stage1Slide + 1} / ${STAGE_SLIDES[1].length}`;
+    const b1Prev = document.getElementById("btnStage1Prev");
+    if (b1Prev) b1Prev.textContent = st.stage1Slide === 0 ? "← 1. Aşamaya Dön" : "← Önceki Soru";
+    const b1Next = document.getElementById("btnStage1Next");
+    if (b1Next) b1Next.textContent = st.stage1Slide === STAGE_SLIDES[1].length - 1 ? "3. Aşamaya Geç →" : "Sonraki Soru →";
+
+    STAGE_SLIDES[2].forEach((s, i) => {
+      const card = document.getElementById(s.cardId);
+      if (card) card.hidden = i !== st.stage2Slide;
+    });
+    const c2 = document.getElementById("stage2Counter");
+    if (c2) c2.textContent = `${st.stage2Slide + 1} / ${STAGE_SLIDES[2].length}`;
+    const b2Prev = document.getElementById("btnStage2Prev");
+    if (b2Prev) b2Prev.textContent = st.stage2Slide === 0 ? "← 2. Aşamaya Dön" : "← Önceki Soru";
+    const isLastS2 = st.stage2Slide === STAGE_SLIDES[2].length - 1;
+    const b2Next = document.getElementById("btnStage2Next");
+    if (b2Next) b2Next.hidden = isLastS2;
+    const btnDoneEl = document.getElementById("btnDone");
+    if (btnDoneEl) btnDoneEl.className = isLastS2 ? "btn-primary" : "btn-secondary";
+
+    document.querySelectorAll(".q-slide-pill[data-stage-slide]").forEach(btn => {
+      const [stageStr, slideStr] = btn.dataset.stageSlide.split(":");
+      const sIdx = Number(stageStr);
+      const iIdx = Number(slideStr);
+      const meta = STAGE_SLIDES[sIdx] && STAGE_SLIDES[sIdx][iIdx];
+      if (!meta) return;
+      const isActive = (sIdx === 1 ? st.stage1Slide : st.stage2Slide) === iIdx;
+      const isDone = st.solvedQs.has(meta.key);
+      const isErr = !isDone && st.checkedErrQs.has(meta.key);
+      btn.classList.toggle("active", isActive);
+      btn.classList.toggle("done", isDone);
+      btn.classList.toggle("err", isErr);
+      btn.textContent = isDone ? `✓ ${meta.label}` : meta.label;
+      if (isActive) btn.setAttribute("aria-current", "step");
+      else btn.removeAttribute("aria-current");
+    });
+
+    if (redraw) requestAnimationFrame(redrawActiveCanvases);
+  }
+
+  function goToSlide(stageIdx, slideIdx) {
+    const list = STAGE_SLIDES[stageIdx];
+    if (!list || slideIdx < 0 || slideIdx >= list.length) return;
+    clkSfx();
+    if (stageIdx === 1) st.stage1Slide = slideIdx;
+    if (stageIdx === 2) st.stage2Slide = slideIdx;
+    updateSlides(true);
+    const bar = document.querySelector(`#stagePanel_${stageIdx} .q-slide-bar`);
+    if (bar) bar.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "nearest" });
+  }
+
   function updateStageNav() {
     document.querySelectorAll(".stage-tab").forEach(btn => {
       const idx = Number(btn.dataset.stage);
@@ -349,11 +427,8 @@
       const p = document.getElementById(`stagePanel_${i}`);
       if (p) p.hidden = i !== st.stage;
     }
-    requestAnimationFrame(() => {
-      if (st.stage === 0) drawDiscover();
-      if (st.stage === 1) { drawQ1(); drawQ2(); }
-      if (st.stage === 2) drawQ4();
-    });
+    updateSlides(false);
+    requestAnimationFrame(redrawActiveCanvases);
   }
 
   function goToStage(idx) {
@@ -541,10 +616,13 @@
           st.q1Pts.splice(Number(b.dataset.rmPt), 1);
           st.q1Checked = false;
           st.q1Correct = false;
+          st.solvedQs.delete("q1");
+          st.checkedErrQs.delete("q1");
           showFeedback("fbQ1", "", "");
           document.getElementById("cardQ1").className = "q-card";
           renderQ1Chips();
           drawQ1();
+          updateStageNav();
         };
       });
     }
@@ -564,10 +642,13 @@
     }
     st.q1Checked = false;
     st.q1Correct = false;
+    st.solvedQs.delete("q1");
+    st.checkedErrQs.delete("q1");
     showFeedback("fbQ1", "", "");
     document.getElementById("cardQ1").className = "q-card";
     renderQ1Chips();
     drawQ1();
+    updateStageNav();
   }
 
   q1Canvas.addEventListener("pointerdown", e => {
@@ -594,6 +675,7 @@
     st.q1Checked = false;
     st.q1Correct = false;
     st.solvedQs.delete("q1");
+    st.checkedErrQs.delete("q1");
     document.getElementById("cardQ1").className = "q-card";
     showFeedback("fbQ1", "", "");
     renderQ1Chips();
@@ -613,12 +695,14 @@
       okSfx();
       st.q1Correct = true;
       st.solvedQs.add("q1");
+      st.checkedErrQs.delete("q1");
       document.getElementById("cardQ1").className = "q-card ok";
       showFeedback("fbQ1", "ok", "✓ Doğru. (1, 0), (2, 1) ve (4, 2) noktaları işaretlendi; bu noktalardan geçen g⁻¹(x) = log₂x grafiği çizildi.");
     } else {
       errSfx();
       st.q1Correct = false;
       st.solvedQs.delete("q1");
+      st.checkedErrQs.add("q1");
       document.getElementById("cardQ1").className = "q-card err";
       showFeedback("fbQ1", "err", `${hits} / 3 nokta doğru. Her (x, y) noktası için (y, x) simetriğini işaretleyiniz.`);
     }
@@ -677,9 +761,13 @@
         clkSfx();
         st.q2Sel = b.dataset.q2;
         st.q2Checked = false;
+        st.q2Correct = false;
+        st.solvedQs.delete("q2");
+        st.checkedErrQs.delete("q2");
         showFeedback("fbQ2", "", "");
         document.getElementById("cardQ2").className = "q-card";
         renderQ2();
+        updateStageNav();
       };
     });
     drawQ2();
@@ -691,6 +779,7 @@
     st.q2Checked = false;
     st.q2Correct = false;
     st.solvedQs.delete("q2");
+    st.checkedErrQs.delete("q2");
     document.getElementById("cardQ2").className = "q-card";
     showFeedback("fbQ2", "", "");
     renderQ2();
@@ -708,12 +797,14 @@
       okSfx();
       st.q2Correct = true;
       st.solvedQs.add("q2");
+      st.checkedErrQs.delete("q2");
       document.getElementById("cardQ2").className = "q-card ok";
       showFeedback("fbQ2", "ok", "✓ Doğru. 5ˣ &gt; 0 olduğundan k(x) &gt; 1 elde edilir; 1 dâhil değildir. Görüntü kümesi (1, ∞) olduğu için A = (1, ∞) olmalıdır.");
     } else {
       errSfx();
       st.q2Correct = false;
       st.solvedQs.delete("q2");
+      st.checkedErrQs.add("q2");
       document.getElementById("cardQ2").className = "q-card err";
       const extra = st.q2Sel === "ge1" ? "k(x) = 1 eşitliğini sağlayan bir x gerçek sayısı olmadığından 1 dâhil edilemez." : "Grafikte kırmızı bölgedeki değerler boşta kaldığından fonksiyon örten olmaz.";
       showFeedback("fbQ2", "err", `✕ ${extra} Doğru seçenek (1, ∞) aralığıdır.`);
@@ -752,79 +843,89 @@
     });
   }
 
+  const STAGE3_ITEMS = [
+    {
+      key: "q3", selProp: "q3Sel", correct: "o3", card: "cardQ3", fb: "fbQ3",
+      checkBtn: "btnCheckQ3", resetBtn: "btnResetQ3",
+      okTxt: "✓ Doğru. f fonksiyonu ℝ değer kümesinde örten değildir; g fonksiyonu ise ℝ⁺ değer kümesinde bire bir ve örten olduğundan tersi fonksiyondur.",
+      errTxt: "✕ 3ˣ &gt; 0 olduğundan görüntü kümesi ℝ⁺ olur. Yalnız değer kümesi ℝ⁺ olan g fonksiyonu örtendir ve tersi fonksiyondur."
+    },
+    {
+      key: "q4", selProp: "q4Sel", correct: "o1", card: "cardQ4", fb: "fbQ4",
+      checkBtn: "btnCheckQ4", resetBtn: "btnResetQ4",
+      okTxt: `✓ Doğru. −(${mathFrac("<mn>1</mn>", "<mn>3</mn>")})ˣ &lt; 0 olduğundan n(x) &lt; 2 olur; görüntü kümesi (−∞, 2) aralığıdır.`,
+      errTxt: `✕ Grafik y = 2 doğrusunun altında yer alır ve 2 değerini almaz. Örtenlik için A = (−∞, 2) olmalıdır.`
+    },
+    {
+      key: "q5", selProp: "q5Sel", correct: "o2", card: "cardQ5", fb: "fbQ5",
+      checkBtn: "btnCheckQ5", resetBtn: "btnResetQ5",
+      okTxt: "✓ Doğru. 3 · 2ˣ − 1 &gt; −1 olduğundan görüntü kümesi değer kümesi olan (−1, ∞) ile aynıdır; p bire bir ve örten olduğu için tersi fonksiyondur.",
+      errTxt: "✕ Negatif sayıların bulunması tersinin fonksiyon olmasına engel değildir. Görüntü kümesi (−1, ∞) değer kümesine eşit olduğundan yorum yanlıştır."
+    }
+  ];
+
   function renderStage2() {
     renderSimpleOptions("q3Options", Q3_OPTIONS, st.q3Sel, v => {
-      st.q3Sel = v; st.stage2Checked = false;
+      st.q3Sel = v;
+      st.solvedQs.delete("q3"); st.checkedErrQs.delete("q3");
       document.getElementById("cardQ3").className = "q-card";
-      showFeedback("fbQ3", "", ""); showFeedback("fbStage2", "", "");
+      showFeedback("fbQ3", "", "");
       renderStage2();
+      updateStageNav();
     });
     renderSimpleOptions("q4Options", Q4_OPTIONS, st.q4Sel, v => {
-      st.q4Sel = v; st.stage2Checked = false;
+      st.q4Sel = v;
+      st.solvedQs.delete("q4"); st.checkedErrQs.delete("q4");
       document.getElementById("cardQ4").className = "q-card";
-      showFeedback("fbQ4", "", ""); showFeedback("fbStage2", "", "");
+      showFeedback("fbQ4", "", "");
       renderStage2();
+      updateStageNav();
     });
     renderSimpleOptions("q5Options", Q5_OPTIONS, st.q5Sel, v => {
-      st.q5Sel = v; st.stage2Checked = false;
+      st.q5Sel = v;
+      st.solvedQs.delete("q5"); st.checkedErrQs.delete("q5");
       document.getElementById("cardQ5").className = "q-card";
-      showFeedback("fbQ5", "", ""); showFeedback("fbStage2", "", "");
+      showFeedback("fbQ5", "", "");
       renderStage2();
+      updateStageNav();
     });
-    drawQ4();
+    if (st.stage === 2 && st.stage2Slide === 1) drawQ4();
   }
 
-  document.getElementById("btnCheckStage2").onclick = () => {
-    const missing = [!st.q3Sel, !st.q4Sel, !st.q5Sel].filter(Boolean).length;
-    if (missing > 0) {
-      errSfx();
-      showFeedback("fbStage2", "warn", `Lütfen bu aşamadaki tüm soruları cevaplayınız (${3 - missing} / 3 cevaplandı).`);
-      return;
-    }
-    st.stage2Checked = true;
-    const checks = [
-      {
-        key: "q3", ok: st.q3Sel === "o3", card: "cardQ3", fb: "fbQ3",
-        okTxt: "✓ Doğru. f fonksiyonu ℝ değer kümesinde örten değildir; g fonksiyonu ise ℝ⁺ değer kümesinde bire bir ve örten olduğundan tersi fonksiyondur.",
-        errTxt: "✕ 3ˣ &gt; 0 olduğundan görüntü kümesi ℝ⁺ olur. Yalnız değer kümesi ℝ⁺ olan g fonksiyonu örtendir ve tersi fonksiyondur."
-      },
-      {
-        key: "q4", ok: st.q4Sel === "o1", card: "cardQ4", fb: "fbQ4",
-        okTxt: `✓ Doğru. −(${mathFrac("<mn>1</mn>", "<mn>3</mn>")})ˣ &lt; 0 olduğundan n(x) &lt; 2 olur; görüntü kümesi (−∞, 2) aralığıdır.`,
-        errTxt: `✕ Grafik y = 2 doğrusunun altında yer alır ve 2 değerini almaz. Örtenlik için A = (−∞, 2) olmalıdır.`
-      },
-      {
-        key: "q5", ok: st.q5Sel === "o2", card: "cardQ5", fb: "fbQ5",
-        okTxt: "✓ Doğru. 3 · 2ˣ − 1 &gt; −1 olduğundan görüntü kümesi değer kümesi olan (−1, ∞) ile aynıdır; p bire bir ve örten olduğu için tersi fonksiyondur.",
-        errTxt: "✕ Negatif sayıların bulunması tersinin fonksiyon olmasına engel değildir. Görüntü kümesi (−1, ∞) değer kümesine eşit olduğundan yorum yanlıştır."
+  STAGE3_ITEMS.forEach(item => {
+    document.getElementById(item.checkBtn).onclick = () => {
+      const val = st[item.selProp];
+      if (!val) {
+        errSfx();
+        showFeedback(item.fb, "warn", "Lütfen bir seçenek işaretleyiniz.");
+        return;
       }
-    ];
-    let correct = 0;
-    for (const c of checks) {
-      document.getElementById(c.card).className = `q-card ${c.ok ? "ok" : "err"}`;
-      showFeedback(c.fb, c.ok ? "ok" : "err", c.ok ? c.okTxt : c.errTxt);
-      if (c.ok) { correct++; st.solvedQs.add(c.key); }
-      else st.solvedQs.delete(c.key);
-    }
-    if (correct === 3) {
-      okSfx();
-      showFeedback("fbStage2", "ok", "✓ Tüm pekiştirme sorularını (3 / 3) doğru cevapladınız.");
-    } else {
-      errSfx();
-      showFeedback("fbStage2", "err", `${correct} / 3 soru doğru. Açıklamaları inceleyip yeniden deneyebilirsiniz.`);
-    }
-    updateStageNav();
-  };
+      const isOk = val === item.correct;
+      document.getElementById(item.card).className = `q-card ${isOk ? "ok" : "err"}`;
+      showFeedback(item.fb, isOk ? "ok" : "err", isOk ? item.okTxt : item.errTxt);
+      if (isOk) {
+        okSfx();
+        st.solvedQs.add(item.key);
+        st.checkedErrQs.delete(item.key);
+      } else {
+        errSfx();
+        st.solvedQs.delete(item.key);
+        st.checkedErrQs.add(item.key);
+      }
+      updateStageNav();
+    };
 
-  document.getElementById("btnResetStage2").onclick = () => {
-    clkSfx();
-    st.q3Sel = null; st.q4Sel = null; st.q5Sel = null; st.stage2Checked = false;
-    ["q3", "q4", "q5"].forEach(k => st.solvedQs.delete(k));
-    ["cardQ3", "cardQ4", "cardQ5"].forEach(id => document.getElementById(id).className = "q-card");
-    ["fbQ3", "fbQ4", "fbQ5", "fbStage2"].forEach(id => showFeedback(id, "", ""));
-    renderStage2();
-    updateStageNav();
-  };
+    document.getElementById(item.resetBtn).onclick = () => {
+      clkSfx();
+      st[item.selProp] = null;
+      st.solvedQs.delete(item.key);
+      st.checkedErrQs.delete(item.key);
+      document.getElementById(item.card).className = "q-card";
+      showFeedback(item.fb, "", "");
+      renderStage2();
+      updateStageNav();
+    };
+  });
 
   // ── İpucu Düğmeleri ────────────────────────────────────────────
   document.querySelectorAll(".hint-btn").forEach(btn => {
@@ -846,6 +947,27 @@
   document.querySelectorAll("[data-goto]").forEach(b => {
     b.onclick = () => goToStage(Number(b.dataset.goto));
   });
+  document.querySelectorAll(".q-slide-pill[data-stage-slide]").forEach(b => {
+    b.onclick = () => {
+      const [s, i] = b.dataset.stageSlide.split(":").map(Number);
+      goToSlide(s, i);
+    };
+  });
+  document.getElementById("btnStage1Prev").onclick = () => {
+    if (st.stage1Slide > 0) goToSlide(1, st.stage1Slide - 1);
+    else goToStage(0);
+  };
+  document.getElementById("btnStage1Next").onclick = () => {
+    if (st.stage1Slide < STAGE_SLIDES[1].length - 1) goToSlide(1, st.stage1Slide + 1);
+    else goToStage(2);
+  };
+  document.getElementById("btnStage2Prev").onclick = () => {
+    if (st.stage2Slide > 0) goToSlide(2, st.stage2Slide - 1);
+    else goToStage(1);
+  };
+  document.getElementById("btnStage2Next").onclick = () => {
+    if (st.stage2Slide < STAGE_SLIDES[2].length - 1) goToSlide(2, st.stage2Slide + 1);
+  };
 
   const darkMql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   const themeBtns = [document.getElementById("btnTheme"), document.getElementById("btnModalTheme")].filter(Boolean);
@@ -862,11 +984,7 @@
       btn.setAttribute("aria-label", isDark ? "Gündüz moduna geç" : "Gece moduna geç");
       btn.setAttribute("aria-pressed", String(isDark));
     });
-    if (redraw) {
-      if (st.stage === 0) drawDiscover();
-      if (st.stage === 1) { drawQ1(); drawQ2(); }
-      if (st.stage === 2) drawQ4();
-    }
+    if (redraw) redrawActiveCanvases();
   }
   if (darkMql) {
     const onChange = e => { if (!userThemeOverride) applyTheme(e.matches ? "dark" : "light", true); };
@@ -953,21 +1071,13 @@
   });
 
   if (typeof ResizeObserver !== "undefined") {
-    const ro = new ResizeObserver(() => {
-      if (st.stage === 0) drawDiscover();
-      if (st.stage === 1) { drawQ1(); drawQ2(); }
-      if (st.stage === 2) drawQ4();
-    });
+    const ro = new ResizeObserver(redrawActiveCanvases);
     ["discoverCanvasWrap", "q1CanvasWrap", "q2CanvasWrap", "q4CanvasWrap"].forEach(id => {
       const el = document.getElementById(id);
       if (el) ro.observe(el);
     });
   }
-  window.addEventListener("resize", () => {
-    if (st.stage === 0) drawDiscover();
-    if (st.stage === 1) { drawQ1(); drawQ2(); }
-    if (st.stage === 2) drawQ4();
-  });
+  window.addEventListener("resize", redrawActiveCanvases);
 
   applyTheme(darkMql && darkMql.matches ? "dark" : "light", false);
   renderDiscover();

@@ -17,6 +17,7 @@ Bu belge geliştirme/denetim teslim notudur; öğrenci arayüzünde gösterilmez
 
 ## Erişilebilirlik ve Bireysel Öğrenme Desteği
 - Her soruda açık başlık ve numara (`Soru 1`–`Soru 5`), açılır `İpucu Göster` kutusu ve açıklayıcı geri bildirim.
+- Çok sorulu aşamalar slayt düzeninde (`Soru 1–2` ve `Soru 3–5`) her ekranda tek soru olacak şekilde ilerler; her sorunun kendi **Kontrol Et** / **Seçimi Temizle** düğmeleri ve durum göstergeli slayt seçicileri bulunur. Mobil ve tablet görünümde grafikler kontrollerin/seçeneklerin üstünde (`order: -1`) yer alır.
 - Tüm grafiklerde lejant grafiğin üstünde ayrı şeritte (masaüstü ve mobilde sıfır çakışma).
 - Fare olmadan kullanım (`Soru 1` klavye `x`/`y` seçicisi), modal odak tuzağı, `prefers-color-scheme` + `#btnTheme` / `#btnModalTheme`, kalın/dik yerel MathML kesirler (`<math><mfrac linethickness="1.6px">`), sıfır harici kütüphane.
 - `#btnDone` her zaman etkindir ve click işleyicisinin sonunda `if` bloğu dışında koşulsuz `sinyalYolla();` çağırır.
