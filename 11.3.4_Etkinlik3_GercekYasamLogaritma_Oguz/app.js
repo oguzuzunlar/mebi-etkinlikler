@@ -830,7 +830,7 @@
       st.solvedQs.add("q2");
       st.checkedErrQs.delete("q2");
       document.getElementById("cardQ2").className = "q-card ok";
-      showFeedback("fbQ2", "ok", "✓ Doğru. 80 dB için 10⁸ = I / 10⁻¹² ⇒ I = 10⁻⁴ watt/m² ve 40 dB için I = 10⁻⁸ watt/m² bulunur. Oranları 10⁻⁴ / 10⁻⁸ = 10⁴ (10 000) kat olur.");
+      showFeedback("fbQ2", "ok", `✓ Doğru. 80 dB için 10⁸ = ${mathFrac("<mi>I</mi>", "<msup><mn>10</mn><mn>−12</mn></msup>")} ⇒ I = 10⁻⁴ watt/m² ve 40 dB için I = 10⁻⁸ watt/m² bulunur. Oranları ${mathFrac("<msup><mn>10</mn><mn>−4</mn></msup>", "<msup><mn>10</mn><mn>−8</mn></msup>")} = 10⁴ (10 000) kat olur.`);
     } else {
       errSfx();
       st.q2Correct = false;
@@ -1012,13 +1012,13 @@
     {
       key: "q4", selProp: "q4Sel", correct: "o1", card: "cardQ4", fb: "fbQ4",
       checkBtn: "btnCheckQ4", resetBtn: "btnResetQ4",
-      okTxt: `✓ Doğru. M/1000 = (0,6)ᵗ ⇒ t = log<sub>0,6</sub>(${mathFrac("<mi>M</mi>", "<mn>1000</mn>")}) olur. M = 216 için 0,216 = (0,6)³ olduğundan t = 3 saat bulunur.`,
-      errTxt: `✕ M/1000 = (0,6)ᵗ eşitliğini logaritma biçimine çevirdiğinizde t = log<sub>0,6</sub>(${mathFrac("<mi>M</mi>", "<mn>1000</mn>")}) elde edilir; (0,6)³ = 0,216 olduğundan süre 3 saattir.`
+      okTxt: `✓ Doğru. ${mathFrac("<mi>M</mi>", "<mn>1000</mn>")} = (0,6)ᵗ ⇒ t = log<sub>0,6</sub>(${mathFrac("<mi>M</mi>", "<mn>1000</mn>")}) olur. M = 216 için 0,216 = (0,6)³ olduğundan t = 3 saat bulunur.`,
+      errTxt: `✕ ${mathFrac("<mi>M</mi>", "<mn>1000</mn>")} = (0,6)ᵗ eşitliğini logaritma biçimine çevirdiğinizde t = log<sub>0,6</sub>(${mathFrac("<mi>M</mi>", "<mn>1000</mn>")}) elde edilir; (0,6)³ = 0,216 olduğundan süre 3 saattir.`
     },
     {
       key: "q5", selProp: "q5Sel", correct: "o2", card: "cardQ5", fb: "fbQ5",
       checkBtn: "btnCheckQ5", resetBtn: "btnResetQ5",
-      okTxt: "✓ Doğru. R = log₁₀d olduğundan d₁ = 10⁴ ve d₂ = 10⁶ mikron olur; oranları 10⁶ / 10⁴ = 10² = 100 katıdır.",
+      okTxt: `✓ Doğru. R = log₁₀d olduğundan d₁ = 10⁴ ve d₂ = 10⁶ mikron olur; oranları ${mathFrac("<msup><mn>10</mn><mn>6</mn></msup>", "<msup><mn>10</mn><mn>4</mn></msup>")} = 10² = 100 katıdır.`,
       errTxt: "✕ Richter ölçeği 10 tabanlı logaritmik bir ölçektir. 6 − 4 = 2 birimlik fark maksimum genliğin 10² = 100 katına çıkmasını ifade eder."
     }
   ];

@@ -13,7 +13,7 @@
       low: 0,
       rangeText: "(0, ∞) = ℝ⁺",
       rows: [
-        { x: -1, y: 0.5, pair: "(−1, 1/2)", invPair: "(1/2, −1)" },
+        { x: -1, y: 0.5, pair: "(−1, 1/2)", invPair: "(1/2, −1)", pairHtml: `(−1, ${mathFrac("<mn>1</mn>", "<mn>2</mn>")})`, invPairHtml: `(${mathFrac("<mn>1</mn>", "<mn>2</mn>")}, −1)` },
         { x: 0, y: 1, pair: "(0, 1)", invPair: "(1, 0)" },
         { x: 1, y: 2, pair: "(1, 2)", invPair: "(2, 1)" },
         { x: 2, y: 4, pair: "(2, 4)", invPair: "(4, 2)" }
@@ -400,14 +400,45 @@
     ctx.lineWidth = 2;
     ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     if (label) {
-      ctx.font = "800 12px 'Segoe UI', system-ui, sans-serif";
-      const tw = ctx.measureText(label).width + 10;
-      const bx = Math.max(6, Math.min(W - tw - 6, px + dx));
-      const by = Math.max(6, Math.min(H - 22, py + dy));
-      ctx.fillStyle = color;
-      ctx.beginPath(); ctx.roundRect(bx, by, tw, 20, 5); ctx.fill();
-      ctx.fillStyle = "#FFFFFF";
-      ctx.fillText(label, bx + 5, by + 14);
+      const m = String(label).match(/^([^/]*?)(\d+)\/(\d+)(.*)$/);
+      if (m) {
+        const [, pre, num, den, suf] = m;
+        const mainFont = "800 12px 'Segoe UI', system-ui, sans-serif";
+        const fracFont = "800 9.5px 'Segoe UI', system-ui, sans-serif";
+        ctx.font = mainFont;
+        const preW = ctx.measureText(pre).width;
+        const sufW = ctx.measureText(suf).width;
+        ctx.font = fracFont;
+        const fracW = Math.max(ctx.measureText(num).width, ctx.measureText(den).width) + 3;
+        const tw = preW + fracW + sufW + 12;
+        const bh = 28;
+        const bx = Math.max(6, Math.min(W - tw - 6, px + dx));
+        const by = Math.max(6, Math.min(H - bh - 4, py + dy));
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.roundRect(bx, by, tw, bh, 6); ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.textAlign = "left";
+        ctx.font = mainFont;
+        const midY = by + bh / 2;
+        ctx.fillText(pre, bx + 6, midY + 4);
+        const fx = bx + 6 + preW;
+        ctx.fillText(suf, fx + fracW, midY + 4);
+        ctx.font = fracFont;
+        ctx.textAlign = "center";
+        const fcx = fx + fracW / 2;
+        ctx.fillText(num, fcx, midY - 3.5);
+        ctx.fillRect(fx + 1, midY - 0.7, fracW - 2, 1.4);
+        ctx.fillText(den, fcx, midY + 10);
+      } else {
+        ctx.font = "800 12px 'Segoe UI', system-ui, sans-serif";
+        const tw = ctx.measureText(label).width + 10;
+        const bx = Math.max(6, Math.min(W - tw - 6, px + dx));
+        const by = Math.max(6, Math.min(H - 22, py + dy));
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.roundRect(bx, by, tw, 20, 5); ctx.fill();
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillText(label, bx + 5, by + 14);
+      }
     }
     ctx.restore();
   }
@@ -534,8 +565,8 @@
     const tbody = document.getElementById("discoverTableBody");
     tbody.innerHTML = fn.rows.map((r, i) => `
       <tr class="${i === st.discRowIdx ? "active" : ""}" data-row="${i}" tabindex="0">
-        <td>${r.pair}</td>
-        <td>${r.invPair}</td>
+        <td>${r.pairHtml || r.pair}</td>
+        <td>${r.invPairHtml || r.invPair}</td>
       </tr>
     `).join("");
     tbody.querySelectorAll("tr").forEach(tr => {
@@ -589,7 +620,7 @@
       W, H, col.sym, 2, [7, 5], true, true
     );
 
-    // Fonksiyon (mavi) ve ters ilişki (turuncu)
+    // Fonksiyon (mavi) ve fonksiyonun tersi (turuncu)
     drawCurveYofX(ctx, W, H, map, fn.evalFn, col.exp, 3);
     drawCurveXofY(ctx, W, H, map, fn.evalFn, col.inv, 2.8, null);
 

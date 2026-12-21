@@ -17,8 +17,8 @@
       region: "dec",
       expHtml: `g(x) = (${mathFrac("<mn>1</mn>", "<mn>3</mn>")})<sup>x</sup>`,
       logHtml: `f(x) = log<sub>${mathFrac("<mn>1</mn>", "<mn>3</mn>")}</sub>x`,
-      shortExp: "(1/3)ˣ",
-      shortLog: "log₁/₃x",
+      shortExp: `(${mathFrac("<mn>1</mn>", "<mn>3</mn>")})<sup>x</sup>`,
+      shortLog: `log<sub>${mathFrac("<mn>1</mn>", "<mn>3</mn>")}</sub>x`,
       isNat: false,
       trend: "Azalan"
     },
@@ -27,8 +27,8 @@
       region: "dec",
       expHtml: `g(x) = (${mathFrac("<mn>1</mn>", "<mn>2</mn>")})<sup>x</sup>`,
       logHtml: `f(x) = log<sub>${mathFrac("<mn>1</mn>", "<mn>2</mn>")}</sub>x`,
-      shortExp: "(1/2)ˣ",
-      shortLog: "log₁/₂x",
+      shortExp: `(${mathFrac("<mn>1</mn>", "<mn>2</mn>")})<sup>x</sup>`,
+      shortLog: `log<sub>${mathFrac("<mn>1</mn>", "<mn>2</mn>")}</sub>x`,
       isNat: false,
       trend: "Azalan"
     },
@@ -997,7 +997,7 @@
       key: "q3", selProp: "q3Sel", correct: "o3", card: "cardQ3", fb: "fbQ3",
       checkBtn: "btnCheckQ3", resetBtn: "btnResetQ3",
       okTxt: "✓ Doğru. f(x) = ln x fonksiyonunun tersi eˣ olduğundan f ve g birbirinin tersi değildir; grafikleri y = x doğrusuna göre simetrik olmaz.",
-      errTxt: "✕ Tabanı e &gt; 1 olduğu için f artan, tabanı 1/2 ∈ (0, 1) olduğu için g azalandır; ancak birbirlerinin tersi olmadıklarından y = x doğrusuna göre simetrik değillerdir."
+      errTxt: `✕ Tabanı e &gt; 1 olduğu için f artan, tabanı ${mathFrac("<mn>1</mn>", "<mn>2</mn>")} ∈ (0, 1) olduğu için g azalandır; ancak birbirlerinin tersi olmadıklarından y = x doğrusuna göre simetrik değillerdir.`
     },
     {
       key: "q4", selProp: "q4Sel", correct: "o1", card: "cardQ4", fb: "fbQ4",
