@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gerçek Yaşamda Logaritmik Ölçekler: pH, Desibel ve Richter</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header id="material-header">
+    <h1 class="material-title">Gerçek Yaşamda Logaritmik Ölçekler: pH, Desibel ve Richter</h1>
+    <div class="top-actions">
+      <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
+      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <main class="activity-shell">
+    <nav class="stage-nav" aria-label="Etkinlik aşamaları">
+      <button type="button" class="stage-tab active" data-stage="0" aria-current="step">
+        <span class="stage-num">1</span>
+        <span>Keşfet: Logaritmik Ölçek Laboratuvarı</span>
+      </button>
+      <button type="button" class="stage-tab" data-stage="1">
+        <span class="stage-num">2</span>
+        <span>Ölçek Hesaplamaları (Soru 1–2)</span>
+      </button>
+      <button type="button" class="stage-tab" data-stage="2">
+        <span class="stage-num">3</span>
+        <span>Pekiştirme Soruları (Soru 3–5)</span>
+      </button>
+    </nav>
+
+    <!-- AŞAMA 1: KEŞFET LABORATUVARI -->
+    <section class="stage-panel" id="stagePanel_0" aria-labelledby="stageTitle_0">
+      <div class="stage-head">
+        <h2 class="stage-title" id="stageTitle_0">1. Keşfet: Logaritmik Ölçek Laboratuvarı</h2>
+        <p class="stage-desc">Aşağıdan bir gerçek yaşam ölçeği seçiniz ve sürgüyü değiştiriniz. Fiziksel büyüklükteki <strong>10 katlık</strong> değişimlerin logaritmik ölçekte nasıl eşit adımlara dönüştüğünü gözlemleyiniz.</p>
+        <div class="guide-note"><strong>Neden Logaritmik Ölçek?</strong> Çok küçük veya çok büyük sayıları (örneğin 10<sup>−12</sup> ile 1 arasındaki ses şiddetlerini) tek bir ölçekte karşılaştırmak için 10 tabanlı logaritma kullanılır.</div>
+      </div>
+
+      <div class="discover-layout">
+        <div class="ctrl-stack">
+          <div class="sub-box">
+            <div class="sub-box-title">Ölçek Seçiniz</div>
+            <div class="pill-group row" id="scaleGroup">
+              <button type="button" class="pill-btn active" data-scale="ph" aria-pressed="true">pH Skalası</button>
+              <button type="button" class="pill-btn" data-scale="db">Desibel (Ses)</button>
+              <button type="button" class="pill-btn" data-scale="richter">Richter Ölçeği</button>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <div class="range-head">
+              <label for="expRange" class="sub-box-title" id="expLabel">Hidrojen İyonu Üssü (10<sup>−n</sup>)</label>
+              <span class="val-pill" id="expVal">n = 6</span>
+            </div>
+            <input type="range" id="expRange" class="range-input" min="1" max="13" step="1" value="6">
+            <p class="range-note" id="expNote">n değerini 1 artırmak veya azaltmak [H<sup>+</sup>] derişimini 10 kat değiştirir.</p>
+          </div>
+
+          <div class="sub-box">
+            <div class="sub-box-title">Ölçüm Özeti</div>
+            <table class="val-table" aria-label="Seçilen ölçümün fiziksel ve logaritmik özeti">
+              <tbody id="scaleTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="graph-card">
+          <div class="graph-legend" aria-label="Grafik açıklaması">
+            <span class="leg-item"><span class="leg-line exp"></span><span id="discLegMain">pH = −log<sub>10</sub>[H<sup>+</sup>]</span></span>
+            <span class="leg-item"><span class="leg-dot"></span><span>Seçili ölçüm</span></span>
+            <span class="leg-item"><span class="leg-line inv"></span><span id="discLegStep">10 kat → 1 birim adım</span></span>
+          </div>
+          <div class="canvas-wrap" id="discoverCanvasWrap">
+            <canvas id="discoverCanvas" aria-label="Seçili logaritmik ölçek göstergesi ve üs-değer ilişkisi grafiği"></canvas>
+          </div>
+          <div class="status-banner ok" id="discoverStatus" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <div class="guide-note" style="margin:0;">İpucu: Üç gerçek yaşam ölçeğini de inceledikten sonra 2. aşamaya geçiniz.</div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" data-goto="1">2. Aşamaya Geç →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AŞAMA 2: ÖLÇEK HESAPLAMALARI (SORU 1–2) -->
+    <section class="stage-panel" id="stagePanel_1" hidden aria-labelledby="stageTitle_1">
+      <div class="stage-head">
+        <h2 class="stage-title" id="stageTitle_1">2. Ölçek Hesaplamaları</h2>
+        <p class="stage-desc">Logaritmik ölçek bağıntılarını kullanarak pH değerlerini ve desibel ses şiddetlerini belirleyiniz.</p>
+      </div>
+
+      <div class="q-slide-bar" role="region" aria-label="2. aşama soruları">
+        <div class="q-slide-pills">
+          <button type="button" class="q-slide-pill active" data-stage-slide="1:0" aria-current="step">Soru 1</button>
+          <button type="button" class="q-slide-pill" data-stage-slide="1:1">Soru 2</button>
+        </div>
+        <span class="q-slide-counter" id="stage1Counter">1 / 2</span>
+      </div>
+
+      <!-- SORU 1 -->
+      <article class="q-card" id="cardQ1">
+        <div class="q-head">
+          <span class="q-badge">Soru 1</span>
+          <button type="button" class="hint-btn" data-hint="hintQ1" aria-expanded="false" aria-controls="hintQ1">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ1" hidden>
+          <strong>pH = −log<sub>10</sub>(10<sup>−n</sup>) = n</strong> olur. pH değeri 7'den küçükse madde <strong>asit</strong>, 7 ise <strong>nötr</strong>, 7'den büyükse <strong>baz</strong> olarak adlandırılır.
+        </div>
+        <p class="q-context">Bir çözeltinin pH değeri <strong>pH = −log<sub>10</sub>[H<sup>+</sup>]</strong> bağıntısı ile hesaplanır. pH değeri 0 ile 7 arasında olan maddeler <strong>asit</strong>, 7'ye eşit olanlar <strong>nötr</strong>, 7 ile 14 arasında olanlar <strong>baz</strong> olarak sınıflandırılır.</p>
+        <p class="q-stem">Aşağıdaki iki çözeltinin hidrojen iyonu derişimine göre pH değerini ve asit-baz durumunu seçiniz.</p>
+
+        <div class="q-split">
+          <div class="q-side">
+            <div class="step-list" id="q1Rows"></div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ1">Seçimleri Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ1">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ1" hidden aria-live="polite"></div>
+          </div>
+
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 1 pH ölçeği açıklaması">
+              <span class="leg-item"><span class="leg-swatch acid"></span><span>Asit (0–7)</span></span>
+              <span class="leg-item"><span class="leg-swatch neut"></span><span>Nötr (7)</span></span>
+              <span class="leg-item"><span class="leg-swatch base"></span><span>Baz (7–14)</span></span>
+            </div>
+            <div class="canvas-wrap mini" id="q1CanvasWrap">
+              <canvas id="q1Canvas" aria-label="0 ile 14 arası pH skalası"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SORU 2 -->
+      <article class="q-card" id="cardQ2" hidden>
+        <div class="q-head">
+          <span class="q-badge">Soru 2</span>
+          <button type="button" class="hint-btn" data-hint="hintQ2" aria-expanded="false" aria-controls="hintQ2">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ2" hidden>
+          80 = 10 · log<sub>10</sub>(I / 10<sup>−12</sup>) eşitliğinde önce iki tarafı 10'a bölünüz, sonra <strong>a<sup>c</sup> = b ⇔ c = log<sub>a</sub>b</strong> dönüşümünü uygulayınız. Aynı işlemi 40 dB için de yapıp iki ses şiddetini oranlayınız.
+        </div>
+        <p class="q-context">Ses şiddeti I (watt/m<sup>2</sup>) olmak üzere ses düzeyi (L) desibel (dB) cinsinden <strong>L = 10 · log<sub>10</sub>(<math><mfrac linethickness="1.6px"><mrow><mi>I</mi></mrow><mrow><msup><mn>10</mn><mn>−12</mn></msup></mrow></mfrac></math>)</strong> fonksiyonu ile modellenmektedir. Bir kütüphanede ses düzeyi <strong>40 dB</strong>, bir spor salonunda ise <strong>80 dB</strong> olarak ölçülmüştür.</p>
+        <p class="q-stem">Buna göre spor salonundaki ses şiddetini ve bu ses şiddetinin kütüphanedekinin kaç katı olduğunu her adımda seçiniz.</p>
+
+        <div class="q-split">
+          <div class="q-side">
+            <div class="step-list" id="q2Steps"></div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ2">Seçimleri Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ2">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ2" hidden aria-live="polite"></div>
+          </div>
+
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 2 desibel ölçeği açıklaması">
+              <span class="leg-item"><span class="leg-line exp"></span><span>Kütüphane (40 dB)</span></span>
+              <span class="leg-item"><span class="leg-line inv"></span><span>Spor Salonu (80 dB)</span></span>
+            </div>
+            <div class="canvas-wrap mini" id="q2CanvasWrap">
+              <canvas id="q2Canvas" aria-label="0 ile 120 dB arası ses düzeyi karşılaştırma göstergesi"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="stage-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnStage1Prev">← 1. Aşamaya Dön</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" id="btnStage1Next">Sonraki Soru →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AŞAMA 3: PEKİŞTİRME SORULARI (SORU 3–5) -->
+    <section class="stage-panel" id="stagePanel_2" hidden aria-labelledby="stageTitle_2">
+      <div class="stage-head">
+        <h2 class="stage-title" id="stageTitle_2">3. Pekiştirme Soruları</h2>
+        <p class="stage-desc">Öğrendiklerinizi aşağıdaki üç soruyla pekiştiriniz. Her soruyu ayrı ayrı kontrol edebilir, gerek duyarsanız ipucunu açabilirsiniz.</p>
+      </div>
+
+      <div class="q-slide-bar" role="region" aria-label="3. aşama soruları">
+        <div class="q-slide-pills">
+          <button type="button" class="q-slide-pill active" data-stage-slide="2:0" aria-current="step">Soru 3</button>
+          <button type="button" class="q-slide-pill" data-stage-slide="2:1">Soru 4</button>
+          <button type="button" class="q-slide-pill" data-stage-slide="2:2">Soru 5</button>
+        </div>
+        <span class="q-slide-counter" id="stage2Counter">1 / 3</span>
+      </div>
+
+      <!-- SORU 3 -->
+      <article class="q-card" id="cardQ3">
+        <div class="q-head">
+          <span class="q-badge">Soru 3</span>
+          <button type="button" class="hint-btn" data-hint="hintQ3" aria-expanded="false" aria-controls="hintQ3">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ3" hidden>
+          Formülde <strong>d</strong> uzunluğu <strong>mikron</strong> cinsindendir. Önce 1 mm = 10<sup>3</sup> mikron eşitliğiyle 10<sup>4</sup> mm değerini mikrona çeviriniz, sonra R = log<sub>10</sub>d eşitliğini kullanınız.
+        </div>
+        <p class="q-context">Depremin Richter ölçeğine göre büyüklüğü (R), sismograftaki maksimum genlik <strong>d (mikron)</strong> cinsinden <strong>R = log<sub>10</sub>d</strong> eşitliğiyle hesaplanmaktadır. Bir depremin maksimum genliği <strong>10<sup>4</sup> mm</strong> olarak ölçülmüştür. (1 mm = 10<sup>3</sup> mikron)</p>
+        <p class="q-stem">Buna göre bu depremin Richter ölçeğine göre büyüklüğü kaçtır?</p>
+        <div class="q-split">
+          <div class="q-side">
+            <div class="q-options row" id="q3Options"></div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ3">Seçimi Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ3">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ3" hidden aria-live="polite"></div>
+          </div>
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 3 Richter ölçeği açıklaması">
+              <span class="leg-item"><span class="leg-line exp"></span><span>R = log<sub>10</sub>d (d: mikron)</span></span>
+            </div>
+            <div class="canvas-wrap mini" id="q3CanvasWrap">
+              <canvas id="q3Canvas" aria-label="Richter büyüklük ölçeği ve birim dönüşümü hatırlatma şeması"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SORU 4 -->
+      <article class="q-card" id="cardQ4" hidden>
+        <div class="q-head">
+          <span class="q-badge">Soru 4</span>
+          <button type="button" class="hint-btn" data-hint="hintQ4" aria-expanded="false" aria-controls="hintQ4">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ4" hidden>
+          M(t) = 1000 · (0,6)<sup>t</sup> eşitliğinde önce iki tarafı 1000'e bölünüz ve <strong>a<sup>c</sup> = b ⇔ c = log<sub>a</sub>b</strong> dönüşümünü uygulayınız. Ardından 0,216 = (0,6)<sup>3</sup> eşitliğinden yararlanınız.
+        </div>
+        <p class="q-context">1000 mg antibiyotik tedavisine başlayan bir hastanın vücudunda t saat sonra kalan antibiyotik miktarı (mg) <strong>M(t) = 1000 · (0,6)<sup>t</sup></strong> fonksiyonu ile modellenmektedir.</p>
+        <p class="q-stem">Buna göre kalan antibiyotik miktarına bağlı geçen zamanı veren ters fonksiyon ve vücutta 216 mg antibiyotik kalması için geçmesi gereken süre aşağıdakilerden hangisidir?</p>
+        <div class="q-split">
+          <div class="q-side">
+            <div class="q-options" id="q4Options"></div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ4">Seçimi Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ4">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ4" hidden aria-live="polite"></div>
+          </div>
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 4 antibiyotik miktarı grafiği açıklaması">
+              <span class="leg-item"><span class="leg-line exp"></span><span>M(t) = 1000 · (0,6)<sup>t</sup></span></span>
+              <span class="leg-item"><span class="leg-line sym"></span><span>M = 216 mg</span></span>
+            </div>
+            <div class="canvas-wrap mini" id="q4CanvasWrap">
+              <canvas id="q4Canvas" aria-label="Zamana bağlı kalan antibiyotik miktarı grafiği"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SORU 5 -->
+      <article class="q-card" id="cardQ5" hidden>
+        <div class="q-head">
+          <span class="q-badge">Soru 5</span>
+          <button type="button" class="hint-btn" data-hint="hintQ5" aria-expanded="false" aria-controls="hintQ5">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ5" hidden>
+          Richter ölçeğinde büyüklük 1 birim arttığında maksimum genlik <strong>10 katına</strong> çıkar. Büyüklük 4'ten 6'ya çıkarken 2 birimlik artış genliği kaç kat artırır?
+        </div>
+        <p class="q-context">Richter ölçeğine göre büyüklüğü <strong>4</strong> olan bir deprem ile büyüklüğü <strong>6</strong> olan başka bir depremi karşılaştıran bir öğrenci: <em>“6 sayısı 4 sayısından 2 fazla olduğu için ikinci depremin maksimum genliği ilkinin 2 katıdır.”</em> yorumunu yapmıştır.</p>
+        <p class="q-stem">Buna göre öğrencinin yorumuyla ilgili aşağıdakilerden hangisi doğrudur?</p>
+        <div class="q-options" id="q5Options"></div>
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnResetQ5">Seçimi Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheckQ5">Kontrol Et</button>
+        </div>
+        <div class="item-feedback" id="fbQ5" hidden aria-live="polite"></div>
+      </article>
+
+      <div class="stage-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnStage2Prev">← 2. Aşamaya Dön</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" id="btnStage2Next">Sonraki Soru →</button>
+          <button type="button" class="btn-secondary" id="btnDone">Etkinliği Tamamla</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Giriş Penceresi -->
+  <div class="modal-backdrop" id="introModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="modal-head">
+        <h2 id="introTitle" tabindex="-1">Gerçek Yaşamda Logaritmik Ölçekler: pH, Desibel ve Richter</h2>
+        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+      </div>
+      <p style="font-size:15px;line-height:1.55;margin-bottom:10px;color:var(--ms-text);">
+        Bu etkileşimli etkinlikte 10 tabanlı logaritmanın ve üstel-logaritmik dönüşümün gerçek yaşam ölçeklerinde nasıl kullanıldığını inceleyeceksiniz:
+      </p>
+      <ul class="modal-list">
+        <li><strong>1. Aşama (Keşfet):</strong> pH, desibel ve Richter ölçeklerinde sürgüyü değiştirerek 10 katlık değişimin etkisini gözlemleyiniz.</li>
+        <li><strong>2. Aşama (Ölçek Hesaplamaları):</strong> pH sınıflandırmasını ve desibel ses şiddeti karşılaştırmasını adım adım çözünüz.</li>
+        <li><strong>3. Aşama (Pekiştirme):</strong> Richter birim dönüşümü, antibiyotik modeli ve hata ayıklama sorularını tamamlayınız.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnStart">Başla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kullanım Kılavuzu -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <h2 id="helpTitle" tabindex="-1">Kullanım Kılavuzu</h2>
+      </div>
+      <ul class="modal-list">
+        <li>Üstteki sekmelerden aşamalar arasında, soru düğmelerinden ise aynı aşamadaki sorular arasında serbestçe geçebilirsiniz.</li>
+        <li>1. aşamada ölçek seçip sürgüyü hareket ettirerek fiziksel büyüklük ve logaritmik değer arasındaki ilişkiyi görebilirsiniz.</li>
+        <li>Her soruda takıldığınızda <strong>İpucu Göster</strong> düğmesine tıklayarak yönlendirici ipucunu açabilirsiniz.</li>
+        <li><strong>Kontrol Et</strong> düğmesi her denemede açıklayıcı geri bildirim verir; yanıtınızı düzeltip yeniden deneyebilirsiniz.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tamamlama Penceresi -->
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <div class="modal-head">
+        <h2 id="doneTitle" tabindex="-1">Etkinlik Özeti</h2>
+      </div>
+      <p id="doneText" style="font-size:15px;margin-bottom:12px;"></p>
+      <div class="summary-box">
+        <h3>Akılda Kalması Gerekenler</h3>
+        <ul>
+          <li>10 tabanlı logaritmik ölçekler <strong>10 katlık</strong> çarpımsal değişimleri <strong>1 birimlik</strong> (+10 dB) eşit adımlara dönüştürür.</li>
+          <li><strong>pH = −log<sub>10</sub>[H<sup>+</sup>]</strong>, <strong>L = 10 · log<sub>10</sub>(<math><mfrac linethickness="1.6px"><mrow><mi>I</mi></mrow><mrow><msup><mn>10</mn><mn>−12</mn></msup></mrow></mfrac></math>)</strong> ve <strong>R = log<sub>10</sub>d</strong> (d: mikron) gerçek yaşam uygulamalarında kullanılır.</li>
+          <li>Üstel bozunma modellerinde geçen süreyi bulmak için <strong>a<sup>c</sup> = b ⇔ c = log<sub>a</sub>b</strong> dönüşümü uygulanır.</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
