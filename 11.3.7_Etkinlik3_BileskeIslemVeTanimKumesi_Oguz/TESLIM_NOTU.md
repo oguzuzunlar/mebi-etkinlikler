@@ -11,7 +11,7 @@
 ## Öğrenme Kanıtı Planı (`ogrenme_kaniti_plani`)
 | gorev_id | Süreç Bileşeni | Öğrenci Eylemi | Destek Durumu | Zorunlu Muhakeme |
 |---|---|---|---|---|
-| E3-G1 | (1) Bileşenleri belirler, (2) İlişkileri belirler | İki kademeli işlem hattında fonksiyon çifti, sıra (`g ∘ f` / `f ∘ g`) ve giriş değerini değiştirir | Rehberli keşif | İç çıktının dış tanım kümesine girip girmediğini kapı durumuyla ilişkilendirir |
+| E3-G1 | (1) Bileşenleri belirler, (2) İlişkileri belirler | İki kademeli işlem hattında fonksiyon çifti, sıra (`g ∘ f` / `f ∘ g`) ve giriş değerini değiştirir | Rehberli keşif | İç çıktının dış tanım kümesine girip girmediğini tanım kümesi koşuluyla ilişkilendirir |
 | E3-G2 (Soru 1) | (1) Bileşenleri belirler, (2) İlişkileri belirler | `f` ve `g` tablolarından `(g ∘ f)(x)` değerlerini ve tanımsız durumu belirler | İpucu isteğe bağlı | Tablodan ara çıktıyı okuyup dış tanım kümesinde varlığını kontrol eder |
 | E3-G3 (Soru 2) | (2) İlişkileri belirler | Doğrusal grafiklerden `(g ∘ f)(2)` ve `(f ∘ g)(4)` değerlerini iki adımda belirler | İpucu isteğe bağlı | Grafik okumasını sırayla iki kez zincirler |
 | E3-G4 (Soru 3) | (3) Sembolik dile dönüştürür | `f(x) = 2x − 3`, `g(x) = x² + 1` için `(f ∘ g)(x)` ve `(g ∘ f)(x)` cebirsel temsillerini seçer | İpucu isteğe bağlı | Bileşke sırasının cebirsel temsile etkisini ve tam kare açılımını ayırt eder |

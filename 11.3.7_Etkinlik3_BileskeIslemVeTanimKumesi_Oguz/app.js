@@ -558,7 +558,7 @@
       <span class="pipe-arrow" aria-hidden="true">→</span>
       <div class="pipe-node ${in1 ? "ok" : "err"}"><span class="pipe-k">${inner.name} (${inner.domText})</span><span class="pipe-v">${in1 ? `${inner.name}(${fmtNum(st.x0)}) = ${fmtNum(u)}` : "Tanım dışı"}</span></div>
       <span class="pipe-arrow" aria-hidden="true">→</span>
-      <div class="pipe-node gate ${in2 ? "ok" : "err"}"><span class="pipe-k">${outer.name} Tanım Kapısı</span><span class="pipe-v">${in2 ? `Uygun (${outer.domText})` : `Kapalı (${outer.domText})`}</span></div>
+      <div class="pipe-node gate ${in2 ? "ok" : "err"}"><span class="pipe-k">${outer.name} Tanım Kümesi</span><span class="pipe-v">${!in1 ? "Ara çıktı yok" : (in2 ? `<span class="math-nowrap">${fmtNum(u)} ∈ ${outer.domText}</span>` : `<span class="math-nowrap">${fmtNum(u)} ∉ ${outer.domText}</span>`)}</span></div>
       <span class="pipe-arrow" aria-hidden="true">→</span>
       <div class="pipe-node ${in2 ? "ok" : "err"}"><span class="pipe-k">Bileşke Çıktı</span><span class="pipe-v">${in2 ? fmtNum(v) : "Tanımsız"}</span></div>
     `;
