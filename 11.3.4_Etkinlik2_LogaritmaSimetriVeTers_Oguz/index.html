@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Üstel Fonksiyonun Tersi: Logaritmik Fonksiyon ve Grafik Simetrisi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header id="material-header">
+    <h1 class="material-title">Üstel Fonksiyonun Tersi: Logaritmik Fonksiyon ve Grafik Simetrisi</h1>
+    <div class="top-actions">
+      <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
+      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <main class="activity-shell">
+    <nav class="stage-nav" aria-label="Etkinlik aşamaları">
+      <button type="button" class="stage-tab active" data-stage="0" aria-current="step">
+        <span class="stage-num">1</span>
+        <span>Keşfet: Simetri ve Artanlık-Azalanlık</span>
+      </button>
+      <button type="button" class="stage-tab" data-stage="1">
+        <span class="stage-num">2</span>
+        <span>Cebirsel Ters ve Eşleştirme (Soru 1–2)</span>
+      </button>
+      <button type="button" class="stage-tab" data-stage="2">
+        <span class="stage-num">3</span>
+        <span>Pekiştirme Soruları (Soru 3–5)</span>
+      </button>
+    </nav>
+
+    <!-- AŞAMA 1: KEŞFET LABORATUVARI -->
+    <section class="stage-panel" id="stagePanel_0" aria-labelledby="stageTitle_0">
+      <div class="stage-head">
+        <h2 class="stage-title" id="stageTitle_0">1. Keşfet: y = x Simetrisi ve Artanlık-Azalanlık Laboratuvarı</h2>
+        <p class="stage-desc">Aşağıdan bir taban seçiniz ve inceleme noktasını değiştiriniz. Üstel referans fonksiyon ile tersi olan logaritmik referans fonksiyonun <strong>y = x</strong> doğrusuna göre simetrisini ve artanlık-azalanlık davranışını gözlemleyiniz.</p>
+        <div class="guide-note"><strong>Hatırlatma:</strong> f: ℝ → ℝ<sup>+</sup>, f(x) = a<sup>x</sup> (a ∈ ℝ<sup>+</sup>, a ≠ 1) üstel referans fonksiyonunun tersi f<sup>−1</sup>: ℝ<sup>+</sup> → ℝ, f<sup>−1</sup>(x) = log<sub>a</sub>x (<strong>logaritmik referans fonksiyon</strong>), a = e için ln x (<strong>doğal logaritmik referans fonksiyon</strong>) olarak adlandırılır.</div>
+      </div>
+
+      <div class="discover-layout">
+        <div class="ctrl-stack">
+          <div class="sub-box">
+            <div class="sub-box-title">Taban Seçiniz (a ∈ ℝ<sup>+</sup>, a ≠ 1)</div>
+            <div class="pill-group row" id="baseGroup">
+              <button type="button" class="pill-btn" data-base="third" aria-label="Taban 1 bölü 3"><math><mfrac linethickness="1.6px"><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac></math></button>
+              <button type="button" class="pill-btn" data-base="half" aria-label="Taban 1 bölü 2"><math><mfrac linethickness="1.6px"><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></math></button>
+              <button type="button" class="pill-btn active" data-base="two" aria-pressed="true">2</button>
+              <button type="button" class="pill-btn" data-base="e">e (ln)</button>
+              <button type="button" class="pill-btn" data-base="three">3</button>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <div class="range-head">
+              <label for="x0Range" class="sub-box-title">İnceleme Noktası (x<sub>0</sub>)</label>
+              <span class="val-pill" id="x0Val">1</span>
+            </div>
+            <input type="range" id="x0Range" class="range-input" min="-1" max="1.5" step="0.5" value="1">
+            <p class="range-note">Sürgüyü hareket ettirerek P(x<sub>0</sub>, y<sub>0</sub>) ve P′(y<sub>0</sub>, x<sub>0</sub>) noktalarının <strong>y = x</strong> doğrusuna göre simetrisini inceleyiniz.</p>
+          </div>
+
+          <div class="sub-box">
+            <div class="sub-box-title">Karşılaştırma Özeti</div>
+            <table class="val-table" aria-label="Üstel ve logaritmik fonksiyon karşılaştırma tablosu">
+              <thead>
+                <tr>
+                  <th>Fonksiyon</th>
+                  <th>Tanım → Değer</th>
+                  <th>Nokta</th>
+                  <th>Durum</th>
+                </tr>
+              </thead>
+              <tbody id="discCompareBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="graph-card">
+          <div class="graph-legend" aria-label="Grafik açıklaması">
+            <span class="leg-item"><span class="leg-line exp"></span><span id="discLegExp">g(x) = 2<sup>x</sup></span></span>
+            <span class="leg-item"><span class="leg-line inv"></span><span id="discLegLog">f(x) = log<sub>2</sub>x</span></span>
+            <span class="leg-item"><span class="leg-line sym"></span><span>y = x</span></span>
+          </div>
+          <div class="canvas-wrap" id="discoverCanvasWrap">
+            <canvas id="discoverCanvas" aria-label="Üstel referans fonksiyon, logaritmik ters fonksiyon ve y = x doğrusuna göre simetri grafiği"></canvas>
+          </div>
+          <div class="status-banner ok" id="discoverStatus" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <div class="guide-note" style="margin:0;">İpucu: Hem 0 &lt; a &lt; 1 hem de a &gt; 1 durumlarını (ve e tabanını) inceledikten sonra 2. aşamaya geçiniz.</div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" data-goto="1">2. Aşamaya Geç →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AŞAMA 2: CEBİRSEL TERS VE EŞLEŞTİRME (SORU 1–2) -->
+    <section class="stage-panel" id="stagePanel_1" hidden aria-labelledby="stageTitle_1">
+      <div class="stage-head">
+        <h2 class="stage-title" id="stageTitle_1">2. Cebirsel Ters ve Eşleştirme</h2>
+        <p class="stage-desc">Üstel ifadeyi yalnız bırakıp logaritma dönüşümünü kullanarak ters fonksiyon kurallarını oluşturunuz ve eşleştiriniz.</p>
+      </div>
+
+      <div class="q-slide-bar" role="region" aria-label="2. aşama soruları">
+        <div class="q-slide-pills">
+          <button type="button" class="q-slide-pill active" data-stage-slide="1:0" aria-current="step">Soru 1</button>
+          <button type="button" class="q-slide-pill" data-stage-slide="1:1">Soru 2</button>
+        </div>
+        <span class="q-slide-counter" id="stage1Counter">1 / 2</span>
+      </div>
+
+      <!-- SORU 1 -->
+      <article class="q-card" id="cardQ1">
+        <div class="q-head">
+          <span class="q-badge">Soru 1</span>
+          <button type="button" class="hint-btn" data-hint="hintQ1" aria-expanded="false" aria-controls="hintQ1">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ1" hidden>
+          y = 3 · 2<sup>x</sup> − 1 eşitliğinde önce <strong>2<sup>x</sup></strong> ifadesini yalnız bırakınız; ardından <strong>a<sup>c</sup> = b ⇔ c = log<sub>a</sub>b</strong> dönüşümünü uygulayınız. Ters fonksiyonda tanım ve görüntü kümelerinin yer değiştirdiğini unutmayınız.
+        </div>
+        <p class="q-context"><strong>p: ℝ → (−1, ∞), p(x) = 3 · 2<sup>x</sup> − 1</strong> şeklinde tanımlı bire bir ve örten üstel fonksiyon veriliyor.</p>
+        <p class="q-stem">p fonksiyonunun tersi olan p<sup>−1</sup> fonksiyonunu elde etmek için her adımda doğru ifadeyi seçiniz.</p>
+
+        <div class="q-split">
+          <div class="q-side">
+            <div class="step-list" id="q1Steps"></div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ1">Seçimleri Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ1">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ1" hidden aria-live="polite"></div>
+          </div>
+
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 1 grafik açıklaması">
+              <span class="leg-item"><span class="leg-line exp"></span><span>p(x) = 3 · 2<sup>x</sup> − 1</span></span>
+              <span class="leg-item"><span class="leg-line inv"></span><span id="q1LegInv">p<sup>−1</sup>(x) (kontrol sonrası)</span></span>
+              <span class="leg-item"><span class="leg-line sym"></span><span>y = x</span></span>
+            </div>
+            <div class="canvas-wrap" id="q1CanvasWrap">
+              <canvas id="q1Canvas" aria-label="p(x) fonksiyonu ve doğru çözümde ters fonksiyonunun y = x doğrusuna göre simetri grafiği"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SORU 2 -->
+      <article class="q-card" id="cardQ2" hidden>
+        <div class="q-head">
+          <span class="q-badge">Soru 2</span>
+          <button type="button" class="hint-btn" data-hint="hintQ2" aria-expanded="false" aria-controls="hintQ2">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ2" hidden>
+          Her fonksiyonda üslü ifadeyi yalnız bırakıp <strong>a<sup>c</sup> = b ⇔ c = log<sub>a</sub>b</strong> dönüşümünü kullanınız. Tabanı <strong>e</strong> olan üstel fonksiyonun tersi <strong>ln</strong> ile yazılır.
+        </div>
+        <p class="q-context">Aşağıda bire bir ve örten üç üstel fonksiyon ile dört ters fonksiyon kuralı verilmiştir.</p>
+        <p class="q-stem">Önce bir üstel fonksiyon satırı seçiniz, ardından alttaki kartlardan bu fonksiyonun tersine ait kurala tıklayarak üç eşleştirmeyi tamamlayınız.</p>
+
+        <div class="q-split">
+          <div class="q-side">
+            <div class="match-list" id="q2Slots" aria-label="Üstel fonksiyon satırları"></div>
+            <div class="sub-box">
+              <div class="sub-box-title">Ters Fonksiyon Kartları (Birini Seçiniz)</div>
+              <div class="match-bank" id="q2Bank"></div>
+            </div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ2">Eşleştirmeleri Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ2">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ2" hidden aria-live="polite"></div>
+          </div>
+
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 2 grafik açıklaması">
+              <span class="leg-item"><span class="leg-line exp"></span><span id="q2LegFn">g(x) = e<sup>x</sup> + 1</span></span>
+              <span class="leg-item"><span class="leg-line inv"></span><span id="q2LegInv">Eşleştirilen ters (kontrol sonrası)</span></span>
+              <span class="leg-item"><span class="leg-line sym"></span><span>y = x</span></span>
+            </div>
+            <div class="canvas-wrap" id="q2CanvasWrap">
+              <canvas id="q2Canvas" aria-label="Seçili üstel fonksiyon ve kontrol sonrası eşleştirilen ters fonksiyon grafiği"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="stage-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnStage1Prev">← 1. Aşamaya Dön</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" id="btnStage1Next">Sonraki Soru →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AŞAMA 3: PEKİŞTİRME SORULARI (SORU 3–5) -->
+    <section class="stage-panel" id="stagePanel_2" hidden aria-labelledby="stageTitle_2">
+      <div class="stage-head">
+        <h2 class="stage-title" id="stageTitle_2">3. Pekiştirme Soruları</h2>
+        <p class="stage-desc">Öğrendiklerinizi aşağıdaki üç soruyla pekiştiriniz. Her soruyu ayrı ayrı kontrol edebilir, gerek duyarsanız ipucunu açabilirsiniz.</p>
+      </div>
+
+      <div class="q-slide-bar" role="region" aria-label="3. aşama soruları">
+        <div class="q-slide-pills">
+          <button type="button" class="q-slide-pill active" data-stage-slide="2:0" aria-current="step">Soru 3</button>
+          <button type="button" class="q-slide-pill" data-stage-slide="2:1">Soru 4</button>
+          <button type="button" class="q-slide-pill" data-stage-slide="2:2">Soru 5</button>
+        </div>
+        <span class="q-slide-counter" id="stage2Counter">1 / 3</span>
+      </div>
+
+      <!-- SORU 3 -->
+      <article class="q-card" id="cardQ3">
+        <div class="q-head">
+          <span class="q-badge">Soru 3</span>
+          <button type="button" class="hint-btn" data-hint="hintQ3" aria-expanded="false" aria-controls="hintQ3">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ3" hidden>
+          Tabanı 1'den büyük logaritma fonksiyonları artan, tabanı 0 ile 1 arasında olanlar azalandır. İki fonksiyonun grafiklerinin <strong>y = x</strong> doğrusuna göre simetrik olması için birbirlerinin tersi olmaları gerekir.
+        </div>
+        <p class="q-context">Yandaki grafikte pozitif gerçek sayılarda tanımlı <strong>f(x) = ln x</strong> ve <strong>g(x) = log<sub><math><mfrac linethickness="1.6px"><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></math></sub>x</strong> fonksiyonları gösterilmiştir.</p>
+        <p class="q-stem">Buna göre f ve g fonksiyonlarıyla ilgili aşağıdaki ifadelerden hangisi yanlıştır?</p>
+        <div class="q-split">
+          <div class="q-side">
+            <div class="q-options" id="q3Options"></div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ3">Seçimi Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ3">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ3" hidden aria-live="polite"></div>
+          </div>
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 3 grafik açıklaması">
+              <span class="leg-item"><span class="leg-line exp"></span><span>f(x) = ln x</span></span>
+              <span class="leg-item"><span class="leg-line inv"></span><span>g(x) = log<sub><math><mfrac linethickness="1.6px"><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></math></sub>x</span></span>
+            </div>
+            <div class="canvas-wrap mini" id="q3CanvasWrap">
+              <canvas id="q3Canvas" aria-label="ln x ve log 1/2 tabanında x fonksiyonlarının grafiği"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SORU 4 -->
+      <article class="q-card" id="cardQ4" hidden>
+        <div class="q-head">
+          <span class="q-badge">Soru 4</span>
+          <button type="button" class="hint-btn" data-hint="hintQ4" aria-expanded="false" aria-controls="hintQ4">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ4" hidden>
+          f(x) = 3<sup>x</sup> + 1 fonksiyonunun grafiği <strong>y = 1</strong> doğrusunun üstündedir ve <strong>(0, 2)</strong> noktasından geçer. Tersi olan h fonksiyonu <strong>x = 1</strong> doğrusunun sağında yer almalı ve <strong>(2, 0)</strong> noktasından geçmelidir.
+        </div>
+        <p class="q-context">Yandaki dik koordinat sisteminde <strong>f: ℝ → (1, ∞), f(x) = 3<sup>x</sup> + 1</strong> fonksiyonunun grafiği, <strong>y = x</strong> doğrusu ve f fonksiyonunun grafiğinin <strong>y = x</strong> doğrusuna göre simetriği olan <strong>h</strong> fonksiyonunun grafiği verilmiştir.</p>
+        <p class="q-stem">Buna göre h fonksiyonunun tanım kümesi ve cebirsel temsili aşağıdakilerden hangisidir?</p>
+        <div class="q-split">
+          <div class="q-side">
+            <div class="q-options" id="q4Options"></div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ4">Seçimi Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ4">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ4" hidden aria-live="polite"></div>
+          </div>
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 4 grafik açıklaması">
+              <span class="leg-item"><span class="leg-line exp"></span><span>f(x) = 3<sup>x</sup> + 1</span></span>
+              <span class="leg-item"><span class="leg-line inv"></span><span>h(x) = f<sup>−1</sup>(x)</span></span>
+              <span class="leg-item"><span class="leg-line sym"></span><span>y = x</span></span>
+            </div>
+            <div class="canvas-wrap mini" id="q4CanvasWrap">
+              <canvas id="q4Canvas" aria-label="f(x) = 3 üssü x artı 1 ve y = x doğrusuna göre simetriği h fonksiyonunun grafiği"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SORU 5 -->
+      <article class="q-card" id="cardQ5" hidden>
+        <div class="q-head">
+          <span class="q-badge">Soru 5</span>
+          <button type="button" class="hint-btn" data-hint="hintQ5" aria-expanded="false" aria-controls="hintQ5">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ5" hidden>
+          2. adımdaki <strong>log<sub>2</sub>y = 4x − 1</strong> eşitliğinde 4x terimini yalnız bırakmak için eşitliğin her iki tarafına hangi sayı eklenmelidir?
+        </div>
+        <p class="q-context">Bir öğrenci <strong>f: ℝ → ℝ<sup>+</sup>, f(x) = 2<sup>4x − 1</sup></strong> fonksiyonunun tersini bulmak için aşağıdaki adımları yazmıştır:</p>
+        <ol class="proof-steps" aria-label="Öğrencinin çözüm adımları">
+          <li><strong>1. Adım:</strong> y = 2<sup>4x − 1</sup></li>
+          <li><strong>2. Adım:</strong> log<sub>2</sub>y = 4x − 1</li>
+          <li><strong>3. Adım:</strong> 4x = log<sub>2</sub>y − 1</li>
+          <li><strong>4. Adım:</strong> x = <math><mfrac linethickness="1.6px"><mrow><msub><mi>log</mi><mn>2</mn></msub><mi>y</mi><mo>−</mo><mn>1</mn></mrow><mrow><mn>4</mn></mrow></mfrac></math> olduğundan f<sup>−1</sup>(x) = <math><mfrac linethickness="1.6px"><mrow><msub><mi>log</mi><mn>2</mn></msub><mi>x</mi><mo>−</mo><mn>1</mn></mrow><mrow><mn>4</mn></mrow></mfrac></math></li>
+        </ol>
+        <p class="q-stem">Buna göre öğrencinin çözümünde ilk hata hangi adımda yapılmıştır ve doğru ters fonksiyon kuralı nedir?</p>
+        <div class="q-options" id="q5Options"></div>
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnResetQ5">Seçimi Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheckQ5">Kontrol Et</button>
+        </div>
+        <div class="item-feedback" id="fbQ5" hidden aria-live="polite"></div>
+      </article>
+
+      <div class="stage-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnStage2Prev">← 2. Aşamaya Dön</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" id="btnStage2Next">Sonraki Soru →</button>
+          <button type="button" class="btn-secondary" id="btnDone">Etkinliği Tamamla</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Giriş Penceresi -->
+  <div class="modal-backdrop" id="introModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="modal-head">
+        <h2 id="introTitle" tabindex="-1">Üstel Fonksiyonun Tersi: Logaritmik Fonksiyon ve Grafik Simetrisi</h2>
+        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+      </div>
+      <p style="font-size:15px;line-height:1.55;margin-bottom:10px;color:var(--ms-text);">
+        Bu etkileşimli etkinlikte üstel referans fonksiyon ile tersi olan logaritmik referans fonksiyon arasındaki cebirsel ve grafiksel ilişkiyi pekiştireceksiniz:
+      </p>
+      <ul class="modal-list">
+        <li><strong>1. Aşama (Keşfet):</strong> Taban seçip inceleme noktasını değiştirerek <strong>y = x</strong> simetrisini ve artanlık-azalanlık ilişkisini gözlemleyiniz.</li>
+        <li><strong>2. Aşama (Cebirsel Ters ve Eşleştirme):</strong> Adım adım ters fonksiyon oluşturunuz ve üstel fonksiyonları tersleriyle eşleştiriniz.</li>
+        <li><strong>3. Aşama (Pekiştirme):</strong> Grafik yorumlama ve hata ayıklama sorularını ipuçları ve açıklamalı geri bildirimlerle tamamlayınız.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnStart">Başla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kullanım Kılavuzu -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <h2 id="helpTitle" tabindex="-1">Kullanım Kılavuzu</h2>
+      </div>
+      <ul class="modal-list">
+        <li>Üstteki sekmelerden aşamalar arasında, soru düğmelerinden ise aynı aşamadaki sorular arasında serbestçe geçebilirsiniz.</li>
+        <li><strong>Soru 2</strong>'de önce bir üstel fonksiyon satırına, ardından ters fonksiyon kartlarından birine tıklayarak eşleştirme yapabilirsiniz.</li>
+        <li>Her soruda takıldığınızda <strong>İpucu Göster</strong> düğmesine tıklayarak yönlendirici ipucunu açabilirsiniz.</li>
+        <li><strong>Kontrol Et</strong> düğmesi her denemede açıklayıcı geri bildirim verir; yanıtınızı düzeltip yeniden deneyebilirsiniz.</li>
+      </ul>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tamamlama Penceresi -->
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <div class="modal-head">
+        <h2 id="doneTitle" tabindex="-1">Etkinlik Özeti</h2>
+      </div>
+      <p id="doneText" style="font-size:15px;margin-bottom:12px;"></p>
+      <div class="summary-box">
+        <h3>Akılda Kalması Gerekenler</h3>
+        <ul>
+          <li>a, b ∈ ℝ<sup>+</sup>, c ∈ ℝ ve a ≠ 1 olmak üzere <strong>a<sup>c</sup> = b ⇔ c = log<sub>a</sub>b</strong> dönüşümüyle üstel ve logaritmik fonksiyonların tersleri bulunur.</li>
+          <li>Bir fonksiyon ile tersinin grafikleri <strong>y = x</strong> doğrusuna göre simetriktir ve tanım-görüntü kümeleri yer değiştirir.</li>
+          <li>Taban <strong>a &gt; 1</strong> olduğunda hem üstel hem logaritmik fonksiyon <strong>artan</strong>, <strong>0 &lt; a &lt; 1</strong> olduğunda ise <strong>azalan</strong> olur; <strong>a = e</strong> için <strong>ln x</strong> doğal logaritmik referans fonksiyondur.</li>
+        </ul>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
