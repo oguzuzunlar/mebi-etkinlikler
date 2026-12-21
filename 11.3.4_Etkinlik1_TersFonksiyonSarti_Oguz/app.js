@@ -579,15 +579,15 @@
     if (cod.low === fn.low) {
       st.discoveredExact.add(st.discFn);
       banner.className = "status-banner ok";
-      banner.innerHTML = `✓ <strong>Bire bir ve örtendir; tersi fonksiyondur.</strong> Görüntü kümesi <strong>${fn.rangeText}</strong> ile seçilen değer kümesi <strong>${cod.label}</strong> aynıdır.`;
+      banner.innerHTML = `✓ <strong>Seçilen üstel fonksiyon bire bir ve örtendir; bu nedenle tersi fonksiyondur.</strong> Fonksiyonun görüntü kümesi <strong>${fn.rangeText}</strong> ile seçilen değer kümesi <strong>${cod.label}</strong> aynıdır.`;
     } else if (cod.low < fn.low) {
       banner.className = "status-banner err";
       const lowTxt = cod.low === -Infinity ? "−∞" : String(cod.low).replace("-", "−");
       const fnLowTxt = String(fn.low).replace("-", "−");
-      banner.innerHTML = `✕ <strong>Örten değildir; tersi fonksiyon değildir.</strong> Görüntü kümesi <strong>${fn.rangeText}</strong> iken değer kümesindeki <strong>(${lowTxt}, ${fnLowTxt}]</strong> aralığındaki elemanlar eşleşmeden kalır.`;
+      banner.innerHTML = `✕ <strong>Seçilen üstel fonksiyon örten değildir; bu nedenle tersi fonksiyon değildir.</strong> Fonksiyonun görüntü kümesi <strong>${fn.rangeText}</strong> iken değer kümesindeki <strong>(${lowTxt}, ${fnLowTxt}]</strong> aralığındaki elemanlar eşleşmeden kalır.`;
     } else {
       banner.className = "status-banner warn";
-      banner.innerHTML = `! <strong>Geçerli değer kümesi değildir.</strong> Bu aralık fonksiyonun <strong>${fn.rangeText}</strong> görüntü kümesindeki tüm değerleri kapsamaz.`;
+      banner.innerHTML = `! <strong>Seçilen aralık bu fonksiyon için geçerli bir değer kümesi değildir.</strong> Bu aralık, fonksiyonun <strong>${fn.rangeText}</strong> görüntü kümesindeki tüm değerleri kapsamaz.`;
     }
     drawDiscover();
     updateStageNav();
@@ -735,7 +735,7 @@
     } else {
       if (st.q1Pts.length >= 3) {
         errSfx();
-        showFeedback("fbQ1", "warn", "En fazla 3 nokta işaretleyebilirsiniz. Yeni bir nokta eklemek için önce birini kaldırınız.");
+        showFeedback("fbQ1", "warn", "En fazla 3 nokta işaretleyebilirsiniz. Yeni bir nokta eklemek için önce işaretlediğiniz noktalardan birini kaldırınız.");
         return;
       }
       st.q1Pts.push({ x, y });
@@ -839,7 +839,7 @@
       ctx.restore();
     }
 
-    // y = 1 sınır doğrusu
+    // y = 1 doğrusu
     const y1 = map.w2y(1);
     ctx.save();
     ctx.strokeStyle = col.sym;
@@ -899,14 +899,14 @@
       st.solvedQs.add("q2");
       st.checkedErrQs.delete("q2");
       document.getElementById("cardQ2").className = "q-card ok";
-      showFeedback("fbQ2", "ok", "✓ Doğru. 5ˣ &gt; 0 olduğundan k(x) &gt; 1 elde edilir; 1 dâhil değildir. Görüntü kümesi (1, ∞) olduğu için A = (1, ∞) olmalıdır.");
+      showFeedback("fbQ2", "ok", "✓ Doğru. Her x ∈ ℝ için 5ˣ &gt; 0 olduğundan k(x) &gt; 1 elde edilir; 1 sayısı görüntü kümesine dâhil değildir. Fonksiyonun görüntü kümesi (1, ∞) olduğu için A = (1, ∞) olmalıdır.");
     } else {
       errSfx();
       st.q2Correct = false;
       st.solvedQs.delete("q2");
       st.checkedErrQs.add("q2");
       document.getElementById("cardQ2").className = "q-card err";
-      const extra = st.q2Sel === "ge1" ? "k(x) = 1 eşitliğini sağlayan bir x gerçek sayısı olmadığından 1 dâhil edilemez." : "Grafikte kırmızı bölgedeki değerler eşleşmeden kaldığından fonksiyon örten olmaz.";
+      const extra = st.q2Sel === "ge1" ? "k(x) = 1 eşitliğini sağlayan bir x gerçek sayısı olmadığından 1 sayısı görüntü kümesine dâhil edilemez." : "Grafikte kırmızı bölgedeki değerler eşleşmeden kaldığından fonksiyon örten olmaz.";
       showFeedback("fbQ2", "err", `✕ ${extra} Doğru seçenek (1, ∞) aralığıdır.`);
     }
     updateStageNav();
@@ -947,20 +947,20 @@
     {
       key: "q3", selProp: "q3Sel", correct: "o3", card: "cardQ3", fb: "fbQ3",
       checkBtn: "btnCheckQ3", resetBtn: "btnResetQ3",
-      okTxt: "✓ Doğru. f fonksiyonu ℝ değer kümesinde örten değildir; g fonksiyonu ise ℝ⁺ değer kümesinde bire bir ve örten olduğundan tersi fonksiyondur.",
-      errTxt: "✕ 3ˣ &gt; 0 olduğundan görüntü kümesi ℝ⁺ olur. Yalnız değer kümesi ℝ⁺ olan g fonksiyonu örtendir ve tersi fonksiyondur."
+      okTxt: "✓ Doğru. f fonksiyonu ℝ değer kümesinde örten değildir; g fonksiyonu ise ℝ⁺ değer kümesinde bire bir ve örten olduğundan g fonksiyonunun tersi fonksiyondur.",
+      errTxt: "✕ Her x ∈ ℝ için 3ˣ &gt; 0 olduğundan her iki fonksiyonun da görüntü kümesi ℝ⁺ olur. Yalnız değer kümesi ℝ⁺ olan g fonksiyonu örtendir ve g fonksiyonunun tersi fonksiyondur."
     },
     {
       key: "q4", selProp: "q4Sel", correct: "o1", card: "cardQ4", fb: "fbQ4",
       checkBtn: "btnCheckQ4", resetBtn: "btnResetQ4",
-      okTxt: `✓ Doğru. −(${mathFrac("<mn>1</mn>", "<mn>3</mn>")})ˣ &lt; 0 olduğundan n(x) &lt; 2 olur; görüntü kümesi (−∞, 2) aralığıdır.`,
-      errTxt: `✕ Grafik y = 2 doğrusunun altında yer alır ve 2 değerini almaz. Örtenlik için A = (−∞, 2) olmalıdır.`
+      okTxt: `✓ Doğru. Her x ∈ ℝ için −(${mathFrac("<mn>1</mn>", "<mn>3</mn>")})ˣ &lt; 0 olduğundan n(x) &lt; 2 olur; n fonksiyonunun görüntü kümesi (−∞, 2) aralığıdır.`,
+      errTxt: `✕ n fonksiyonunun grafiği y = 2 doğrusunun altında yer alır ve n fonksiyonu 2 değerini almaz. Fonksiyonun örten olması için A = (−∞, 2) olmalıdır.`
     },
     {
       key: "q5", selProp: "q5Sel", correct: "o2", card: "cardQ5", fb: "fbQ5",
       checkBtn: "btnCheckQ5", resetBtn: "btnResetQ5",
-      okTxt: "✓ Doğru. 3 · 2ˣ − 1 &gt; −1 olduğundan görüntü kümesi değer kümesi olan (−1, ∞) ile aynıdır; p bire bir ve örten olduğu için tersi fonksiyondur.",
-      errTxt: "✕ Negatif sayıların bulunması tersinin fonksiyon olmasına engel değildir. Görüntü kümesi (−1, ∞) değer kümesine eşit olduğundan yorum yanlıştır."
+      okTxt: "✓ Doğru. Her x ∈ ℝ için 3 · 2ˣ − 1 &gt; −1 olduğundan p fonksiyonunun görüntü kümesi, değer kümesi olan (−1, ∞) ile aynıdır; p fonksiyonu bire bir ve örten olduğu için bu fonksiyonun tersi fonksiyondur.",
+      errTxt: "✕ Değer kümesinde negatif sayıların bulunması, p fonksiyonunun tersinin fonksiyon olmasına engel değildir. p fonksiyonunun görüntü kümesi olan (−1, ∞), değer kümesine eşit olduğundan öğrencinin yorumu yanlıştır."
     }
   ];
 
@@ -1027,7 +1027,7 @@
     };
   });
 
-  // ── İpucu Düğmeleri ────────────────────────────────────────────
+  // ── İpucu Butonları ────────────────────────────────────────────
   document.querySelectorAll(".hint-btn").forEach(btn => {
     btn.onclick = () => {
       clkSfx();
@@ -1144,7 +1144,7 @@
     const solved = st.solvedQs.size;
     document.getElementById("doneText").textContent = solved === 5
       ? "5 sorunun tamamını doğru tamamladınız. Tebrikler!"
-      : `5 sorudan ${solved} tanesi doğru tamamlandı. Dilerseniz pencereyi kapatıp kalan soruları da inceleyebilirsiniz.`;
+      : `5 sorudan ${solved} tanesini doğru tamamladınız. Dilerseniz pencereyi kapatıp kalan soruları da inceleyebilirsiniz.`;
     openModal(doneModal, document.getElementById("doneTitle"), document.getElementById("btnDone"));
     sinyalYolla();
   };

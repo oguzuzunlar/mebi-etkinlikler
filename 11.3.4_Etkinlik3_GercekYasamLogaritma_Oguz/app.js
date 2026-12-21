@@ -11,23 +11,24 @@
     ph: {
       min: 1, max: 13, def: 6,
       labelHtml: "Hidrojen İyonu Üssü (10<sup>−n</sup>)",
-      noteHtml: "n değerini 1 artırmak veya azaltmak [H<sup>+</sup>] derişimini 10 kat değiştirir.",
+      noteHtml: "1 litre çözeltideki artı yüklü hidrojen iyonlarının mol sayısı olan [H<sup>+</sup>] değeri, n değerinin 1 artması veya azalmasıyla 10 kat değişir.",
       legMainHtml: "pH = −log<sub>10</sub>[H<sup>+</sup>]",
       legStepHtml: "10 kat → 1 pH adımı",
       fmtPill: v => `n = ${v}`,
       describe(v) {
         const cls = v < 7 ? "Asit" : (v === 7 ? "Nötr" : "Baz");
-        const ex = v <= 3 ? "limon / sirke düzeyi"
+        const ex = v <= 1 ? "güçlü asidik çözelti düzeyi"
+          : v <= 3 ? "limon / sirke düzeyi"
           : v <= 6 ? "yağmur suyu / süt düzeyi"
           : v === 7 ? "saf su"
           : v <= 10 ? "deniz suyu / sabunlu su düzeyi"
-          : "güçlü bazik temizlik çözeltisi";
+          : "güçlü bazik çözelti düzeyi";
         return {
           physHtml: `[H<sup>+</sup>] = 10<sup>−${v}</sup> mol/L`,
           logHtml: `pH = −log<sub>10</sub>(10<sup>−${v}</sup>) = <strong>${v}</strong>`,
           realHtml: `${cls} (${ex})`,
           bannerCls: v === 7 ? "ok" : "info",
-          bannerHtml: `✓ <strong>[H<sup>+</sup>] = 10<sup>−${v}</sup> mol/L</strong> için <strong>pH = ${v}</strong> (${cls}). Derişimin 10 kat azalması pH değerini 1 birim artırır.`,
+          bannerHtml: `✓ <strong>[H<sup>+</sup>] = 10<sup>−${v}</sup> mol/L</strong> için <strong>pH = ${v}</strong> olur ve bu madde <strong>${cls.toLowerCase()}</strong> sınıfındadır. [H<sup>+</sup>] değerinin 10 kat azalması pH değerini 1 birim artırır.`,
           gaugeMin: 0, gaugeMax: 14, gaugeVal: v, gaugeLabel: `pH = ${v}`,
           xTitle: "n (10⁻ⁿ üssü)", yTitle: "pH",
           yMin: 0, yMax: 14, yTicks: [0, 7, 14],
@@ -55,7 +56,7 @@
           logHtml: `L = 10 · log<sub>10</sub>(10<sup>${v + 12}</sup>) = <strong>${L} dB</strong>`,
           realHtml: `${ex} (${L} dB)`,
           bannerCls: L >= 100 ? "info" : "ok",
-          bannerHtml: `✓ <strong>I = ${supMinus(v)} watt/m<sup>2</sup></strong> için <strong>L = ${L} dB</strong>. Ses şiddetinin 10 katına çıkması ses düzeyini 10 dB artırır.`,
+          bannerHtml: `✓ <strong>I = ${supMinus(v)} watt/m<sup>2</sup></strong> için ses düzeyi <strong>L = ${L} dB</strong> olur. Ses şiddetinin 10 katına çıkması ses düzeyini 10 dB artırır.`,
           gaugeMin: 0, gaugeMax: 120, gaugeVal: L, gaugeLabel: `${L} dB`,
           xTitle: "k (I = 10ᵏ)", yTitle: "L (dB)",
           yMin: 0, yMax: 120, yTicks: [0, 40, 80, 120],
@@ -73,16 +74,17 @@
       describe(v) {
         const mm = v - 3;
         const mmText = mm >= 0 ? `10<sup>${mm}</sup> mm` : `10<sup>−${Math.abs(mm)}</sup> mm`;
-        const ex = v <= 3 ? "hafif / çoğunlukla hissedilmez"
-          : v <= 5 ? "orta büyüklükte deprem"
-          : v <= 6 ? "kuvvetli deprem"
+        const ex = v <= 3 ? "çok hafif / çoğunlukla hissedilmez"
+          : v === 4 ? "hafif deprem"
+          : v === 5 ? "orta büyüklükte deprem"
+          : v === 6 ? "kuvvetli deprem"
           : "büyük / yıkıcı deprem";
         return {
           physHtml: `d = 10<sup>${v}</sup> mikron (${mmText})`,
           logHtml: `R = log<sub>10</sub>(10<sup>${v}</sup>) = <strong>${v}</strong>`,
           realHtml: `${ex}`,
           bannerCls: v >= 7 ? "info" : "ok",
-          bannerHtml: `✓ <strong>d = 10<sup>${v}</sup> mikron</strong> için <strong>R = ${v}</strong>. Maksimum genlik 10 katına çıktığında Richter büyüklüğü 1 birim artar.`,
+          bannerHtml: `✓ <strong>d = 10<sup>${v}</sup> mikron</strong> için depremin Richter ölçeğine göre büyüklüğü <strong>R = ${v}</strong> olur. Maksimum genlik 10 katına çıktığında Richter ölçeğine göre büyüklük 1 birim artar.`,
           gaugeMin: 1, gaugeMax: 9, gaugeVal: v, gaugeLabel: `R = ${v}`,
           xTitle: "m (d = 10ᵐ)", yTitle: "R",
           yMin: 1, yMax: 9, yTicks: [2, 5, 8],
@@ -710,7 +712,7 @@
       st.solvedQs.delete("q1");
       st.checkedErrQs.add("q1");
       document.getElementById("cardQ1").className = "q-card err";
-      showFeedback("fbQ1", "err", "✕ pH = −log₁₀(10⁻ⁿ) = n eşitliğini ve 0–7 arası asit, 7–14 arası baz kuralını kontrol ederek yeniden deneyiniz.");
+      showFeedback("fbQ1", "err", "✕ pH = −log₁₀(10⁻ⁿ) = n eşitliğini ve 0–7 arası asit, 7–14 arası baz sınıflandırmasını dikkate alarak seçimlerinizi kontrol edip yeniden deneyiniz.");
     }
     renderQ1();
     updateStageNav();
@@ -837,7 +839,7 @@
       st.solvedQs.delete("q2");
       st.checkedErrQs.add("q2");
       document.getElementById("cardQ2").className = "q-card err";
-      showFeedback("fbQ2", "err", `${okCount} / 2 adım doğru. 80/10 = 8 ve 40/10 = 4 değerlerini logaritmadan üslü biçime çevirerek yeniden deneyiniz.`);
+      showFeedback("fbQ2", "err", `${okCount} / 2 adım doğru. log<sub>10</sub>(${mathFrac("<mi>I</mi>", "<msup><mn>10</mn><mn>−12</mn></msup>")}) = 8 ve log<sub>10</sub>(${mathFrac("<mi>I</mi>", "<msup><mn>10</mn><mn>−12</mn></msup>")}) = 4 eşitliklerini üstel biçime çevirerek yanıtınızı yeniden kontrol ediniz.`);
     }
     renderQ2();
     updateStageNav();
@@ -1019,7 +1021,7 @@
       key: "q5", selProp: "q5Sel", correct: "o2", card: "cardQ5", fb: "fbQ5",
       checkBtn: "btnCheckQ5", resetBtn: "btnResetQ5",
       okTxt: `✓ Doğru. R = log₁₀d olduğundan d₁ = 10⁴ ve d₂ = 10⁶ mikron olur; oranları ${mathFrac("<msup><mn>10</mn><mn>6</mn></msup>", "<msup><mn>10</mn><mn>4</mn></msup>")} = 10² = 100 katıdır.`,
-      errTxt: "✕ Richter ölçeği 10 tabanlı logaritmik bir ölçektir. 6 − 4 = 2 birimlik fark maksimum genliğin 10² = 100 katına çıkmasını ifade eder."
+      errTxt: "✕ Richter ölçeği 10 tabanlı logaritmik bir ölçektir. 6 − 4 = 2 birimlik fark, ikinci depremin maksimum genliğinin ilk depremin maksimum genliğinin 10² = 100 katı olduğunu gösterir."
     }
   ];
 
@@ -1087,7 +1089,7 @@
     };
   });
 
-  // ── İpucu Düğmeleri ────────────────────────────────────────────
+  // ── İpucu Butonları ────────────────────────────────────────────
   document.querySelectorAll(".hint-btn").forEach(btn => {
     btn.onclick = () => {
       clkSfx();
@@ -1204,7 +1206,7 @@
     const solved = st.solvedQs.size;
     document.getElementById("doneText").textContent = solved === 5
       ? "5 sorunun tamamını doğru tamamladınız. Tebrikler!"
-      : `5 sorudan ${solved} tanesi doğru tamamlandı. Dilerseniz pencereyi kapatıp kalan soruları da inceleyebilirsiniz.`;
+      : `5 sorudan ${solved} tanesini doğru tamamladınız. Dilerseniz pencereyi kapatıp kalan soruları da inceleyebilirsiniz.`;
     openModal(doneModal, document.getElementById("doneTitle"), document.getElementById("btnDone"));
     sinyalYolla();
   };

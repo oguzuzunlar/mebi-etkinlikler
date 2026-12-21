@@ -174,10 +174,10 @@
   ];
 
   const Q5_OPTIONS = [
-    { id: "o1", label: `Hata 2. adımda yapılmıştır; doğru kural f<sup>−1</sup>(x) = ${mathFrac("<msub><mi>log</mi><mn>2</mn></msub><mi>x</mi><mo>+</mo><mn>1</mn>", "<mn>4</mn>")} olur.` },
-    { id: "o2", label: `Hata 3. adımda yapılmıştır; doğru kural f<sup>−1</sup>(x) = ${mathFrac("<msub><mi>log</mi><mn>2</mn></msub><mi>x</mi><mo>+</mo><mn>1</mn>", "<mn>4</mn>")} olur.` },
-    { id: "o3", label: `Hata 4. adımda yapılmıştır; doğru kural f<sup>−1</sup>(x) = 4 · (log<sub>2</sub>x − 1) olur.` },
-    { id: "o4", label: `Çözümde hata yoktur; f<sup>−1</sup>(x) = ${mathFrac("<msub><mi>log</mi><mn>2</mn></msub><mi>x</mi><mo>−</mo><mn>1</mn>", "<mn>4</mn>")} kuralı doğrudur.` }
+    { id: "o1", label: `Hata 2. adımda yapılmıştır; doğru cebirsel temsil f<sup>−1</sup>(x) = ${mathFrac("<msub><mi>log</mi><mn>2</mn></msub><mi>x</mi><mo>+</mo><mn>1</mn>", "<mn>4</mn>")} olur.` },
+    { id: "o2", label: `Hata 3. adımda yapılmıştır; doğru cebirsel temsil f<sup>−1</sup>(x) = ${mathFrac("<msub><mi>log</mi><mn>2</mn></msub><mi>x</mi><mo>+</mo><mn>1</mn>", "<mn>4</mn>")} olur.` },
+    { id: "o3", label: `Hata 4. adımda yapılmıştır; doğru cebirsel temsil f<sup>−1</sup>(x) = 4 · (log<sub>2</sub>x − 1) olur.` },
+    { id: "o4", label: `Çözümde hata yoktur; f<sup>−1</sup>(x) = ${mathFrac("<msub><mi>log</mi><mn>2</mn></msub><mi>x</mi><mo>−</mo><mn>1</mn>", "<mn>4</mn>")} cebirsel temsili doğrudur.` }
   ];
 
   const STAGE_SLIDES = {
@@ -721,10 +721,10 @@
     if (b.a > 1) {
       banner.className = "status-banner ok";
       const natNote = b.isNat ? " a = e olduğundan f(x) = ln x doğal logaritmik referans fonksiyondur." : "";
-      banner.innerHTML = `✓ <strong>a &gt; 1:</strong> ${b.expHtml} artan üstel fonksiyon, tersi olan ${b.logHtml} artan logaritma fonksiyonudur.${natNote} Grafikler <span class="math-nowrap">y = x</span> doğrusuna göre simetriktir.`;
+      banner.innerHTML = `✓ <strong>a &gt; 1:</strong> ${b.expHtml} artan üstel referans fonksiyondur; tersi olan ${b.logHtml} ise artan logaritmik referans fonksiyondur.${natNote} Bu iki fonksiyonun grafikleri <span class="math-nowrap">y = x</span> doğrusuna göre simetriktir.`;
     } else {
       banner.className = "status-banner info";
-      banner.innerHTML = `✓ <strong>0 &lt; a &lt; 1:</strong> ${b.expHtml} azalan üstel fonksiyon, tersi olan ${b.logHtml} azalan logaritma fonksiyonudur. Grafikler <span class="math-nowrap">y = x</span> doğrusuna göre simetriktir.`;
+      banner.innerHTML = `✓ <strong>0 &lt; a &lt; 1:</strong> ${b.expHtml} azalan üstel referans fonksiyondur; tersi olan ${b.logHtml} ise azalan logaritmik referans fonksiyondur. Bu iki fonksiyonun grafikleri <span class="math-nowrap">y = x</span> doğrusuna göre simetriktir.`;
     }
 
     drawDiscover();
@@ -807,7 +807,7 @@
         st.solvedQs.delete("q1");
         st.checkedErrQs.delete("q1");
         document.getElementById("cardQ1").className = "q-card";
-        document.getElementById("q1LegInv").innerHTML = "p<sup>−1</sup>(x) (kontrol sonrası)";
+        document.getElementById("q1LegInv").innerHTML = "p<sup>−1</sup>(x) — kontrol sonrası";
         showFeedback("fbQ1", "", "");
         renderQ1();
         updateStageNav();
@@ -825,7 +825,7 @@
     drawCoordBase(ctx, W, H, map, col);
     drawLineYeqX(ctx, W, H, map, col);
 
-    // y = -1 sınır doğrusu
+    // y = -1 doğrusu
     const yNeg1 = map.w2y(-1);
     ctx.save();
     ctx.strokeStyle = col.muted;
@@ -879,7 +879,7 @@
     st.solvedQs.delete("q1");
     st.checkedErrQs.delete("q1");
     document.getElementById("cardQ1").className = "q-card";
-    document.getElementById("q1LegInv").innerHTML = "p<sup>−1</sup>(x) (kontrol sonrası)";
+    document.getElementById("q1LegInv").innerHTML = "p<sup>−1</sup>(x) — kontrol sonrası";
     showFeedback("fbQ1", "", "");
     renderQ1();
     updateStageNav();
@@ -901,14 +901,14 @@
       st.checkedErrQs.delete("q1");
       document.getElementById("cardQ1").className = "q-card ok";
       document.getElementById("q1LegInv").innerHTML = `p<sup>−1</sup>(x) = log<sub>2</sub>(${mathFrac("<mi>x</mi><mo>+</mo><mn>1</mn>", "<mn>3</mn>")})`;
-      showFeedback("fbQ1", "ok", `✓ Doğru. p<sup>−1</sup>: (−1, ∞) → ℝ, p<sup>−1</sup>(x) = log<sub>2</sub>(${mathFrac("<mi>x</mi><mo>+</mo><mn>1</mn>", "<mn>3</mn>")}) elde edildi ve grafiği y = x doğrusuna göre simetrik olarak çizildi.`);
+      showFeedback("fbQ1", "ok", `✓ Doğru. p<sup>−1</sup>: (−1, ∞) → ℝ, p<sup>−1</sup>(x) = log<sub>2</sub>(${mathFrac("<mi>x</mi><mo>+</mo><mn>1</mn>", "<mn>3</mn>")}) elde edildi ve bu fonksiyonun grafiği, p fonksiyonunun grafiğine y = x doğrusuna göre simetrik olarak çizildi.`);
     } else {
       errSfx();
       st.q1Correct = false;
       st.solvedQs.delete("q1");
       st.checkedErrQs.add("q1");
       document.getElementById("cardQ1").className = "q-card err";
-      showFeedback("fbQ1", "err", `${okCount} / 3 adım doğru. Kırmızı işaretli adımlarda işaret değişimine, tabana ve tanım-görüntü kümesi sırasına yeniden bakınız.`);
+      showFeedback("fbQ1", "err", `${okCount} / 3 adım doğru. Kırmızı işaretli adımlarda işaret değişimini, logaritmanın tabanını ve tanım-görüntü kümesi sırasını yeniden inceleyiniz.`);
     }
     renderQ1();
     updateStageNav();
@@ -988,7 +988,7 @@
     const assignedAfter = st.q2Checked ? Q2_BANK.find(b => b.id === st.q2Pairs[activeSlot.id]) : null;
     document.getElementById("q2LegInv").innerHTML = assignedAfter
       ? `Eşleştirilen: ${assignedAfter.labelHtml}`
-      : "Eşleştirilen ters (kontrol sonrası)";
+      : "Eşleştirilen ters fonksiyon — kontrol sonrası";
     drawQ2();
   }
 
@@ -1117,20 +1117,20 @@
     {
       key: "q3", selProp: "q3Sel", correct: "o3", card: "cardQ3", fb: "fbQ3",
       checkBtn: "btnCheckQ3", resetBtn: "btnResetQ3",
-      okTxt: "✓ Doğru. f(x) = ln x fonksiyonunun tersi eˣ olduğundan f ve g birbirinin tersi değildir; grafikleri y = x doğrusuna göre simetrik olmaz.",
-      errTxt: `✕ Tabanı e &gt; 1 olduğu için f artan, tabanı ${mathFrac("<mn>1</mn>", "<mn>2</mn>")} ∈ (0, 1) olduğu için g azalandır; ancak birbirlerinin tersi olmadıklarından y = x doğrusuna göre simetrik değillerdir.`
+      okTxt: "✓ Doğru. f(x) = ln x fonksiyonunun tersi f⁻¹(x) = eˣ fonksiyonu olduğundan f ve g fonksiyonları birbirinin tersi değildir; bu nedenle f ve g fonksiyonlarının grafikleri y = x doğrusuna göre simetrik olmaz.",
+      errTxt: `✕ Tabanı e &gt; 1 olduğu için f fonksiyonu artan, tabanı ${mathFrac("<mn>1</mn>", "<mn>2</mn>")} ∈ (0, 1) olduğu için g fonksiyonu azalandır; ancak f ve g fonksiyonları birbirinin tersi olmadıklarından bu iki fonksiyonun grafikleri y = x doğrusuna göre simetrik değildir.`
     },
     {
       key: "q4", selProp: "q4Sel", correct: "o1", card: "cardQ4", fb: "fbQ4",
       checkBtn: "btnCheckQ4", resetBtn: "btnResetQ4",
       okTxt: "✓ Doğru. y = 3ˣ + 1 ⇒ y − 1 = 3ˣ ⇒ x = log₃(y − 1) elde edilir. Tanım ve görüntü kümeleri yer değiştirdiğinden h: (1, ∞) → ℝ, h(x) = log₃(x − 1) olur.",
-      errTxt: "✕ f'nin görüntü kümesi (1, ∞) olduğundan h'nin tanım kümesi (1, ∞) olmalıdır. y = 3ˣ + 1 denkleminde 3ˣ yalnız bırakılırsa 3ˣ = y − 1 ⇒ h(x) = log₃(x − 1) elde edilir."
+      errTxt: "✕ f fonksiyonunun görüntü kümesi (1, ∞) olduğundan h fonksiyonunun tanım kümesi (1, ∞) olmalıdır. y = 3ˣ + 1 denkleminde 3ˣ ifadesi yalnız bırakılırsa 3ˣ = y − 1 ⇒ h(x) = log₃(x − 1) elde edilir."
     },
     {
       key: "q5", selProp: "q5Sel", correct: "o2", card: "cardQ5", fb: "fbQ5",
       checkBtn: "btnCheckQ5", resetBtn: "btnResetQ5",
       okTxt: `✓ Doğru. log₂y = 4x − 1 eşitliğinin iki tarafına 1 eklendiğinde 4x = log₂y + 1 olur; buradan f<sup>−1</sup>(x) = ${mathFrac("<msub><mi>log</mi><mn>2</mn></msub><mi>x</mi><mo>+</mo><mn>1</mn>", "<mn>4</mn>")} bulunur.`,
-      errTxt: `✕ İlk hata 3. adımdadır: log₂y = 4x − 1 eşitliğinden −1 karşı tarafa +1 olarak geçmelidir. Doğru kural f<sup>−1</sup>(x) = ${mathFrac("<msub><mi>log</mi><mn>2</mn></msub><mi>x</mi><mo>+</mo><mn>1</mn>", "<mn>4</mn>")} olur.`
+      errTxt: `✕ İlk hata 3. adımdadır: log₂y = 4x − 1 eşitliğinde 4x terimini yalnız bırakmak için eşitliğin her iki tarafına 1 eklenmelidir. Doğru cebirsel temsil f<sup>−1</sup>(x) = ${mathFrac("<msub><mi>log</mi><mn>2</mn></msub><mi>x</mi><mo>+</mo><mn>1</mn>", "<mn>4</mn>")} olur.`
     }
   ];
 
@@ -1198,7 +1198,7 @@
     };
   });
 
-  // ── İpucu Düğmeleri ────────────────────────────────────────────
+  // ── İpucu Butonları ────────────────────────────────────────────
   document.querySelectorAll(".hint-btn").forEach(btn => {
     btn.onclick = () => {
       clkSfx();
@@ -1315,7 +1315,7 @@
     const solved = st.solvedQs.size;
     document.getElementById("doneText").textContent = solved === 5
       ? "5 sorunun tamamını doğru tamamladınız. Tebrikler!"
-      : `5 sorudan ${solved} tanesi doğru tamamlandı. Dilerseniz pencereyi kapatıp kalan soruları da inceleyebilirsiniz.`;
+      : `5 sorudan ${solved} tanesini doğru tamamladınız. Dilerseniz pencereyi kapatıp kalan soruları da inceleyebilirsiniz.`;
     openModal(doneModal, document.getElementById("doneTitle"), document.getElementById("btnDone"));
     sinyalYolla();
   };
