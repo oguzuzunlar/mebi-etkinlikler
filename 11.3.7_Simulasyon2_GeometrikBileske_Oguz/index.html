@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Geometrik Bileşke ve Sayı Doğrusu Köprüsü</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header id="material-header">
+    <h1 class="material-title">Geometrik Bileşke ve Sayı Doğrusu Köprüsü</h1>
+    <div class="top-floating-actions">
+      <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
+      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <main class="workspace-3col" id="workspaceRoot">
+    <aside class="side-col" id="leftPanel" aria-label="Sürgü değerleri">
+      <div class="col-scroll">
+        <div class="section-head">
+          <span>Kontroller ve Sürgüler</span>
+          <button type="button" class="panel-icon-btn" id="btnHideLeft" title="Sol paneli gizle" aria-label="Sol paneli gizle">◀</button>
+        </div>
+        <div id="ctrlStrip"></div>
+      </div>
+      <div class="col-footer">
+        <button type="button" class="btn-secondary" id="btnReset">Başlangıç Değerlerine Al</button>
+      </div>
+    </aside>
+
+    <section class="stage-col" id="centerStage" aria-label="Etkileşimli simülasyon alanı">
+      <div class="stage-bar">
+        <div class="stage-rules-wrap">
+          <div class="rule-pill lhs" aria-live="polite"><span id="stageLhsRule"></span></div>
+          <div class="rule-pill rhs" aria-live="polite"><span id="stageRhsRule"></span></div>
+        </div>
+        <div class="domain-note"><span id="stageNote"></span></div>
+        <div class="mobile-jump-bar" aria-label="Hızlı bölüm geçişi">
+          <button type="button" class="mobile-jump-btn primary" id="btnJumpModes">Modlar ↓</button>
+          <button type="button" class="mobile-jump-btn" id="btnJumpSliders">Sürgüler ↓</button>
+        </div>
+      </div>
+
+      <div class="canvas-stage">
+        <div class="float-legend" id="floatLegend" aria-label="Grafik açıklaması"></div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="graphCanvas" tabindex="0" aria-label="Geometrik bileşke ve sayı doğrusu köprüsü etkileşimli alanı"></canvas>
+
+          <button type="button" class="edge-restore-btn" id="btnShowLeft" title="Sol paneli göster" aria-label="Sol paneli göster">▶</button>
+          <button type="button" class="edge-restore-btn" id="btnShowRight" title="Modlar panelini göster" aria-label="Modlar panelini göster">◀</button>
+
+          <button type="button" id="btnTouchPan" aria-controls="graphCanvas" aria-label="Grafiğin kilidini aç" title="Grafiğin kilidini aç">
+            <svg class="lock-closed" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2"/></svg>
+            <svg class="lock-open" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 10V6a5 5 0 0 1 10 0"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2"/></svg>
+          </button>
+
+          <div class="float-zoom" id="zoomBox" aria-label="Görünüm kontrolleri">
+            <button type="button" class="zoom-btn" id="btnZoomIn" title="Yakınlaştır" aria-label="Yakınlaştır">+</button>
+            <button type="button" class="zoom-btn" id="btnZoomOut" title="Uzaklaştır" aria-label="Uzaklaştır">−</button>
+            <button type="button" class="zoom-btn" id="btnZoomReset" title="Görünümü sıfırla" aria-label="Görünümü sıfırla">⌖</button>
+          </div>
+        </div>
+        <div class="overlay-hud" id="overlayHud" aria-live="polite"></div>
+      </div>
+
+      <div class="stage-bottom-bar" id="propSummary" aria-live="polite"></div>
+    </section>
+
+    <aside class="side-col" id="rightPanel" aria-label="Simülasyon modları">
+      <div class="mobile-panel-bar">
+        <button type="button" class="mobile-jump-btn primary" id="btnBackToGraph">↑ Grafiğe Dön</button>
+      </div>
+      <div class="col-scroll">
+        <div class="section-head">
+          <span>Görselleştirme Modları</span>
+          <button type="button" class="panel-icon-btn" id="btnHideRight" title="Modlar panelini gizle" aria-label="Modlar panelini gizle">▶</button>
+        </div>
+        <div id="modeList"></div>
+      </div>
+      <div class="col-footer">
+        <button type="button" class="btn-primary" id="btnDone">Simülasyonu Tamamla (1 / 2)</button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Giriş Penceresi -->
+  <div class="modal-backdrop" id="introModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="modal-head">
+        <h2 id="introTitle" tabindex="-1">Geometrik Bileşke ve Sayı Doğrusu Köprüsü</h2>
+        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">Bileşke fonksiyonun grafikte adım adım nasıl oluştuğunu ve tanım kümesinin ara çıktıyla nasıl daraldığını iki farklı görsel araçla keşfediniz.</p>
+        <div class="modal-cards">
+          <div class="info-card accent-blue">
+            <span class="info-badge" aria-hidden="true">1</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">y = x Sekme Işını</strong>
+              <span>Giriş değeri önce iç fonksiyona gider, <strong>y = x</strong> doğrusundan sekerek dış fonksiyona aktarılır ve iz bırakarak bileşke eğrisini çizer.</span>
+            </div>
+          </div>
+          <div class="info-card accent-violet">
+            <span class="info-badge" aria-hidden="true">2</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">3 Paralel Sayı Doğrusu</strong>
+              <span><strong>A → B → C</strong> eşleme oklarını izleyerek ara çıktının dış fonksiyonun tanım kümesi dışına çıktığında bağlantının nasıl kesildiğini görünüz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-teal">
+            <span class="info-badge" aria-hidden="true">3</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Oynatma ve İz</strong>
+              <span><strong>Oynat</strong> butonuyla giriş değerini tarayabilir, istediğiniz zaman durdurup sürgüyle inceleyebilirsiniz.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnStart">Başla →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kullanım Kılavuzu -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head"><h2 id="helpTitle" tabindex="-1">Kullanım Kılavuzu</h2></div>
+      <div class="modal-body">
+        <div class="modal-cards">
+          <div class="info-card accent-blue">
+            <span class="info-badge" aria-hidden="true">i</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Sürgü ve Sıra Değişimi</strong>
+              <span><strong>g ∘ f</strong> ve <strong>f ∘ g</strong> butonlarıyla işlem sırasını değiştirebilir, sürgü yanındaki <strong>i</strong> butonuyla açıklamayı açabilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-violet">
+            <span class="info-badge" aria-hidden="true">⇄</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Yakınlaştırma ve Klavye</strong>
+              <span>Koordinat modunda fareyle veya ok tuşlarıyla kaydırabilir, <strong>+ / −</strong> ve <strong>0</strong> tuşlarıyla yakınlaştırıp sıfırlayabilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-teal">
+            <span class="info-badge" aria-hidden="true">✓</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Azaltılmış Hareket</strong>
+              <span>Oynatma butonu isteğe bağlıdır; sisteminizde azaltılmış hareket açıksa tarama adımlar hâlinde anında ilerler.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tamamlama Penceresi -->
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <div class="modal-head"><h2 id="doneTitle" tabindex="-1">Simülasyon Özeti</h2></div>
+      <div class="modal-body">
+        <p id="doneText" class="modal-lead"></p>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>

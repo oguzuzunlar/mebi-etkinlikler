@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sıralanabilir Fonksiyon Makinesi</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header id="material-header">
+    <h1 class="material-title">Sıralanabilir Fonksiyon Makinesi</h1>
+    <div class="top-actions">
+      <div class="progress-pill" aria-live="polite">
+        <span class="progress-ring" id="progressRing" style="--pct:0%" aria-hidden="true"></span>
+        <span id="progressText">0 / 6</span>
+      </div>
+      <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
+      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <main class="activity-shell">
+    <nav class="stage-nav" aria-label="Etkinlik aşamaları">
+      <button type="button" class="stage-tab active" data-group="0" aria-current="step">
+        <span class="stage-num">1</span>
+        <span>Sırala ve Hedefe Ulaş</span>
+      </button>
+      <button type="button" class="stage-tab" data-group="1">
+        <span class="stage-num">2</span>
+        <span>Kural ve Grafik Kur</span>
+      </button>
+      <button type="button" class="stage-tab" data-group="2">
+        <span class="stage-num">3</span>
+        <span>Ayrıştır ve Gerekçelendir</span>
+      </button>
+    </nav>
+
+    <div class="workspace-grid">
+      <section class="mobile-lead" id="mobileLead" aria-label="Görev yönergesi"></section>
+      <section class="work-panel" id="workPanel" aria-label="Fonksiyon makinesi tezgâhı"></section>
+      <section class="task-panel" id="taskPanel" aria-label="Öğrenme görevi"></section>
+    </div>
+
+    <div class="stage-footer">
+      <div class="footer-group">
+        <button type="button" class="btn-secondary" id="btnPrevMission">← Önceki Görev</button>
+      </div>
+      <div class="footer-group">
+        <button type="button" class="btn-primary" id="btnNextMission">Sonraki Görev →</button>
+        <button type="button" class="btn-secondary" id="btnDone">Etkinliği Tamamla</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Giriş Penceresi -->
+  <div class="modal-backdrop" id="introModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="modal-head">
+        <h2 id="introTitle" tabindex="-1">Sıralanabilir Fonksiyon Makinesi</h2>
+        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">Fonksiyon bloklarını makine rayına doğru sırayla yerleştirerek hedef çıktıları, hedef grafikleri ve bileşke ayrıştırmalarını oluşturunuz.</p>
+        <div class="modal-cards">
+          <div class="info-card accent-blue">
+            <span class="info-badge" aria-hidden="true">1</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Blokları Yerleştiriniz</strong>
+              <span>Blokları yuvalara sürükleyip bırakabilir veya önce yuvaya sonra bloğa tıklayarak yerleştirebilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-violet">
+            <span class="info-badge" aria-hidden="true">2</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Sırayı Değiştirip Sınayınız</strong>
+              <span><strong>Sırayı Değiştir</strong> butonuyla blokların yerini değiştirerek çıktının ve grafiğin nasıl etkilendiğini gözlemleyiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-teal">
+            <span class="info-badge" aria-hidden="true">3</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Ayrıştırınız ve Gerekçelendiriniz</strong>
+              <span>Verilen bir bileşkeyi iki temel makineye ayırınız ve değişme özelliğinin özel durumunu gerekçesiyle açıklayınız.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnStart">Başla →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kullanım Kılavuzu -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head"><h2 id="helpTitle" tabindex="-1">Kullanım Kılavuzu</h2></div>
+      <div class="modal-body">
+        <div class="modal-cards">
+          <div class="info-card accent-blue">
+            <span class="info-badge" aria-hidden="true">⇄</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Sürükle-Bırak veya Tıklama</strong>
+              <span>Fareyle blokları doğrudan <strong>1. Blok</strong> veya <strong>2. Blok</strong> yuvasına sürükleyebilirsiniz. Dokunmatik ekran veya klavyede ise önce bloğa tıklayıp yerleştirebilir, <strong>Sırayı Değiştir</strong> butonuyla yerlerini değiştirebilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-violet">
+            <span class="info-badge" aria-hidden="true">?</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Canlı Test Sürgüsü</strong>
+              <span>Bazı görevlerde makinenin altındaki giriş sürgüsünü hareket ettirerek kurduğunuz bileşkeyi farklı sayılarda test edebilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-teal">
+            <span class="info-badge" aria-hidden="true">✓</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">İpucu ve Kontrol</strong>
+              <span>Takıldığınızda <strong>İpucu</strong> butonunu açınız; <strong>Kontrol Et</strong> her denemede açıklayıcı geri bildirim verir.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tamamlama Penceresi -->
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <div class="modal-head"><h2 id="doneTitle" tabindex="-1">Etkinlik Özeti</h2></div>
+      <div class="modal-body">
+        <p id="doneText" class="modal-lead"></p>
+        <div class="summary-box">
+          <h3>Akılda Kalması Gerekenler</h3>
+          <ul>
+            <li>Bir bileşke makinesinde <strong>1. Blok</strong> içteki fonksiyonu, <strong>2. Blok</strong> dıştaki fonksiyonu temsil eder.</li>
+            <li>Aynı iki blok farklı sırayla dizildiğinde çoğu zaman farklı bir kural, çıktı ve grafik elde edilir.</li>
+            <li><strong>2x</strong> ve <strong>3x</strong> gibi özel ikililer çarpmanın değişme özelliği nedeniyle aynı sonucu verse de bileşke işleminde genel olarak değişme özelliği yoktur.</li>
+          </ul>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
