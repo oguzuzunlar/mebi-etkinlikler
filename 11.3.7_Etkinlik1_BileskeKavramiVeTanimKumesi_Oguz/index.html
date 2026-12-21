@@ -4,14 +4,18 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fonksiyonların Bileşkesi ve Tanım Kümesi</title>
+  <title>Fonksiyonların Bileşkesi: Muhakeme Adımları</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
   <header id="material-header">
-    <h1 class="material-title">Fonksiyonların Bileşkesi ve Tanım Kümesi</h1>
+    <h1 class="material-title">Fonksiyonların Bileşkesi: Muhakeme Adımları</h1>
     <div class="top-actions">
+      <div class="progress-pill" id="progressPill" aria-live="polite">
+        <span class="progress-ring" id="progressRing" style="--pct:0%" aria-hidden="true"></span>
+        <span id="progressText">0 / 9</span>
+      </div>
       <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
       <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
       <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
@@ -19,340 +23,78 @@
   </header>
 
   <main class="activity-shell">
-    <nav class="stage-nav" aria-label="Etkinlik aşamaları">
-      <button type="button" class="stage-tab active" data-stage="0" aria-current="step">
+    <nav class="stage-nav" id="stageNav" aria-label="Öğrenme adımları">
+      <button type="button" class="stage-tab active" data-group="0" aria-current="step">
         <span class="stage-num">1</span>
-        <span>Keşfet: Bileşke ve Değişme Özelliği</span>
+        <span class="stage-meta"><span>Çözümle</span><span class="stage-sub">2 görev</span></span>
       </button>
-      <button type="button" class="stage-tab" data-stage="1">
+      <button type="button" class="stage-tab" data-group="1">
         <span class="stage-num">2</span>
-        <span>Tablo ve Tanım Kümesi</span>
+        <span class="stage-meta"><span>Yorumla</span><span class="stage-sub">2 görev</span></span>
       </button>
-      <button type="button" class="stage-tab" data-stage="2">
+      <button type="button" class="stage-tab" data-group="2">
         <span class="stage-num">3</span>
-        <span>Pekiştirme Soruları</span>
+        <span class="stage-meta"><span>Çıkarım Yap</span><span class="stage-sub">2 görev</span></span>
+      </button>
+      <button type="button" class="stage-tab" data-group="3">
+        <span class="stage-num">4</span>
+        <span class="stage-meta"><span>Doğrula ve İspatla</span><span class="stage-sub">3 görev</span></span>
       </button>
     </nav>
 
-    <!-- AŞAMA 1: KEŞFET LABORATUVARI -->
-    <section class="stage-panel" id="stagePanel_0" aria-labelledby="stageTitle_0">
-      <div class="stage-head">
-        <h2 class="stage-title" id="stageTitle_0">1. Keşfet: Bileşke İşlemi ve Değişme Özelliği</h2>
-        <p class="stage-desc">Sol panelden bir fonksiyon çifti seçiniz; sürgüyle ya da grafik üzerinde doğrudan tıklayıp sürükleyerek giriş değerini değiştiriniz. İşlem sırası değiştiğinde <span class="math-nowrap"><strong>(f ∘ g)(x)</strong></span> ile <span class="math-nowrap"><strong>(g ∘ f)(x)</strong></span> değerlerinin ve grafiklerinin nasıl değiştiğini gözlemleyiniz.</p>
-        <div class="guide-note"><strong>Hatırlatma:</strong> <span class="math-nowrap">f: A → B</span> ve <span class="math-nowrap">g: B → C</span> olmak üzere <span class="math-nowrap">x ∈ A</span> için <span class="math-nowrap"><strong>(g ∘ f)(x) = g(f(x))</strong></span> bileşke fonksiyonudur. İşlemde önce parantezin içindeki fonksiyon uygulanır.</div>
+    <div class="workspace-grid">
+      <section class="mobile-lead" id="mobileLead" aria-label="Görev yönergesi"></section>
+      <section class="work-panel" id="workPanel" aria-label="Etkileşimli çalışma alanı"></section>
+      <section class="task-panel" id="taskPanel" aria-label="Öğrenme görevi"></section>
+    </div>
+
+    <div class="stage-footer">
+      <div class="footer-group">
+        <button type="button" class="btn-secondary" id="btnPrevMission">← Önceki Görev</button>
       </div>
-
-      <div class="discover-layout">
-        <div class="ctrl-stack">
-          <div class="sub-box">
-            <div class="sub-box-title">Fonksiyon Çifti Seçiniz</div>
-            <div class="pill-group" id="pairGroup">
-              <button type="button" class="pill-btn active" data-pair="p1" aria-pressed="true"><span class="math-nowrap">f(x) = x − 3</span> ve <span class="math-nowrap">g(x) = (x + 1)<sup>2</sup> − 1</span></button>
-              <button type="button" class="pill-btn" data-pair="p2"><span class="math-nowrap">f(x) = 2x − 1</span> ve <span class="math-nowrap">g(x) = x<sup>2</sup></span></button>
-              <button type="button" class="pill-btn" data-pair="p3"><span class="math-nowrap">f(x) = <math><msqrt><mi>x</mi></msqrt></math></span> ve <span class="math-nowrap">g(x) = x + 1</span>, <span class="math-nowrap">x ≥ 0</span></button>
-            </div>
-          </div>
-
-          <div class="sub-box">
-            <div class="range-head">
-              <label for="x0Range" class="sub-box-title">Giriş Değeri (x<sub>0</sub>)</label>
-              <span class="val-pill" id="x0Val">0</span>
-            </div>
-            <input type="range" id="x0Range" class="range-input" min="-3" max="3" step="1" value="0">
-            <p class="range-note">Sürgüyü hareket ettirerek veya grafiğe dokunup sürükleyerek seçili <span class="math-nowrap">x<sub>0</sub></span> değerinde <span class="math-nowrap">f ∘ g</span> ve <span class="math-nowrap">g ∘ f</span> çıktılarını karşılaştırınız.</p>
-          </div>
-
-          <div class="sub-box">
-            <div class="sub-box-title">İşlem Zinciri Tablosu</div>
-            <table class="val-table" aria-label="Bileşke fonksiyon işlem zinciri tablosu">
-              <thead>
-                <tr>
-                  <th>Bileşke</th>
-                  <th>Giriş</th>
-                  <th>Ara Değer</th>
-                  <th>Sonuç</th>
-                </tr>
-              </thead>
-              <tbody id="discChainBody"></tbody>
-            </table>
-          </div>
-
-          <details class="props-details" id="discPropsDetails">
-            <summary>Nitel Özellikler Özeti</summary>
-            <dl class="props-dl" id="discPropsList"></dl>
-          </details>
-        </div>
-
-        <div class="graph-card">
-          <div class="graph-legend" aria-label="Grafik açıklaması">
-            <span class="leg-item"><span class="leg-line exp"></span><span id="discLegFg">(f ∘ g)(x) = (x + 1)<sup>2</sup> − 4</span></span>
-            <span class="leg-item"><span class="leg-line inv"></span><span id="discLegGf">(g ∘ f)(x) = (x − 2)<sup>2</sup> − 1</span></span>
-            <span class="leg-item" id="discLegRefWrap" hidden><span class="leg-line fref"></span><span class="leg-line gref"></span><span>f ve g (kesikli)</span></span>
-            <button type="button" class="leg-toggle-btn" id="btnToggleBaseFns" aria-pressed="false">f ve g'yi Göster</button>
-          </div>
-          <div class="canvas-wrap" id="discoverCanvasWrap">
-            <canvas id="discoverCanvas" aria-label="Seçilen fonksiyon çiftinin f bileşke g ve g bileşke f grafikleri"></canvas>
-          </div>
-          <div class="status-banner info" id="discoverStatus" aria-live="polite"></div>
-        </div>
+      <div class="footer-group">
+        <button type="button" class="btn-primary" id="btnNextMission">Sonraki Görev →</button>
+        <button type="button" class="btn-secondary" id="btnDone">Etkinliği Tamamla</button>
       </div>
-
-      <div class="stage-footer" style="justify-content:flex-end;">
-        <div class="footer-group">
-          <button type="button" class="btn-primary" data-goto="1">2. Aşamaya Geç →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- AŞAMA 2: TABLO VE TANIM KÜMESİ (SORU 1–2) -->
-    <section class="stage-panel" id="stagePanel_1" hidden aria-labelledby="stageTitle_1">
-      <div class="stage-head">
-        <div class="stage-head-row">
-          <h2 class="stage-title" id="stageTitle_1">2. Tablo ve Tanım Kümesi</h2>
-          <div class="q-slide-bar" role="region" aria-label="2. aşama soruları">
-            <div class="q-slide-pills">
-              <button type="button" class="q-slide-pill active" data-stage-slide="1:0" aria-current="step">Soru 1</button>
-              <button type="button" class="q-slide-pill" data-stage-slide="1:1">Soru 2</button>
-            </div>
-            <span class="q-slide-counter" id="stage1Counter">1 / 2</span>
-          </div>
-        </div>
-        <p class="stage-desc">Değer tablosunu ve tanım kümesi koşullarını adım adım kullanarak bileşke fonksiyonların değerlerini ve kurallarını belirleyiniz.</p>
-      </div>
-
-      <!-- SORU 1 -->
-      <article class="q-card" id="cardQ1">
-        <div class="q-head">
-          <p class="q-context"><strong>A = {1, 2, 3, 4, 5, 6}</strong> kümesinde tanımlı <strong>f</strong> ve <strong>g</strong> fonksiyonlarının değerleri aşağıdaki tabloda verilmiştir.</p>
-          <button type="button" class="hint-btn" data-hint="hintQ1" aria-expanded="false" aria-controls="hintQ1">İpucu Göster</button>
-        </div>
-        <div class="hint-box" id="hintQ1" hidden>
-          Bileşke değerini bulurken önce parantezin içindeki fonksiyonun değerini tablodan okuyunuz; ardından elde ettiğiniz sayıyı <strong>x</strong> satırında yeniden bularak dıştaki fonksiyonun değerine bakınız.
-        </div>
-        <p class="q-stem">Tablodaki sütunlara tıklayarak değerleri inceleyiniz ve her adımda doğru sonucu seçiniz.</p>
-
-        <div class="q-split">
-          <div class="q-side">
-            <div class="step-list" id="q1Steps"></div>
-            <div class="footer-group">
-              <button type="button" class="btn-secondary" id="btnResetQ1">Seçimleri Temizle</button>
-              <button type="button" class="btn-primary" id="btnCheckQ1">Kontrol Et</button>
-            </div>
-            <div class="item-feedback" id="fbQ1" hidden aria-live="polite"></div>
-          </div>
-
-          <div class="table-card">
-            <div class="sub-box-title">Etkileşimli Değer Tablosu</div>
-            <p class="table-hint">Vurgulamak için bir <strong>x</strong> sütununa tıklayınız.</p>
-            <div class="table-scroll">
-              <table class="val-table q-table" aria-label="f ve g fonksiyonlarının değer tablosu">
-                <thead>
-                  <tr id="q1TblHead"></tr>
-                </thead>
-                <tbody id="q1TblBody"></tbody>
-              </table>
-            </div>
-            <div class="table-readout" id="q1TblReadout" aria-live="polite"></div>
-          </div>
-        </div>
-      </article>
-
-      <!-- SORU 2 -->
-      <article class="q-card" id="cardQ2" hidden>
-        <div class="q-head">
-          <p class="q-context"><span class="math-nowrap"><strong>f: [5, ∞) → ℝ, f(x) = <math><msqrt><mrow><mi>x</mi><mo>−</mo><mn>5</mn></mrow></msqrt></math></strong></span> ve <span class="math-nowrap"><strong>g: (−∞, 4] → ℝ, g(x) = 3x + 5</strong></span> fonksiyonları veriliyor.</p>
-          <button type="button" class="hint-btn" data-hint="hintQ2" aria-expanded="false" aria-controls="hintQ2">İpucu Göster</button>
-        </div>
-        <div class="hint-box" id="hintQ2" hidden>
-          <span class="math-nowrap"><strong>(g ∘ f)(x) = g(f(x))</strong></span> ifadesinin tanımlı olması için hem <strong>x</strong> değerinin <strong>f</strong> fonksiyonunun tanım kümesinde hem de <strong>f(x)</strong> değerinin <strong>g</strong> fonksiyonunun tanım kümesinde yer alması gerekir. Grafik altındaki sürgüyle farklı <strong>x</strong> değerlerini sınayabilirsiniz.
-        </div>
-        <p class="q-stem"><span class="math-nowrap">(g ∘ f)(x)</span> bileşke fonksiyonunun tanım kümesini ve kuralını oluşturmak için her adımda doğru ifadeyi seçiniz.</p>
-
-        <div class="q-split">
-          <div class="q-side">
-            <div class="step-list" id="q2Steps"></div>
-            <div class="footer-group">
-              <button type="button" class="btn-secondary" id="btnResetQ2">Seçimleri Temizle</button>
-              <button type="button" class="btn-primary" id="btnCheckQ2">Kontrol Et</button>
-            </div>
-            <div class="item-feedback" id="fbQ2" hidden aria-live="polite"></div>
-          </div>
-
-          <div class="graph-card">
-            <div class="graph-legend" aria-label="Soru 2 grafik açıklaması">
-              <span class="leg-item"><span class="leg-line exp"></span><span>f(x) = <math><msqrt><mrow><mi>x</mi><mo>−</mo><mn>5</mn></mrow></msqrt></math></span></span>
-              <span class="leg-item"><span class="leg-line inv"></span><span id="q2LegGf">(g ∘ f)(x) (kontrol sonrası)</span></span>
-              <span class="leg-item"><span class="leg-line sym"></span><span>g tanım sınırı (y = 4)</span></span>
-            </div>
-            <div class="canvas-wrap" id="q2CanvasWrap">
-              <canvas id="q2Canvas" aria-label="f(x) karekök fonksiyonu, y = 4 sınır doğrusu ve kontrol sonrası g bileşke f grafiği"></canvas>
-            </div>
-            <div class="graph-probe-bar">
-              <div class="range-head">
-                <label for="q2TestRange" class="sub-box-title">Sınır Sınama Sürgüsü (x)</label>
-                <span class="val-pill" id="q2TestVal">9</span>
-              </div>
-              <input type="range" id="q2TestRange" class="range-input" min="0" max="24" step="1" value="9">
-              <div class="status-banner ok" id="q2ProbeStatus" aria-live="polite"></div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <div class="stage-footer">
-        <div class="footer-group">
-          <button type="button" class="btn-secondary" id="btnStage1Prev">← 1. Aşamaya Dön</button>
-        </div>
-        <div class="footer-group">
-          <button type="button" class="btn-primary" id="btnStage1Next">Sonraki Soru →</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- AŞAMA 3: PEKİŞTİRME SORULARI (SORU 3–5) -->
-    <section class="stage-panel" id="stagePanel_2" hidden aria-labelledby="stageTitle_2">
-      <div class="stage-head">
-        <div class="stage-head-row">
-          <h2 class="stage-title" id="stageTitle_2">3. Pekiştirme Soruları</h2>
-          <div class="q-slide-bar" role="region" aria-label="3. aşama soruları">
-            <div class="q-slide-pills">
-              <button type="button" class="q-slide-pill active" data-stage-slide="2:0" aria-current="step">Soru 3</button>
-              <button type="button" class="q-slide-pill" data-stage-slide="2:1">Soru 4</button>
-              <button type="button" class="q-slide-pill" data-stage-slide="2:2">Soru 5</button>
-            </div>
-            <span class="q-slide-counter" id="stage2Counter">1 / 3</span>
-          </div>
-        </div>
-        <p class="stage-desc">Öğrendiklerinizi aşağıdaki üç soruyla pekiştiriniz. Her soruyu ayrı ayrı kontrol edebilir, gerek duyarsanız ipucunu açabilirsiniz.</p>
-      </div>
-
-      <!-- SORU 3: KARŞI ÖRNEK OLUŞTURMA -->
-      <article class="q-card" id="cardQ3">
-        <div class="q-head">
-          <p class="q-context"><span class="math-nowrap"><strong>f(x) = x − 3</strong></span> ve <span class="math-nowrap"><strong>g(x) = (x + 1)<sup>2</sup> − 1</strong></span> fonksiyonları için bir öğrenci, “<span class="math-nowrap"><strong>x = 1</strong></span> değerinde <span class="math-nowrap"><strong>(f ∘ g)(1) = (g ∘ f)(1) = 0</strong></span> olduğundan <span class="math-nowrap"><strong>f ∘ g</strong></span> ile <span class="math-nowrap"><strong>g ∘ f</strong></span> aynı fonksiyondur.” iddiasında bulunuyor.</p>
-          <button type="button" class="hint-btn" data-hint="hintQ3" aria-expanded="false" aria-controls="hintQ3">İpucu Göster</button>
-        </div>
-        <div class="hint-box" id="hintQ3" hidden>
-          <span class="math-nowrap"><strong>x<sub>0</sub> = 1</strong></span> dışında bir giriş değeri seçerek <span class="math-nowrap"><strong>(f ∘ g)(x<sub>0</sub>)</strong></span> ile <span class="math-nowrap"><strong>(g ∘ f)(x<sub>0</sub>)</strong></span> çıktılarının farklı olduğunu gözlemleyiniz.
-        </div>
-        <p class="q-stem">Önce sürgüyle bu iddiayı çürüten bir karşı örnek oluşturunuz, ardından doğru gerekçeyi seçiniz.</p>
-        <div class="q-split">
-          <div class="q-side">
-            <div class="q-options" id="q3Options"></div>
-            <div class="footer-group">
-              <button type="button" class="btn-secondary" id="btnResetQ3">Seçimi Temizle</button>
-              <button type="button" class="btn-primary" id="btnCheckQ3">Kontrol Et</button>
-            </div>
-            <div class="item-feedback" id="fbQ3" hidden aria-live="polite"></div>
-          </div>
-          <div class="graph-card">
-            <div class="graph-legend" aria-label="Soru 3 grafik açıklaması">
-              <span class="leg-item"><span class="leg-line exp"></span><span>(f ∘ g)(x)</span></span>
-              <span class="leg-item"><span class="leg-line inv"></span><span>(g ∘ f)(x)</span></span>
-            </div>
-            <div class="canvas-wrap mini" id="q3CanvasWrap">
-              <canvas id="q3Canvas" aria-label="f bileşke g ve g bileşke f karşı örnek grafiği"></canvas>
-            </div>
-            <div class="graph-probe-bar">
-              <div class="range-head">
-                <label for="q3XRange" class="sub-box-title">Karşı Örnek Sürgüsü (x<sub>0</sub>)</label>
-                <span class="val-pill" id="q3XVal">1</span>
-              </div>
-              <input type="range" id="q3XRange" class="range-input" min="-3" max="3" step="1" value="1">
-              <div class="status-banner info" id="q3ProbeStatus" aria-live="polite"></div>
-            </div>
-          </div>
-        </div>
-      </article>
-
-      <!-- SORU 4: DENKLEM ÇÖZME -->
-      <article class="q-card" id="cardQ4" hidden>
-        <div class="q-head">
-          <p class="q-context">Gerçek sayılar kümesinde tanımlı <span class="math-nowrap"><strong>f(x) = 4x − 1</strong></span> ve <span class="math-nowrap"><strong>g(x) = x + 3</strong></span> fonksiyonları veriliyor.</p>
-          <button type="button" class="hint-btn" data-hint="hintQ4" aria-expanded="false" aria-controls="hintQ4">İpucu Göster</button>
-        </div>
-        <div class="hint-box" id="hintQ4" hidden>
-          Önce <span class="math-nowrap"><strong>(f ∘ g)(k) = f(g(k))</strong></span> yazınız. <span class="math-nowrap">g(k) = k + 3</span> ifadesini <strong>f</strong> fonksiyonundaki <strong>x</strong> yerine koyarak denklemi çözünüz.
-        </div>
-        <p class="q-stem"><span class="math-nowrap">(f ∘ g)(k) = −5</span> olduğuna göre k gerçek sayısı kaçtır?</p>
-        <div class="q-options" id="q4Options"></div>
-        <div class="footer-group">
-          <button type="button" class="btn-secondary" id="btnResetQ4">Seçimi Temizle</button>
-          <button type="button" class="btn-primary" id="btnCheckQ4">Kontrol Et</button>
-        </div>
-        <div class="item-feedback" id="fbQ4" hidden aria-live="polite"></div>
-      </article>
-
-      <!-- SORU 5: HATA AYIKLAMA -->
-      <article class="q-card" id="cardQ5" hidden>
-        <div class="q-head">
-          <p class="q-context">Bir öğrenci <span class="math-nowrap"><strong>f(x) = 2x − 5</strong></span> ve <span class="math-nowrap"><strong>g(x) = x<sup>2</sup> + 1</strong></span> fonksiyonları için <span class="math-nowrap"><strong>(f ∘ g)(3)</strong></span> değerini bulmak amacıyla aşağıdaki adımları yazmıştır:</p>
-          <button type="button" class="hint-btn" data-hint="hintQ5" aria-expanded="false" aria-controls="hintQ5">İpucu Göster</button>
-        </div>
-        <div class="hint-box" id="hintQ5" hidden>
-          <span class="math-nowrap"><strong>(f ∘ g)(x)</strong></span> bileşke fonksiyonunda önce hangi fonksiyonun uygulanması gerektiğini 1. adımda kontrol ediniz.
-        </div>
-        <ol class="proof-steps" aria-label="Öğrencinin çözüm adımları">
-          <li><strong>1. Adım:</strong> <span class="math-nowrap">(f ∘ g)(3) = g(f(3))</span></li>
-          <li><strong>2. Adım:</strong> <span class="math-nowrap">f(3) = 2 · 3 − 5 = 1</span></li>
-          <li><strong>3. Adım:</strong> <span class="math-nowrap">g(1) = 1<sup>2</sup> + 1 = 2</span></li>
-          <li><strong>4. Adım:</strong> Sonuç <span class="math-nowrap">(f ∘ g)(3) = 2</span> olur.</li>
-        </ol>
-        <p class="q-stem">Buna göre öğrencinin çözümünde ilk hata hangi adımda yapılmıştır ve işlemin doğru sonucu kaçtır?</p>
-        <div class="q-options" id="q5Options"></div>
-        <div class="footer-group">
-          <button type="button" class="btn-secondary" id="btnResetQ5">Seçimi Temizle</button>
-          <button type="button" class="btn-primary" id="btnCheckQ5">Kontrol Et</button>
-        </div>
-        <div class="item-feedback" id="fbQ5" hidden aria-live="polite"></div>
-        <details class="props-details">
-          <summary>Kendi cümlelerinizle özetleyiniz (isteğe bağlı)</summary>
-          <label class="table-hint" for="q5Note">Bileşke işleminde sıra neden önemlidir?</label>
-          <textarea id="q5Note" class="note-area" rows="2" maxlength="400" placeholder="Kısa notunuzu buraya yazabilirsiniz..."></textarea>
-        </details>
-      </article>
-
-      <div class="stage-footer">
-        <div class="footer-group">
-          <button type="button" class="btn-secondary" id="btnStage2Prev">← 2. Aşamaya Dön</button>
-        </div>
-        <div class="footer-group">
-          <button type="button" class="btn-primary" id="btnStage2Next">Sonraki Soru →</button>
-          <button type="button" class="btn-secondary" id="btnDone">Etkinliği Tamamla</button>
-        </div>
-      </div>
-    </section>
+    </div>
   </main>
 
   <!-- Giriş Penceresi -->
   <div class="modal-backdrop" id="introModal">
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
       <div class="modal-head">
-        <h2 id="introTitle" tabindex="-1">Fonksiyonların Bileşkesi ve Tanım Kümesi</h2>
+        <h2 id="introTitle" tabindex="-1">Fonksiyonların Bileşkesi: Muhakeme Adımları</h2>
         <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
       </div>
       <div class="modal-body">
-        <p class="modal-lead">Bu etkileşimli etkinlikte fonksiyonların bileşkesinde işlem sırasını, tablodan değer okumayı ve bileşke fonksiyonun tanım kümesini pekiştireceksiniz.</p>
+        <p class="modal-lead">Bu etkileşimli etkinlikte fonksiyonların bileşkesini dört öğrenme adımıyla keşfedip doğrulayacaksınız:</p>
         <div class="modal-cards">
           <div class="info-card accent-blue">
             <span class="info-badge" aria-hidden="true">1</span>
             <div class="info-card-body">
-              <strong class="info-card-title">Keşfet</strong>
-              <span>Fonksiyon çifti seçip sürgüyle ya da grafik üzerinde sürükleyerek <span class="math-nowrap"><strong>(f ∘ g)(x)</strong></span> ve <span class="math-nowrap"><strong>(g ∘ f)(x)</strong></span> grafiklerini karşılaştırınız.</span>
+              <strong class="info-card-title">Çözümle</strong>
+              <span>Fonksiyon makinesi ve değer tablosuyla işlem sırasını izleyiniz; sınır sınama sürgüsüyle tanım kümesi köprüsünü inceleyiniz.</span>
             </div>
           </div>
           <div class="info-card accent-violet">
             <span class="info-badge" aria-hidden="true">2</span>
             <div class="info-card-body">
-              <strong class="info-card-title">Tablo ve Tanım Kümesi</strong>
-              <span>Etkileşimli tablodan bileşke değeri hesaplayınız; sınır sınama sürgüsüyle <span class="math-nowrap"><strong>g ∘ f</strong></span> tanım kümesini adım adım belirleyiniz.</span>
+              <strong class="info-card-title">Yorumla</strong>
+              <span>Sürgülerle hedef bileşke grafiğini oluşturunuz; öteleme yönünü önce tahmin edip ardından grafikte sınayınız.</span>
+            </div>
+          </div>
+          <div class="info-card accent-amber">
+            <span class="info-badge" aria-hidden="true">3</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Çıkarım Yap</strong>
+              <span>Farklı örnekler kaydederek artanlık-azalanlık kuralını genelleyiniz ve değişme özelliği iddiasına karşı örnek üretiniz.</span>
             </div>
           </div>
           <div class="info-card accent-teal">
-            <span class="info-badge" aria-hidden="true">3</span>
+            <span class="info-badge" aria-hidden="true">4</span>
             <div class="info-card-body">
-              <strong class="info-card-title">Pekiştirme Soruları</strong>
-              <span>Karşı örnek oluşturma, denklem çözme ve hata ayıklama sorularını ipuçları ve açıklamalı geri bildirimlerle tamamlayınız.</span>
+              <strong class="info-card-title">Doğrula ve İspatla</strong>
+              <span>Cebirsel ispatı tamamlayınız, indirim-kupon sırasını karşılaştırınız ve uygun doğrulama yöntemini gerekçelendiriniz.</span>
             </div>
           </div>
         </div>
@@ -374,29 +116,29 @@
           <div class="info-card accent-blue">
             <span class="info-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/><polyline points="15 18 21 12 15 6"/></svg></span>
             <div class="info-card-body">
-              <strong class="info-card-title">Aşama ve Soru Geçişi</strong>
-              <span>Üstteki sekmelerden aşamalar arasında, soru butonlarından ise aynı aşamadaki sorular arasında serbestçe geçebilirsiniz.</span>
+              <strong class="info-card-title">Adım ve Görev Geçişi</strong>
+              <span>Üstteki dört öğrenme adımı sekmesinden veya görev kartındaki noktalar ile alt gezinme butonlarından istediğiniz göreve geçebilirsiniz.</span>
             </div>
           </div>
           <div class="info-card accent-violet">
             <span class="info-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg></span>
             <div class="info-card-body">
-              <strong class="info-card-title">Etkileşimli Tablo, Sürgü ve Grafik</strong>
-              <span><strong>1. Aşama</strong>da grafiğe dokunup sürükleyerek giriş değerini değiştirebilir, <strong>f ve g'yi Göster</strong> butonuyla referans eğrilerini açabilirsiniz. <strong>Soru 1</strong>'de tablo sütunlarına tıklayabilir, <strong>Soru 2</strong> ve <strong>Soru 3</strong>'te grafik altındaki sürgülerle değerleri sınayabilirsiniz.</span>
+              <strong class="info-card-title">Göreve Özel Araçlar</strong>
+              <span>Her görevde sol panelde ilgili etkileşimli araç (fonksiyon makinesi, sınır sürgüsü, hedef grafik, örnek kaydedici, karşı örnek grafiği, fiyat modeli) yer alır.</span>
             </div>
           </div>
           <div class="info-card accent-amber">
             <span class="info-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6m-5 3h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg></span>
             <div class="info-card-body">
-              <strong class="info-card-title">Yönlendirici İpuçları</strong>
-              <span>Her soruda takıldığınızda <strong>İpucu Göster</strong> butonuna tıklayarak yönlendirici ipucunu açabilirsiniz.</span>
+              <strong class="info-card-title">İpucu ve Tekrar Deneme</strong>
+              <span>Takıldığınızda <strong>İpucu</strong> butonunu açabilirsiniz. <strong>Kontrol Et</strong> her denemede açıklayıcı geri bildirim verir; yanıtınızı düzeltip tekrar deneyebilirsiniz.</span>
             </div>
           </div>
           <div class="info-card accent-teal">
             <span class="info-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             <div class="info-card-body">
-              <strong class="info-card-title">Kontrol ve Tekrar Deneme</strong>
-              <span><strong>Kontrol Et</strong> butonu her denemede açıklayıcı geri bildirim verir; yanıtınızı düzeltip yeniden deneyebilirsiniz.</span>
+              <strong class="info-card-title">Klavye ve Dokunma Desteği</strong>
+              <span>Sürgüleri yön tuşlarıyla değiştirebilir, karşı örnek grafiğinde doğrudan dokunup sürükleyebilirsiniz.</span>
             </div>
           </div>
         </div>
@@ -418,9 +160,9 @@
         <div class="summary-box">
           <h3>Akılda Kalması Gerekenler</h3>
           <ul>
-            <li><strong>(g ∘ f)(x) = g(f(x))</strong> ve <strong>(f ∘ g)(x) = f(g(x))</strong> ifadelerinde işlem her zaman içteki fonksiyondan başlar.</li>
-            <li>Tek bir ortak nokta iki bileşke fonksiyonun aynı olduğunu kanıtlamaz; genel olarak <strong>f ∘ g ≠ g ∘ f</strong> olabilir.</li>
-            <li><strong>g ∘ f</strong> fonksiyonunun tanım kümesi belirlenirken hem <strong>x</strong> değerinin <strong>f</strong> fonksiyonunun tanım kümesinde hem de <strong>f(x)</strong> değerinin <strong>g</strong> fonksiyonunun tanım kümesinde olması gerekir.</li>
+            <li><strong>(g ∘ f)(x) = g(f(x))</strong> işleminde önce içteki <strong>f</strong>, ardından dıştaki <strong>g</strong> fonksiyonu uygulanır.</li>
+            <li>Genel olarak bileşke işleminde değişme özelliği yoktur; tek bir ortak nokta eşitliği iki fonksiyonun aynı olduğunu kanıtlamaz.</li>
+            <li>Aynı yönlü iki fonksiyonun bileşkesi <strong>artan</strong>, zıt yönlü iki fonksiyonun bileşkesi <strong>azalan</strong> olur; genel kurallar cebirsel ispatla, karşı iddialar tek bir karşı örnekle gösterilir.</li>
           </ul>
         </div>
         <div class="modal-actions">

@@ -1,27 +1,30 @@
 # Teslim Notu — MAT.11.3.7 Etkinlik 1
 
-- **Etkinlik Başlığı:** Fonksiyonların Bileşkesi ve Tanım Kümesi
+- **Etkinlik Başlığı:** Fonksiyonların Bileşkesi: Muhakeme Adımları
 - **Öğrenme Çıktısı:** MAT.11.3.7 — Fonksiyonların bileşkelerine ilişkin muhakeme yapabilme
-- **Kaynak Kitap Eşlemesi:** MEB 11. Sınıf Matematik Ders Kitabı (`1137.pdf`), 5.1 *Fonksiyonların Bileşkesi* (1. Uygulama, Tablo 1–4, 2. Örnek, 3. Örnek, 6. Örnek, Sıra Sizde 1–2; s. 327–335, 346)
-- **Kullanım Amacı:** MEBİ Bireysel Öğrenme — Pekiştirme Etkinliği (çevrimdışı, sıfır harici bağımlılık)
+- **Kaynak Kitap Eşlemesi:** MEB 11. Sınıf Matematik Ders Kitabı (`1137.pdf`), 5.1 *Fonksiyonların Bileşkesi* (1. ve 2. Uygulama, 3. Örnek, 6. Örnek, Sıra Sizde 1; s. 327–352)
+- **Kullanım Amacı:** MEBİ Bireysel Öğrenme — 4 Öğrenme Adımlı Pekiştirme Etkinliği (çevrimdışı, sıfır harici bağımlılık)
 - **Sözleşme Kimliği (`uretim_sozlesmesi_id`):** `83c9743cafedc58b0d1d`
 - **Tamamlanma Sözleşmesi:** `mebi-tamamlama-2026-10-03`
 
-## Öğrenme Kanıtı Planı (`ogrenme_kaniti_plani`)
+## Öğrenme Adımları ve Öğrenme Kanıtı Planı (`ogrenme_kaniti_plani`)
 
-| Görev | Konum / Dosya | Öğrenci Eylemi | Matematiksel Kanıt | Destek Düzeyi |
-|---|---|---|---|---|
-| `kesfet_bileske` | `index.html` (`#stagePanel_0`), `app.js` (`PAIRS`, `drawDiscover`) | Fonksiyon çifti ve giriş değeri seçme (sürgü veya grafik üzerinde sürükleme), isteğe bağlı `f` ve `g` referans katmanını açıp zincir tablosu ile açılır-kapanır nitel özellik özetini inceleme | `(f ∘ g)(x)` ve `(g ∘ f)(x)` ara değer/çıktı farkı ve `f ∘ g ≠ g ∘ f` gözlemi | Rehberli keşif |
-| `q1` | `index.html` (`#cardQ1`), `app.js` (`Q1_TBL`, `Q1_STEPS`, `Q1_ERR_HINTS`) | Etkileşimli değer tablosunda sütun vurgulayarak üç adımda bileşke hesabı | `(f ∘ g)(2) = 6`, `(g ∘ f)(3) = 1`, kesir sonucu `−7/2` | İpuçlu + adım bazlı tanılayıcı geri bildirim |
-| `q2` | `index.html` (`#cardQ2`), `app.js` (`Q2_STEPS`, `Q2_ERR_HINTS`, `renderQ2Probe`, `drawQ2`) | Sınır sınama sürgüsüyle (`x ∈ [0, 24]`) `y = 4` sınırına göre tanımlı/tanımsız değerleri gözlemleme ve iç-dış tanım kümesi koşullarını birleştirme | `x ≥ 5` ve `x ≤ 21` ⇒ `[5, 21]` aralığı, `(g ∘ f)(x) = 3√(x − 5) + 5` (`[5, 21]` bandı ve kapalı uçlar yalnız kontrol doğru geçince çizilir; yanıt öncesi cevap ifşası yoktur) | İpuçlu + adım bazlı tanılayıcı geri bildirim + kontrol sonrası grafik kanıtı |
-| `q3` | `index.html` (`#cardQ3`), `app.js` (`Q3_OPTIONS`, `Q3_ERR_MAP`, `renderQ3Probe`, `drawQ3`) | `x = 1` ortak noktasından hareketle sürgüyle `x₀ ≠ 1` karşı örneği üretme ve gerekçesini seçme | Tek bir ortak nokta fonksiyonların aynı olduğunu kanıtlamaz; doğru kontrol sonrası iki parabol sonsuz uç oklarıyla çizilir | İpuçlu + karşı örnek koşulu + tanılayıcı geri bildirim |
-| `q4` | `index.html` (`#cardQ4`), `app.js` (`Q4_OPTIONS`, `Q4_ERR_MAP`) | `(f ∘ g)(k) = −5` denkleminde `k` gerçek sayısını belirleme | `4(k + 3) − 1 = −5` ⇒ `k = −4` | İpuçlu + seçenek bazlı tanılayıcı geri bildirim |
-| `q5` | `index.html` (`#cardQ5`), `app.js` (`Q5_OPTIONS`, `Q5_ERR_MAP`) | Hatalı bileşke çözümünde ilk hatayı ve doğru sonucu bulma; isteğe bağlı kendi cümleleriyle özetleme notu | 1. adımda `g(f(3))` yerine `f(g(3))` yazılmalı, doğru sonuç `15` (özet notu otomatik puanlanmaz) | İpuçlu + seçenek bazlı tanılayıcı geri bildirim |
+| Adım | Görev | Konum / Dosya | Öğrenci Eylemi | Matematiksel Kanıt | Destek Düzeyi |
+|---|---|---|---|---|---|
+| Çözümle | `m0` | `app.js` (`MISSIONS[0]`, `machine`) | Etkileşimli değer tablosu ve iki kutulu fonksiyon makinesinde ilk adımı izleyip son çıktıları seçme | `(f ∘ g)(2) = 6`, `(g ∘ f)(3) = 1` | İpuçlu + ilk adım görselleştirmesi |
+| Çözümle | `m1` | `app.js` (`MISSIONS[1]`, `domain`) | Sınır sınama sürgüsüyle (`x ∈ [0, 24]`) `y = 4` sınırına göre tanımlı/tanımsız değerleri gözlemleme; tanım kümesi ve kural seçimi | `[5, 21]` ve `(g ∘ f)(x) = 3√(x − 5) + 5` (band ve kapalı eğri yalnız doğru kontrolden sonra çizilir) | İpuçlu + canlı sınır sınaması |
+| Yorumla | `m2` | `app.js` (`MISSIONS[2]`, `move`) | `m` ve `n` sürgüleriyle `f(0) = 1` ve hedef `A(0, 5)`, `B(1, 7)` noktalarından geçen `(f ∘ g)(x)` doğrusunu oluşturma | `n = 1`, `m = 2` ⇒ `(f ∘ g)(x) = 2x + 5` | İpuçlu + yönlendirici hata kontrolü |
+| Yorumla | `m3` | `app.js` (`MISSIONS[3]`, `predict`) | Önce tahmin seçip **Grafikte Sına** butonuyla `(f ∘ g)(x)` ve `(g ∘ f)(x)` ötelemelerini doğrulama | `g(x)` grafiği 3 birim aşağı ötelenir; tepe `(−1, −4)` | Tahmin → görsel sınama |
+| Çıkarım Yap | `m4` | `app.js` (`MISSIONS[4]`, `trial`) | `a` ve `b` sürgüleriyle en az iki farklı yön bileşimi kaydedip artanlık-azalanlık kuralını genelleme | Aynı yönlüler → artan; zıt yönlüler → azalan | Örnek kaydı + açılır-kapanır nitel özellik özeti |
+| Çıkarım Yap | `m5` | `app.js` (`MISSIONS[5]`, `counter`) | `x = 1` ortak noktasından hareketle sürgüyle veya grafikten sürükleyerek `x₀ ≠ 1` karşı örneği üretip gerekçesini seçme | Tek bir ortak nokta eşitlik kanıtlamaz; doğru kontrolde iki parabol oklarla çizilir | İpuçlu + karşı örnek koşulu |
+| Doğrula ve İspatla | `m6` | `app.js` (`MISSIONS[6]`, `proof`) | Canlı sayısal eşitsizlik zincirini (`x₂` sürgüsü) izleyip üç adımlı cebirsel ispatı tamamlama | `x₁ < x₂ ⇒ f(x₁) > f(x₂) ⇒ g(f(x₁)) < g(f(x₂))` ⇒ `g ∘ f` artan | İpuçlu + canlı örnek eşlikçisi |
+| Doğrula ve İspatla | `m7` | `app.js` (`MISSIONS[7]`, `context`) | En az iki farklı etiket fiyatı deneyerek %20 indirim ve 200 TL kupon sırasının etkisini karşılaştırma | `g ∘ f = 0,8x − 200`, `f ∘ g = 0,8x − 160` ⇒ önce %20 indirim her zaman 40 TL ekonomik | İpuçlu + fiyat karşılaştırma kartları |
+| Doğrula ve İspatla | `m8` | `app.js` (`MISSIONS[8]`, `method`) | Sayısal sınama, grafik inceleme ve cebirsel ispat yöntemlerinin hangi durumda yeterli olduğunu seçme; isteğe bağlı özet notu | Genel kural için cebirsel ispat, çürütme için tek karşı örnek yeterlidir | İpuçlu + isteğe bağlı özet notu (otomatik puanlanmaz) |
 
 ## Teknik ve Erişilebilirlik Notları
-- **Grafik Standartları:** Dört eksen ucunda dolu ok başı, sonsuza giden eğri uçlarında açık-V ok başı, sonlu kapalı uçlarda (`(0, 1)`, `(5, 0)`, `(5, 5)`, `(21, 17)`) ok başı olmadan nokta gösterimi, çakışma önleyici `drawSmartDotLabels` + `fmtPair` etiketleme ve `#discoverCanvas` üzerinde doğrudan tıklama/sürükleme.
-- **İçerik Yönetimi:** `MEBI_Karesel_Fonksiyonlar.html` modelinden yalnız içerik yönetimi yaklaşımı uyarlanmıştır (grafikte sürükleme, açılır-kapanır nitel özellik özeti, isteğe bağlı referans eğrisi katmanı, sınır sınama sürgüsü, karşı örnek oluşturma, adım/seçenek bazlı tanılayıcı geri bildirim, isteğe bağlı yansıtıcı özet notu). Görsel kimlik, terminoloji, MathML ve grafik ok standartları önceki `11.3.4` etkinlik kurallarıyla birebir aynıdır.
-- **Matematik Dizgisi:** Yerel ve dik kalınlıklı MathML (`math`, `<mfrac linethickness="1.6px">`, `<msqrt>`), `.math-nowrap` satır bölünme koruması, `display: block` seçenek butonları.
-- **Tema ve Erişilebilirlik:** Açık/koyu tema otomatik tarayıcı uyumu (`prefers-color-scheme`) ve `#btnTheme` / `#btnModalTheme` senkronu, modal odak tuzağı (`Tab`/`Shift+Tab`/`Escape`), klavye odak göstergesi ve mobil üstte-grafik düzeni (`order: -1`).
+- **İçerik Mimarisi:** `MEBI_Karesel_Fonksiyonlar.html` dosyasındaki 4 muhakeme öğrenme adımı (`Çözümle → Yorumla → Çıkarım Yap → Doğrula ve İspatla`) ve göreve özel sol etkileşimli araç / sağ görev kartı düzeni uyarlanmıştır; öğrenci arayüzünde iç kod (`MAT.11.3.7`, `KB2.4`, `MAB1` vb.) gösterilmez.
+- **Grafik Standartları:** Dört eksen ucunda dolu ok başı, sonsuza giden eğri uçlarında açık-V chevron ok başı, sonlu kapalı uçlarda (`(5, 0)`, `(5, 5)`, `(21, 17)`) oksuz nokta, `drawSmartDotLabels` + `fmtPair`, lejant her zaman grafik üstünde.
+- **Matematik Dizgisi:** Yerel ve dik kalınlıklı MathML (`<mfrac>`, `<msqrt>`), `.math-nowrap`, `display: block` seçenek butonları.
+- **Tema ve Erişilebilirlik:** Otomatik açık/koyu tema uyumu (`prefers-color-scheme`) ve `#btnTheme` / `#btnModalTheme` senkronu, modal odak tuzağı (`Tab`/`Shift+Tab`/`Escape`), mobil düzen (`#mobileLead` görev başlığı → sahne → seçenekler).
 - **MEBİ Tamamlanma Sinyali:** `completion.js` içinde `sinyalYolla()` fonksiyonu `parent.frames[*].onCompleted({ completion: true })` taraması yapar; `#btnDone` tıklama işleyicisinin sonunda `if` bloğu dışında koşulsuz çağrılır. Gerçek LMS kaydı bu yerel pakette doğrulanmamıştır.
-- **Doğrulama Sınırı:** Kod, ID eşleşmesi, parantez dengesi, yasak ifade/ifşa taraması ve matematiksel kontroller PowerShell ile yapılmıştır; canlı tarayıcı görsel testi çalıştırılmamıştır.
+- **Doğrulama Sınırı:** Kod, ID eşleşmesi, parantez dengesi, yasak ifade/iç kod taraması ve matematiksel kontroller PowerShell ile yapılmıştır; canlı tarayıcı görsel testi çalıştırılmamıştır.

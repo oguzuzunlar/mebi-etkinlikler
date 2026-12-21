@@ -1,9 +1,6 @@
 (function () {
   "use strict";
 
-  const mathFrac = (n, d) =>
-    `<math><mfrac linethickness="1.6px"><mrow>${n}</mrow><mrow>${d}</mrow></mfrac></math>`;
-
   const mathSqrt = inner =>
     `<math><msqrt><mrow>${inner}</mrow></msqrt></math>`;
 
@@ -19,257 +16,186 @@
     return `${name}(${sx}${sep}${sy})`;
   };
 
-  // ── Aşama 1: Keşfet Laboratuvarı Verileri ──────────────────────
-  const PAIRS = {
-    p1: {
-      fgLeg: "(f ∘ g)(x) = (x + 1)<sup>2</sup> − 4",
-      gfLeg: "(g ∘ f)(x) = (x − 2)<sup>2</sup> − 1",
-      f: x => x - 3,
-      g: x => (x + 1) * (x + 1) - 1,
-      fg: x => (x + 1) * (x + 1) - 4,
-      gf: x => (x - 2) * (x - 2) - 1,
-      min: -3,
-      max: 3,
-      step: 1,
-      defX: 0,
-      xMinW: -4.8,
-      xMaxW: 5.8,
-      yMinW: -5.2,
-      yMaxW: 8.6,
-      gridStep: 1,
-      arrowStart: true,
-      arrowEnd: true,
-      domStart: null,
-      props: [
-        ["Tanım kümesi", "Her iki bileşke için ℝ"],
-        ["f ∘ g kuralı", "(x + 1)<sup>2</sup> − 4 · Görüntü: [−4, ∞)"],
-        ["g ∘ f kuralı", "(x − 2)<sup>2</sup> − 1 · Görüntü: [−1, ∞)"],
-        ["Değişme durumu", "f ∘ g ≠ g ∘ f (yalnız x = 1 noktasında 0'a eşittirler)"]
-      ]
-    },
-    p2: {
-      fgLeg: "(f ∘ g)(x) = 2x<sup>2</sup> − 1",
-      gfLeg: "(g ∘ f)(x) = (2x − 1)<sup>2</sup>",
-      f: x => 2 * x - 1,
-      g: x => x * x,
-      fg: x => 2 * x * x - 1,
-      gf: x => (2 * x - 1) * (2 * x - 1),
-      min: -2,
-      max: 2,
-      step: 1,
-      defX: 0,
-      xMinW: -3.8,
-      xMaxW: 3.8,
-      yMinW: -2.4,
-      yMaxW: 9.8,
-      gridStep: 1,
-      arrowStart: true,
-      arrowEnd: true,
-      domStart: null,
-      props: [
-        ["Tanım kümesi", "Her iki bileşke için ℝ"],
-        ["f ∘ g kuralı", "2x<sup>2</sup> − 1 · Görüntü: [−1, ∞)"],
-        ["g ∘ f kuralı", "(2x − 1)<sup>2</sup> · Görüntü: [0, ∞)"],
-        ["Değişme durumu", "f ∘ g ≠ g ∘ f"]
-      ]
-    },
-    p3: {
-      fgLeg: `(f ∘ g)(x) = ${mathSqrt("<mi>x</mi><mo>+</mo><mn>1</mn>")}`,
-      gfLeg: `(g ∘ f)(x) = ${mathSqrt("<mi>x</mi>")} + 1`,
-      f: x => (x >= 0 ? Math.sqrt(x) : NaN),
-      g: x => x + 1,
-      fg: x => (x >= 0 ? Math.sqrt(x + 1) : NaN),
-      gf: x => (x >= 0 ? Math.sqrt(x) + 1 : NaN),
-      min: 0,
-      max: 4,
-      step: 1,
-      defX: 3,
-      xMinW: -1.4,
-      xMaxW: 6.4,
-      yMinW: -0.9,
-      yMaxW: 4.5,
-      gridStep: 1,
-      arrowStart: false,
-      arrowEnd: true,
-      domStart: 0,
-      props: [
-        ["Tanım kümesi", "Her iki bileşke için [0, ∞)"],
-        ["f ∘ g kuralı", `${mathSqrt("<mi>x</mi><mo>+</mo><mn>1</mn>")} · Görüntü: [1, ∞)`],
-        ["g ∘ f kuralı", `${mathSqrt("<mi>x</mi>")} + 1 · Görüntü: [1, ∞)`],
-        ["Değişme durumu", "f ∘ g ≠ g ∘ f (yalnız x = 0 başlangıcında 1'e eşittirler)"]
-      ]
-    }
-  };
+  // ── Veri Kaynakları ────────────────────────────────────────────
+  const GROUP_NAMES = ["Çözümle", "Yorumla", "Çıkarım Yap", "Doğrula ve İspatla"];
+  const GROUPS = [[0, 1], [2, 3], [4, 5], [6, 7, 8]];
+  const groupOf = idx => GROUPS.findIndex(g => g.includes(idx));
 
-  // ── Aşama 2: Soru 1 (Değer Tablosu ve 3 Adım) ──────────────────
-  const Q1_TBL = {
+  const TBL = {
     x: [1, 2, 3, 4, 5, 6],
     f: [2, 3, 5, 1, 6, 3],
     g: [3, 5, 6, 2, 1, 4]
   };
 
-  const Q1_STEPS = [
+  const AB_VALS = [-2, -1, 1, 2];
+
+  const MISSIONS = [
     {
-      id: "s1",
-      title: "1. Adım: (f ∘ g)(2) = f(g(2)) değerini bulunuz.",
-      correct: "s1b",
-      options: [
-        { id: "s1a", label: "5" },
-        { id: "s1b", label: "6" },
-        { id: "s1c", label: "3" }
-      ]
+      id: "m0",
+      mode: "machine",
+      title: "İçten Dışa İşlem Zinciri",
+      prompt: `Aşağıdaki değer tablosunu ve fonksiyon makinesini inceleyiniz. <strong>(f ∘ g)(2)</strong> ile <strong>(g ∘ f)(3)</strong> değerlerini belirleyiniz.`,
+      hint: "Tabloda önce içteki fonksiyonun çıktısını okuyunuz; sonra o sayıyı x satırında tekrar bulup dıştaki fonksiyonun çıktısına bakınız.",
+      fields: [
+        { id: "fg2", label: "(f ∘ g)(2) = f(g(2)) değeri", opts: ["5", "6", "3"], ans: 1, err: "Önce g(2) = 5 bulunur; ardından x = 5 sütununda f(5) değerine bakınız." },
+        { id: "gf3", label: "(g ∘ f)(3) = g(f(3)) değeri", opts: ["1", "2", "6"], ans: 0, err: "Önce f(3) = 5 bulunur; ardından x = 5 sütununda g(5) değerine bakınız." }
+      ],
+      okMsg: "Doğru! g(2) = 5 → f(5) = 6 ve f(3) = 5 → g(5) = 1 zinciriyle her iki değer de içten dışa okunarak bulunur."
     },
     {
-      id: "s2",
-      title: "2. Adım: (g ∘ f)(3) = g(f(3)) değerini bulunuz.",
-      correct: "s2a",
-      options: [
-        { id: "s2a", label: "1" },
-        { id: "s2b", label: "2" },
-        { id: "s2c", label: "6" }
-      ]
+      id: "m1",
+      mode: "domain",
+      title: "Tanım Kümesi Köprüsü",
+      prompt: `<span class="math-nowrap"><strong>f: [5, ∞) → ℝ, f(x) = ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")}</strong></span> ve <span class="math-nowrap"><strong>g: (−∞, 4] → ℝ, g(x) = 3x + 5</strong></span> veriliyor. Sürgüyle sınırları sınayıp <strong>g ∘ f</strong> fonksiyonunun en geniş tanım kümesini ve kuralını seçiniz.`,
+      hint: `Hem x değeri f'nin tanım kümesinde (x ≥ 5) hem de f(x) çıktısı g'nin tanım kümesinde (${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} ≤ 4) yer almalıdır.`,
+      fields: [
+        { id: "dom", label: "g ∘ f fonksiyonunun en geniş tanım kümesi", opts: ["[5, ∞)", "[5, 16]", "[5, 21]", "(−∞, 4]"], ans: 2, err: `${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} ≤ 4 eşitsizliğinde iki tarafın karesi alınınca x − 5 ≤ 16 ⇒ x ≤ 21 bulunur; f'nin sınırı x ≥ 5 ile birleştiriniz.` },
+        { id: "rule", label: "(g ∘ f)(x) cebirsel kuralı", opts: ["3 · √(x − 5) + 5", "√(3x)", "3 · √x + 5"], ans: 0, err: "g(x) = 3x + 5 kuralında x gördüğünüz yere f(x) = √(x − 5) ifadesini yazınız." }
+      ],
+      okMsg: `Doğru! x ≥ 5 ve x ≤ 21 koşulları [5, 21] tanım kümesini verir. Grafikte (g ∘ f)(x) = 3 · ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} + 5 eğrisi (5, 5) ile (21, 17) noktaları arasında kapalı olarak yer alır.`
     },
     {
-      id: "s3",
-      title: `3. Adım: ${mathFrac("<mo>(</mo><mi>f</mi><mo>∘</mo><mi>g</mi><mo>)</mo><mo>(</mo><mn>2</mn><mo>)</mo><mo>+</mo><mo>(</mo><mi>g</mi><mo>∘</mo><mi>f</mi><mo>)</mo><mo>(</mo><mn>3</mn><mo>)</mo>", "<mo>(</mo><mi>f</mi><mo>∘</mo><mi>f</mi><mo>)</mo><mo>(</mo><mn>1</mn><mo>)</mo><mo>−</mo><mo>(</mo><mi>g</mi><mo>∘</mo><mi>g</mi><mo>)</mo><mo>(</mo><mn>4</mn><mo>)</mo>")} ifadesinin değeri kaçtır?`,
-      correct: "s3a",
+      id: "m2",
+      mode: "move",
+      title: "Hedef Bileşke Grafiğini Oluştur",
+      prompt: `<span class="math-nowrap"><strong>f(x) = 2x + n</strong></span> ve <span class="math-nowrap"><strong>g(x) = x + m</strong></span> olmak üzere <strong>f(0) = 1</strong> koşulunu sağlayacak ve <strong>(f ∘ g)(x)</strong> grafiği <strong>A(0, 5)</strong> ile <strong>B(1, 7)</strong> noktalarından geçecek biçimde sürgüleri ayarlayınız.`,
+      hint: "Önce n sürgüsüyle f(0) = n = 1 koşulunu sağlayınız. Ardından (f ∘ g)(0) = 2m + 1 = 5 eşitliğini veren m değerini seçiniz.",
+      okMsg: "Doğru! n = 1 ve m = 2 seçildiğinde (f ∘ g)(x) = 2(x + 2) + 1 = 2x + 5 doğrusu hem A(0, 5) hem de B(1, 7) noktasından geçer."
+    },
+    {
+      id: "m3",
+      mode: "predict",
+      title: "Önce Tahmin Et, Sonra Grafikte Sına",
+      prompt: `<span class="math-nowrap"><strong>g(x) = (x + 1)<sup>2</sup> − 1</strong></span> fonksiyonuna dıştan <span class="math-nowrap"><strong>f(x) = x − 3</strong></span> uygulandığında elde edilen <strong>(f ∘ g)(x)</strong> grafiği, g(x) grafiğine göre nasıl değişir? Tahmininizi seçip grafikte sınayınız.`,
+      hint: "(f ∘ g)(x) = f(g(x)) = g(x) − 3 eşitliği çıktılardan 3 çıkarıldığını gösterir. Dıştan ekleme veya çıkarma grafiği hangi yöne kaydırır?",
       options: [
-        { id: "s3a", label: `−${mathFrac("<mn>7</mn>", "<mn>2</mn>")}` },
-        { id: "s3b", label: mathFrac("<mn>7</mn>", "<mn>2</mn>") },
-        { id: "s3c", label: `−${mathFrac("<mn>5</mn>", "<mn>2</mn>")}` }
-      ]
+        { id: "o0", label: "g(x) grafiği 3 birim aşağı ötelenir; tepe noktası (−1, −4) olur." },
+        { id: "o1", label: "g(x) grafiği 3 birim sağa ötelenir; tepe noktası (2, −1) olur." },
+        { id: "o2", label: "g(x) grafiği 3 birim yukarı ötelenir; tepe noktası (−1, 2) olur." }
+      ],
+      ans: "o0",
+      errMap: {
+        o1: "Bu değişim (g ∘ f)(x) = (x − 2)² − 1 için geçerlidir. (f ∘ g)(x) işleminde f(x) = x − 3 dıştan uygulanır.",
+        o2: "Dıştan 3 çıkarıldığı için y değerleri artmaz, 3 birim azalır."
+      },
+      okMsg: "Doğru! (f ∘ g)(x) = (x + 1)² − 4 grafiği g(x) grafiğinin 3 birim aşağı ötelenmiş hâlidir. Turuncu eğri ise sıranın ters çevrildiği (g ∘ f)(x) grafiğidir."
+    },
+    {
+      id: "m4",
+      mode: "trial",
+      title: "Örnek Kaydet ve Kuralı Genelle",
+      prompt: `Sol paneldeki <strong>a</strong> ve <strong>b</strong> sürgüleriyle <strong>en az iki farklı yön bileşimi</strong> oluşturup kaydediniz. Ardından <strong>g ∘ f</strong> fonksiyonunun artanlık-azalanlık kuralını tamamlayınız.`,
+      hint: "(g ∘ f)(x) = b(ax + 1) − 1 = (a · b)x + b − 1 doğrusal fonksiyonunun eğimi a · b çarpımıdır. İki negatif sayının çarpımının işaretini düşününüz.",
+      fields: [
+        { id: "pp", label: "f artan ve g artan ise g ∘ f", opts: ["Artandır", "Azalandır"], ans: 0, err: "Pozitif iki eğimin çarpımı pozitif olduğundan bileşke artan olur." },
+        { id: "nn", label: "f azalan ve g azalan ise g ∘ f", opts: ["Artandır", "Azalandır"], ans: 0, err: "Negatif iki eğimin çarpımı pozitif olduğundan iki azalan fonksiyonun bileşkesi artan olur." },
+        { id: "pn", label: "f artan ve g azalan ise g ∘ f", opts: ["Artandır", "Azalandır"], ans: 1, err: "Zıt işaretli iki eğimin çarpımı negatif olduğundan bileşke azalan olur." }
+      ],
+      okMsg: "Doğru! Aynı yönlü (artan-artan veya azalan-azalan) iki fonksiyonun bileşkesi artan, zıt yönlü iki fonksiyonun bileşkesi ise azalandır."
+    },
+    {
+      id: "m5",
+      mode: "counter",
+      title: "Karşı Örnek Oluştur",
+      prompt: `Bir öğrenci, “<span class="math-nowrap"><strong>x = 1</strong></span> için <span class="math-nowrap"><strong>(f ∘ g)(1) = (g ∘ f)(1) = 0</strong></span> olduğundan <strong>f ∘ g</strong> ile <strong>g ∘ f</strong> aynı fonksiyondur.” diyor. Sürgüyle bu iddiaya bir karşı örnek oluşturunuz ve gerekçenizi seçiniz.`,
+      hint: "x₀ = 1 dışında herhangi bir değer seçerek P(x₀, fg) ve Q(x₀, gf) noktalarının farklı yüksekliklerde olduğunu gözlemleyiniz.",
+      options: [
+        { id: "o0", label: "x = 1 dışındaki değerlerde çıktılar farklı olduğundan tek ortak nokta eşitlik kanıtlamaz." },
+        { id: "o1", label: "İki bileşke fonksiyon x = 1 noktasında 0 olduğu için tüm x değerlerinde eşittir." },
+        { id: "o2", label: "Tek bir karşı örnek genel bir iddiayı çürütmek için yeterli değildir." }
+      ],
+      ans: "o0",
+      errMap: {
+        o1: "Oluşturduğunuz karşı örnekte iki çıktının farklı olduğunu grafikten ve durum kutusundan kontrol ediniz.",
+        o2: "Matematikte genel bir iddiayı çürütmek için tek bir karşı örnek yeterlidir."
+      },
+      okMsg: "Doğru! Oluşturduğunuz karşı örnek f ∘ g ≠ g ∘ f olduğunu gösterir; grafikte de iki farklı parabol net biçimde görülür."
+    },
+    {
+      id: "m6",
+      mode: "proof",
+      title: "Cebirsel İspatı Tamamla",
+      prompt: `“<strong>f ve g azalan iki fonksiyon ise g ∘ f artan fonksiyondur.</strong>” önermesinin her <strong>x<sub>1</sub> &lt; x<sub>2</sub></strong> için geçerli ispat adımlarını tamamlayınız.`,
+      hint: "Azalan bir fonksiyon uygulandığında eşitsizliğin yönü ters döner. Sol grafikteki sürgüyle eşitsizlik zincirini sayısal olarak da izleyebilirsiniz.",
+      fields: [
+        { id: "p1", label: "1. x₁ < x₂ iken f azalan olduğundan", opts: ["f(x₁) > f(x₂)", "f(x₁) < f(x₂)", "f(x₁) = f(x₂)"], ans: 0, err: "f azalan olduğundan küçük girdinin çıktısı daha büyüktür: f(x₁) > f(x₂)." },
+        { id: "p2", label: "2. g de azalan olduğundan g uygulandığında", opts: ["g(f(x₁)) < g(f(x₂))", "g(f(x₁)) > g(f(x₂))", "g(f(x₁)) = g(f(x₂))"], ans: 0, err: "Azalan g fonksiyonu f(x₁) > f(x₂) eşitsizliğinin yönünü bir kez daha çevirir." },
+        { id: "p3", label: "3. (g ∘ f)(x₁) < (g ∘ f)(x₂) bulunduğundan", opts: ["g ∘ f artan fonksiyondur", "g ∘ f azalan fonksiyondur", "g ∘ f sabit fonksiyondur"], ans: 0, err: "x₁ < x₂ iken (g ∘ f)(x₁) < (g ∘ f)(x₂) elde edilmesi g ∘ f fonksiyonunun artan olduğunu gösterir." }
+      ],
+      okMsg: "Doğru! Eşitsizliğin yönü iki kez ters döndüğünden her x₁ < x₂ için (g ∘ f)(x₁) < (g ∘ f)(x₂) sağlanır ve ispat tamamlanır."
+    },
+    {
+      id: "m7",
+      mode: "context",
+      title: "İndirim ve Kupon Sırası",
+      prompt: `Bir mağazada <strong>f(x) = 0,8x</strong> (%20 indirim) ve <strong>g(x) = x − 200</strong> (200 TL kupon) uygulanmaktadır. En az <strong>iki farklı etiket fiyatı</strong> deneyiniz; müşteri için her zaman daha ekonomik olan işlem sırasını ve farkı seçiniz.`,
+      hint: "Önce %20 indirim yapıldığında kupon tutarı olan 200 TL'nin tamamı fiyattan düşer. Önce kupon kullanılırsa 200 TL'lik indirim %20 azalmış olur.",
+      options: [
+        { id: "o0", label: "Önce %20 indirim sonra 200 TL kupon (g ∘ f) her zaman 40 TL daha ekonomiktir." },
+        { id: "o1", label: "Önce 200 TL kupon sonra %20 indirim (f ∘ g) her zaman 40 TL daha ekonomiktir." },
+        { id: "o2", label: "İki işlem sırası da aynı ödeme tutarını verir." },
+        { id: "o3", label: "Etiket fiyatı arttıkça iki sıra arasındaki fark da artar." }
+      ],
+      ans: "o0",
+      errMap: {
+        o1: "f(g(x)) = 0,8x − 160 ve g(f(x)) = 0,8x − 200 değerlerini sürgüyle karşılaştırınız; hangi tutar daha düşüktür?",
+        o2: "Bileşkede işlem sırası değiştiğinde ödeme tutarı değişir; kartlardaki iki tutarı karşılaştırınız.",
+        o3: "(f ∘ g)(x) − (g ∘ f)(x) = 40 TL sabittir; etiket fiyatı değişse de fark değişmez."
+      },
+      okMsg: "Doğru! g(f(x)) = 0,8x − 200 iken f(g(x)) = 0,8x − 160 olur. Etiket fiyatı ne olursa olsun önce %20 indirim sonra kupon kullanmak 40 TL daha ekonomiktir."
+    },
+    {
+      id: "m8",
+      mode: "method",
+      title: "Hangi Yöntem, Neden?",
+      prompt: `İki azalan fonksiyonun bileşkesinin her zaman artan olduğunu göstermek ile <strong>“f ∘ g = g ∘ f”</strong> iddiasını çürütmek için hangi yöntem seçimi gerekçesiyle birlikte doğrudur?`,
+      hint: "Bir grafikte veya tabloda sonlu sayıda değer incelersiniz. Genel bir kuralı kanıtlamakla genel bir iddiayı çürütmenin farklı ihtiyaçlarını düşününüz.",
+      options: [
+        { id: "o0", label: "Genel kuralı göstermek için tüm değerleri kapsayan cebirsel ispat gerekir; iddiayı çürütmek için ise tek bir karşı örnek yeterlidir." },
+        { id: "o1", label: "Grafikte iki farklı örnek çizmek tüm gerçek fonksiyonlar için genel kuralı ispatlamaya yeterlidir." },
+        { id: "o2", label: "Tek bir karşı örnek genel bir iddiayı çürütmek için yeterli değildir; tüm x değerleri denenmelidir." },
+        { id: "o3", label: "Yalnız tek bir etiket fiyatı denemek tüm fiyatlar için kesin genelleme kanıtı oluşturur." }
+      ],
+      ans: "o0",
+      errMap: {
+        o1: "Sonlu sayıda grafik örneği tüm gerçek fonksiyonları kapsayamaz; genel doğrulama için cebirsel ispat gerekir.",
+        o2: "Bir genel iddianın yanlış olduğunu göstermek için o iddiayı bozan tek bir karşı örnek yeterlidir.",
+        o3: "Tek bir sayısal deneme diğer tüm değerlerin aynı davranacağını garanti etmez."
+      },
+      okMsg: "Doğru! Cebirsel ispat genel geçerliği, tek bir karşı örnek ise hatalı genellemeyi kesin biçimde gösterir."
     }
   ];
-
-  const Q1_ERR_HINTS = {
-    s1: "1. Adımı kontrol ediniz: önce g(2) = 5 bulunur; ardından x = 5 sütunundan f(5) okunmalıdır.",
-    s2: "2. Adımı kontrol ediniz: önce f(3) = 5 bulunur; ardından x = 5 sütunundan g(5) okunmalıdır.",
-    s3: "3. Adımı kontrol ediniz: pay 6 + 1 = 7, payda ise f(f(1)) − g(g(4)) = f(2) − g(2) = 3 − 5 = −2 olur."
-  };
-
-  // ── Aşama 2: Soru 2 (Tanım Kümesi ve Kural) ────────────────────
-  const Q2_STEPS = [
-    {
-      id: "s1",
-      title: "1. Adım: x değerinin f fonksiyonunun tanım kümesinde olması için gereken koşul hangisidir?",
-      correct: "s1a",
-      options: [
-        { id: "s1a", label: "x ≥ 5" },
-        { id: "s1b", label: "x > 5" },
-        { id: "s1c", label: "x ≤ 4" }
-      ]
-    },
-    {
-      id: "s2",
-      title: `2. Adım: f(x) değerinin g fonksiyonunun tanım kümesine girmesi için ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} ≤ 4 çözüldüğünde hangi koşul elde edilir?`,
-      correct: "s2b",
-      options: [
-        { id: "s2a", label: "x ≤ 9" },
-        { id: "s2b", label: "x ≤ 21" },
-        { id: "s2c", label: "x ≤ 16" }
-      ]
-    },
-    {
-      id: "s3",
-      stack: true,
-      title: "3. Adım: g ∘ f bileşke fonksiyonunun tanım kümesini ve kuralını seçiniz.",
-      correct: "s3a",
-      options: [
-        { id: "s3a", label: `g ∘ f: [5, 21] → ℝ, (g ∘ f)(x) = 3 · ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} + 5` },
-        { id: "s3b", label: `g ∘ f: [5, 16] → ℝ, (g ∘ f)(x) = 3 · ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} + 5` },
-        { id: "s3c", label: `g ∘ f: [5, 21] → ℝ, (g ∘ f)(x) = ${mathSqrt("<mn>3</mn><mi>x</mi>")}` }
-      ]
-    }
-  ];
-
-  const Q2_ERR_HINTS = {
-    s1: "1. Adımı kontrol ediniz: f'nin tanım kümesi [5, ∞) olduğundan 5 sınırı dâhildir; g'nin sınırı olan 4 doğrudan x'e uygulanmaz.",
-    s2: `2. Adımı kontrol ediniz: ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} ≤ 4 eşitsizliğinde her iki tarafın karesi alınınca x − 5 ≤ 16 elde edilir.`,
-    s3: "3. Adımı kontrol ediniz: g(f(x)) yazılırken g(x) = 3x + 5 kuralında x yerine f(x) ifadesi konulur ve iki koşul kesiştirilir."
-  };
-
-  // ── Aşama 3: Soru 3–5 Seçenekleri ──────────────────────────────
-  const Q3_OPTIONS = [
-    { id: "o1", label: "x = 1 dışındaki değerlerde çıktılar farklı olduğundan tek ortak nokta fonksiyonların aynı olduğunu kanıtlamaz." },
-    { id: "o2", label: "İki bileşke fonksiyon x = 1 noktasında 0 olduğundan her x değeri için aynı sonucu verir." },
-    { id: "o3", label: "f ve g gerçek sayılarda tanımlı olduğu için bileşkelerinde değişme özelliği her zaman geçerlidir." },
-    { id: "o4", label: "Tek bir karşı örnek genel bir iddiayı çürütmek için yeterli değildir." }
-  ];
-
-  const Q3_ERR_MAP = {
-    o2: "Sürgüyle seçtiğiniz karşı örnekte iki çıktının farklı olduğunu inceleyiniz. Ortak bir nokta tüm x değerleri için eşitlik anlamına gelmez.",
-    o3: "Gerçek sayılarda tanımlı olmak değişme özelliği sağlamaz; sürgüyle x₀ ≠ 1 değerlerini karşılaştırınız.",
-    o4: "Matematikte genel bir iddiayı çürütmek için tek bir karşı örnek yeterlidir."
-  };
-
-  const Q4_OPTIONS = [
-    { id: "o1", label: "−4" },
-    { id: "o2", label: "−1" },
-    { id: "o3", label: "−2" },
-    { id: "o4", label: "4" }
-  ];
-
-  const Q4_ERR_MAP = {
-    o2: "k = −1 için g(−1) = 2 ve f(2) = 7 olur; hedef sonuç −5'tir.",
-    o3: "k = −2 için g(−2) = 1 ve f(1) = 3 olur; hedef sonuç −5'tir.",
-    o4: "k = 4 için g(4) = 7 ve f(7) = 27 olur; hedef sonuç −5'tir."
-  };
-
-  const Q5_OPTIONS = [
-    { id: "o1", label: "Hata 1. adımda yapılmıştır; (f ∘ g)(3) = f(g(3)) yazılmalı ve sonuç 15 olmalıdır." },
-    { id: "o2", label: "Hata 2. adımda yapılmıştır; f(3) = 11 alınmalı ve sonuç 122 olmalıdır." },
-    { id: "o3", label: "Hata 3. adımda yapılmıştır; g(1) = 0 bulunmalı ve sonuç 0 olmalıdır." },
-    { id: "o4", label: "Çözümde hata yoktur; (f ∘ g)(3) = 2 sonucu doğrudur." }
-  ];
-
-  const Q5_ERR_MAP = {
-    o2: "2. adımda f(3) = 2 · 3 − 5 = 1 hesabı doğrudur; hata bu adımdan önce bileşke sırasının ters yazılmasındadır.",
-    o3: "3. adımda g(1) = 1² + 1 = 2 hesabı doğrudur; ancak (f ∘ g)(3) işleminde önce g(3) bulunmalıydı.",
-    o4: "(f ∘ g)(3) ifadesi f(g(3)) demektir; öğrenci bunun yerine g(f(3)) hesapladığı için sonuç yanlıştır."
-  };
-
-  const STAGE_SLIDES = {
-    1: [
-      { cardId: "cardQ1", key: "q1", label: "Soru 1" },
-      { cardId: "cardQ2", key: "q2", label: "Soru 2" }
-    ],
-    2: [
-      { cardId: "cardQ3", key: "q3", label: "Soru 3" },
-      { cardId: "cardQ4", key: "q4", label: "Soru 4" },
-      { cardId: "cardQ5", key: "q5", label: "Soru 5" }
-    ]
-  };
 
   // ── Uygulama Durumu ────────────────────────────────────────────
   const st = {
-    stage: 0,
-    stage1Slide: 0,
-    stage2Slide: 0,
+    idx: 0,
     theme: "light",
     sound: true,
     started: false,
-    discPair: "p1",
-    x0: 0,
-    showBaseFns: false,
-    q1Col: 2,
-    q1Sel: { s1: null, s2: null, s3: null },
-    q1Checked: false,
-    q1Correct: false,
-    q2TestX: 9,
-    q2Sel: { s1: null, s2: null, s3: null },
-    q2Checked: false,
-    q2Correct: false,
-    q3X: 1,
-    q3Sel: null,
-    q4Sel: null,
-    q5Sel: null,
-    solvedQs: new Set(),
-    checkedErrQs: new Set()
+    solved: {},
+    errFlags: new Set(),
+    // Göreve özel durumlar
+    tblCol: 2,
+    domTestX: 9,
+    moveM: 0,
+    moveN: 0,
+    predRevealed: false,
+    trialA: 1,
+    trialB: 1,
+    trialSaved: [],
+    counterX: 1,
+    proofX2: 2,
+    priceX: 1000,
+    seenPrices: new Set([1000]),
+    selOpt: {},
+    selFields: {},
+    noteText: ""
   };
 
-  let discMap = null;
-  let discDragging = false;
+  let counterMap = null;
+  let counterDrag = false;
 
+  // ── Ses ────────────────────────────────────────────────────────
   let ac = null;
   function beep(f, d, t) {
     if (!st.sound) return;
@@ -285,25 +211,15 @@
       o.frequency.setValueAtTime(f, ac.currentTime);
       g.gain.setValueAtTime(0.05, ac.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + (d || 0.09));
-      o.connect(g);
-      g.connect(ac.destination);
-      o.start();
-      o.stop(ac.currentTime + (d || 0.09));
+      o.connect(g); g.connect(ac.destination);
+      o.start(); o.stop(ac.currentTime + (d || 0.09));
     } catch (_) { }
   }
   const okSfx = () => { beep(523, 0.09, "triangle"); setTimeout(() => beep(659, 0.13, "triangle"), 75); };
   const errSfx = () => beep(220, 0.14, "sawtooth");
   const clkSfx = () => beep(420, 0.04, "sine");
 
-  function showFeedback(id, cls, html) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    if (!html) { el.hidden = true; el.innerHTML = ""; return; }
-    el.hidden = false;
-    el.className = `item-feedback ${cls}`;
-    el.innerHTML = html;
-  }
-
+  // ── Canvas Yardımcıları (4 Eksen Oku + Sonsuz Uç Chevron Okları) ─
   function getThemeColors() {
     const cs = getComputedStyle(document.documentElement);
     return {
@@ -315,14 +231,18 @@
       sym: cs.getPropertyValue("--col-sym").trim() || "#7C3AED",
       range: cs.getPropertyValue("--col-range").trim() || "#096D60",
       err: cs.getPropertyValue("--ms-error-text").trim() || "#B42332",
+      amber: cs.getPropertyValue("--ms-warn-text").trim() || "#D97706",
       domBand: cs.getPropertyValue("--col-dom-band").trim() || "rgba(9, 109, 96, 0.18)",
       muted: cs.getPropertyValue("--ms-text-muted").trim() || "#526180",
       surface: cs.getPropertyValue("--ms-surface").trim() || "#FFFFFF"
     };
   }
 
-  function setupCanvas(canvas, wrap) {
-    if (!canvas || !wrap || wrap.offsetParent === null) return null;
+  function setupCanvas(id) {
+    const canvas = document.getElementById(id);
+    if (!canvas) return null;
+    const wrap = canvas.parentElement;
+    if (!wrap || wrap.offsetParent === null) return null;
     const rect = wrap.getBoundingClientRect();
     const W = Math.max(240, Math.floor(rect.width));
     const H = Math.max(210, Math.floor(rect.height));
@@ -331,7 +251,7 @@
     canvas.height = Math.floor(H * dpr);
     const ctx = canvas.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return { ctx, W, H };
+    return { ctx, W, H, canvas };
   }
 
   function makeMapper(W, H, xMinW, xMaxW, yMinW, yMaxW, lockAspect) {
@@ -349,9 +269,9 @@
     };
   }
 
-  function drawCoordBase(ctx, W, H, map, col, gridStepX, gridStepY) {
-    const gx = gridStepX || 1;
-    const gy = gridStepY || 1;
+  function drawCoordBase(ctx, W, H, map, col, gx, gy, xLabel, yLabel) {
+    gx = gx || 1;
+    gy = gy || 1;
     ctx.clearRect(0, 0, W, H);
     ctx.fillStyle = col.bg;
     ctx.fillRect(0, 0, W, H);
@@ -372,12 +292,19 @@
     }
     ctx.stroke();
 
-    const ox = map.w2x(0), oy = map.w2y(0);
+    const ox = Math.max(16, Math.min(W - 16, map.w2x(0)));
+    const oy = Math.max(16, Math.min(H - 16, map.w2y(0)));
+    const axisX = map.w2x(0), axisY = map.w2y(0);
+
     ctx.strokeStyle = col.axis;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(8, oy); ctx.lineTo(W - 8, oy);
-    ctx.moveTo(ox, H - 8); ctx.lineTo(ox, 8);
+    if (axisY >= 8 && axisY <= H - 8) {
+      ctx.moveTo(8, axisY); ctx.lineTo(W - 8, axisY);
+    }
+    if (axisX >= 8 && axisX <= W - 8) {
+      ctx.moveTo(axisX, H - 8); ctx.lineTo(axisX, 8);
+    }
     ctx.stroke();
 
     const head = (x, y, ang) => {
@@ -389,31 +316,39 @@
       ctx.closePath();
       ctx.fill();
     };
-    head(W - 8, oy, 0);
-    head(8, oy, Math.PI);
-    head(ox, 8, -Math.PI / 2);
-    head(ox, H - 8, Math.PI / 2);
+    if (axisY >= 8 && axisY <= H - 8) {
+      head(W - 8, axisY, 0);
+      head(8, axisY, Math.PI);
+    }
+    if (axisX >= 8 && axisX <= W - 8) {
+      head(axisX, 8, -Math.PI / 2);
+      head(axisX, H - 8, Math.PI / 2);
+    }
 
     ctx.fillStyle = col.axis;
-    ctx.font = "800 13.5px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillText("x", W - 22, oy - 10);
-    ctx.fillText("y", ox + 10, 20);
+    ctx.font = "800 13px 'Segoe UI', system-ui, sans-serif";
+    if (axisY >= 8 && axisY <= H - 8) ctx.fillText(xLabel || "x", W - (xLabel ? 42 : 22), axisY - 10);
+    if (axisX >= 8 && axisX <= W - 8) ctx.fillText(yLabel || "y", axisX + 10, 20);
 
     ctx.fillStyle = col.muted;
-    ctx.font = "700 11.5px 'Segoe UI', system-ui, sans-serif";
+    ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
     ctx.textAlign = "center";
+    const txY = axisY >= 8 && axisY <= H - 22 ? axisY + 15 : H - 8;
     for (let x = Math.ceil(xMin / gx) * gx; x <= Math.floor(xMax / gx) * gx; x += gx) {
       if (Math.abs(x) < 1e-6) continue;
       const sx = map.w2x(x);
-      if (sx > 22 && sx < W - 22) ctx.fillText(String(x).replace("-", "−"), sx, oy + 15);
+      if (sx > 24 && sx < W - 24) ctx.fillText(String(x).replace("-", "−"), sx, txY);
     }
     ctx.textAlign = "right";
+    const tyX = axisX >= 28 && axisX <= W - 12 ? axisX - 7 : 38;
     for (let y = Math.ceil(yMin / gy) * gy; y <= Math.floor(yMax / gy) * gy; y += gy) {
       if (Math.abs(y) < 1e-6) continue;
       const sy = map.w2y(y);
-      if (sy > 22 && sy < H - 20) ctx.fillText(String(y).replace("-", "−"), ox - 7, sy + 4);
+      if (sy > 22 && sy < H - 20) ctx.fillText(String(y).replace("-", "−"), tyX, sy + 4);
     }
-    ctx.fillText("O", ox - 6, oy + 15);
+    if (axisX >= 18 && axisX <= W - 18 && axisY >= 18 && axisY <= H - 18) {
+      ctx.fillText("O", ox - 6, oy + 15);
+    }
     ctx.textAlign = "left";
   }
 
@@ -455,7 +390,7 @@
     return { x0: x0 + t0 * dx, y0: y0 + t0 * dy, x1: x0 + t1 * dx, y1: y0 + t1 * dy };
   }
 
-  function drawClippedPolylineWithArrows(ctx, pts, W, H, color, lw, dash, arrowStart, arrowEnd, alpha) {
+  function drawClippedPolylineWithArrows(ctx, pts, W, H, color, lw, dash, arrowStart, arrowEnd) {
     const minX = 7, minY = 7, maxX = W - 7, maxY = H - 7;
     const chains = [];
     let cur = null;
@@ -473,7 +408,6 @@
     }
 
     ctx.save();
-    if (Number.isFinite(alpha)) ctx.globalAlpha = alpha;
     ctx.strokeStyle = color;
     ctx.lineWidth = lw;
     if (dash) ctx.setLineDash(dash);
@@ -510,19 +444,18 @@
     }
   }
 
-  function drawCurveRange(ctx, W, H, map, fn, domMin, domMax, color, lw, dash, arrowStart, arrowEnd, alpha) {
+  function drawCurveRange(ctx, W, H, map, fn, domMin, domMax, color, lw, dash, arrowStart, arrowEnd) {
     const xStart = Number.isFinite(domMin) ? domMin : map.x2w(0) - 0.5;
     const xEnd = Number.isFinite(domMax) ? domMax : map.x2w(W) + 0.5;
     if (xEnd <= xStart) return;
-    const steps = 400;
     const pts = [];
-    for (let i = 0; i <= steps; i++) {
-      const x = xStart + (i / steps) * (xEnd - xStart);
+    for (let i = 0; i <= 360; i++) {
+      const x = xStart + (i / 360) * (xEnd - xStart);
       const y = fn(x);
       if (!Number.isFinite(y) || Math.abs(y) >= 1e6) { pts.push(null); continue; }
       pts.push({ x: map.w2x(x), y: map.w2y(y) });
     }
-    drawClippedPolylineWithArrows(ctx, pts, W, H, color, lw, dash, arrowStart, arrowEnd, alpha);
+    drawClippedPolylineWithArrows(ctx, pts, W, H, color, lw, dash, arrowStart, arrowEnd);
   }
 
   function drawSmartDotLabels(ctx, W, H, map, items, surfaceCol) {
@@ -532,10 +465,19 @@
 
     screenPts.forEach(p => {
       ctx.save();
-      ctx.fillStyle = p.color;
-      ctx.strokeStyle = surfaceCol;
-      ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(p.px, p.py, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(p.px, p.py, p.ring ? 9 : 5.5, 0, Math.PI * 2);
+      if (p.ring) {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 2.6;
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = p.color;
+        ctx.strokeStyle = surfaceCol;
+        ctx.lineWidth = 2;
+        ctx.fill();
+        ctx.stroke();
+      }
       ctx.restore();
     });
 
@@ -584,7 +526,6 @@
         }
         if (foundZero) break;
       }
-
       if (!chosen) return;
       placed.push(chosen);
 
@@ -598,7 +539,6 @@
         ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(nx, ny); ctx.stroke();
         ctx.restore();
       }
-
       ctx.fillStyle = p.color;
       ctx.beginPath(); ctx.roundRect(chosen.x, chosen.y, chosen.w, chosen.h, 5); ctx.fill();
       ctx.fillStyle = "#FFFFFF";
@@ -608,752 +548,928 @@
     ctx.restore();
   }
 
-  // ── Aşama ve Slayt Navigasyonu ─────────────────────────────────
-  function redrawActiveCanvases() {
-    if (st.stage === 0) drawDiscover();
-    if (st.stage === 1 && st.stage1Slide === 1) drawQ2();
-    if (st.stage === 2 && st.stage2Slide === 0) drawQ3();
-  }
+  // ── Üst Çubuk & Sekme Güncelleme ───────────────────────────────
+  function updateTopUI() {
+    const doneCount = Object.keys(st.solved).length;
+    const pct = Math.round((doneCount / MISSIONS.length) * 100);
+    document.getElementById("progressRing").style.setProperty("--pct", `${pct}%`);
+    document.getElementById("progressText").textContent = `${doneCount} / ${MISSIONS.length}`;
 
-  function updateSlides(redraw) {
-    STAGE_SLIDES[1].forEach((s, i) => {
-      const card = document.getElementById(s.cardId);
-      if (card) card.hidden = i !== st.stage1Slide;
-    });
-    const c1 = document.getElementById("stage1Counter");
-    if (c1) c1.textContent = `${st.stage1Slide + 1} / ${STAGE_SLIDES[1].length}`;
-    const b1Prev = document.getElementById("btnStage1Prev");
-    if (b1Prev) b1Prev.textContent = st.stage1Slide === 0 ? "← 1. Aşamaya Dön" : "← Önceki Soru";
-    const b1Next = document.getElementById("btnStage1Next");
-    if (b1Next) b1Next.textContent = st.stage1Slide === STAGE_SLIDES[1].length - 1 ? "3. Aşamaya Geç →" : "Sonraki Soru →";
-
-    STAGE_SLIDES[2].forEach((s, i) => {
-      const card = document.getElementById(s.cardId);
-      if (card) card.hidden = i !== st.stage2Slide;
-    });
-    const c2 = document.getElementById("stage2Counter");
-    if (c2) c2.textContent = `${st.stage2Slide + 1} / ${STAGE_SLIDES[2].length}`;
-    const b2Prev = document.getElementById("btnStage2Prev");
-    if (b2Prev) b2Prev.textContent = st.stage2Slide === 0 ? "← 2. Aşamaya Dön" : "← Önceki Soru";
-    const b2Next = document.getElementById("btnStage2Next");
-    if (b2Next) b2Next.hidden = st.stage2Slide === STAGE_SLIDES[2].length - 1;
-
-    document.querySelectorAll(".q-slide-pill[data-stage-slide]").forEach(btn => {
-      const [s, i] = btn.dataset.stageSlide.split(":").map(Number);
-      const slide = STAGE_SLIDES[s][i];
-      const active = (s === 1 ? st.stage1Slide : st.stage2Slide) === i;
-      btn.classList.toggle("active", active);
-      btn.classList.toggle("done", st.solvedQs.has(slide.key));
-      btn.classList.toggle("err", st.checkedErrQs.has(slide.key) && !st.solvedQs.has(slide.key));
-      if (active) btn.setAttribute("aria-current", "step");
+    const curG = groupOf(st.idx);
+    document.querySelectorAll(".stage-tab").forEach((btn, gi) => {
+      btn.classList.toggle("active", gi === curG);
+      const allDone = GROUPS[gi].every(mi => !!st.solved[MISSIONS[mi].id]);
+      btn.classList.toggle("done", allDone);
+      if (gi === curG) btn.setAttribute("aria-current", "step");
       else btn.removeAttribute("aria-current");
     });
 
-    if (redraw) requestAnimationFrame(redrawActiveCanvases);
+    const prevBtn = document.getElementById("btnPrevMission");
+    const nextBtn = document.getElementById("btnNextMission");
+    prevBtn.disabled = st.idx === 0;
+    prevBtn.style.opacity = st.idx === 0 ? "0.5" : "1";
+    nextBtn.hidden = st.idx === MISSIONS.length - 1;
   }
 
-  function updateStageNav() {
-    document.querySelectorAll(".stage-tab").forEach((btn, i) => {
-      btn.classList.toggle("active", i === st.stage);
-      const done = (i === 1 && st.solvedQs.has("q1") && st.solvedQs.has("q2"))
-        || (i === 2 && st.solvedQs.has("q3") && st.solvedQs.has("q4") && st.solvedQs.has("q5"));
-      btn.classList.toggle("done", done);
-      if (i === st.stage) btn.setAttribute("aria-current", "step");
-      else btn.removeAttribute("aria-current");
-    });
-    updateSlides(false);
-  }
+  // ── Sol Sahne (Her Göreve Özel Etkileşimli Araç) ───────────────
+  function renderWork() {
+    const m = MISSIONS[st.idx];
+    const panel = document.getElementById("workPanel");
+    const solved = !!st.solved[m.id];
 
-  function goToStage(idx) {
-    clkSfx();
-    st.stage = idx;
-    [0, 1, 2].forEach(i => { document.getElementById(`stagePanel_${i}`).hidden = i !== idx; });
-    updateStageNav();
-    requestAnimationFrame(redrawActiveCanvases);
-  }
-
-  function goToSlide(stageIdx, slideIdx) {
-    clkSfx();
-    if (stageIdx === 1) st.stage1Slide = slideIdx;
-    if (stageIdx === 2) st.stage2Slide = slideIdx;
-    updateSlides(true);
-  }
-
-  // ── Aşama 1: Keşfet Laboratuvarı ───────────────────────────────
-  function renderDiscover() {
-    const p = PAIRS[st.discPair];
-    document.querySelectorAll("#pairGroup .pill-btn").forEach(btn => {
-      const act = btn.dataset.pair === st.discPair;
-      btn.classList.toggle("active", act);
-      btn.setAttribute("aria-pressed", String(act));
-    });
-
-    const slider = document.getElementById("x0Range");
-    slider.min = String(p.min);
-    slider.max = String(p.max);
-    slider.step = String(p.step);
-    slider.value = String(st.x0);
-    document.getElementById("x0Val").textContent = fmtNum(st.x0);
-
-    document.getElementById("discLegFg").innerHTML = p.fgLeg;
-    document.getElementById("discLegGf").innerHTML = p.gfLeg;
-
-    const legRefWrap = document.getElementById("discLegRefWrap");
-    const btnRef = document.getElementById("btnToggleBaseFns");
-    if (legRefWrap) legRefWrap.hidden = !st.showBaseFns;
-    if (btnRef) {
-      btnRef.classList.toggle("active", st.showBaseFns);
-      btnRef.setAttribute("aria-pressed", String(st.showBaseFns));
-      btnRef.textContent = st.showBaseFns ? "f ve g'yi Gizle" : "f ve g'yi Göster";
-    }
-
-    const gx0 = p.g(st.x0);
-    const fx0 = p.f(st.x0);
-    const fgVal = p.fg(st.x0);
-    const gfVal = p.gf(st.x0);
-
-    document.getElementById("discChainBody").innerHTML = `
-      <tr>
-        <td class="fn-exp">f ∘ g</td>
-        <td>${fmtNum(st.x0)}</td>
-        <td>g(${fmtNum(st.x0)}) = ${fmtNum(gx0)}</td>
-        <td class="fn-exp">${fmtNum(fgVal)}</td>
-      </tr>
-      <tr>
-        <td class="fn-inv">g ∘ f</td>
-        <td>${fmtNum(st.x0)}</td>
-        <td>f(${fmtNum(st.x0)}) = ${fmtNum(fx0)}</td>
-        <td class="fn-inv">${fmtNum(gfVal)}</td>
-      </tr>
-    `;
-
-    const propsEl = document.getElementById("discPropsList");
-    if (propsEl) {
-      propsEl.innerHTML = p.props.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join("");
-    }
-
-    const status = document.getElementById("discoverStatus");
-    const same = Math.abs(fgVal - gfVal) < 1e-6;
-    if (same) {
-      status.className = "status-banner ok";
-      status.innerHTML = `✓ <strong>x = ${fmtNum(st.x0)}</strong> noktasında iki bileşke de <strong>${fmtNum(fgVal)}</strong> değerini alır; ancak grafiklerin farklı olması <strong>f ∘ g ≠ g ∘ f</strong> olduğunu gösterir.`;
-    } else {
-      status.className = "status-banner info";
-      status.innerHTML = `<strong>x = ${fmtNum(st.x0)}</strong> için <span class="math-nowrap"><strong>(f ∘ g)(${fmtNum(st.x0)}) = ${fmtNum(fgVal)}</strong></span> iken <span class="math-nowrap"><strong>(g ∘ f)(${fmtNum(st.x0)}) = ${fmtNum(gfVal)}</strong></span> elde edilir. İşlem sırası değiştiğinde sonuç farklıdır.`;
-    }
-
-    drawDiscover();
-  }
-
-  function drawDiscover() {
-    const res = setupCanvas(document.getElementById("discoverCanvas"), document.getElementById("discoverCanvasWrap"));
-    if (!res) return;
-    const { ctx, W, H } = res;
-    const col = getThemeColors();
-    const p = PAIRS[st.discPair];
-    const map = makeMapper(W, H, p.xMinW, p.xMaxW, p.yMinW, p.yMaxW, st.discPair !== "p2");
-    discMap = map;
-    drawCoordBase(ctx, W, H, map, col, p.gridStep, p.gridStep);
-
-    // İsteğe bağlı f ve g referans eğrileri (ince kesikli)
-    if (st.showBaseFns) {
-      drawCurveRange(ctx, W, H, map, p.f, p.domStart, null, col.exp, 1.9, [5, 4], p.arrowStart, p.arrowEnd, 0.55);
-      drawCurveRange(ctx, W, H, map, p.g, p.domStart, null, col.inv, 1.9, [5, 4], p.arrowStart, p.arrowEnd, 0.55);
-    }
-
-    // Seçili x0 dikey kesikli çizgisi
-    const px0 = map.w2x(st.x0);
-    ctx.save();
-    ctx.strokeStyle = col.sym;
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath(); ctx.moveTo(px0, 8); ctx.lineTo(px0, H - 8); ctx.stroke();
-    ctx.restore();
-
-    drawCurveRange(ctx, W, H, map, p.fg, p.domStart, null, col.exp, 3, null, p.arrowStart, p.arrowEnd);
-    drawCurveRange(ctx, W, H, map, p.gf, p.domStart, null, col.inv, 3, null, p.arrowStart, p.arrowEnd);
-
-    const dots = [];
-    if (p.domStart !== null && Math.abs(st.x0 - p.domStart) > 1e-6) {
-      dots.push({ wx: p.domStart, wy: p.fg(p.domStart), color: col.range, label: fmtPair("", p.domStart, p.fg(p.domStart)), prefAng: 2.3 });
-    }
-
-    const fgVal = p.fg(st.x0);
-    const gfVal = p.gf(st.x0);
-    if (Math.abs(fgVal - gfVal) < 1e-6) {
-      dots.push({ wx: st.x0, wy: fgVal, color: col.range, label: fmtPair("P = Q", st.x0, fgVal), prefAng: -Math.PI / 4 });
-    } else {
-      dots.push({ wx: st.x0, wy: fgVal, color: col.exp, label: fmtPair("P", st.x0, fgVal), prefAng: fgVal >= gfVal ? -Math.PI * 0.65 : Math.PI * 0.65 });
-      dots.push({ wx: st.x0, wy: gfVal, color: col.inv, label: fmtPair("Q", st.x0, gfVal), prefAng: gfVal > fgVal ? -Math.PI * 0.35 : Math.PI * 0.35 });
-    }
-
-    drawSmartDotLabels(ctx, W, H, map, dots, col.surface);
-  }
-
-  document.querySelectorAll("#pairGroup .pill-btn").forEach(btn => {
-    btn.onclick = () => {
-      clkSfx();
-      st.discPair = btn.dataset.pair;
-      st.x0 = PAIRS[st.discPair].defX;
-      renderDiscover();
-    };
-  });
-
-  document.getElementById("x0Range").oninput = e => {
-    st.x0 = Number(e.target.value);
-    renderDiscover();
-  };
-
-  document.getElementById("btnToggleBaseFns").onclick = () => {
-    clkSfx();
-    st.showBaseFns = !st.showBaseFns;
-    renderDiscover();
-  };
-
-  const discCanvas = document.getElementById("discoverCanvas");
-  function updateDiscFromPointer(e) {
-    if (!discMap) return;
-    const rect = discCanvas.getBoundingClientRect();
-    const px = e.clientX - rect.left;
-    const p = PAIRS[st.discPair];
-    const nextX = Math.max(p.min, Math.min(p.max, Math.round(discMap.x2w(px))));
-    if (nextX !== st.x0) {
-      st.x0 = nextX;
-      renderDiscover();
-    }
-  }
-  discCanvas.addEventListener("pointerdown", e => {
-    discDragging = true;
-    try { discCanvas.setPointerCapture(e.pointerId); } catch (_) { }
-    updateDiscFromPointer(e);
-  });
-  discCanvas.addEventListener("pointermove", e => {
-    if (discDragging) updateDiscFromPointer(e);
-  });
-  const endDiscDrag = () => { discDragging = false; };
-  discCanvas.addEventListener("pointerup", endDiscDrag);
-  discCanvas.addEventListener("pointercancel", endDiscDrag);
-  discCanvas.addEventListener("lostpointercapture", endDiscDrag);
-
-  // ── Aşama 2: Soru 1 (Etkileşimli Tablo ve 3 Adım) ──────────────
-  function renderQ1Table() {
-    const head = document.getElementById("q1TblHead");
-    const body = document.getElementById("q1TblBody");
-    const readout = document.getElementById("q1TblReadout");
-    if (!head || !body || !readout) return;
-
-    head.innerHTML = `<th class="row-hdr">x</th>` + Q1_TBL.x.map((xv, i) => {
-      const hl = i === st.q1Col;
-      return `<th class="col-btn-cell${hl ? " col-hl" : ""}"><button type="button" class="col-pick-btn${hl ? " active" : ""}" data-col="${i}" aria-pressed="${hl}">${xv}</button></th>`;
-    }).join("");
-
-    const makeRow = (name, arr, cls) =>
-      `<tr><th class="row-hdr ${cls}">${name}</th>` + arr.map((val, i) =>
-        `<td class="click-cell${i === st.q1Col ? " col-hl" : ""}" data-col="${i}">${val}</td>`
-      ).join("") + `</tr>`;
-
-    body.innerHTML = makeRow("f(x)", Q1_TBL.f, "fn-exp") + makeRow("g(x)", Q1_TBL.g, "fn-inv");
-
-    const xv = Q1_TBL.x[st.q1Col];
-    readout.innerHTML = `Seçili sütun: <span class="math-nowrap"><strong>x = ${xv}</strong></span> için <span class="math-nowrap"><strong>f(${xv}) = ${Q1_TBL.f[st.q1Col]}</strong></span> ve <span class="math-nowrap"><strong>g(${xv}) = ${Q1_TBL.g[st.q1Col]}</strong></span>`;
-
-    head.querySelectorAll("[data-col]").forEach(el => {
-      el.onclick = () => { clkSfx(); st.q1Col = Number(el.dataset.col); renderQ1Table(); };
-    });
-    body.querySelectorAll("[data-col]").forEach(el => {
-      el.onclick = () => { clkSfx(); st.q1Col = Number(el.dataset.col); renderQ1Table(); };
-    });
-  }
-
-  function renderStepBuilder(containerId, steps, selObj, isChecked, onSelect) {
-    const box = document.getElementById(containerId);
-    if (!box) return;
-    box.innerHTML = steps.map(step => {
-      const chosen = selObj[step.id];
-      const cls = isChecked ? (chosen === step.correct ? "ok" : "err") : "";
-      const optsHtml = step.options.map(o =>
-        `<button type="button" class="opt-btn${chosen === o.id ? " selected" : ""}" data-step="${step.id}" data-opt="${o.id}">${o.label}</button>`
+    if (m.mode === "machine") {
+      const xv = TBL.x[st.tblCol];
+      const fx = TBL.f[st.tblCol];
+      const gx = TBL.g[st.tblCol];
+      const head = `<th class="row-hdr">x</th>` + TBL.x.map((v, i) =>
+        `<th class="${i === st.tblCol ? "col-hl" : ""}"><button type="button" class="col-pick-btn${i === st.tblCol ? " active" : ""}" data-col="${i}" aria-pressed="${i === st.tblCol}">${v}</button></th>`
       ).join("");
-      return `<div class="step-row ${cls}"><div class="step-title">${step.title}</div><div class="step-pills${step.stack ? " stack" : ""}">${optsHtml}</div></div>`;
-    }).join("");
+      const row = (lbl, arr, cls) =>
+        `<tr><th class="row-hdr ${cls}">${lbl}</th>` + arr.map((v, i) =>
+          `<td class="click-cell${i === st.tblCol ? " col-hl" : ""}" data-col="${i}">${v}</td>`
+        ).join("") + `</tr>`;
 
-    box.querySelectorAll("button").forEach(btn => {
-      btn.onclick = () => {
-        clkSfx();
-        onSelect(btn.dataset.step, btn.dataset.opt);
-      };
-    });
-  }
+      const fgShow = solved ? `6` : `?`;
+      const gfShow = solved ? `1` : `?`;
+      const fgIn = solved ? `2` : xv;
+      const fgMid = solved ? `5` : gx;
+      const gfIn = solved ? `3` : xv;
+      const gfMid = solved ? `5` : fx;
 
-  function renderQ1() {
-    renderQ1Table();
-    renderStepBuilder("q1Steps", Q1_STEPS, st.q1Sel, st.q1Checked, (stepId, optId) => {
-      st.q1Sel[stepId] = optId;
-      st.q1Checked = false;
-      st.q1Correct = false;
-      st.solvedQs.delete("q1");
-      st.checkedErrQs.delete("q1");
-      document.getElementById("cardQ1").className = "q-card";
-      showFeedback("fbQ1", "", "");
-      renderQ1();
-      updateStageNav();
-    });
-  }
-
-  document.getElementById("btnCheckQ1").onclick = () => {
-    if (Q1_STEPS.some(s => !st.q1Sel[s.id])) {
-      errSfx();
-      showFeedback("fbQ1", "warn", "Lütfen kontrol etmeden önce üç adımın tamamında bir seçim yapınız.");
+      panel.innerHTML = `
+        <div class="work-head">
+          <h3 class="work-title">Etkileşimli Tablo ve Fonksiyon Makinesi</h3>
+          <span class="formula-chip">x = ${xv} seçili</span>
+        </div>
+        <table class="val-table" aria-label="f ve g değer tablosu">
+          <thead><tr>${head}</tr></thead>
+          <tbody>${row("f(x)", TBL.f, "fn-exp")}${row("g(x)", TBL.g, "fn-inv")}</tbody>
+        </table>
+        <div class="machine-wrap" aria-live="polite">
+          <div class="machine-row${solved ? " ok" : ""}">
+            <span class="m-label exp">f ∘ g</span>
+            <div class="m-flow">
+              <span class="m-node">${fgIn}</span>
+              <span class="m-arrow">→</span>
+              <span class="m-fn g-box">g</span>
+              <span class="m-arrow">→</span>
+              <span class="m-node">${fgMid}</span>
+              <span class="m-arrow">→</span>
+              <span class="m-fn f-box">f</span>
+              <span class="m-arrow">→</span>
+              <span class="m-out${solved ? " solved" : ""}">${fgShow}</span>
+            </div>
+          </div>
+          <div class="machine-row${solved ? " ok" : ""}">
+            <span class="m-label inv">g ∘ f</span>
+            <div class="m-flow">
+              <span class="m-node">${gfIn}</span>
+              <span class="m-arrow">→</span>
+              <span class="m-fn f-box">f</span>
+              <span class="m-arrow">→</span>
+              <span class="m-node">${gfMid}</span>
+              <span class="m-arrow">→</span>
+              <span class="m-fn g-box">g</span>
+              <span class="m-arrow">→</span>
+              <span class="m-out${solved ? " solved" : ""}">${gfShow}</span>
+            </div>
+          </div>
+        </div>
+        <div class="status-banner info">${solved ? "✓ Tablodaki her iki bileşke zinciri de başarıyla tamamlandı." : `İlk adım makinede gösterildi: <strong>g(${xv}) = ${gx}</strong> ve <strong>f(${xv}) = ${fx}</strong>. Son çıktıyı tablodan okuyunuz.`}</div>
+      `;
+      panel.querySelectorAll("[data-col]").forEach(el => {
+        el.onclick = () => { clkSfx(); st.tblCol = Number(el.dataset.col); renderWork(); };
+      });
       return;
     }
-    st.q1Checked = true;
-    const firstWrong = Q1_STEPS.find(s => st.q1Sel[s.id] !== s.correct);
-    const allOk = !firstWrong;
-    st.q1Correct = allOk;
-    document.getElementById("cardQ1").className = `q-card ${allOk ? "ok" : "err"}`;
-    if (allOk) {
-      okSfx();
-      st.solvedQs.add("q1");
-      st.checkedErrQs.delete("q1");
-      showFeedback("fbQ1", "ok", `Doğru! g(2) = 5 → f(5) = 6, f(3) = 5 → g(5) = 1, f(f(1)) = f(2) = 3 ve g(g(4)) = g(2) = 5 bulunur. Sonuç ${mathFrac("<mn>6</mn><mo>+</mo><mn>1</mn>", "<mn>3</mn><mo>−</mo><mn>5</mn>")} = −${mathFrac("<mn>7</mn>", "<mn>2</mn>")} olur.`);
-    } else {
-      errSfx();
-      st.solvedQs.delete("q1");
-      st.checkedErrQs.add("q1");
-      showFeedback("fbQ1", "err", Q1_ERR_HINTS[firstWrong.id]);
+
+    if (m.mode === "domain") {
+      const legGf = solved ? `(g ∘ f)(x) = 3 · ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} + 5` : "(g ∘ f)(x) (kontrol sonrası)";
+      panel.innerHTML = `
+        <div class="work-head">
+          <h3 class="work-title">Tanım Kümesi Sınır Grafiği</h3>
+          <span class="formula-chip">g sınırı: y ≤ 4</span>
+        </div>
+        <div class="graph-card">
+          <div class="graph-legend">
+            <span class="leg-item"><span class="leg-line exp"></span><span>f(x) = ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")}</span></span>
+            <span class="leg-item"><span class="leg-line inv"></span><span>${legGf}</span></span>
+            <span class="leg-item"><span class="leg-line sym"></span><span>y = 4</span></span>
+          </div>
+          <div class="canvas-wrap"><canvas id="activeCanvas" aria-label="Tanım kümesi ve sınır sınama grafiği"></canvas></div>
+        </div>
+        <div class="ctrl-box">
+          <div class="slider-row">
+            <label for="domRange">Sınır Sürgüsü (x)</label>
+            <input type="range" id="domRange" class="range-input" min="0" max="24" step="1" value="${st.domTestX}">
+            <span class="val-pill" id="domVal">${fmtNum(st.domTestX)}</span>
+          </div>
+          <div id="domBanner" class="status-banner ok" aria-live="polite"></div>
+        </div>
+      `;
+      updateDomProbe();
+      document.getElementById("domRange").oninput = e => {
+        st.domTestX = Number(e.target.value);
+        updateDomProbe();
+        drawActiveCanvas();
+      };
+      requestAnimationFrame(drawActiveCanvas);
+      return;
     }
-    renderQ1();
-    updateStageNav();
-  };
 
-  document.getElementById("btnResetQ1").onclick = () => {
-    clkSfx();
-    st.q1Sel = { s1: null, s2: null, s3: null };
-    st.q1Checked = false;
-    st.q1Correct = false;
-    st.solvedQs.delete("q1");
-    st.checkedErrQs.delete("q1");
-    document.getElementById("cardQ1").className = "q-card";
-    showFeedback("fbQ1", "", "");
-    renderQ1();
-    updateStageNav();
-  };
+    if (m.mode === "move") {
+      const c = 2 * st.moveM + st.moveN;
+      const cSign = c === 0 ? "" : (c > 0 ? ` + ${c}` : ` − ${Math.abs(c)}`);
+      panel.innerHTML = `
+        <div class="work-head">
+          <h3 class="work-title">Hedef Bileşke Grafiği</h3>
+          <span class="formula-chip" id="moveFormula">(f ∘ g)(x) = 2x${cSign}</span>
+        </div>
+        <div class="graph-card">
+          <div class="graph-legend">
+            <span class="leg-item"><span class="leg-line exp"></span><span>(f ∘ g)(x) = 2(x + m) + n</span></span>
+            <span class="leg-item"><span class="leg-line range"></span><span>Hedef: A(0, 5), B(1, 7)</span></span>
+          </div>
+          <div class="canvas-wrap"><canvas id="activeCanvas" aria-label="Hedef bileşke doğrusunu oluşturma grafiği"></canvas></div>
+        </div>
+        <div class="ctrl-box">
+          <div class="slider-row">
+            <label for="slM">m · g(x) = x + m</label>
+            <input type="range" id="slM" class="range-input" min="-3" max="3" step="1" value="${st.moveM}">
+            <span class="val-pill" id="valM">${fmtNum(st.moveM)}</span>
+          </div>
+          <div class="slider-row">
+            <label for="slN">n · f(x) = 2x + n</label>
+            <input type="range" id="slN" class="range-input" min="-3" max="3" step="1" value="${st.moveN}">
+            <span class="val-pill" id="valN">${fmtNum(st.moveN)}</span>
+          </div>
+          <div id="moveBanner" class="status-banner info" aria-live="polite"></div>
+        </div>
+      `;
+      updateMoveReadout();
+      document.getElementById("slM").oninput = e => { st.moveM = Number(e.target.value); updateMoveReadout(); drawActiveCanvas(); };
+      document.getElementById("slN").oninput = e => { st.moveN = Number(e.target.value); updateMoveReadout(); drawActiveCanvas(); };
+      requestAnimationFrame(drawActiveCanvas);
+      return;
+    }
 
-  // ── Aşama 2: Soru 2 (Sınır Sınama Sürgüsü ve Tanım Kümesi) ─────
-  function renderQ2Probe() {
-    const valEl = document.getElementById("q2TestVal");
-    const slider = document.getElementById("q2TestRange");
-    const banner = document.getElementById("q2ProbeStatus");
-    if (!valEl || !slider || !banner) return;
-    const x = st.q2TestX;
-    slider.value = String(x);
-    valEl.textContent = fmtNum(x);
+    if (m.mode === "predict") {
+      const showComp = st.predRevealed || solved;
+      panel.innerHTML = `
+        <div class="work-head">
+          <h3 class="work-title">Tahmin ve Sınama Grafiği</h3>
+          <span class="formula-chip">f(x) = x − 3</span>
+        </div>
+        <div class="graph-card">
+          <div class="graph-legend">
+            <span class="leg-item"><span class="leg-line range"></span><span>g(x) = (x + 1)<sup>2</sup> − 1</span></span>
+            ${showComp ? `<span class="leg-item"><span class="leg-line exp"></span><span>(f ∘ g)(x)</span></span><span class="leg-item"><span class="leg-line inv"></span><span>(g ∘ f)(x)</span></span>` : ""}
+          </div>
+          <div class="canvas-wrap"><canvas id="activeCanvas" aria-label="Tahmin ve sınama parabol grafiği"></canvas></div>
+        </div>
+        <div class="status-banner ${showComp ? "ok" : "info"}">${showComp ? "Mavi eğri (f ∘ g)(x) = (x + 1)<sup>2</sup> − 4 (3 birim aşağı), turuncu eğri ise (g ∘ f)(x) = (x − 2)<sup>2</sup> − 1 (3 birim sağa) grafiğidir." : "Şu anda yalnız <strong>g(x)</strong> grafiğini görüyorsunuz. Sağ panelden tahmininizi seçip <strong>Grafikte Sına</strong> butonuna tıklayınız."}</div>
+      `;
+      requestAnimationFrame(drawActiveCanvas);
+      return;
+    }
 
+    if (m.mode === "trial") {
+      panel.innerHTML = `
+        <div class="work-head">
+          <h3 class="work-title">Artanlık-Azalanlık Deneme Tahtası</h3>
+          <span class="formula-chip" id="trialFormula"></span>
+        </div>
+        <div class="graph-card">
+          <div class="graph-legend">
+            <span class="leg-item"><span class="leg-line exp"></span><span>(g ∘ f)(x) = (a · b)x + b − 1</span></span>
+          </div>
+          <div class="canvas-wrap"><canvas id="activeCanvas" aria-label="Artanlık ve azalanlık deneme grafiği"></canvas></div>
+        </div>
+        <div class="ctrl-box">
+          <div class="slider-row">
+            <label for="slA">a · f(x) = a · x + 1</label>
+            <input type="range" id="slA" class="range-input" min="0" max="3" step="1" value="${AB_VALS.indexOf(st.trialA)}">
+            <span class="val-pill" id="valA">${fmtNum(st.trialA)}</span>
+          </div>
+          <div class="slider-row">
+            <label for="slB">b · g(x) = b · x − 1</label>
+            <input type="range" id="slB" class="range-input" min="0" max="3" step="1" value="${AB_VALS.indexOf(st.trialB)}">
+            <span class="val-pill" id="valB">${fmtNum(st.trialB)}</span>
+          </div>
+          <div class="badge-row" id="trialBadges"></div>
+          <div class="footer-group">
+            <button type="button" class="btn-secondary" id="btnSaveTrial">Örneği Kaydet (${Math.min(2, st.trialSaved.length)}/2)</button>
+          </div>
+          <div class="record-list" id="trialRecords"></div>
+        </div>
+        <details class="props-details">
+          <summary>Nitel Özellikler Özeti</summary>
+          <dl class="props-dl" id="trialProps"></dl>
+        </details>
+      `;
+      updateTrialUI();
+      document.getElementById("slA").oninput = e => { st.trialA = AB_VALS[Number(e.target.value)]; updateTrialUI(); drawActiveCanvas(); };
+      document.getElementById("slB").oninput = e => { st.trialB = AB_VALS[Number(e.target.value)]; updateTrialUI(); drawActiveCanvas(); };
+      document.getElementById("btnSaveTrial").onclick = () => {
+        clkSfx();
+        const key = `${st.trialA > 0 ? "+" : "-"}${st.trialB > 0 ? "+" : "-"}`;
+        if (!st.trialSaved.some(s => s.key === key)) {
+          st.trialSaved.push({
+            key,
+            txt: `f ${st.trialA > 0 ? "artan" : "azalan"}, g ${st.trialB > 0 ? "artan" : "azalan"} → g ∘ f ${st.trialA * st.trialB > 0 ? "artan" : "azalan"} (a = ${fmtNum(st.trialA)}, b = ${fmtNum(st.trialB)})`
+          });
+        }
+        updateTrialUI();
+      };
+      requestAnimationFrame(drawActiveCanvas);
+      return;
+    }
+
+    if (m.mode === "counter") {
+      panel.innerHTML = `
+        <div class="work-head">
+          <h3 class="work-title">Karşı Örnek Grafiği</h3>
+          <span class="formula-chip">x<sub>0</sub> = ${fmtNum(st.counterX)}</span>
+        </div>
+        <div class="graph-card">
+          <div class="graph-legend">
+            <span class="leg-item"><span class="leg-line exp"></span><span>(f ∘ g)(x)</span></span>
+            <span class="leg-item"><span class="leg-line inv"></span><span>(g ∘ f)(x)</span></span>
+          </div>
+          <div class="canvas-wrap draggable"><canvas id="activeCanvas" aria-label="Karşı örnek oluşturma grafiği"></canvas></div>
+        </div>
+        <div class="ctrl-box">
+          <div class="slider-row">
+            <label for="slCounter">Giriş Değeri (x<sub>0</sub>)</label>
+            <input type="range" id="slCounter" class="range-input" min="-3" max="3" step="1" value="${st.counterX}">
+            <span class="val-pill" id="valCounter">${fmtNum(st.counterX)}</span>
+          </div>
+          <div id="counterBanner" class="status-banner info" aria-live="polite"></div>
+        </div>
+      `;
+      updateCounterUI();
+      document.getElementById("slCounter").oninput = e => {
+        st.counterX = Number(e.target.value);
+        updateCounterUI();
+        drawActiveCanvas();
+      };
+      const cnv = document.getElementById("activeCanvas");
+      const moveCounter = e => {
+        if (!counterMap) return;
+        const rect = cnv.getBoundingClientRect();
+        const nx = Math.max(-3, Math.min(3, Math.round(counterMap.x2w(e.clientX - rect.left))));
+        if (nx !== st.counterX) {
+          st.counterX = nx;
+          document.getElementById("slCounter").value = String(nx);
+          updateCounterUI();
+          drawActiveCanvas();
+        }
+      };
+      cnv.addEventListener("pointerdown", e => { counterDrag = true; try { cnv.setPointerCapture(e.pointerId); } catch (_) { } moveCounter(e); });
+      cnv.addEventListener("pointermove", e => { if (counterDrag) moveCounter(e); });
+      const endC = () => { counterDrag = false; };
+      cnv.addEventListener("pointerup", endC);
+      cnv.addEventListener("pointercancel", endC);
+      cnv.addEventListener("lostpointercapture", endC);
+      requestAnimationFrame(drawActiveCanvas);
+      return;
+    }
+
+    if (m.mode === "proof") {
+      panel.innerHTML = `
+        <div class="work-head">
+          <h3 class="work-title">Azalan → Azalan İspat Örneği</h3>
+          <span class="formula-chip">(g ∘ f)(x) = 2x + 1</span>
+        </div>
+        <div class="graph-card">
+          <div class="graph-legend">
+            <span class="leg-item"><span class="leg-line exp"></span><span>(g ∘ f)(x) = 2x + 1</span></span>
+            <span class="leg-item"><span class="leg-line range"></span><span>f(x) = −2x + 2, g(x) = −x + 3</span></span>
+          </div>
+          <div class="canvas-wrap"><canvas id="activeCanvas" aria-label="İki azalan fonksiyonun bileşkesinin artan grafiği"></canvas></div>
+        </div>
+        <div class="ctrl-box">
+          <div class="slider-row">
+            <label for="slProofX2">x<sub>2</sub> Değeri (x<sub>1</sub> = −1)</label>
+            <input type="range" id="slProofX2" class="range-input" min="0" max="3" step="1" value="${st.proofX2}">
+            <span class="val-pill" id="valProofX2">${fmtNum(st.proofX2)}</span>
+          </div>
+          <div id="proofChain" class="ineq-chain" aria-live="polite"></div>
+        </div>
+      `;
+      updateProofUI();
+      document.getElementById("slProofX2").oninput = e => {
+        st.proofX2 = Number(e.target.value);
+        updateProofUI();
+        drawActiveCanvas();
+      };
+      requestAnimationFrame(drawActiveCanvas);
+      return;
+    }
+
+    if (m.mode === "context") {
+      panel.innerHTML = `
+        <div class="work-head">
+          <h3 class="work-title">İndirim ve Kupon Karşılaştırması</h3>
+          <span class="formula-chip">Fark: 40 TL</span>
+        </div>
+        <div class="graph-card">
+          <div class="graph-legend">
+            <span class="leg-item"><span class="leg-line range"></span><span>Önce %20: g ∘ f</span></span>
+            <span class="leg-item"><span class="leg-line inv"></span><span>Önce 200 TL: f ∘ g</span></span>
+          </div>
+          <div class="canvas-wrap"><canvas id="activeCanvas" aria-label="İndirim ve kupon sırası ödeme grafiği"></canvas></div>
+        </div>
+        <div class="ctrl-box">
+          <div class="slider-row">
+            <label for="slPrice">Etiket Fiyatı (TL)</label>
+            <input type="range" id="slPrice" class="range-input" min="400" max="1600" step="200" value="${st.priceX}">
+            <span class="val-pill" id="valPrice">${st.priceX} TL</span>
+          </div>
+          <div class="price-cards" id="priceCards"></div>
+        </div>
+      `;
+      updatePriceUI();
+      document.getElementById("slPrice").oninput = e => {
+        st.priceX = Number(e.target.value);
+        st.seenPrices.add(st.priceX);
+        updatePriceUI();
+        drawActiveCanvas();
+      };
+      requestAnimationFrame(drawActiveCanvas);
+      return;
+    }
+
+    if (m.mode === "method") {
+      panel.innerHTML = `
+        <div class="work-head">
+          <h3 class="work-title">Doğrulama Yöntemleri</h3>
+        </div>
+        <div class="method-cards">
+          <div class="method-card accent-blue">
+            <span class="info-badge" aria-hidden="true">1</span>
+            <div>
+              <strong>Sayısal / Tablo Sınaması</strong>
+              <span>Seçilen belirli giriş değerleri için hızlı kontrol ve karşı örnek üretmek amacıyla kullanılır.</span>
+            </div>
+          </div>
+          <div class="method-card accent-violet">
+            <span class="info-badge" aria-hidden="true">2</span>
+            <div>
+              <strong>Grafik İnceleme</strong>
+              <span>Görünür aralıktaki eğri davranışını, ötelemeleri ve iki fonksiyonun farklı olduğu noktaları görmeyi kolaylaştırır.</span>
+            </div>
+          </div>
+          <div class="method-card accent-teal">
+            <span class="info-badge" aria-hidden="true">3</span>
+            <div>
+              <strong>Cebirsel İspat</strong>
+              <span>x<sub>1</sub>, x<sub>2</sub> gibi genel değişkenlerle tüm tanım kümesi üzerinde kesin doğrulama yapmayı sağlar.</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  // ── Yardımcı Canlı Güncelleyiciler ─────────────────────────────
+  function updateDomProbe() {
+    const x = st.domTestX;
+    document.getElementById("domVal").textContent = fmtNum(x);
+    const b = document.getElementById("domBanner");
     if (x < 5) {
-      banner.className = "status-banner err";
-      banner.innerHTML = `<strong>x = ${fmtNum(x)}</strong> için karekökün içi negatif olur; <strong>f(${fmtNum(x)}) tanımsızdır.</strong>`;
+      b.className = "status-banner err";
+      b.innerHTML = `<strong>x = ${fmtNum(x)}</strong> için karekökün içi negatiftir; f(${fmtNum(x)}) tanımsızdır.`;
     } else {
       const fx = Math.sqrt(x - 5);
       if (fx <= 4 + 1e-9) {
-        const gfx = 3 * fx + 5;
-        banner.className = "status-banner ok";
-        banner.innerHTML = `✓ <strong>x = ${fmtNum(x)}</strong> → <span class="math-nowrap"><strong>f(${fmtNum(x)}) = ${fmtNum(fx)} ≤ 4</strong></span> olduğundan <strong>(g ∘ f)(${fmtNum(x)}) = ${fmtNum(gfx)}</strong> tanımlıdır.`;
+        b.className = "status-banner ok";
+        b.innerHTML = `✓ <strong>x = ${fmtNum(x)}</strong> → f(${fmtNum(x)}) = ${fmtNum(fx)} ≤ 4 ⇒ <strong>(g ∘ f)(${fmtNum(x)}) = ${fmtNum(3 * fx + 5)}</strong> tanımlıdır.`;
       } else {
-        banner.className = "status-banner warn";
-        banner.innerHTML = `<strong>x = ${fmtNum(x)}</strong> → <span class="math-nowrap"><strong>f(${fmtNum(x)}) = ${fmtNum(fx)} &gt; 4</strong></span> olduğundan çıktı <strong>g</strong> fonksiyonunun tanım kümesi dışındadır.`;
+        b.className = "status-banner warn";
+        b.innerHTML = `<strong>x = ${fmtNum(x)}</strong> → f(${fmtNum(x)}) = ${fmtNum(fx)} &gt; 4 olduğundan çıktı g'nin tanım kümesi dışındadır.`;
       }
     }
   }
 
-  function renderQ2() {
-    renderQ2Probe();
-    renderStepBuilder("q2Steps", Q2_STEPS, st.q2Sel, st.q2Checked, (stepId, optId) => {
-      st.q2Sel[stepId] = optId;
-      st.q2Checked = false;
-      st.q2Correct = false;
-      st.solvedQs.delete("q2");
-      st.checkedErrQs.delete("q2");
-      document.getElementById("cardQ2").className = "q-card";
-      showFeedback("fbQ2", "", "");
-      renderQ2();
-      updateStageNav();
-    });
-    const leg = document.getElementById("q2LegGf");
-    if (leg) leg.innerHTML = st.q2Correct ? `(g ∘ f)(x) = 3 · ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} + 5` : "(g ∘ f)(x) (kontrol sonrası)";
-    if (st.stage === 1 && st.stage1Slide === 1) drawQ2();
+  function updateMoveReadout() {
+    const c = 2 * st.moveM + st.moveN;
+    const cSign = c === 0 ? "" : (c > 0 ? ` + ${c}` : ` − ${Math.abs(c)}`);
+    document.getElementById("valM").textContent = fmtNum(st.moveM);
+    document.getElementById("valN").textContent = fmtNum(st.moveN);
+    document.getElementById("moveFormula").textContent = `(f ∘ g)(x) = 2x${cSign}`;
+    const b = document.getElementById("moveBanner");
+    const ok = st.moveN === 1 && st.moveM === 2;
+    b.className = `status-banner ${ok ? "ok" : "info"}`;
+    b.innerHTML = `f(0) = <strong>${fmtNum(st.moveN)}</strong> · (f ∘ g)(0) = <strong>${fmtNum(c)}</strong> · (f ∘ g)(1) = <strong>${fmtNum(2 + c)}</strong>`;
   }
 
-  function drawQ2() {
-    const res = setupCanvas(document.getElementById("q2Canvas"), document.getElementById("q2CanvasWrap"));
+  function updateTrialUI() {
+    const a = st.trialA, b = st.trialB;
+    const slope = a * b;
+    const cst = b - 1;
+    const cSign = cst === 0 ? "" : (cst > 0 ? ` + ${cst}` : ` − ${Math.abs(cst)}`);
+    document.getElementById("valA").textContent = fmtNum(a);
+    document.getElementById("valB").textContent = fmtNum(b);
+    document.getElementById("trialFormula").textContent = `(g ∘ f)(x) = ${fmtNum(slope)}x${cSign}`;
+    document.getElementById("trialBadges").innerHTML = `
+      <span class="dir-badge ${a > 0 ? "up" : "down"}">f: ${a > 0 ? "Artan" : "Azalan"}</span>
+      <span class="dir-badge ${b > 0 ? "up" : "down"}">g: ${b > 0 ? "Artan" : "Azalan"}</span>
+      <span class="dir-badge ${slope > 0 ? "up" : "down"}">g ∘ f: ${slope > 0 ? "Artan" : "Azalan"}</span>
+    `;
+    const btn = document.getElementById("btnSaveTrial");
+    if (btn) btn.textContent = `Örneği Kaydet (${Math.min(2, st.trialSaved.length)}/2)`;
+    const recs = document.getElementById("trialRecords");
+    if (recs) {
+      recs.innerHTML = st.trialSaved.length
+        ? st.trialSaved.map(s => `<div class="record-chip">${s.txt}</div>`).join("")
+        : `<span>En az iki farklı yön bileşimini kaydediniz.</span>`;
+    }
+    const props = document.getElementById("trialProps");
+    if (props) {
+      props.innerHTML = `
+        <div><dt>Tanım / Değer</dt><dd>ℝ → ℝ</dd></div>
+        <div><dt>Eğim (a · b)</dt><dd>${fmtNum(slope)}</dd></div>
+        <div><dt>Bire birlik</dt><dd>Bire bir ve örten</dd></div>
+        <div><dt>Yön</dt><dd>${slope > 0 ? "Artan" : "Azalan"}</dd></div>
+      `;
+    }
+  }
+
+  function updateCounterUI() {
+    const x = st.counterX;
+    const fg = (x + 1) * (x + 1) - 4;
+    const gf = (x - 2) * (x - 2) - 1;
+    document.getElementById("valCounter").textContent = fmtNum(x);
+    const chip = document.querySelector("#workPanel .formula-chip");
+    if (chip) chip.innerHTML = `x<sub>0</sub> = ${fmtNum(x)}`;
+    const b = document.getElementById("counterBanner");
+    if (x === 1) {
+      b.className = "status-banner info";
+      b.innerHTML = `<strong>x<sub>0</sub> = 1</strong> için (f ∘ g)(1) = 0 ve (g ∘ f)(1) = 0 eşittir. Karşı örnek için farklı bir <strong>x<sub>0</sub></strong> seçiniz.`;
+    } else {
+      b.className = "status-banner ok";
+      b.innerHTML = `✓ Karşı örnek hazır: <strong>(f ∘ g)(${fmtNum(x)}) = ${fmtNum(fg)}</strong> iken <strong>(g ∘ f)(${fmtNum(x)}) = ${fmtNum(gf)}</strong> olur.`;
+    }
+  }
+
+  function updateProofUI() {
+    const x1 = -1, x2 = st.proofX2;
+    const f1 = -2 * x1 + 2, f2 = -2 * x2 + 2;
+    const g1 = -f1 + 3, g2 = -f2 + 3;
+    document.getElementById("valProofX2").textContent = fmtNum(x2);
+    document.getElementById("proofChain").innerHTML =
+      `${fmtNum(x1)} &lt; ${fmtNum(x2)} &nbsp;⇒&nbsp; f(${fmtNum(x1)}) = ${fmtNum(f1)} &gt; f(${fmtNum(x2)}) = ${fmtNum(f2)} &nbsp;⇒&nbsp; (g ∘ f)(${fmtNum(x1)}) = ${fmtNum(g1)} &lt; (g ∘ f)(${fmtNum(x2)}) = ${fmtNum(g2)}`;
+  }
+
+  function updatePriceUI() {
+    const x = st.priceX;
+    const gf = Math.round(0.8 * x - 200);
+    const fg = Math.round(0.8 * (x - 200));
+    document.getElementById("valPrice").textContent = `${x} TL`;
+    document.getElementById("priceCards").innerHTML = `
+      <div class="price-card teal"><span class="price-lbl">Önce %20 (g ∘ f)</span><span class="price-val">${gf} TL</span></div>
+      <div class="price-card amber"><span class="price-lbl">Önce 200 TL (f ∘ g)</span><span class="price-val">${fg} TL</span></div>
+      <div class="price-card blue"><span class="price-lbl">Fark (Sınanan: ${st.seenPrices.size})</span><span class="price-val">${fg - gf} TL</span></div>
+    `;
+  }
+
+  // ── Canvas Çizicileri ──────────────────────────────────────────
+  function drawActiveCanvas() {
+    const m = MISSIONS[st.idx];
+    const res = setupCanvas("activeCanvas");
     if (!res) return;
     const { ctx, W, H } = res;
     const col = getThemeColors();
-    const map = makeMapper(W, H, -1.5, 24.5, -2.5, 20.5, false);
-    drawCoordBase(ctx, W, H, map, col, 3, 3);
+    const solved = !!st.solved[m.id];
 
-    // [5, 21] bandı yalnız kontrol doğru geçtikten sonra gösterilir (cevap ifşası yok)
-    if (st.q2Correct) {
-      const x5 = map.w2x(5), x21 = map.w2x(21);
+    if (m.mode === "domain") {
+      const map = makeMapper(W, H, -1.5, 24.5, -2.5, 20.5, false);
+      drawCoordBase(ctx, W, H, map, col, 3, 3);
+      if (solved) {
+        const x5 = map.w2x(5), x21 = map.w2x(21);
+        ctx.save();
+        ctx.fillStyle = col.domBand;
+        ctx.fillRect(x5, 8, x21 - x5, H - 16);
+        ctx.strokeStyle = col.range;
+        ctx.lineWidth = 1.4;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(x5, 8); ctx.lineTo(x5, H - 8);
+        ctx.moveTo(x21, 8); ctx.lineTo(x21, H - 8);
+        ctx.stroke();
+        ctx.restore();
+      }
+      const y4 = map.w2y(4);
       ctx.save();
-      ctx.fillStyle = col.domBand;
-      ctx.fillRect(x5, 8, x21 - x5, H - 16);
-      ctx.strokeStyle = col.range;
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([5, 4]);
-      ctx.beginPath();
-      ctx.moveTo(x5, 8); ctx.lineTo(x5, H - 8);
-      ctx.moveTo(x21, 8); ctx.lineTo(x21, H - 8);
-      ctx.stroke();
+      ctx.strokeStyle = col.sym;
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(8, y4); ctx.lineTo(W - 8, y4); ctx.stroke();
       ctx.restore();
-    }
 
-    // g'nin tanım sınırı: y = 4 yatay kesikli mor doğru
-    const y4 = map.w2y(4);
-    ctx.save();
-    ctx.strokeStyle = col.sym;
-    ctx.lineWidth = 1.8;
-    ctx.setLineDash([6, 4]);
-    ctx.beginPath();
-    ctx.moveTo(8, y4); ctx.lineTo(W - 8, y4);
-    ctx.stroke();
-    ctx.restore();
+      const tx = map.w2x(st.domTestX);
+      ctx.save();
+      ctx.strokeStyle = st.domTestX < 5 || st.domTestX > 21 ? col.err : col.range;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(tx, 8); ctx.lineTo(tx, H - 8); ctx.stroke();
+      ctx.restore();
 
-    // Sınır sınama dikey çizgisi (x = q2TestX)
-    const tx = map.w2x(st.q2TestX);
-    ctx.save();
-    ctx.strokeStyle = st.q2TestX < 5 || st.q2TestX > 21 ? col.err : col.range;
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([4, 4]);
-    ctx.beginPath();
-    ctx.moveTo(tx, 8); ctx.lineTo(tx, H - 8);
-    ctx.stroke();
-    ctx.restore();
-
-    // f(x) = √(x - 5) (x ≥ 5): sol kapalı uç, sağ sonsuza ok
-    drawCurveRange(ctx, W, H, map, x => (x >= 5 ? Math.sqrt(x - 5) : NaN), 5, null, col.exp, 3, null, false, true);
-
-    const dots = [
-      { wx: 5, wy: 0, color: col.exp, label: fmtPair("", 5, 0), prefAng: 2.35 }
-    ];
-
-    if (st.q2TestX >= 5) {
-      const ftx = Math.sqrt(st.q2TestX - 5);
-      const inG = ftx <= 4 + 1e-9;
-      dots.push({
-        wx: st.q2TestX,
-        wy: ftx,
-        color: inG ? col.range : col.err,
-        label: fmtPair("f", st.q2TestX, ftx),
-        prefAng: inG ? -Math.PI * 0.65 : Math.PI * 0.65
-      });
-    }
-
-    if (st.q2Correct) {
-      // (g∘f)(x) = 3√(x - 5) + 5 yalnız [5, 21] üzerinde kapalı uçlu parça — OK YOK
-      drawCurveRange(ctx, W, H, map, x => 3 * Math.sqrt(x - 5) + 5, 5, 21, col.inv, 3.2, null, false, false);
-      dots.push(
-        { wx: 5, wy: 5, color: col.inv, label: fmtPair("", 5, 5), prefAng: -2.4 },
-        { wx: 21, wy: 17, color: col.inv, label: fmtPair("", 21, 17), prefAng: 2.7 }
-      );
-    }
-
-    drawSmartDotLabels(ctx, W, H, map, dots, col.surface);
-  }
-
-  document.getElementById("q2TestRange").oninput = e => {
-    st.q2TestX = Number(e.target.value);
-    renderQ2Probe();
-    drawQ2();
-  };
-
-  document.getElementById("btnCheckQ2").onclick = () => {
-    if (Q2_STEPS.some(s => !st.q2Sel[s.id])) {
-      errSfx();
-      showFeedback("fbQ2", "warn", "Lütfen kontrol etmeden önce üç adımın tamamında bir seçim yapınız.");
+      drawCurveRange(ctx, W, H, map, x => (x >= 5 ? Math.sqrt(x - 5) : NaN), 5, null, col.exp, 3, null, false, true);
+      const dots = [{ wx: 5, wy: 0, color: col.exp, label: fmtPair("", 5, 0), prefAng: 2.35 }];
+      if (st.domTestX >= 5) {
+        const fy = Math.sqrt(st.domTestX - 5);
+        const ok = fy <= 4 + 1e-9;
+        dots.push({ wx: st.domTestX, wy: fy, color: ok ? col.range : col.err, label: fmtPair("f", st.domTestX, fy), prefAng: ok ? -Math.PI * 0.65 : Math.PI * 0.65 });
+      }
+      if (solved) {
+        drawCurveRange(ctx, W, H, map, x => 3 * Math.sqrt(x - 5) + 5, 5, 21, col.inv, 3.2, null, false, false);
+        dots.push(
+          { wx: 5, wy: 5, color: col.inv, label: fmtPair("", 5, 5), prefAng: -2.4 },
+          { wx: 21, wy: 17, color: col.inv, label: fmtPair("", 21, 17), prefAng: 2.7 }
+        );
+      }
+      drawSmartDotLabels(ctx, W, H, map, dots, col.surface);
       return;
     }
-    st.q2Checked = true;
-    const firstWrong = Q2_STEPS.find(s => st.q2Sel[s.id] !== s.correct);
-    const allOk = !firstWrong;
-    st.q2Correct = allOk;
-    document.getElementById("cardQ2").className = `q-card ${allOk ? "ok" : "err"}`;
-    if (allOk) {
-      okSfx();
-      st.solvedQs.add("q2");
-      st.checkedErrQs.delete("q2");
-      showFeedback("fbQ2", "ok", `Doğru! x ≥ 5 ve ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} ≤ 4 ⇒ x ≤ 21 koşulları birlikte [5, 21] tanım kümesini verir. Grafikte (g ∘ f)(x) eğrisi (5, 5) ile (21, 17) noktaları arasında kapalı olarak yer alır.`);
-    } else {
-      errSfx();
-      st.solvedQs.delete("q2");
-      st.checkedErrQs.add("q2");
-      showFeedback("fbQ2", "err", Q2_ERR_HINTS[firstWrong.id]);
+
+    if (m.mode === "move") {
+      const map = makeMapper(W, H, -4.5, 4.5, -3.5, 9.5, false);
+      drawCoordBase(ctx, W, H, map, col, 1, 2);
+      const c = 2 * st.moveM + st.moveN;
+      drawCurveRange(ctx, W, H, map, x => 2 * x + c, null, null, col.exp, 3, null, true, true);
+      drawSmartDotLabels(ctx, W, H, map, [
+        { wx: 0, wy: 5, color: col.range, label: "A(0, 5)", ring: true, prefAng: 2.6 },
+        { wx: 1, wy: 7, color: col.range, label: "B(1, 7)", ring: true, prefAng: -0.5 }
+      ], col.surface);
+      return;
     }
-    renderQ2();
-    updateStageNav();
-  };
 
-  document.getElementById("btnResetQ2").onclick = () => {
-    clkSfx();
-    st.q2Sel = { s1: null, s2: null, s3: null };
-    st.q2Checked = false;
-    st.q2Correct = false;
-    st.q2TestX = 9;
-    st.solvedQs.delete("q2");
-    st.checkedErrQs.delete("q2");
-    document.getElementById("cardQ2").className = "q-card";
-    showFeedback("fbQ2", "", "");
-    renderQ2();
-    updateStageNav();
-  };
+    if (m.mode === "predict") {
+      const map = makeMapper(W, H, -4.8, 5.8, -5.2, 8.6, true);
+      drawCoordBase(ctx, W, H, map, col, 1, 1);
+      drawCurveRange(ctx, W, H, map, x => (x + 1) * (x + 1) - 1, null, null, col.range, 3, null, true, true);
+      const dots = [{ wx: -1, wy: -1, color: col.range, label: fmtPair("T", -1, -1), prefAng: -2.2 }];
+      if (st.predRevealed || solved) {
+        drawCurveRange(ctx, W, H, map, x => (x + 1) * (x + 1) - 4, null, null, col.exp, 3, null, true, true);
+        drawCurveRange(ctx, W, H, map, x => (x - 2) * (x - 2) - 1, null, null, col.inv, 2.6, [6, 4], true, true);
+        dots.push(
+          { wx: -1, wy: -4, color: col.exp, label: fmtPair("", -1, -4), prefAng: 1.5 },
+          { wx: 2, wy: -1, color: col.inv, label: fmtPair("", 2, -1), prefAng: 0.9 }
+        );
+      }
+      drawSmartDotLabels(ctx, W, H, map, dots, col.surface);
+      return;
+    }
 
-  // ── Aşama 3: Soru 3 (Karşı Örnek Oluşturma) & Soru 4–5 ─────────
-  function renderSimpleOptions(id, opts, selectedId, onPick) {
-    const box = document.getElementById(id);
-    if (!box) return;
-    box.innerHTML = opts.map(o =>
-      `<button type="button" class="opt-btn${selectedId === o.id ? " selected" : ""}" data-id="${o.id}">${o.label}</button>`
+    if (m.mode === "trial") {
+      const map = makeMapper(W, H, -4.5, 4.5, -6.5, 6.5, true);
+      drawCoordBase(ctx, W, H, map, col, 1, 2);
+      const s = st.trialA * st.trialB;
+      const cst = st.trialB - 1;
+      drawCurveRange(ctx, W, H, map, x => s * x + cst, null, null, col.exp, 3.2, null, true, true);
+      drawSmartDotLabels(ctx, W, H, map, [
+        { wx: 0, wy: cst, color: col.range, label: fmtPair("", 0, cst), prefAng: -0.4 }
+      ], col.surface);
+      return;
+    }
+
+    if (m.mode === "counter") {
+      const map = makeMapper(W, H, -4.5, 5.5, -5.0, 9.2, true);
+      counterMap = map;
+      drawCoordBase(ctx, W, H, map, col, 1, 2);
+      const px = map.w2x(st.counterX);
+      ctx.save();
+      ctx.strokeStyle = col.sym;
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath(); ctx.moveTo(px, 8); ctx.lineTo(px, H - 8); ctx.stroke();
+      ctx.restore();
+      if (solved) {
+        drawCurveRange(ctx, W, H, map, x => (x + 1) * (x + 1) - 4, null, null, col.exp, 2.8, null, true, true);
+        drawCurveRange(ctx, W, H, map, x => (x - 2) * (x - 2) - 1, null, null, col.inv, 2.8, null, true, true);
+      }
+      const fg = (st.counterX + 1) * (st.counterX + 1) - 4;
+      const gf = (st.counterX - 2) * (st.counterX - 2) - 1;
+      const dots = st.counterX === 1
+        ? [{ wx: 1, wy: 0, color: col.range, label: "P = Q(1, 0)", prefAng: -Math.PI / 4 }]
+        : [
+            { wx: 1, wy: 0, color: col.range, label: "(1, 0)", prefAng: -Math.PI / 2 },
+            { wx: st.counterX, wy: fg, color: col.exp, label: fmtPair("P", st.counterX, fg), prefAng: fg >= gf ? -Math.PI * 0.65 : Math.PI * 0.65 },
+            { wx: st.counterX, wy: gf, color: col.inv, label: fmtPair("Q", st.counterX, gf), prefAng: gf > fg ? -Math.PI * 0.35 : Math.PI * 0.35 }
+          ];
+      drawSmartDotLabels(ctx, W, H, map, dots, col.surface);
+      return;
+    }
+
+    if (m.mode === "proof") {
+      const map = makeMapper(W, H, -3.5, 4.5, -3.5, 8.5, false);
+      drawCoordBase(ctx, W, H, map, col, 1, 2);
+      drawCurveRange(ctx, W, H, map, x => 2 * x + 1, null, null, col.exp, 3, null, true, true);
+      const y1 = 2 * (-1) + 1;
+      const y2 = 2 * st.proofX2 + 1;
+      drawSmartDotLabels(ctx, W, H, map, [
+        { wx: -1, wy: y1, color: col.range, label: fmtPair("P₁", -1, y1), prefAng: 2.3 },
+        { wx: st.proofX2, wy: y2, color: col.inv, label: fmtPair("P₂", st.proofX2, y2), prefAng: -0.6 }
+      ], col.surface);
+      return;
+    }
+
+    if (m.mode === "context") {
+      const map = makeMapper(W, H, -80, 1750, -80, 1250, false);
+      drawCoordBase(ctx, W, H, map, col, 400, 300, "x (TL)", "y (TL)");
+      drawCurveRange(ctx, W, H, map, x => 0.8 * x - 200, 250, null, col.range, 3, null, false, true);
+      drawCurveRange(ctx, W, H, map, x => 0.8 * x - 160, 200, null, col.inv, 3, null, false, true);
+      const px = map.w2x(st.priceX);
+      ctx.save();
+      ctx.strokeStyle = col.sym;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(px, 8); ctx.lineTo(px, H - 8); ctx.stroke();
+      ctx.restore();
+      const yGf = 0.8 * st.priceX - 200;
+      const yFg = 0.8 * st.priceX - 160;
+      drawSmartDotLabels(ctx, W, H, map, [
+        { wx: st.priceX, wy: yGf, color: col.range, label: `${Math.round(yGf)} TL`, prefAng: 0.7 },
+        { wx: st.priceX, wy: yFg, color: col.inv, label: `${Math.round(yFg)} TL`, prefAng: -2.4 }
+      ], col.surface);
+    }
+  }
+
+  // ── Sağ Görev Kartı ────────────────────────────────────────────
+  function renderTask(focusTitle) {
+    const m = MISSIONS[st.idx];
+    const gi = groupOf(st.idx);
+    const groupArr = GROUPS[gi];
+    const stepPos = groupArr.indexOf(st.idx) + 1;
+    const solved = !!st.solved[m.id];
+
+    const dotsHtml = groupArr.map(mi =>
+      `<button type="button" class="part-dot${mi === st.idx ? " current" : ""}${st.solved[MISSIONS[mi].id] ? " done" : ""}" data-jump="${mi}" title="${MISSIONS[mi].title}" aria-label="${MISSIONS[mi].title}"></button>`
     ).join("");
-    box.querySelectorAll("button").forEach(btn => {
-      btn.onclick = () => { clkSfx(); onPick(btn.dataset.id); };
+
+    const makeLeadHtml = isMob => `
+      <div class="task-top-row">
+        <span class="step-kicker">${GROUP_NAMES[gi]} · Görev ${stepPos} / ${groupArr.length}</span>
+        <div class="part-dots" role="group" aria-label="Bölüm görevleri">${dotsHtml}</div>
+      </div>
+      <h2 class="task-title" ${isMob ? 'id="mobileTaskTitle"' : 'id="taskTitle"'} tabindex="-1">${m.title}</h2>
+      <p class="task-prompt">${m.prompt}</p>
+    `;
+
+    let bodyHtml = "";
+    if (m.fields) {
+      const fVals = st.selFields[m.id] || {};
+      bodyHtml = `<div class="field-stack">` + m.fields.map(f => {
+        const cur = Number.isInteger(fVals[f.id]) ? fVals[f.id] : -1;
+        const cls = solved ? "ok" : "";
+        return `
+          <div class="field-card ${cls}" id="fc_${f.id}">
+            <label for="sel_${f.id}">${f.label}</label>
+            <select class="field-select" id="sel_${f.id}" data-fid="${f.id}">
+              <option value="-1">Seçiminizi yapınız</option>
+              ${f.opts.map((opt, oi) => `<option value="${oi}"${cur === oi ? " selected" : ""}>${opt}</option>`).join("")}
+            </select>
+          </div>
+        `;
+      }).join("") + `</div>`;
+    } else if (m.options) {
+      const cur = st.selOpt[m.id] || null;
+      bodyHtml = `<div class="q-options">` + m.options.map(o =>
+        `<button type="button" class="opt-btn${cur === o.id ? (solved ? " win" : " selected") : ""}" data-opt="${o.id}">${o.label}</button>`
+      ).join("") + `</div>`;
+    } else if (m.mode === "move") {
+      bodyHtml = `<div class="task-goal-note">Hedef: <strong>f(0) = 1</strong>, <strong>(f ∘ g)(0) = 5</strong> ve <strong>(f ∘ g)(1) = 7</strong></div>`;
+    }
+
+    const noteHtml = m.mode === "method" ? `
+      <details class="props-details">
+        <summary>Kendi cümlelerinizle özetleyiniz (isteğe bağlı)</summary>
+        <label class="m-label" for="m8Note">Bileşke fonksiyonlarda ispat ve karşı örnek farkı nedir?</label>
+        <textarea id="m8Note" class="note-area" rows="2" maxlength="400" placeholder="Kısa notunuzu buraya yazabilirsiniz...">${st.noteText}</textarea>
+      </details>
+    ` : "";
+
+    const checkLbl = m.mode === "predict" && !st.predRevealed && !solved ? "Grafikte Sına" : "Kontrol Et";
+
+    const mobileLead = document.getElementById("mobileLead");
+    mobileLead.innerHTML = makeLeadHtml(true);
+
+    const panel = document.getElementById("taskPanel");
+    panel.className = `task-panel${solved ? " ok" : (st.errFlags.has(m.id) ? " err" : "")}`;
+    panel.innerHTML = `
+      <div class="task-lead-block">${makeLeadHtml(false)}</div>
+      ${bodyHtml}
+      <div class="hint-box" id="hintBox" hidden>${m.hint}</div>
+      <div class="item-feedback" id="taskFb" hidden aria-live="polite"></div>
+      <div class="task-actions">
+        <button type="button" class="hint-btn" id="btnHint" aria-expanded="false" aria-controls="hintBox">İpucu</button>
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnResetTask">Sıfırla</button>
+          <button type="button" class="btn-primary" id="btnCheckTask">${checkLbl}</button>
+        </div>
+      </div>
+      ${noteHtml}
+    `;
+
+    // Görev içi bağlantılar
+    document.querySelectorAll("[data-jump]").forEach(btn => {
+      btn.onclick = () => goToMission(Number(btn.dataset.jump), true);
     });
-  }
 
-  function renderQ3Probe() {
-    const valEl = document.getElementById("q3XVal");
-    const slider = document.getElementById("q3XRange");
-    const banner = document.getElementById("q3ProbeStatus");
-    if (!valEl || !slider || !banner) return;
-    const p = PAIRS.p1;
-    const x = st.q3X;
-    slider.value = String(x);
-    valEl.textContent = fmtNum(x);
-    const fg = p.fg(x);
-    const gf = p.gf(x);
-
-    if (Math.abs(x - 1) < 1e-6) {
-      banner.className = "status-banner info";
-      banner.innerHTML = `<strong>x<sub>0</sub> = 1</strong> için <span class="math-nowrap"><strong>(f ∘ g)(1) = 0</strong></span> ve <span class="math-nowrap"><strong>(g ∘ f)(1) = 0</strong></span> eşittir. Karşı örnek için farklı bir <strong>x<sub>0</sub></strong> seçiniz.`;
-    } else {
-      banner.className = "status-banner ok";
-      banner.innerHTML = `✓ Karşı örnek hazır: <strong>x<sub>0</sub> = ${fmtNum(x)}</strong> için <span class="math-nowrap"><strong>(f ∘ g)(${fmtNum(x)}) = ${fmtNum(fg)}</strong></span> iken <span class="math-nowrap"><strong>(g ∘ f)(${fmtNum(x)}) = ${fmtNum(gf)}</strong></span> olur.`;
-    }
-  }
-
-  function drawQ3() {
-    const res = setupCanvas(document.getElementById("q3Canvas"), document.getElementById("q3CanvasWrap"));
-    if (!res) return;
-    const { ctx, W, H } = res;
-    const col = getThemeColors();
-    const p = PAIRS.p1;
-    const map = makeMapper(W, H, -4.5, 5.5, -5.0, 9.2, true);
-    drawCoordBase(ctx, W, H, map, col, 1, 2);
-
-    // Dikey x = q3X kesikli çizgisi
-    const px = map.w2x(st.q3X);
-    ctx.save();
-    ctx.strokeStyle = col.sym;
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([5, 5]);
-    ctx.beginPath(); ctx.moveTo(px, 8); ctx.lineTo(px, H - 8); ctx.stroke();
-    ctx.restore();
-
-    // Doğru çözüm sonrasında iki parabol sonsuz uç oklarıyla çizilir
-    if (st.solvedQs.has("q3")) {
-      drawCurveRange(ctx, W, H, map, p.fg, null, null, col.exp, 2.8, null, true, true);
-      drawCurveRange(ctx, W, H, map, p.gf, null, null, col.inv, 2.8, null, true, true);
-    }
-
-    const fg = p.fg(st.q3X);
-    const gf = p.gf(st.q3X);
-    const dots = [];
-    if (Math.abs(st.q3X - 1) < 1e-6) {
-      dots.push({ wx: 1, wy: 0, color: col.range, label: fmtPair("P = Q", 1, 0), prefAng: -Math.PI / 4 });
-    } else {
-      dots.push(
-        { wx: 1, wy: 0, color: col.range, label: fmtPair("", 1, 0), prefAng: -Math.PI / 2 },
-        { wx: st.q3X, wy: fg, color: col.exp, label: fmtPair("P", st.q3X, fg), prefAng: fg >= gf ? -Math.PI * 0.65 : Math.PI * 0.65 },
-        { wx: st.q3X, wy: gf, color: col.inv, label: fmtPair("Q", st.q3X, gf), prefAng: gf > fg ? -Math.PI * 0.35 : Math.PI * 0.35 }
-      );
-    }
-    drawSmartDotLabels(ctx, W, H, map, dots, col.surface);
-  }
-
-  document.getElementById("q3XRange").oninput = e => {
-    st.q3X = Number(e.target.value);
-    renderQ3Probe();
-    drawQ3();
-  };
-
-  function renderStage3() {
-    renderQ3Probe();
-    renderSimpleOptions("q3Options", Q3_OPTIONS, st.q3Sel, v => {
-      st.q3Sel = v;
-      st.solvedQs.delete("q3"); st.checkedErrQs.delete("q3");
-      document.getElementById("cardQ3").className = "q-card";
-      showFeedback("fbQ3", "", "");
-      renderStage3();
-      updateStageNav();
+    panel.querySelectorAll(".field-select").forEach(sel => {
+      sel.onchange = () => {
+        if (!st.selFields[m.id]) st.selFields[m.id] = {};
+        st.selFields[m.id][sel.dataset.fid] = Number(sel.value);
+        st.errFlags.delete(m.id);
+        delete st.solved[m.id];
+        panel.className = "task-panel";
+        const fc = document.getElementById(`fc_${sel.dataset.fid}`);
+        if (fc) fc.className = "field-card";
+        hideFb();
+        updateTopUI();
+      };
     });
-    renderSimpleOptions("q4Options", Q4_OPTIONS, st.q4Sel, v => {
-      st.q4Sel = v;
-      st.solvedQs.delete("q4"); st.checkedErrQs.delete("q4");
-      document.getElementById("cardQ4").className = "q-card";
-      showFeedback("fbQ4", "", "");
-      renderStage3();
-      updateStageNav();
+
+    panel.querySelectorAll(".opt-btn").forEach(btn => {
+      btn.onclick = () => {
+        clkSfx();
+        st.selOpt[m.id] = btn.dataset.opt;
+        st.errFlags.delete(m.id);
+        delete st.solved[m.id];
+        renderTask(false);
+        updateTopUI();
+      };
     });
-    renderSimpleOptions("q5Options", Q5_OPTIONS, st.q5Sel, v => {
-      st.q5Sel = v;
-      st.solvedQs.delete("q5"); st.checkedErrQs.delete("q5");
-      document.getElementById("cardQ5").className = "q-card";
-      showFeedback("fbQ5", "", "");
-      renderStage3();
-      updateStageNav();
-    });
-    if (st.stage === 2 && st.stage2Slide === 0) drawQ3();
-  }
 
-  document.getElementById("btnCheckQ3").onclick = () => {
-    if (!st.q3Sel) {
-      errSfx();
-      showFeedback("fbQ3", "warn", "Lütfen bir gerekçe seçiniz.");
-      return;
-    }
-    if (Math.abs(st.q3X - 1) < 1e-6) {
-      errSfx();
-      showFeedback("fbQ3", "warn", "Şu anda x₀ = 1 noktasındasınız ve iki değer eşit. İddiayı çürütmek için sürgüyle farklı bir x₀ değeri seçip karşı örnek oluşturunuz.");
-      return;
-    }
-    const isOk = st.q3Sel === "o1";
-    document.getElementById("cardQ3").className = `q-card ${isOk ? "ok" : "err"}`;
-    if (isOk) {
-      okSfx();
-      st.solvedQs.add("q3");
-      st.checkedErrQs.delete("q3");
-      const p = PAIRS.p1;
-      showFeedback("fbQ3", "ok", `Doğru! Oluşturduğunuz x₀ = ${fmtNum(st.q3X)} karşı örneğinde (f ∘ g)(${fmtNum(st.q3X)}) = ${fmtNum(p.fg(st.q3X))} ve (g ∘ f)(${fmtNum(st.q3X)}) = ${fmtNum(p.gf(st.q3X))} değerleri farklıdır. Grafikte de iki farklı parabol görünmektedir.`);
-    } else {
-      errSfx();
-      st.solvedQs.delete("q3");
-      st.checkedErrQs.add("q3");
-      showFeedback("fbQ3", "err", Q3_ERR_MAP[st.q3Sel] || "Tekrar deneyiniz.");
-    }
-    drawQ3();
-    updateStageNav();
-  };
+    const noteEl = document.getElementById("m8Note");
+    if (noteEl) noteEl.oninput = e => { st.noteText = e.target.value; };
 
-  document.getElementById("btnResetQ3").onclick = () => {
-    clkSfx();
-    st.q3Sel = null;
-    st.q3X = 1;
-    st.solvedQs.delete("q3");
-    st.checkedErrQs.delete("q3");
-    document.getElementById("cardQ3").className = "q-card";
-    showFeedback("fbQ3", "", "");
-    renderStage3();
-    updateStageNav();
-  };
-
-  [
-    {
-      key: "q4",
-      card: "cardQ4",
-      fb: "fbQ4",
-      selProp: "q4Sel",
-      checkBtn: "btnCheckQ4",
-      resetBtn: "btnResetQ4",
-      correct: "o1",
-      okTxt: "Doğru! f(g(k)) = 4(k + 3) − 1 = 4k + 11 = −5 eşitliğinden 4k = −16 ve k = −4 bulunur.",
-      errMap: Q4_ERR_MAP
-    },
-    {
-      key: "q5",
-      card: "cardQ5",
-      fb: "fbQ5",
-      selProp: "q5Sel",
-      checkBtn: "btnCheckQ5",
-      resetBtn: "btnResetQ5",
-      correct: "o1",
-      okTxt: "Doğru! İlk hata 1. adımdadır: (f ∘ g)(3) = f(g(3)) olmalıdır. g(3) = 3² + 1 = 10 ve f(10) = 2 · 10 − 5 = 15 bulunur.",
-      errMap: Q5_ERR_MAP
-    }
-  ].forEach(item => {
-    document.getElementById(item.checkBtn).onclick = () => {
-      const val = st[item.selProp];
-      if (!val) {
-        errSfx();
-        showFeedback(item.fb, "warn", "Lütfen bir seçenek işaretleyiniz.");
-        return;
-      }
-      const isOk = val === item.correct;
-      document.getElementById(item.card).className = `q-card ${isOk ? "ok" : "err"}`;
-      showFeedback(item.fb, isOk ? "ok" : "err", isOk ? item.okTxt : (item.errMap[val] || "Tekrar deneyiniz."));
-      if (isOk) {
-        okSfx();
-        st.solvedQs.add(item.key);
-        st.checkedErrQs.delete(item.key);
-      } else {
-        errSfx();
-        st.solvedQs.delete(item.key);
-        st.checkedErrQs.add(item.key);
-      }
-      updateStageNav();
-    };
-
-    document.getElementById(item.resetBtn).onclick = () => {
+    document.getElementById("btnHint").onclick = () => {
       clkSfx();
-      st[item.selProp] = null;
-      st.solvedQs.delete(item.key);
-      st.checkedErrQs.delete(item.key);
-      document.getElementById(item.card).className = "q-card";
-      showFeedback(item.fb, "", "");
-      renderStage3();
-      updateStageNav();
-    };
-  });
-
-  // ── İpucu Butonları ────────────────────────────────────────────
-  document.querySelectorAll(".hint-btn").forEach(btn => {
-    btn.onclick = () => {
-      clkSfx();
-      const box = document.getElementById(btn.dataset.hint);
-      if (!box) return;
+      const box = document.getElementById("hintBox");
       const open = box.hidden;
       box.hidden = !open;
-      btn.setAttribute("aria-expanded", String(open));
-      btn.textContent = open ? "İpucunu Gizle" : "İpucu Göster";
+      const hb = document.getElementById("btnHint");
+      hb.setAttribute("aria-expanded", String(open));
+      hb.textContent = open ? "İpucunu Gizle" : "İpucu";
+    };
+
+    document.getElementById("btnResetTask").onclick = () => resetCurrentTask();
+    document.getElementById("btnCheckTask").onclick = () => checkCurrentTask();
+
+    if (solved) showFb("ok", m.okMsg);
+    if (focusTitle) {
+      const isMob = window.matchMedia && window.matchMedia("(max-width: 900px)").matches;
+      const t = document.getElementById(isMob ? "mobileTaskTitle" : "taskTitle");
+      if (t && t.focus) t.focus({ preventScroll: true });
+    }
+  }
+
+  function showFb(cls, html) {
+    const el = document.getElementById("taskFb");
+    if (!el) return;
+    el.hidden = false;
+    el.className = `item-feedback ${cls}`;
+    el.innerHTML = html;
+  }
+
+  function hideFb() {
+    const el = document.getElementById("taskFb");
+    if (el) { el.hidden = true; el.innerHTML = ""; }
+  }
+
+  function resetCurrentTask() {
+    clkSfx();
+    const m = MISSIONS[st.idx];
+    delete st.solved[m.id];
+    st.errFlags.delete(m.id);
+    delete st.selOpt[m.id];
+    delete st.selFields[m.id];
+    if (m.mode === "domain") st.domTestX = 9;
+    if (m.mode === "move") { st.moveM = 0; st.moveN = 0; }
+    if (m.mode === "predict") st.predRevealed = false;
+    if (m.mode === "trial") { st.trialA = 1; st.trialB = 1; st.trialSaved = []; }
+    if (m.mode === "counter") st.counterX = 1;
+    if (m.mode === "proof") st.proofX2 = 2;
+    if (m.mode === "context") { st.priceX = 1000; st.seenPrices = new Set([1000]); }
+    renderMission(false);
+  }
+
+  function checkCurrentTask() {
+    const m = MISSIONS[st.idx];
+    const panel = document.getElementById("taskPanel");
+
+    const fail = (cls, msg) => {
+      errSfx();
+      delete st.solved[m.id];
+      st.errFlags.add(m.id);
+      panel.className = `task-panel ${cls === "err" ? "err" : ""}`;
+      showFb(cls, msg);
+      updateTopUI();
+    };
+
+    const succeed = () => {
+      okSfx();
+      st.solved[m.id] = true;
+      st.errFlags.delete(m.id);
+      renderWork();
+      renderTask(false);
+      updateTopUI();
+    };
+
+    if (m.mode === "move") {
+      if (st.moveN !== 1) return fail("err", `Şu anda f(0) = ${fmtNum(st.moveN)}. f(0) = 1 olması için n sürgüsünü ayarlayınız.`);
+      if (st.moveM !== 2) return fail("err", `f(0) = 1 doğru; ancak şu anda (f ∘ g)(0) = ${fmtNum(2 * st.moveM + st.moveN)} oluyor. Grafiği A(0, 5) noktasından geçirmek için m sürgüsünü değiştiriniz.`);
+      return succeed();
+    }
+
+    if (m.mode === "predict") {
+      const sel = st.selOpt[m.id];
+      if (!sel) return fail("warn", "Lütfen önce bir tahmin seçiniz.");
+      st.predRevealed = true;
+      renderWork();
+      if (sel !== m.ans) {
+        const btn = document.getElementById("btnCheckTask");
+        if (btn) btn.textContent = "Kontrol Et";
+        return fail("err", m.errMap[sel] || "Grafikteki üç eğriyi karşılaştırıp yeniden deneyiniz.");
+      }
+      return succeed();
+    }
+
+    if (m.mode === "trial" && st.trialSaved.length < 2) {
+      return fail("warn", "Kuralı genellemeden önce sürgülerle en az iki farklı yön bileşimi oluşturup “Örneği Kaydet” butonuna tıklayınız.");
+    }
+
+    if (m.mode === "counter") {
+      const sel = st.selOpt[m.id];
+      if (!sel) return fail("warn", "Lütfen bir gerekçe seçiniz.");
+      if (st.counterX === 1) return fail("warn", "Şu anda x₀ = 1 noktasındasınız ve iki çıktı eşit. İddiayı çürütmek için sürgüyle farklı bir x₀ seçiniz.");
+      if (sel !== m.ans) return fail("err", m.errMap[sel] || "Tekrar deneyiniz.");
+      return succeed();
+    }
+
+    if (m.mode === "context") {
+      const sel = st.selOpt[m.id];
+      if (st.seenPrices.size < 2) return fail("warn", "Karar vermeden önce sürgüyle en az iki farklı etiket fiyatı deneyiniz.");
+      if (!sel) return fail("warn", "Lütfen bir seçenek işaretleyiniz.");
+      if (sel !== m.ans) return fail("err", m.errMap[sel] || "Tekrar deneyiniz.");
+      return succeed();
+    }
+
+    if (m.fields) {
+      const vals = st.selFields[m.id] || {};
+      for (const f of m.fields) {
+        const v = Number.isInteger(vals[f.id]) ? vals[f.id] : -1;
+        const fc = document.getElementById(`fc_${f.id}`);
+        if (v < 0) {
+          if (fc) fc.className = "field-card err";
+          return fail("warn", `Lütfen “${f.label}” alanında bir seçim yapınız.`);
+        }
+        if (v !== f.ans) {
+          if (fc) fc.className = "field-card err";
+          return fail("err", f.err);
+        }
+        if (fc) fc.className = "field-card ok";
+      }
+      return succeed();
+    }
+
+    if (m.options) {
+      const sel = st.selOpt[m.id];
+      if (!sel) return fail("warn", "Lütfen bir seçenek işaretleyiniz.");
+      if (sel !== m.ans) return fail("err", (m.errMap && m.errMap[sel]) || "Tekrar deneyiniz.");
+      return succeed();
+    }
+  }
+
+  function renderMission(focusTitle) {
+    updateTopUI();
+    renderWork();
+    renderTask(focusTitle);
+  }
+
+  function goToMission(nextIdx, focusTitle) {
+    if (nextIdx < 0 || nextIdx >= MISSIONS.length) return;
+    clkSfx();
+    st.idx = nextIdx;
+    renderMission(focusTitle);
+  }
+
+  // ── Üst & Alt Gezinme Bağlantıları ─────────────────────────────
+  document.querySelectorAll(".stage-tab").forEach(btn => {
+    btn.onclick = () => {
+      const gi = Number(btn.dataset.group);
+      const firstUnsolved = GROUPS[gi].find(mi => !st.solved[MISSIONS[mi].id]);
+      goToMission(firstUnsolved !== undefined ? firstUnsolved : GROUPS[gi][0], true);
     };
   });
 
-  // ── Gezinme, Tema, Ses ve Modal Odak Tuzağı ────────────────────
-  document.querySelectorAll(".stage-tab").forEach(b => {
-    b.onclick = () => goToStage(Number(b.dataset.stage));
-  });
-  document.querySelectorAll("[data-goto]").forEach(b => {
-    b.onclick = () => goToStage(Number(b.dataset.goto));
-  });
-  document.querySelectorAll(".q-slide-pill[data-stage-slide]").forEach(b => {
-    b.onclick = () => {
-      const [s, i] = b.dataset.stageSlide.split(":").map(Number);
-      goToSlide(s, i);
-    };
-  });
-  document.getElementById("btnStage1Prev").onclick = () => {
-    if (st.stage1Slide > 0) goToSlide(1, st.stage1Slide - 1);
-    else goToStage(0);
-  };
-  document.getElementById("btnStage1Next").onclick = () => {
-    if (st.stage1Slide < STAGE_SLIDES[1].length - 1) goToSlide(1, st.stage1Slide + 1);
-    else goToStage(2);
-  };
-  document.getElementById("btnStage2Prev").onclick = () => {
-    if (st.stage2Slide > 0) goToSlide(2, st.stage2Slide - 1);
-    else goToStage(1);
-  };
-  document.getElementById("btnStage2Next").onclick = () => {
-    if (st.stage2Slide < STAGE_SLIDES[2].length - 1) goToSlide(2, st.stage2Slide + 1);
-  };
+  document.getElementById("btnPrevMission").onclick = () => goToMission(st.idx - 1, true);
+  document.getElementById("btnNextMission").onclick = () => goToMission(st.idx + 1, true);
 
+  // ── Tema, Ses ve Modal Odak Tuzağı ─────────────────────────────
   const darkMql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   const themeBtns = [document.getElementById("btnTheme"), document.getElementById("btnModalTheme")].filter(Boolean);
   let userThemeOverride = false;
@@ -1369,7 +1485,7 @@
       btn.setAttribute("aria-label", isDark ? "Gündüz moduna geç" : "Gece moduna geç");
       btn.setAttribute("aria-pressed", String(isDark));
     });
-    if (redraw) redrawActiveCanvases();
+    if (redraw) drawActiveCanvas();
   }
   if (darkMql) {
     const onChange = e => { if (!userThemeOverride) applyTheme(e.matches ? "dark" : "light", true); };
@@ -1421,15 +1537,15 @@
     clkSfx();
     st.started = true;
     closeModal(introModal, document.querySelector(".stage-tab"));
-    requestAnimationFrame(drawDiscover);
+    requestAnimationFrame(drawActiveCanvas);
   };
 
   document.getElementById("btnDone").onclick = () => {
     okSfx();
-    const solved = st.solvedQs.size;
-    document.getElementById("doneText").textContent = solved === 5
-      ? "5 sorunun tamamını doğru tamamladınız. Tebrikler!"
-      : `5 sorudan ${solved} tanesi doğru tamamlandı. Dilerseniz pencereyi kapatıp kalan soruları da inceleyebilirsiniz.`;
+    const solved = Object.keys(st.solved).length;
+    document.getElementById("doneText").textContent = solved === MISSIONS.length
+      ? `${MISSIONS.length} görevin tamamını başarıyla tamamladınız. Tebrikler!`
+      : `${MISSIONS.length} görevden ${solved} tanesi tamamlandı. Dilerseniz pencereyi kapatıp kalan görevleri de inceleyebilirsiniz.`;
     openModal(doneModal, document.getElementById("doneTitle"), document.getElementById("btnDone"));
     sinyalYolla();
   };
@@ -1456,18 +1572,12 @@
   });
 
   if (typeof ResizeObserver !== "undefined") {
-    const ro = new ResizeObserver(redrawActiveCanvases);
-    ["discoverCanvasWrap", "q2CanvasWrap", "q3CanvasWrap"].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) ro.observe(el);
-    });
+    const ro = new ResizeObserver(() => drawActiveCanvas());
+    ro.observe(document.getElementById("workPanel"));
   }
-  window.addEventListener("resize", redrawActiveCanvases);
+  window.addEventListener("resize", () => drawActiveCanvas());
 
   applyTheme(darkMql && darkMql.matches ? "dark" : "light", false);
-  renderDiscover();
-  renderQ1();
-  renderQ2();
-  renderStage3();
+  renderMission(false);
   openModal(introModal, document.getElementById("introTitle"), null);
 })();
