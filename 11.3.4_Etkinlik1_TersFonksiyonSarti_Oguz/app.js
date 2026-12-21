@@ -233,12 +233,14 @@
       ctx.fill();
     };
     head(W - 8, oy, 0);
+    head(8, oy, Math.PI);
     head(ox, 8, -Math.PI / 2);
+    head(ox, H - 8, Math.PI / 2);
 
     ctx.fillStyle = col.axis;
     ctx.font = "800 13.5px 'Segoe UI', system-ui, sans-serif";
-    ctx.fillText("x", W - 20, oy - 8);
-    ctx.fillText("y", ox + 8, 20);
+    ctx.fillText("x", W - 22, oy - 10);
+    ctx.fillText("y", ox + 10, 20);
 
     ctx.fillStyle = col.muted;
     ctx.font = "700 11.5px 'Segoe UI', system-ui, sans-serif";
@@ -246,16 +248,108 @@
     for (let x = Math.ceil(xMin); x <= Math.floor(xMax); x++) {
       if (x === 0) continue;
       const sx = map.w2x(x);
-      if (sx > 18 && sx < W - 20) ctx.fillText(String(x).replace("-", "−"), sx, oy + 15);
+      if (sx > 22 && sx < W - 22) ctx.fillText(String(x).replace("-", "−"), sx, oy + 15);
     }
     ctx.textAlign = "right";
     for (let y = Math.ceil(yMin); y <= Math.floor(yMax); y++) {
       if (y === 0) continue;
       const sy = map.w2y(y);
-      if (sy > 18 && sy < H - 12) ctx.fillText(String(y).replace("-", "−"), ox - 7, sy + 4);
+      if (sy > 22 && sy < H - 20) ctx.fillText(String(y).replace("-", "−"), ox - 7, sy + 4);
     }
     ctx.fillText("O", ox - 6, oy + 15);
     ctx.textAlign = "left";
+  }
+
+  function drawChevronArrow(ctx, x, y, ang, color, size, lw) {
+    const spread = 0.48;
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(x - size * Math.cos(ang - spread), y - size * Math.sin(ang - spread));
+    ctx.lineTo(x, y);
+    ctx.lineTo(x - size * Math.cos(ang + spread), y - size * Math.sin(ang + spread));
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function clipSegToBox(x0, y0, x1, y1, minX, minY, maxX, maxY) {
+    const dx = x1 - x0, dy = y1 - y0;
+    let t0 = 0, t1 = 1;
+    const p = [-dx, dx, -dy, dy];
+    const q = [x0 - minX, maxX - x0, y0 - minY, maxY - y0];
+    for (let i = 0; i < 4; i++) {
+      if (p[i] === 0) {
+        if (q[i] < 0) return null;
+      } else {
+        const t = q[i] / p[i];
+        if (p[i] < 0) {
+          if (t > t1) return null;
+          if (t > t0) t0 = t;
+        } else {
+          if (t < t0) return null;
+          if (t < t1) t1 = t;
+        }
+      }
+    }
+    return { x0: x0 + t0 * dx, y0: y0 + t0 * dy, x1: x0 + t1 * dx, y1: y0 + t1 * dy };
+  }
+
+  function drawClippedPolylineWithArrows(ctx, pts, W, H, color, lw, dash, arrowStart, arrowEnd) {
+    const minX = 7, minY = 7, maxX = W - 7, maxY = H - 7;
+    const chains = [];
+    let cur = null;
+    for (let i = 0; i < pts.length - 1; i++) {
+      const a = pts[i], b = pts[i + 1];
+      if (!a || !b) { cur = null; continue; }
+      const seg = clipSegToBox(a.x, a.y, b.x, b.y, minX, minY, maxX, maxY);
+      if (!seg) { cur = null; continue; }
+      if (!cur || Math.hypot(cur[cur.length - 1].x - seg.x0, cur[cur.length - 1].y - seg.y0) > 1.5) {
+        cur = [{ x: seg.x0, y: seg.y0 }, { x: seg.x1, y: seg.y1 }];
+        chains.push(cur);
+      } else {
+        cur.push({ x: seg.x1, y: seg.y1 });
+      }
+    }
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    if (dash) ctx.setLineDash(dash);
+    for (const ch of chains) {
+      if (ch.length < 2) continue;
+      ctx.beginPath();
+      ctx.moveTo(ch[0].x, ch[0].y);
+      for (let i = 1; i < ch.length; i++) ctx.lineTo(ch[i].x, ch[i].y);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    const arrowSize = 8.5;
+    const arrowLw = Math.max(2, lw * 0.85);
+    for (const ch of chains) {
+      let totalLen = 0;
+      for (let i = 1; i < ch.length; i++) totalLen += Math.hypot(ch[i].x - ch[i - 1].x, ch[i].y - ch[i - 1].y);
+      if (totalLen < 18) continue;
+      if (arrowStart) {
+        let ref = ch[ch.length - 1];
+        for (let i = 1; i < ch.length; i++) {
+          if (Math.hypot(ch[i].x - ch[0].x, ch[i].y - ch[0].y) >= 8) { ref = ch[i]; break; }
+        }
+        drawChevronArrow(ctx, ch[0].x, ch[0].y, Math.atan2(ch[0].y - ref.y, ch[0].x - ref.x), color, arrowSize, arrowLw);
+      }
+      if (arrowEnd) {
+        const last = ch[ch.length - 1];
+        let ref = ch[0];
+        for (let i = ch.length - 2; i >= 0; i--) {
+          if (Math.hypot(last.x - ch[i].x, last.y - ch[i].y) >= 8) { ref = ch[i]; break; }
+        }
+        drawChevronArrow(ctx, last.x, last.y, Math.atan2(last.y - ref.y, last.x - ref.x), color, arrowSize, arrowLw);
+      }
+    }
   }
 
   function makeMapper(W, H, xMinW, xMaxW, yMinW, yMaxW) {
@@ -274,44 +368,27 @@
   }
 
   function drawCurveYofX(ctx, W, H, map, fn, color, lw) {
-    const xMin = map.x2w(0), xMax = map.x2w(W);
-    const yMin = map.y2w(H) - 2, yMax = map.y2w(0) + 2;
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = lw;
-    ctx.beginPath();
-    let started = false;
-    for (let i = 0; i <= 260; i++) {
-      const x = xMin + (i / 260) * (xMax - xMin);
+    const xMin = map.x2w(0) - 0.5, xMax = map.x2w(W) + 0.5;
+    const pts = [];
+    for (let i = 0; i <= 400; i++) {
+      const x = xMin + (i / 400) * (xMax - xMin);
       const y = fn(x);
-      if (!Number.isFinite(y) || y < yMin || y > yMax) { started = false; continue; }
-      const px = map.w2x(x), py = map.w2y(y);
-      if (!started) { ctx.moveTo(px, py); started = true; }
-      else ctx.lineTo(px, py);
+      if (!Number.isFinite(y) || Math.abs(y) >= 1e6) { pts.push(null); continue; }
+      pts.push({ x: map.w2x(x), y: map.w2y(y) });
     }
-    ctx.stroke();
-    ctx.restore();
+    drawClippedPolylineWithArrows(ctx, pts, W, H, color, lw, null, true, true);
   }
 
   function drawCurveXofY(ctx, W, H, map, fnYtoX, color, lw, dash) {
-    const xMin = map.x2w(0) - 2, xMax = map.x2w(W) + 2;
-    const yMin = map.y2w(H), yMax = map.y2w(0);
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = lw;
-    if (dash) ctx.setLineDash(dash);
-    ctx.beginPath();
-    let started = false;
-    for (let i = 0; i <= 260; i++) {
-      const y = yMin + (i / 260) * (yMax - yMin);
+    const yMin = map.y2w(H) - 0.5, yMax = map.y2w(0) + 0.5;
+    const pts = [];
+    for (let i = 0; i <= 400; i++) {
+      const y = yMin + (i / 400) * (yMax - yMin);
       const x = fnYtoX(y);
-      if (!Number.isFinite(x) || x < xMin || x > xMax) { started = false; continue; }
-      const px = map.w2x(x), py = map.w2y(y);
-      if (!started) { ctx.moveTo(px, py); started = true; }
-      else ctx.lineTo(px, py);
+      if (!Number.isFinite(x) || Math.abs(x) >= 1e6) { pts.push(null); continue; }
+      pts.push({ x: map.w2x(x), y: map.w2y(y) });
     }
-    ctx.stroke();
-    ctx.restore();
+    drawClippedPolylineWithArrows(ctx, pts, W, H, color, lw, dash, true, true);
   }
 
   function drawDotLabel(ctx, W, H, map, wx, wy, color, label, dx, dy, surfaceCol) {
@@ -476,7 +553,7 @@
       banner.className = "status-banner err";
       const lowTxt = cod.low === -Infinity ? "−∞" : String(cod.low).replace("-", "−");
       const fnLowTxt = String(fn.low).replace("-", "−");
-      banner.innerHTML = `✕ <strong>Örten değildir; tersi fonksiyon değildir.</strong> Görüntü kümesi <strong>${fn.rangeText}</strong> iken değer kümesindeki <strong>(${lowTxt}, ${fnLowTxt}]</strong> bölgesi açıkta kalır.`;
+      banner.innerHTML = `✕ <strong>Örten değildir; tersi fonksiyon değildir.</strong> Görüntü kümesi <strong>${fn.rangeText}</strong> iken değer kümesindeki <strong>(${lowTxt}, ${fnLowTxt}]</strong> aralığındaki elemanlar eşleşmeden kalır.`;
     } else {
       banner.className = "status-banner warn";
       banner.innerHTML = `! <strong>Geçerli değer kümesi değildir.</strong> Bu aralık fonksiyonun <strong>${fn.rangeText}</strong> görüntü kümesindeki tüm değerleri kapsamaz.`;
@@ -506,15 +583,11 @@
     }
 
     // y = x doğrusu
-    ctx.save();
-    ctx.strokeStyle = col.sym;
-    ctx.lineWidth = 2;
-    ctx.setLineDash([7, 5]);
-    ctx.beginPath();
-    ctx.moveTo(map.w2x(-5), map.w2y(-5));
-    ctx.lineTo(map.w2x(8), map.w2y(8));
-    ctx.stroke();
-    ctx.restore();
+    drawClippedPolylineWithArrows(
+      ctx,
+      [{ x: map.w2x(-100), y: map.w2y(-100) }, { x: map.w2x(100), y: map.w2y(100) }],
+      W, H, col.sym, 2, [7, 5], true, true
+    );
 
     // Fonksiyon (mavi) ve ters ilişki (turuncu)
     drawCurveYofX(ctx, W, H, map, fn.evalFn, col.exp, 3);
@@ -559,15 +632,11 @@
     drawCoordBase(ctx, W, H, map, col);
 
     // y = x doğrusu
-    ctx.save();
-    ctx.strokeStyle = col.sym;
-    ctx.lineWidth = 2;
-    ctx.setLineDash([7, 5]);
-    ctx.beginPath();
-    ctx.moveTo(map.w2x(-4), map.w2y(-4));
-    ctx.lineTo(map.w2x(7), map.w2y(7));
-    ctx.stroke();
-    ctx.restore();
+    drawClippedPolylineWithArrows(
+      ctx,
+      [{ x: map.w2x(-100), y: map.w2y(-100) }, { x: map.w2x(100), y: map.w2y(100) }],
+      W, H, col.sym, 2, [7, 5], true, true
+    );
 
     // g(x) = 2^x
     drawCurveYofX(ctx, W, H, map, x => Math.pow(2, x), col.exp, 3);
@@ -806,7 +875,7 @@
       st.solvedQs.delete("q2");
       st.checkedErrQs.add("q2");
       document.getElementById("cardQ2").className = "q-card err";
-      const extra = st.q2Sel === "ge1" ? "k(x) = 1 eşitliğini sağlayan bir x gerçek sayısı olmadığından 1 dâhil edilemez." : "Grafikte kırmızı bölgedeki değerler boşta kaldığından fonksiyon örten olmaz.";
+      const extra = st.q2Sel === "ge1" ? "k(x) = 1 eşitliğini sağlayan bir x gerçek sayısı olmadığından 1 dâhil edilemez." : "Grafikte kırmızı bölgedeki değerler eşleşmeden kaldığından fonksiyon örten olmaz.";
       showFeedback("fbQ2", "err", `✕ ${extra} Doğru seçenek (1, ∞) aralığıdır.`);
     }
     updateStageNav();

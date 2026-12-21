@@ -262,6 +262,32 @@
     return { ctx, W, H };
   }
 
+  function drawAxisHead(ctx, x, y, ang, color) {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - 7 * Math.cos(ang - 0.42), y - 7 * Math.sin(ang - 0.42));
+    ctx.lineTo(x - 7 * Math.cos(ang + 0.42), y - 7 * Math.sin(ang + 0.42));
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawChevronArrow(ctx, x, y, ang, color, size, lw) {
+    const spread = 0.48;
+    ctx.save();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    ctx.moveTo(x - size * Math.cos(ang - spread), y - size * Math.sin(ang - spread));
+    ctx.lineTo(x, y);
+    ctx.lineTo(x - size * Math.cos(ang + spread), y - size * Math.sin(ang + spread));
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawPhBar(ctx, x, y, w, h, col) {
     const grad = ctx.createLinearGradient(x, y, x + w, y);
     grad.addColorStop(0, col.acid);
@@ -509,6 +535,8 @@
     ctx.beginPath();
     ctx.moveTo(gx0, gy0); ctx.lineTo(gx0, gy1); ctx.lineTo(gx1, gy1);
     ctx.stroke();
+    drawAxisHead(ctx, gx0, gy0, -Math.PI / 2, col.axis);
+    drawAxisHead(ctx, gx1, gy1, 0, col.axis);
 
     // Y etiketleri
     ctx.fillStyle = col.muted;
@@ -897,6 +925,8 @@
     ctx.beginPath();
     ctx.moveTo(gx0, gy0); ctx.lineTo(gx0, gy1); ctx.lineTo(gx1, gy1);
     ctx.stroke();
+    drawAxisHead(ctx, gx0, gy0, -Math.PI / 2, col.axis);
+    drawAxisHead(ctx, gx1, gy1, 0, col.axis);
 
     ctx.fillStyle = col.muted;
     ctx.font = "700 11px 'Segoe UI', system-ui, sans-serif";
@@ -926,13 +956,18 @@
     ctx.strokeStyle = col.exp;
     ctx.lineWidth = 3;
     ctx.beginPath();
+    let prevX = mapX(0), prevY = mapY(1000), endX = prevX, endY = prevY;
     for (let i = 0; i <= 120; i++) {
       const t = (i / 120) * 5;
       const m = 1000 * Math.pow(0.6, t);
-      if (i === 0) ctx.moveTo(mapX(t), mapY(m));
-      else ctx.lineTo(mapX(t), mapY(m));
+      const px = mapX(t), py = mapY(m);
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+      if (i === 116) { prevX = px; prevY = py; }
+      if (i === 120) { endX = px; endY = py; }
     }
     ctx.stroke();
+    drawChevronArrow(ctx, endX, endY, Math.atan2(endY - prevY, endX - prevX), col.exp, 8.5, 2.5);
 
     // (0, 1000) başlangıç noktası
     ctx.fillStyle = col.exp;
