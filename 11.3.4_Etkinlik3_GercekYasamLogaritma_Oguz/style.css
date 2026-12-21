@@ -271,10 +271,10 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 .activity-shell {
   width: min(1140px, 100%);
   margin: 0 auto;
-  padding: 16px 14px 30px;
+  padding: 10px 14px 22px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
   flex: 1 1 auto;
 }
 
@@ -285,8 +285,8 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 }
 
 .stage-tab {
-  min-height: 52px;
-  padding: 9px 12px;
+  min-height: 44px;
+  padding: 7px 11px;
   border-radius: 12px;
   border: 1.5px solid var(--ms-border);
   background: var(--ms-surface);
@@ -338,10 +338,10 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
   border: 1px solid var(--ms-border);
   border-radius: 16px;
   box-shadow: 0 6px 22px var(--ms-shadow);
-  padding: 22px 20px 20px;
+  padding: 16px 18px 16px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
   position: relative;
   overflow: hidden;
 }
@@ -357,9 +357,17 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 .stage-head {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding-bottom: 12px;
+  gap: 4px;
+  padding-bottom: 10px;
   border-bottom: 1px solid var(--ms-divider);
+}
+
+.stage-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
 
 .stage-title {
@@ -613,28 +621,26 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 .status-banner.ok { background: var(--ms-success-bg); color: var(--ms-success-text); }
 .status-banner.info { background: var(--ms-info-bg); color: var(--ms-info-text); }
 
-/* ── Slayt Çubuğu ─────────────────────────────────────────────── */
+/* ── Slayt Çubuğu (Başlık Satırı İçi Kompakt) ─────────────────── */
 .q-slide-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
-  padding: 8px 12px;
-  border-radius: 11px;
-  background: var(--ms-slidebar-grad);
-  border: 1px solid var(--ms-divider);
+  padding: 0;
+  background: none;
+  border: none;
 }
 
 .q-slide-pills {
   display: flex;
-  gap: 7px;
+  gap: 6px;
   flex-wrap: wrap;
 }
 
 .q-slide-pill {
-  min-height: 38px;
-  padding: 6px 14px;
+  min-height: 34px;
+  padding: 4px 13px;
   border-radius: 999px;
   border: 1.5px solid var(--ms-border);
   background: var(--ms-surface);
@@ -666,10 +672,10 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 }
 
 .q-slide-counter {
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 800;
   color: var(--ms-info-text);
-  padding: 4px 10px;
+  padding: 3px 9px;
   border-radius: 999px;
   background: var(--ms-info-bg);
   border: 1px solid var(--ms-divider);
@@ -689,10 +695,10 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
   background: var(--ms-qcard-grad);
   border: 1.5px solid var(--ms-divider);
   border-radius: 14px;
-  padding: 16px;
+  padding: 14px 15px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   box-shadow: 0 3px 12px var(--ms-shadow);
 }
 
@@ -701,10 +707,17 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 
 .q-head {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.q-head .q-context {
+  flex: 1 1 260px;
+}
+
+.q-head .hint-btn {
+  flex-shrink: 0;
 }
 
 .q-badge {
@@ -1093,8 +1106,10 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
   .modal-head { padding: 13px 16px; }
   .modal-body { padding: 14px 16px 16px; }
   .info-card { padding: 10px 11px; }
-  .q-slide-bar { padding: 7px 9px; }
-  .q-slide-pill { min-height: 36px; padding: 5px 11px; }
+  .q-slide-bar { width: 100%; justify-content: space-between; }
+  .q-slide-pill { min-height: 34px; padding: 4px 11px; }
+  .q-head { flex-direction: column; gap: 8px; }
+  .q-head .hint-btn { align-self: flex-end; }
   .q-card { padding: 12px; }
   .canvas-wrap { height: 320px; }
   .canvas-wrap.mini { height: 220px; }
