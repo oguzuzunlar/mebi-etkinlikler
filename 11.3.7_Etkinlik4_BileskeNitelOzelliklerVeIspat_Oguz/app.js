@@ -34,7 +34,7 @@
 
     "quad2:half":    { expr: "(g ∘ f)(x) = −0,5x² + 1,5", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Maksimumu var (1,5)", note: "f çift olduğu için g ∘ f çift olur; g artan olduğundan maksimum korunur." },
     "quad2:neghalf": { expr: "(g ∘ f)(x) = 0,5x² − 1,5", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (−1,5)", note: "g azalan olduğu için f fonksiyonunun maksimumu minimuma dönüşür." },
-    "quad2:halfsq":  { expr: "(g ∘ f)(x) = 0,5(−x² + 3)²", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (0)", note: "f çift olduğu için g ∘ f de çift olur; x = ±√3 noktalarında 0 değerini alır." },
+    "quad2:halfsq":  { expr: "(g ∘ f)(x) = 0,5(−x² + 3)²", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (0)", note: `f çift olduğu için g ∘ f de çift olur; <span class="math-nowrap">x = ±<math><msqrt><mn>3</mn></msqrt></math></span> noktalarında 0 değerini alır.` },
     "quad2:plus1":   { expr: "(g ∘ f)(x) = −x² + 4", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Maksimumu var (4)", note: "g ne tek ne çift olsa da f çift olduğu için g ∘ f çift olur." }
   };
 
@@ -351,7 +351,7 @@
     document.getElementById("legF").textContent = `f(x) = ${fObj.name}`;
     document.getElementById("legG").textContent = `g(x) = ${gObj.name}`;
     document.getElementById("compFormulaBox").textContent = meta.expr;
-    document.getElementById("compSummaryNote").textContent = meta.note;
+    document.getElementById("compSummaryNote").innerHTML = meta.note;
     document.getElementById("propGrid").innerHTML = `
       <div class="prop-badge"><span class="prop-k">Artanlık – Azalanlık</span><span class="prop-v">${meta.mono}</span></div>
       <div class="prop-badge"><span class="prop-k">Teklik – Çiftlik</span><span class="prop-v">${meta.parity}</span></div>

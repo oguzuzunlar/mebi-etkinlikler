@@ -3,6 +3,8 @@
 
   const mathFrac = (n, d) =>
     `<math><mfrac linethickness="1.6px"><mrow>${n}</mrow><mrow>${d}</mrow></mfrac></math>`;
+  const mathSqrt = innerHtml =>
+    `<math><msqrt><mrow>${innerHtml}</mrow></msqrt></math>`;
 
   const fmtNum = v => {
     if (!Number.isFinite(v)) return "—";
@@ -355,11 +357,11 @@
       okSfx(); st.q1Correct = true; st.solvedQs.add("q1"); st.checkedErrQs.delete("q1");
       document.getElementById("cardQ1").className = "q-card ok";
       document.getElementById("q1LegArea").textContent = "t = 4 sa.: r = 20 m, 400π m²";
-      showFeedback("fbQ1", "ok", "✓ Doğru. r(4) = 10√4 = 20 m, A(20) = π · 20² = 400π m² ve bileşke cebirsel temsil (A ∘ r)(t) = π · (10√t)² = 100πt olur.");
+      showFeedback("fbQ1", "ok", `✓ Doğru. <span class="math-nowrap">r(4) = 10${mathSqrt("<mn>4</mn>")} = 20 m</span>, <span class="math-nowrap">A(20) = π · 20<sup>2</sup> = 400π m<sup>2</sup></span> ve bileşke cebirsel temsil <span class="math-nowrap">(A ∘ r)(t) = π · (10${mathSqrt("<mi>t</mi>")})<sup>2</sup> = 100πt</span> olur.`);
     } else {
       errSfx(); st.q1Correct = false; st.solvedQs.delete("q1"); st.checkedErrQs.add("q1");
       document.getElementById("cardQ1").className = "q-card err";
-      showFeedback("fbQ1", "err", `✕ ${okCount} / 3 adım doğru. (10√t)² işleminde hem 10 sayısının hem √t ifadesinin karesini almayı unutmayınız.`);
+      showFeedback("fbQ1", "err", `✕ ${okCount} / 3 adım doğru. <span class="math-nowrap">(10${mathSqrt("<mi>t</mi>")})<sup>2</sup></span> işleminde hem 10 sayısının hem <span class="math-nowrap">${mathSqrt("<mi>t</mi>")}</span> ifadesinin karesini almayı unutmayınız.`);
     }
     renderQ1(); updateStageNav();
   };

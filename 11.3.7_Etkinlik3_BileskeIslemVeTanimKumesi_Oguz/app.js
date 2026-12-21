@@ -13,37 +13,51 @@
     return `${name}(${sx}${sep}${sy})`;
   };
 
+  const mathSqrt = innerHtml => `<math><msqrt><mrow>${innerHtml}</mrow></msqrt></math>`;
+
   // ── Aşama 1: İki Kademeli İşlem Hattı Verileri ─────────────────
   const PAIRS = {
     p1: {
       defX: 9, min: 0, max: 26, step: 1,
       view: [-2, 23, -2, 19],
-      f: { name: "f", text: "√(x − 5)", domText: "[5, ∞)", inDom: x => x >= 5, fn: x => (x >= 5 ? Math.sqrt(x - 5) : NaN), finiteStart: true, finiteEnd: false },
-      g: { name: "g", text: "3x + 5", domText: "(−∞, 4]", inDom: x => x <= 4, fn: x => (x <= 4 ? 3 * x + 5 : NaN), finiteStart: false, finiteEnd: true },
-      gofFormula: "(g ∘ f)(x) = 3√(x − 5) + 5, tanım kümesi: [5, 21]",
-      fogFormula: "(f ∘ g)(x) = √(3x), tanım kümesi: [0, 4]",
+      gofView: [-2, 23, -2, 19],
+      fogView: [-3, 12, -3, 19],
+      f: { name: "f", html: mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>"), domText: "[5, ∞)", domMin: 5, domMax: Infinity, inDom: x => x >= 5, fn: x => (x >= 5 ? Math.sqrt(x - 5) : NaN), finiteStart: true, finiteEnd: false },
+      g: { name: "g", html: "3x + 5", domText: "(−∞, 4]", domMin: -Infinity, domMax: 4, inDom: x => x <= 4, fn: x => (x <= 4 ? 3 * x + 5 : NaN), finiteStart: false, finiteEnd: true },
+      gofFormulaHtml: `<span class="math-nowrap">(g ∘ f)(x) = 3${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} + 5</span>, tanım kümesi: <span class="math-nowrap">[5, 21]</span>`,
+      fogFormulaHtml: `<span class="math-nowrap">(f ∘ g)(x) = ${mathSqrt("<mn>3</mn><mi>x</mi>")}</span>, tanım kümesi: <span class="math-nowrap">[0, 4]</span>`,
       gofBounds: [5, 21, true, true],
-      fogBounds: [0, 4, true, true]
+      fogBounds: [0, 4, true, true],
+      tagsGof: { inner: [17, 2.2], outer: [0.8, 13.5], comp: [15.2, 16.5] },
+      tagsFog: { inner: [0.4, 12.2], outer: [9.2, 3.6], comp: [2.0, 4.9] }
     },
     p2: {
       defX: 3, min: -2, max: 9, step: 1,
       view: [-2, 9, -1, 7],
-      f: { name: "r", text: "x + 1", domText: "[0, ∞)", inDom: x => x >= 0, fn: x => (x >= 0 ? x + 1 : NaN), finiteStart: true, finiteEnd: false },
-      g: { name: "h", text: "√x", domText: "[0, ∞)", inDom: x => x >= 0, fn: x => (x >= 0 ? Math.sqrt(x) : NaN), finiteStart: true, finiteEnd: false },
-      gofFormula: "(h ∘ r)(x) = √(x + 1), tanım kümesi: [0, ∞)",
-      fogFormula: "(r ∘ h)(x) = √x + 1, tanım kümesi: [0, ∞)",
+      gofView: [-2, 9, -1, 7],
+      fogView: [-2, 9, -1, 7],
+      f: { name: "r", html: "x + 1", domText: "[0, ∞)", domMin: 0, domMax: Infinity, inDom: x => x >= 0, fn: x => (x >= 0 ? x + 1 : NaN), finiteStart: true, finiteEnd: false },
+      g: { name: "h", html: mathSqrt("<mi>x</mi>"), domText: "[0, ∞)", domMin: 0, domMax: Infinity, inDom: x => x >= 0, fn: x => (x >= 0 ? Math.sqrt(x) : NaN), finiteStart: true, finiteEnd: false },
+      gofFormulaHtml: `<span class="math-nowrap">(h ∘ r)(x) = ${mathSqrt("<mi>x</mi><mo>+</mo><mn>1</mn>")}</span>, tanım kümesi: <span class="math-nowrap">[0, ∞)</span>`,
+      fogFormulaHtml: `<span class="math-nowrap">(r ∘ h)(x) = ${mathSqrt("<mi>x</mi>")} + 1</span>, tanım kümesi: <span class="math-nowrap">[0, ∞)</span>`,
       gofBounds: [0, 9.5, true, false],
-      fogBounds: [0, 9.5, true, false]
+      fogBounds: [0, 9.5, true, false],
+      tagsGof: { inner: [4.2, 6.2], outer: [7.4, 1.9], comp: [6.0, 3.6] },
+      tagsFog: { inner: [7.4, 1.9], outer: [4.2, 6.2], comp: [6.3, 4.35] }
     },
     p3: {
       defX: 2, min: -3, max: 5, step: 1,
       view: [-4, 6, -5, 13],
-      f: { name: "f", text: "2x − 3", domText: "ℝ", inDom: () => true, fn: x => 2 * x - 3, finiteStart: false, finiteEnd: false },
-      g: { name: "g", text: "x² + 1", domText: "ℝ", inDom: () => true, fn: x => x * x + 1, finiteStart: false, finiteEnd: false },
-      gofFormula: "(g ∘ f)(x) = (2x − 3)² + 1 = 4x² − 12x + 10, tanım kümesi: ℝ",
-      fogFormula: "(f ∘ g)(x) = 2(x² + 1) − 3 = 2x² − 1, tanım kümesi: ℝ",
+      gofView: [-4, 6, -5, 13],
+      fogView: [-4, 6, -5, 13],
+      f: { name: "f", html: "2x − 3", domText: "ℝ", domMin: -Infinity, domMax: Infinity, inDom: () => true, fn: x => 2 * x - 3, finiteStart: false, finiteEnd: false },
+      g: { name: "g", html: "x<sup>2</sup> + 1", domText: "ℝ", domMin: -Infinity, domMax: Infinity, inDom: () => true, fn: x => x * x + 1, finiteStart: false, finiteEnd: false },
+      gofFormulaHtml: `<span class="math-nowrap">(g ∘ f)(x) = (2x − 3)<sup>2</sup> + 1 = 4x<sup>2</sup> − 12x + 10</span>, tanım kümesi: ℝ`,
+      fogFormulaHtml: `<span class="math-nowrap">(f ∘ g)(x) = 2(x<sup>2</sup> + 1) − 3 = 2x<sup>2</sup> − 1</span>, tanım kümesi: ℝ`,
       gofBounds: [-4.5, 6.5, false, false],
-      fogBounds: [-4.5, 6.5, false, false]
+      fogBounds: [-4.5, 6.5, false, false],
+      tagsGof: { inner: [4.7, 5.1], outer: [-3.1, 10.6], comp: [0.3, 11.4] },
+      tagsFog: { inner: [-3.1, 10.6], outer: [4.7, 5.1], comp: [3.2, 9.6] }
     }
   };
 
@@ -65,10 +79,10 @@
 
   // ── Aşama 3: Soru 3 ve Soru 4 Verileri ─────────────────────────
   const Q3_OPTIONS = [
-    { id: "o1", label: "(f ∘ g)(x) = 2x<sup>2</sup> − 1 ve (g ∘ f)(x) = 4x<sup>2</sup> − 12x + 10" },
-    { id: "o2", label: "(f ∘ g)(x) = 2x<sup>2</sup> − 2 ve (g ∘ f)(x) = 4x<sup>2</sup> − 12x + 10" },
-    { id: "o3", label: "(f ∘ g)(x) = 4x<sup>2</sup> − 12x + 10 ve (g ∘ f)(x) = 2x<sup>2</sup> − 1" },
-    { id: "o4", label: "(f ∘ g)(x) = 2x<sup>2</sup> − 1 ve (g ∘ f)(x) = 4x<sup>2</sup> − 8" }
+    { id: "o1", label: `<span class="math-nowrap">(f ∘ g)(x) = 2x<sup>2</sup> − 1</span> ve <span class="math-nowrap">(g ∘ f)(x) = 4x<sup>2</sup> − 12x + 10</span>` },
+    { id: "o2", label: `<span class="math-nowrap">(f ∘ g)(x) = 2x<sup>2</sup> − 2</span> ve <span class="math-nowrap">(g ∘ f)(x) = 4x<sup>2</sup> − 12x + 10</span>` },
+    { id: "o3", label: `<span class="math-nowrap">(f ∘ g)(x) = 4x<sup>2</sup> − 12x + 10</span> ve <span class="math-nowrap">(g ∘ f)(x) = 2x<sup>2</sup> − 1</span>` },
+    { id: "o4", label: `<span class="math-nowrap">(f ∘ g)(x) = 2x<sup>2</sup> − 1</span> ve <span class="math-nowrap">(g ∘ f)(x) = 4x<sup>2</sup> − 8</span>` }
   ];
 
   const Q4_OPTIONS = [
@@ -328,8 +342,8 @@
     }
     ctx.restore();
 
-    const arrStart = !(finiteStart && Math.abs(xL - domMin) < 1e-4);
-    const arrEnd = !(finiteEnd && Math.abs(xR - domMax) < 1e-4);
+    const arrStart = !finiteStart;
+    const arrEnd = !finiteEnd;
 
     if (chains.length > 0) {
       const firstCh = chains[0];
@@ -337,25 +351,54 @@
       if (arrStart && firstCh.length >= 2) {
         const ref = firstCh[Math.min(4, firstCh.length - 1)];
         drawChevronArrow(ctx, firstCh[0].x, firstCh[0].y, Math.atan2(firstCh[0].y - ref.y, firstCh[0].x - ref.x), color, 8.5, Math.max(2, lw * 0.8));
-      } else if (finiteStart && Math.abs(xL - domMin) < 1e-4) {
-        const fy = fn(domMin);
-        if (Number.isFinite(fy)) {
-          ctx.save(); ctx.fillStyle = color; ctx.strokeStyle = surfaceCol; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(map.w2x(domMin), map.w2y(fy), 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
-        }
       }
       if (arrEnd && lastCh.length >= 2) {
         const end = lastCh[lastCh.length - 1];
         const ref = lastCh[Math.max(0, lastCh.length - 5)];
         drawChevronArrow(ctx, end.x, end.y, Math.atan2(end.y - ref.y, end.x - ref.x), color, 8.5, Math.max(2, lw * 0.8));
-      } else if (finiteEnd && Math.abs(xR - domMax) < 1e-4) {
-        const fy = fn(domMax);
-        if (Number.isFinite(fy)) {
+      }
+    }
+
+    if (finiteStart && Number.isFinite(domMin)) {
+      const fy = fn(domMin);
+      if (Number.isFinite(fy)) {
+        const px = map.w2x(domMin), py = map.w2y(fy);
+        if (px >= 6 && px <= W - 6 && py >= 6 && py <= H - 6) {
           ctx.save(); ctx.fillStyle = color; ctx.strokeStyle = surfaceCol; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(map.w2x(domMax), map.w2y(fy), 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+          ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
         }
       }
     }
+    if (finiteEnd && Number.isFinite(domMax)) {
+      const fy = fn(domMax);
+      if (Number.isFinite(fy)) {
+        const px = map.w2x(domMax), py = map.w2y(fy);
+        if (px >= 6 && px <= W - 6 && py >= 6 && py <= H - 6) {
+          ctx.save(); ctx.fillStyle = color; ctx.strokeStyle = surfaceCol; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); ctx.restore();
+        }
+      }
+    }
+  }
+
+  function drawCurveTag(ctx, W, H, map, wx, wy, label, color, surfaceCol) {
+    const px = map.w2x(wx), py = map.w2y(wy);
+    ctx.save();
+    ctx.font = "800 11.5px 'Segoe UI', system-ui, sans-serif";
+    const tw = ctx.measureText(label).width + 10;
+    const bh = 19;
+    const bx = Math.max(6, Math.min(W - tw - 6, px - tw / 2));
+    const by = Math.max(6, Math.min(H - bh - 6, py - bh / 2));
+    ctx.fillStyle = surfaceCol;
+    ctx.globalAlpha = 0.92;
+    ctx.beginPath(); ctx.roundRect(bx, by, tw, bh, 5); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.fillText(label, bx + tw / 2, by + 13.5);
+    ctx.restore();
   }
 
   function drawSmartDotLabels(ctx, W, H, map, items, surfaceCol) {
@@ -494,15 +537,15 @@
       const a = b.dataset.order === st.order;
       b.classList.toggle("active", a); b.setAttribute("aria-pressed", String(a));
     });
-    document.getElementById("orderFormulaNote").textContent = isGof ? p.gofFormula : p.fogFormula;
+    document.getElementById("orderFormulaNote").innerHTML = isGof ? p.gofFormulaHtml : p.fogFormulaHtml;
 
     const sl = document.getElementById("xSlider");
     sl.min = String(p.min); sl.max = String(p.max); sl.step = String(p.step); sl.value = String(st.x0);
     document.getElementById("xValPill").textContent = fmtNum(st.x0);
 
-    document.getElementById("legInner").textContent = `${inner.name}(x) = ${inner.text}`;
-    document.getElementById("legOuter").textContent = `${outer.name}(x) = ${outer.text}`;
-    document.getElementById("legComp").textContent = `(${outer.name} ∘ ${inner.name})(x)`;
+    document.getElementById("legInner").innerHTML = `<span class="math-nowrap">${inner.name}(x) = ${inner.html}</span>`;
+    document.getElementById("legOuter").innerHTML = `<span class="math-nowrap">${outer.name}(x) = ${outer.html}</span>`;
+    document.getElementById("legComp").innerHTML = `<span class="math-nowrap">(${outer.name} ∘ ${inner.name})(x)</span>`;
 
     const in1 = inner.inDom(st.x0);
     const u = in1 ? inner.fn(st.x0) : NaN;
@@ -523,13 +566,13 @@
     const ban = document.getElementById("discStatus");
     if (!in1) {
       ban.className = "status-banner err";
-      ban.innerHTML = `✕ <strong>Giriş değeri ${inner.name} fonksiyonunun tanım kümesinde değildir.</strong> x = ${fmtNum(st.x0)} sayısı ${inner.domText} aralığında yer almadığından (${outer.name} ∘ ${inner.name})(${fmtNum(st.x0)}) değeri tanımsızdır.`;
+      ban.innerHTML = `✕ <strong>Giriş değeri ${inner.name} fonksiyonunun tanım kümesinde değildir.</strong> <span class="math-nowrap">x = ${fmtNum(st.x0)}</span> sayısı <span class="math-nowrap">${inner.domText}</span> aralığında yer almadığından <span class="math-nowrap">(${outer.name} ∘ ${inner.name})(${fmtNum(st.x0)})</span> değeri tanımsızdır.`;
     } else if (!in2) {
       ban.className = "status-banner warn";
-      ban.innerHTML = `! <strong>Ara çıktı ${outer.name} fonksiyonunun tanım kümesine giremez.</strong> ${inner.name}(${fmtNum(st.x0)}) = ${fmtNum(u)} değeri ${outer.domText} aralığında olmadığından (${outer.name} ∘ ${inner.name})(${fmtNum(st.x0)}) değeri tanımsızdır.`;
+      ban.innerHTML = `! <strong>Ara çıktı ${outer.name} fonksiyonunun tanım kümesine giremez.</strong> <span class="math-nowrap">${inner.name}(${fmtNum(st.x0)}) = ${fmtNum(u)}</span> değeri <span class="math-nowrap">${outer.domText}</span> aralığında olmadığından <span class="math-nowrap">(${outer.name} ∘ ${inner.name})(${fmtNum(st.x0)})</span> değeri tanımsızdır.`;
     } else {
       ban.className = "status-banner ok";
-      ban.innerHTML = `✓ <strong>Seçilen giriş değeri iki kademeden de geçer.</strong> ${inner.name}(${fmtNum(st.x0)}) = ${fmtNum(u)} ve ${outer.name}(${fmtNum(u)}) = ${fmtNum(v)} olduğundan (${outer.name} ∘ ${inner.name})(${fmtNum(st.x0)}) = ${fmtNum(v)} elde edilir.`;
+      ban.innerHTML = `✓ <strong>Seçilen giriş değeri iki kademeden de geçer.</strong> <span class="math-nowrap">${inner.name}(${fmtNum(st.x0)}) = ${fmtNum(u)}</span> ve <span class="math-nowrap">${outer.name}(${fmtNum(u)}) = ${fmtNum(v)}</span> olduğundan <span class="math-nowrap">(${outer.name} ∘ ${inner.name})(${fmtNum(st.x0)}) = ${fmtNum(v)}</span> elde edilir.`;
     }
     drawDiscover();
     updateStageNav();
@@ -545,17 +588,25 @@
     const inner = isGof ? p.f : p.g;
     const outer = isGof ? p.g : p.f;
     const bounds = isGof ? p.gofBounds : p.fogBounds;
+    const vw = isGof ? (p.gofView || p.view) : (p.fogView || p.view);
+    const tags = isGof ? p.tagsGof : p.tagsFog;
 
-    const map = makeMapper(W, H, p.view[0], p.view[1], p.view[2], p.view[3]);
+    const map = makeMapper(W, H, vw[0], vw[1], vw[2], vw[3]);
     drawCoordBase(ctx, W, H, map, col);
 
-    drawCurve(ctx, W, H, map, inner.fn, p.view[0] - 0.5, p.view[1] + 0.5, false, false, col.f, 2, [5, 4], col.surface);
-    drawCurve(ctx, W, H, map, outer.fn, p.view[0] - 0.5, p.view[1] + 0.5, false, false, col.g, 2, [5, 4], col.surface);
+    drawCurve(ctx, W, H, map, inner.fn, inner.domMin, inner.domMax, inner.finiteStart, inner.finiteEnd, col.f, 2.2, [6, 4], col.surface);
+    drawCurve(ctx, W, H, map, outer.fn, outer.domMin, outer.domMax, outer.finiteStart, outer.finiteEnd, col.g, 2.2, [6, 4], col.surface);
     drawCurve(ctx, W, H, map, x => {
       if (!inner.inDom(x)) return NaN;
       const u = inner.fn(x);
       return Number.isFinite(u) && outer.inDom(u) ? outer.fn(u) : NaN;
     }, bounds[0], bounds[1], bounds[2], bounds[3], col.comp, 3.2, null, col.surface);
+
+    if (tags) {
+      drawCurveTag(ctx, W, H, map, tags.inner[0], tags.inner[1], inner.name, col.f, col.surface);
+      drawCurveTag(ctx, W, H, map, tags.outer[0], tags.outer[1], outer.name, col.g, col.surface);
+      drawCurveTag(ctx, W, H, map, tags.comp[0], tags.comp[1], `${outer.name} ∘ ${inner.name}`, col.comp, col.surface);
+    }
 
     const dots = [];
     if (inner.inDom(st.x0)) {
@@ -762,8 +813,8 @@
     {
       key: "q4", sel: "q4Sel", opts: Q4_OPTIONS, host: "q4Options", correct: "o2",
       card: "cardQ4", fb: "fbQ4", check: "btnCheckQ4", reset: "btnResetQ4",
-      okTxt: "✓ Doğru. x ≥ 2 ve √(x − 2) ≤ 3 eşitsizlikleri birlikte çözüldüğünde x − 2 ≤ 9 ⇒ x ≤ 11 elde edilir; dolayısıyla g ∘ f fonksiyonunun tanım kümesi [2, 11] aralığıdır.",
-      errTxt: "✕ Öğrencinin yorumu yanlıştır. f(x) ara çıktısının g fonksiyonunun tanım kümesi olan (−∞, 3] aralığında kalması için √(x − 2) ≤ 3 ⇒ x ≤ 11 koşulu da sağlanmalıdır."
+      okTxt: `✓ Doğru. <span class="math-nowrap">x ≥ 2</span> ve <span class="math-nowrap">${mathSqrt("<mi>x</mi><mo>−</mo><mn>2</mn>")} ≤ 3</span> eşitsizlikleri birlikte çözüldüğünde <span class="math-nowrap">x − 2 ≤ 9 ⇒ x ≤ 11</span> elde edilir; dolayısıyla <span class="math-nowrap">g ∘ f</span> fonksiyonunun tanım kümesi <span class="math-nowrap">[2, 11]</span> aralığıdır.`,
+      errTxt: `✕ Öğrencinin yorumu yanlıştır. f(x) ara çıktısının g fonksiyonunun tanım kümesi olan <span class="math-nowrap">(−∞, 3]</span> aralığında kalması için <span class="math-nowrap">${mathSqrt("<mi>x</mi><mo>−</mo><mn>2</mn>")} ≤ 3 ⇒ x ≤ 11</span> koşulu da sağlanmalıdır.`
     }
   ];
 

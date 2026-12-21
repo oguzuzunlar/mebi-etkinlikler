@@ -167,8 +167,11 @@ math {
   font-weight: inherit !important;
   font-style: normal !important;
   math-style: normal;
-  vertical-align: middle;
+  vertical-align: baseline;
   line-height: 1.1;
+}
+math:has(mfrac) {
+  vertical-align: middle;
 }
 math *, math mi, math mn, math mo, math mrow, math mfrac, math msqrt, math msup, math msub {
   font-family: inherit !important;
@@ -341,6 +344,22 @@ sub { bottom: -0.3em; margin-left: 0.5px; margin-right: 1px; }
 .pill-group.row .pill-btn { flex: 1 1 90px; text-align: center; }
 .pill-btn:hover { background: var(--ms-select-bg); }
 .pill-btn.active { background: var(--ms-btn-grad); border-color: transparent; color: #FFFFFF; }
+#pairGroup .pill-btn {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1.5;
+  padding: 9px 12px;
+}
+.pair-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+}
+#pairGroup .pill-btn.active .pair-line + .pair-line {
+  color: rgba(255, 255, 255, 0.96);
+}
 
 .range-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .val-pill {
