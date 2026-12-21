@@ -135,22 +135,26 @@
     {
       id: "inv_m",
       labelHtml: "ℝ<sup>+</sup> → ℝ, log<sub>2</sub>x − 1",
-      evalInv: x => (x > 0 ? Math.log2(x) - 1 : NaN)
+      evalInv: x => (x > 0 ? Math.log2(x) - 1 : NaN),
+      evalXofY: y => Math.pow(2, y + 1)
     },
     {
       id: "inv_d",
       labelHtml: "(−1, ∞) → ℝ, log<sub>2</sub>(x + 1)",
-      evalInv: x => (x > -1 ? Math.log2(x + 1) : NaN)
+      evalInv: x => (x > -1 ? Math.log2(x + 1) : NaN),
+      evalXofY: y => Math.pow(2, y) - 1
     },
     {
       id: "inv_n",
       labelHtml: `ℝ<sup>+</sup> → ℝ, log<sub>${mathFrac("<mn>1</mn>", "<mn>3</mn>")}</sub>(${mathFrac("<mi>x</mi>", "<mn>5</mn>")})`,
-      evalInv: x => (x > 0 ? Math.log(x / 5) / Math.log(1 / 3) : NaN)
+      evalInv: x => (x > 0 ? Math.log(x / 5) / Math.log(1 / 3) : NaN),
+      evalXofY: y => 5 * Math.pow(1 / 3, y)
     },
     {
       id: "inv_g",
       labelHtml: "(1, ∞) → ℝ, ln(x − 1)",
-      evalInv: x => (x > 1 ? Math.log(x - 1) : NaN)
+      evalInv: x => (x > 1 ? Math.log(x - 1) : NaN),
+      evalXofY: y => Math.exp(y) + 1
     }
   ];
 
@@ -473,6 +477,103 @@
     drawClippedPolylineWithArrows(ctx, pts, W, H, color, lw, dash, true, true);
   }
 
+  function drawCurveXofY(ctx, W, H, map, fnYtoX, color, lw, dash) {
+    const yMin = map.y2w(H) - 0.5, yMax = map.y2w(0) + 0.5;
+    const pts = [];
+    for (let i = 0; i <= 400; i++) {
+      const y = yMin + (i / 400) * (yMax - yMin);
+      const x = fnYtoX(y);
+      if (!Number.isFinite(x) || Math.abs(x) >= 1e6) { pts.push(null); continue; }
+      pts.push({ x: map.w2x(x), y: map.w2y(y) });
+    }
+    drawClippedPolylineWithArrows(ctx, pts, W, H, color, lw, dash, true, true);
+  }
+
+  function drawSmartDotLabels(ctx, W, H, map, items, surfaceCol) {
+    const screenPts = items
+      .map(it => ({ ...it, px: map.w2x(it.wx), py: map.w2y(it.wy) }))
+      .filter(p => p.px >= -10 && p.px <= W + 10 && p.py >= -10 && p.py <= H + 10);
+
+    // Önce noktaları çiz (etiketler noktaların üstünde kalsın, noktaları örtmesin)
+    screenPts.forEach(p => {
+      ctx.save();
+      ctx.fillStyle = p.color;
+      ctx.strokeStyle = surfaceCol;
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.px, p.py, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    });
+
+    const placed = [];
+    const radii = [24, 38, 54, 70, 88, 108];
+    const angOffsets = [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.0, -2.0, 2.5, -2.5, Math.PI];
+    const bh = 20;
+
+    ctx.save();
+    ctx.font = "800 12px 'Segoe UI', system-ui, sans-serif";
+    screenPts.forEach(p => {
+      if (!p.label) return;
+      const tw = ctx.measureText(p.label).width + 10;
+      const prefAng = Number.isFinite(p.prefAng) ? p.prefAng : -Math.PI / 4;
+      let chosen = null;
+      let bestScore = Infinity;
+      let foundZero = false;
+
+      for (const r of radii) {
+        for (const off of angOffsets) {
+          const ang = prefAng + off;
+          const bx = Math.max(8, Math.min(W - tw - 8, p.px + Math.cos(ang) * r - tw / 2));
+          const by = Math.max(8, Math.min(H - bh - 8, p.py + Math.sin(ang) * r - bh / 2));
+
+          let overlap = 0;
+          for (const b of placed) {
+            const ox = Math.max(0, Math.min(bx + tw + 6, b.x + b.w) - Math.max(bx - 6, b.x));
+            const oy = Math.max(0, Math.min(by + bh + 6, b.y + b.h) - Math.max(by - 6, b.y));
+            overlap += ox * oy;
+          }
+          for (const d of screenPts) {
+            if (d.px >= bx - 9 && d.px <= bx + tw + 9 && d.py >= by - 9 && d.py <= by + bh + 9) {
+              overlap += 400;
+            }
+          }
+          if (overlap === 0) {
+            chosen = { x: bx, y: by, w: tw, h: bh };
+            foundZero = true;
+            break;
+          }
+          const score = overlap + r * 0.25;
+          if (score < bestScore) {
+            bestScore = score;
+            chosen = { x: bx, y: by, w: tw, h: bh };
+          }
+        }
+        if (foundZero) break;
+      }
+
+      if (!chosen) return;
+      placed.push(chosen);
+
+      // Etiket noktadan uzaklaştıysa ince kılavuz çizgisi çiz
+      const nx = Math.max(chosen.x, Math.min(p.px, chosen.x + chosen.w));
+      const ny = Math.max(chosen.y, Math.min(p.py, chosen.y + chosen.h));
+      if (Math.hypot(nx - p.px, ny - p.py) > 8) {
+        ctx.save();
+        ctx.strokeStyle = p.color;
+        ctx.globalAlpha = 0.75;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(p.px, p.py); ctx.lineTo(nx, ny); ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.fillStyle = p.color;
+      ctx.beginPath(); ctx.roundRect(chosen.x, chosen.y, chosen.w, chosen.h, 5); ctx.fill();
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.fillText(p.label, chosen.x + chosen.w / 2, chosen.y + 14);
+    });
+    ctx.restore();
+  }
+
   function drawDotLabel(ctx, W, H, map, wx, wy, color, label, dx, dy, surfaceCol) {
     const px = map.w2x(wx), py = map.w2y(wy);
     if (px < -10 || px > W + 10 || py < -10 || py > H + 10) return;
@@ -640,31 +741,37 @@
     drawLineYeqX(ctx, W, H, map, col);
 
     const b = BASES[st.discBase];
-    const logA = Math.log(b.a);
 
     drawCurveYofX(ctx, W, H, map, x => Math.pow(b.a, x), col.exp, 3);
-    drawCurveYofX(ctx, W, H, map, x => (x > 0 ? Math.log(x) / logA : NaN), col.inv, 3);
-
-    // Sabit kesim/eksen noktaları (0, 1) ve (1, 0)
-    drawDotLabel(ctx, W, H, map, 0, 1, col.exp, "(0, 1)", -52, -16, col.surface);
-    drawDotLabel(ctx, W, H, map, 1, 0, col.inv, "(1, 0)", 6, 12, col.surface);
+    drawCurveXofY(ctx, W, H, map, y => Math.pow(b.a, y), col.inv, 3, null);
 
     // İnceleme noktası P(x0, y0) ve simetriği P'(y0, x0)
     const x0 = st.x0;
     const y0 = Math.pow(b.a, x0);
-    if (Math.abs(x0) > 0.01 || Math.abs(y0 - 1) > 0.01) {
-      ctx.save();
-      ctx.strokeStyle = col.sym;
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(map.w2x(x0), map.w2y(y0));
-      ctx.lineTo(map.w2x(y0), map.w2y(x0));
-      ctx.stroke();
-      ctx.restore();
-      drawDotLabel(ctx, W, H, map, x0, y0, col.exp, fmtPair("P", x0, y0), -54, -26, col.surface);
-      drawDotLabel(ctx, W, H, map, y0, x0, col.inv, fmtPair("P′", y0, x0), 8, 8, col.surface);
-    }
+    const sameAsAxisPts = Math.abs(x0) <= 0.01 && Math.abs(y0 - 1) <= 0.01;
+    const labelItems = sameAsAxisPts
+      ? [
+          { wx: 0, wy: 1, color: col.exp, label: "P(0, 1)", prefAng: -Math.PI * 0.8 },
+          { wx: 1, wy: 0, color: col.inv, label: "P′(1, 0)", prefAng: Math.PI * 0.35 }
+        ]
+      : [
+          { wx: 0, wy: 1, color: col.exp, label: "(0, 1)", prefAng: -Math.PI * 0.88 },
+          { wx: 1, wy: 0, color: col.inv, label: "(1, 0)", prefAng: Math.PI * 0.45 },
+          { wx: x0, wy: y0, color: col.exp, label: fmtPair("P", x0, y0), prefAng: y0 >= x0 ? -Math.PI * 0.72 : -Math.PI * 0.1 },
+          { wx: y0, wy: x0, color: col.inv, label: fmtPair("P′", y0, x0), prefAng: x0 >= y0 ? -Math.PI * 0.32 : Math.PI * 0.25 }
+        ];
+
+    ctx.save();
+    ctx.strokeStyle = col.sym;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(map.w2x(x0), map.w2y(y0));
+    ctx.lineTo(map.w2x(y0), map.w2y(x0));
+    ctx.stroke();
+    ctx.restore();
+
+    drawSmartDotLabels(ctx, W, H, map, labelItems, col.surface);
   }
 
   document.querySelectorAll("#baseGroup .pill-btn").forEach(btn => {
@@ -728,8 +835,10 @@
     ctx.restore();
 
     drawCurveYofX(ctx, W, H, map, x => 3 * Math.pow(2, x) - 1, col.exp, 3);
-    drawDotLabel(ctx, W, H, map, 0, 2, col.exp, "(0, 2)", -50, -14, col.surface);
-    drawDotLabel(ctx, W, H, map, 1, 5, col.exp, "(1, 5)", -50, -14, col.surface);
+    const q1Pts = [
+      { wx: 0, wy: 2, color: col.exp, label: "(0, 2)", prefAng: -Math.PI * 0.85 },
+      { wx: 1, wy: 5, color: col.exp, label: "(1, 5)", prefAng: -Math.PI * 0.85 }
+    ];
 
     if (st.q1Correct) {
       const xNeg1 = map.w2x(-1);
@@ -740,7 +849,7 @@
       ctx.beginPath(); ctx.moveTo(xNeg1, 0); ctx.lineTo(xNeg1, H); ctx.stroke();
       ctx.restore();
 
-      drawCurveYofX(ctx, W, H, map, x => (x > -1 ? Math.log2((x + 1) / 3) : NaN), col.inv, 3);
+      drawCurveXofY(ctx, W, H, map, y => 3 * Math.pow(2, y) - 1, col.inv, 3, null);
 
       ctx.save();
       ctx.strokeStyle = col.sym;
@@ -754,9 +863,12 @@
       }
       ctx.restore();
 
-      drawDotLabel(ctx, W, H, map, 2, 0, col.inv, "(2, 0)", 6, 10, col.surface);
-      drawDotLabel(ctx, W, H, map, 5, 1, col.inv, "(5, 1)", -46, 12, col.surface);
+      q1Pts.push(
+        { wx: 2, wy: 0, color: col.inv, label: "(2, 0)", prefAng: Math.PI * 0.3 },
+        { wx: 5, wy: 1, color: col.inv, label: "(5, 1)", prefAng: Math.PI * 0.35 }
+      );
     }
+    drawSmartDotLabels(ctx, W, H, map, q1Pts, col.surface);
   }
 
   document.getElementById("btnResetQ1").onclick = () => {
@@ -898,7 +1010,7 @@
       const assigned = Q2_BANK.find(b => b.id === assignedId);
       if (assigned) {
         const isMatch = assignedId === activeSlot.correct;
-        drawCurveYofX(ctx, W, H, map, assigned.evalInv, isMatch ? col.inv : col.uncov, 2.8, isMatch ? null : [6, 4]);
+        drawCurveXofY(ctx, W, H, map, assigned.evalXofY, isMatch ? col.inv : col.uncov, 2.8, isMatch ? null : [6, 4]);
       }
     }
   }
@@ -954,9 +1066,9 @@
     const map = makeMapper(W, H, -1, 8.5, -3.5, 3.5);
     drawCoordBase(ctx, W, H, map, col);
 
-    drawCurveYofX(ctx, W, H, map, x => (x > 0 ? Math.log(x) : NaN), col.exp, 3);
-    drawCurveYofX(ctx, W, H, map, x => (x > 0 ? Math.log(x) / Math.log(0.5) : NaN), col.inv, 3);
-    drawDotLabel(ctx, W, H, map, 1, 0, col.sym, "(1, 0)", 6, 12, col.surface);
+    drawCurveXofY(ctx, W, H, map, y => Math.exp(y), col.exp, 3, null);
+    drawCurveXofY(ctx, W, H, map, y => Math.pow(0.5, y), col.inv, 3, null);
+    drawSmartDotLabels(ctx, W, H, map, [{ wx: 1, wy: 0, color: col.sym, label: "(1, 0)", prefAng: Math.PI * 0.35 }], col.surface);
   }
 
   function drawQ4() {
@@ -981,12 +1093,14 @@
     ctx.restore();
 
     drawCurveYofX(ctx, W, H, map, x => Math.pow(3, x) + 1, col.exp, 3);
-    drawCurveYofX(ctx, W, H, map, x => (x > 1 ? Math.log(x - 1) / Math.log(3) : NaN), col.inv, 3);
+    drawCurveXofY(ctx, W, H, map, y => Math.pow(3, y) + 1, col.inv, 3, null);
 
-    drawDotLabel(ctx, W, H, map, 0, 2, col.exp, "(0, 2)", -50, -14, col.surface);
-    drawDotLabel(ctx, W, H, map, 1, 4, col.exp, "(1, 4)", -50, -16, col.surface);
-    drawDotLabel(ctx, W, H, map, 2, 0, col.inv, "(2, 0)", 6, 10, col.surface);
-    drawDotLabel(ctx, W, H, map, 4, 1, col.inv, "(4, 1)", 6, 10, col.surface);
+    drawSmartDotLabels(ctx, W, H, map, [
+      { wx: 0, wy: 2, color: col.exp, label: "(0, 2)", prefAng: -Math.PI * 0.85 },
+      { wx: 1, wy: 4, color: col.exp, label: "(1, 4)", prefAng: -Math.PI * 0.85 },
+      { wx: 2, wy: 0, color: col.inv, label: "(2, 0)", prefAng: Math.PI * 0.3 },
+      { wx: 4, wy: 1, color: col.inv, label: "(4, 1)", prefAng: Math.PI * 0.3 }
+    ], col.surface);
   }
 
   function renderSimpleOptions(hostId, options, selected, onPick) {

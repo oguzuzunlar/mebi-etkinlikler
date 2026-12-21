@@ -674,7 +674,7 @@
 
     // Doğru cevap verildiğinde log2(x) eğrisini ve simetri çizgilerini göster
     if (st.q1Correct) {
-      drawCurveYofX(ctx, W, H, map, x => (x > 0 ? Math.log2(x) : NaN), col.inv, 3);
+      drawCurveXofY(ctx, W, H, map, y => Math.pow(2, y), col.inv, 3, null);
       ctx.save();
       ctx.strokeStyle = col.sym;
       ctx.lineWidth = 1.4;
