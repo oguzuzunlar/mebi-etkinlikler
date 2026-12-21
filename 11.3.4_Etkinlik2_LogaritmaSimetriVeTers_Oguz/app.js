@@ -10,6 +10,12 @@
     return String(Object.is(r, -0) ? 0 : r).replace(".", ",").replace("-", "−");
   };
 
+  const fmtPair = (name, xVal, yVal) => {
+    const sx = fmtNum(xVal), sy = fmtNum(yVal);
+    const sep = (sx.includes(",") || sy.includes(",")) ? "; " : ", ";
+    return `${name}(${sx}${sep}${sy})`;
+  };
+
   // ── Aşama 1: Keşfet Laboratuvarı Verileri ──────────────────────
   const BASES = {
     third: {
@@ -598,13 +604,13 @@
       <tr>
         <td class="fn-exp">${b.shortExp}</td>
         <td>ℝ → ℝ<sup>+</sup></td>
-        <td>P(${fmtNum(st.x0)}; ${fmtNum(y0)})</td>
+        <td>${fmtPair("P", st.x0, y0)}</td>
         <td>${b.trend}</td>
       </tr>
       <tr>
         <td class="fn-inv">${b.shortLog}</td>
         <td>ℝ<sup>+</sup> → ℝ</td>
-        <td>P′(${fmtNum(y0)}; ${fmtNum(st.x0)})</td>
+        <td>${fmtPair("P′", y0, st.x0)}</td>
         <td>${b.trend}</td>
       </tr>
     `;
@@ -612,11 +618,11 @@
     const banner = document.getElementById("discoverStatus");
     if (b.a > 1) {
       banner.className = "status-banner ok";
-      const natNote = b.isNat ? " (a = e için f(x) = ln x doğal logaritmik referans fonksiyondur.)" : "";
-      banner.innerHTML = `✓ <strong>a &gt; 1:</strong> ${b.expHtml} artan üstel fonksiyon, tersi olan ${b.logHtml} artan logaritma fonksiyonudur.${natNote} Grafikler y = x doğrusuna göre simetriktir.`;
+      const natNote = b.isNat ? " a = e olduğundan f(x) = ln x doğal logaritmik referans fonksiyondur." : "";
+      banner.innerHTML = `✓ <strong>a &gt; 1:</strong> ${b.expHtml} artan üstel fonksiyon, tersi olan ${b.logHtml} artan logaritma fonksiyonudur.${natNote} Grafikler <span class="math-nowrap">y = x</span> doğrusuna göre simetriktir.`;
     } else {
       banner.className = "status-banner info";
-      banner.innerHTML = `✓ <strong>0 &lt; a &lt; 1:</strong> ${b.expHtml} azalan üstel fonksiyon, tersi olan ${b.logHtml} azalan logaritma fonksiyonudur. Grafikler y = x doğrusuna göre simetriktir.`;
+      banner.innerHTML = `✓ <strong>0 &lt; a &lt; 1:</strong> ${b.expHtml} azalan üstel fonksiyon, tersi olan ${b.logHtml} azalan logaritma fonksiyonudur. Grafikler <span class="math-nowrap">y = x</span> doğrusuna göre simetriktir.`;
     }
 
     drawDiscover();
@@ -655,8 +661,8 @@
       ctx.lineTo(map.w2x(y0), map.w2y(x0));
       ctx.stroke();
       ctx.restore();
-      drawDotLabel(ctx, W, H, map, x0, y0, col.exp, `P(${fmtNum(x0)}; ${fmtNum(y0)})`, -54, -26, col.surface);
-      drawDotLabel(ctx, W, H, map, y0, x0, col.inv, `P′(${fmtNum(y0)}; ${fmtNum(x0)})`, 8, 8, col.surface);
+      drawDotLabel(ctx, W, H, map, x0, y0, col.exp, fmtPair("P", x0, y0), -54, -26, col.surface);
+      drawDotLabel(ctx, W, H, map, y0, x0, col.inv, fmtPair("P′", y0, x0), 8, 8, col.surface);
     }
   }
 
