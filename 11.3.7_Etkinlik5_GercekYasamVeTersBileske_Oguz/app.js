@@ -19,12 +19,12 @@
       leg: "Hacim: (g ∘ f)(t) (m³)",
       formula: "(g ∘ f)(t) = 7 · (4t + 280) = 28t + 1960",
       inName: "Süre", midName: "Sıcaklık (f)", outName: "Hacim (g)",
-      midUnit: "K", outUnit: "m³",
+      midUnit: "Kelvin", outUnit: "m³",
       midFn: t => 4 * t + 280,
       outFn: T => 7 * T,
       yMin: 1900, yMax: 2600,
       xTitle: "t (dk.)", yTitle: "Hacim (m³)",
-      msg: (t, m, o) => `t = ${fmtNum(t)} dk. için balon içindeki gazın sıcaklığı ${fmtNum(m)} K ve hacmi ${fmtNum(o)} m³ olur.`
+      msg: (t, m, o) => `t = ${fmtNum(t)} dk. için balon içindeki gazın sıcaklığı ${fmtNum(m)} Kelvin ve hacmi ${fmtNum(o)} m³ olur.`
     },
     price: {
       label: "Etiket Fiyatı (x)", unit: "TL", min: 100, max: 1000, step: 50, def: 500,
@@ -48,7 +48,7 @@
       outFn: d => 50 * d,
       yMin: 0, yMax: 280,
       xTitle: "x (bin adım)", yTitle: "Kalori",
-      msg: (x, m, o) => `${fmtNum(x)} bin adım için yürünen mesafe ${fmtNum(m)} km ve yakılan enerji ${fmtNum(o)} kalori olur.`
+      msg: (x, m, o) => `${fmtNum(x)} bin adım için yürünen mesafe ${fmtNum(m)} km ve yakılan kalori miktarı ${fmtNum(o)} kalori olur.`
     }
   };
 
@@ -198,7 +198,7 @@
   function goToStage(idx) { clkSfx(); st.stage = idx; updateStageNav(); }
   function goToSlide(sIdx, iIdx) { clkSfx(); if (sIdx === 1) st.stage1Slide = iIdx; if (sIdx === 2) st.stage2Slide = iIdx; updateSlides(true); }
 
-  // ── Aşama 1: Zincir Modelleme ──────────────────────────────────
+  // ── Aşama 1: Gerçek Yaşam Modelleme ────────────────────────────
   function renderDiscover() {
     const sc = SCENARIOS[st.scenKey];
     st.explored.add(st.scenKey);
@@ -304,6 +304,7 @@
         st.solvedQs.delete("q1"); st.checkedErrQs.delete("q1");
         document.getElementById("cardQ1").className = "q-card";
         document.getElementById("q1LegArea").textContent = "t = 4 sa. alanı — kontrol sonrası";
+        document.getElementById("q1LegSwatch").classList.remove("ok");
         showFeedback("fbQ1", "", ""); renderQ1(); updateStageNav();
       };
     });
@@ -347,6 +348,7 @@
     st.solvedQs.delete("q1"); st.checkedErrQs.delete("q1");
     document.getElementById("cardQ1").className = "q-card";
     document.getElementById("q1LegArea").textContent = "t = 4 sa. alanı — kontrol sonrası";
+    document.getElementById("q1LegSwatch").classList.remove("ok");
     showFeedback("fbQ1", "", ""); renderQ1(); updateStageNav();
   };
   document.getElementById("btnCheckQ1").onclick = () => {
@@ -357,11 +359,14 @@
       okSfx(); st.q1Correct = true; st.solvedQs.add("q1"); st.checkedErrQs.delete("q1");
       document.getElementById("cardQ1").className = "q-card ok";
       document.getElementById("q1LegArea").textContent = "t = 4 sa.: r = 20 m, 400π m²";
+      document.getElementById("q1LegSwatch").classList.add("ok");
       showFeedback("fbQ1", "ok", `✓ Doğru. <span class="math-nowrap">r(4) = 10${mathSqrt("<mn>4</mn>")} = 20 m</span>, <span class="math-nowrap">A(20) = π · 20<sup>2</sup> = 400π m<sup>2</sup></span> ve bileşke cebirsel temsil <span class="math-nowrap">(A ∘ r)(t) = π · (10${mathSqrt("<mi>t</mi>")})<sup>2</sup> = 100πt</span> olur.`);
     } else {
       errSfx(); st.q1Correct = false; st.solvedQs.delete("q1"); st.checkedErrQs.add("q1");
       document.getElementById("cardQ1").className = "q-card err";
-      showFeedback("fbQ1", "err", `✕ ${okCount} / 3 adım doğru. <span class="math-nowrap">(10${mathSqrt("<mi>t</mi>")})<sup>2</sup></span> işleminde hem 10 sayısının hem <span class="math-nowrap">${mathSqrt("<mi>t</mi>")}</span> ifadesinin karesini almayı unutmayınız.`);
+      document.getElementById("q1LegArea").textContent = "t = 4 sa. alanı — kontrol sonrası";
+      document.getElementById("q1LegSwatch").classList.remove("ok");
+      showFeedback("fbQ1", "err", `✕ 3 adımdan ${okCount} tanesi doğrudur. <span class="math-nowrap">(10${mathSqrt("<mi>t</mi>")})<sup>2</sup></span> işleminde hem 10 sayısının hem <span class="math-nowrap">${mathSqrt("<mi>t</mi>")}</span> ifadesinin karesini almayı unutmayınız.`);
     }
     renderQ1(); updateStageNav();
   };
@@ -396,11 +401,11 @@
     if (okCount === 2) {
       okSfx(); st.solvedQs.add("q2"); st.checkedErrQs.delete("q2");
       document.getElementById("cardQ2").className = "q-card ok";
-      showFeedback("fbQ2", "ok", `✓ Doğru. f = f⁻¹ olduğundan 6 kez bileşke birim fonksiyona eşittir ve x = 5 için 5 değerini alır; 7 kez bileşke f(5) = ${mathFrac("<mn>11</mn>", "<mn>3</mn>")} olur.`);
+      showFeedback("fbQ2", "ok", `✓ Doğru. f = f⁻¹ olduğundan 6 kez bileşke doğrusal referans fonksiyona eşittir ve x = 5 için 5 değerini alır; 7 kez bileşke f(5) = ${mathFrac("<mn>11</mn>", "<mn>3</mn>")} olur.`);
     } else {
       errSfx(); st.solvedQs.delete("q2"); st.checkedErrQs.add("q2");
       document.getElementById("cardQ2").className = "q-card err";
-      showFeedback("fbQ2", "err", `✕ ${okCount} / 2 adım doğru. Çift sayıda tekrar (f ∘ f)(x) = x sonucunu, tek sayıda tekrar ise f(x) sonucunu verir.`);
+      showFeedback("fbQ2", "err", `✕ 2 adımdan ${okCount} tanesi doğrudur. Çift sayıda tekrar (f ∘ f)(x) = x sonucunu, tek sayıda tekrar ise f(x) sonucunu verir.`);
     }
     renderQ2(); updateStageNav();
   };
@@ -470,7 +475,6 @@
     };
     dot(2, 4, col.g, "(2, 4)", 8, -22);
     dot(2, 2, col.f, "(2, 2)", 8, 6);
-    dot(4, 3, col.axis, "(4, 3)", 8, -8);
   }
 
   const STAGE3 = [
@@ -478,13 +482,13 @@
       key: "q3", sel: "q3Sel", opts: Q3_OPTIONS, host: "q3Options", correct: "o2",
       card: "cardQ3", fb: "fbQ3", check: "btnCheckQ3", reset: "btnResetQ3",
       okTxt: "✓ Doğru. İlk %10 indirimden sonra satış fiyatı 0,9x olur; ikinci %20 indirim bu tutara uygulandığında P(x) = 0,8 · (0,9x) = 0,72x elde edilir ve toplam indirim %28 olur.",
-      errTxt: "✕ Öğrencinin yorumu yanlıştır. İkinci indirim etiket fiyatına değil, ilk indirimden sonraki 0,9x tutarına uygulandığı için çarpanlar çarpılır: 0,9 · 0,8 = 0,72."
+      errTxt: "✕ Seçiminiz yanlıştır. İkinci indirim etiket fiyatına değil, ilk indirimden sonraki fiyata uygulanır; iki indirim çarpanını birlikte değerlendirip yanıtınızı yeniden deneyiniz."
     },
     {
       key: "q4", sel: "q4Sel", opts: Q4_OPTIONS, host: "q4Options", correct: "o2",
       card: "cardQ4", fb: "fbQ4", check: "btnCheckQ4", reset: "btnResetQ4",
-      okTxt: "✓ Doğru. g fonksiyonunun grafiğinde (2, 4) noktası bulunduğundan g⁻¹(4) = 2 olur; f fonksiyonunun grafiğinde (2, 2) noktası bulunduğundan f(2) = 2 elde edilir.",
-      errTxt: "✕ Önce g grafiğinde y = 4 değerine karşılık gelen x değerini bulunuz (g⁻¹(4) = 2), ardından f grafiğinde bu x değerinin görüntüsünü okuyunuz."
+      okTxt: "✓ Doğru. g fonksiyonunun grafiğinde (2, 4) noktası bulunduğundan g⁻¹(4) = 2 olur; f fonksiyonunun grafiğinde (2, 2) noktası bulunduğundan f(2) = 2 elde edilir. Dolayısıyla (f ∘ g⁻¹)(4) = 2 bulunur.",
+      errTxt: "✕ Seçiminiz yanlıştır. Önce g fonksiyonunun grafiğinde y = 4 değerine karşılık gelen x değerini bulunuz, ardından f fonksiyonunun grafiğinde bu x değerinin görüntüsünü okuyup yeniden deneyiniz."
     }
   ];
 
@@ -515,7 +519,7 @@
       showFeedback(it.fb, ok ? "ok" : "err", ok ? it.okTxt : it.errTxt);
       if (it.key === "q4") {
         st.q4Correct = ok;
-        document.getElementById("q4LegPath").textContent = ok ? "y=4 → g⁻¹(4)=2 → f(2)=2 yolu" : "Ters okuma yolu — kontrol sonrası";
+        document.getElementById("q4LegPath").textContent = ok ? "y = 4 → g⁻¹(4) = 2 → f(2) = 2 yolu" : "Ters okuma yolu — kontrol sonrası";
       }
       if (ok) { okSfx(); st.solvedQs.add(it.key); st.checkedErrQs.delete(it.key); }
       else { errSfx(); st.solvedQs.delete(it.key); st.checkedErrQs.add(it.key); }

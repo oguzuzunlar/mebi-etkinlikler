@@ -15,7 +15,7 @@
 
   const mathSqrt = innerHtml => `<math><msqrt><mrow>${innerHtml}</mrow></msqrt></math>`;
 
-  // ── Aşama 1: İki Kademeli İşlem Hattı Verileri ─────────────────
+  // ── Aşama 1: İki Aşamalı Bileşke Süreci Verileri ───────────────
   const PAIRS = {
     p1: {
       defX: 9, min: 0, max: 26, step: 1,
@@ -558,7 +558,7 @@
       <span class="pipe-arrow" aria-hidden="true">→</span>
       <div class="pipe-node ${in1 ? "ok" : "err"}"><span class="pipe-k">${inner.name} (${inner.domText})</span><span class="pipe-v">${in1 ? `${inner.name}(${fmtNum(st.x0)}) = ${fmtNum(u)}` : "Tanım dışı"}</span></div>
       <span class="pipe-arrow" aria-hidden="true">→</span>
-      <div class="pipe-node gate ${in2 ? "ok" : "err"}"><span class="pipe-k">${outer.name} Tanım Kümesi</span><span class="pipe-v">${!in1 ? "Ara çıktı yok" : (in2 ? `<span class="math-nowrap">${fmtNum(u)} ∈ ${outer.domText}</span>` : `<span class="math-nowrap">${fmtNum(u)} ∉ ${outer.domText}</span>`)}</span></div>
+      <div class="pipe-node gate ${in2 ? "ok" : "err"}"><span class="pipe-k">${outer.name} Tanım Kümesi</span><span class="pipe-v">${!in1 ? "Görüntü yok" : (in2 ? `<span class="math-nowrap">${fmtNum(u)} ∈ ${outer.domText}</span>` : `<span class="math-nowrap">${fmtNum(u)} ∉ ${outer.domText}</span>`)}</span></div>
       <span class="pipe-arrow" aria-hidden="true">→</span>
       <div class="pipe-node ${in2 ? "ok" : "err"}"><span class="pipe-k">Bileşke Çıktı</span><span class="pipe-v">${in2 ? fmtNum(v) : "Tanımsız"}</span></div>
     `;
@@ -569,7 +569,7 @@
       ban.innerHTML = `✕ <strong>Giriş değeri ${inner.name} fonksiyonunun tanım kümesinde değildir.</strong> <span class="math-nowrap">x = ${fmtNum(st.x0)}</span> sayısı <span class="math-nowrap">${inner.domText}</span> aralığında yer almadığından <span class="math-nowrap">(${outer.name} ∘ ${inner.name})(${fmtNum(st.x0)})</span> değeri tanımsızdır.`;
     } else if (!in2) {
       ban.className = "status-banner warn";
-      ban.innerHTML = `! <strong>Ara çıktı ${outer.name} fonksiyonunun tanım kümesine giremez.</strong> <span class="math-nowrap">${inner.name}(${fmtNum(st.x0)}) = ${fmtNum(u)}</span> değeri <span class="math-nowrap">${outer.domText}</span> aralığında olmadığından <span class="math-nowrap">(${outer.name} ∘ ${inner.name})(${fmtNum(st.x0)})</span> değeri tanımsızdır.`;
+      ban.innerHTML = `! <strong>${inner.name} fonksiyonunun görüntüsü ${outer.name} fonksiyonunun tanım kümesinde değildir.</strong> <span class="math-nowrap">${inner.name}(${fmtNum(st.x0)}) = ${fmtNum(u)}</span> değeri <span class="math-nowrap">${outer.domText}</span> aralığında olmadığından <span class="math-nowrap">(${outer.name} ∘ ${inner.name})(${fmtNum(st.x0)})</span> değeri tanımsızdır.`;
     } else {
       ban.className = "status-banner ok";
       ban.innerHTML = `✓ <strong>Seçilen giriş değeri iki kademeden de geçer.</strong> <span class="math-nowrap">${inner.name}(${fmtNum(st.x0)}) = ${fmtNum(u)}</span> ve <span class="math-nowrap">${outer.name}(${fmtNum(u)}) = ${fmtNum(v)}</span> olduğundan <span class="math-nowrap">(${outer.name} ∘ ${inner.name})(${fmtNum(st.x0)}) = ${fmtNum(v)}</span> elde edilir.`;
@@ -609,13 +609,20 @@
     }
 
     const dots = [];
+    let dotVisible = false;
     if (inner.inDom(st.x0)) {
       const u = inner.fn(st.x0);
       if (Number.isFinite(u) && outer.inDom(u)) {
         const v = outer.fn(u);
-        dots.push({ wx: st.x0, wy: v, color: col.comp, label: fmtPair("", st.x0, v), prefAng: -Math.PI * 0.65 });
+        const px = map.w2x(st.x0), py = map.w2y(v);
+        if (px >= 0 && px <= W && py >= 0 && py <= H) {
+          dotVisible = true;
+          dots.push({ wx: st.x0, wy: v, color: col.comp, label: fmtPair("", st.x0, v), prefAng: -Math.PI * 0.65 });
+        }
       }
     }
+    const legDotEl = document.getElementById("legDot");
+    if (legDotEl) legDotEl.textContent = dotVisible ? "Seçili giriş noktası" : "Seçili giriş noktası (tanım/görünüm dışı)";
     if (dots.length) drawSmartDotLabels(ctx, W, H, map, dots, col.surface);
   }
 
@@ -650,6 +657,7 @@
         st.solvedQs.delete("q1"); st.checkedErrQs.delete("q1");
         document.getElementById("cardQ1").className = "q-card";
         document.getElementById("q1LegOk").textContent = "Tanımlı eşleme — kontrol sonrası";
+        document.getElementById("q1LegErr").textContent = "Tanım dışı — kontrol sonrası";
         showFeedback("fbQ1", "", "");
         renderQ1(); updateStageNav();
       };
@@ -665,7 +673,7 @@
     ctx.clearRect(0, 0, W, H); ctx.fillStyle = col.bg; ctx.fillRect(0, 0, W, H);
 
     const colsX = [W * 0.18, W * 0.5, W * 0.82];
-    const titles = ["x (f tanım)", "f(x) (ara çıktı)", "g(f(x))"];
+    const titles = ["x (f tanım kümesi)", "f(x) (görüntü)", "g(f(x))"];
     ctx.font = "800 12.5px 'Segoe UI', system-ui, sans-serif";
     ctx.textAlign = "center";
     titles.forEach((t, i) => {
@@ -697,7 +705,7 @@
         ctx.textAlign = "center"; ctx.fillText(txt, px, py + 4); ctx.restore();
       };
       drawPill(colsX[0], y, String(r.x), col.f);
-      drawPill(colsX[1], y, String(r.mid), okDef ? col.g : col.err);
+      drawPill(colsX[1], y, String(r.mid), st.q1Checked ? (okDef ? col.g : col.err) : col.g);
       const outTxt = st.q1Checked ? (okDef ? r.correct : "×") : "?";
       drawPill(colsX[2], y, outTxt, st.q1Checked ? (okDef ? col.comp : col.err) : col.grid);
     });
@@ -708,6 +716,7 @@
     st.solvedQs.delete("q1"); st.checkedErrQs.delete("q1");
     document.getElementById("cardQ1").className = "q-card";
     document.getElementById("q1LegOk").textContent = "Tanımlı eşleme — kontrol sonrası";
+    document.getElementById("q1LegErr").textContent = "Tanım dışı — kontrol sonrası";
     showFeedback("fbQ1", "", ""); renderQ1(); updateStageNav();
   };
   document.getElementById("btnCheckQ1").onclick = () => {
@@ -715,6 +724,7 @@
     if (missing > 0) { errSfx(); showFeedback("fbQ1", "warn", "Lütfen dört x değeri için de bir seçim yapınız."); return; }
     st.q1Checked = true;
     document.getElementById("q1LegOk").textContent = "Tanımlı eşleme";
+    document.getElementById("q1LegErr").textContent = "Tanım dışı";
     const okCount = Q1_ROWS.filter(r => st.q1Sel[r.x] === r.correct).length;
     if (okCount === 4) {
       okSfx(); st.solvedQs.add("q1"); st.checkedErrQs.delete("q1");
@@ -723,7 +733,7 @@
     } else {
       errSfx(); st.solvedQs.delete("q1"); st.checkedErrQs.add("q1");
       document.getElementById("cardQ1").className = "q-card err";
-      showFeedback("fbQ1", "err", `✕ ${okCount} / 4 seçim doğru. Kırmızı işaretli satırlarda f(x) ara çıktısının g tablosunda bulunup bulunmadığını yeniden kontrol ediniz.`);
+      showFeedback("fbQ1", "err", `✕ 4 seçimden ${okCount} tanesi doğrudur. Kırmızı işaretli satırlarda f(x) görüntüsünün g tablosunda yer alıp almadığını yeniden kontrol ediniz.`);
     }
     renderQ1(); updateStageNav();
   };
@@ -797,7 +807,7 @@
     } else {
       errSfx(); st.q2Correct = false; st.solvedQs.delete("q2"); st.checkedErrQs.add("q2");
       document.getElementById("cardQ2").className = "q-card err";
-      showFeedback("fbQ2", "err", `✕ ${okCount} / 2 adım doğru. Kırmızı işaretli adımlarda önce iç fonksiyonun y değerini, sonra dış fonksiyonun grafiğindeki karşılığını okuyunuz.`);
+      showFeedback("fbQ2", "err", `✕ 2 adımdan ${okCount} tanesi doğrudur. Kırmızı işaretli adımlarda önce iç fonksiyonun y değerini, sonra dış fonksiyonun grafiğindeki karşılığını okuyunuz.`);
     }
     renderQ2(); updateStageNav();
   };
@@ -808,13 +818,13 @@
       key: "q3", sel: "q3Sel", opts: Q3_OPTIONS, host: "q3Options", correct: "o1",
       card: "cardQ3", fb: "fbQ3", check: "btnCheckQ3", reset: "btnResetQ3",
       okTxt: "✓ Doğru. f(g(x)) = 2(x² + 1) − 3 = 2x² − 1 ve g(f(x)) = (2x − 3)² + 1 = 4x² − 12x + 10 elde edilir. İki bileşke fonksiyon birbirine eşit değildir.",
-      errTxt: "✕ Parantez açılımına dikkat ediniz: (f ∘ g)(x) = 2(x² + 1) − 3 = 2x² − 1 ve (g ∘ f)(x) = (2x − 3)² + 1 = 4x² − 12x + 10 olur."
+      errTxt: "✕ Seçiminiz yanlıştır. (f ∘ g)(x) için f fonksiyonunda x yerine g(x) yazınız; (g ∘ f)(x) için ise (2x − 3)² tam kare açılımındaki ortanca terimi kontrol edip yeniden deneyiniz."
     },
     {
       key: "q4", sel: "q4Sel", opts: Q4_OPTIONS, host: "q4Options", correct: "o2",
       card: "cardQ4", fb: "fbQ4", check: "btnCheckQ4", reset: "btnResetQ4",
       okTxt: `✓ Doğru. <span class="math-nowrap">x ≥ 2</span> ve <span class="math-nowrap">${mathSqrt("<mi>x</mi><mo>−</mo><mn>2</mn>")} ≤ 3</span> eşitsizlikleri birlikte çözüldüğünde <span class="math-nowrap">x − 2 ≤ 9 ⇒ x ≤ 11</span> elde edilir; dolayısıyla <span class="math-nowrap">g ∘ f</span> fonksiyonunun tanım kümesi <span class="math-nowrap">[2, 11]</span> aralığıdır.`,
-      errTxt: `✕ Öğrencinin yorumu yanlıştır. f(x) ara çıktısının g fonksiyonunun tanım kümesi olan <span class="math-nowrap">(−∞, 3]</span> aralığında kalması için <span class="math-nowrap">${mathSqrt("<mi>x</mi><mo>−</mo><mn>2</mn>")} ≤ 3 ⇒ x ≤ 11</span> koşulu da sağlanmalıdır.`
+      errTxt: `✕ Seçiminiz yanlıştır. Öğrencinin yorumu yanlıştır; f(x) görüntüsünün g fonksiyonunun tanım kümesi olan <span class="math-nowrap">(−∞, 3]</span> aralığında kalması için <span class="math-nowrap">${mathSqrt("<mi>x</mi><mo>−</mo><mn>2</mn>")} ≤ 3</span> eşitsizliğini çözüp yanıtınızı yeniden değerlendiriniz.`
     }
   ];
 

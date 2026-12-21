@@ -22,7 +22,7 @@
     <nav class="stage-nav" aria-label="Etkinlik aşamaları">
       <button type="button" class="stage-tab active" data-stage="0" aria-current="step">
         <span class="stage-num">1</span>
-        <span>Keşfet: Zincir Modelleme</span>
+        <span>Keşfet: Gerçek Yaşam Modelleme</span>
       </button>
       <button type="button" class="stage-tab" data-stage="1">
         <span class="stage-num">2</span>
@@ -37,7 +37,7 @@
     <!-- AŞAMA 1: KEŞFET LABORATUVARI -->
     <section class="stage-panel" id="stagePanel_0" aria-labelledby="stageTitle_0">
       <div class="stage-head">
-        <h2 class="stage-title" id="stageTitle_0">1. Keşfet: Gerçek Yaşam Zincir Modelleme</h2>
+        <h2 class="stage-title" id="stageTitle_0">1. Keşfet: Gerçek Yaşam Modelleme</h2>
         <p class="stage-desc">Gerçek yaşam senaryolarından birini seçiniz ve sürgüyü hareket ettirerek bir niceliğin ara değişken üzerinden sonuç değişkenine nasıl bağlandığını gözlemleyiniz.</p>
         <div class="guide-note"><strong>Hatırlatma:</strong> Birbirine bağlı iki değişim modeli tek bir bileşke fonksiyonda birleştirilerek doğrudan girişten sonuca geçiş sağlanır.</div>
       </div>
@@ -70,7 +70,7 @@
           </div>
           <div class="chain-strip" id="chainStrip" aria-live="polite"></div>
           <div class="canvas-wrap" id="discCanvasWrap">
-            <canvas id="discCanvas" aria-label="Seçilen gerçek yaşam zincir modelinin bileşke fonksiyon grafiği"></canvas>
+            <canvas id="discCanvas" aria-label="Seçilen gerçek yaşam modelinin bileşke fonksiyon grafiği"></canvas>
           </div>
           <div class="status-banner" id="discStatus" aria-live="polite"></div>
         </div>
@@ -102,7 +102,7 @@
       <!-- SORU 1: PETROL SIZINTISI -->
       <article class="q-card" id="cardQ1">
         <div class="q-head">
-          <p class="q-context">Denizde dairesel yayılan bir petrol sızıntısının <strong>t (saat)</strong> sonundaki yarıçap uzunluğu <strong>r(t) = 10<math><msqrt><mi>t</mi></msqrt></math></strong> (m) ve kapladığı alanın yarıçapa bağlı değişimi <strong>A(r) = πr<sup>2</sup></strong> (m<sup>2</sup>) fonksiyonu ile modellenmektedir.</p>
+          <p class="q-context">Denizde dairesel yayılan bir petrol sızıntısının <strong>t (saat)</strong> sonundaki yarıçap uzunluğu <span class="math-nowrap"><strong>r(t) = 10<math><msqrt><mi>t</mi></msqrt></math></strong></span> (m) ve kapladığı alanın yarıçapa bağlı değişimi <span class="math-nowrap"><strong>A(r) = πr<sup>2</sup></strong></span> (m<sup>2</sup>) fonksiyonu ile modellenmektedir.</p>
           <button type="button" class="hint-btn" data-hint="hintQ1" aria-expanded="false" aria-controls="hintQ1">İpucu Göster</button>
         </div>
         <div class="hint-box" id="hintQ1" hidden>
@@ -121,8 +121,8 @@
           </div>
           <div class="graph-card">
             <div class="graph-legend" aria-label="Soru 1 şema açıklaması">
-              <span class="leg-item"><span class="leg-line fn-f"></span><span>Dairesel yayılma</span></span>
-              <span class="leg-item"><span class="leg-dot"></span><span id="q1LegArea">t = 4 sa. alanı — kontrol sonrası</span></span>
+              <span class="leg-item"><span class="leg-line dashed-f"></span><span>t = 1 sa. halkası</span></span>
+              <span class="leg-item"><span class="leg-swatch" id="q1LegSwatch"></span><span id="q1LegArea">t = 4 sa. alanı — kontrol sonrası</span></span>
             </div>
             <div class="canvas-wrap mini" id="q1CanvasWrap">
               <canvas id="q1Canvas" aria-label="Zamana bağlı dairesel yayılma şeması"></canvas>
@@ -134,11 +134,11 @@
       <!-- SORU 2: TERS FONKSİYONLA TEKRARLI BİLEŞKE -->
       <article class="q-card" id="cardQ2" hidden>
         <div class="q-head">
-          <p class="q-context"><strong>f: ℝ − {2} → ℝ − {2}, f(x) = <math><mfrac linethickness="1.6px"><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><mrow><mi>x</mi><mo>−</mo><mn>2</mn></mrow></mfrac></math></strong> fonksiyonu tanımlanıyor.</p>
+          <p class="q-context"><span class="math-nowrap"><strong>f: ℝ − {2} → ℝ − {2}, f(x) = <math><mfrac linethickness="1.6px"><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><mrow><mi>x</mi><mo>−</mo><mn>2</mn></mrow></mfrac></math></strong></span> fonksiyonu tanımlanıyor.</p>
           <button type="button" class="hint-btn" data-hint="hintQ2" aria-expanded="false" aria-controls="hintQ2">İpucu Göster</button>
         </div>
         <div class="hint-box" id="hintQ2" hidden>
-          <strong>f(x)</strong> fonksiyonunun tersini hesapladığınızda <strong>f<sup>−1</sup>(x) = f(x)</strong> olduğunu görebilirsiniz. Bu nedenle <strong>(f ∘ f)(x) = x</strong> eşitliği sağlanır. Çift sayıda ve tek sayıda tekrarlanan bileşkeyi bu özellikten yararlanarak bulunuz.
+          <strong>f(x)</strong> fonksiyonunun tersini hesapladığınızda <span class="math-nowrap"><strong>f<sup>−1</sup>(x) = f(x)</strong></span> olduğunu görebilirsiniz. Bu nedenle <span class="math-nowrap"><strong>(f ∘ f)(x) = x</strong></span> eşitliği sağlanır. Çift sayıda ve tek sayıda tekrarlanan bileşkeyi bu özellikten yararlanarak bulunuz.
         </div>
         <p class="q-stem">Her adımda tekrarlı bileşke işleminin x = 5 için değerini seçiniz.</p>
         <div class="step-list" id="q2Steps"></div>
@@ -178,7 +178,7 @@
       <!-- SORU 3 -->
       <article class="q-card" id="cardQ3">
         <div class="q-head">
-          <p class="q-context">Etiket fiyatı <strong>x TL</strong> olan bir ürüne önce <strong>%10</strong> indirim, ardından indirimli fiyat üzerinden <strong>%20</strong> indirim daha uygulanmaktadır. Bir öğrenci: <em>“İki indirim toplamda %30 eder; satış fiyatı P(x) = 0,70x olur.”</em> yorumunu yapmıştır.</p>
+          <p class="q-context">Etiket fiyatı <strong>x TL</strong> olan bir ürüne önce <strong>%10</strong> indirim, ardından indirimli fiyat üzerinden <strong>%20</strong> indirim daha uygulanmaktadır. Bir öğrenci: <em>“İki indirim toplamda %30 eder; satış fiyatı <span class="math-nowrap">P(x) = 0,70x</span> olur.”</em> yorumunu yapmıştır.</p>
           <button type="button" class="hint-btn" data-hint="hintQ3" aria-expanded="false" aria-controls="hintQ3">İpucu Göster</button>
         </div>
         <div class="hint-box" id="hintQ3" hidden>
@@ -196,7 +196,7 @@
       <!-- SORU 4 -->
       <article class="q-card" id="cardQ4" hidden>
         <div class="q-head">
-          <p class="q-context">Koordinat düzleminde gerçek sayılarda tanımlı bire bir ve örten <strong>f(x) = 0,5x + 1</strong> ve <strong>g(x) = −0,5x + 5</strong> fonksiyonlarının grafikleri verilmiştir.</p>
+          <p class="q-context">Koordinat düzleminde gerçek sayılarda tanımlı bire bir ve örten <span class="math-nowrap"><strong>f(x) = 0,5x + 1</strong></span> ve <span class="math-nowrap"><strong>g(x) = −0,5x + 5</strong></span> fonksiyonlarının grafikleri verilmiştir.</p>
           <button type="button" class="hint-btn" data-hint="hintQ4" aria-expanded="false" aria-controls="hintQ4">İpucu Göster</button>
         </div>
         <div class="hint-box" id="hintQ4" hidden>
@@ -292,8 +292,8 @@
           <div class="info-card accent-b">
             <span class="info-badge" aria-hidden="true">2</span>
             <div class="info-card-body">
-              <strong class="info-card-title">Zincir Modelleme</strong>
-              <span>1. aşamada senaryoyu seçip sürgüyü hareket ettirerek giriş, ara çıktı ve son çıktı arasındaki bağıntıyı takip edebilirsiniz.</span>
+              <strong class="info-card-title">Gerçek Yaşam Modelleme</strong>
+              <span>1. aşamada senaryoyu seçip sürgüyü hareket ettirerek giriş, ara değişken ve sonuç arasındaki bağıntıyı takip edebilirsiniz.</span>
             </div>
           </div>
           <div class="info-card accent-c">
@@ -329,7 +329,7 @@
           <ul>
             <li>Birbirine zincirleme bağlı gerçek yaşam durumlarında ara değişkene bağlı iki model, bileşke fonksiyonla tek bir cebirsel temsile dönüştürülür.</li>
             <li>Ardışık yüzdesel indirim veya artışlarda oranlar toplanmaz; karşılık gelen çarpanlar çarpılır (ör. %10 ve %20 indirim için <strong>0,9 · 0,8 = 0,72</strong>).</li>
-            <li>Bire bir ve örten <strong>f</strong> fonksiyonu için <strong>(f ∘ f<sup>−1</sup>)(x) = x</strong> eşitliği sağlanır; grafikten <strong>g<sup>−1</sup>(y<sub>0</sub>)</strong> değeri okunurken y ekseninden x eksenine geçilir.</li>
+            <li>Uygun tanım ve değer kümesinde bire bir ve örten <strong>f</strong> fonksiyonu ile tersi olan <strong>f<sup>−1</sup></strong> fonksiyonunun bileşkesi doğrusal referans fonksiyona eşittir (<span class="math-nowrap"><strong>(f ∘ f<sup>−1</sup>)(x) = x</strong></span>); grafikten <span class="math-nowrap"><strong>g<sup>−1</sup>(y<sub>0</sub>)</strong></span> değeri okunurken y ekseninden x eksenine geçilir.</li>
           </ul>
         </div>
         <div class="reflect-box">

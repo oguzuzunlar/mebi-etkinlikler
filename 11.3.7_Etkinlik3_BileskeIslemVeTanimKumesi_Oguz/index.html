@@ -22,7 +22,7 @@
     <nav class="stage-nav" aria-label="Etkinlik aşamaları">
       <button type="button" class="stage-tab active" data-stage="0" aria-current="step">
         <span class="stage-num">1</span>
-        <span>Keşfet: İki Kademeli İşlem Hattı</span>
+        <span>Keşfet: İki Aşamalı Bileşke Süreci</span>
       </button>
       <button type="button" class="stage-tab" data-stage="1">
         <span class="stage-num">2</span>
@@ -37,7 +37,7 @@
     <!-- AŞAMA 1: KEŞFET LABORATUVARI -->
     <section class="stage-panel" id="stagePanel_0" aria-labelledby="stageTitle_0">
       <div class="stage-head">
-        <h2 class="stage-title" id="stageTitle_0">1. Keşfet: İki Kademeli İşlem Hattı</h2>
+        <h2 class="stage-title" id="stageTitle_0">1. Keşfet: İki Aşamalı Bileşke Süreci</h2>
         <p class="stage-desc">Fonksiyon çiftini ve bileşke sırasını seçiniz; ardından giriş sürgüsünü hareket ettirerek bir giriş değerinin hangi koşullarda iki kademeden geçip sonuç ürettiğini gözlemleyiniz.</p>
         <div class="guide-note"><strong>Hatırlatma:</strong> Bileşke işlemi <span class="math-nowrap"><strong>(g ∘ f)(x) = g(f(x))</strong></span> şeklinde gösterilir; bu gösterimde önce <strong>f</strong> fonksiyonu, ardından <strong>g</strong> fonksiyonu uygulanır.</div>
       </div>
@@ -77,7 +77,7 @@
               <span class="val-pill" id="xValPill">9</span>
             </div>
             <input type="range" id="xSlider" class="range-input" min="0" max="26" step="1" value="9">
-            <p class="range-note">Sürgü değerini değiştirerek ara çıktının dış fonksiyonun tanım kümesine girip girmediğini inceleyiniz.</p>
+            <p class="range-note">Sürgü değerini değiştirerek iç fonksiyonun görüntüsünün dış fonksiyonun tanım kümesine girip girmediğini inceleyiniz.</p>
           </div>
         </div>
 
@@ -86,7 +86,7 @@
             <span class="leg-item"><span class="leg-line dashed-f"></span><span id="legInner">f(x)</span></span>
             <span class="leg-item"><span class="leg-line dashed-g"></span><span id="legOuter">g(x)</span></span>
             <span class="leg-item"><span class="leg-line fn-comp"></span><span id="legComp">(g ∘ f)(x)</span></span>
-            <span class="leg-item"><span class="leg-dot"></span><span>Seçili giriş noktası</span></span>
+            <span class="leg-item"><span class="leg-dot"></span><span id="legDot">Seçili giriş noktası</span></span>
           </div>
           <div class="pipeline-strip" id="pipelineStrip" aria-live="polite"></div>
           <div class="canvas-wrap" id="discCanvasWrap">
@@ -152,8 +152,9 @@
 
           <div class="graph-card">
             <div class="graph-legend" aria-label="Soru 1 eşleme açıklaması">
+              <span class="leg-item"><span class="leg-line fn-f"></span><span>x → f(x) eşlemesi</span></span>
               <span class="leg-item"><span class="leg-line fn-comp"></span><span id="q1LegOk">Tanımlı eşleme — kontrol sonrası</span></span>
-              <span class="leg-item"><span class="leg-line dashed-err"></span><span>Tanım dışı</span></span>
+              <span class="leg-item"><span class="leg-line dashed-err"></span><span id="q1LegErr">Tanım dışı — kontrol sonrası</span></span>
             </div>
             <div class="canvas-wrap mini" id="q1CanvasWrap">
               <canvas id="q1Canvas" aria-label="x, f(x) ve g(f(x)) üç sütunlu eşleme şeması"></canvas>
@@ -284,7 +285,7 @@
             <span class="info-badge" aria-hidden="true">1</span>
             <div class="info-card-body">
               <strong class="info-card-title">Keşfet</strong>
-              <span>Fonksiyon çifti ve sıra seçip giriş sürgüsünü hareket ettirerek iki kademeli işlem hattını gözlemleyiniz.</span>
+              <span>Fonksiyon çifti ve sıra seçip giriş sürgüsünü hareket ettirerek iki aşamalı bileşke sürecini gözlemleyiniz.</span>
             </div>
           </div>
           <div class="info-card accent-b">
@@ -327,8 +328,8 @@
           <div class="info-card accent-b">
             <span class="info-badge" aria-hidden="true">2</span>
             <div class="info-card-body">
-              <strong class="info-card-title">İki Kademeli İşlem Hattı</strong>
-              <span>1. aşamada sürgüyü hareket ettirerek ara çıktının dış fonksiyonun tanım kümesine girip girmediğini anlık olarak görebilirsiniz.</span>
+              <strong class="info-card-title">İki Aşamalı Bileşke Süreci</strong>
+              <span>1. aşamada sürgüyü hareket ettirerek iç fonksiyonun görüntüsünün dış fonksiyonun tanım kümesine girip girmediğini anlık olarak görebilirsiniz.</span>
             </div>
           </div>
           <div class="info-card accent-c">
@@ -366,7 +367,7 @@
           <ul>
             <li>A, B, C ⊆ ℝ ve f: A → B, g: B → C tanımlı olmak üzere <strong>(g ∘ f)(x) = g(f(x))</strong> bileşke fonksiyonunda önce f, ardından g uygulanır.</li>
             <li>Genel durumda <strong>(f ∘ g)</strong> ve <strong>(g ∘ f)</strong> fonksiyonlarının cebirsel temsilleri birbirine eşit değildir.</li>
-            <li><strong>g ∘ f</strong> fonksiyonunun tanım kümesi, <strong>x ∈ A</strong> ve <strong>f(x) ∈ D<sub>g</sub></strong> koşullarını birlikte sağlayan x değerlerinden oluşur; bu küme f fonksiyonunun tanım kümesinin alt kümesidir.</li>
+            <li><strong>g ∘ f</strong> fonksiyonunun tanım kümesi, <span class="math-nowrap"><strong>x ∈ A</strong></span> ve <strong>f(x)</strong> değerinin <strong>g</strong> fonksiyonunun tanım kümesinin bir elemanı olması koşullarını birlikte sağlayan x değerlerinden oluşur; bu küme f fonksiyonunun tanım kümesinin alt kümesidir.</li>
           </ul>
         </div>
         <div class="reflect-box">

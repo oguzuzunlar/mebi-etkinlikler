@@ -2,10 +2,10 @@
   "use strict";
 
   const F_LIB = {
-    lin2: { name: "2x", fn: x => 2 * x, view: [-3.5, 3.5, -5, 5] },
-    negx: { name: "−x", fn: x => -x, view: [-4, 4, -4, 4] },
-    quad1: { name: "x² − 1", fn: x => x * x - 1, view: [-3.5, 3.5, -3, 7] },
-    quad2: { name: "−x² + 3", fn: x => -x * x + 3, view: [-3.5, 3.5, -5, 6] }
+    lin2: { name: "2x", fn: x => 2 * x },
+    negx: { name: "−x", fn: x => -x },
+    quad1: { name: "x² − 1", fn: x => x * x - 1 },
+    quad2: { name: "−x² + 3", fn: x => -x * x + 3 }
   };
 
   const G_LIB = {
@@ -18,32 +18,32 @@
   // Doğrulanmış 16 bileşke kombinasyonu
   const COMBO_META = {
     "lin2:half":     { expr: "(g ∘ f)(x) = x", mono: "Artan", parity: "Tek", inj: "Bire bir", ext: "Yok", note: "İki artan tek fonksiyonun bileşkesi artan ve tektir." },
-    "lin2:neghalf":  { expr: "(g ∘ f)(x) = −x", mono: "Azalan", parity: "Tek", inj: "Bire bir", ext: "Yok", note: "Artan f ile azalan g bileşkesi azalan olur." },
-    "lin2:halfsq":   { expr: "(g ∘ f)(x) = 2x²", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (0)", note: "f tek, g çift olduğundan g ∘ f çift olur." },
+    "lin2:neghalf":  { expr: "(g ∘ f)(x) = −x", mono: "Azalan", parity: "Tek", inj: "Bire bir", ext: "Yok", note: "Artan f fonksiyonu ile azalan g fonksiyonunun bileşkesi olan g ∘ f fonksiyonu azalan olur." },
+    "lin2:halfsq":   { expr: "(g ∘ f)(x) = 2x²", mono: "Aralığa göre artan / azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (0)", note: "f tek, g çift olduğundan g ∘ f çift olur." },
     "lin2:plus1":    { expr: "(g ∘ f)(x) = 2x + 1", mono: "Artan", parity: "Ne tek ne çift", inj: "Bire bir", ext: "Yok", note: "İki artan bire bir fonksiyonun bileşkesi artan ve bire birdir." },
 
-    "negx:half":     { expr: "(g ∘ f)(x) = −0,5x", mono: "Azalan", parity: "Tek", inj: "Bire bir", ext: "Yok", note: "Azalan f ile artan g bileşkesi azalan olur." },
+    "negx:half":     { expr: "(g ∘ f)(x) = −0,5x", mono: "Azalan", parity: "Tek", inj: "Bire bir", ext: "Yok", note: "Azalan f fonksiyonu ile artan g fonksiyonunun bileşkesi olan g ∘ f fonksiyonu azalan olur." },
     "negx:neghalf":  { expr: "(g ∘ f)(x) = 0,5x", mono: "Artan", parity: "Tek", inj: "Bire bir", ext: "Yok", note: "İki azalan fonksiyonun bileşkesi artan olur." },
-    "negx:halfsq":   { expr: "(g ∘ f)(x) = 0,5x²", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (0)", note: "f tek, g çift olduğundan g ∘ f çift olur." },
-    "negx:plus1":    { expr: "(g ∘ f)(x) = −x + 1", mono: "Azalan", parity: "Ne tek ne çift", inj: "Bire bir", ext: "Yok", note: "Azalan f ile artan g bileşkesi azalan olur." },
+    "negx:halfsq":   { expr: "(g ∘ f)(x) = 0,5x²", mono: "Aralığa göre artan / azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (0)", note: "f tek, g çift olduğundan g ∘ f çift olur." },
+    "negx:plus1":    { expr: "(g ∘ f)(x) = −x + 1", mono: "Azalan", parity: "Ne tek ne çift", inj: "Bire bir", ext: "Yok", note: "Azalan f fonksiyonu ile artan g fonksiyonunun bileşkesi olan g ∘ f fonksiyonu azalan olur." },
 
-    "quad1:half":    { expr: "(g ∘ f)(x) = 0,5x² − 0,5", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (−0,5)", note: "f çift olduğu için g ∘ f çift olur; g artan olduğundan minimum korunur." },
-    "quad1:neghalf": { expr: "(g ∘ f)(x) = −0,5x² + 0,5", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Maksimumu var (0,5)", note: "f çift olduğu için g ∘ f çift olur; g azalan olduğundan minimum maksimuma dönüşür." },
-    "quad1:halfsq":  { expr: "(g ∘ f)(x) = 0,5(x² − 1)²", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (0)", note: "f çift olduğu için g ∘ f de çift olur; x = ±1 noktalarında 0 değerini alır." },
-    "quad1:plus1":   { expr: "(g ∘ f)(x) = x²", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (0)", note: "g ne tek ne çift olsa da f çift olduğu için g ∘ f çift olur." },
+    "quad1:half":    { expr: "(g ∘ f)(x) = 0,5x² − 0,5", mono: "Aralığa göre artan / azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (−0,5)", note: "f çift olduğu için g ∘ f çift olur; g artan olduğundan minimum korunur." },
+    "quad1:neghalf": { expr: "(g ∘ f)(x) = −0,5x² + 0,5", mono: "Aralığa göre artan / azalan", parity: "Çift", inj: "Bire bir değil", ext: "Maksimumu var (0,5)", note: "f çift olduğu için g ∘ f çift olur; g azalan olduğundan minimum maksimuma dönüşür." },
+    "quad1:halfsq":  { expr: "(g ∘ f)(x) = 0,5(x² − 1)²", mono: "Aralığa göre artan / azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (0)", note: "f çift olduğu için g ∘ f fonksiyonu da çift olur; g ∘ f fonksiyonu x = ±1 noktalarında 0 değerini alır." },
+    "quad1:plus1":   { expr: "(g ∘ f)(x) = x²", mono: "Aralığa göre artan / azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (0)", note: "g ne tek ne çift olsa da f çift olduğu için g ∘ f çift olur." },
 
-    "quad2:half":    { expr: "(g ∘ f)(x) = −0,5x² + 1,5", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Maksimumu var (1,5)", note: "f çift olduğu için g ∘ f çift olur; g artan olduğundan maksimum korunur." },
-    "quad2:neghalf": { expr: "(g ∘ f)(x) = 0,5x² − 1,5", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (−1,5)", note: "g azalan olduğu için f fonksiyonunun maksimumu minimuma dönüşür." },
-    "quad2:halfsq":  { expr: "(g ∘ f)(x) = 0,5(−x² + 3)²", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (0)", note: `f çift olduğu için g ∘ f de çift olur; <span class="math-nowrap">x = ±<math><msqrt><mn>3</mn></msqrt></math></span> noktalarında 0 değerini alır.` },
-    "quad2:plus1":   { expr: "(g ∘ f)(x) = −x² + 4", mono: "Artan ve azalan", parity: "Çift", inj: "Bire bir değil", ext: "Maksimumu var (4)", note: "g ne tek ne çift olsa da f çift olduğu için g ∘ f çift olur." }
+    "quad2:half":    { expr: "(g ∘ f)(x) = −0,5x² + 1,5", mono: "Aralığa göre artan / azalan", parity: "Çift", inj: "Bire bir değil", ext: "Maksimumu var (1,5)", note: "f çift olduğu için g ∘ f çift olur; g artan olduğundan maksimum korunur." },
+    "quad2:neghalf": { expr: "(g ∘ f)(x) = 0,5x² − 1,5", mono: "Aralığa göre artan / azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (−1,5)", note: "g azalan olduğu için f fonksiyonunun maksimumu minimuma dönüşür." },
+    "quad2:halfsq":  { expr: "(g ∘ f)(x) = 0,5(−x² + 3)²", mono: "Aralığa göre artan / azalan", parity: "Çift", inj: "Bire bir değil", ext: "Minimumu var (0)", note: `f çift olduğu için g ∘ f fonksiyonu da çift olur; g ∘ f fonksiyonu <span class="math-nowrap">x = ±<math><msqrt><mn>3</mn></msqrt></math></span> noktalarında 0 değerini alır.` },
+    "quad2:plus1":   { expr: "(g ∘ f)(x) = −x² + 4", mono: "Aralığa göre artan / azalan", parity: "Çift", inj: "Bire bir değil", ext: "Maksimumu var (4)", note: "g ne tek ne çift olsa da f çift olduğu için g ∘ f çift olur." }
   };
 
   // ── Aşama 2: Soru 1 ve Soru 2 Verileri ─────────────────────────
   const Q1_ROWS = [
-    { id: "r1", title: "1. f azalan ve g azalan ise g ∘ f fonksiyonu:", correct: "Artan", opts: ["Artan", "Azalan", "Belirlenemez"] },
-    { id: "r2", title: "2. f çift ve g ne tek ne çift ise g ∘ f fonksiyonu:", correct: "Çift", opts: ["Tek", "Çift", "Ne tek ne çift"] },
-    { id: "r3", title: "3. f tek ve g çift ise g ∘ f fonksiyonu:", correct: "Çift", opts: ["Tek", "Çift", "Ne tek ne çift"] },
-    { id: "r4", title: "4. f fonksiyonunun maksimumu var ve g azalan ise g ∘ f fonksiyonunun:", correct: "Minimumu var", opts: ["Maksimumu var", "Minimumu var", "Ekstremumu yok"] }
+    { id: "r1", title: "1. f azalan ve g azalan ise g ∘ f fonksiyonunun artanlık-azalanlık durumu nedir?", correct: "Artan", opts: ["Artan", "Azalan", "Belirlenemez"] },
+    { id: "r2", title: "2. f çift ve g ne tek ne çift ise g ∘ f fonksiyonunun teklik-çiftlik durumu nedir?", correct: "Çift", opts: ["Tek", "Çift", "Ne tek ne çift"] },
+    { id: "r3", title: "3. f tek ve g çift ise g ∘ f fonksiyonunun teklik-çiftlik durumu nedir?", correct: "Çift", opts: ["Tek", "Çift", "Ne tek ne çift"] },
+    { id: "r4", title: "4. f fonksiyonunun maksimumu var ve g azalan ise g ∘ f fonksiyonunun maksimum-minimum durumu nedir?", correct: "Minimumu var", opts: ["Maksimumu var", "Minimumu var", "Maksimum ve minimumu yok"] }
   ];
 
   const Q2_STEPS = [
@@ -362,17 +362,61 @@
     updateStageNav();
   }
 
+  function drawCurveTag(ctx, W, H, map, wx, wy, label, color, surfaceCol, placed) {
+    const px = map.w2x(wx), py = map.w2y(wy);
+    ctx.save();
+    ctx.font = "800 11.5px 'Segoe UI', system-ui, sans-serif";
+    const tw = ctx.measureText(label).width + 10, bh = 19;
+    let bx = Math.max(8, Math.min(W - tw - 8, px - tw / 2));
+    let by = Math.max(8, Math.min(H - bh - 8, py - bh / 2));
+    if (placed) {
+      const offs = [0, -24, 24, -44, 44];
+      for (const dy of offs) {
+        const ty = Math.max(8, Math.min(H - bh - 8, py - bh / 2 + dy));
+        const hit = placed.some(b => !(bx + tw + 4 < b.x || bx > b.x + b.w + 4 || ty + bh + 4 < b.y || ty > b.y + b.h + 4));
+        if (!hit) { by = ty; break; }
+      }
+      placed.push({ x: bx, y: by, w: tw, h: bh });
+    }
+    ctx.fillStyle = surfaceCol; ctx.globalAlpha = 0.92;
+    ctx.beginPath(); ctx.roundRect(bx, by, tw, bh, 5); ctx.fill();
+    ctx.globalAlpha = 1; ctx.strokeStyle = color; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = color; ctx.textAlign = "center"; ctx.fillText(label, bx + tw / 2, by + 13.5);
+    ctx.restore();
+  }
+
+  function findTagAnchor(fn, preferredXs) {
+    for (const x of preferredXs) {
+      const y = fn(x);
+      if (Number.isFinite(y) && y >= -4.2 && y <= 5.2) return [x, y];
+    }
+    for (let x = -3.2; x <= 3.2; x += 0.2) {
+      const y = fn(x);
+      if (Number.isFinite(y) && y >= -4.2 && y <= 5.2) return [x, y];
+    }
+    return null;
+  }
+
   function drawDiscover() {
     const setup = setupCanvas(document.getElementById("discCanvas"), document.getElementById("discCanvasWrap"));
     if (!setup) return;
     const { ctx, W, H } = setup;
     const col = getColors();
     const fObj = F_LIB[st.fKey], gObj = G_LIB[st.gKey];
+    const compFn = x => gObj.fn(fObj.fn(x));
     const map = makeMapper(W, H, -4, 4, -5, 6);
     drawCoordBase(ctx, W, H, map, col);
     drawCurveInf(ctx, W, H, map, fObj.fn, col.f, 2, null);
     drawCurveInf(ctx, W, H, map, gObj.fn, col.g, 2, [5, 4]);
-    drawCurveInf(ctx, W, H, map, x => gObj.fn(fObj.fn(x)), col.comp, 3.2, null);
+    drawCurveInf(ctx, W, H, map, compFn, col.comp, 3.2, null);
+
+    const placed = [];
+    const af = findTagAnchor(fObj.fn, [-2.2, -1.6, 1.4, 2.2]);
+    const ag = findTagAnchor(gObj.fn, [2.8, 2.2, -2.8, 1.5]);
+    const acp = findTagAnchor(compFn, [1.2, -1.2, 0.8, 2.0, -2.0]);
+    if (af) drawCurveTag(ctx, W, H, map, af[0], af[1], "f", col.f, col.surface, placed);
+    if (ag) drawCurveTag(ctx, W, H, map, ag[0], ag[1], "g", col.g, col.surface, placed);
+    if (acp) drawCurveTag(ctx, W, H, map, acp[0], acp[1], "g ∘ f", col.comp, col.surface, placed);
   }
 
   document.querySelectorAll("#innerGroup .pill-btn").forEach(b => { b.onclick = () => { clkSfx(); st.fKey = b.dataset.f; renderDiscover(); }; });
@@ -408,11 +452,11 @@
     if (okCount === 4) {
       okSfx(); st.solvedQs.add("q1"); st.checkedErrQs.delete("q1");
       document.getElementById("cardQ1").className = "q-card ok";
-      showFeedback("fbQ1", "ok", "✓ Doğru. İki azalan fonksiyonun bileşkesi artandır; f çift ise g ∘ f çifttir; f tek ve g çift ise g ∘ f çifttir; maksimumu olan f ile azalan g bileşkesinin minimumu olur.");
+      showFeedback("fbQ1", "ok", "✓ Doğru. İki azalan fonksiyonun bileşkesi artandır; f çift ise g ∘ f çifttir; f tek ve g çift ise g ∘ f çifttir; maksimumu olan f fonksiyonu ile azalan g fonksiyonunun bileşkesi olan g ∘ f fonksiyonunun minimumu vardır.");
     } else {
       errSfx(); st.solvedQs.delete("q1"); st.checkedErrQs.add("q1");
       document.getElementById("cardQ1").className = "q-card err";
-      showFeedback("fbQ1", "err", `✕ ${okCount} / 4 satır doğru. Kırmızı işaretli satırlarda f(−x) ve eşitsizlik yönü etkisini yeniden değerlendiriniz.`);
+      showFeedback("fbQ1", "err", `✕ 4 satırdan ${okCount} tanesi doğrudur. Kırmızı işaretli satırlarda f(−x) ve eşitsizlik yönü etkisini yeniden değerlendiriniz.`);
     }
     renderQ1(); updateStageNav();
   };
@@ -446,11 +490,11 @@
     if (okCount === 3) {
       okSfx(); st.solvedQs.add("q2"); st.checkedErrQs.delete("q2");
       document.getElementById("cardQ2").className = "q-card ok";
-      showFeedback("fbQ2", "ok", "✓ Doğru. Azalan f eşitsizliği yön değiştirir, artan g ise bu yeni yönü korur; sonuçta x₁ < x₂ iken (g ∘ f)(x₁) > (g ∘ f)(x₂) olduğundan g ∘ f azalan bir fonksiyondur.");
+      showFeedback("fbQ2", "ok", "✓ Doğru. f fonksiyonu azalan olduğundan f uygulandığında eşitsizlik yön değiştirir; g fonksiyonu artan olduğundan g uygulandığında eşitsizliğin yönü korunur; sonuçta x₁ < x₂ iken (g ∘ f)(x₁) > (g ∘ f)(x₂) elde edildiğinden g ∘ f azalan bir fonksiyondur.");
     } else {
       errSfx(); st.solvedQs.delete("q2"); st.checkedErrQs.add("q2");
       document.getElementById("cardQ2").className = "q-card err";
-      showFeedback("fbQ2", "err", `✕ ${okCount} / 3 adım doğru. Kırmızı işaretli adımlarda artanlık ve azalanlık tanımlarındaki eşitsizlik yönlerini kontrol ediniz.`);
+      showFeedback("fbQ2", "err", `✕ 3 adımdan ${okCount} tanesi doğrudur. Kırmızı işaretli adımlarda artanlık ve azalanlık tanımlarındaki eşitsizlik yönlerini kontrol ediniz.`);
     }
     renderQ2(); updateStageNav();
   };
@@ -476,7 +520,7 @@
       key: "q3", sel: "q3Sel", opts: Q3_OPTIONS, host: "q3Options", correct: "o4",
       card: "cardQ3", fb: "fbQ3", check: "btnCheckQ3", reset: "btnResetQ3",
       okTxt: "✓ Doğru. h(x) = (x − 2)² − 1 fonksiyonunun grafiği x = 2 doğrusuna göre simetriktir; h(−1) = 8 iken h(1) = 0 olduğundan h çift fonksiyon değildir.",
-      errTxt: "✕ Parabolün simetri ekseni y ekseni değil x = 2 doğrusudur. Bu nedenle h çift fonksiyon değildir; yanlış olan ifade dördüncü seçenektir."
+      errTxt: "✕ Seçiminiz yanlıştır. h fonksiyonunun grafiği olan parabolün simetri eksenini ve h(−1) ile h(1) değerlerini inceleyerek yanıtınızı yeniden değerlendiriniz."
     },
     {
       key: "q4", sel: "q4Sel", opts: Q4_OPTIONS, host: "q4Options", correct: "o2",
