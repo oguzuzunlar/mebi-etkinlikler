@@ -94,6 +94,7 @@
     },
     {
       id: "s3",
+      stack: true,
       title: "3. Adım: Tanım ve görüntü kümesiyle p<sup>−1</sup> fonksiyonunu yazınız.",
       correct: "s3c",
       options: [
@@ -686,7 +687,7 @@
       return `
         <div class="step-row ${cls}">
           <div class="step-title">${step.title}</div>
-          <div class="step-pills">${opts}</div>
+          <div class="step-pills ${step.stack ? "stack" : ""}">${opts}</div>
         </div>
       `;
     }).join("");
@@ -810,7 +811,7 @@
       const isActive = st.q2ActiveSlot === slot.id;
       const statusCls = st.q2Checked ? (assignedId === slot.correct ? "ok" : "err") : "";
       const rightHtml = assignedCard
-        ? `<span class="match-assigned">${assignedCard.labelHtml} <button type="button" class="match-rm" data-rm-slot="${slot.id}" aria-label="Eşleştirmeyi kaldır">✕</button></span>`
+        ? `<span class="match-assigned"><span>${assignedCard.labelHtml}</span> <button type="button" class="match-rm" data-rm-slot="${slot.id}" aria-label="Eşleştirmeyi kaldır">✕</button></span>`
         : `<span class="match-assigned empty">Kart seçiniz</span>`;
       return `
         <div class="match-slot ${isActive ? "active" : ""} ${statusCls}" data-slot="${slot.id}" tabindex="0" role="button" aria-pressed="${isActive}">
