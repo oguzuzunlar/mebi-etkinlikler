@@ -39,7 +39,13 @@
       gridStep: 1,
       arrowStart: true,
       arrowEnd: true,
-      domStart: null
+      domStart: null,
+      props: [
+        ["Tanım kümesi", "Her iki bileşke için ℝ"],
+        ["f ∘ g kuralı", "(x + 1)<sup>2</sup> − 4 · Görüntü: [−4, ∞)"],
+        ["g ∘ f kuralı", "(x − 2)<sup>2</sup> − 1 · Görüntü: [−1, ∞)"],
+        ["Değişme durumu", "f ∘ g ≠ g ∘ f (yalnız x = 1 noktasında 0'a eşittirler)"]
+      ]
     },
     p2: {
       fgLeg: "(f ∘ g)(x) = 2x<sup>2</sup> − 1",
@@ -59,7 +65,13 @@
       gridStep: 1,
       arrowStart: true,
       arrowEnd: true,
-      domStart: null
+      domStart: null,
+      props: [
+        ["Tanım kümesi", "Her iki bileşke için ℝ"],
+        ["f ∘ g kuralı", "2x<sup>2</sup> − 1 · Görüntü: [−1, ∞)"],
+        ["g ∘ f kuralı", "(2x − 1)<sup>2</sup> · Görüntü: [0, ∞)"],
+        ["Değişme durumu", "f ∘ g ≠ g ∘ f"]
+      ]
     },
     p3: {
       fgLeg: `(f ∘ g)(x) = ${mathSqrt("<mi>x</mi><mo>+</mo><mn>1</mn>")}`,
@@ -79,7 +91,13 @@
       gridStep: 1,
       arrowStart: false,
       arrowEnd: true,
-      domStart: 0
+      domStart: 0,
+      props: [
+        ["Tanım kümesi", "Her iki bileşke için [0, ∞)"],
+        ["f ∘ g kuralı", `${mathSqrt("<mi>x</mi><mo>+</mo><mn>1</mn>")} · Görüntü: [1, ∞)`],
+        ["g ∘ f kuralı", `${mathSqrt("<mi>x</mi>")} + 1 · Görüntü: [1, ∞)`],
+        ["Değişme durumu", "f ∘ g ≠ g ∘ f (yalnız x = 0 başlangıcında 1'e eşittirler)"]
+      ]
     }
   };
 
@@ -123,6 +141,12 @@
     }
   ];
 
+  const Q1_ERR_HINTS = {
+    s1: "1. Adımı kontrol ediniz: önce g(2) = 5 bulunur; ardından x = 5 sütunundan f(5) okunmalıdır.",
+    s2: "2. Adımı kontrol ediniz: önce f(3) = 5 bulunur; ardından x = 5 sütunundan g(5) okunmalıdır.",
+    s3: "3. Adımı kontrol ediniz: pay 6 + 1 = 7, payda ise f(f(1)) − g(g(4)) = f(2) − g(2) = 3 − 5 = −2 olur."
+  };
+
   // ── Aşama 2: Soru 2 (Tanım Kümesi ve Kural) ────────────────────
   const Q2_STEPS = [
     {
@@ -158,20 +182,38 @@
     }
   ];
 
+  const Q2_ERR_HINTS = {
+    s1: "1. Adımı kontrol ediniz: f'nin tanım kümesi [5, ∞) olduğundan 5 sınırı dâhildir; g'nin sınırı olan 4 doğrudan x'e uygulanmaz.",
+    s2: `2. Adımı kontrol ediniz: ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} ≤ 4 eşitsizliğinde her iki tarafın karesi alınınca x − 5 ≤ 16 elde edilir.`,
+    s3: "3. Adımı kontrol ediniz: g(f(x)) yazılırken g(x) = 3x + 5 kuralında x yerine f(x) ifadesi konulur ve iki koşul kesiştirilir."
+  };
+
   // ── Aşama 3: Soru 3–5 Seçenekleri ──────────────────────────────
   const Q3_OPTIONS = [
+    { id: "o1", label: "x = 1 dışındaki değerlerde çıktılar farklı olduğundan tek ortak nokta fonksiyonların aynı olduğunu kanıtlamaz." },
+    { id: "o2", label: "İki bileşke fonksiyon x = 1 noktasında 0 olduğundan her x değeri için aynı sonucu verir." },
+    { id: "o3", label: "f ve g gerçek sayılarda tanımlı olduğu için bileşkelerinde değişme özelliği her zaman geçerlidir." },
+    { id: "o4", label: "Tek bir karşı örnek genel bir iddiayı çürütmek için yeterli değildir." }
+  ];
+
+  const Q3_ERR_MAP = {
+    o2: "Sürgüyle seçtiğiniz karşı örnekte iki çıktının farklı olduğunu inceleyiniz. Ortak bir nokta tüm x değerleri için eşitlik anlamına gelmez.",
+    o3: "Gerçek sayılarda tanımlı olmak değişme özelliği sağlamaz; sürgüyle x₀ ≠ 1 değerlerini karşılaştırınız.",
+    o4: "Matematikte genel bir iddiayı çürütmek için tek bir karşı örnek yeterlidir."
+  };
+
+  const Q4_OPTIONS = [
     { id: "o1", label: "−4" },
     { id: "o2", label: "−1" },
     { id: "o3", label: "−2" },
     { id: "o4", label: "4" }
   ];
 
-  const Q4_OPTIONS = [
-    { id: "o1", label: "(f ∘ g)(0) = −3 ve (g ∘ f)(0) = 3 değerleri birbirinden farklıdır." },
-    { id: "o2", label: "x = 1 değeri için her iki bileşke fonksiyon da 0 değerini alır." },
-    { id: "o3", label: "g ∘ f fonksiyonunun en küçük değeri −1 iken f ∘ g fonksiyonunun en küçük değeri −4 olur." },
-    { id: "o4", label: "Bileşke işleminde değişme özelliği olduğundan f ∘ g ile g ∘ f aynı fonksiyondur." }
-  ];
+  const Q4_ERR_MAP = {
+    o2: "k = −1 için g(−1) = 2 ve f(2) = 7 olur; hedef sonuç −5'tir.",
+    o3: "k = −2 için g(−2) = 1 ve f(1) = 3 olur; hedef sonuç −5'tir.",
+    o4: "k = 4 için g(4) = 7 ve f(7) = 27 olur; hedef sonuç −5'tir."
+  };
 
   const Q5_OPTIONS = [
     { id: "o1", label: "Hata 1. adımda yapılmıştır; (f ∘ g)(3) = f(g(3)) yazılmalı ve sonuç 15 olmalıdır." },
@@ -179,6 +221,12 @@
     { id: "o3", label: "Hata 3. adımda yapılmıştır; g(1) = 0 bulunmalı ve sonuç 0 olmalıdır." },
     { id: "o4", label: "Çözümde hata yoktur; (f ∘ g)(3) = 2 sonucu doğrudur." }
   ];
+
+  const Q5_ERR_MAP = {
+    o2: "2. adımda f(3) = 2 · 3 − 5 = 1 hesabı doğrudur; hata bu adımdan önce bileşke sırasının ters yazılmasındadır.",
+    o3: "3. adımda g(1) = 1² + 1 = 2 hesabı doğrudur; ancak (f ∘ g)(3) işleminde önce g(3) bulunmalıydı.",
+    o4: "(f ∘ g)(3) ifadesi f(g(3)) demektir; öğrenci bunun yerine g(f(3)) hesapladığı için sonuç yanlıştır."
+  };
 
   const STAGE_SLIDES = {
     1: [
@@ -202,19 +250,25 @@
     started: false,
     discPair: "p1",
     x0: 0,
+    showBaseFns: false,
     q1Col: 2,
     q1Sel: { s1: null, s2: null, s3: null },
     q1Checked: false,
     q1Correct: false,
+    q2TestX: 9,
     q2Sel: { s1: null, s2: null, s3: null },
     q2Checked: false,
     q2Correct: false,
+    q3X: 1,
     q3Sel: null,
     q4Sel: null,
     q5Sel: null,
     solvedQs: new Set(),
     checkedErrQs: new Set()
   };
+
+  let discMap = null;
+  let discDragging = false;
 
   let ac = null;
   function beep(f, d, t) {
@@ -260,6 +314,7 @@
       inv: cs.getPropertyValue("--col-inv").trim() || "#EA580C",
       sym: cs.getPropertyValue("--col-sym").trim() || "#7C3AED",
       range: cs.getPropertyValue("--col-range").trim() || "#096D60",
+      err: cs.getPropertyValue("--ms-error-text").trim() || "#B42332",
       domBand: cs.getPropertyValue("--col-dom-band").trim() || "rgba(9, 109, 96, 0.18)",
       muted: cs.getPropertyValue("--ms-text-muted").trim() || "#526180",
       surface: cs.getPropertyValue("--ms-surface").trim() || "#FFFFFF"
@@ -400,7 +455,7 @@
     return { x0: x0 + t0 * dx, y0: y0 + t0 * dy, x1: x0 + t1 * dx, y1: y0 + t1 * dy };
   }
 
-  function drawClippedPolylineWithArrows(ctx, pts, W, H, color, lw, dash, arrowStart, arrowEnd) {
+  function drawClippedPolylineWithArrows(ctx, pts, W, H, color, lw, dash, arrowStart, arrowEnd, alpha) {
     const minX = 7, minY = 7, maxX = W - 7, maxY = H - 7;
     const chains = [];
     let cur = null;
@@ -418,6 +473,7 @@
     }
 
     ctx.save();
+    if (Number.isFinite(alpha)) ctx.globalAlpha = alpha;
     ctx.strokeStyle = color;
     ctx.lineWidth = lw;
     if (dash) ctx.setLineDash(dash);
@@ -454,7 +510,7 @@
     }
   }
 
-  function drawCurveRange(ctx, W, H, map, fn, domMin, domMax, color, lw, dash, arrowStart, arrowEnd) {
+  function drawCurveRange(ctx, W, H, map, fn, domMin, domMax, color, lw, dash, arrowStart, arrowEnd, alpha) {
     const xStart = Number.isFinite(domMin) ? domMin : map.x2w(0) - 0.5;
     const xEnd = Number.isFinite(domMax) ? domMax : map.x2w(W) + 0.5;
     if (xEnd <= xStart) return;
@@ -466,7 +522,7 @@
       if (!Number.isFinite(y) || Math.abs(y) >= 1e6) { pts.push(null); continue; }
       pts.push({ x: map.w2x(x), y: map.w2y(y) });
     }
-    drawClippedPolylineWithArrows(ctx, pts, W, H, color, lw, dash, arrowStart, arrowEnd);
+    drawClippedPolylineWithArrows(ctx, pts, W, H, color, lw, dash, arrowStart, arrowEnd, alpha);
   }
 
   function drawSmartDotLabels(ctx, W, H, map, items, surfaceCol) {
@@ -556,7 +612,7 @@
   function redrawActiveCanvases() {
     if (st.stage === 0) drawDiscover();
     if (st.stage === 1 && st.stage1Slide === 1) drawQ2();
-    if (st.stage === 2 && st.stage2Slide === 1) drawQ4();
+    if (st.stage === 2 && st.stage2Slide === 0) drawQ3();
   }
 
   function updateSlides(redraw) {
@@ -642,6 +698,15 @@
     document.getElementById("discLegFg").innerHTML = p.fgLeg;
     document.getElementById("discLegGf").innerHTML = p.gfLeg;
 
+    const legRefWrap = document.getElementById("discLegRefWrap");
+    const btnRef = document.getElementById("btnToggleBaseFns");
+    if (legRefWrap) legRefWrap.hidden = !st.showBaseFns;
+    if (btnRef) {
+      btnRef.classList.toggle("active", st.showBaseFns);
+      btnRef.setAttribute("aria-pressed", String(st.showBaseFns));
+      btnRef.textContent = st.showBaseFns ? "f ve g'yi Gizle" : "f ve g'yi Göster";
+    }
+
     const gx0 = p.g(st.x0);
     const fx0 = p.f(st.x0);
     const fgVal = p.fg(st.x0);
@@ -661,6 +726,11 @@
         <td class="fn-inv">${fmtNum(gfVal)}</td>
       </tr>
     `;
+
+    const propsEl = document.getElementById("discPropsList");
+    if (propsEl) {
+      propsEl.innerHTML = p.props.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join("");
+    }
 
     const status = document.getElementById("discoverStatus");
     const same = Math.abs(fgVal - gfVal) < 1e-6;
@@ -682,7 +752,14 @@
     const col = getThemeColors();
     const p = PAIRS[st.discPair];
     const map = makeMapper(W, H, p.xMinW, p.xMaxW, p.yMinW, p.yMaxW, st.discPair !== "p2");
+    discMap = map;
     drawCoordBase(ctx, W, H, map, col, p.gridStep, p.gridStep);
+
+    // İsteğe bağlı f ve g referans eğrileri (ince kesikli)
+    if (st.showBaseFns) {
+      drawCurveRange(ctx, W, H, map, p.f, p.domStart, null, col.exp, 1.9, [5, 4], p.arrowStart, p.arrowEnd, 0.55);
+      drawCurveRange(ctx, W, H, map, p.g, p.domStart, null, col.inv, 1.9, [5, 4], p.arrowStart, p.arrowEnd, 0.55);
+    }
 
     // Seçili x0 dikey kesikli çizgisi
     const px0 = map.w2x(st.x0);
@@ -726,6 +803,37 @@
     st.x0 = Number(e.target.value);
     renderDiscover();
   };
+
+  document.getElementById("btnToggleBaseFns").onclick = () => {
+    clkSfx();
+    st.showBaseFns = !st.showBaseFns;
+    renderDiscover();
+  };
+
+  const discCanvas = document.getElementById("discoverCanvas");
+  function updateDiscFromPointer(e) {
+    if (!discMap) return;
+    const rect = discCanvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const p = PAIRS[st.discPair];
+    const nextX = Math.max(p.min, Math.min(p.max, Math.round(discMap.x2w(px))));
+    if (nextX !== st.x0) {
+      st.x0 = nextX;
+      renderDiscover();
+    }
+  }
+  discCanvas.addEventListener("pointerdown", e => {
+    discDragging = true;
+    try { discCanvas.setPointerCapture(e.pointerId); } catch (_) { }
+    updateDiscFromPointer(e);
+  });
+  discCanvas.addEventListener("pointermove", e => {
+    if (discDragging) updateDiscFromPointer(e);
+  });
+  const endDiscDrag = () => { discDragging = false; };
+  discCanvas.addEventListener("pointerup", endDiscDrag);
+  discCanvas.addEventListener("pointercancel", endDiscDrag);
+  discCanvas.addEventListener("lostpointercapture", endDiscDrag);
 
   // ── Aşama 2: Soru 1 (Etkileşimli Tablo ve 3 Adım) ──────────────
   function renderQ1Table() {
@@ -799,7 +907,8 @@
       return;
     }
     st.q1Checked = true;
-    const allOk = Q1_STEPS.every(s => st.q1Sel[s.id] === s.correct);
+    const firstWrong = Q1_STEPS.find(s => st.q1Sel[s.id] !== s.correct);
+    const allOk = !firstWrong;
     st.q1Correct = allOk;
     document.getElementById("cardQ1").className = `q-card ${allOk ? "ok" : "err"}`;
     if (allOk) {
@@ -811,7 +920,7 @@
       errSfx();
       st.solvedQs.delete("q1");
       st.checkedErrQs.add("q1");
-      showFeedback("fbQ1", "err", "Kırmızı ile işaretlenen adımları yeniden inceleyiniz. İçteki fonksiyonun çıktısını tablonun x satırında tekrar arayarak dıştaki fonksiyona bakınız.");
+      showFeedback("fbQ1", "err", Q1_ERR_HINTS[firstWrong.id]);
     }
     renderQ1();
     updateStageNav();
@@ -830,8 +939,34 @@
     updateStageNav();
   };
 
-  // ── Aşama 2: Soru 2 (Tanım Kümesi ve [5, 21] Grafiği) ──────────
+  // ── Aşama 2: Soru 2 (Sınır Sınama Sürgüsü ve Tanım Kümesi) ─────
+  function renderQ2Probe() {
+    const valEl = document.getElementById("q2TestVal");
+    const slider = document.getElementById("q2TestRange");
+    const banner = document.getElementById("q2ProbeStatus");
+    if (!valEl || !slider || !banner) return;
+    const x = st.q2TestX;
+    slider.value = String(x);
+    valEl.textContent = fmtNum(x);
+
+    if (x < 5) {
+      banner.className = "status-banner err";
+      banner.innerHTML = `<strong>x = ${fmtNum(x)}</strong> için karekökün içi negatif olur; <strong>f(${fmtNum(x)}) tanımsızdır.</strong>`;
+    } else {
+      const fx = Math.sqrt(x - 5);
+      if (fx <= 4 + 1e-9) {
+        const gfx = 3 * fx + 5;
+        banner.className = "status-banner ok";
+        banner.innerHTML = `✓ <strong>x = ${fmtNum(x)}</strong> → <span class="math-nowrap"><strong>f(${fmtNum(x)}) = ${fmtNum(fx)} ≤ 4</strong></span> olduğundan <strong>(g ∘ f)(${fmtNum(x)}) = ${fmtNum(gfx)}</strong> tanımlıdır.`;
+      } else {
+        banner.className = "status-banner warn";
+        banner.innerHTML = `<strong>x = ${fmtNum(x)}</strong> → <span class="math-nowrap"><strong>f(${fmtNum(x)}) = ${fmtNum(fx)} &gt; 4</strong></span> olduğundan çıktı <strong>g</strong> fonksiyonunun tanım kümesi dışındadır.`;
+      }
+    }
+  }
+
   function renderQ2() {
+    renderQ2Probe();
     renderStepBuilder("q2Steps", Q2_STEPS, st.q2Sel, st.q2Checked, (stepId, optId) => {
       st.q2Sel[stepId] = optId;
       st.q2Checked = false;
@@ -856,17 +991,41 @@
     const map = makeMapper(W, H, -1.5, 24.5, -2.5, 20.5, false);
     drawCoordBase(ctx, W, H, map, col, 3, 3);
 
-    // x ∈ [5, 21] tanım kümesi bandı
-    const x5 = map.w2x(5), x21 = map.w2x(21);
+    // [5, 21] bandı yalnız kontrol doğru geçtikten sonra gösterilir (cevap ifşası yok)
+    if (st.q2Correct) {
+      const x5 = map.w2x(5), x21 = map.w2x(21);
+      ctx.save();
+      ctx.fillStyle = col.domBand;
+      ctx.fillRect(x5, 8, x21 - x5, H - 16);
+      ctx.strokeStyle = col.range;
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([5, 4]);
+      ctx.beginPath();
+      ctx.moveTo(x5, 8); ctx.lineTo(x5, H - 8);
+      ctx.moveTo(x21, 8); ctx.lineTo(x21, H - 8);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // g'nin tanım sınırı: y = 4 yatay kesikli mor doğru
+    const y4 = map.w2y(4);
     ctx.save();
-    ctx.fillStyle = col.domBand;
-    ctx.fillRect(x5, 8, x21 - x5, H - 16);
-    ctx.strokeStyle = col.range;
-    ctx.lineWidth = 1.4;
-    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = col.sym;
+    ctx.lineWidth = 1.8;
+    ctx.setLineDash([6, 4]);
     ctx.beginPath();
-    ctx.moveTo(x5, 8); ctx.lineTo(x5, H - 8);
-    ctx.moveTo(x21, 8); ctx.lineTo(x21, H - 8);
+    ctx.moveTo(8, y4); ctx.lineTo(W - 8, y4);
+    ctx.stroke();
+    ctx.restore();
+
+    // Sınır sınama dikey çizgisi (x = q2TestX)
+    const tx = map.w2x(st.q2TestX);
+    ctx.save();
+    ctx.strokeStyle = st.q2TestX < 5 || st.q2TestX > 21 ? col.err : col.range;
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 4]);
+    ctx.beginPath();
+    ctx.moveTo(tx, 8); ctx.lineTo(tx, H - 8);
     ctx.stroke();
     ctx.restore();
 
@@ -876,6 +1035,18 @@
     const dots = [
       { wx: 5, wy: 0, color: col.exp, label: fmtPair("", 5, 0), prefAng: 2.35 }
     ];
+
+    if (st.q2TestX >= 5) {
+      const ftx = Math.sqrt(st.q2TestX - 5);
+      const inG = ftx <= 4 + 1e-9;
+      dots.push({
+        wx: st.q2TestX,
+        wy: ftx,
+        color: inG ? col.range : col.err,
+        label: fmtPair("f", st.q2TestX, ftx),
+        prefAng: inG ? -Math.PI * 0.65 : Math.PI * 0.65
+      });
+    }
 
     if (st.q2Correct) {
       // (g∘f)(x) = 3√(x - 5) + 5 yalnız [5, 21] üzerinde kapalı uçlu parça — OK YOK
@@ -889,6 +1060,12 @@
     drawSmartDotLabels(ctx, W, H, map, dots, col.surface);
   }
 
+  document.getElementById("q2TestRange").oninput = e => {
+    st.q2TestX = Number(e.target.value);
+    renderQ2Probe();
+    drawQ2();
+  };
+
   document.getElementById("btnCheckQ2").onclick = () => {
     if (Q2_STEPS.some(s => !st.q2Sel[s.id])) {
       errSfx();
@@ -896,7 +1073,8 @@
       return;
     }
     st.q2Checked = true;
-    const allOk = Q2_STEPS.every(s => st.q2Sel[s.id] === s.correct);
+    const firstWrong = Q2_STEPS.find(s => st.q2Sel[s.id] !== s.correct);
+    const allOk = !firstWrong;
     st.q2Correct = allOk;
     document.getElementById("cardQ2").className = `q-card ${allOk ? "ok" : "err"}`;
     if (allOk) {
@@ -908,7 +1086,7 @@
       errSfx();
       st.solvedQs.delete("q2");
       st.checkedErrQs.add("q2");
-      showFeedback("fbQ2", "err", "Kırmızı ile işaretlenen adımları gözden geçiriniz. Önce x için f'nin tanım kümesine, ardından f(x) çıktısı için g'nin tanım kümesine bakınız.");
+      showFeedback("fbQ2", "err", Q2_ERR_HINTS[firstWrong.id]);
     }
     renderQ2();
     updateStageNav();
@@ -919,6 +1097,7 @@
     st.q2Sel = { s1: null, s2: null, s3: null };
     st.q2Checked = false;
     st.q2Correct = false;
+    st.q2TestX = 9;
     st.solvedQs.delete("q2");
     st.checkedErrQs.delete("q2");
     document.getElementById("cardQ2").className = "q-card";
@@ -927,7 +1106,7 @@
     updateStageNav();
   };
 
-  // ── Aşama 3: Soru 3–5 ──────────────────────────────────────────
+  // ── Aşama 3: Soru 3 (Karşı Örnek Oluşturma) & Soru 4–5 ─────────
   function renderSimpleOptions(id, opts, selectedId, onPick) {
     const box = document.getElementById(id);
     if (!box) return;
@@ -939,62 +1118,74 @@
     });
   }
 
-  function drawQ4() {
-    const res = setupCanvas(document.getElementById("q4Canvas"), document.getElementById("q4CanvasWrap"));
+  function renderQ3Probe() {
+    const valEl = document.getElementById("q3XVal");
+    const slider = document.getElementById("q3XRange");
+    const banner = document.getElementById("q3ProbeStatus");
+    if (!valEl || !slider || !banner) return;
+    const p = PAIRS.p1;
+    const x = st.q3X;
+    slider.value = String(x);
+    valEl.textContent = fmtNum(x);
+    const fg = p.fg(x);
+    const gf = p.gf(x);
+
+    if (Math.abs(x - 1) < 1e-6) {
+      banner.className = "status-banner info";
+      banner.innerHTML = `<strong>x<sub>0</sub> = 1</strong> için <span class="math-nowrap"><strong>(f ∘ g)(1) = 0</strong></span> ve <span class="math-nowrap"><strong>(g ∘ f)(1) = 0</strong></span> eşittir. Karşı örnek için farklı bir <strong>x<sub>0</sub></strong> seçiniz.`;
+    } else {
+      banner.className = "status-banner ok";
+      banner.innerHTML = `✓ Karşı örnek hazır: <strong>x<sub>0</sub> = ${fmtNum(x)}</strong> için <span class="math-nowrap"><strong>(f ∘ g)(${fmtNum(x)}) = ${fmtNum(fg)}</strong></span> iken <span class="math-nowrap"><strong>(g ∘ f)(${fmtNum(x)}) = ${fmtNum(gf)}</strong></span> olur.`;
+    }
+  }
+
+  function drawQ3() {
+    const res = setupCanvas(document.getElementById("q3Canvas"), document.getElementById("q3CanvasWrap"));
     if (!res) return;
     const { ctx, W, H } = res;
     const col = getThemeColors();
     const p = PAIRS.p1;
-    const map = makeMapper(W, H, -4.5, 5.5, -5.0, 6.2, true);
-    drawCoordBase(ctx, W, H, map, col, 1, 1);
+    const map = makeMapper(W, H, -4.5, 5.5, -5.0, 9.2, true);
+    drawCoordBase(ctx, W, H, map, col, 1, 2);
 
-    drawCurveRange(ctx, W, H, map, p.fg, null, null, col.exp, 2.8, null, true, true);
-    drawCurveRange(ctx, W, H, map, p.gf, null, null, col.inv, 2.8, null, true, true);
+    // Dikey x = q3X kesikli çizgisi
+    const px = map.w2x(st.q3X);
+    ctx.save();
+    ctx.strokeStyle = col.sym;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([5, 5]);
+    ctx.beginPath(); ctx.moveTo(px, 8); ctx.lineTo(px, H - 8); ctx.stroke();
+    ctx.restore();
 
-    drawSmartDotLabels(ctx, W, H, map, [
-      { wx: -1, wy: -4, color: col.exp, label: fmtPair("", -1, -4), prefAng: 2.35 },
-      { wx: 2, wy: -1, color: col.inv, label: fmtPair("", 2, -1), prefAng: 0.9 },
-      { wx: 1, wy: 0, color: col.range, label: fmtPair("", 1, 0), prefAng: -Math.PI / 2 }
-    ], col.surface);
+    // Doğru çözüm sonrasında iki parabol sonsuz uç oklarıyla çizilir
+    if (st.solvedQs.has("q3")) {
+      drawCurveRange(ctx, W, H, map, p.fg, null, null, col.exp, 2.8, null, true, true);
+      drawCurveRange(ctx, W, H, map, p.gf, null, null, col.inv, 2.8, null, true, true);
+    }
+
+    const fg = p.fg(st.q3X);
+    const gf = p.gf(st.q3X);
+    const dots = [];
+    if (Math.abs(st.q3X - 1) < 1e-6) {
+      dots.push({ wx: 1, wy: 0, color: col.range, label: fmtPair("P = Q", 1, 0), prefAng: -Math.PI / 4 });
+    } else {
+      dots.push(
+        { wx: 1, wy: 0, color: col.range, label: fmtPair("", 1, 0), prefAng: -Math.PI / 2 },
+        { wx: st.q3X, wy: fg, color: col.exp, label: fmtPair("P", st.q3X, fg), prefAng: fg >= gf ? -Math.PI * 0.65 : Math.PI * 0.65 },
+        { wx: st.q3X, wy: gf, color: col.inv, label: fmtPair("Q", st.q3X, gf), prefAng: gf > fg ? -Math.PI * 0.35 : Math.PI * 0.35 }
+      );
+    }
+    drawSmartDotLabels(ctx, W, H, map, dots, col.surface);
   }
 
-  const STAGE3_ITEMS = [
-    {
-      key: "q3",
-      card: "cardQ3",
-      fb: "fbQ3",
-      selProp: "q3Sel",
-      checkBtn: "btnCheckQ3",
-      resetBtn: "btnResetQ3",
-      correct: "o1",
-      okTxt: "Doğru! f(g(k)) = 4(k + 3) − 1 = 4k + 11 = −5 eşitliğinden 4k = −16 ve k = −4 bulunur.",
-      errTxt: "Tekrar deneyiniz. Önce g(k) = k + 3 ifadesini f fonksiyonunda x yerine yazınız, sonra 4k + 11 = −5 denklemini çözünüz."
-    },
-    {
-      key: "q4",
-      card: "cardQ4",
-      fb: "fbQ4",
-      selProp: "q4Sel",
-      checkBtn: "btnCheckQ4",
-      resetBtn: "btnResetQ4",
-      correct: "o4",
-      okTxt: "Doğru! Bileşke işleminde değişme özelliği yoktur. İki parabolün tepe noktaları ve değerleri farklı olduğundan f ∘ g ≠ g ∘ f olur.",
-      errTxt: "Tekrar deneyiniz. Grafikteki iki eğrinin farklı tepe noktalarına sahip olduğuna dikkat ederek ifadeleri karşılaştırınız."
-    },
-    {
-      key: "q5",
-      card: "cardQ5",
-      fb: "fbQ5",
-      selProp: "q5Sel",
-      checkBtn: "btnCheckQ5",
-      resetBtn: "btnResetQ5",
-      correct: "o1",
-      okTxt: "Doğru! İlk hata 1. adımdadır: (f ∘ g)(3) = f(g(3)) olmalıdır. g(3) = 3² + 1 = 10 ve f(10) = 2 · 10 − 5 = 15 bulunur.",
-      errTxt: "Tekrar deneyiniz. (f ∘ g)(3) ifadesinde önce içteki g(3) değerinin hesaplanması gerektiğini hatırlayınız."
-    }
-  ];
+  document.getElementById("q3XRange").oninput = e => {
+    st.q3X = Number(e.target.value);
+    renderQ3Probe();
+    drawQ3();
+  };
 
   function renderStage3() {
+    renderQ3Probe();
     renderSimpleOptions("q3Options", Q3_OPTIONS, st.q3Sel, v => {
       st.q3Sel = v;
       st.solvedQs.delete("q3"); st.checkedErrQs.delete("q3");
@@ -1019,10 +1210,74 @@
       renderStage3();
       updateStageNav();
     });
-    if (st.stage === 2 && st.stage2Slide === 1) drawQ4();
+    if (st.stage === 2 && st.stage2Slide === 0) drawQ3();
   }
 
-  STAGE3_ITEMS.forEach(item => {
+  document.getElementById("btnCheckQ3").onclick = () => {
+    if (!st.q3Sel) {
+      errSfx();
+      showFeedback("fbQ3", "warn", "Lütfen bir gerekçe seçiniz.");
+      return;
+    }
+    if (Math.abs(st.q3X - 1) < 1e-6) {
+      errSfx();
+      showFeedback("fbQ3", "warn", "Şu anda x₀ = 1 noktasındasınız ve iki değer eşit. İddiayı çürütmek için sürgüyle farklı bir x₀ değeri seçip karşı örnek oluşturunuz.");
+      return;
+    }
+    const isOk = st.q3Sel === "o1";
+    document.getElementById("cardQ3").className = `q-card ${isOk ? "ok" : "err"}`;
+    if (isOk) {
+      okSfx();
+      st.solvedQs.add("q3");
+      st.checkedErrQs.delete("q3");
+      const p = PAIRS.p1;
+      showFeedback("fbQ3", "ok", `Doğru! Oluşturduğunuz x₀ = ${fmtNum(st.q3X)} karşı örneğinde (f ∘ g)(${fmtNum(st.q3X)}) = ${fmtNum(p.fg(st.q3X))} ve (g ∘ f)(${fmtNum(st.q3X)}) = ${fmtNum(p.gf(st.q3X))} değerleri farklıdır. Grafikte de iki farklı parabol görünmektedir.`);
+    } else {
+      errSfx();
+      st.solvedQs.delete("q3");
+      st.checkedErrQs.add("q3");
+      showFeedback("fbQ3", "err", Q3_ERR_MAP[st.q3Sel] || "Tekrar deneyiniz.");
+    }
+    drawQ3();
+    updateStageNav();
+  };
+
+  document.getElementById("btnResetQ3").onclick = () => {
+    clkSfx();
+    st.q3Sel = null;
+    st.q3X = 1;
+    st.solvedQs.delete("q3");
+    st.checkedErrQs.delete("q3");
+    document.getElementById("cardQ3").className = "q-card";
+    showFeedback("fbQ3", "", "");
+    renderStage3();
+    updateStageNav();
+  };
+
+  [
+    {
+      key: "q4",
+      card: "cardQ4",
+      fb: "fbQ4",
+      selProp: "q4Sel",
+      checkBtn: "btnCheckQ4",
+      resetBtn: "btnResetQ4",
+      correct: "o1",
+      okTxt: "Doğru! f(g(k)) = 4(k + 3) − 1 = 4k + 11 = −5 eşitliğinden 4k = −16 ve k = −4 bulunur.",
+      errMap: Q4_ERR_MAP
+    },
+    {
+      key: "q5",
+      card: "cardQ5",
+      fb: "fbQ5",
+      selProp: "q5Sel",
+      checkBtn: "btnCheckQ5",
+      resetBtn: "btnResetQ5",
+      correct: "o1",
+      okTxt: "Doğru! İlk hata 1. adımdadır: (f ∘ g)(3) = f(g(3)) olmalıdır. g(3) = 3² + 1 = 10 ve f(10) = 2 · 10 − 5 = 15 bulunur.",
+      errMap: Q5_ERR_MAP
+    }
+  ].forEach(item => {
     document.getElementById(item.checkBtn).onclick = () => {
       const val = st[item.selProp];
       if (!val) {
@@ -1032,7 +1287,7 @@
       }
       const isOk = val === item.correct;
       document.getElementById(item.card).className = `q-card ${isOk ? "ok" : "err"}`;
-      showFeedback(item.fb, isOk ? "ok" : "err", isOk ? item.okTxt : item.errTxt);
+      showFeedback(item.fb, isOk ? "ok" : "err", isOk ? item.okTxt : (item.errMap[val] || "Tekrar deneyiniz."));
       if (isOk) {
         okSfx();
         st.solvedQs.add(item.key);
@@ -1202,7 +1457,7 @@
 
   if (typeof ResizeObserver !== "undefined") {
     const ro = new ResizeObserver(redrawActiveCanvases);
-    ["discoverCanvasWrap", "q2CanvasWrap", "q4CanvasWrap"].forEach(id => {
+    ["discoverCanvasWrap", "q2CanvasWrap", "q3CanvasWrap"].forEach(id => {
       const el = document.getElementById(id);
       if (el) ro.observe(el);
     });

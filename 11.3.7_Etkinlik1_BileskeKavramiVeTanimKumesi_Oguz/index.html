@@ -38,7 +38,7 @@
     <section class="stage-panel" id="stagePanel_0" aria-labelledby="stageTitle_0">
       <div class="stage-head">
         <h2 class="stage-title" id="stageTitle_0">1. Keşfet: Bileşke İşlemi ve Değişme Özelliği</h2>
-        <p class="stage-desc">Sol panelden bir fonksiyon çifti seçiniz ve giriş değerini sürgüyle değiştiriniz. İşlem sırası değiştiğinde <span class="math-nowrap"><strong>(f ∘ g)(x)</strong></span> ile <span class="math-nowrap"><strong>(g ∘ f)(x)</strong></span> değerlerinin ve grafiklerinin nasıl değiştiğini gözlemleyiniz.</p>
+        <p class="stage-desc">Sol panelden bir fonksiyon çifti seçiniz; sürgüyle ya da grafik üzerinde doğrudan tıklayıp sürükleyerek giriş değerini değiştiriniz. İşlem sırası değiştiğinde <span class="math-nowrap"><strong>(f ∘ g)(x)</strong></span> ile <span class="math-nowrap"><strong>(g ∘ f)(x)</strong></span> değerlerinin ve grafiklerinin nasıl değiştiğini gözlemleyiniz.</p>
         <div class="guide-note"><strong>Hatırlatma:</strong> <span class="math-nowrap">f: A → B</span> ve <span class="math-nowrap">g: B → C</span> olmak üzere <span class="math-nowrap">x ∈ A</span> için <span class="math-nowrap"><strong>(g ∘ f)(x) = g(f(x))</strong></span> bileşke fonksiyonudur. İşlemde önce parantezin içindeki fonksiyon uygulanır.</div>
       </div>
 
@@ -59,7 +59,7 @@
               <span class="val-pill" id="x0Val">0</span>
             </div>
             <input type="range" id="x0Range" class="range-input" min="-3" max="3" step="1" value="0">
-            <p class="range-note">Sürgüyü hareket ettirerek seçili <span class="math-nowrap">x<sub>0</sub></span> değerinde <span class="math-nowrap">f ∘ g</span> ve <span class="math-nowrap">g ∘ f</span> adımlarının ürettiği çıktıları karşılaştırınız.</p>
+            <p class="range-note">Sürgüyü hareket ettirerek veya grafiğe dokunup sürükleyerek seçili <span class="math-nowrap">x<sub>0</sub></span> değerinde <span class="math-nowrap">f ∘ g</span> ve <span class="math-nowrap">g ∘ f</span> çıktılarını karşılaştırınız.</p>
           </div>
 
           <div class="sub-box">
@@ -76,12 +76,19 @@
               <tbody id="discChainBody"></tbody>
             </table>
           </div>
+
+          <details class="props-details" id="discPropsDetails">
+            <summary>Nitel Özellikler Özeti</summary>
+            <dl class="props-dl" id="discPropsList"></dl>
+          </details>
         </div>
 
         <div class="graph-card">
           <div class="graph-legend" aria-label="Grafik açıklaması">
             <span class="leg-item"><span class="leg-line exp"></span><span id="discLegFg">(f ∘ g)(x) = (x + 1)<sup>2</sup> − 4</span></span>
             <span class="leg-item"><span class="leg-line inv"></span><span id="discLegGf">(g ∘ f)(x) = (x − 2)<sup>2</sup> − 1</span></span>
+            <span class="leg-item" id="discLegRefWrap" hidden><span class="leg-line fref"></span><span class="leg-line gref"></span><span>f ve g (kesikli)</span></span>
+            <button type="button" class="leg-toggle-btn" id="btnToggleBaseFns" aria-pressed="false">f ve g'yi Göster</button>
           </div>
           <div class="canvas-wrap" id="discoverCanvasWrap">
             <canvas id="discoverCanvas" aria-label="Seçilen fonksiyon çiftinin f bileşke g ve g bileşke f grafikleri"></canvas>
@@ -157,7 +164,7 @@
           <button type="button" class="hint-btn" data-hint="hintQ2" aria-expanded="false" aria-controls="hintQ2">İpucu Göster</button>
         </div>
         <div class="hint-box" id="hintQ2" hidden>
-          <span class="math-nowrap"><strong>(g ∘ f)(x) = g(f(x))</strong></span> ifadesinin tanımlı olması için hem <strong>x</strong> değerinin <strong>f</strong> fonksiyonunun tanım kümesinde hem de <strong>f(x)</strong> değerinin <strong>g</strong> fonksiyonunun tanım kümesinde yer alması gerekir.
+          <span class="math-nowrap"><strong>(g ∘ f)(x) = g(f(x))</strong></span> ifadesinin tanımlı olması için hem <strong>x</strong> değerinin <strong>f</strong> fonksiyonunun tanım kümesinde hem de <strong>f(x)</strong> değerinin <strong>g</strong> fonksiyonunun tanım kümesinde yer alması gerekir. Grafik altındaki sürgüyle farklı <strong>x</strong> değerlerini sınayabilirsiniz.
         </div>
         <p class="q-stem"><span class="math-nowrap">(g ∘ f)(x)</span> bileşke fonksiyonunun tanım kümesini ve kuralını oluşturmak için her adımda doğru ifadeyi seçiniz.</p>
 
@@ -175,10 +182,18 @@
             <div class="graph-legend" aria-label="Soru 2 grafik açıklaması">
               <span class="leg-item"><span class="leg-line exp"></span><span>f(x) = <math><msqrt><mrow><mi>x</mi><mo>−</mo><mn>5</mn></mrow></msqrt></math></span></span>
               <span class="leg-item"><span class="leg-line inv"></span><span id="q2LegGf">(g ∘ f)(x) (kontrol sonrası)</span></span>
-              <span class="leg-item"><span class="leg-line range"></span><span>x ∈ [5, 21]</span></span>
+              <span class="leg-item"><span class="leg-line sym"></span><span>g tanım sınırı (y = 4)</span></span>
             </div>
             <div class="canvas-wrap" id="q2CanvasWrap">
-              <canvas id="q2Canvas" aria-label="f(x) karekök fonksiyonu ve doğru çözümde [5, 21] aralığında tanımlı g bileşke f fonksiyonunun grafiği"></canvas>
+              <canvas id="q2Canvas" aria-label="f(x) karekök fonksiyonu, y = 4 sınır doğrusu ve kontrol sonrası g bileşke f grafiği"></canvas>
+            </div>
+            <div class="graph-probe-bar">
+              <div class="range-head">
+                <label for="q2TestRange" class="sub-box-title">Sınır Sınama Sürgüsü (x)</label>
+                <span class="val-pill" id="q2TestVal">9</span>
+              </div>
+              <input type="range" id="q2TestRange" class="range-input" min="0" max="24" step="1" value="9">
+              <div class="status-banner ok" id="q2ProbeStatus" aria-live="polite"></div>
             </div>
           </div>
         </div>
@@ -211,56 +226,64 @@
         <p class="stage-desc">Öğrendiklerinizi aşağıdaki üç soruyla pekiştiriniz. Her soruyu ayrı ayrı kontrol edebilir, gerek duyarsanız ipucunu açabilirsiniz.</p>
       </div>
 
-      <!-- SORU 3 -->
+      <!-- SORU 3: KARŞI ÖRNEK OLUŞTURMA -->
       <article class="q-card" id="cardQ3">
         <div class="q-head">
-          <p class="q-context">Gerçek sayılar kümesinde tanımlı <span class="math-nowrap"><strong>f(x) = 4x − 1</strong></span> ve <span class="math-nowrap"><strong>g(x) = x + 3</strong></span> fonksiyonları veriliyor.</p>
+          <p class="q-context"><span class="math-nowrap"><strong>f(x) = x − 3</strong></span> ve <span class="math-nowrap"><strong>g(x) = (x + 1)<sup>2</sup> − 1</strong></span> fonksiyonları için bir öğrenci, “<span class="math-nowrap"><strong>x = 1</strong></span> değerinde <span class="math-nowrap"><strong>(f ∘ g)(1) = (g ∘ f)(1) = 0</strong></span> olduğundan <span class="math-nowrap"><strong>f ∘ g</strong></span> ile <span class="math-nowrap"><strong>g ∘ f</strong></span> aynı fonksiyondur.” iddiasında bulunuyor.</p>
           <button type="button" class="hint-btn" data-hint="hintQ3" aria-expanded="false" aria-controls="hintQ3">İpucu Göster</button>
         </div>
         <div class="hint-box" id="hintQ3" hidden>
-          Önce <span class="math-nowrap"><strong>(f ∘ g)(k) = f(g(k))</strong></span> yazınız. <span class="math-nowrap">g(k) = k + 3</span> ifadesini <strong>f</strong> fonksiyonundaki <strong>x</strong> yerine koyarak denklemi çözünüz.
+          <span class="math-nowrap"><strong>x<sub>0</sub> = 1</strong></span> dışında bir giriş değeri seçerek <span class="math-nowrap"><strong>(f ∘ g)(x<sub>0</sub>)</strong></span> ile <span class="math-nowrap"><strong>(g ∘ f)(x<sub>0</sub>)</strong></span> çıktılarının farklı olduğunu gözlemleyiniz.
         </div>
-        <p class="q-stem"><span class="math-nowrap">(f ∘ g)(k) = −5</span> olduğuna göre k gerçek sayısı kaçtır?</p>
-        <div class="q-options" id="q3Options"></div>
-        <div class="footer-group">
-          <button type="button" class="btn-secondary" id="btnResetQ3">Seçimi Temizle</button>
-          <button type="button" class="btn-primary" id="btnCheckQ3">Kontrol Et</button>
+        <p class="q-stem">Önce sürgüyle bu iddiayı çürüten bir karşı örnek oluşturunuz, ardından doğru gerekçeyi seçiniz.</p>
+        <div class="q-split">
+          <div class="q-side">
+            <div class="q-options" id="q3Options"></div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ3">Seçimi Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ3">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ3" hidden aria-live="polite"></div>
+          </div>
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 3 grafik açıklaması">
+              <span class="leg-item"><span class="leg-line exp"></span><span>(f ∘ g)(x)</span></span>
+              <span class="leg-item"><span class="leg-line inv"></span><span>(g ∘ f)(x)</span></span>
+            </div>
+            <div class="canvas-wrap mini" id="q3CanvasWrap">
+              <canvas id="q3Canvas" aria-label="f bileşke g ve g bileşke f karşı örnek grafiği"></canvas>
+            </div>
+            <div class="graph-probe-bar">
+              <div class="range-head">
+                <label for="q3XRange" class="sub-box-title">Karşı Örnek Sürgüsü (x<sub>0</sub>)</label>
+                <span class="val-pill" id="q3XVal">1</span>
+              </div>
+              <input type="range" id="q3XRange" class="range-input" min="-3" max="3" step="1" value="1">
+              <div class="status-banner info" id="q3ProbeStatus" aria-live="polite"></div>
+            </div>
+          </div>
         </div>
-        <div class="item-feedback" id="fbQ3" hidden aria-live="polite"></div>
       </article>
 
-      <!-- SORU 4 -->
+      <!-- SORU 4: DENKLEM ÇÖZME -->
       <article class="q-card" id="cardQ4" hidden>
         <div class="q-head">
-          <p class="q-context">Aşağıdaki dik koordinat sisteminde <span class="math-nowrap"><strong>f(x) = x − 3</strong></span> ve <span class="math-nowrap"><strong>g(x) = (x + 1)<sup>2</sup> − 1</strong></span> fonksiyonlarından elde edilen <span class="math-nowrap"><strong>(f ∘ g)(x) = (x + 1)<sup>2</sup> − 4</strong></span> ile <span class="math-nowrap"><strong>(g ∘ f)(x) = (x − 2)<sup>2</sup> − 1</strong></span> fonksiyonlarının grafikleri verilmiştir.</p>
+          <p class="q-context">Gerçek sayılar kümesinde tanımlı <span class="math-nowrap"><strong>f(x) = 4x − 1</strong></span> ve <span class="math-nowrap"><strong>g(x) = x + 3</strong></span> fonksiyonları veriliyor.</p>
           <button type="button" class="hint-btn" data-hint="hintQ4" aria-expanded="false" aria-controls="hintQ4">İpucu Göster</button>
         </div>
         <div class="hint-box" id="hintQ4" hidden>
-          İki parabolün tepe noktalarını, <span class="math-nowrap">x = 0</span> ve <span class="math-nowrap">x = 1</span> değerlerindeki çıktılarını grafikten karşılaştırınız.
+          Önce <span class="math-nowrap"><strong>(f ∘ g)(k) = f(g(k))</strong></span> yazınız. <span class="math-nowrap">g(k) = k + 3</span> ifadesini <strong>f</strong> fonksiyonundaki <strong>x</strong> yerine koyarak denklemi çözünüz.
         </div>
-        <p class="q-stem">Buna göre verilen grafiklerle ilgili aşağıdaki ifadelerden hangisi yanlıştır?</p>
-        <div class="q-split">
-          <div class="q-side">
-            <div class="q-options" id="q4Options"></div>
-            <div class="footer-group">
-              <button type="button" class="btn-secondary" id="btnResetQ4">Seçimi Temizle</button>
-              <button type="button" class="btn-primary" id="btnCheckQ4">Kontrol Et</button>
-            </div>
-            <div class="item-feedback" id="fbQ4" hidden aria-live="polite"></div>
-          </div>
-          <div class="graph-card">
-            <div class="graph-legend" aria-label="Soru 4 grafik açıklaması">
-              <span class="leg-item"><span class="leg-line exp"></span><span>(f ∘ g)(x) = (x + 1)<sup>2</sup> − 4</span></span>
-              <span class="leg-item"><span class="leg-line inv"></span><span>(g ∘ f)(x) = (x − 2)<sup>2</sup> − 1</span></span>
-            </div>
-            <div class="canvas-wrap mini" id="q4CanvasWrap">
-              <canvas id="q4Canvas" aria-label="f bileşke g ve g bileşke f parabollerinin grafiği"></canvas>
-            </div>
-          </div>
+        <p class="q-stem"><span class="math-nowrap">(f ∘ g)(k) = −5</span> olduğuna göre k gerçek sayısı kaçtır?</p>
+        <div class="q-options" id="q4Options"></div>
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnResetQ4">Seçimi Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheckQ4">Kontrol Et</button>
         </div>
+        <div class="item-feedback" id="fbQ4" hidden aria-live="polite"></div>
       </article>
 
-      <!-- SORU 5 -->
+      <!-- SORU 5: HATA AYIKLAMA -->
       <article class="q-card" id="cardQ5" hidden>
         <div class="q-head">
           <p class="q-context">Bir öğrenci <span class="math-nowrap"><strong>f(x) = 2x − 5</strong></span> ve <span class="math-nowrap"><strong>g(x) = x<sup>2</sup> + 1</strong></span> fonksiyonları için <span class="math-nowrap"><strong>(f ∘ g)(3)</strong></span> değerini bulmak amacıyla aşağıdaki adımları yazmıştır:</p>
@@ -282,6 +305,11 @@
           <button type="button" class="btn-primary" id="btnCheckQ5">Kontrol Et</button>
         </div>
         <div class="item-feedback" id="fbQ5" hidden aria-live="polite"></div>
+        <details class="props-details">
+          <summary>Kendi cümlelerinizle özetleyiniz (isteğe bağlı)</summary>
+          <label class="table-hint" for="q5Note">Bileşke işleminde sıra neden önemlidir?</label>
+          <textarea id="q5Note" class="note-area" rows="2" maxlength="400" placeholder="Kısa notunuzu buraya yazabilirsiniz..."></textarea>
+        </details>
       </article>
 
       <div class="stage-footer">
@@ -310,21 +338,21 @@
             <span class="info-badge" aria-hidden="true">1</span>
             <div class="info-card-body">
               <strong class="info-card-title">Keşfet</strong>
-              <span>Fonksiyon çifti seçip sürgüyü değiştirerek <span class="math-nowrap"><strong>(f ∘ g)(x)</strong></span> ve <span class="math-nowrap"><strong>(g ∘ f)(x)</strong></span> grafiklerini karşılaştırınız.</span>
+              <span>Fonksiyon çifti seçip sürgüyle ya da grafik üzerinde sürükleyerek <span class="math-nowrap"><strong>(f ∘ g)(x)</strong></span> ve <span class="math-nowrap"><strong>(g ∘ f)(x)</strong></span> grafiklerini karşılaştırınız.</span>
             </div>
           </div>
           <div class="info-card accent-violet">
             <span class="info-badge" aria-hidden="true">2</span>
             <div class="info-card-body">
               <strong class="info-card-title">Tablo ve Tanım Kümesi</strong>
-              <span>Etkileşimli tablodan bileşke değeri hesaplayınız ve <span class="math-nowrap"><strong>g ∘ f</strong></span> için tanım kümesi koşullarını adım adım belirleyiniz.</span>
+              <span>Etkileşimli tablodan bileşke değeri hesaplayınız; sınır sınama sürgüsüyle <span class="math-nowrap"><strong>g ∘ f</strong></span> tanım kümesini adım adım belirleyiniz.</span>
             </div>
           </div>
           <div class="info-card accent-teal">
             <span class="info-badge" aria-hidden="true">3</span>
             <div class="info-card-body">
               <strong class="info-card-title">Pekiştirme Soruları</strong>
-              <span>Denklem çözme, grafik yorumlama ve hata ayıklama sorularını ipuçları ve açıklamalı geri bildirimlerle tamamlayınız.</span>
+              <span>Karşı örnek oluşturma, denklem çözme ve hata ayıklama sorularını ipuçları ve açıklamalı geri bildirimlerle tamamlayınız.</span>
             </div>
           </div>
         </div>
@@ -353,8 +381,8 @@
           <div class="info-card accent-violet">
             <span class="info-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg></span>
             <div class="info-card-body">
-              <strong class="info-card-title">Etkileşimli Tablo ve Grafik</strong>
-              <span><strong>1. Aşama</strong>da sürgüyü oynatarak işlem zincirini izleyebilir; <strong>Soru 1</strong>'de tablo sütunlarına tıklayarak <strong>f(x)</strong> ve <strong>g(x)</strong> değerlerini vurgulayabilirsiniz.</span>
+              <strong class="info-card-title">Etkileşimli Tablo, Sürgü ve Grafik</strong>
+              <span><strong>1. Aşama</strong>da grafiğe dokunup sürükleyerek giriş değerini değiştirebilir, <strong>f ve g'yi Göster</strong> butonuyla referans eğrilerini açabilirsiniz. <strong>Soru 1</strong>'de tablo sütunlarına tıklayabilir, <strong>Soru 2</strong> ve <strong>Soru 3</strong>'te grafik altındaki sürgülerle değerleri sınayabilirsiniz.</span>
             </div>
           </div>
           <div class="info-card accent-amber">
@@ -391,7 +419,7 @@
           <h3>Akılda Kalması Gerekenler</h3>
           <ul>
             <li><strong>(g ∘ f)(x) = g(f(x))</strong> ve <strong>(f ∘ g)(x) = f(g(x))</strong> ifadelerinde işlem her zaman içteki fonksiyondan başlar.</li>
-            <li>Bileşke işleminde genel olarak değişme özelliği yoktur; <strong>f ∘ g ≠ g ∘ f</strong> olabilir.</li>
+            <li>Tek bir ortak nokta iki bileşke fonksiyonun aynı olduğunu kanıtlamaz; genel olarak <strong>f ∘ g ≠ g ∘ f</strong> olabilir.</li>
             <li><strong>g ∘ f</strong> fonksiyonunun tanım kümesi belirlenirken hem <strong>x</strong> değerinin <strong>f</strong> fonksiyonunun tanım kümesinde hem de <strong>f(x)</strong> değerinin <strong>g</strong> fonksiyonunun tanım kümesinde olması gerekir.</li>
           </ul>
         </div>
