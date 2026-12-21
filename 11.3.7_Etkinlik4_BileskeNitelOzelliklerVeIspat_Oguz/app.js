@@ -85,7 +85,7 @@
   ];
 
   const Q4_OPTIONS = [
-    { id: "o1", label: "Yorum doğrudur; dıştaki g fonksiyonu bire bir değilse bileşke fonksiyon da bire bir olamaz." },
+    { id: "o1", label: "Yorum doğrudur; g fonksiyonu bire bir değilse g ∘ f bileşke fonksiyonu da bire bir olamaz." },
     { id: "o2", label: "Yorum yanlıştır; f fonksiyonunun görüntü kümesi, g fonksiyonunun bire bir olduğu bir alt kümede kalırsa g ∘ f fonksiyonu bire bir olabilir." },
     { id: "o3", label: "Yorum doğrudur; bir bileşke fonksiyonun bire bir olması için f fonksiyonunun bire bir olması gerekmez." },
     { id: "o4", label: "Yorum yanlıştır; yalnız f fonksiyonunun bire bir olması tüm gerçek sayılarda g ∘ f fonksiyonunu bire bir yapar." }

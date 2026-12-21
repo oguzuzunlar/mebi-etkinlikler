@@ -88,8 +88,8 @@
   const Q4_OPTIONS = [
     { id: "o1", label: "Yorum doğrudur; g fonksiyonu doğrusal olduğundan f fonksiyonunun tüm çıktıları kabul edilir." },
     { id: "o2", label: "Yorum yanlıştır; f(x) ≤ 3 koşulu x ≤ 11 gerektirdiğinden g ∘ f fonksiyonunun tanım kümesi [2, 11] aralığıdır." },
-    { id: "o3", label: "Yorum doğrudur; bileşke fonksiyonun tanım kümesi her zaman içteki fonksiyonun tanım kümesine eşittir." },
-    { id: "o4", label: "Yorum yanlıştır; g ∘ f fonksiyonunun tanım kümesi dıştaki fonksiyonun tanım kümesi olan (−∞, 3] aralığıdır." }
+    { id: "o3", label: "Yorum doğrudur; bileşke fonksiyonun tanım kümesi her zaman f fonksiyonunun tanım kümesine eşittir." },
+    { id: "o4", label: "Yorum yanlıştır; g ∘ f fonksiyonunun tanım kümesi g fonksiyonunun tanım kümesi olan (−∞, 3] aralığıdır." }
   ];
 
   const STAGE_SLIDES = {
@@ -807,7 +807,7 @@
     } else {
       errSfx(); st.q2Correct = false; st.solvedQs.delete("q2"); st.checkedErrQs.add("q2");
       document.getElementById("cardQ2").className = "q-card err";
-      showFeedback("fbQ2", "err", `✕ 2 adımdan ${okCount} tanesi doğrudur. Kırmızı işaretli adımlarda önce iç fonksiyonun y değerini, sonra dış fonksiyonun grafiğindeki karşılığını okuyunuz.`);
+      showFeedback("fbQ2", "err", `✕ 2 adımdan ${okCount} tanesi doğrudur. Kırmızı işaretli adımlarda önce ilk uygulanan fonksiyonun y değerini, sonra ikinci uygulanan fonksiyonun grafiğindeki karşılığını okuyunuz.`);
     }
     renderQ2(); updateStageNav();
   };
