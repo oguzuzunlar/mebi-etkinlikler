@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bileşke Fonksiyonların Nitel Özellikleri ve Cebirsel İspat</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header id="material-header">
+    <h1 class="material-title">Bileşke Fonksiyonların Nitel Özellikleri ve Cebirsel İspat</h1>
+    <div class="top-actions">
+      <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
+      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <main class="activity-shell">
+    <nav class="stage-nav" aria-label="Etkinlik aşamaları">
+      <button type="button" class="stage-tab active" data-stage="0" aria-current="step">
+        <span class="stage-num">1</span>
+        <span>Keşfet: Nitel Özellik Laboratuvarı</span>
+      </button>
+      <button type="button" class="stage-tab" data-stage="1">
+        <span class="stage-num">2</span>
+        <span>Örüntü Genelleme ve Cebirsel İspat</span>
+      </button>
+      <button type="button" class="stage-tab" data-stage="2">
+        <span class="stage-num">3</span>
+        <span>Pekiştirme ve Karşı-Örnek</span>
+      </button>
+    </nav>
+
+    <!-- AŞAMA 1: KEŞFET LABORATUVARI -->
+    <section class="stage-panel" id="stagePanel_0" aria-labelledby="stageTitle_0">
+      <div class="stage-head">
+        <h2 class="stage-title" id="stageTitle_0">1. Keşfet: Nitel Özellik Laboratuvarı</h2>
+        <p class="stage-desc">Gerçek sayılarda tanımlı bir iç fonksiyon (f) ve bir dış fonksiyon (g) seçiniz. Elde edilen <strong>g ∘ f</strong> bileşke fonksiyonunun grafiğini ve nitel özelliklerini karşılaştırınız.</p>
+        <div class="guide-note"><strong>Odak Noktası:</strong> Bileşke fonksiyonun artanlık-azalanlık, teklik-çiftlik, bire birlik ve maksimum-minimum özelliklerinin bileşen fonksiyonlarla nasıl ilişkili olduğunu gözlemleyiniz.</div>
+      </div>
+
+      <div class="discover-layout">
+        <div class="ctrl-stack">
+          <div class="sub-box">
+            <div class="sub-box-title">İç Fonksiyonu Seçiniz: f(x)</div>
+            <div class="pill-group" id="innerGroup">
+              <button type="button" class="pill-btn active" data-f="lin2" aria-pressed="true">2x</button>
+              <button type="button" class="pill-btn" data-f="negx" aria-pressed="false">−x</button>
+              <button type="button" class="pill-btn" data-f="quad1" aria-pressed="false">x<sup>2</sup> − 1</button>
+              <button type="button" class="pill-btn" data-f="quad2" aria-pressed="false">−x<sup>2</sup> + 3</button>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <div class="sub-box-title">Dış Fonksiyonu Seçiniz: g(x)</div>
+            <div class="pill-group" id="outerGroup">
+              <button type="button" class="pill-btn active" data-g="half" aria-pressed="true">0,5x</button>
+              <button type="button" class="pill-btn" data-g="neghalf" aria-pressed="false">−0,5x</button>
+              <button type="button" class="pill-btn" data-g="halfsq" aria-pressed="false">0,5x<sup>2</sup></button>
+              <button type="button" class="pill-btn" data-g="plus1" aria-pressed="false">x + 1</button>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <div class="sub-box-title">Oluşan Bileşke Fonksiyon</div>
+            <div class="formula-box" id="compFormulaBox">(g ∘ f)(x) = x</div>
+            <p id="compSummaryNote" style="font-size:13.5px;line-height:1.45;"></p>
+          </div>
+        </div>
+
+        <div class="graph-card">
+          <div class="graph-legend" aria-label="Grafik açıklaması">
+            <span class="leg-item"><span class="leg-line fn-f"></span><span id="legF">f(x) = 2x</span></span>
+            <span class="leg-item"><span class="leg-line fn-g"></span><span id="legG">g(x) = 0,5x</span></span>
+            <span class="leg-item"><span class="leg-line fn-comp"></span><span>(g ∘ f)(x)</span></span>
+          </div>
+          <div class="canvas-wrap" id="discCanvasWrap">
+            <canvas id="discCanvas" aria-label="Seçilen iç fonksiyon, dış fonksiyon ve bileşke fonksiyon grafiği"></canvas>
+          </div>
+          <div class="prop-grid" id="propGrid" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="stage-footer" style="justify-content:flex-end;">
+        <div class="footer-group">
+          <button type="button" class="btn-primary" data-goto="1">2. Aşamaya Geç →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AŞAMA 2: ÖRÜNTÜ GENELLEME VE CEBİRSEL İSPAT (SORU 1–2) -->
+    <section class="stage-panel" id="stagePanel_1" hidden aria-labelledby="stageTitle_1">
+      <div class="stage-head">
+        <div class="stage-head-row">
+          <h2 class="stage-title" id="stageTitle_1">2. Örüntü Genelleme ve Cebirsel İspat</h2>
+          <div class="q-slide-bar" role="region" aria-label="2. aşama soruları">
+            <div class="q-slide-pills">
+              <button type="button" class="q-slide-pill active" data-stage-slide="1:0" aria-current="step">Soru 1</button>
+              <button type="button" class="q-slide-pill" data-stage-slide="1:1">Soru 2</button>
+            </div>
+            <span class="q-slide-counter" id="stage1Counter">1 / 2</span>
+          </div>
+        </div>
+        <p class="stage-desc">Bu aşamadaki iki soruyu soru butonlarıyla veya gezinme butonlarıyla sırayla çözebilirsiniz.</p>
+      </div>
+
+      <!-- SORU 1: NİTEL ÖZELLİK TAHMİN TABLOSU -->
+      <article class="q-card" id="cardQ1">
+        <div class="q-head">
+          <p class="q-context">Uygun tanım ve değer kümesine sahip <strong>f</strong> ve <strong>g</strong> fonksiyonlarının bazı nitel özellikleri verilmiştir.</p>
+          <button type="button" class="hint-btn" data-hint="hintQ1" aria-expanded="false" aria-controls="hintQ1">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ1" hidden>
+          Her satırda bir değer çifti deneyebilirsiniz. Örneğin <strong>f</strong> çift fonksiyon olduğunda <strong>f(−x) = f(x)</strong> olur; bu nedenle dışarıdaki <strong>g</strong> fonksiyonu nasıl olursa olsun <strong>g(f(−x)) = g(f(x))</strong> eşitliği sağlanır.
+        </div>
+        <p class="q-stem">Her durum için g ∘ f bileşke fonksiyonuna ilişkin kesin sonucu seçiniz.</p>
+        <div class="step-list" id="q1Rows"></div>
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnResetQ1">Seçimleri Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheckQ1">Kontrol Et</button>
+        </div>
+        <div class="item-feedback" id="fbQ1" hidden aria-live="polite"></div>
+      </article>
+
+      <!-- SORU 2: CEBİRSEL İSPAT ADIMLARI -->
+      <article class="q-card" id="cardQ2" hidden>
+        <div class="q-head">
+          <p class="q-context"><strong>Önerme:</strong> <em>“f gerçek sayılarda tanımlı azalan bir fonksiyon ve g gerçek sayılarda tanımlı artan bir fonksiyon olmak üzere g ∘ f bileşke fonksiyonu gerçek sayılarda azalan bir fonksiyondur.”</em></p>
+          <button type="button" class="hint-btn" data-hint="hintQ2" aria-expanded="false" aria-controls="hintQ2">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ2" hidden>
+          Azalan bir fonksiyonda <strong>x<sub>1</sub> &lt; x<sub>2</sub></strong> iken eşitsizlik yön değiştirir. Artan bir fonksiyonda ise eşitsizlik yönünü korur.
+        </div>
+        <p class="q-stem">Önermenin cebirsel ispatını tamamlamak için her adımda doğru ifadeyi seçiniz.</p>
+        <div class="step-list" id="q2Steps"></div>
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnResetQ2">Seçimleri Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheckQ2">Kontrol Et</button>
+        </div>
+        <div class="item-feedback" id="fbQ2" hidden aria-live="polite"></div>
+      </article>
+
+      <div class="stage-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnStage1Prev">← 1. Aşamaya Dön</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" id="btnStage1Next">Sonraki Soru →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AŞAMA 3: PEKİŞTİRME VE KARŞI-ÖRNEK (SORU 3–4) -->
+    <section class="stage-panel" id="stagePanel_2" hidden aria-labelledby="stageTitle_2">
+      <div class="stage-head">
+        <div class="stage-head-row">
+          <h2 class="stage-title" id="stageTitle_2">3. Pekiştirme ve Karşı-Örnek</h2>
+          <div class="q-slide-bar" role="region" aria-label="3. aşama soruları">
+            <div class="q-slide-pills">
+              <button type="button" class="q-slide-pill active" data-stage-slide="2:0" aria-current="step">Soru 3</button>
+              <button type="button" class="q-slide-pill" data-stage-slide="2:1">Soru 4</button>
+            </div>
+            <span class="q-slide-counter" id="stage2Counter">1 / 2</span>
+          </div>
+        </div>
+        <p class="stage-desc">Bu aşamadaki iki soruyu soru butonlarıyla veya gezinme butonlarıyla sırayla çözebilirsiniz.</p>
+      </div>
+
+      <!-- SORU 3 -->
+      <article class="q-card" id="cardQ3">
+        <div class="q-head">
+          <p class="q-context">Gerçek sayılarda tanımlı <strong>h(x) = (g ∘ f)(x) = (x − 2)<sup>2</sup> − 1</strong> fonksiyonunun grafiği koordinat düzleminde verilmiştir.</p>
+          <button type="button" class="hint-btn" data-hint="hintQ3" aria-expanded="false" aria-controls="hintQ3">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ3" hidden>
+          Çift fonksiyonların grafikleri <strong>y eksenine</strong> göre simetriktir. Bu parabolün simetri eksenini ve <strong>h(−1)</strong> ile <strong>h(1)</strong> değerlerini karşılaştırınız.
+        </div>
+        <p class="q-stem">Buna göre h fonksiyonuyla ilgili hangi ifade yanlıştır?</p>
+        <div class="q-split">
+          <div class="q-side">
+            <div class="q-options" id="q3Options"></div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ3">Seçimi Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ3">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ3" hidden aria-live="polite"></div>
+          </div>
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 3 grafik açıklaması">
+              <span class="leg-item"><span class="leg-line fn-comp"></span><span>h(x) = (x − 2)<sup>2</sup> − 1</span></span>
+            </div>
+            <div class="canvas-wrap mini" id="q3CanvasWrap">
+              <canvas id="q3Canvas" aria-label="h(x) = (x - 2)² - 1 parabolünün grafiği"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SORU 4 -->
+      <article class="q-card" id="cardQ4" hidden>
+        <div class="q-head">
+          <p class="q-context">Bir öğrenci bileşke fonksiyonun bire birliğini incelerken: <em>“f fonksiyonu bire bir, g fonksiyonu bire bir değil ise g ∘ f bileşke fonksiyonu her zaman bire bir değildir.”</em> yorumunu yapmıştır.</p>
+          <button type="button" class="hint-btn" data-hint="hintQ4" aria-expanded="false" aria-controls="hintQ4">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ4" hidden>
+          Örneğin <strong>f: [1, 3] → [1, 3], f(x) = x</strong> ve <strong>g: ℝ → ℝ, g(x) = x<sup>2</sup></strong> fonksiyonlarını düşününüz. Bu durumda <strong>g ∘ f</strong> fonksiyonu bire bir midir?
+        </div>
+        <p class="q-stem">Buna göre öğrencinin yorumuyla ilgili hangi değerlendirme doğrudur?</p>
+        <div class="q-options" id="q4Options"></div>
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnResetQ4">Seçimi Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheckQ4">Kontrol Et</button>
+        </div>
+        <div class="item-feedback" id="fbQ4" hidden aria-live="polite"></div>
+      </article>
+
+      <div class="stage-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnStage2Prev">← 2. Aşamaya Dön</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" id="btnStage2Next">Sonraki Soru →</button>
+          <button type="button" class="btn-secondary" id="btnDone">Etkinliği Tamamla</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Giriş Penceresi -->
+  <div class="modal-backdrop" id="introModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="modal-head">
+        <h2 id="introTitle" tabindex="-1">Bileşke Fonksiyonların Nitel Özellikleri ve Cebirsel İspat</h2>
+        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">Bu etkileşimli etkinlikte bileşen fonksiyonların nitel özelliklerinden hareketle bileşke fonksiyonun nitel özelliklerini genelleyip cebirsel olarak ispatlayacaksınız.</p>
+        <div class="modal-cards">
+          <div class="info-card accent-a">
+            <span class="info-badge" aria-hidden="true">1</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Keşfet</strong>
+              <span>Farklı f ve g fonksiyonlarını seçerek bileşke fonksiyonun dört nitel özelliğini grafik üzerinde karşılaştırınız.</span>
+            </div>
+          </div>
+          <div class="info-card accent-b">
+            <span class="info-badge" aria-hidden="true">2</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Örüntü Genelleme ve Cebirsel İspat</strong>
+              <span>Nitel özellik örüntülerini belirleyiniz ve azalanlık önermesinin cebirsel ispat adımlarını tamamlayınız.</span>
+            </div>
+          </div>
+          <div class="info-card accent-c">
+            <span class="info-badge" aria-hidden="true">3</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Pekiştirme ve Karşı-Örnek</strong>
+              <span>Grafikten nitel özellik okuma ve bire birlik yorumunu değerlendirme sorularını çözünüz.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnStart">Başla →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kullanım Kılavuzu -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head"><h2 id="helpTitle" tabindex="-1">Kullanım Kılavuzu</h2></div>
+      <div class="modal-body">
+        <div class="modal-cards">
+          <div class="info-card accent-a">
+            <span class="info-badge" aria-hidden="true">1</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Aşama ve Soru Geçişi</strong>
+              <span>Aşama sekmeleriyle aşamalar arasında; soru butonlarıyla veya gezinme butonlarıyla ilgili aşamadaki sorular arasında serbestçe geçebilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-b">
+            <span class="info-badge" aria-hidden="true">2</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Nitel Özellik Laboratuvarı</strong>
+              <span>1. aşamada farklı f ve g seçeneklerini birleştirerek bileşke fonksiyonun grafiğini ve özellik etiketlerini inceleyebilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-c">
+            <span class="info-badge" aria-hidden="true">3</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">İpucu ve Kontrol</strong>
+              <span>Her soruda <strong>İpucu Göster</strong> butonunu açabilir; <strong>Kontrol Et</strong> butonuyla geri bildirim aldıktan sonra yanıtınızı düzeltip yeniden deneyebilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-d">
+            <span class="info-badge" aria-hidden="true">4</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Tamamlama</strong>
+              <span><strong>Etkinliği Tamamla</strong> butonuna tıkladığınızda özet penceresi açılır ve tamamlanma bildirimi iletilir.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tamamlama Penceresi -->
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <div class="modal-head"><h2 id="doneTitle" tabindex="-1">Etkinlik Özeti</h2></div>
+      <div class="modal-body">
+        <p id="doneText" class="modal-lead"></p>
+        <div class="summary-box">
+          <h3>Kavram Özeti</h3>
+          <ul>
+            <li>A, B, C ⊆ ℝ ve f: A → B, g: B → C tanımlı olmak üzere f ve g fonksiyonlarının ikisi de <strong>artan</strong> veya ikisi de <strong>azalan</strong> ise <strong>g ∘ f</strong> artan; biri artan diğeri azalan ise <strong>g ∘ f</strong> azalan olur.</li>
+            <li><strong>f çift</strong> ise (g ne olursa olsun) <strong>g ∘ f çift</strong>; <strong>f tek ve g tek</strong> ise <strong>g ∘ f tek</strong>; <strong>f tek ve g çift</strong> ise <strong>g ∘ f çift</strong> olur.</li>
+            <li><strong>f ve g bire bir</strong> ise <strong>g ∘ f</strong> kesinlikle bire birdir; ancak <strong>g bire bir değilken</strong> f fonksiyonunun görüntü kümesine bağlı olarak g ∘ f bire bir olabilir.</li>
+          </ul>
+        </div>
+        <div class="reflect-box">
+          <label for="reflectNote">Kısa Değerlendirme (İsteğe Bağlı): Grafiksel doğrulama ile cebirsel ispat arasındaki en önemli fark nedir?</label>
+          <textarea id="reflectNote" class="note-area" rows="2" maxlength="400" placeholder="Kendi cümlenizle yazabilirsiniz..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>

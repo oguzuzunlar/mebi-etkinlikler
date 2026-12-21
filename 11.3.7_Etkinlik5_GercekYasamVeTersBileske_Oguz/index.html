@@ -1,0 +1,350 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gerçek Yaşamda Bileşke ve Ters Fonksiyonla Bileşke</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header id="material-header">
+    <h1 class="material-title">Gerçek Yaşamda Bileşke ve Ters Fonksiyonla Bileşke</h1>
+    <div class="top-actions">
+      <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
+      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <main class="activity-shell">
+    <nav class="stage-nav" aria-label="Etkinlik aşamaları">
+      <button type="button" class="stage-tab active" data-stage="0" aria-current="step">
+        <span class="stage-num">1</span>
+        <span>Keşfet: Zincir Modelleme</span>
+      </button>
+      <button type="button" class="stage-tab" data-stage="1">
+        <span class="stage-num">2</span>
+        <span>Modelleme ve Ters Bileşke</span>
+      </button>
+      <button type="button" class="stage-tab" data-stage="2">
+        <span class="stage-num">3</span>
+        <span>Pekiştirme ve Yorum Değerlendirme</span>
+      </button>
+    </nav>
+
+    <!-- AŞAMA 1: KEŞFET LABORATUVARI -->
+    <section class="stage-panel" id="stagePanel_0" aria-labelledby="stageTitle_0">
+      <div class="stage-head">
+        <h2 class="stage-title" id="stageTitle_0">1. Keşfet: Gerçek Yaşam Zincir Modelleme</h2>
+        <p class="stage-desc">Gerçek yaşam senaryolarından birini seçiniz ve sürgüyü hareket ettirerek bir niceliğin ara değişken üzerinden sonuç değişkenine nasıl bağlandığını gözlemleyiniz.</p>
+        <div class="guide-note"><strong>Hatırlatma:</strong> Birbirine bağlı iki değişim modeli tek bir bileşke fonksiyonda birleştirilerek doğrudan girişten sonuca geçiş sağlanır.</div>
+      </div>
+
+      <div class="discover-layout">
+        <div class="ctrl-stack">
+          <div class="sub-box">
+            <div class="sub-box-title">Senaryo Seçiniz</div>
+            <div class="pill-group" id="scenGroup">
+              <button type="button" class="pill-btn active" data-scen="balloon" aria-pressed="true">Sıcak Hava Balonu (Süre → Sıcaklık → Hacim)</button>
+              <button type="button" class="pill-btn" data-scen="price" aria-pressed="false">İndirim ve KDV (Etiket → Satış → Net Fiyat)</button>
+              <button type="button" class="pill-btn" data-scen="steps" aria-pressed="false">Sağlıklı Yaşam (Adım → Mesafe → Kalori)</button>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <div class="range-head">
+              <label for="inSlider" class="sub-box-title" id="inLabel">Süre (t)</label>
+              <span class="val-pill" id="inValPill">5 dk.</span>
+            </div>
+            <input type="range" id="inSlider" class="range-input" min="0" max="20" step="1" value="5">
+            <p class="range-note" id="scenFormulaNote"></p>
+          </div>
+        </div>
+
+        <div class="graph-card">
+          <div class="graph-legend" aria-label="Grafik açıklaması">
+            <span class="leg-item"><span class="leg-line fn-comp"></span><span id="legComp">Hacim: (g ∘ f)(t)</span></span>
+            <span class="leg-item"><span class="leg-dot"></span><span>Seçili nokta</span></span>
+          </div>
+          <div class="chain-strip" id="chainStrip" aria-live="polite"></div>
+          <div class="canvas-wrap" id="discCanvasWrap">
+            <canvas id="discCanvas" aria-label="Seçilen gerçek yaşam zincir modelinin bileşke fonksiyon grafiği"></canvas>
+          </div>
+          <div class="status-banner" id="discStatus" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="stage-footer" style="justify-content:flex-end;">
+        <div class="footer-group">
+          <button type="button" class="btn-primary" data-goto="1">2. Aşamaya Geç →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AŞAMA 2: MODELLEME VE TERS BİLEŞKE (SORU 1–2) -->
+    <section class="stage-panel" id="stagePanel_1" hidden aria-labelledby="stageTitle_1">
+      <div class="stage-head">
+        <div class="stage-head-row">
+          <h2 class="stage-title" id="stageTitle_1">2. Modelleme ve Ters Bileşke</h2>
+          <div class="q-slide-bar" role="region" aria-label="2. aşama soruları">
+            <div class="q-slide-pills">
+              <button type="button" class="q-slide-pill active" data-stage-slide="1:0" aria-current="step">Soru 1</button>
+              <button type="button" class="q-slide-pill" data-stage-slide="1:1">Soru 2</button>
+            </div>
+            <span class="q-slide-counter" id="stage1Counter">1 / 2</span>
+          </div>
+        </div>
+        <p class="stage-desc">Bu aşamadaki iki soruyu soru butonlarıyla veya gezinme butonlarıyla sırayla çözebilirsiniz.</p>
+      </div>
+
+      <!-- SORU 1: PETROL SIZINTISI -->
+      <article class="q-card" id="cardQ1">
+        <div class="q-head">
+          <p class="q-context">Denizde dairesel yayılan bir petrol sızıntısının <strong>t (saat)</strong> sonundaki yarıçap uzunluğu <strong>r(t) = 10<math><msqrt><mi>t</mi></msqrt></math></strong> (m) ve kapladığı alanın yarıçapa bağlı değişimi <strong>A(r) = πr<sup>2</sup></strong> (m<sup>2</sup>) fonksiyonu ile modellenmektedir.</p>
+          <button type="button" class="hint-btn" data-hint="hintQ1" aria-expanded="false" aria-controls="hintQ1">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ1" hidden>
+          Önce <strong>t = 4</strong> değerini <strong>r(t)</strong> fonksiyonunda yerine yazınız. Ardından bulduğunuz yarıçap uzunluğunu <strong>A(r) = πr<sup>2</sup></strong> eşitliğinde kullanınız. Bileşke için ise <strong>A(r(t))</strong> ifadesinde kare alınız.
+        </div>
+        <p class="q-stem">Her adımda petrol sızıntısına ait doğru değeri veya cebirsel temsili seçiniz.</p>
+
+        <div class="q-split">
+          <div class="q-side">
+            <div class="step-list" id="q1Steps"></div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ1">Seçimleri Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ1">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ1" hidden aria-live="polite"></div>
+          </div>
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 1 şema açıklaması">
+              <span class="leg-item"><span class="leg-line fn-f"></span><span>Dairesel yayılma</span></span>
+              <span class="leg-item"><span class="leg-dot"></span><span id="q1LegArea">t = 4 sa. alanı — kontrol sonrası</span></span>
+            </div>
+            <div class="canvas-wrap mini" id="q1CanvasWrap">
+              <canvas id="q1Canvas" aria-label="Zamana bağlı dairesel yayılma şeması"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SORU 2: TERS FONKSİYONLA TEKRARLI BİLEŞKE -->
+      <article class="q-card" id="cardQ2" hidden>
+        <div class="q-head">
+          <p class="q-context"><strong>f: ℝ − {2} → ℝ − {2}, f(x) = <math><mfrac linethickness="1.6px"><mrow><mn>2</mn><mi>x</mi><mo>+</mo><mn>1</mn></mrow><mrow><mi>x</mi><mo>−</mo><mn>2</mn></mrow></mfrac></math></strong> fonksiyonu tanımlanıyor.</p>
+          <button type="button" class="hint-btn" data-hint="hintQ2" aria-expanded="false" aria-controls="hintQ2">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ2" hidden>
+          <strong>f(x)</strong> fonksiyonunun tersini hesapladığınızda <strong>f<sup>−1</sup>(x) = f(x)</strong> olduğunu görebilirsiniz. Bu nedenle <strong>(f ∘ f)(x) = x</strong> eşitliği sağlanır. Çift sayıda ve tek sayıda tekrarlanan bileşkeyi bu özellikten yararlanarak bulunuz.
+        </div>
+        <p class="q-stem">Her adımda tekrarlı bileşke işleminin x = 5 için değerini seçiniz.</p>
+        <div class="step-list" id="q2Steps"></div>
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnResetQ2">Seçimleri Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheckQ2">Kontrol Et</button>
+        </div>
+        <div class="item-feedback" id="fbQ2" hidden aria-live="polite"></div>
+      </article>
+
+      <div class="stage-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnStage1Prev">← 1. Aşamaya Dön</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" id="btnStage1Next">Sonraki Soru →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AŞAMA 3: PEKİŞTİRME VE YORUM DEĞERLENDİRME (SORU 3–4) -->
+    <section class="stage-panel" id="stagePanel_2" hidden aria-labelledby="stageTitle_2">
+      <div class="stage-head">
+        <div class="stage-head-row">
+          <h2 class="stage-title" id="stageTitle_2">3. Pekiştirme ve Yorum Değerlendirme</h2>
+          <div class="q-slide-bar" role="region" aria-label="3. aşama soruları">
+            <div class="q-slide-pills">
+              <button type="button" class="q-slide-pill active" data-stage-slide="2:0" aria-current="step">Soru 3</button>
+              <button type="button" class="q-slide-pill" data-stage-slide="2:1">Soru 4</button>
+            </div>
+            <span class="q-slide-counter" id="stage2Counter">1 / 2</span>
+          </div>
+        </div>
+        <p class="stage-desc">Bu aşamadaki iki soruyu soru butonlarıyla veya gezinme butonlarıyla sırayla çözebilirsiniz.</p>
+      </div>
+
+      <!-- SORU 3 -->
+      <article class="q-card" id="cardQ3">
+        <div class="q-head">
+          <p class="q-context">Etiket fiyatı <strong>x TL</strong> olan bir ürüne önce <strong>%10</strong> indirim, ardından indirimli fiyat üzerinden <strong>%20</strong> indirim daha uygulanmaktadır. Bir öğrenci: <em>“İki indirim toplamda %30 eder; satış fiyatı P(x) = 0,70x olur.”</em> yorumunu yapmıştır.</p>
+          <button type="button" class="hint-btn" data-hint="hintQ3" aria-expanded="false" aria-controls="hintQ3">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ3" hidden>
+          Birinci indirimden sonra ürünün fiyatı <strong>0,9x</strong> TL olur. İkinci indirim bu yeni tutara uygulandığında kalan oran <strong>0,8 · 0,9</strong> çarpımı ile bulunur.
+        </div>
+        <p class="q-stem">Buna göre öğrencinin yorumuyla ilgili hangi değerlendirme doğrudur?</p>
+        <div class="q-options" id="q3Options"></div>
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnResetQ3">Seçimi Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheckQ3">Kontrol Et</button>
+        </div>
+        <div class="item-feedback" id="fbQ3" hidden aria-live="polite"></div>
+      </article>
+
+      <!-- SORU 4 -->
+      <article class="q-card" id="cardQ4" hidden>
+        <div class="q-head">
+          <p class="q-context">Koordinat düzleminde gerçek sayılarda tanımlı bire bir ve örten <strong>f(x) = 0,5x + 1</strong> ve <strong>g(x) = −0,5x + 5</strong> fonksiyonlarının grafikleri verilmiştir.</p>
+          <button type="button" class="hint-btn" data-hint="hintQ4" aria-expanded="false" aria-controls="hintQ4">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ4" hidden>
+          <strong>g<sup>−1</sup>(4)</strong> değerini bulmak için <strong>g</strong> fonksiyonunun grafiğinde <strong>y = 4</strong> değerine karşılık gelen <strong>x</strong> değerini okuyunuz. Sonra bu x değerini <strong>f</strong> fonksiyonunda yerine yazınız.
+        </div>
+        <p class="q-stem">Grafikteki bilgilere göre (f ∘ g<sup>−1</sup>)(4) değeri kaçtır?</p>
+        <div class="q-split">
+          <div class="q-side">
+            <div class="q-options row" id="q4Options"></div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ4">Seçimi Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ4">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ4" hidden aria-live="polite"></div>
+          </div>
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 4 grafik açıklaması">
+              <span class="leg-item"><span class="leg-line fn-f"></span><span>f(x) = 0,5x + 1</span></span>
+              <span class="leg-item"><span class="leg-line fn-g"></span><span>g(x) = −0,5x + 5</span></span>
+              <span class="leg-item"><span class="leg-line dashed-sym"></span><span id="q4LegPath">Ters okuma yolu — kontrol sonrası</span></span>
+            </div>
+            <div class="canvas-wrap mini" id="q4CanvasWrap">
+              <canvas id="q4Canvas" aria-label="f ve g doğrusal fonksiyonlarının grafiği"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="stage-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnStage2Prev">← 2. Aşamaya Dön</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" id="btnStage2Next">Sonraki Soru →</button>
+          <button type="button" class="btn-secondary" id="btnDone">Etkinliği Tamamla</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Giriş Penceresi -->
+  <div class="modal-backdrop" id="introModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="modal-head">
+        <h2 id="introTitle" tabindex="-1">Gerçek Yaşamda Bileşke ve Ters Fonksiyonla Bileşke</h2>
+        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">Bu etkileşimli etkinlikte birbirine bağlı gerçek yaşam değişimlerini bileşke fonksiyonla modelleyecek ve ters fonksiyonlu bileşke işlemlerini inceleyeceksiniz.</p>
+        <div class="modal-cards">
+          <div class="info-card accent-a">
+            <span class="info-badge" aria-hidden="true">1</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Keşfet</strong>
+              <span>Üç farklı gerçek yaşam senaryosunda sürgüyü hareket ettirerek ara ve sonuç değişkenlerini gözlemleyiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-b">
+            <span class="info-badge" aria-hidden="true">2</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Modelleme ve Ters Bileşke</strong>
+              <span>Petrol sızıntısı yayılmasını modelleyiniz ve ters fonksiyonla tekrarlı bileşke değerlerini belirleyiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-c">
+            <span class="info-badge" aria-hidden="true">3</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Pekiştirme ve Yorum Değerlendirme</strong>
+              <span>Ardışık indirim yorumunu değerlendiriniz ve grafikten ters bileşke değeri okuyunuz.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnStart">Başla →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kullanım Kılavuzu -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head"><h2 id="helpTitle" tabindex="-1">Kullanım Kılavuzu</h2></div>
+      <div class="modal-body">
+        <div class="modal-cards">
+          <div class="info-card accent-a">
+            <span class="info-badge" aria-hidden="true">1</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Aşama ve Soru Geçişi</strong>
+              <span>Aşama sekmeleriyle aşamalar arasında; soru butonlarıyla veya gezinme butonlarıyla ilgili aşamadaki sorular arasında serbestçe geçebilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-b">
+            <span class="info-badge" aria-hidden="true">2</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Zincir Modelleme</strong>
+              <span>1. aşamada senaryoyu seçip sürgüyü hareket ettirerek giriş, ara çıktı ve son çıktı arasındaki bağıntıyı takip edebilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-c">
+            <span class="info-badge" aria-hidden="true">3</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">İpucu ve Kontrol</strong>
+              <span>Her soruda <strong>İpucu Göster</strong> butonunu açabilir; <strong>Kontrol Et</strong> butonuyla geri bildirim aldıktan sonra yanıtınızı düzeltip yeniden deneyebilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-d">
+            <span class="info-badge" aria-hidden="true">4</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Tamamlama</strong>
+              <span><strong>Etkinliği Tamamla</strong> butonuna tıkladığınızda özet penceresi açılır ve tamamlanma bildirimi iletilir.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tamamlama Penceresi -->
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <div class="modal-head"><h2 id="doneTitle" tabindex="-1">Etkinlik Özeti</h2></div>
+      <div class="modal-body">
+        <p id="doneText" class="modal-lead"></p>
+        <div class="summary-box">
+          <h3>Kavram Özeti</h3>
+          <ul>
+            <li>Birbirine zincirleme bağlı gerçek yaşam durumlarında ara değişkene bağlı iki model, bileşke fonksiyonla tek bir cebirsel temsile dönüştürülür.</li>
+            <li>Ardışık yüzdesel indirim veya artışlarda oranlar toplanmaz; karşılık gelen çarpanlar çarpılır (ör. %10 ve %20 indirim için <strong>0,9 · 0,8 = 0,72</strong>).</li>
+            <li>Bire bir ve örten <strong>f</strong> fonksiyonu için <strong>(f ∘ f<sup>−1</sup>)(x) = x</strong> eşitliği sağlanır; grafikten <strong>g<sup>−1</sup>(y<sub>0</sub>)</strong> değeri okunurken y ekseninden x eksenine geçilir.</li>
+          </ul>
+        </div>
+        <div class="reflect-box">
+          <label for="reflectNote">Kısa Değerlendirme (İsteğe Bağlı): Ardışık iki yüzde indiriminin neden doğrudan toplanamadığını kendi cümlenizle açıklayınız.</label>
+          <textarea id="reflectNote" class="note-area" rows="2" maxlength="400" placeholder="Kendi cümlenizle yazabilirsiniz..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
