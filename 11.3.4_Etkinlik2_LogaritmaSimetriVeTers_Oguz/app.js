@@ -986,6 +986,9 @@
     const activeSlot = Q2_SLOTS.find(s => s.id === st.q2ActiveSlot) || Q2_SLOTS[0];
     document.getElementById("q2LegFn").innerHTML = activeSlot.shortHtml;
     const assignedAfter = st.q2Checked ? Q2_BANK.find(b => b.id === st.q2Pairs[activeSlot.id]) : null;
+    const isWrongAfter = Boolean(assignedAfter && st.q2Pairs[activeSlot.id] !== activeSlot.correct);
+    const q2LegLine = document.getElementById("q2LegInvLine");
+    if (q2LegLine) q2LegLine.className = isWrongAfter ? "leg-line err" : "leg-line inv";
     document.getElementById("q2LegInv").innerHTML = assignedAfter
       ? `Eşleştirilen: ${assignedAfter.labelHtml}`
       : "Eşleştirilen ters fonksiyon — kontrol sonrası";
@@ -1051,7 +1054,7 @@
       st.solvedQs.delete("q2");
       st.checkedErrQs.add("q2");
       document.getElementById("cardQ2").className = "q-card err";
-      showFeedback("fbQ2", "err", `${okCount} / 3 eşleştirme doğru. Kırmızı işaretli satıra tıklayıp grafikteki y = x simetrisini inceleyerek eşleştirmeyi düzeltiniz.`);
+      showFeedback("fbQ2", "err", `${okCount} / 3 eşleştirme doğru. Kırmızı işaretli satırlara tıklayıp grafikteki y = x simetrisini inceleyerek eşleştirmeyi düzeltiniz.`);
     }
     renderQ2();
     updateStageNav();

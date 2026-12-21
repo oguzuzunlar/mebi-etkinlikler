@@ -579,7 +579,7 @@
     if (cod.low === fn.low) {
       st.discoveredExact.add(st.discFn);
       banner.className = "status-banner ok";
-      banner.innerHTML = `✓ <strong>Seçilen üstel fonksiyon bire bir ve örtendir; bu nedenle tersi fonksiyondur.</strong> Fonksiyonun görüntü kümesi <strong>${fn.rangeText}</strong> ile seçilen değer kümesi <strong>${cod.label}</strong> aynıdır.`;
+      banner.innerHTML = `✓ <strong>Seçilen üstel fonksiyon bire bir ve örtendir; bu nedenle tersi fonksiyondur.</strong> Fonksiyonun görüntü kümesi <strong>${fn.rangeText}</strong> ile seçilen değer kümesi <strong>${cod.label}</strong> birbirine eşittir.`;
     } else if (cod.low < fn.low) {
       banner.className = "status-banner err";
       const lowTxt = cod.low === -Infinity ? "−∞" : String(cod.low).replace("-", "−");
@@ -654,6 +654,10 @@
   let q1LastMap = null;
 
   function drawQ1() {
+    const q1Leg = document.getElementById("q1LegInv");
+    if (q1Leg) q1Leg.innerHTML = st.q1Correct
+      ? "Ters fonksiyon g<sup>−1</sup>(x) = log<sub>2</sub>x"
+      : "Ters fonksiyon g<sup>−1</sup> — kontrol sonrası";
     const setup = setupCanvas(q1Canvas, q1Wrap);
     if (!setup) return;
     const { ctx, W, H } = setup;
@@ -959,7 +963,7 @@
     {
       key: "q5", selProp: "q5Sel", correct: "o2", card: "cardQ5", fb: "fbQ5",
       checkBtn: "btnCheckQ5", resetBtn: "btnResetQ5",
-      okTxt: "✓ Doğru. Her x ∈ ℝ için 3 · 2ˣ − 1 &gt; −1 olduğundan p fonksiyonunun görüntü kümesi, değer kümesi olan (−1, ∞) ile aynıdır; p fonksiyonu bire bir ve örten olduğu için bu fonksiyonun tersi fonksiyondur.",
+      okTxt: "✓ Doğru. Her x ∈ ℝ için 3 · 2ˣ − 1 &gt; −1 olduğundan p fonksiyonunun görüntü kümesi, değer kümesi olan (−1, ∞) kümesine eşittir; p fonksiyonu bire bir ve örten olduğu için bu fonksiyonun tersi fonksiyondur.",
       errTxt: "✕ Değer kümesinde negatif sayıların bulunması, p fonksiyonunun tersinin fonksiyon olmasına engel değildir. p fonksiyonunun görüntü kümesi olan (−1, ∞), değer kümesine eşit olduğundan öğrencinin yorumu yanlıştır."
     }
   ];
