@@ -1,0 +1,2734 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Konikler Materyali – 3B Etkileşimli</title>
+<script type="application/json" id="material-manifest">
+{
+  "format": "matbis-materyal",
+  "surum": "1.0",
+  "kimlik": {
+    "id": "konikler-sanal-matematik-laboratuvari",
+    "baslik": "Konikler Sanal Matematik Laboratuvarı",
+    "uretici": "Oğuz Uzunlar",
+    "materyal_surumu": "3.0",
+    "tarih": "2026-12-22"
+  },
+  "matematik": {
+    "durum": "Bir düzlemin çift dik koniye göre konumu değiştikçe oluşan arakesitin çember, elips, parabol, hiperbol veya dejenere konik olması incelenir.",
+    "degiskenler": [
+      "düzlemin taban düzlemiyle yaptığı açı α",
+      "düzlemin koni eksenini kestiği c değeri",
+      "kesit görünürlüğü ve gözlem kamerası"
+    ],
+    "cikti": "Arakesit türü, yerel (x' , y') düzlem denklemi, dışmerkezlik, odaklar ve doğrultman"
+  },
+  "teknik": {
+    "giris": "index.html",
+    "dis_baglanti": [],
+    "tema": "otomatik-tarayici-varsayilan_acik-koyu-kullanici-secimi",
+    "klavye": true,
+    "hareket_azaltma": true,
+    "responsive": true,
+    "paket_ayrismasi": true,
+    "kullanim_rehberi": true
+  },
+  "program": {
+    "program_surumu": "Türkiye Yüzyılı Maarif Modeli Ortaöğretim Matematik Dersi Öğretim Programı (2024)",
+    "sinif_duzeyi": [
+      12
+    ],
+    "ogrenme_ciktisi": [
+      "MAT.12.3.2"
+    ],
+    "beceri_etiketleri": [
+      "MAB3",
+      "MAB5",
+      "KB2.10",
+      "OB2"
+    ],
+    "surec_bilesenleri": [
+      "MAT.12.3.2.a",
+      "MAT.12.3.2.b",
+      "MAT.12.3.2.c"
+    ]
+  }
+}
+</script>
+<script>
+window.__showLoadError = function(){
+  var el = document.getElementById('load-error');
+  if (el) el.hidden = false;
+};
+window.__koniklerTheme = (function(){
+  var KEY = 'konikler-theme-mode';
+  var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+  function readMode(){
+    try {
+      var v = localStorage.getItem(KEY);
+      if (v === 'auto' || v === 'light' || v === 'dark') return v;
+    } catch (e) {}
+    return 'auto';
+  }
+  function resolve(mode){
+    if (mode === 'light' || mode === 'dark') return mode;
+    return (mq && mq.matches) ? 'dark' : 'light';
+  }
+  function syncButtons(mode){
+    document.querySelectorAll('#theme-switcher [data-theme-choice]').forEach(function(btn){
+      var active = btn.getAttribute('data-theme-choice') === mode;
+      btn.setAttribute('aria-pressed', String(active));
+      btn.classList.toggle('active', active);
+    });
+  }
+  function apply(mode, persist){
+    var m = (mode === 'light' || mode === 'dark') ? mode : 'auto';
+    if (persist) {
+      try { localStorage.setItem(KEY, m); } catch (e) {}
+    }
+    var effective = resolve(m);
+    document.documentElement.dataset.themeMode = m;
+    document.documentElement.dataset.theme = effective;
+    syncButtons(m);
+    if (typeof window.__applySceneTheme === 'function') {
+      try { window.__applySceneTheme(effective, true); } catch (e) {}
+    }
+    return effective;
+  }
+  var initialMode = readMode();
+  document.documentElement.dataset.themeMode = initialMode;
+  document.documentElement.dataset.theme = resolve(initialMode);
+  if (mq) {
+    var onSysChange = function(){
+      if ((document.documentElement.dataset.themeMode || readMode()) === 'auto') {
+        apply('auto', false);
+      }
+    };
+    if (mq.addEventListener) mq.addEventListener('change', onSysChange);
+    else if (mq.addListener) mq.addListener(onSysChange);
+  }
+  function bind(){
+    syncButtons(document.documentElement.dataset.themeMode || readMode());
+    document.querySelectorAll('#theme-switcher [data-theme-choice]').forEach(function(btn){
+      if (btn.dataset.bound === '1') return;
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', function(){
+        apply(btn.getAttribute('data-theme-choice'), true);
+      });
+    });
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bind);
+  } else {
+    bind();
+  }
+  return { key: KEY, readMode: readMode, resolve: resolve, apply: apply, syncButtons: syncButtons, bind: bind };
+})();
+</script>
+<script>
+if(new URLSearchParams(location.search).get('onizleme')==='1'){
+  document.documentElement.dataset.preview='true';
+}
+if(new URLSearchParams(location.search).get('mode')==='free'||location.hash==='#serbest'){
+  document.documentElement.dataset.entryMode='free';
+}
+</script>
+<script src="vendor/three.local.js" onerror="window.__showLoadError && window.__showLoadError()"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[data-entry-mode="free"] #intro { display: none !important; }
+
+body {
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #0d1b2a;
+  overflow: hidden;
+  width: 100vw; height: 100vh; height: 100dvh;
+  display: flex; flex-direction: column;
+}
+
+/* ── Başlık ─────────────────────────────────────── */
+.page-title {
+  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 6px 12px;
+  min-height: 46px;
+  font-size: 19px; font-weight: 800;
+  color: #e0f2fe; letter-spacing: 0.4px;
+  text-shadow: 0 0 20px rgba(56,189,248,0.5);
+  background: linear-gradient(180deg, rgba(13,27,42,0.95) 0%, transparent 100%);
+  z-index: 35; pointer-events: auto;
+}
+.page-title-text {
+  flex: 1; min-width: 0; text-align: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.title-actions {
+  display: flex; align-items: center; gap: 6px; flex-shrink: 0;
+}
+
+#three-canvas {
+  flex: 1 1 0; min-height: 0; display: block; width: 100%;
+}
+
+/* ── Bilgi Paneli ────────────────────────────────── */
+#info-panel {
+  position: fixed; top: 56px; left: 14px;
+  width: 240px; z-index: 20;
+  display: flex; flex-direction: column; gap: 8px;
+}
+
+.info-card {
+  background: rgba(15,30,50,0.88);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(56,189,248,0.25);
+  border-radius: 14px;
+  padding: 13px 15px;
+  color: #e2e8f0;
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+.info-card h3 {
+  font-size: 13px; font-weight: 700;
+  color: #38bdf8; text-transform: uppercase;
+  letter-spacing: 0.7px; margin-bottom: 7px;
+}
+
+.info-card p {
+  font-size: 12.5px; line-height: 1.6; color: #cbd5e1;
+}
+
+.formula-box {
+  background: rgba(56,189,248,0.1);
+  border: 1px solid rgba(56,189,248,0.3);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-family: 'Consolas', monospace;
+  font-size: 13px; color: #7dd3fc;
+  text-align: center; margin-top: 8px;
+}
+
+/* ── Kesit Bilgi Kartı ──────────────────────────── */
+#conic-display {
+  position: fixed; bottom: 24px; left: 14px;
+  width: 240px; z-index: 20;
+  background: rgba(15,30,50,0.92);
+  backdrop-filter: blur(12px);
+  border: 2px solid #38bdf8;
+  border-radius: 16px;
+  padding: 14px 16px;
+  color: #e2e8f0;
+  box-shadow: 0 4px 30px rgba(56,189,248,0.2);
+  transition: border-color 0.3s;
+}
+
+#conic-display.circle  { border-color: #00e5ff; }
+#conic-display.ellipse { border-color: #a78bfa; }
+#conic-display.parabola { border-color: #fb923c; }
+#conic-display.hyperbola { border-color: #f87171; }
+#conic-display.degenerate { border-color: #34d399; }
+
+#conic-name {
+  font-size: 17px; font-weight: 800; margin-bottom: 5px;
+  transition: color 0.3s;
+}
+
+.circle  #conic-name { color: #00e5ff; }
+.ellipse #conic-name { color: #a78bfa; }
+.parabola #conic-name { color: #fb923c; }
+.hyperbola #conic-name { color: #f87171; }
+.degenerate #conic-name { color: #34d399; }
+
+#conic-desc { font-size: 12px; line-height: 1.6; color: #94a3b8; }
+
+#conic-formula {
+  margin-top: 9px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  font-family: 'Consolas', monospace;
+  font-size: 12.5px; text-align: center;
+  transition: background 0.3s, color 0.3s;
+  text-shadow: none;
+}
+
+.circle  #conic-formula { background: rgba(0,229,255,0.13); color: #00e5ff; }
+.ellipse #conic-formula { background: rgba(167,139,250,0.12); color: #a78bfa; }
+.parabola #conic-formula { background: rgba(251,146,60,0.12); color: #fb923c; }
+.hyperbola #conic-formula { background: rgba(248,113,113,0.12); color: #f87171; }
+.degenerate #conic-formula { background: rgba(52,211,153,0.12); color: #34d399; }
+
+/* ── Sağ Kontrol Paneli ─────────────────────────── */
+#side-panel {
+  position: fixed; top: 56px; right: 14px;
+  width: 215px; z-index: 20;
+  max-height: calc(100vh - 395px);
+  overflow-y: auto;
+  padding-right: 2px;
+  display: flex; flex-direction: column; gap: 6px;
+}
+
+#mobile-tools-toggle { display: none; }
+
+.section-label {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.8px;
+  color: #64748b; padding: 0 4px;
+}
+
+.ctrl-btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 11px; border: 1.5px solid var(--ui-border);
+  font-weight: 700; font-size: 13px;
+  cursor: pointer;
+  transition: transform .15s, box-shadow .15s, border-color .2s, background .2s;
+  display: flex; align-items: center; gap: 10px;
+  background: var(--ui-panel);
+  backdrop-filter: blur(8px);
+  color: var(--ui-text);
+  text-align: left;
+}
+
+.ctrl-btn:hover { transform: translateX(-3px); }
+
+.ctrl-btn.active {
+  box-shadow: 0 0 18px rgba(56,189,248,0.3);
+}
+
+.ctrl-btn.circle { border-color: #00e5ff; }
+.ctrl-btn.circle.active { background: rgba(0,229,255,0.18); box-shadow: 0 0 18px rgba(0,229,255,0.45); }
+
+.ctrl-btn.ellipse { border-color: #a78bfa; }
+.ctrl-btn.ellipse.active { background: rgba(167,139,250,0.2); box-shadow: 0 0 18px rgba(167,139,250,0.35); }
+
+.ctrl-btn.parabola { border-color: #fb923c; }
+.ctrl-btn.parabola.active { background: rgba(251,146,60,0.2); box-shadow: 0 0 18px rgba(251,146,60,0.35); }
+
+.ctrl-btn.hyperbola { border-color: #f87171; }
+.ctrl-btn.hyperbola.active { background: rgba(248,113,113,0.2); box-shadow: 0 0 18px rgba(248,113,113,0.35); }
+
+.btn-icon { font-size: 17px; flex-shrink: 0; }
+
+.ctrl-sep {
+  height: 1px; background: rgba(255,255,255,0.07); margin: 2px 0;
+}
+
+.angle-badge {
+  font-size: 10px; font-weight: 600;
+  background: rgba(255,255,255,0.08);
+  border-radius: 100px;
+  padding: 2px 7px; margin-left: auto;
+  color: #94a3b8; white-space: nowrap;
+}
+
+/* ── Adım Adım Matematiksel Çıkarım (CoT) Kartı ─── */
+.cot-step {
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.65);
+  border-left: 2.5px solid #38bdf8;
+  padding: 6px 8px;
+  border-radius: 0 6px 6px 0;
+  margin-top: 6px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+.cot-step b { color: #7dd3fc; }
+.cot-step code {
+  font-family: 'Consolas', monospace;
+  color: #fde047;
+  font-size: 11px;
+}
+
+/* ── 2D Analitik İzdüşüm Paneli (Sağ Alt) ────────── */
+#proj-panel {
+  position: fixed; bottom: 20px; right: 14px;
+  z-index: 20; width: 248px;
+  background: rgba(12, 24, 42, 0.92);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(56,189,248,0.3);
+  border-radius: 16px; padding: 12px 14px;
+  color: #e2e8f0;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+}
+
+#proj-panel .proj-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+#proj-panel h4 {
+  font-size: 11px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.7px;
+  color: #38bdf8; margin: 0;
+}
+
+#ecc-badge {
+  font-family: 'Consolas', monospace;
+  font-size: 11px; font-weight: 700;
+  padding: 2px 7px; border-radius: 6px;
+  background: rgba(56,189,248,0.15);
+  color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3);
+}
+
+#proj-canvas {
+  width: 220px; height: 160px;
+  background: #07111e;
+  border: 1px solid rgba(148,163,184,0.2);
+  border-radius: 10px;
+  display: block;
+}
+
+.proj-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  margin-top: 8px;
+  font-family: 'Consolas', monospace;
+  font-size: 11px;
+}
+
+.metric-chip {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 6px;
+  padding: 4px 7px;
+  color: #94a3b8;
+  display: flex; justify-content: space-between;
+}
+.metric-chip b { color: #f1f5f9; }
+
+.proj-legend {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 10px; color: #94a3b8; margin-top: 7px; padding-top: 6px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.legend-dot {
+  display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px;
+}
+
+/* ── Serbest Etkileşim Laboratuvarı ──────────────── */
+#free-panel {
+  position: fixed; bottom: 30px; left: 50%;
+  transform: translateX(-50%);
+  z-index: 25;
+  display: block;
+  background: var(--ui-panel);
+  backdrop-filter: blur(14px);
+  border: 1.5px solid var(--ui-border);
+  border-radius: 18px;
+  padding: 12px 18px 11px;
+  width: min(440px, calc(100vw - 540px));
+  min-width: 310px;
+  box-shadow: 0 8px 32px var(--ui-shadow);
+}
+
+.slider-row {
+  margin-bottom: 8px;
+}
+.slider-row:last-of-type {
+  margin-bottom: 4px;
+}
+
+#free-panel .fp-header {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; font-weight: 700;
+  color: #e2e8f0; margin-bottom: 4px;
+}
+
+.fp-val {
+  font-family: 'Consolas', monospace;
+  font-size: 12px; font-weight: 700;
+  color: #142448;
+}
+:root[data-theme="dark"] .fp-val { color: #FFD38A; }
+#free-c-val { color: #096D60; }
+:root[data-theme="dark"] #free-c-val { color: #85E3C2; }
+
+.lab-slider {
+  width: 100%; cursor: pointer;
+  accent-color: #38bdf8;
+  height: 5px;
+  border-radius: 4px;
+}
+
+#c-slider {
+  accent-color: #34d399;
+}
+
+#free-stats {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px;
+  margin-top: 6px; font-size: 10px; color: #64748b;
+  font-weight: 700;
+}
+
+.degen-chip {
+  cursor: pointer;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(52, 211, 153, 0.14);
+  border: 1px solid rgba(52, 211, 153, 0.4);
+  color: #34d399;
+  font-size: 10px;
+  font-weight: 700;
+  transition: background 0.15s;
+}
+.degen-chip:hover {
+  background: rgba(52, 211, 153, 0.28);
+}
+
+#hint {
+  position: fixed; bottom: 5px; left: 50%;
+  transform: translateX(-50%);
+  font-size: 10.5px; color: rgba(148,163,184,0.65);
+  z-index: 20; pointer-events: none;
+  text-align: center;
+}
+
+/* ── Giriş Modalı ───────────────────────────────── */
+#intro {
+  position: fixed; inset: 0;
+  background: rgba(5, 10, 20, 0.92);
+  z-index: 100;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  backdrop-filter: blur(6px);
+}
+
+#intro .modal-box {
+  width: min(680px, 96vw);
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: #0d1e36;
+  border: 1px solid rgba(56,189,248,0.35);
+  border-radius: 18px;
+  padding: 28px 30px 24px;
+  box-shadow: 0 8px 60px rgba(0,0,0,0.7);
+}
+
+#intro .modal-box h1 {
+  margin: 0 0 6px;
+  font-size: 22px; font-weight: 800;
+  color: #38bdf8;
+  line-height: 1.2;
+}
+
+#intro .modal-box .subtitle {
+  font-size: 13px; color: #64748b;
+  margin-bottom: 18px; font-weight: 600;
+  text-transform: uppercase; letter-spacing: 0.6px;
+}
+
+#intro .modal-box .section-title {
+  font-size: 13px; font-weight: 700;
+  color: #7dd3fc;
+  text-transform: uppercase; letter-spacing: 0.6px;
+  margin: 16px 0 7px;
+}
+
+#intro .modal-box p {
+  font-size: 13.5px; color: #94a3b8;
+  line-height: 1.7; margin: 0 0 8px;
+}
+
+#intro .modal-box ul {
+  margin: 0 0 6px 18px; padding: 0;
+}
+
+#intro .modal-box li {
+  font-size: 13px; color: #94a3b8;
+  line-height: 1.7; margin-bottom: 3px;
+}
+
+#intro .modal-box li b { color: #cbd5e1; }
+
+.modal-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.modal-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(56,189,248,0.15);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+
+.modal-card .card-title {
+  font-size: 11px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.7px;
+  margin-bottom: 6px;
+}
+
+.modal-card ul {
+  margin: 0 0 0 14px; padding: 0;
+}
+
+.modal-card li {
+  font-size: 12px; color: #94a3b8;
+  line-height: 1.6; margin-bottom: 2px;
+}
+.modal-card .card-title { font-size: 13.5px; line-height: 1.45; }
+.modal-card p { font-size: 14.5px !important; line-height: 1.68 !important; }
+
+.modal-warning {
+  background: rgba(251,146,60,0.08);
+  border: 1px solid rgba(251,146,60,0.3);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12.5px; color: #fdba74;
+  margin-bottom: 16px;
+  line-height: 1.6;
+}
+
+#startBtn {
+  width: 100%;
+  padding: 13px;
+  border: none; border-radius: 12px;
+  background: linear-gradient(135deg, #0ea5e9, #38bdf8);
+  color: #001824; font-size: 15px; font-weight: 800;
+  cursor: pointer; letter-spacing: 0.3px;
+  transition: transform .15s, box-shadow .15s;
+  margin-top: 4px;
+}
+
+#startBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 28px rgba(56,189,248,0.4);
+}
+
+#startBtn:active { transform: translateY(0); }
+
+/* ── Portal Navigasyon Butonları ───────────────────────── */
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 4px;
+}
+.portal-btn {
+  display: flex; flex-direction: column; align-items: center;
+  padding: 14px 8px; border: 1.5px solid transparent; border-radius: 14px;
+  cursor: pointer; font-weight: 800; font-size: 13px; gap: 5px;
+  text-align: center; line-height: 1.25;
+  transition: transform .15s, box-shadow .15s;
+}
+.portal-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.35); }
+.portal-btn:active { transform: scale(0.97); }
+.portal-btn .p-icon { font-size: 22px; }
+.portal-btn .p-sub  { font-size: 10px; font-weight: 600; opacity: 0.8; }
+.portal-btn-free { background: linear-gradient(135deg,#0ea5e9,#38bdf8); color:#001824; border-color:#38bdf8; }
+.portal-btn-u1   { background: rgba(167,139,250,0.12); color:#a78bfa; border-color:rgba(167,139,250,0.38); }
+.portal-btn-u2   { background: rgba(251,146,60,0.10);  color:#fb923c; border-color:rgba(251,146,60,0.32); }
+.portal-btn-u1   { order: 1; }
+.portal-btn-u2   { order: 2; }
+.portal-btn-free { order: 3; }
+.portal-grid #startBtn { margin-top:0; font-size:13px; padding:14px 8px; }
+
+/* ── Bölüm Gezinme Butonları ───────────────────────────── */
+.nav-link-btn {
+  display: flex; align-items: center; gap: 9px;
+  padding: 8px 10px; border-radius: 9px;
+  background: rgba(56,189,248,0.06); border: 1px solid rgba(56,189,248,0.15);
+  color: #94a3b8; font-size: 12px; font-weight: 600;
+  text-decoration: none; margin-top: 6px;
+  transition: background .15s, color .15s;
+}
+.nav-link-btn:hover { background: rgba(56,189,248,0.14); color: #e2e8f0; }
+.nav-link-btn.current { background: rgba(56,189,248,0.14); border-color: rgba(56,189,248,0.34); color: #38bdf8; cursor: default; }
+.nav-link-btn .nl-icon { font-size: 15px; flex-shrink: 0; }
+.nav-link-btn small { display: block; font-size: 10px; font-weight: 500; color: #64748b; margin-top: 1px; }
+
+.hidden { display: none !important; }
+
+@keyframes pulse-ring {
+  0% { opacity: 1; }
+  50% { opacity: 0.5; }
+  100% { opacity: 1; }
+}
+
+.ctrl-btn.active .btn-icon {
+  animation: pulse-ring 2s infinite;
+}
+
+/* ── Mobil Uyum (≤900px) ───────────────────────── */
+#mobile-sliders-toggle { display: none; }
+.fp-drag-handle { display: none; }
+.mobile-nav-strip { display: none; }
+@media (max-width: 900px) {
+  .page-title { font-size: 13px; padding: 5px 8px 5px 10px; min-height: 44px; }
+  .page-title-text { text-align: left; }
+  #info-panel  { display: none; }
+  #proj-panel  { display: none; }
+  #hint        { display: none; }
+
+  #conic-display {
+    position: static; transform: none; order: -1;
+    width: 100%; max-width: none; flex-shrink: 0;
+    padding: 5px 10px; border-radius: 0; border-width: 0 0 1.5px 0;
+    box-shadow: none;
+    display: flex; flex-direction: row; align-items: center; gap: 8px;
+  }
+  .page-title { order: -2; }
+  #conic-name   { font-size: 13px; margin-bottom: 0; white-space: nowrap; }
+  #conic-desc   { display: none; }
+  #conic-formula { margin-top: 0; margin-left: auto; font-size: 11px; padding: 3px 8px; white-space: nowrap; max-width: 64%; overflow: hidden; text-overflow: ellipsis; }
+
+  #free-panel {
+    bottom: calc(60px + env(safe-area-inset-bottom)); width: calc(100vw - 16px); min-width: 0;
+    padding: 4px 12px 8px; border-radius: 14px;
+    transition: transform .2s ease, opacity .18s ease;
+  }
+  .fp-drag-handle {
+    display: flex; justify-content: center; align-items: center;
+    padding: 4px 0 6px; cursor: grab; touch-action: none;
+  }
+  .fp-drag-handle::before {
+    content: ""; width: 42px; height: 4px; border-radius: 999px;
+    background: var(--mebi-accent); opacity: .65;
+  }
+  #free-panel.mobile-collapsed {
+    transform: translate(-50%, calc(100% + 72px));
+    opacity: 0; pointer-events: none;
+  }
+  #mobile-sliders-toggle {
+    display: inline-flex; align-items: center; gap: 4px;
+    min-height: 36px; padding: 4px 10px; border-radius: 9px;
+    border: 1px solid var(--ui-border); background: var(--ui-secondary);
+    color: var(--ui-text); font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+
+  #mobile-tools-toggle {
+    position: fixed; z-index: 32;
+    display: flex; align-items: center; gap: 8px;
+    left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom));
+    min-height: 46px; padding: 5px 8px;
+    border: 1.5px solid var(--mebi-accent); border-radius: 14px;
+    background: var(--ui-panel-solid); color: var(--ui-text);
+    box-shadow: 0 -4px 22px rgba(19,43,147,.16);
+    font: inherit; font-size: 12px; font-weight: 800;
+  }
+  #mobile-tools-btn {
+    flex: 1; min-width: 0; min-height: 36px; padding: 4px 6px;
+    border: 0; border-radius: 9px; background: transparent;
+    color: inherit; font: inherit; cursor: pointer;
+    display: flex; align-items: center; gap: 8px;
+  }
+  #mobile-tools-current {
+    color: var(--mebi-primary); margin-left: auto; text-align: right; overflow: hidden;
+    text-overflow: ellipsis; white-space: nowrap;
+  }
+  .mobile-tools-chevron { color: var(--mebi-accent); transition: transform .2s ease; flex-shrink: 0; }
+  #mobile-tools-btn[aria-expanded="true"] .mobile-tools-chevron { transform: rotate(180deg); }
+
+  #side-panel {
+    top: auto; right: 8px; bottom: calc(62px + env(safe-area-inset-bottom)); left: 8px; width: auto; z-index: 31;
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow-y: auto; gap: 7px; max-height: min(44vh, 310px);
+    padding: 10px; background: var(--ui-panel-solid);
+    border: 1px solid var(--ui-border); border-radius: 16px;
+    box-shadow: 0 -10px 32px rgba(15,23,42,.22);
+    transform: translateY(calc(100% + 76px));
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: transform .22s ease, opacity .18s ease, visibility .18s;
+  }
+  #side-panel.mobile-open {
+    transform: translateY(0); opacity: 1; visibility: visible; pointer-events: auto;
+  }
+  #side-panel::-webkit-scrollbar { display: none; }
+  .section-label, .ctrl-sep, .angle-badge { display: none; }
+  .ctrl-btn {
+    width: auto; min-width: 0; flex-direction: column; gap: 3px;
+    padding: 8px 5px; text-align: center;
+    justify-content: center; font-size: 11px; border-radius: 10px;
+  }
+  .ctrl-btn:hover { transform: translateY(-2px); }
+  .mobile-nav-strip {
+    grid-column: 1 / -1;
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px;
+    padding-top: 6px; margin-top: 2px; border-top: 1px solid var(--ui-divider);
+  }
+  .mobile-nav-item {
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    min-height: 36px; padding: 5px 6px; border-radius: 9px;
+    border: 1.5px solid var(--ui-border); background: var(--ui-secondary);
+    color: var(--ui-text); font: inherit; font-size: 11px; font-weight: 700;
+    text-decoration: none; cursor: pointer; white-space: nowrap;
+  }
+  .mobile-nav-item:hover { background: var(--mebi-primary); color: #FFFFFF; border-color: var(--mebi-primary); }
+}
+
+@media (max-width: 900px) and (orientation: portrait) {
+  .page-title { min-height: 42px; padding: 4px 8px 4px 10px; font-size: 12.5px; }
+  #conic-name { font-size: 12px; }
+  #conic-formula { max-width: 62%; overflow: hidden; text-overflow: ellipsis; font-size: 10.5px; }
+  #free-panel { bottom: calc(60px + env(safe-area-inset-bottom)); padding: 4px 10px 8px; border-radius: 13px; }
+  #free-panel .fp-header { font-size: 11px; }
+  .slider-row { margin-bottom: 5px; }
+  #free-stats { display: none; }
+  #side-panel { gap: 5px; padding: 8px; }
+  .ctrl-btn { min-width: 0; padding: 7px 4px; font-size: 10px; }
+  .btn-icon { font-size: 15px; }
+}
+
+@media (max-width: 600px) {
+  #intro { padding: 8px; }
+  #intro .modal-box {
+    width: 100%;
+    padding: 22px 14px 18px;
+  }
+  #intro .modal-box h1,
+  #intro .modal-box > p { text-align: center; }
+  .portal-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .portal-btn { padding: 12px 6px; font-size: 11px; justify-content: center; }
+  .portal-btn .p-sub { font-size: 9px; }
+  .modal-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 7px;
+  }
+  .modal-card {
+    padding: 11px 7px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .modal-card .card-title {
+    width: 100%;
+    min-height: 3.05em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    line-height: 1.35;
+    letter-spacing: 0.35px;
+  }
+  .modal-card p {
+    width: 100%;
+    font-size: 13.25px !important;
+    line-height: 1.58 !important;
+    text-align: center;
+  }
+}
+
+/* ── RENKLER.md açık / koyu tema sistemi ─────────────────── */
+:root {
+  color-scheme: light;
+  --mebi-primary:#285CD1;
+  --mebi-primary-dark:#224FBA;
+  --mebi-primary-light:#285CD1;
+  --mebi-accent:#2455AA;
+  --mebi-accent-soft:#A2BDFF;
+  --ms-focus:#2C5ECB;
+  --ui-bg:#F6F8FD;
+  --ui-canvas-bg:#F4F6F9;
+  --ui-secondary:#EDF2FF;
+  --ui-panel:rgba(255,255,255,.96);
+  --ui-panel-solid:#FFFFFF;
+  --ui-text:#142448;
+  --ui-muted:#596786;
+  --ui-border:#7182A4;
+  --ui-divider:#DCE4F4;
+  --ui-shadow:rgba(20,36,72,.14);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --mebi-primary:#3564D8;
+  --mebi-primary-dark:#2D58C7;
+  --mebi-primary-light:#3564D8;
+  --mebi-accent:#ABC7FF;
+  --ms-focus:#A2BDFF;
+  --ui-bg:#09132A;
+  --ui-canvas-bg:#151C28;
+  --ui-secondary:#18284C;
+  --ui-panel:rgba(16,30,57,.96);
+  --ui-panel-solid:#101E39;
+  --ui-text:#EDF3FF;
+  --ui-muted:#ACBBD7;
+  --ui-border:#7183A6;
+  --ui-divider:#2C3D61;
+  --ui-shadow:rgba(0,0,0,.5);
+}
+body{background:var(--ui-bg);color:var(--ui-text);}
+.page-title{color:var(--ui-text);text-shadow:none;background:var(--ui-panel);border-bottom:1px solid var(--ui-divider);}
+.info-card,#conic-display,#proj-panel,#free-panel{background:var(--ui-panel);border-color:var(--ui-border);color:var(--ui-text);box-shadow:0 7px 26px var(--ui-shadow);}
+.info-card h3,#proj-panel h4{color:var(--mebi-primary);}
+.info-card p,#conic-desc,.metric-chip,.proj-legend,#hint,.nav-link-btn,.nav-link-btn small{color:var(--ui-muted);}
+.formula-box,#ecc-badge{background:var(--ui-secondary);border-color:var(--ui-border);color:var(--mebi-accent);}
+.cot-step{background:var(--ui-secondary);border-left-color:var(--mebi-primary);color:var(--ui-text);}
+.cot-step b{color:var(--ui-text);}
+.cot-step code{color:#855000;}
+.ctrl-btn{background:var(--ui-panel);color:var(--ui-text);border-color:var(--ui-border);box-shadow:0 2px 9px rgba(20,36,72,.08);}
+.ctrl-sep{background:var(--ui-divider);}
+.angle-badge,.metric-chip{background:var(--ui-secondary);border-color:var(--ui-divider);}
+.metric-chip b{color:var(--ui-text);}
+#proj-canvas{background:var(--ui-canvas-bg);border-color:var(--ui-border);}
+#free-panel .fp-header{color:var(--ui-text);}
+.lab-slider{accent-color:var(--mebi-primary);}
+#c-slider{accent-color:#096D60;}
+:root[data-theme="dark"] #c-slider{accent-color:#85E3C2;}
+#intro{background:rgba(246,248,253,.94);}
+#intro .modal-box{background:var(--ui-panel-solid);border-color:var(--ui-border);box-shadow:0 12px 60px var(--ui-shadow);}
+#intro .modal-box h1,#intro .modal-box .section-title{color:var(--ui-text);}
+#intro .modal-box p,#intro .modal-box li,#intro .modal-box .subtitle{color:var(--ui-muted)!important;}
+#intro .modal-box li b{color:var(--ui-text);}
+.modal-card{background:var(--ui-secondary);border-color:var(--ui-divider);}
+.modal-warning{background:#FFF5DF;border-color:#855000;color:#855000;}
+.modal-warning code{color:#855000!important;}
+.portal-btn-free,#startBtn{background:var(--mebi-primary);color:#FFFFFF;border-color:var(--mebi-primary);}
+.portal-btn-free:hover,#startBtn:hover{background:var(--mebi-primary-dark);}
+.portal-btn-u1{background:#EDF4FF;color:#2455AA;border-color:#7182A4;}
+.portal-btn-u2{background:#FFF5DF;color:#855000;border-color:#855000;}
+.nav-link-btn{background:var(--ui-secondary);border-color:var(--ui-divider);}
+.nav-link-btn:hover{background:#E4ECFF;color:var(--ui-text);}
+.theme-toggle,.help-toggle,.home-toggle{position:static;min-width:34px;min-height:34px;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--ui-border);background:var(--ui-panel-solid);color:var(--ui-text);box-shadow:0 2px 6px var(--ui-shadow);font-size:15px;font-weight:700;cursor:pointer;display:grid;place-items:center;transition:background .15s,color .15s,border-color .15s;}
+.theme-toggle:hover,.help-toggle:hover,.home-toggle:hover{background:var(--mebi-primary);color:#FFFFFF;border-color:var(--mebi-primary);}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--ms-focus);outline-offset:2px;}
+
+/* Açık temada konik türleri için WCAG AA (>=4.5:1) tonlar */
+:root[data-theme="light"] #conic-display.circle,:root[data-theme="light"] .ctrl-btn.circle{border-color:#0369a1;}
+:root[data-theme="light"] #conic-display.ellipse,:root[data-theme="light"] .ctrl-btn.ellipse{border-color:#6d28d9;}
+:root[data-theme="light"] #conic-display.parabola,:root[data-theme="light"] .ctrl-btn.parabola{border-color:#9a3412;}
+:root[data-theme="light"] #conic-display.hyperbola,:root[data-theme="light"] .ctrl-btn.hyperbola{border-color:#B42332;}
+:root[data-theme="light"] #conic-display.degenerate{border-color:#096D60;}
+:root[data-theme="light"] .circle #conic-name{color:#0369a1;}
+:root[data-theme="light"] .ellipse #conic-name{color:#6d28d9;}
+:root[data-theme="light"] .parabola #conic-name{color:#9a3412;}
+:root[data-theme="light"] .hyperbola #conic-name{color:#B42332;}
+:root[data-theme="light"] .degenerate #conic-name{color:#096D60;}
+:root[data-theme="light"] .circle #conic-formula{background:#EDF4FF;color:#0369a1;}
+:root[data-theme="light"] .ellipse #conic-formula{background:#F3EEFF;color:#5b21b6;}
+:root[data-theme="light"] .parabola #conic-formula{background:#FFF5DF;color:#855000;}
+:root[data-theme="light"] .hyperbola #conic-formula{background:#FFF0F2;color:#B42332;}
+:root[data-theme="light"] .degenerate #conic-formula{background:#E8F6F2;color:#096D60;}
+:root[data-theme="light"] #intro .modal-box code{color:#855000!important;}
+:root[data-theme="light"] #intro .modal-box p b{color:var(--ui-text)!important;}
+:root[data-theme="light"] .modal-row .modal-card:nth-child(1) .card-title{color:#2455AA!important;}
+:root[data-theme="light"] .modal-row .modal-card:nth-child(2) .card-title{color:#5b21b6!important;}
+:root[data-theme="light"] .modal-row .modal-card:nth-child(3) .card-title{color:#855000!important;}
+.stat-chip.sc-circle{color:#0369a1;}
+.stat-chip.sc-ellipse{color:#5b21b6;}
+.stat-chip.sc-parabola{color:#855000;}
+.stat-chip.sc-hyperbola{color:#B42332;}
+.degen-chip{background:#E8F6F2;border-color:#096D60;color:#096D60;}
+.degen-chip:hover{background:#d1efe7;}
+
+/* Koyu temada yüksek kontrast */
+:root[data-theme="dark"] .page-title{color:var(--ui-text);background:var(--ui-panel);text-shadow:none;}
+:root[data-theme="dark"] .info-card h3,:root[data-theme="dark"] #proj-panel h4{color:#ABC7FF;}
+:root[data-theme="dark"] .formula-box,:root[data-theme="dark"] #ecc-badge{background:#142D51;border-color:#7183A6;color:#ABC7FF;}
+:root[data-theme="dark"] .cot-step{background:#18284C;border-left-color:#A2BDFF;color:var(--ui-text);}
+:root[data-theme="dark"] .cot-step b{color:#EDF3FF;}
+:root[data-theme="dark"] .cot-step code{color:#FFD38A;}
+:root[data-theme="dark"] #proj-canvas{background:#151C28;border-color:#7183A6;}
+:root[data-theme="dark"] #intro{background:rgba(9,19,42,.94);}
+:root[data-theme="dark"] #intro .modal-box h1,:root[data-theme="dark"] #intro .modal-box .section-title{color:#EDF3FF;}
+:root[data-theme="dark"] .modal-card{background:#18284C;border-color:#2C3D61;}
+:root[data-theme="dark"] .modal-warning{background:#352918;border-color:#FFD38A;color:#FFD38A;}
+:root[data-theme="dark"] .modal-warning code{color:#EDF3FF!important;}
+:root[data-theme="dark"] .portal-btn-u1{background:#223968;color:#EDF3FF;border-color:#A2BDFF;}
+:root[data-theme="dark"] .portal-btn-u2{background:#352918;color:#FFD38A;border-color:#FFD38A;}
+:root[data-theme="dark"] .nav-link-btn:hover{background:#223968;color:#EDF3FF;}
+:root[data-theme="dark"] .theme-toggle,:root[data-theme="dark"] .help-toggle,:root[data-theme="dark"] .home-toggle{background:#101E39;border-color:#7183A6;color:#EDF3FF;}
+:root[data-theme="dark"] .circle #conic-formula{background:#142D51;color:#ABC7FF;}
+:root[data-theme="dark"] .ellipse #conic-formula{background:#221c47;color:#D8B4FE;}
+:root[data-theme="dark"] .parabola #conic-formula{background:#352918;color:#FFD38A;}
+:root[data-theme="dark"] .hyperbola #conic-formula{background:#381F30;color:#FFA8B1;}
+:root[data-theme="dark"] .degenerate #conic-formula{background:#173B36;color:#85E3C2;}
+:root[data-theme="dark"] .stat-chip.sc-circle{color:#ABC7FF;}
+:root[data-theme="dark"] .stat-chip.sc-ellipse{color:#D8B4FE;}
+:root[data-theme="dark"] .stat-chip.sc-parabola{color:#FFD38A;}
+:root[data-theme="dark"] .stat-chip.sc-hyperbola{color:#FFA8B1;}
+:root[data-theme="dark"] .degen-chip{background:#173B36;border-color:#85E3C2;color:#85E3C2;}
+:root[data-theme="dark"] #mobile-tools-current{color:#ABC7FF;}
+:root[data-theme="light"] #hint{color:#596786;}
+:root[data-theme="dark"] #hint{color:#ACBBD7;}
+@media (max-width:900px){
+  .theme-toggle,.help-toggle,.home-toggle{min-width:32px;min-height:32px;width:32px;height:32px;font-size:14px;}
+  #side-panel{max-height:none;background:var(--ui-panel-solid);border-top-color:var(--ui-border);}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important;}
+}
+.sr-only{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;}
+.stat-chip{border:0;background:transparent;font:inherit;font-weight:700;min-height:36px;padding:4px 7px;border-radius:7px;cursor:pointer;}
+.stat-chip:focus-visible{outline:3px solid var(--ms-focus);outline-offset:2px;}
+#load-error{position:fixed;inset:0;z-index:3000;display:grid;place-items:center;padding:24px;background:var(--ui-bg);color:var(--ui-text);text-align:center;}
+#load-error[hidden]{display:none;}
+#load-error .error-card{max-width:560px;padding:22px;border:2px solid #B42332;border-radius:18px;background:var(--ui-panel-solid);box-shadow:0 12px 40px var(--ui-shadow);}
+#preview-card{display:none;}
+[data-preview="true"] body{overflow:hidden;display:grid;place-items:center;background:var(--ui-canvas-bg);}
+[data-preview="true"] body>:not(#preview-card):not(#load-error){display:none!important;}
+[data-preview="true"] #preview-card{display:grid;grid-template-columns:minmax(86px,44%) 1fr;grid-template-rows:auto 1fr auto;gap:6px 10px;width:100vw;height:100vh;padding:clamp(8px,3vw,16px);background:var(--ui-canvas-bg);color:var(--ui-text);overflow:hidden;}
+.preview-head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.preview-title{font-size:clamp(12px,3.6vw,17px);line-height:1.15;color:var(--ui-text);margin:0;}
+.preview-open-btn{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:4px 10px;border-radius:8px;background:var(--mebi-primary);color:#FFFFFF;text-decoration:none;font-size:11px;font-weight:700;white-space:nowrap;}
+.preview-open-btn:hover{background:var(--mebi-primary-dark);}
+.preview-visual{width:100%;height:100%;min-height:70px;align-self:center;}
+.preview-copy{align-self:center;font-size:clamp(9px,2.6vw,13px);line-height:1.35;}
+.preview-copy strong{display:block;margin-top:5px;font-size:clamp(12px,3.6vw,17px);}
+.preview-copy strong.pv-circle{color:#0369a1;}
+.preview-copy strong.pv-ellipse{color:#5b21b6;}
+.preview-copy strong.pv-parabola{color:#855000;}
+.preview-copy strong.pv-hyperbola{color:#B42332;}
+:root[data-theme="dark"] .preview-copy strong.pv-circle{color:#ABC7FF;}
+:root[data-theme="dark"] .preview-copy strong.pv-ellipse{color:#D8B4FE;}
+:root[data-theme="dark"] .preview-copy strong.pv-parabola{color:#FFD38A;}
+:root[data-theme="dark"] .preview-copy strong.pv-hyperbola{color:#FFA8B1;}
+.preview-control{grid-column:1/-1;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:7px;font-size:clamp(9px,2.5vw,12px);}
+.preview-control input{width:100%;min-height:36px;accent-color:var(--mebi-primary);}
+@media (max-width:260px){[data-preview="true"] #preview-card{grid-template-columns:78px 1fr;gap:4px 7px}.preview-copy p{display:none;}.preview-open-btn{display:none;}}
+
+/* ── v2: 3 durumlu ikon tema seçici, 44x44 dokunma hedefleri ve erişilebilirlik ── */
+.ui-icon {
+  width: 18px;
+  height: 18px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--ui-border, var(--border));
+  background: var(--ui-panel-solid, var(--surface));
+  box-shadow: 0 2px 8px var(--ui-shadow, var(--shadow));
+}
+.theme-seg-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ui-text, var(--text));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: color 0.16s ease;
+}
+.theme-seg-btn::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 999px;
+  background: transparent;
+  transition: background 0.16s ease, border-color 0.16s ease;
+  z-index: 0;
+}
+.theme-seg-btn .ui-icon { position: relative; z-index: 1; }
+.theme-seg-btn:hover::before {
+  background: var(--ui-secondary, var(--surface-soft));
+}
+.theme-seg-btn.active::before,
+.theme-seg-btn[aria-pressed="true"]::before {
+  background: var(--mebi-primary, var(--primary));
+}
+.theme-seg-btn.active,
+.theme-seg-btn[aria-pressed="true"] {
+  color: #FFFFFF;
+}
+.help-toggle, .home-toggle {
+  position: relative !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  left: auto !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  border: none !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--ui-text, var(--text)) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.help-toggle::before, .home-toggle::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ui-border, var(--border));
+  background: var(--ui-panel-solid, var(--surface));
+  box-shadow: 0 2px 6px var(--ui-shadow, var(--shadow));
+  transition: background 0.16s ease, border-color 0.16s ease;
+  z-index: 0;
+}
+.help-toggle .ui-icon, .home-toggle .ui-icon { position: relative; z-index: 1; }
+.help-toggle:hover::before, .home-toggle:hover::before {
+  background: var(--mebi-primary, var(--primary));
+  border-color: var(--mebi-primary, var(--primary));
+}
+.help-toggle:hover, .home-toggle:hover {
+  color: #FFFFFF !important;
+}
+.theme-seg-btn:focus-visible,
+.help-toggle:focus-visible,
+.home-toggle:focus-visible {
+  outline: 3px solid var(--ms-focus, var(--focus)) !important;
+  outline-offset: -3px !important;
+}
+/* 44px touch target for range sliders while keeping sleek visual track */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 44px !important;
+  min-height: 44px !important;
+  background: transparent !important;
+  padding: 0 !important;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ui-divider, var(--divider));
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--mebi-primary, var(--primary));
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--ui-divider, var(--divider));
+}
+input[type="range"]::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--mebi-primary, var(--primary));
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+#c-slider::-webkit-slider-thumb { background: #096D60; }
+#c-slider::-moz-range-thumb { background: #096D60; }
+:root[data-theme="dark"] #c-slider::-webkit-slider-thumb { background: #85E3C2; border-color: #09132A; }
+:root[data-theme="dark"] #c-slider::-moz-range-thumb { background: #85E3C2; border-color: #09132A; }
+.retry-btn {
+  margin-top: 14px;
+  min-width: 140px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 12px;
+  border: none;
+  background: var(--mebi-primary, var(--primary));
+  color: #FFFFFF;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.retry-btn:hover { background: var(--mebi-primary-dark, var(--primary-hover)); }
+@media (max-width: 767px) {
+  .theme-switcher {
+    padding: 0;
+    gap: 0;
+    border: 1px solid var(--ui-border, var(--border));
+    background: var(--ui-panel-solid, var(--surface));
+  }
+  .theme-seg-btn::before { inset: 6px; border-radius: 999px; }
+  .help-toggle::before, .home-toggle::before { inset: 6px; border-radius: 10px; }
+  .ui-icon { width: 16px; height: 16px; }
+}
+
+.title-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+#info-panel, #side-panel {
+  top: 70px !important;
+}
+#free-panel {
+  bottom: 34px;
+  padding: 8px 14px 8px;
+  width: min(540px, calc(100vw - 520px));
+}
+#free-panel .slider-row {
+  margin-bottom: 0;
+}
+#free-panel .fp-header {
+  margin-bottom: 0;
+}
+#free-stats {
+  flex-wrap: nowrap;
+  gap: 4px;
+  margin-top: 2px;
+  justify-content: center;
+}
+.stat-chip, #mobile-sliders-toggle, #mobile-tools-btn, .preview-open-btn, .ctrl-btn, .nav-link-btn, .portal-btn, #startBtn {
+  min-height: 44px !important;
+  min-width: 44px !important;
+}
+.stat-chip {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+  white-space: nowrap;
+}
+#three-canvas {
+  touch-action: none;
+}
+.fp-slider-row {
+  gap: 10px !important;
+}
+.fp-slider-row input[type="range"] {
+  flex: 1 1 auto;
+}
+@media (max-width: 767px) {
+  #free-panel {
+    bottom: calc(60px + env(safe-area-inset-bottom));
+    width: auto;
+    padding: 4px 10px 8px;
+  }
+  #free-stats {
+    flex-wrap: wrap;
+  }
+  .page-title {
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    padding: 6px 8px 4px !important;
+    gap: 4px !important;
+  }
+  .page-title-text {
+    flex: 1 0 100% !important;
+    font-size: 14px !important;
+    white-space: normal !important;
+    line-height: 1.25 !important;
+  }
+  .title-actions {
+    width: 100%;
+    justify-content: center !important;
+    gap: 4px !important;
+  }
+  #mobile-sliders-toggle, #mobile-tools-btn {
+    padding: 6px 12px !important;
+    font-size: 12.5px !important;
+  }
+  .preview-control {
+    align-items: center;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<div id="load-error" role="alert" hidden>
+  <div class="error-card"><h1>3B içerik yüklenemedi</h1><p>Materyalin yerel kütüphane dosyalarını kontrol edip sayfayı yeniden açınız. Metin tabanlı yönergeler kullanılabilir durumdadır.</p><button type="button" class="retry-btn" onclick="location.reload()">Yeniden Dene</button></div>
+</div>
+<script>
+setTimeout(function(){
+  if(document.documentElement.dataset.preview!=='true' && document.body.dataset.appReady!=='true'){
+    window.__showLoadError && window.__showLoadError();
+  }
+},4000);
+</script>
+
+<main id="preview-card" aria-labelledby="preview-title">
+  <div class="preview-head">
+    <h1 id="preview-title" class="preview-title">Konik kesitleri keşfediniz</h1>
+    <a class="preview-open-btn" href="index.html" target="_top">Çalışmayı aç</a>
+  </div>
+  <svg class="preview-visual" viewBox="0 0 120 120" role="img" aria-label="Bir çift koniyi kesen eğik düzlem">
+    <path d="M20 12 L60 60 L100 12 M20 108 L60 60 L100 108" fill="none" stroke="#096D60" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <line id="pv-plane" x1="12" y1="42" x2="108" y2="42" stroke="#285CD1" stroke-width="4" stroke-linecap="round"/>
+    <path id="pv-curve" d="M36 42 A24 6 0 1 0 84 42 A24 6 0 1 0 36 42" fill="none" stroke="#0369a1" stroke-width="4" stroke-linecap="round"/>
+  </svg>
+  <div class="preview-copy"><p>Düzlemin tabanla açısı değiştikçe arakesitin türü değişir.</p><strong id="preview-result" class="pv-ellipse" aria-live="polite">Elips</strong><span id="preview-ecc">e = 0,60</span></div>
+  <label class="preview-control" for="preview-angle"><span>Açı</span><input id="preview-angle" type="range" min="0" max="65" step="1" value="25"><output id="preview-angle-value" for="preview-angle">25°</output></label>
+</main>
+<script>
+(function(){
+  const slider=document.getElementById('preview-angle');
+  const result=document.getElementById('preview-result');
+  const ecc=document.getElementById('preview-ecc');
+  const value=document.getElementById('preview-angle-value');
+  const pvPlane=document.getElementById('pv-plane');
+  const pvCurve=document.getElementById('pv-curve');
+  function updatePreview(){
+    const a=Number(slider.value);
+    const type=a===0?'Çember':a<45?'Elips':a===45?'Parabol':'Hiperbol';
+    const cls=a===0?'pv-circle':a<45?'pv-ellipse':a===45?'pv-parabola':'pv-hyperbola';
+    const stroke=a===0?'#0369a1':a<45?'#6d28d9':a===45?'#c2410c':'#B42332';
+    const e=Math.SQRT2*Math.sin(a*Math.PI/180);
+    result.textContent=type;
+    result.className=cls;
+    ecc.textContent='e = '+e.toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2});
+    value.textContent=a+'°';
+    slider.setAttribute('aria-valuetext',a+' derece, '+type);
+    const rad=a*Math.PI/180;
+    const dx=46*Math.cos(rad), dy=46*Math.sin(rad);
+    const cy=a>45?60:38;
+    pvPlane.setAttribute('x1',(60-dx).toFixed(1));
+    pvPlane.setAttribute('y1',(cy+dy).toFixed(1));
+    pvPlane.setAttribute('x2',(60+dx).toFixed(1));
+    pvPlane.setAttribute('y2',(cy-dy).toFixed(1));
+    pvCurve.setAttribute('stroke',stroke);
+    if(a===0){
+      pvCurve.setAttribute('d','M42 38 A18 5 0 1 0 78 38 A18 5 0 1 0 42 38');
+    }else if(a<45){
+      const rx=18+a*0.22, ry=5+a*0.07;
+      pvCurve.setAttribute('d',`M${(60-rx).toFixed(1)} 38 A${rx.toFixed(1)} ${ry.toFixed(1)} ${(-a).toFixed(0)} 1 0 ${(60+rx).toFixed(1)} 38 A${rx.toFixed(1)} ${ry.toFixed(1)} ${(-a).toFixed(0)} 1 0 ${(60-rx).toFixed(1)} 38`);
+    }else if(a===45){
+      pvCurve.setAttribute('d','M36 20 Q60 54 88 26');
+    }else{
+      pvCurve.setAttribute('d','M42 16 Q60 44 78 16 M42 104 Q60 76 78 104');
+    }
+  }
+  slider.addEventListener('input',updatePreview);
+  updatePreview();
+})();
+
+/* ── MATBİS Güvenli Tema Protokolü (02_TEKNIK_UYGULAMA.md) ── */
+(function(){
+  let trustedParentOrigin = null;
+  try {
+    if (window.parent && window.parent !== window && document.referrer) {
+      const refUrl = new URL(document.referrer);
+      if (refUrl.protocol === 'http:' || refUrl.protocol === 'https:') {
+        trustedParentOrigin = refUrl.origin;
+      }
+    }
+  } catch (e) {}
+
+  window.addEventListener('message', function(event){
+    if (!window.parent || window.parent === window) return;
+    if (event.source !== window.parent) return;
+    if (!trustedParentOrigin || event.origin !== trustedParentOrigin) return;
+    const data = event.data;
+    if (!data || data.channel !== 'matbis-theme' || data.type !== 'set-theme') return;
+    if (data.theme !== 'light' && data.theme !== 'dark') return;
+    // A6/Y-03/Y-04: Üst pencere mesajı kullanıcı temasını ezmez ve tema butonlarını gizlemez.
+    window.__matbisHostThemeHint = data.theme;
+  });
+
+  if (trustedParentOrigin && window.parent && window.parent !== window) {
+    try {
+      window.parent.postMessage({ channel: 'matbis-theme', type: 'ready' }, trustedParentOrigin);
+    } catch (e) {}
+  }
+})();
+</script>
+
+<!-- Tema ve rehber butonları .page-title başlık çubuğuna sabitlenmiştir -->
+
+<!-- Giriş Modalı -->
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+  <div class="modal-box">
+    <h1 id="intro-title"><span style="color:#B42332">▲</span> Konikler Sanal Matematik Laboratuvarı</h1>
+
+    <p style="font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--ui-muted);margin:0 0 8px;">Başlamak İstediğiniz Bölümü Seçiniz</p>
+    <div class="portal-grid" style="margin-bottom:14px;">
+      <button onclick="location.href='konikler_uygulama1_3D.html'" class="portal-btn portal-btn-u1">
+        <span class="p-icon">📐</span>
+        Uygulama 1
+        <span class="p-sub">Çember ve Elips</span>
+      </button>
+      <button onclick="location.href='konikler_uygulama2_3D.html'" class="portal-btn portal-btn-u2">
+        <span class="p-icon">📊</span>
+        Uygulama 2
+        <span class="p-sub">Parabol ve Hiperbol</span>
+      </button>
+      <button id="startBtn" class="portal-btn portal-btn-free">
+        <span class="p-icon">🔬</span>
+        Serbest Mod
+        <span class="p-sub">3B + 2B Keşif Alanı</span>
+      </button>
+    </div>
+
+    <div class="modal-row" style="grid-template-columns:1fr 1fr 1fr;margin-bottom:14px;">
+      <div class="modal-card">
+        <div class="card-title">Açı ve Yükseklik</div>
+      <p style="font-size:12px;line-height:1.6;margin:0;">Düzlemin tabanla yaptığı açı <b>α</b> ile düzlemin koni eksenini kestiği <b>c</b> değerini değiştirerek standart ve dejenere konikleri gözlemleyiniz.</p>
+      </div>
+      <div class="modal-card">
+        <div class="card-title">📐 2B Gerçek İzdüşüm</div>
+        <p style="font-size:12px;line-height:1.6;margin:0;">Kesit düzlemi üzerindeki eğriyi, odak noktalarını (<b>F₁, F₂</b>), doğrultmanı ve dışmerkezliği (<b>e</b>) canlı takip ediniz.</p>
+      </div>
+      <div class="modal-card">
+        <div class="card-title">🔪 Fiziksel Koni Kesimi</div>
+        <p style="font-size:12px;line-height:1.6;margin:0;"><b>Kesiti Ayır</b> moduyla düzlemin üstünde kalan koni parçasını kaldırarak iç kesit yüzeyini doğrudan inceleyiniz.</p>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<header class="page-title">
+  <span class="page-title-text">🔺 Konikler Sanal Laboratuvarı – 3B Kesit ve 2B Analitik İzdüşüm</span>
+  <div class="title-actions">
+    <button id="home-toggle" class="home-toggle" type="button" aria-label="Ana sayfa ve bölüm seçimi" title="Ana sayfa / Bölümler"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg></button>
+    <button id="help-toggle" class="help-toggle" type="button" aria-label="Bölüm seçimi ve kullanım rehberini aç" title="Rehber ve bölümler"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg></button>
+    <div id="theme-switcher" class="theme-switcher" role="group" aria-label="Tema seçimi">
+  <button type="button" class="theme-seg-btn" data-theme-choice="auto" aria-label="Otomatik tema (tarayıcı ayarı)" aria-pressed="false" title="Otomatik (tarayıcı ayarı)"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+  <button type="button" class="theme-seg-btn" data-theme-choice="light" aria-label="Açık tema" aria-pressed="false" title="Açık tema"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
+  <button type="button" class="theme-seg-btn" data-theme-choice="dark" aria-label="Koyu tema" aria-pressed="false" title="Koyu tema"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 13.3A9 9 0 0 1 10.7 3.2a9 9 0 1 0 10.1 10.1Z"/></svg></button>
+</div>
+  </div>
+</header>
+
+<canvas id="three-canvas" role="img" aria-label="Kesen düzlemle birlikte etkileşimli çift koni modeli" aria-describedby="hint"></canvas>
+
+<!-- Bilgi ve Adım Adım Çıkarım Paneli -->
+<div id="info-panel">
+  <div class="info-card">
+    <h3>📚 Bölümler</h3>
+    <a href="konikler_uygulama1_3D.html" class="nav-link-btn">
+      <span class="nl-icon">📐</span>
+      <span>Uygulama 1<small>Çember ve Elips</small></span>
+    </a>
+    <a href="konikler_uygulama2_3D.html" class="nav-link-btn">
+      <span class="nl-icon">📊</span>
+      <span>Uygulama 2<small>Parabol ve Hiperbol</small></span>
+    </a>
+    <div class="nav-link-btn current" aria-current="page">
+      <span class="nl-icon">🔬</span>
+      <span>Serbest Mod<small>3B + 2B Keşif Alanı</small></span>
+    </div>
+  </div>
+
+  <div class="info-card">
+    <h3>🧠 Adım Adım Analitik Çıkarım</h3>
+    <div class="cot-step" id="cot-step-1">
+      <b>1. Yüzey ve Düzlem:</b><br>
+      Koni: <code>x² + z² = y²</code> (θ = 45°)<br>
+      Düzlem: <code id="cot-plane-eq">y = 0,80</code>
+    </div>
+    <div class="cot-step" id="cot-step-2">
+      <b>2. Kesişim ve Dışmerkezlik:</b><br>
+      <span id="cot-ecc-text">α = 0° ⇒ e = sin(0°)/cos(45°) = 0,00</span>
+    </div>
+    <div class="cot-step" id="cot-step-3">
+      <b>3. Geometrik Sonuç:</b><br>
+      <span id="cot-result-text">e = 0 ve c &gt; 0 olduğundan kesit tam bir çemberdir.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Sol Alt: Aktif Kesit Özeti -->
+<div id="conic-display" class="circle">
+  <div id="conic-name">Çember</div>
+  <div id="conic-desc">Düzlem tabana paralel (α = 0°) kesiyor. Odaklar merkezde çakışıktır (e = 0).</div>
+  <div id="conic-formula">x² + y² = r²</div>
+</div>
+
+<!-- Sağ Kontrol Paneli -->
+<div id="mobile-tools-toggle" role="group" aria-label="Mobil alt çubuk">
+  <button id="mobile-sliders-toggle" type="button" aria-expanded="true">🎚️ α/c Gizle</button>
+  <button id="mobile-tools-btn" type="button" aria-controls="side-panel" aria-expanded="false">
+    <span>🧰 Araçlar</span>
+    <span id="mobile-tools-current">Çember</span>
+    <span class="mobile-tools-chevron" aria-hidden="true">▲</span>
+  </button>
+</div>
+<div id="side-panel" aria-label="Kesit araçları">
+  <div class="section-label">Hızlı Kesit Modları</div>
+
+  <button class="ctrl-btn circle active" id="btn-circle" onclick="setMode('circle')">
+    <span class="btn-icon">⭕</span>
+    <span>Çember</span>
+    <span class="angle-badge">0°</span>
+  </button>
+
+  <button class="ctrl-btn ellipse" id="btn-ellipse" onclick="setMode('ellipse')">
+    <span class="btn-icon">🥚</span>
+    <span>Elips</span>
+    <span class="angle-badge">25°</span>
+  </button>
+
+  <button class="ctrl-btn parabola" id="btn-parabola" onclick="setMode('parabola')">
+    <span class="btn-icon">〜</span>
+    <span>Parabol</span>
+    <span class="angle-badge">45°</span>
+  </button>
+
+  <button class="ctrl-btn hyperbola" id="btn-hyperbola" onclick="setMode('hyperbola')">
+    <span class="btn-icon">⟨ ⟩</span>
+    <span>Hiperbol</span>
+    <span class="angle-badge">65°</span>
+  </button>
+
+  <div class="ctrl-sep"></div>
+  <div class="section-label">3B Görünüm ve Kesit</div>
+
+  <button class="ctrl-btn" style="border-color:rgba(251,146,60,0.45)" id="clip-btn" onclick="toggleClipping()">
+    <span class="btn-icon">🔪</span>
+    <span>Kesiti Ayır</span>
+  </button>
+
+  <button class="ctrl-btn" style="border-color:rgba(148,163,184,0.3)" id="foci3d-btn" onclick="toggleFoci3D()">
+    <span class="btn-icon">🎯</span>
+    <span>3B Odaklar</span>
+  </button>
+
+  <button class="ctrl-btn" style="border-color:rgba(148,163,184,0.3)" id="wireframe-btn" onclick="toggleWireframe()">
+    <span class="btn-icon">🔲</span>
+    <span>Tel Kafes</span>
+  </button>
+
+  <button class="ctrl-btn" style="border-color:rgba(148,163,184,0.3)" id="section-btn" onclick="toggleSection()">
+    <span class="btn-icon">✂️</span>
+    <span>Düzlemi Gizle</span>
+  </button>
+
+  <div class="mobile-nav-strip" aria-label="Bölümler">
+    <button type="button" class="mobile-nav-item" id="mobile-nav-home">🏠 Ana Sayfa</button>
+    <a href="konikler_uygulama1_3D.html" class="mobile-nav-item">📐 Uyg. 1</a>
+    <a href="konikler_uygulama2_3D.html" class="mobile-nav-item">📊 Uyg. 2</a>
+  </div>
+</div>
+
+<!-- Sağ Alt: 2B Analitik İzdüşüm Paneli -->
+<div id="proj-panel">
+  <div class="proj-header">
+    <h4>2B Kesit Düzlemi</h4>
+    <span id="ecc-badge">e = 0,00</span>
+  </div>
+  <canvas id="proj-canvas" width="440" height="320" role="img" aria-label="Kesitin iki boyutlu analitik izdüşümü"></canvas>
+  <div class="proj-metrics">
+    <div class="metric-chip"><span>Yarı eksen a:</span><b id="m-a">0,80</b></div>
+    <div class="metric-chip"><span>Yarı eksen b:</span><b id="m-b">0,80</b></div>
+    <div class="metric-chip"><span>Odak uzaklığı f:</span><b id="m-f">0,00</b></div>
+    <div class="metric-chip"><span>Eksen kesimi c:</span><b id="m-c">0,80</b></div>
+  </div>
+  <div class="proj-legend">
+    <span><i class="legend-dot" style="background:#facc15"></i>Odak (F₁, F₂)</span>
+    <span><i class="legend-dot" style="background:#f43f5e"></i>Doğrultman</span>
+    <span><i class="legend-dot" style="background:#38bdf8"></i>Merkez/Tepe</span>
+  </div>
+</div>
+
+<!-- Aktif Serbest Etkileşim Laboratuvarı -->
+<div id="free-panel">
+  <div class="fp-drag-handle" id="fp-drag-handle" aria-hidden="true" title="Aşağı sürükleyerek kapatınız"></div>
+  <div class="slider-row">
+    <div class="fp-header">
+      <span>🎚️ Düzlemin Tabanla Açısı (α)</span>
+      <span class="fp-val" id="free-angle-val">α = 0°</span>
+    </div>
+    <label class="sr-only" for="angle-slider">Düzlemin tabanla yaptığı açı</label>
+    <input type="range" class="lab-slider" id="angle-slider" min="0" max="82" value="0" step="1" aria-describedby="free-angle-val">
+  </div>
+
+  <div class="slider-row">
+    <div class="fp-header">
+      <span>📏 Eksen Kesişim Değeri (c)</span>
+      <span class="fp-val" id="free-c-val">c = 0,80</span>
+    </div>
+    <label class="sr-only" for="c-slider">Düzlemin koni eksenini kestiği c değeri</label>
+    <input type="range" class="lab-slider" id="c-slider" min="0" max="1.25" value="0.80" step="0.05" aria-describedby="free-c-val">
+  </div>
+
+  <div id="free-stats">
+    <button type="button" class="stat-chip sc-circle" onclick="setMode('circle')">0° Çember</button>
+    <button type="button" class="stat-chip sc-ellipse" onclick="setMode('ellipse')">1–44° Elips</button>
+    <button type="button" class="stat-chip sc-parabola" onclick="setMode('parabola')">45° Parabol</button>
+    <button type="button" class="stat-chip sc-hyperbola" onclick="setMode('hyperbola')">46–82° Hiperbol</button>
+    <button type="button" class="degen-chip stat-chip" onclick="triggerDegenerate()" title="Düzlemi koninin tepe noktasından (0 , 0 , 0) geçirir">c = 0 (Dejenere)</button>
+  </div>
+</div>
+
+<div id="hint">🖱️ Sol tık: 3B döndür &nbsp;|&nbsp; Ok tuşları: kamera &nbsp;|&nbsp; Tekerlek: yakınlaştır &nbsp;|&nbsp; Kaydırıcılarla α ve c değerlerini değiştiriniz</div>
+
+<script>
+if (document.documentElement.dataset.preview === 'true') {
+  document.body.dataset.appReady = 'true';
+} else if (typeof THREE === 'undefined' || typeof OrbitControlsModule === 'undefined') {
+  window.__showLoadError && window.__showLoadError();
+} else {
+try {
+const { OrbitControls } = OrbitControlsModule;
+
+/* ═══════════════════════════════════════════════════
+   1. SAHNE VE RENDERER KURULUMU (WebGL Clipping Aktif)
+═══════════════════════════════════════════════════ */
+const canvas = document.getElementById('three-canvas');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+document.body.dataset.appReady = 'true';
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.localClippingEnabled = true;
+
+let currentTheme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+const isDarkTheme = () => currentTheme === 'dark';
+const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+const scene = new THREE.Scene();
+const initialSceneColor = isDarkTheme() ? 0x151C28 : 0xF4F6F9;
+scene.background = new THREE.Color(initialSceneColor);
+scene.fog = new THREE.Fog(initialSceneColor, 18, 35);
+
+const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+camera.position.set(4.6, 3.3, 5.4);
+camera.lookAt(0, 0, 0);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.minDistance = 2.4;
+controls.maxDistance = 18;
+controls.target.set(0, 0, 0);
+
+/* ═══════════════════════════════════════════════════
+   2. IŞIKLANDIRMA
+═══════════════════════════════════════════════════ */
+scene.add(new THREE.AmbientLight(0x283c60, 1.6));
+
+const dirLight = new THREE.DirectionalLight(0xfff8e7, 2.2);
+dirLight.position.set(5, 8, 5);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(2048, 2048);
+scene.add(dirLight);
+
+const fillLight = new THREE.DirectionalLight(0x4080ff, 0.45);
+fillLight.position.set(-5, 2, -4);
+scene.add(fillLight);
+
+const rimLight = new THREE.PointLight(0x38bdf8, 1.2, 15);
+rimLight.position.set(-3, 4, -2);
+scene.add(rimLight);
+
+const bottomLight = new THREE.PointLight(0xfb923c, 0.5, 10);
+bottomLight.position.set(0, -4, 3);
+scene.add(bottomLight);
+
+/* ═══════════════════════════════════════════════════
+   3. PROSEDÜREL AHŞAP DOKU VE KESME DÜZLEMİ (CLIPPING)
+═══════════════════════════════════════════════════ */
+const clipPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0.8);
+let clippingActive = false;
+
+function makeWoodTexture(w = 512, h = 512, seed = 1) {
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const ctx = cv.getContext('2d');
+
+  ctx.fillStyle = '#c49a45';
+  ctx.fillRect(0, 0, w, h);
+
+  const cx = w * 0.5 + (seed * 37 % 60) - 30;
+  const cy = h * 0.5 + (seed * 53 % 60) - 30;
+  const rings = 22;
+  for (let i = rings; i >= 0; i--) {
+    const r = (i / rings) * (w * 0.65) + 8;
+    const light = i % 2 === 0;
+    const alpha = 0.06 + (i / rings) * 0.06;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, r * 1.25, r, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = light
+      ? `rgba(200,160,60,${alpha})`
+      : `rgba(120,75,20,${alpha + 0.05})`;
+    ctx.lineWidth = 3 + (i / rings) * 4;
+    ctx.stroke();
+  }
+
+  for (let x = 0; x < w; x += 4) {
+    const noise = Math.sin(x * 0.04 + seed) * 12 + Math.cos(x * 0.015) * 8;
+    ctx.beginPath();
+    ctx.moveTo(x + noise, 0);
+    ctx.lineTo(x + noise * 0.7, h);
+    ctx.strokeStyle = `rgba(140,95,30,0.055)`;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+
+  const grad = ctx.createRadialGradient(w * 0.35, h * 0.3, 0, w * 0.5, h * 0.5, w * 0.65);
+  grad.addColorStop(0, 'rgba(255,240,180,0.18)');
+  grad.addColorStop(1, 'rgba(80,40,0,0.12)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  const tex = new THREE.CanvasTexture(cv);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  return tex;
+}
+
+const woodTex1 = makeWoodTexture(512, 512, 1);
+const woodTex2 = makeWoodTexture(512, 512, 3);
+
+const woodColors = [0xd4a840, 0xc49535, 0xd4a840, 0xbf9030, 0x8b6520];
+const woodMaterials = woodColors.map((col, i) => (
+  new THREE.MeshStandardMaterial({
+    map: i % 2 === 0 ? woodTex1 : woodTex2,
+    color: col,
+    roughness: 0.72,
+    metalness: 0.04,
+    side: THREE.DoubleSide,
+  })
+));
+
+/* ═══════════════════════════════════════════════════
+   4. ÇİFT KONİ GEOMETRİSİ (x² + z² = y², y ∈ [-2, 2])
+═══════════════════════════════════════════════════ */
+const coneGroup = new THREE.Group();
+scene.add(coneGroup);
+
+function makeConeSegment(rBottom, rTop, height, radSegs = 64) {
+  return new THREE.CylinderGeometry(rTop, rBottom, height, radSegs, 1, false);
+}
+
+const partHeight = 2 / 5;
+const coneMeshes = [];
+
+for (let half = 0; half < 2; half++) {
+  const sign = half === 0 ? 1 : -1;
+  for (let p = 0; p < 5; p++) {
+    const yB = p * partHeight;
+    const yT = (p + 1) * partHeight;
+    const geo = makeConeSegment(yB, yT, partHeight);
+    const mat = woodMaterials[p % woodMaterials.length].clone();
+    const mesh = new THREE.Mesh(geo, mat);
+
+    const centerY = yB + partHeight * 0.5;
+    mesh.position.y = sign * centerY;
+    if (half === 1) mesh.rotation.z = Math.PI;
+
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    coneGroup.add(mesh);
+    coneMeshes.push(mesh);
+
+    if (p > 0) {
+      const ringGeo = new THREE.TorusGeometry(yB, 0.011, 8, 64);
+      const ringMat = new THREE.MeshStandardMaterial({ color: 0x4a3010, roughness: 0.6, metalness: 0.1 });
+      const ring = new THREE.Mesh(ringGeo, ringMat);
+      ring.position.y = sign * yB;
+      ring.rotation.x = Math.PI / 2;
+      coneGroup.add(ring);
+      coneMeshes.push(ring);
+    }
+  }
+}
+
+const baseGeo = new THREE.CylinderGeometry(2, 2, 0.06, 64);
+const baseMat = new THREE.MeshStandardMaterial({ color: 0x6b4c18, roughness: 0.75, metalness: 0.05, map: woodTex2 });
+const baseMesh = new THREE.Mesh(baseGeo, baseMat);
+baseMesh.position.y = -2.03;
+baseMesh.castShadow = true;
+coneGroup.add(baseMesh);
+
+const axisGeo = new THREE.CylinderGeometry(0.04, 0.04, 4.5, 24);
+const axisMat = new THREE.MeshStandardMaterial({ color: 0xb0b8c0, roughness: 0.35, metalness: 0.9 });
+const axisMesh = new THREE.Mesh(axisGeo, axisMat);
+axisMesh.position.y = -0.15;
+coneGroup.add(axisMesh);
+
+for (const yPos of [-2.25, 2.25]) {
+  const boltGeo = new THREE.CylinderGeometry(0.08, 0.08, 0.12, 16);
+  const boltMesh = new THREE.Mesh(boltGeo, axisMat);
+  boltMesh.position.y = yPos;
+  coneGroup.add(boltMesh);
+}
+
+/* ═══════════════════════════════════════════════════
+   5. ADIM 1 (CoT): ANALİTİK GEOMETRİ & İZDÜŞÜM MOTORU
+   Koni: x² + z² = y² (θ = 45°)
+   Düzlem: y = m·x + c, m = tan(α)
+   Yerel 2B Düzlem Koordinatları (u, v):
+   Düzlem orijini P₀(0, c, 0) iken:
+   u = x · √(1 + m²)  (eğim yönündeki gerçek uzaklık)
+   v = z              (yatay kesit genişliği)
+═══════════════════════════════════════════════════ */
+const planeGroup = new THREE.Group();
+scene.add(planeGroup);
+
+let planeMesh = null;
+let lineObjs = [];
+let focusObjs = [];
+let showPlane = true;
+let showFoci3D = true;
+let wireframeOn = false;
+
+let currentAlpha = 0;
+let currentC = 0.80;
+let animRequest = null;
+
+const COLORS = {
+  circle:     { hex: 0x0284c7, css: '#0284c7', name: 'Çember' },
+  ellipse:    { hex: 0x7c3aed, css: '#7c3aed', name: 'Elips' },
+  parabola:   { hex: 0xf97316, css: '#f97316', name: 'Parabol' },
+  hyperbola:  { hex: 0xdc2626, css: '#dc2626', name: 'Hiperbol' },
+  degenerate: { hex: 0x168a74, css: '#168a74', name: 'Dejenere Konik' },
+};
+
+function formatDecimal(value, digits = 2) {
+  return Number(value).toFixed(digits).replace('.', ',');
+}
+
+function formatCoord2D(x, y, digits = 2) {
+  return `(${formatDecimal(x, digits)} , ${formatDecimal(y, digits)})`;
+}
+
+function formatAngle(value) {
+  return Math.abs(value - Math.round(value)) < 1e-7 ? String(Math.round(value)) : formatDecimal(value, 1);
+}
+
+function computeConicState(alphaDeg, cVal) {
+  const alpha = Math.max(0, Math.min(82, alphaDeg));
+  const c = Math.max(0, Math.min(1.3, cVal));
+  const rad = (alpha * Math.PI) / 180;
+  const m = Math.tan(rad);
+  const scaleU = Math.sqrt(1 + m * m); // x' = x * scaleU
+  const rawEcc = Math.SQRT2 * Math.sin(rad); // e = sin(α) / cos(θ), θ = 45°
+  const alphaText = formatAngle(alpha);
+
+  const pts3D = [];
+  const pts2D = []; // {u, v} -> yerel kesit düzlemi (x', y')
+  let type = 'circle';
+  let subTitle = '';
+  let formula = '';
+  let desc = '';
+  let cotStep2 = '';
+  let cotStep3 = '';
+  let metrics = { a: '—', b: '—', f: '—', c: formatDecimal(c) };
+  let foci2D = [];       // [{u, v, label}]
+  let foci3D = [];       // [THREE.Vector3]
+  let center2D = null;   // {u, v, label?}
+  let directrixU = [];   // [u1, u2...]
+
+  const EPS = 1e-7;
+  const isDegenerate = Math.abs(c) < EPS;
+  const ecc = isDegenerate ? null : rawEcc;
+
+  if (isDegenerate) {
+    type = 'degenerate';
+    center2D = { u: 0, v: 0, label: 'T(0 , 0)' };
+    foci2D = [];
+    foci3D = [];
+
+    if (alpha < 45 - EPS) {
+      subTitle = 'Dejenere Konik (Tek Nokta)';
+      const kCoeff = (1 - m * m) / (1 + m * m);
+      formula = alpha < EPS
+        ? "x'² + y'² = 0  ⇒  (0 , 0)"
+        : `${formatDecimal(kCoeff)}·x'² + y'² = 0  ⇒  (0 , 0)`;
+      desc = 'Düzlem koninin tam tepe noktasından (c = 0) ve α < 45° açıyla geçtiği için kesişim yalnızca tepe noktasıdır. Dejenere koniklerde dışmerkezlik tanımlı değildir.';
+      cotStep2 = `c = 0 ve α = ${alphaText}° < 45° ⇒ (1−m²)x² + z² = 0 (e tanımsız)`;
+      cotStep3 = `Denklemi sağlayan tek reel çözüm koninin tepesidir: (0 , 0 , 0) noktası.`;
+      for (let i = 0; i <= 40; i++) {
+        const t = (i / 40) * Math.PI * 2;
+        pts3D.push(new THREE.Vector3(0.05 * Math.cos(t), 0, 0.05 * Math.sin(t)));
+        pts2D.push({ u: 0.05 * Math.cos(t), v: 0.05 * Math.sin(t) });
+      }
+      metrics = { a: '—', b: '—', f: '—', c: '0,00' };
+    } else if (Math.abs(alpha - 45) <= EPS) {
+      subTitle = 'Dejenere Parabol (Teğet Doğru)';
+      formula = "y'² = 0  ⇒  y' = 0 doğrusu";
+      desc = 'Düzlem c = 0 iken α = 45° (ana doğru eğimi) ile geçtiğinden koni yüzeyi boyunca tek bir teğet doğru (ana doğru) oluşturur.';
+      cotStep2 = `c = 0 ve α = 45° (m = 1) ⇒ x² + z² = x² ⇒ z = 0 (e tanımsız)`;
+      cotStep3 = `Düzlem koninin ana doğrusuna (y = x, z = 0) teğettir: Çakışık iki doğru oluşur.`;
+      const N = 100;
+      for (let i = 0; i <= N; i++) {
+        const x = -1.95 + (i / N) * 3.9;
+        const y = x;
+        pts3D.push(new THREE.Vector3(x, y, 0));
+        pts2D.push({ u: x * scaleU, v: 0 });
+      }
+      metrics = { a: '—', b: '—', f: '—', c: '0,00' };
+    } else {
+      subTitle = 'Dejenere Hiperbol (Kesişen İki Doğru)';
+      const slopeV = Math.sqrt(m * m - 1) / scaleU;
+      formula = `y' = ±${formatDecimal(slopeV)}·x'`;
+      desc = 'Düzlem tepe noktasından (c = 0) α > 45° açıyla geçtiği için her iki koniyi iki ana doğru boyunca keser.';
+      cotStep2 = `c = 0 ve α = ${alphaText}° > 45° ⇒ z² = (m²−1)x² (e tanımsız)`;
+      cotStep3 = `Hiperbolün asimptotları olan kesişen iki doğru (z = ±√(m²−1)·x) elde edilir.`;
+      const A = Math.sqrt(m * m - 1);
+      const xMax = Math.min(2.0 / m, 2.0);
+      const N = 80;
+      for (let i = 0; i <= N; i++) {
+        const x = -xMax + (i / N) * 2 * xMax;
+        pts3D.push(new THREE.Vector3(x, m * x, A * x));
+        pts2D.push({ u: x * scaleU, v: A * x });
+      }
+      pts3D.push(new THREE.Vector3(NaN, NaN, NaN));
+      pts2D.push({ u: NaN, v: NaN });
+      for (let i = 0; i <= N; i++) {
+        const x = -xMax + (i / N) * 2 * xMax;
+        pts3D.push(new THREE.Vector3(x, m * x, -A * x));
+        pts2D.push({ u: x * scaleU, v: -A * x });
+      }
+      metrics = { a: '—', b: '—', f: '—', c: '0,00' };
+    }
+  } else if (Math.abs(alpha) <= EPS) {
+    /* ── ÇEMBER (α ≈ 0°) ── */
+    type = 'circle';
+    subTitle = 'Çember';
+    formula = `x'² + y'² = ${formatDecimal(c)}²`;
+    desc = `Düzlem tabana paralel (α = 0°) kesiyor. Dışmerkezlik e = 0 olup odak noktaları merkezde (F₁ = F₂) çakışıktır.`;
+    cotStep2 = `α = 0° ⇒ e = sin(0°)/cos(45°) = 0,00`;
+    cotStep3 = `y = ${formatDecimal(c)} düzlemi koniyi r = ${formatDecimal(c)} yarıçaplı çember boyunca keser; merkez ${formatCoord2D(0, 0)}.`;
+
+    const N = 240;
+    for (let i = 0; i <= N; i++) {
+      const t = (i / N) * Math.PI * 2;
+      const x = c * Math.cos(t);
+      const z = c * Math.sin(t);
+      pts3D.push(new THREE.Vector3(x, c, z));
+      pts2D.push({ u: x, v: z });
+    }
+    center2D = { u: 0, v: 0 };
+    foci2D = [{ u: 0, v: 0, label: 'F₁=F₂' }];
+    foci3D = [new THREE.Vector3(0, c, 0)];
+    metrics = { a: formatDecimal(c), b: formatDecimal(c), f: '0,00', c: formatDecimal(c) };
+
+  } else if (alpha < 45 - EPS) {
+    /* ── ELİPS (0° < α < 45°) ── */
+    type = 'ellipse';
+    subTitle = 'Elips';
+    const K = 1 - m * m;
+    const xc = (m * c) / K;
+    const rx = c / K;
+    const bPlane = c / Math.sqrt(K);
+    const aPlane = rx * scaleU;
+    const fPlane = Math.sqrt(Math.max(0, aPlane * aPlane - bPlane * bPlane));
+    const uc = xc * scaleU;
+
+    formula = `(x'−${formatDecimal(uc, 1)})²/${formatDecimal(aPlane)}² + y'²/${formatDecimal(bPlane)}² = 1`;
+    desc = `0° < α < 45° olduğundan düzlem tek koni kolunu kapalı eğri (Elips) olarak keser. 0 < e < 1.`;
+    cotStep2 = `α = ${alphaText}° ⇒ e = sin(${alphaText}°)/cos(45°) = ${formatDecimal(ecc)} < 1`;
+    cotStep3 = `Yerel (x' , y') düzleminde merkez ${formatCoord2D(uc, 0)}, a = ${formatDecimal(aPlane)}, b = ${formatDecimal(bPlane)}, f = ${formatDecimal(fPlane)}.`;
+
+    const N = 260;
+    for (let i = 0; i <= N; i++) {
+      const t = (i / N) * Math.PI * 2;
+      const x = xc + rx * Math.cos(t);
+      const z = bPlane * Math.sin(t);
+      const y = m * x + c;
+      if (Math.abs(y) <= 2.001) {
+        pts3D.push(new THREE.Vector3(x, y, z));
+      } else {
+        pts3D.push(new THREE.Vector3(NaN, NaN, NaN));
+      }
+      pts2D.push({ u: x * scaleU, v: z });
+    }
+    center2D = { u: uc, v: 0 };
+    const uF1 = uc - fPlane, uF2 = uc + fPlane;
+    foci2D = [
+      { u: uF1, v: 0, label: 'F₁' },
+      { u: uF2, v: 0, label: 'F₂' },
+    ];
+    const xF1 = uF1 / scaleU, xF2 = uF2 / scaleU;
+    foci3D = [
+      new THREE.Vector3(xF1, m * xF1 + c, 0),
+      new THREE.Vector3(xF2, m * xF2 + c, 0),
+    ];
+    if (ecc > 0.05) {
+      directrixU = [uc - aPlane / ecc, uc + aPlane / ecc];
+    }
+    metrics = { a: formatDecimal(aPlane), b: formatDecimal(bPlane), f: formatDecimal(fPlane), c: formatDecimal(c) };
+
+  } else if (Math.abs(alpha - 45) <= EPS) {
+    /* ── PARABOL (α ≈ 45°) ── */
+    type = 'parabola';
+    subTitle = 'Parabol';
+    const uV = (-c / 2) * Math.SQRT2;
+    const pFocal = (Math.SQRT2 * c) / 4;
+    formula = `y'² = ${formatDecimal(4 * pFocal)}·(x' + ${formatDecimal(Math.abs(uV))})`;
+    desc = `Düzlem koninin ana doğrusuna paraleldir (α = 45°). Dışmerkezlik tam olarak e = 1 olur ve eğri sonsuza açılır.`;
+    cotStep2 = `α = 45° ⇒ e = sin(45°)/cos(45°) = 1,00 (Kritik Sınır)`;
+    cotStep3 = `Yerel (x' , y') düzleminde y'² = 4p(x' − x₀'), tepe ${formatCoord2D(uV, 0)}, odak parametresi p = ${formatDecimal(pFocal)}.`;
+
+    const yMax = 2.0;
+    const tMax = Math.sqrt(Math.max(0.1, 2 * c * yMax - c * c));
+    const N = 260;
+    for (let i = 0; i <= N; i++) {
+      const z = -tMax + (i / N) * 2 * tMax;
+      const x = (z * z - c * c) / (2 * c);
+      const y = x + c;
+      pts3D.push(new THREE.Vector3(x, y, z));
+      pts2D.push({ u: x * Math.SQRT2, v: z });
+    }
+    center2D = { u: uV, v: 0 };
+    const uF = uV + pFocal;
+    foci2D = [{ u: uF, v: 0, label: 'F' }];
+    const xF = uF / Math.SQRT2;
+    foci3D = [new THREE.Vector3(xF, xF + c, 0)];
+    directrixU = [uV - pFocal];
+    metrics = { a: '∞', b: '∞', f: formatDecimal(pFocal), c: formatDecimal(c) };
+
+  } else {
+    /* ── HİPERBOL (α > 45°) ── */
+    type = 'hyperbola';
+    subTitle = 'Hiperbol';
+    const A = m * m - 1;
+    const xc = (-m * c) / A;
+    const rx = c / A;
+    const aPlane = rx * scaleU;
+    const bPlane = c / Math.sqrt(A);
+    const fPlane = Math.sqrt(aPlane * aPlane + bPlane * bPlane);
+    const uc = xc * scaleU;
+
+    formula = `(x'+${formatDecimal(Math.abs(uc), 1)})²/${formatDecimal(aPlane)}² − y'²/${formatDecimal(bPlane)}² = 1`;
+    desc = `α > 45° olduğundan düzlem hem üst hem alt koniyi keser ve iki ayrı kol (Hiperbol, e > 1) oluşur.`;
+    cotStep2 = `α = ${alphaText}° > 45° ⇒ e = sin(${alphaText}°)/cos(45°) = ${formatDecimal(ecc)} > 1`;
+    cotStep3 = `Yerel (x' , y') düzleminde merkez ${formatCoord2D(uc, 0)}, a = ${formatDecimal(aPlane)}, b = ${formatDecimal(bPlane)}, f = ${formatDecimal(fPlane)}.`;
+
+    const xRimUp = (2.0 - c) / m;
+    const xRimLo = (-2.0 - c) / m;
+    const zMaxUp = Math.sqrt(Math.max(0.02, 4.0 - xRimUp * xRimUp));
+    const zMaxLo = Math.sqrt(Math.max(0.02, 4.0 - xRimLo * xRimLo));
+    const N = 200;
+    // Üst koni kolu (+)
+    for (let i = 0; i <= N; i++) {
+      const z = -zMaxUp + (i / N) * 2 * zMaxUp;
+      const x = (-m * c + Math.sqrt(c * c + A * z * z)) / A;
+      const y = m * x + c;
+      if (Math.abs(y) <= 2.005) {
+        pts3D.push(new THREE.Vector3(x, y, z));
+        pts2D.push({ u: x * scaleU, v: z });
+      }
+    }
+    pts3D.push(new THREE.Vector3(NaN, NaN, NaN));
+    pts2D.push({ u: NaN, v: NaN });
+    // Alt koni kolu (-)
+    for (let i = 0; i <= N; i++) {
+      const z = -zMaxLo + (i / N) * 2 * zMaxLo;
+      const x = (-m * c - Math.sqrt(c * c + A * z * z)) / A;
+      const y = m * x + c;
+      if (Math.abs(y) <= 2.005) {
+        pts3D.push(new THREE.Vector3(x, y, z));
+        pts2D.push({ u: x * scaleU, v: z });
+      }
+    }
+
+    center2D = { u: uc, v: 0 };
+    const uF1 = uc + fPlane, uF2 = uc - fPlane;
+    foci2D = [
+      { u: uF1, v: 0, label: 'F₁' },
+      { u: uF2, v: 0, label: 'F₂' },
+    ];
+    const xF1 = uF1 / scaleU, xF2 = uF2 / scaleU;
+    foci3D = [
+      new THREE.Vector3(xF1, m * xF1 + c, 0),
+      new THREE.Vector3(xF2, m * xF2 + c, 0),
+    ];
+    directrixU = [uc + aPlane / ecc, uc - aPlane / ecc];
+    metrics = { a: formatDecimal(aPlane), b: formatDecimal(bPlane), f: formatDecimal(fPlane), c: formatDecimal(c) };
+  }
+
+  // 3B Düzlem Konumu ve Normali: y - m·x - c = 0  =>  normal = (-m, 1, 0)
+  const denom = 1 + m * m;
+  const planePos = new THREE.Vector3((-m * c) / denom, c / denom, 0);
+  const planeNormal = new THREE.Vector3(-m, 1, 0).normalize();
+
+  return {
+    alpha, c, m, ecc, isDegenerate, type, subTitle, formula, desc,
+    cotStep2, cotStep3, metrics,
+    pts3D, pts2D, foci2D, foci3D, center2D, directrixU,
+    planePos, planeNormal,
+    colorInfo: COLORS[type],
+  };
+}
+
+/* ═══════════════════════════════════════════════════
+   6. 3B EĞRİ, DÜZLEM VE ODAK NOKTALARI OLUŞTURUCULAR
+═══════════════════════════════════════════════════ */
+function makeCurveLine(pts, color) {
+  const groups = [];
+  let cur = [];
+  for (const p of pts) {
+    if (isNaN(p.x)) {
+      if (cur.length > 1) groups.push([...cur]);
+      cur = [];
+    } else {
+      cur.push(p);
+    }
+  }
+  if (cur.length > 1) groups.push(cur);
+
+  const objs = [];
+  for (const g of groups) {
+    const curve = new THREE.CatmullRomCurve3(g, false, 'chordal');
+    const tubeGeo = new THREE.TubeGeometry(curve, Math.max(24, g.length * 2), 0.034, 10, false);
+    const mat = new THREE.MeshBasicMaterial({ color });
+    objs.push(new THREE.Mesh(tubeGeo, mat));
+  }
+  return objs;
+}
+
+function makePlaneVisual(planePos, planeNormal, color, opacity) {
+  const geo = new THREE.PlaneGeometry(5.0, 5.0, 12, 12);
+  const mat = new THREE.MeshStandardMaterial({
+    color, transparent: true, opacity,
+    side: THREE.DoubleSide, depthWrite: false,
+    roughness: 0.9, metalness: 0.1,
+  });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.copy(planePos);
+  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), planeNormal);
+
+  // Düzlem çerçeve çizgisi
+  const edgeGeo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(5.0, 5.0));
+  const edgeMat = new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.45 });
+  mesh.add(new THREE.LineSegments(edgeGeo, edgeMat));
+  return mesh;
+}
+
+function makeFoci3DVisuals(foci3DList) {
+  const objs = [];
+  const sphereGeo = new THREE.SphereGeometry(0.065, 20, 20);
+  const sphereMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+  for (const pt of foci3DList) {
+    if (Math.abs(pt.y) <= 2.3 && Math.abs(pt.x) <= 2.5) {
+      const s = new THREE.Mesh(sphereGeo, sphereMat);
+      s.position.copy(pt);
+      objs.push(s);
+    }
+  }
+  return objs;
+}
+
+/* ═══════════════════════════════════════════════════
+   7. ADIM 3 (CoT): 2B ANALİTİK İZDÜŞÜM CANVAS ÇİZİMİ
+═══════════════════════════════════════════════════ */
+const projCanvas = document.getElementById('proj-canvas');
+const pCtx = projCanvas.getContext('2d');
+
+function draw2DProjection(state) {
+  const W = projCanvas.width;
+  const H = projCanvas.height;
+  pCtx.clearRect(0, 0, W, H);
+  const dark = isDarkTheme();
+
+  // Arka plan
+  pCtx.fillStyle = dark ? '#071127' : '#ffffff';
+  pCtx.fillRect(0, 0, W, H);
+
+  // Merkez ve ölçek (u yatay, v dikey)
+  const cx = W * 0.46;
+  const cy = H * 0.5;
+  const scale = 68; // 1 birim = 68px
+
+  // Izgara çizgileri
+  pCtx.lineWidth = 1;
+  for (let u = -4; u <= 4; u += 0.5) {
+    const px = cx + u * scale;
+    pCtx.strokeStyle = Math.abs(u) < 0.01
+      ? (dark ? 'rgba(189,201,223,0.55)' : 'rgba(19,43,147,0.46)')
+      : (dark ? 'rgba(103,199,240,0.10)' : 'rgba(0,51,179,0.10)');
+    pCtx.beginPath();
+    pCtx.moveTo(px, 0);
+    pCtx.lineTo(px, H);
+    pCtx.stroke();
+  }
+  for (let v = -3; v <= 3; v += 0.5) {
+    const py = cy - v * scale;
+    pCtx.strokeStyle = Math.abs(v) < 0.01
+      ? (dark ? 'rgba(189,201,223,0.55)' : 'rgba(19,43,147,0.46)')
+      : (dark ? 'rgba(103,199,240,0.10)' : 'rgba(0,51,179,0.10)');
+    pCtx.beginPath();
+    pCtx.moveTo(0, py);
+    pCtx.lineTo(W, py);
+    pCtx.stroke();
+  }
+
+  // Eksenleri ve her iki yöndeki ok uçlarını belirginleştir
+  const axisColor = dark ? '#bdc9df' : '#334155';
+  const arrowSize = 8;
+  pCtx.save();
+  pCtx.strokeStyle = axisColor;
+  pCtx.fillStyle = axisColor;
+  pCtx.lineWidth = 1.8;
+  pCtx.beginPath();
+  pCtx.moveTo(7, cy);
+  pCtx.lineTo(W - 7, cy);
+  pCtx.moveTo(cx, H - 7);
+  pCtx.lineTo(cx, 7);
+  pCtx.stroke();
+
+  // x ekseni: sağ ve sol ok uçları
+  pCtx.beginPath();
+  pCtx.moveTo(W - 7, cy);
+  pCtx.lineTo(W - 7 - arrowSize, cy - arrowSize * 0.55);
+  pCtx.lineTo(W - 7 - arrowSize, cy + arrowSize * 0.55);
+  pCtx.closePath();
+  pCtx.fill();
+  pCtx.beginPath();
+  pCtx.moveTo(7, cy);
+  pCtx.lineTo(7 + arrowSize, cy - arrowSize * 0.55);
+  pCtx.lineTo(7 + arrowSize, cy + arrowSize * 0.55);
+  pCtx.closePath();
+  pCtx.fill();
+
+  // y ekseni: üst ve alt ok uçları
+  pCtx.beginPath();
+  pCtx.moveTo(cx, 7);
+  pCtx.lineTo(cx - arrowSize * 0.55, 7 + arrowSize);
+  pCtx.lineTo(cx + arrowSize * 0.55, 7 + arrowSize);
+  pCtx.closePath();
+  pCtx.fill();
+  pCtx.beginPath();
+  pCtx.moveTo(cx, H - 7);
+  pCtx.lineTo(cx - arrowSize * 0.55, H - 7 - arrowSize);
+  pCtx.lineTo(cx + arrowSize * 0.55, H - 7 - arrowSize);
+  pCtx.closePath();
+  pCtx.fill();
+
+  // Yerel kesit düzlemi eksen adları (x', y')
+  pCtx.font = 'bold 18px Consolas, monospace';
+  pCtx.fillText("x'", W - 29, cy - 10);
+  pCtx.fillText("y'", cx + 10, 23);
+  pCtx.restore();
+
+  // Doğrultman doğruları (Directrix)
+  if (state.directrixU && state.directrixU.length > 0) {
+    pCtx.save();
+    pCtx.strokeStyle = '#f43f5e';
+    pCtx.lineWidth = 2;
+    pCtx.setLineDash([6, 5]);
+    for (const dU of state.directrixU) {
+      const dx = cx + dU * scale;
+      if (dx >= 0 && dx <= W) {
+        pCtx.beginPath();
+        pCtx.moveTo(dx, 0);
+        pCtx.lineTo(dx, H);
+        pCtx.stroke();
+      }
+    }
+    pCtx.restore();
+  }
+
+  // Kesit eğrisi (pts2D)
+  pCtx.save();
+  pCtx.strokeStyle = state.colorInfo.css;
+  pCtx.lineWidth = 3.5;
+  pCtx.shadowColor = state.colorInfo.css;
+  pCtx.shadowBlur = 10;
+
+  let drawing = false;
+  pCtx.beginPath();
+  for (const pt of state.pts2D) {
+    if (isNaN(pt.u)) {
+      drawing = false;
+      continue;
+    }
+    const px = cx + pt.u * scale;
+    const py = cy - pt.v * scale;
+    if (!drawing) {
+      pCtx.moveTo(px, py);
+      drawing = true;
+    } else {
+      pCtx.lineTo(px, py);
+    }
+  }
+  pCtx.stroke();
+  pCtx.restore();
+
+  // Merkez veya Tepe noktası
+  if (state.center2D) {
+    const mx = cx + state.center2D.u * scale;
+    const my = cy - state.center2D.v * scale;
+    pCtx.fillStyle = dark ? '#A2BDFF' : '#285CD1';
+    pCtx.beginPath();
+    pCtx.arc(mx, my, 5, 0, Math.PI * 2);
+    pCtx.fill();
+    if (state.center2D.label) {
+      pCtx.fillStyle = dark ? '#EDF3FF' : '#142448';
+      pCtx.font = 'bold 15px Segoe UI, sans-serif';
+      pCtx.fillText(state.center2D.label, mx - 26, my - 10);
+    }
+  }
+
+  // Odak Noktaları (F₁, F₂)
+  for (const f of state.foci2D) {
+    const fx = cx + f.u * scale;
+    const fy = cy - f.v * scale;
+    if (fx >= -20 && fx <= W + 20) {
+      pCtx.fillStyle = dark ? '#ffd166' : '#9a6200';
+      pCtx.beginPath();
+      pCtx.arc(fx, fy, 5.5, 0, Math.PI * 2);
+      pCtx.fill();
+
+      pCtx.fillStyle = dark ? '#fff0a6' : '#6b4200';
+      pCtx.font = 'bold 17px Segoe UI, sans-serif';
+      pCtx.fillText(f.label, fx - 10, fy - 10);
+    }
+  }
+
+  // Orijin etiketi; odak etiketiyle çakışmaması için eksenin alt-sağına yerleştirilir.
+  pCtx.save();
+  pCtx.font = 'bold 16px Segoe UI, sans-serif';
+  pCtx.fillStyle = dark ? '#f8fbff' : '#10213d';
+  pCtx.fillText('O', cx + 7, cy + 19);
+  pCtx.restore();
+}
+
+/* ═══════════════════════════════════════════════════
+   8. SAHNE VE UI GÜNCELLEME FONKSİYONU
+═══════════════════════════════════════════════════ */
+function clearPlaneScene() {
+  lineObjs.forEach(o => { planeGroup.remove(o); o.geometry?.dispose(); });
+  lineObjs = [];
+  focusObjs.forEach(o => { planeGroup.remove(o); o.geometry?.dispose(); });
+  focusObjs = [];
+  if (planeMesh) { planeGroup.remove(planeMesh); planeMesh = null; }
+}
+
+function renderConicState(alphaDeg, cVal) {
+  currentAlpha = alphaDeg;
+  currentC = cVal;
+
+  const state = computeConicState(alphaDeg, cVal);
+  clearPlaneScene();
+
+  // WebGL Clipping Plane güncelle (düzlemin üst kısmını kesmek için)
+  // Düzlem denklemi: -m·x + y - c = 0. Normalin tersi yönünde kırpma:
+  const worldNormal = state.planeNormal.clone().negate();
+  worldNormal.applyAxisAngle(new THREE.Vector3(0, 1, 0), coneGroup.rotation.y);
+  const worldPoint = state.planePos.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), coneGroup.rotation.y);
+  clipPlane.setFromNormalAndCoplanarPoint(worldNormal, worldPoint);
+
+  // 1) Yarı saydam kesim düzlemi
+  if (showPlane) {
+    planeMesh = makePlaneVisual(state.planePos, state.planeNormal, state.colorInfo.hex, 0.14);
+    planeGroup.add(planeMesh);
+  }
+
+  // 2) 3B Kesit Eğrisi
+  lineObjs = makeCurveLine(state.pts3D, state.colorInfo.hex);
+  lineObjs.forEach(l => planeGroup.add(l));
+
+  // 3) 3B Odak küreleri
+  if (showFoci3D) {
+    focusObjs = makeFoci3DVisuals(state.foci3D);
+    focusObjs.forEach(f => planeGroup.add(f));
+  }
+
+  // 4) Sol Alt Bilgi Kartı
+  const disp = document.getElementById('conic-display');
+  disp.className = state.type;
+  document.getElementById('conic-name').textContent = state.subTitle;
+  document.getElementById('conic-desc').textContent = state.desc;
+  document.getElementById('conic-formula').textContent = state.formula;
+  document.getElementById('mobile-tools-current').textContent = state.subTitle;
+
+  // 5) Sol Üst Adım Adım Matematiksel Çıkarım (CoT)
+  const mStr = state.m < 0.01 ? '' : `${formatDecimal(state.m)}·x + `;
+  document.getElementById('cot-plane-eq').textContent = `y = ${mStr}${formatDecimal(state.c)}`;
+  document.getElementById('cot-ecc-text').textContent = state.cotStep2;
+  document.getElementById('cot-result-text').textContent = state.cotStep3;
+
+  // 6) Sağ Alt 2B İzdüşüm ve Metrikler
+  document.getElementById('ecc-badge').textContent = state.isDegenerate ? 'e = Tanımsız' : `e = ${formatDecimal(state.ecc)}`;
+  document.getElementById('m-a').textContent = state.metrics.a;
+  document.getElementById('m-b').textContent = state.metrics.b;
+  document.getElementById('m-f').textContent = state.metrics.f;
+  document.getElementById('m-c').textContent = state.metrics.c;
+  draw2DProjection(state);
+
+  // 7) Kaydırıcı Etiketleri
+  document.getElementById('angle-slider').value = alphaDeg;
+  document.getElementById('c-slider').value = cVal;
+  document.getElementById('free-angle-val').textContent = `α = ${formatAngle(alphaDeg)}°`;
+  document.getElementById('free-c-val').textContent = `c = ${formatDecimal(cVal)}`;
+
+  // 8) Aktif Buton Vurgusu
+  document.querySelectorAll('#side-panel .ctrl-btn').forEach(b => {
+    if (['btn-circle', 'btn-ellipse', 'btn-parabola', 'btn-hyperbola'].includes(b.id)) {
+      b.classList.remove('active');
+    }
+  });
+  if (state.type !== 'degenerate') {
+    const activeBtn = document.getElementById(`btn-${state.type}`);
+    if (activeBtn) activeBtn.classList.add('active');
+  }
+}
+
+/* ═══════════════════════════════════════════════════
+   9. YUMUŞAK GEÇİŞ ANİMASYONU (LERP) VE KONTROLLER
+═══════════════════════════════════════════════════ */
+function animateToParams(targetAlpha, targetC, duration = 420) {
+  if (animRequest) cancelAnimationFrame(animRequest);
+  if (reduceMotionQuery.matches) {
+    renderConicState(targetAlpha, targetC);
+    return;
+  }
+  const startAlpha = currentAlpha;
+  const startC = currentC;
+  const tStart = performance.now();
+
+  function step(now) {
+    const t = Math.min(1, (now - tStart) / duration);
+    const ease = 1 - Math.pow(1 - t, 3);
+    const a = startAlpha + (targetAlpha - startAlpha) * ease;
+    const c = startC + (targetC - startC) * ease;
+    renderConicState(a, c);
+    if (t < 1) {
+      animRequest = requestAnimationFrame(step);
+    }
+  }
+  animRequest = requestAnimationFrame(step);
+}
+
+const PRESETS = {
+  circle:    { alpha: 0,  c: 0.85 },
+  ellipse:   { alpha: 25, c: 0.85 },
+  parabola:  { alpha: 45, c: 0.65 },
+  hyperbola: { alpha: 65, c: 0.70 },
+};
+
+window.setMode = function(mode) {
+  const p = PRESETS[mode];
+  if (!p) return;
+  animateToParams(p.alpha, p.c);
+};
+
+window.triggerDegenerate = function() {
+  // Mevcut açıyı koruyarak düzlemi koninin tepe noktasına (c = 0) indir
+  const targetA = currentAlpha < 2 ? 25 : currentAlpha;
+  animateToParams(targetA, 0.0);
+};
+
+window.toggleClipping = function() {
+  clippingActive = !clippingActive;
+  coneMeshes.forEach(m => {
+    if (m.material) {
+      m.material.clippingPlanes = clippingActive ? [clipPlane] : [];
+      m.material.needsUpdate = true;
+    }
+  });
+  const btn = document.getElementById('clip-btn');
+  btn.classList.toggle('active', clippingActive);
+  btn.querySelector('span:last-of-type').textContent = clippingActive ? 'Koniyi Birleştir' : 'Kesiti Ayır';
+};
+
+window.toggleFoci3D = function() {
+  showFoci3D = !showFoci3D;
+  const btn = document.getElementById('foci3d-btn');
+  btn.classList.toggle('active', showFoci3D);
+  renderConicState(currentAlpha, currentC);
+};
+
+window.toggleWireframe = function() {
+  wireframeOn = !wireframeOn;
+  coneGroup.children.forEach(c => {
+    if (c.material) c.material.wireframe = wireframeOn;
+  });
+  const btn = document.getElementById('wireframe-btn');
+  btn.classList.toggle('active', wireframeOn);
+  btn.style.borderColor = wireframeOn ? '#38bdf8' : 'rgba(148,163,184,0.3)';
+};
+
+window.toggleSection = function() {
+  showPlane = !showPlane;
+  const btn = document.getElementById('section-btn');
+  btn.querySelector('span:last-of-type').textContent = showPlane ? 'Düzlemi Gizle' : 'Düzlemi Göster';
+  btn.classList.toggle('active', !showPlane);
+  btn.style.borderColor = !showPlane ? '#38bdf8' : 'rgba(148,163,184,0.3)';
+  if (planeMesh) planeMesh.visible = showPlane;
+};
+
+window.setCameraView = function(view) {
+  const distance = 8;
+  if (view === 'top') camera.position.set(0.01, distance, 0.01);
+  else if (view === 'side') camera.position.set(distance, 0.5, 0);
+  else camera.position.set(0, 0.8, distance);
+  controls.target.set(0, 0, 0);
+  controls.update();
+};
+
+// Kaydırıcı dinleyicileri
+document.getElementById('angle-slider').addEventListener('input', function() {
+  if (animRequest) cancelAnimationFrame(animRequest);
+  renderConicState(parseFloat(this.value), currentC);
+});
+
+document.getElementById('c-slider').addEventListener('input', function() {
+  if (animRequest) cancelAnimationFrame(animRequest);
+  renderConicState(currentAlpha, parseFloat(this.value));
+});
+
+const mobileToolsToggle = document.getElementById('mobile-tools-toggle');
+const mobileToolsBtn = document.getElementById('mobile-tools-btn');
+const mobileSlidersToggle = document.getElementById('mobile-sliders-toggle');
+const freePanelEl = document.getElementById('free-panel');
+const sidePanel = document.getElementById('side-panel');
+
+function setMobileToolsOpen(open) {
+  const shouldOpen = Boolean(open) && window.matchMedia('(max-width: 900px)').matches;
+  sidePanel.classList.toggle('mobile-open', shouldOpen);
+  if (mobileToolsBtn) mobileToolsBtn.setAttribute('aria-expanded', String(shouldOpen));
+  mobileToolsToggle.setAttribute('aria-expanded', String(shouldOpen));
+  if (shouldOpen && freePanelEl) {
+    freePanelEl.classList.add('mobile-collapsed');
+    if (mobileSlidersToggle) { mobileSlidersToggle.setAttribute('aria-expanded', 'false'); mobileSlidersToggle.textContent = '🎚️ α/c Göster'; }
+  }
+}
+
+if (mobileSlidersToggle && freePanelEl) {
+  function setSlidersCollapsed(collapsed) {
+    freePanelEl.classList.toggle('mobile-collapsed', collapsed);
+    mobileSlidersToggle.setAttribute('aria-expanded', String(!collapsed));
+    mobileSlidersToggle.textContent = collapsed ? '🎚️ α/c Göster' : '🎚️ α/c Gizle';
+    if (!collapsed) setMobileToolsOpen(false);
+  }
+  mobileSlidersToggle.addEventListener('click', (e) => {
+    e.stopPropagation();
+    setSlidersCollapsed(!freePanelEl.classList.contains('mobile-collapsed'));
+  });
+  const fpHandle = document.getElementById('fp-drag-handle');
+  if (fpHandle) {
+    let dragStartY = null, dragDelta = 0;
+    fpHandle.addEventListener('pointerdown', (e) => {
+      if (!window.matchMedia('(max-width: 900px)').matches) return;
+      dragStartY = e.clientY; dragDelta = 0;
+      freePanelEl.style.transition = 'none';
+      try { fpHandle.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    fpHandle.addEventListener('pointermove', (e) => {
+      if (dragStartY === null) return;
+      dragDelta = Math.max(0, e.clientY - dragStartY);
+      freePanelEl.style.transform = `translate(-50%, ${dragDelta}px)`;
+    });
+    const endFpDrag = () => {
+      if (dragStartY === null) return;
+      const shouldCollapse = dragDelta > 36;
+      dragStartY = null;
+      freePanelEl.style.transition = '';
+      freePanelEl.style.transform = '';
+      if (shouldCollapse) setSlidersCollapsed(true);
+    };
+    fpHandle.addEventListener('pointerup', endFpDrag);
+    fpHandle.addEventListener('pointercancel', endFpDrag);
+  }
+}
+
+if (mobileToolsBtn) {
+  mobileToolsBtn.addEventListener('click', () => {
+    setMobileToolsOpen(mobileToolsBtn.getAttribute('aria-expanded') !== 'true');
+  });
+}
+
+document.querySelectorAll('#side-panel .ctrl-btn').forEach(button => {
+  button.addEventListener('click', () => {
+    if (window.matchMedia('(max-width: 900px)').matches) setMobileToolsOpen(false);
+  });
+});
+
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    setMobileToolsOpen(false);
+    const intro = document.getElementById('intro');
+    if (intro && !intro.classList.contains('hidden')) {
+      intro.classList.add('hidden');
+      intro.setAttribute('aria-hidden', 'true');
+    }
+    return;
+  }
+  if (event.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(event.target.tagName)) return;
+  const stepAngle = 0.14;
+  if (event.key === 'ArrowLeft') {
+    camera.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), stepAngle);
+    controls.update();
+  } else if (event.key === 'ArrowRight') {
+    camera.position.applyAxisAngle(new THREE.Vector3(0, 1, 0), -stepAngle);
+    controls.update();
+  } else if (event.key === 'ArrowUp') {
+    camera.position.y = Math.min(8, camera.position.y + 0.45);
+    controls.update();
+  } else if (event.key === 'ArrowDown') {
+    camera.position.y = Math.max(-5, camera.position.y - 0.45);
+    controls.update();
+  } else if (event.key === '+' || event.key === '=') {
+    camera.position.setLength(Math.max(controls.minDistance, camera.position.length() - 0.6));
+    controls.update();
+  } else if (event.key === '-') {
+    camera.position.setLength(Math.min(controls.maxDistance, camera.position.length() + 0.6));
+    controls.update();
+  }
+});
+
+window.matchMedia('(min-width: 901px)').addEventListener('change', event => {
+  if (event.matches) setMobileToolsOpen(false);
+});
+
+/* ═══════════════════════════════════════════════════
+   10. IZGARA / ZEMİN VE RENDER DÖNGÜSÜ
+═══════════════════════════════════════════════════ */
+let gridHelper = null;
+function rebuildGridForTheme() {
+  if (gridHelper) {
+    scene.remove(gridHelper);
+    gridHelper.geometry.dispose();
+    const mats = Array.isArray(gridHelper.material) ? gridHelper.material : [gridHelper.material];
+    mats.forEach(m => m.dispose());
+  }
+  gridHelper = new THREE.GridHelper(
+    14,
+    20,
+    isDarkTheme() ? 0x67c7f0 : 0x0033b3,
+    isDarkTheme() ? 0x173a72 : 0xc8d5f2
+  );
+  gridHelper.position.y = -2.4;
+  scene.add(gridHelper);
+}
+rebuildGridForTheme();
+
+const floorGeo = new THREE.CircleGeometry(7, 64);
+const floorMat = new THREE.MeshStandardMaterial({
+  color: isDarkTheme() ? 0x09152f : 0xeaf0fb, roughness: 0.92, metalness: 0.1,
+  transparent: true, opacity: 0.7,
+});
+const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+floorMesh.rotation.x = -Math.PI / 2;
+floorMesh.position.y = -2.42;
+floorMesh.receiveShadow = true;
+scene.add(floorMesh);
+
+function applyTheme(theme, redraw = true) {
+  currentTheme = theme === 'dark' ? 'dark' : 'light';
+  document.documentElement.dataset.theme = currentTheme;
+  const dark = isDarkTheme();
+  const bg = dark ? 0x151C28 : 0xF4F6F9;
+  scene.background.setHex(bg);
+  scene.fog.color.setHex(bg);
+  floorMat.color.setHex(dark ? 0x101E39 : 0xEDF2FF);
+  floorMat.opacity = dark ? 0.72 : 0.90;
+  rebuildGridForTheme();
+
+  if (redraw) renderConicState(currentAlpha, currentC);
+}
+window.__applySceneTheme = (t, redraw = true) => applyTheme(t, redraw);
+window.__applyExternalTheme = (t) => applyTheme(t, true);
+if (window.__koniklerTheme) { window.__koniklerTheme.bind(); }
+function toggleIntroPortal(forceOpen) {
+  const intro = document.getElementById('intro');
+  const isHidden = intro.classList.contains('hidden') || document.documentElement.dataset.entryMode === 'free';
+  const opening = typeof forceOpen === 'boolean' ? forceOpen : isHidden;
+  if (opening) {
+    delete document.documentElement.dataset.entryMode;
+    setMobileToolsOpen(false);
+    intro.classList.remove('hidden');
+    intro.style.opacity = '1';
+    intro.removeAttribute('aria-hidden');
+  } else {
+    intro.classList.add('hidden');
+    intro.setAttribute('aria-hidden', 'true');
+  }
+}
+document.getElementById('help-toggle').addEventListener('click', () => toggleIntroPortal());
+const homeToggleBtn = document.getElementById('home-toggle');
+if (homeToggleBtn) homeToggleBtn.addEventListener('click', () => toggleIntroPortal(true));
+const mobileNavHome = document.getElementById('mobile-nav-home');
+if (mobileNavHome) mobileNavHome.addEventListener('click', () => toggleIntroPortal(true));
+applyTheme(currentTheme, false);
+
+let lastPortraitMode = null;
+function resize() {
+  const w = canvas.clientWidth, h = canvas.clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const portrait = h > w;
+  camera.fov = portrait ? 52 : 45;
+  if (lastPortraitMode !== portrait) {
+    lastPortraitMode = portrait;
+    const desiredDistance = portrait ? 12.4 : 9.0;
+    const targetY = portrait ? -0.75 : -0.22;
+    controls.target.set(0, targetY, 0);
+    camera.position.setLength(desiredDistance);
+    controls.update();
+  }
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(document.body);
+resize();
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  const intro = document.getElementById('intro');
+  intro.style.transition = 'opacity 0.4s';
+  intro.style.opacity = '0';
+  setTimeout(() => intro.classList.add('hidden'), 420);
+});
+
+// Alt uygulamalardaki "Serbest Mod" bağlantısı giriş portalını atlayarak
+// doğrudan laboratuvar çalışma alanını açar.
+const requestedMode = document.documentElement.dataset.entryMode;
+if (requestedMode === 'free') {
+  const intro = document.getElementById('intro');
+  intro.classList.add('hidden');
+  intro.setAttribute('aria-hidden', 'true');
+}
+
+// İlk durumu yükle
+renderConicState(0, 0.85);
+
+let rafId = null;
+function animate() {
+  if (document.hidden) {
+    rafId = null;
+    return;
+  }
+  rafId = requestAnimationFrame(animate);
+
+  if (!controls.autoRotate && !reduceMotionQuery.matches) {
+    coneGroup.rotation.y += 0.0025;
+    planeGroup.rotation.y += 0.0025;
+
+    if (clippingActive) {
+      const state = computeConicState(currentAlpha, currentC);
+      const worldNormal = state.planeNormal.clone().negate();
+      worldNormal.applyAxisAngle(new THREE.Vector3(0, 1, 0), coneGroup.rotation.y);
+      const worldPoint = state.planePos.clone().applyAxisAngle(new THREE.Vector3(0, 1, 0), coneGroup.rotation.y);
+      clipPlane.setFromNormalAndCoplanarPoint(worldNormal, worldPoint);
+    }
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+  } else if (rafId === null) {
+    rafId = requestAnimationFrame(animate);
+  }
+});
+
+rafId = requestAnimationFrame(animate);
+} catch (err) {
+  console.error(err);
+  window.__showLoadError && window.__showLoadError();
+}
+}
+</script>
+</body>
+</html>
