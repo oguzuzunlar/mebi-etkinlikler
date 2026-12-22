@@ -399,16 +399,25 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
     background: var(--button-bg); border-color: var(--button-bg);
   }
   .main-content { flex-direction: column; overflow: hidden; min-height: 0; gap: 6px; }
-  .left-panel {
-    width: 100%; max-width: 100%; min-width: 0;
-    height: auto; flex: 1 1 64%; min-height: 220px;
-    padding: 6px 8px 8px; gap: 4px; border-radius: 12px;
+  .left-panel { display: contents; }
+  #contentArea {
+    order: 3; flex: 1 1 0; min-height: 140px;
+    overflow-y: auto; overscroll-behavior: contain;
+    background: var(--bg-secondary); border: 1.5px solid var(--panel-border);
+    border-radius: 12px; padding: 10px;
   }
-  #contentArea { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
-  .right-panel { flex: 0 0 32%; min-height: 155px; max-height: 235px; border-radius: 12px; }
-  #coordContainer { min-height: 120px; }
+  .right-panel {
+    order: 2; flex: 0 0 39%; min-height: 175px; max-height: 290px;
+    border-radius: 12px;
+  }
+  #coordContainer { min-height: 130px; }
   #coordHint { font-size: 11px; padding: 4px 8px; }
-  .tab-container { grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .tab-container {
+    order: 1; flex: 0 0 auto;
+    background: var(--bg-secondary); border: 1.5px solid var(--panel-border);
+    border-radius: 12px; padding: 2px 6px;
+    grid-template-columns: repeat(4, 1fr); gap: 4px;
+  }
   .tab-button {
     position: relative; z-index: 1;
     min-height: 44px; min-width: 44px; padding: 0 3px;
@@ -472,11 +481,13 @@ body.preview-mode {
 body.preview-mode .background-animation,
 body.preview-mode .app-topbar,
 body.preview-mode .left-panel,
+body.preview-mode .tab-container,
+body.preview-mode #contentArea,
 body.preview-mode #appOverlay,
 body.preview-mode .dialog-overlay { display: none !important; }
 body.preview-mode .app-container { width: 100%; height: 100%; padding: 4px; gap: 0; }
 body.preview-mode .main-content { flex: 1; padding: 0; }
-body.preview-mode .right-panel { flex: 1; border: 1.5px solid var(--panel-border); border-radius: 10px; background: var(--ms-preview-bg); }
+body.preview-mode .right-panel { flex: 1 1 auto !important; max-height: none !important; border: 1.5px solid var(--panel-border); border-radius: 10px; background: var(--ms-preview-bg); }
 </style>
 <script type="application/json" id="material-manifest">{"format":"matbis-materyal","surum":"1.0","kimlik":{"id":"donme-donusumu-materyali-mebi","baslik":"Dönme Dönüşümü Materyali","uretici":"OGM","materyal_surumu":"2.0","tarih":"2026-12-22"},"matematik":{"durum":"Dik koordinat sistemindeki nokta ve çokgenlerin orijin etrafında farklı yön ve açılarla dönme görüntüleri, koordinat değişimleri ve genel dönme bağıntısı incelenir.","degiskenler":["nokta ve çokgen köşe koordinatları","dönme açısı","dönme yönü"],"cikti":"döndürülmüş noktaların koordinatları, geometrik görüntü ve genel dönme bağıntısı"},"teknik":{"giris":"index.html","dis_baglanti":[],"tema":"otomatik-tarayici-varsayilan_acik-koyu-kullanici-secimi","klavye":true,"hareket_azaltma":true,"responsive":true,"paket_ayrismasi":true,"kullanim_rehberi":true},"program":{"program_surumu":"Türkiye Yüzyılı Maarif Modeli Ortaöğretim Matematik Dersi Öğretim Programı (2024)","sinif_duzeyi":[9,10,11],"ogrenme_ciktisi":["MAT.9.4.1"],"beceri_etiketleri":["MAB1","MAB3","MAB5","KB2.10","OB2","OB4"],"surec_bilesenleri":["MAT.9.4.1.a","MAT.9.4.1.b","MAT.9.4.1.c","MAT.9.4.1.ç","MAT.9.4.1.d"]}}</script>
 </head>
