@@ -429,52 +429,89 @@
     }
   }
 
-  function drawCurveTag(W, H, map, wx, wy, label, color, surfaceCol, placed) {
-    const px = map.w2x(wx), py = map.w2y(wy);
+  function placeCurveTag(W, H, map, fn, label, color, surfaceCol, occupied, dotPts, minX, maxX, preferredXs) {
+    const xL = Number.isFinite(minX) ? Math.max(minX, map.x2w(22)) : map.x2w(22);
+    const xR = Number.isFinite(maxX) ? Math.min(maxX, map.x2w(W - 22)) : map.x2w(W - 22);
+    const yLo = map.y2w(H - 22), yHi = map.y2w(22);
+    if (xR <= xL) return;
+
+    const axX = map.w2x(0), axY = map.w2y(0);
     ctx.save();
     ctx.font = "800 11.5px 'Segoe UI', system-ui, sans-serif";
     const tw = ctx.measureText(label).width + 10, bh = 19;
-    const bx = Math.max(8, Math.min(W - tw - 8, px - tw / 2));
-    let by = Math.max(8, Math.min(H - bh - 8, py - bh / 2));
-    if (placed) {
-      for (const dy of [0, -24, 24, -44, 44]) {
-        const ty = Math.max(8, Math.min(H - bh - 8, py - bh / 2 + dy));
-        const hit = placed.some(b => !(bx + tw + 4 < b.x || bx > b.x + b.w + 4 || ty + bh + 4 < b.y || ty > b.y + b.h + 4));
-        if (!hit) { by = ty; break; }
+
+    const candidatesX = [];
+    if (Array.isArray(preferredXs)) {
+      for (const px of preferredXs) {
+        if (px >= xL && px <= xR) candidatesX.push(px);
       }
-      placed.push({ x: bx, y: by, w: tw, h: bh });
     }
+    for (let i = 0; i <= 35; i++) {
+      candidatesX.push(xL + (i / 35) * (xR - xL));
+    }
+
+    const offsets = [[0, -15], [0, 15], [16, 0], [-16, 0], [14, -14], [-14, -14], [14, 14], [-14, 14], [0, -26], [0, 26]];
+    const boxes = occupied || [];
+    const pts = dotPts || [];
+    let best = null, bestScore = Infinity;
+
+    for (const wx of candidatesX) {
+      const wy = fn(wx);
+      if (!Number.isFinite(wy) || wy < yLo || wy > yHi) continue;
+      const px = map.w2x(wx), py = map.w2y(wy);
+      if (px < 16 || px > W - 16 || py < 16 || py > H - 16) continue;
+
+      for (const [dx, dy] of offsets) {
+        const bx = Math.max(10, Math.min(W - tw - 10, px + dx - tw / 2));
+        const by = Math.max(10, Math.min(H - bh - 10, py + dy - bh / 2));
+        let score = 0;
+        for (const b of boxes) {
+          const ox = Math.max(0, Math.min(bx + tw + 8, b.x + b.w) - Math.max(bx - 8, b.x));
+          const oy = Math.max(0, Math.min(by + bh + 8, b.y + b.h) - Math.max(by - 8, b.y));
+          if (ox > 0 && oy > 0) score += 10000 + ox * oy * 10;
+        }
+        for (const d of pts) {
+          if (d.px >= bx - 16 && d.px <= bx + tw + 16 && d.py >= by - 16 && d.py <= by + bh + 16) score += 6000;
+        }
+        if (Math.abs((by + bh / 2) - axY) < 18) score += 280;
+        if (Math.abs((bx + tw / 2) - axX) < 22) score += 280;
+        score += Math.hypot(dx, dy) * 0.35;
+
+        if (score < bestScore) {
+          bestScore = score;
+          best = { x: bx, y: by, w: tw, h: bh, px, py };
+          if (score < 8) break;
+        }
+      }
+      if (bestScore < 8) break;
+    }
+
+    if (!best) { ctx.restore(); return; }
+    if (occupied) occupied.push({ x: best.x, y: best.y, w: best.w, h: best.h });
+
+    const nx = Math.max(best.x, Math.min(best.px, best.x + best.w));
+    const ny = Math.max(best.y, Math.min(best.py, best.y + best.h));
+    if (Math.hypot(nx - best.px, ny - best.py) > 10) {
+      ctx.save();
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.65;
+      ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(best.px, best.py); ctx.lineTo(nx, ny); ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.fillStyle = surfaceCol;
     ctx.globalAlpha = 0.94;
-    ctx.beginPath(); ctx.roundRect(bx, by, tw, bh, 5); ctx.fill();
+    ctx.beginPath(); ctx.roundRect(best.x, best.y, best.w, best.h, 5); ctx.fill();
     ctx.globalAlpha = 1;
     ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.stroke();
     ctx.fillStyle = color;
     ctx.textAlign = "center";
-    ctx.fillText(label, bx + tw / 2, by + 13.5);
+    ctx.fillText(label, best.x + best.w / 2, best.y + 13.5);
     ctx.restore();
   }
 
-  function findVisibleAnchor(W, H, map, fn, preferredXs, minX, maxX) {
-    const xL = Number.isFinite(minX) ? Math.max(minX, map.x2w(24)) : map.x2w(24);
-    const xR = Number.isFinite(maxX) ? Math.min(maxX, map.x2w(W - 50)) : map.x2w(W - 50);
-    const yLo = map.y2w(H - 28), yHi = map.y2w(28);
-    for (const x of preferredXs) {
-      if (x < xL || x > xR) continue;
-      const y = fn(x);
-      if (Number.isFinite(y) && y >= yLo && y <= yHi) return [x, y];
-    }
-    if (xR > xL) {
-      for (let i = 1; i <= 18; i++) {
-        const x = xL + (i / 19) * (xR - xL);
-        const y = fn(x);
-        if (Number.isFinite(y) && y >= yLo && y <= yHi) return [x, y];
-      }
-    }
-    return null;
-  }
-
-  function drawSmartDotLabels(W, H, map, items, surfaceCol) {
+  function drawSmartDotLabels(W, H, map, items, surfaceCol, occupied) {
     const screenPts = items
       .map(it => ({ ...it, px: map.w2x(it.wx), py: map.w2y(it.wy) }))
       .filter(p => p.px >= -10 && p.px <= W + 10 && p.py >= -10 && p.py <= H + 10);
@@ -488,9 +525,10 @@
       ctx.restore();
     });
 
-    const placed = [];
-    const radii = [24, 38, 54, 70, 88, 108];
-    const angOffsets = [0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.0, -2.0, 2.5, -2.5, Math.PI];
+    const placed = occupied || [];
+    const axX = map.w2x(0), axY = map.w2y(0);
+    const radii = [26, 38, 52, 68, 86, 108];
+    const angOffsets = [0, 0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.0, -2.0, 2.4, -2.4, 2.8, -2.8, Math.PI];
     const bh = 20;
 
     ctx.save();
@@ -499,26 +537,34 @@
       if (!p.label) return;
       const tw = ctx.measureText(p.label).width + 10;
       const prefAng = Number.isFinite(p.prefAng) ? p.prefAng : -Math.PI / 4;
-      let chosen = null, bestScore = Infinity, foundZero = false;
+      let chosen = null, bestScore = Infinity, foundClean = false;
       for (const r of radii) {
         for (const off of angOffsets) {
           const ang = prefAng + off;
           const bx = Math.max(8, Math.min(W - tw - 8, p.px + Math.cos(ang) * r - tw / 2));
           const by = Math.max(8, Math.min(H - bh - 8, p.py + Math.sin(ang) * r - bh / 2));
-          let overlap = 0;
+          let hardOverlap = 0;
           for (const b of placed) {
-            const ox = Math.max(0, Math.min(bx + tw + 6, b.x + b.w) - Math.max(bx - 6, b.x));
-            const oy = Math.max(0, Math.min(by + bh + 6, b.y + b.h) - Math.max(by - 6, b.y));
-            overlap += ox * oy;
+            const ox = Math.max(0, Math.min(bx + tw + 7, b.x + b.w) - Math.max(bx - 7, b.x));
+            const oy = Math.max(0, Math.min(by + bh + 7, b.y + b.h) - Math.max(by - 7, b.y));
+            if (ox > 0 && oy > 0) hardOverlap += ox * oy + 2000;
           }
           for (const d of screenPts) {
-            if (d.px >= bx - 9 && d.px <= bx + tw + 9 && d.py >= by - 9 && d.py <= by + bh + 9) overlap += 400;
+            if (d.px >= bx - 11 && d.px <= bx + tw + 11 && d.py >= by - 11 && d.py <= by + bh + 11) hardOverlap += 1500;
           }
-          if (overlap === 0) { chosen = { x: bx, y: by, w: tw, h: bh }; foundZero = true; break; }
-          const score = overlap + r * 0.25;
+          let softPen = 0;
+          if (Math.abs((by + bh / 2) - axY) < 16) softPen += 120;
+          if (Math.abs((bx + tw / 2) - axX) < 20) softPen += 120;
+
+          if (hardOverlap === 0 && softPen === 0) {
+            chosen = { x: bx, y: by, w: tw, h: bh };
+            foundClean = true;
+            break;
+          }
+          const score = hardOverlap * 100 + softPen + r * 0.25;
           if (score < bestScore) { bestScore = score; chosen = { x: bx, y: by, w: tw, h: bh }; }
         }
-        if (foundZero) break;
+        if (foundClean) break;
       }
       if (!chosen) return;
       placed.push(chosen);
@@ -535,6 +581,7 @@
       ctx.fillText(p.label, chosen.x + chosen.w / 2, chosen.y + 14);
     });
     ctx.restore();
+    return screenPts;
   }
 
   function findHorizontalRoots(fn, yTarget, xMin, xMax) {
@@ -756,22 +803,7 @@
         drawCurve(W, H, map, activeFn, null, null, activeCol, 3.2, null, true, true);
       }
 
-      const placedTags = [];
-      if (st.showAux) {
-        const af = findVisibleAnchor(W, H, map, f, [-2.2, 2.2, 0.5], null, null);
-        const ag = findVisibleAnchor(W, H, map, g, [-2.6, 1.8, 2.4], null, null);
-        if (af) drawCurveTag(W, H, map, af[0], af[1], "f", col.aux, col.surface, placedTags);
-        if (ag) drawCurveTag(W, H, map, ag[0], ag[1], "g", col.aux, col.surface, placedTags);
-      }
-      if (st.ordShowCurve && st.showLhs) {
-        const aa = findVisibleAnchor(W, H, map, activeFn, [2.2, -1.8, 1.2], null, null);
-        if (aa) drawCurveTag(W, H, map, aa[0], aa[1], activeName, activeCol, col.surface, placedTags);
-      }
-      if (st.ordShowCurve && st.ordCompareBoth) {
-        const ao = findVisibleAnchor(W, H, map, otherFn, [-2.4, 2.6, 1.4], null, null);
-        if (ao) drawCurveTag(W, H, map, ao[0], ao[1], otherName, otherCol, col.surface, placedTags);
-      }
-
+      const occupied = [];
       if (st.ordActiveX !== null && st.ordRevealed.has(st.ordActiveX)) {
         const axP = map.w2x(st.ordActiveX);
         const ayP = map.w2y(activeFn(st.ordActiveX));
@@ -791,7 +823,18 @@
           prefAng: idx % 2 === 0 ? -Math.PI * 0.72 : -Math.PI * 0.28
         };
       });
-      if (dots.length) drawSmartDotLabels(W, H, map, dots, col.surface);
+      const dotPts = dots.length ? drawSmartDotLabels(W, H, map, dots, col.surface, occupied) : [];
+
+      if (st.ordShowCurve && st.showLhs) {
+        placeCurveTag(W, H, map, activeFn, activeName, activeCol, col.surface, occupied, dotPts, null, null, [3.2, -2.8, 2.6, -2.4]);
+      }
+      if (st.ordShowCurve && st.ordCompareBoth) {
+        placeCurveTag(W, H, map, otherFn, otherName, otherCol, col.surface, occupied, dotPts, null, null, [-2.6, 2.8, 1.6]);
+      }
+      if (st.showAux) {
+        placeCurveTag(W, H, map, f, "f", col.aux, col.surface, occupied, dotPts, null, null, [-2.4, 3.2, 4.5, -3.5]);
+        placeCurveTag(W, H, map, g, "g", col.aux, col.surface, occupied, dotPts, null, null, [-2.8, 2.4, 3.0]);
+      }
 
       if (st.ordActiveX !== null && st.ordRevealed.has(st.ordActiveX)) {
         const xv = st.ordActiveX;
@@ -882,28 +925,31 @@
         ctx.restore();
       }
 
-      const placedTags = [];
-      if (st.showRhs) {
-        const af = findVisibleAnchor(W, H, map, f, [r + 12, r + 6, r + 18], r, null);
-        if (af) drawCurveTag(W, H, map, af[0], af[1], "f", col.rhs, col.surface, placedTags);
+      const occupied = [];
+      const dots = [];
+      if (!(inDom && st.showDomBridge && x0 === r)) {
+        dots.push({ wx: r, wy: 0, color: col.rhs, label: fmtPair("", r, 0), prefAng: 2.35 });
       }
-      if (st.showLhs) {
-        const agf = findVisibleAnchor(W, H, map, gf, [r + (xMax - r) * 0.65, r + 4], r, xMax);
-        if (agf) drawCurveTag(W, H, map, agf[0], agf[1], "g ∘ f", col.lhs, col.surface, placedTags);
+      if (!(inDom && x0 === r)) {
+        dots.push({ wx: r, wy: 5, color: col.lhs, label: fmtPair("", r, 5), prefAng: -2.35 });
       }
-
-      const dots = [
-        { wx: r, wy: 0, color: col.rhs, label: fmtPair("", r, 0), prefAng: 2.35 },
-        { wx: r, wy: 5, color: col.lhs, label: fmtPair("", r, 5), prefAng: -2.35 },
-        { wx: xMax, wy: yMax, color: col.lhs, label: fmtPair("", xMax, yMax), prefAng: 2.7 }
-      ];
+      if (!(inDom && x0 === xMax)) {
+        dots.push({ wx: xMax, wy: yMax, color: col.lhs, label: fmtPair("", xMax, yMax), prefAng: 2.7 });
+      }
       if (inDom) {
         dots.push({ wx: x0, wy: gf(x0), color: col.pt, label: fmtPair("P", x0, gf(x0)), prefAng: -0.9 });
         if (st.showDomBridge) dots.push({ wx: x0, wy: f(x0), color: col.rhs, label: `f(${fmt(x0)}) = ${fmt(f(x0))}`, prefAng: 0.55 });
       } else if (x0 > xMax) {
         dots.push({ wx: x0, wy: f(x0), color: col.err, label: `f(${fmt(x0)}) = ${fmt(f(x0))} > ${s}`, prefAng: -2.2 });
       }
-      drawSmartDotLabels(W, H, map, dots, col.surface);
+      const dotPts = drawSmartDotLabels(W, H, map, dots, col.surface, occupied);
+
+      if (st.showLhs) {
+        placeCurveTag(W, H, map, gf, "g ∘ f", col.lhs, col.surface, occupied, dotPts, r, xMax, [r + (xMax - r) * 0.65, r + 4]);
+      }
+      if (st.showRhs) {
+        placeCurveTag(W, H, map, f, "f", col.rhs, col.surface, occupied, dotPts, r, null, [r + 12, r + 6, r + 18]);
+      }
 
       if (x0 < r) {
         hud.innerHTML = `<span class="math-nowrap">x₀ = ${fmt(x0)} &lt; ${fmt(r)}</span> olduğu için karekökün içi negatiftir; <strong>f(${fmt(x0)}) ve (g ∘ f)(${fmt(x0)}) tanımsızdır.</strong>`;
@@ -963,18 +1009,7 @@
       }
       if (st.showLhs) drawCurve(W, H, map, gf, null, null, col.lhs, 3.2, null, true, true);
 
-      const placedTags = [];
-      if (st.showAux) {
-        const af = findVisibleAnchor(W, H, map, f, [-2.2, 2.2, 0], null, null);
-        const ag = findVisibleAnchor(W, H, map, g, [2.2, -2.2, 0], null, null);
-        if (af) drawCurveTag(W, H, map, af[0], af[1], "f", col.rhs, col.surface, placedTags);
-        if (ag) drawCurveTag(W, H, map, ag[0], ag[1], "g", col.aux, col.surface, placedTags);
-      }
-      if (st.showLhs) {
-        const agf = findVisibleAnchor(W, H, map, gf, [0.5, 1.5, -1.5], null, null);
-        if (agf) drawCurveTag(W, H, map, agf[0], agf[1], "g ∘ f", col.lhs, col.surface, placedTags);
-      }
-
+      const occupied = [];
       // Yön üçgeni (Δx, Δy)
       const y1 = gf(x1), y2 = gf(x2);
       const dxVal = x2 - x1, dyVal = y2 - y1;
@@ -992,19 +1027,36 @@
         drawSmallHead(p2x, p2y, dyVal >= 0 ? -Math.PI / 2 : Math.PI / 2, dirCol, 7);
 
         ctx.font = "800 11px 'Segoe UI', system-ui, sans-serif";
+        const dxLbl = `Δx = +${fmt(dxVal)}`;
+        const dxTw = ctx.measureText(dxLbl).width;
+        const dxCx = (p1x + p2x) / 2;
+        const dxBaseY = p1y + (dyVal >= 0 ? 15 : -8);
         ctx.fillStyle = col.muted; ctx.textAlign = "center";
-        ctx.fillText(`Δx = +${fmt(dxVal)}`, (p1x + p2x) / 2, p1y + (dyVal >= 0 ? 15 : -8));
-        ctx.fillStyle = dirCol; ctx.textAlign = "left";
+        ctx.fillText(dxLbl, dxCx, dxBaseY);
+        occupied.push({ x: dxCx - dxTw / 2 - 2, y: dxBaseY - 12, w: dxTw + 4, h: 15 });
+
         const dyLbl = `Δy = ${fmtSigned(dyVal)}`;
-        const lx = Math.min(W - ctx.measureText(dyLbl).width - 8, p2x + 8);
-        ctx.fillText(dyLbl, lx, (p1y + p2y) / 2 + 4);
+        const dyTw = ctx.measureText(dyLbl).width;
+        const dyBaseY = (p1y + p2y) / 2 + 4;
+        const lx = Math.min(W - dyTw - 8, p2x + 8);
+        ctx.fillStyle = dirCol; ctx.textAlign = "left";
+        ctx.fillText(dyLbl, lx, dyBaseY);
+        occupied.push({ x: lx - 2, y: dyBaseY - 12, w: dyTw + 4, h: 15 });
         ctx.restore();
       }
 
-      drawSmartDotLabels(W, H, map, [
+      const dotPts = drawSmartDotLabels(W, H, map, [
         { wx: x1, wy: y1, color: col.pt, label: fmtPair("P₁", x1, y1), prefAng: 2.3 },
         { wx: x2, wy: y2, color: col.rhs, label: fmtPair("P₂", x2, y2), prefAng: -0.6 }
-      ], col.surface);
+      ], col.surface, occupied);
+
+      if (st.showLhs) {
+        placeCurveTag(W, H, map, gf, "g ∘ f", col.lhs, col.surface, occupied, dotPts, null, null, [0.5, 1.5, -1.5]);
+      }
+      if (st.showAux) {
+        placeCurveTag(W, H, map, f, "f", col.rhs, col.surface, occupied, dotPts, null, null, [-2.2, 2.2, 0]);
+        placeCurveTag(W, H, map, g, "g", col.aux, col.surface, occupied, dotPts, null, null, [2.2, -2.2, 0]);
+      }
 
       const s1 = a > 0 ? "&lt;" : "&gt;";
       const s2 = slope > 0 ? "&lt;" : "&gt;";
@@ -1080,13 +1132,15 @@
           : `<span class="flow-pill ok">Yatay doğru: ${roots.length} kesişim</span>`;
       }
 
-      const agf = findVisibleAnchor(W, H, map, gf, [0.8, 2.2, -2.2], null, null);
-      if (st.showLhs && agf) drawCurveTag(W, H, map, agf[0], agf[1], "g ∘ f", col.lhs, col.surface, []);
-
-      drawSmartDotLabels(W, H, map, [
+      const occupied = [];
+      const dotPts = drawSmartDotLabels(W, H, map, [
         { wx: x0, wy: yPos, color: col.pt, label: fmtPair("P", x0, yPos), prefAng: -0.6 },
         { wx: -x0, wy: yNeg, color: col.rhs, label: fmtPair("P′", -x0, yNeg), prefAng: -2.5 }
-      ], col.surface);
+      ], col.surface, occupied);
+
+      if (st.showLhs) {
+        placeCurveTag(W, H, map, gf, "g ∘ f", col.lhs, col.surface, occupied, dotPts, null, null, [0.8, 2.2, -2.2]);
+      }
 
       const eqTxt = par === "Çift" ? " (y eksenine göre simetrik)" : par === "Tek" ? " (orijine göre simetrik)" : "";
       hud.innerHTML = `<span class="math-nowrap">(g ∘ f)(−${fmt(x0)}) = <strong>${fmt(yNeg)}</strong></span> ve <span class="math-nowrap">(g ∘ f)(${fmt(x0)}) = <strong>${fmt(yPos)}</strong></span>${eqTxt}`;
@@ -1125,20 +1179,20 @@
 
     if (st.mode === "order") {
       specs.push(
-        { id: "ordA", lbl: "a", tip: "f(x) = ax + b doğrusunun eğimini ve yönünü değiştirir.", min: 0, max: 3, step: 1, val: A_VALS.indexOf(st.ordA), txt: fmt(st.ordA), set: v => { st.ordA = A_VALS[v]; } },
-        { id: "ordB", lbl: "b", tip: "f(x) doğrusunu düşey eksende kaydırır; g ∘ f için yatay kaymaya dönüşür.", min: -4, max: 4, step: 1, val: st.ordB, txt: fmt(st.ordB), set: v => { st.ordB = v; } },
-        { id: "ordD", lbl: "d", tip: "g(x) parabolünü düşey eksende yukarı veya aşağı kaydırır.", min: -3, max: 3, step: 1, val: st.ordD, txt: fmt(st.ordD), set: v => { st.ordD = v; } }
+        { id: "ordA", lbl: "f fonksiyonunun eğimi (a)", tip: "f(x) = ax + b doğrusunun eğimini ve yönünü değiştirir.", min: 0, max: 3, step: 1, val: A_VALS.indexOf(st.ordA), txt: fmt(st.ordA), set: v => { st.ordA = A_VALS[v]; } },
+        { id: "ordB", lbl: "f fonksiyonunun sabit terimi (b)", tip: "f(x) doğrusunu düşey eksende kaydırır; g ∘ f için yatay kaymaya dönüşür.", min: -4, max: 4, step: 1, val: st.ordB, txt: fmt(st.ordB), set: v => { st.ordB = v; } },
+        { id: "ordD", lbl: "g fonksiyonunun sabit terimi (d)", tip: "g(x) parabolünü düşey eksende yukarı veya aşağı kaydırır.", min: -3, max: 3, step: 1, val: st.ordD, txt: fmt(st.ordD), set: v => { st.ordD = v; } }
       );
     } else if (st.mode === "domain") {
       specs.push(
-        { id: "domR", lbl: "r", tip: "f(x) karekök fonksiyonunun başladığı alt sınırı değiştirir.", min: 0, max: 8, step: 1, val: st.domR, txt: fmt(st.domR), set: v => { st.domR = v; } },
-        { id: "domS", lbl: "s", tip: "g fonksiyonunun kabul ettiği en büyük f(x) görüntüsünü belirler.", min: 1, max: 5, step: 1, val: st.domS, txt: fmt(st.domS), set: v => { st.domS = v; } },
-        { id: "domX0", lbl: "x₀", tip: "Tanım kümesi içinde veya dışında kalan değerleri anlık olarak sınar.", min: 0, max: 28, step: 1, val: st.domX0, txt: fmt(st.domX0), set: v => { st.domX0 = v; } }
+        { id: "domR", lbl: "f tanım kümesi alt sınırı (r)", tip: "f(x) karekök fonksiyonunun başladığı alt sınırı değiştirir.", min: 0, max: 8, step: 1, val: st.domR, txt: fmt(st.domR), set: v => { st.domR = v; } },
+        { id: "domS", lbl: "g tanım kümesi üst sınırı (s)", tip: "g fonksiyonunun kabul ettiği en büyük f(x) görüntüsünü belirler.", min: 1, max: 5, step: 1, val: st.domS, txt: fmt(st.domS), set: v => { st.domS = v; } },
+        { id: "domX0", lbl: "Seçilen giriş değeri (x₀)", tip: "Tanım kümesi içinde veya dışında kalan değerleri anlık olarak sınar.", min: 0, max: 28, step: 1, val: st.domX0, txt: fmt(st.domX0), set: v => { st.domX0 = v; } }
       );
     } else if (st.mode === "mono") {
       specs.push(
-        { id: "monoA", lbl: "a", tip: "f fonksiyonunun artan (a > 0) veya azalan (a < 0) olduğunu belirler.", min: 0, max: 5, step: 1, val: MONO_VALS.indexOf(st.monoA), txt: fmt(st.monoA), set: v => { st.monoA = MONO_VALS[v]; } },
-        { id: "monoC", lbl: "c", tip: "g fonksiyonunun artan (c > 0) veya azalan (c < 0) olduğunu belirler.", min: 0, max: 5, step: 1, val: MONO_VALS.indexOf(st.monoC), txt: fmt(st.monoC), set: v => { st.monoC = MONO_VALS[v]; } }
+        { id: "monoA", lbl: "f fonksiyonunun eğimi (a)", tip: "f fonksiyonunun artan (a > 0) veya azalan (a < 0) olduğunu belirler.", min: 0, max: 5, step: 1, val: MONO_VALS.indexOf(st.monoA), txt: fmt(st.monoA), set: v => { st.monoA = MONO_VALS[v]; } },
+        { id: "monoC", lbl: "g fonksiyonunun eğimi (c)", tip: "g fonksiyonunun artan (c > 0) veya azalan (c < 0) olduğunu belirler.", min: 0, max: 5, step: 1, val: MONO_VALS.indexOf(st.monoC), txt: fmt(st.monoC), set: v => { st.monoC = MONO_VALS[v]; } }
       );
     } else if (st.mode === "parity") {
       h += `
@@ -1156,13 +1210,13 @@
         </div>
       `;
       specs.push(
-        { id: "parB", lbl: "b", tip: "f fonksiyonuna eklenen sabit terimi değiştirir.", min: -2, max: 2, step: 1, val: st.parB, txt: fmt(st.parB), set: v => { st.parB = v; } },
-        { id: "parD", lbl: "d", tip: "g fonksiyonuna eklenen sabit terimi değiştirir.", min: -2, max: 2, step: 1, val: st.parD, txt: fmt(st.parD), set: v => { st.parD = v; } },
-        { id: "parX0", lbl: "x₀", tip: "Simetrik −x₀ ve +x₀ girişlerindeki bileşke değerlerini karşılaştırır.", min: 0.5, max: 3, step: 0.5, val: st.parX0, txt: fmt(st.parX0), set: v => { st.parX0 = v; } }
+        { id: "parB", lbl: "f fonksiyonunun sabit terimi (b)", tip: "f fonksiyonuna eklenen sabit terimi değiştirir.", min: -2, max: 2, step: 1, val: st.parB, txt: fmt(st.parB), set: v => { st.parB = v; } },
+        { id: "parD", lbl: "g fonksiyonunun sabit terimi (d)", tip: "g fonksiyonuna eklenen sabit terimi değiştirir.", min: -2, max: 2, step: 1, val: st.parD, txt: fmt(st.parD), set: v => { st.parD = v; } },
+        { id: "parX0", lbl: "Simetrik giriş değeri (x₀)", tip: "Simetrik −x₀ ve +x₀ girişlerindeki bileşke değerlerini karşılaştırır.", min: 0.5, max: 3, step: 0.5, val: st.parX0, txt: fmt(st.parX0), set: v => { st.parX0 = v; } }
       );
       if (st.showHTest) {
         specs.push(
-          { id: "parYTest", lbl: "y", tip: "Yatay y doğrusunun grafiği kaç noktada kestiğini sınar.", min: -4.5, max: 6.5, step: 0.5, val: st.parYTest, txt: fmt(st.parYTest), set: v => { st.parYTest = v; } }
+          { id: "parYTest", lbl: "Yatay doğru değeri (y)", tip: "Yatay y doğrusunun grafiği kaç noktada kestiğini sınar.", min: -4.5, max: 6.5, step: 0.5, val: st.parYTest, txt: fmt(st.parYTest), set: v => { st.parYTest = v; } }
         );
       }
     }
