@@ -42,7 +42,7 @@
       id: "order",
       title: "1. Bileşke Sırası ve Değişme Özelliği",
       rule: "(f ∘ g)(x) = f(g(x)) ve (g ∘ f)(x) = g(f(x))",
-      goal: "<strong>Amaç:</strong> Önce f ya da önce g uygulanmasının sonucu neden değiştirdiğini görünüz. Grafikte <strong>x<sub>0</sub></strong> tutamacını sürükleyiniz veya boş bir noktaya tıklayınız.",
+      goal: "<strong>Amaç:</strong> Önce f ya da önce g uygulanmasının sonucu neden değiştirdiğini görünüz. Sürgüleri hareket ettiriniz veya grafik üzerinde bir noktaya tıklayarak x<sub>0</sub> değerini değiştiriniz.",
       desc: "Seçilen f ve g fonksiyonlarında işlem sırası değiştiğinde eğrilerin ve sayısal çıktıların nasıl değiştiğini gözlemleyiniz.",
       cam: { cx: 0.5, cy: 1.5, scale: 36 }
     },
@@ -50,7 +50,7 @@
       id: "domain",
       title: "2. Tanım Kümesi Köprüsü",
       rule: "x ∈ [r, r + s²] ⇒ f(x) ≤ s",
-      goal: "<strong>Amaç:</strong> g ∘ f fonksiyonunun hangi aralıkta tanımlı olduğunu keşfediniz. Grafikte <strong>x<sub>0</sub></strong> noktasını, <strong>x = r</strong> sınırını veya <strong>y = s</strong> doğrusunu sürükleyiniz.",
+      goal: "<strong>Amaç:</strong> g ∘ f fonksiyonunun hangi aralıkta tanımlı olduğunu keşfediniz. r, s ve x<sub>0</sub> sürgülerini değiştirerek f(x<sub>0</sub>) görüntüsünün y = s sınırını aşıp aşmadığını izleyiniz.",
       desc: "f fonksiyonunun görüntüsü g fonksiyonunun tanım kümesinde yer aldığında bileşke eğrisinin hangi kapalı aralıkta oluştuğunu inceleyiniz.",
       cam: { cx: 11.5, cy: 8.5, scale: 20 }
     },
@@ -58,7 +58,7 @@
       id: "mono",
       title: "3. Artanlık ve Azalanlık İlişkisi",
       rule: "g ∘ f eğimi = a · c",
-      goal: "<strong>Amaç:</strong> İki doğrunun eğim işaretleri birleştiğinde g ∘ f fonksiyonunun yönünü inceleyiniz. Grafikte <strong>x<sub>1</sub></strong> ve <strong>x<sub>2</sub></strong> tutamaçlarını sürükleyiniz.",
+      goal: "<strong>Amaç:</strong> İki doğrunun eğim işaretleri birleştiğinde g ∘ f fonksiyonunun yönünü inceleyiniz. a, c, x<sub>1</sub> ve x<sub>2</sub> sürgüleriyle yön üçgenindeki değişimi gözlemleyiniz.",
       desc: "f ve g doğrularının eğim işaretlerini değiştirerek aynı yönlü ve zıt yönlü bileşkelerin davranışını karşılaştırınız.",
       cam: { cx: 0.5, cy: 2.0, scale: 36 }
     },
@@ -66,7 +66,7 @@
       id: "parity",
       title: "4. Teklik, Çiftlik ve Bire Birlik",
       rule: "(g ∘ f)(−x₀) ile (g ∘ f)(x₀) karşılaştırması",
-      goal: "<strong>Amaç:</strong> Simetrik girişlerin ve yatay doğru testinin bileşkede ne gösterdiğini sınayınız. Grafikte <strong>x<sub>0</sub></strong> tutamacını sürükleyiniz ve <strong>Yatay doğru testi</strong> aracını açınız.",
+      goal: "<strong>Amaç:</strong> Simetrik girişlerin ve yatay doğru testinin bileşkede ne gösterdiğini sınayınız. f ve g seçimleriyle birlikte <strong>Yatay doğru testi</strong> aracını kullanınız.",
       desc: "Farklı f ve g fonksiyonları seçerek simetrik noktaların ve bire birlik özelliğinin bileşkede nasıl davrandığını sınayınız.",
       cam: { cx: 0, cy: 2.0, scale: 36 }
     },
@@ -74,7 +74,7 @@
       id: "context",
       title: "5. İndirim ve Kupon Sırası",
       rule: "Fark = (r / 100) · k TL",
-      goal: "<strong>Amaç:</strong> Yüzde indirim ile sabit kuponun uygulanma sırası değiştiğinde oluşan sabit fiyat farkını görünüz. Grafikte <strong>Etiket Fiyatı (x<sub>0</sub>)</strong> tutamacını sürükleyiniz.",
+      goal: "<strong>Amaç:</strong> Yüzde indirim ile sabit kuponun uygulanma sırası değiştiğinde oluşan sabit fiyat farkını görünüz. Sürgüleri hareket ettirerek iki doğru arasındaki farkı inceleyiniz.",
       desc: "Yüzde indirim ve sabit kuponun uygulanma sırasını değiştirerek ödeme tutarları arasındaki sabit farkı inceleyiniz.",
       cam: { cx: 950, cy: 650, scale: 0.25 }
     }
@@ -143,11 +143,6 @@
     // Mod 5: context
     ctxR: 20, ctxK: 200, ctxX0: 1000
   };
-
-  // Etkileşimli tutamaç kayıtları
-  let activeHandles = [];
-  let hoveredHandleId = null;
-  let dragHandle = null;
 
   // Animasyon
   let playRaf = null;
@@ -440,31 +435,6 @@
     return null;
   }
 
-  function drawDragHandle(px, py, color, axis, label, isHovered, surfaceCol) {
-    ctx.save();
-    ctx.font = "800 11.5px 'Segoe UI', system-ui, sans-serif";
-    const arrow = axis === "y" ? "↕ " : "↔ ";
-    const txt = arrow + label;
-    const tw = Math.max(38, ctx.measureText(txt).width + 14);
-    const bh = 22;
-    const rx = px - tw / 2, ry = py - bh / 2;
-    if (isHovered) {
-      ctx.strokeStyle = color;
-      ctx.globalAlpha = 0.32;
-      ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.roundRect(rx, ry, tw, bh, 11); ctx.stroke();
-      ctx.globalAlpha = 1;
-    }
-    ctx.fillStyle = isHovered ? color : surfaceCol;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.roundRect(rx, ry, tw, bh, 11); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = isHovered ? "#FFFFFF" : color;
-    ctx.textAlign = "center";
-    ctx.fillText(txt, px, py + 4);
-    ctx.restore();
-  }
-
   function drawSmartDotLabels(W, H, map, items, surfaceCol) {
     const screenPts = items
       .map(it => ({ ...it, px: map.w2x(it.wx), py: map.w2y(it.wy) }))
@@ -648,7 +618,6 @@
     const col = getColors();
     const map = makeMap(W, H);
     const modeObj = MODES.find(m => m.id === st.mode) || MODES[0];
-    activeHandles = [];
 
     const isCtx = st.mode === "context";
     drawAxes(W, H, map, col, isCtx ? "x (TL)" : "x", isCtx ? "y (TL)" : "y");
@@ -728,29 +697,6 @@
           ];
       drawSmartDotLabels(W, H, map, dots, col.surface);
 
-      const handlePx = Math.max(28, Math.min(W - 28, px));
-      const handlePy = Math.max(20, Math.min(H - 20, axY));
-      drawDragHandle(handlePx, handlePy, col.pt, "x", `x₀=${fmt(x0)}`, hoveredHandleId === "ordX0", col.surface);
-      activeHandles.push({
-        id: "ordX0", axis: "x", px: handlePx, py: handlePy, radius: 24,
-        onChange: wx => {
-          st.ordX0 = snapClamp(wx, -3, 3, 0.5);
-          syncSliderUI("ordX0", st.ordX0, fmt(st.ordX0));
-        }
-      });
-      if (st.showLhs) {
-        activeHandles.push({
-          id: "ordX0", axis: "x", px: map.w2x(x0), py: map.w2y(yFg), radius: 16,
-          onChange: wx => { st.ordX0 = snapClamp(wx, -3, 3, 0.5); syncSliderUI("ordX0", st.ordX0, fmt(st.ordX0)); }
-        });
-      }
-      if (st.showRhs) {
-        activeHandles.push({
-          id: "ordX0", axis: "x", px: map.w2x(x0), py: map.w2y(yGf), radius: 16,
-          onChange: wx => { st.ordX0 = snapClamp(wx, -3, 3, 0.5); syncSliderUI("ordX0", st.ordX0, fmt(st.ordX0)); }
-        });
-      }
-
       hud.innerHTML = eq
         ? `<span class="math-nowrap">x₀ = ${fmt(x0)}</span> için <span class="math-nowrap"><strong>(f ∘ g)(${fmt(x0)}) = (g ∘ f)(${fmt(x0)}) = ${fmt(yFg)}</strong></span> olur; ancak iki fonksiyon her x değerinde birbirine eşit değildir.`
         : `<span class="math-nowrap">x₀ = ${fmt(x0)}</span> için <span class="math-nowrap"><strong>(f ∘ g)(${fmt(x0)}) = ${fmt(yFg)}</strong></span> iken <span class="math-nowrap"><strong>(g ∘ f)(${fmt(x0)}) = ${fmt(yGf)}</strong></span> elde edilir (fark: <strong>${fmt(diff)}</strong>).`;
@@ -776,7 +722,7 @@
       legLhs.textContent = "(g ∘ f)(x)";
       legRhs.innerHTML = `<span class="math-nowrap">f(x) = ${mathSqrt(`<mi>x</mi><mo>−</mo><mn>${r}</mn>`)}</span>`;
       legRhsWrap.hidden = false;
-      legAux.textContent = `g sınırı (y = ${s})`;
+      legAux.textContent = `y = ${s} doğrusu`;
       legAuxWrap.hidden = false;
       legPt.textContent = `x₀ = ${fmt(x0)}`;
 
@@ -837,34 +783,11 @@
       ];
       if (inDom) {
         dots.push({ wx: x0, wy: gf(x0), color: col.pt, label: fmtPair("P", x0, gf(x0)), prefAng: -0.9 });
-        if (st.showDomBridge) dots.push({ wx: x0, wy: f(x0), color: col.rhs, label: `f(${fmt(x0)})=${fmt(f(x0))}`, prefAng: 0.55 });
+        if (st.showDomBridge) dots.push({ wx: x0, wy: f(x0), color: col.rhs, label: `f(${fmt(x0)}) = ${fmt(f(x0))}`, prefAng: 0.55 });
       } else if (x0 > xMax) {
-        dots.push({ wx: x0, wy: f(x0), color: col.err, label: `f(${fmt(x0)})=${fmt(f(x0))} > ${s}`, prefAng: -2.2 });
+        dots.push({ wx: x0, wy: f(x0), color: col.err, label: `f(${fmt(x0)}) = ${fmt(f(x0))} > ${s}`, prefAng: -2.2 });
       }
       drawSmartDotLabels(W, H, map, dots, col.surface);
-
-      // 3 sürüklenebilir tutamaç: x₀, x = r, y = s
-      const hR_py = Math.max(30, Math.min(H - 36, map.w2y(-1.2)));
-      drawDragHandle(xr, hR_py, col.pt, "x", `r=${fmt(r)}`, hoveredHandleId === "domR", col.surface);
-      activeHandles.push({
-        id: "domR", axis: "x", lineX: xr, px: xr, py: hR_py, radius: 22,
-        onChange: wx => { st.domR = snapClamp(wx, 0, 8, 1); syncSliderUI("domR", st.domR, fmt(st.domR)); }
-      });
-
-      const hS_px = Math.max(54, Math.min(W - 60, map.w2x(Math.max(1, r - 2.2))));
-      drawDragHandle(hS_px, ys, col.aux, "y", `s=${fmt(s)}`, hoveredHandleId === "domS", col.surface);
-      activeHandles.push({
-        id: "domS", axis: "y", lineY: ys, px: hS_px, py: ys, radius: 22,
-        onChange: (_wx, wy) => { st.domS = snapClamp(wy, 1, 5, 1); syncSliderUI("domS", st.domS, fmt(st.domS)); }
-      });
-
-      const hX_px = Math.max(34, Math.min(W - 34, px));
-      const hX_py = Math.max(22, Math.min(H - 22, axY));
-      drawDragHandle(hX_px, hX_py, inDom ? col.pt : col.err, "x", `x₀=${fmt(x0)}`, hoveredHandleId === "domX0", col.surface);
-      activeHandles.push({
-        id: "domX0", axis: "x", px: hX_px, py: hX_py, radius: 24,
-        onChange: wx => { st.domX0 = snapClamp(wx, 0, 28, 1); syncSliderUI("domX0", st.domX0, fmt(st.domX0)); }
-      });
 
       if (x0 < r) {
         hud.innerHTML = `<span class="math-nowrap">x₀ = ${fmt(x0)} &lt; ${fmt(r)}</span> olduğu için karekökün içi negatiftir; <strong>f(${fmt(x0)}) ve (g ∘ f)(${fmt(x0)}) tanımsızdır.</strong>`;
@@ -884,7 +807,7 @@
             <span class="flow-pill ok">f(${fmt(x0)}) = ${fmt(f(x0))} ≤ ${s}</span>
             <span class="flow-sep">→</span>
             <span class="flow-pill lhs">(g ∘ f)(${fmt(x0)}) = ${fmt(gf(x0))}</span>
-            <span class="flow-pill aux">Görüntü: [5, ${fmt(yMax)}]</span>
+            <span class="flow-pill aux">Görüntü Kümesi: [5, ${fmt(yMax)}]</span>
           </div>`;
       } else {
         hud.innerHTML = `<span class="math-nowrap">x₀ = ${fmt(x0)}</span> için <span class="math-nowrap">f(${fmt(x0)}) = ${fmt(f(x0))} &gt; ${s}</span> olduğundan bu görüntü <strong>g fonksiyonunun tanım kümesinde değildir.</strong>`;
@@ -967,37 +890,16 @@
         { wx: x2, wy: y2, color: col.rhs, label: fmtPair("P₂", x2, y2), prefAng: -0.6 }
       ], col.surface);
 
-      const h1x = Math.max(30, Math.min(W - 30, p1x));
-      const h2x = Math.max(30, Math.min(W - 30, p2x));
-      drawDragHandle(h1x, axY, col.pt, "x", `x₁=${fmt(x1)}`, hoveredHandleId === "monoX1", col.surface);
-      drawDragHandle(h2x, axY, col.rhs, "x", `x₂=${fmt(x2)}`, hoveredHandleId === "monoX2", col.surface);
-      activeHandles.push(
-        {
-          id: "monoX1", axis: "x", px: h1x, py: axY, radius: 22,
-          onChange: wx => {
-            st.monoX1 = snapClamp(wx, -3.5, st.monoX2 - 0.5, 0.5);
-            syncSliderUI("monoX1", st.monoX1, fmt(st.monoX1));
-          }
-        },
-        {
-          id: "monoX2", axis: "x", px: h2x, py: axY, radius: 22,
-          onChange: wx => {
-            st.monoX2 = snapClamp(wx, st.monoX1 + 0.5, 3.5, 0.5);
-            syncSliderUI("monoX2", st.monoX2, fmt(st.monoX2));
-          }
-        }
-      );
-
       const s1 = a > 0 ? "&lt;" : "&gt;";
       const s2 = slope > 0 ? "&lt;" : "&gt;";
       hud.innerHTML = `<span class="math-nowrap">${fmt(x1)} &lt; ${fmt(x2)}</span> ⇒ <span class="math-nowrap">f(${fmt(x1)}) = ${fmt(f(x1))} ${s1} f(${fmt(x2)}) = ${fmt(f(x2))}</span> ⇒ <span class="math-nowrap"><strong>(g ∘ f)(${fmt(x1)}) = ${fmt(y1)} ${s2} (g ∘ f)(${fmt(x2)}) = ${fmt(y2)}</strong></span>`;
       sum.innerHTML = `
         <div class="flow-strip">
-          <span class="flow-pill ${a > 0 ? "ok" : "err"}">f: ${a > 0 ? "Artan (+)" : "Azalan (−)"}</span>
+          <span class="flow-pill ${a > 0 ? "ok" : "err"}">f: ${a > 0 ? "Artan" : "Azalan"}</span>
           <span class="flow-sep">∘</span>
-          <span class="flow-pill ${c > 0 ? "ok" : "err"}">g: ${c > 0 ? "Artan (+)" : "Azalan (−)"}</span>
+          <span class="flow-pill ${c > 0 ? "ok" : "err"}">g: ${c > 0 ? "Artan" : "Azalan"}</span>
           <span class="flow-sep">⇒</span>
-          <span class="flow-pill ${slope > 0 ? "ok" : "err"}">g ∘ f: ${slope > 0 ? "Artan" : "Azalan"} (eğim ${fmt(slope)})</span>
+          <span class="flow-pill ${slope > 0 ? "ok" : "err"}">g ∘ f: ${slope > 0 ? "Artan" : "Azalan"} (a · c = ${fmt(slope)})</span>
         </div>`;
       return;
     }
@@ -1052,12 +954,6 @@
             ctx.restore();
           }
         });
-        const hPx = Math.max(58, Math.min(W - 60, map.w2x(-2.4)));
-        drawDragHandle(hPx, Math.max(20, Math.min(H - 20, pyT)), col.aux, "y", `y=${fmt(st.parYTest)}`, hoveredHandleId === "parYTest", col.surface);
-        activeHandles.push({
-          id: "parYTest", axis: "y", lineY: pyT, px: hPx, py: pyT, radius: 24,
-          onChange: (_wx, wy) => { st.parYTest = snapClamp(wy, -4.5, 6.5, 0.5); }
-        });
         hTestInfo = roots.length >= 2
           ? `<span class="flow-pill err">Yatay doğru: ${roots.length} kesişim → Bire bir değil</span>`
           : `<span class="flow-pill ok">Yatay doğru: ${roots.length} kesişim</span>`;
@@ -1070,17 +966,6 @@
         { wx: x0, wy: yPos, color: col.pt, label: fmtPair("P", x0, yPos), prefAng: -0.6 },
         { wx: -x0, wy: yNeg, color: col.rhs, label: fmtPair("P′", -x0, yNeg), prefAng: -2.5 }
       ], col.surface);
-
-      const hx = Math.max(34, Math.min(W - 34, px1));
-      drawDragHandle(hx, axY, col.pt, "x", `x₀=${fmt(x0)}`, hoveredHandleId === "parX0", col.surface);
-      activeHandles.push({
-        id: "parX0", axis: "x", px: hx, py: axY, radius: 22,
-        onChange: wx => {
-          const val = Math.abs(wx);
-          st.parX0 = snapClamp(val, 0.5, 3, 0.5);
-          syncSliderUI("parX0", st.parX0, fmt(st.parX0));
-        }
-      });
 
       const eqTxt = par === "Çift" ? " (y eksenine göre simetrik)" : par === "Tek" ? " (orijine göre simetrik)" : "";
       hud.innerHTML = `<span class="math-nowrap">(g ∘ f)(−${fmt(x0)}) = <strong>${fmt(yNeg)}</strong></span> ve <span class="math-nowrap">(g ∘ f)(${fmt(x0)}) = <strong>${fmt(yPos)}</strong></span>${eqTxt}`;
@@ -1108,7 +993,7 @@
       legRhs.textContent = "Önce kupon (f ∘ g)";
       legRhsWrap.hidden = false;
       legAuxWrap.hidden = true;
-      legPt.textContent = `Etiket: ${x0} TL`;
+      legPt.textContent = `Etiket Fiyatı: ${x0} TL`;
 
       if (st.showLhs) drawCurve(W, H, map, gf, zGf, null, col.lhs, 3, null, false, true);
       if (st.showRhs) drawCurve(W, H, map, fg, k, null, col.rhs, 3, null, false, true);
@@ -1138,13 +1023,6 @@
         ...(st.showLhs ? [{ wx: x0, wy: yGf, color: col.lhs, label: `${fmt(yGf)} TL`, prefAng: 1.9 }] : []),
         ...(st.showRhs ? [{ wx: x0, wy: yFg, color: col.rhs, label: `${fmt(yFg)} TL`, prefAng: -2.2 }] : [])
       ], col.surface);
-
-      const hx = Math.max(44, Math.min(W - 44, px));
-      drawDragHandle(hx, axY, col.pt, "x", `${x0} TL`, hoveredHandleId === "ctxX0", col.surface);
-      activeHandles.push({
-        id: "ctxX0", axis: "x", px: hx, py: axY, radius: 26,
-        onChange: wx => { st.ctxX0 = snapClamp(wx, 400, 2000, 50); syncSliderUI("ctxX0", st.ctxX0, `${st.ctxX0} TL`); }
-      });
 
       hud.innerHTML = `Etiket fiyatı <strong>${x0} TL</strong> için: Önce %${r} indirim → <strong>${fmt(yGf)} TL</strong> · Önce ${k} TL kupon → <strong>${fmt(yFg)} TL</strong>`;
       sum.innerHTML = `
@@ -1181,26 +1059,26 @@
 
     if (st.mode === "order") {
       specs.push(
-        { id: "ordA", lbl: "a (f eğimi)", tip: "f(x) = ax + b doğrusunun eğimini ve yönünü değiştirir.", min: 0, max: 3, step: 1, val: A_VALS.indexOf(st.ordA), txt: fmt(st.ordA), set: v => { st.ordA = A_VALS[v]; } },
-        { id: "ordB", lbl: "b (f sabiti)", tip: "f(x) doğrusunu düşey eksende kaydırır; g ∘ f için yatay kaymaya dönüşür.", min: -4, max: 4, step: 1, val: st.ordB, txt: fmt(st.ordB), set: v => { st.ordB = v; } },
-        { id: "ordP", lbl: "p (g kayması)", tip: "g(x) parabolünün tepe noktasını yatay eksende kaydırır.", min: -3, max: 3, step: 1, val: st.ordP, txt: fmt(st.ordP), set: v => { st.ordP = v; } },
-        { id: "ordD", lbl: "d (g sabiti)", tip: "g(x) parabolünü düşey eksende yukarı veya aşağı kaydırır.", min: -3, max: 3, step: 1, val: st.ordD, txt: fmt(st.ordD), set: v => { st.ordD = v; } },
-        { id: "ordX0", lbl: "x₀ (giriş)", tip: "Her iki bileşkede birlikte karşılaştırılan giriş değerini seçer.", min: -3, max: 3, step: 0.5, val: st.ordX0, txt: fmt(st.ordX0), set: v => { st.ordX0 = v; } }
+        { id: "ordA", lbl: "a", tip: "f(x) = ax + b doğrusunun eğimini ve yönünü değiştirir.", min: 0, max: 3, step: 1, val: A_VALS.indexOf(st.ordA), txt: fmt(st.ordA), set: v => { st.ordA = A_VALS[v]; } },
+        { id: "ordB", lbl: "b", tip: "f(x) doğrusunu düşey eksende kaydırır; g ∘ f için yatay kaymaya dönüşür.", min: -4, max: 4, step: 1, val: st.ordB, txt: fmt(st.ordB), set: v => { st.ordB = v; } },
+        { id: "ordP", lbl: "p", tip: "g(x) parabolünün tepe noktasını yatay eksende kaydırır.", min: -3, max: 3, step: 1, val: st.ordP, txt: fmt(st.ordP), set: v => { st.ordP = v; } },
+        { id: "ordD", lbl: "d", tip: "g(x) parabolünü düşey eksende yukarı veya aşağı kaydırır.", min: -3, max: 3, step: 1, val: st.ordD, txt: fmt(st.ordD), set: v => { st.ordD = v; } },
+        { id: "ordX0", lbl: "x₀", tip: "Her iki bileşkede birlikte karşılaştırılan giriş değerini seçer.", min: -3, max: 3, step: 0.5, val: st.ordX0, txt: fmt(st.ordX0), set: v => { st.ordX0 = v; } }
       );
     } else if (st.mode === "domain") {
       specs.push(
-        { id: "domR", lbl: "r (f sınırı)", tip: "f(x) karekök fonksiyonunun başladığı alt sınırı değiştirir.", min: 0, max: 8, step: 1, val: st.domR, txt: fmt(st.domR), set: v => { st.domR = v; } },
-        { id: "domS", lbl: "s (g sınırı)", tip: "g fonksiyonunun kabul ettiği en büyük f(x) görüntüsünü belirler.", min: 1, max: 5, step: 1, val: st.domS, txt: fmt(st.domS), set: v => { st.domS = v; } },
-        { id: "domX0", lbl: "x₀ (sınama)", tip: "Tanım kümesi içinde veya dışında kalan değerleri anlık olarak sınar.", min: 0, max: 28, step: 1, val: st.domX0, txt: fmt(st.domX0), set: v => { st.domX0 = v; } }
+        { id: "domR", lbl: "r", tip: "f(x) karekök fonksiyonunun başladığı alt sınırı değiştirir.", min: 0, max: 8, step: 1, val: st.domR, txt: fmt(st.domR), set: v => { st.domR = v; } },
+        { id: "domS", lbl: "s", tip: "g fonksiyonunun kabul ettiği en büyük f(x) görüntüsünü belirler.", min: 1, max: 5, step: 1, val: st.domS, txt: fmt(st.domS), set: v => { st.domS = v; } },
+        { id: "domX0", lbl: "x₀", tip: "Tanım kümesi içinde veya dışında kalan değerleri anlık olarak sınar.", min: 0, max: 28, step: 1, val: st.domX0, txt: fmt(st.domX0), set: v => { st.domX0 = v; } }
       );
     } else if (st.mode === "mono") {
       specs.push(
-        { id: "monoA", lbl: "a (f eğimi)", tip: "f fonksiyonunun artan (a > 0) veya azalan (a < 0) olduğunu belirler.", min: 0, max: 5, step: 1, val: MONO_VALS.indexOf(st.monoA), txt: fmt(st.monoA), set: v => { st.monoA = MONO_VALS[v]; } },
-        { id: "monoB", lbl: "b (f sabiti)", tip: "f doğrusunu düşeyde kaydırır; yön işaretini değiştirmez.", min: -3, max: 3, step: 1, val: st.monoB, txt: fmt(st.monoB), set: v => { st.monoB = v; } },
-        { id: "monoC", lbl: "c (g eğimi)", tip: "g fonksiyonunun artan (c > 0) veya azalan (c < 0) olduğunu belirler.", min: 0, max: 5, step: 1, val: MONO_VALS.indexOf(st.monoC), txt: fmt(st.monoC), set: v => { st.monoC = MONO_VALS[v]; } },
-        { id: "monoD", lbl: "d (g sabiti)", tip: "g doğrusunu düşeyde kaydırır; yön işaretini değiştirmez.", min: -3, max: 3, step: 1, val: st.monoD, txt: fmt(st.monoD), set: v => { st.monoD = v; } },
-        { id: "monoX1", lbl: "x₁ (ilk nokta)", tip: "x₂ değerinden küçük olan ilk karşılaştırma noktasını seçer.", min: -3.5, max: 2.5, step: 0.5, val: st.monoX1, txt: fmt(st.monoX1), set: v => { st.monoX1 = Math.min(v, st.monoX2 - 0.5); } },
-        { id: "monoX2", lbl: "x₂ (ikinci nokta)", tip: "x₁ değerinden büyük olan ikinci karşılaştırma noktasını seçer.", min: -2.5, max: 3.5, step: 0.5, val: st.monoX2, txt: fmt(st.monoX2), set: v => { st.monoX2 = Math.max(v, st.monoX1 + 0.5); } }
+        { id: "monoA", lbl: "a", tip: "f fonksiyonunun artan (a > 0) veya azalan (a < 0) olduğunu belirler.", min: 0, max: 5, step: 1, val: MONO_VALS.indexOf(st.monoA), txt: fmt(st.monoA), set: v => { st.monoA = MONO_VALS[v]; } },
+        { id: "monoB", lbl: "b", tip: "f doğrusunu düşeyde kaydırır; yön işaretini değiştirmez.", min: -3, max: 3, step: 1, val: st.monoB, txt: fmt(st.monoB), set: v => { st.monoB = v; } },
+        { id: "monoC", lbl: "c", tip: "g fonksiyonunun artan (c > 0) veya azalan (c < 0) olduğunu belirler.", min: 0, max: 5, step: 1, val: MONO_VALS.indexOf(st.monoC), txt: fmt(st.monoC), set: v => { st.monoC = MONO_VALS[v]; } },
+        { id: "monoD", lbl: "d", tip: "g doğrusunu düşeyde kaydırır; yön işaretini değiştirmez.", min: -3, max: 3, step: 1, val: st.monoD, txt: fmt(st.monoD), set: v => { st.monoD = v; } },
+        { id: "monoX1", lbl: "x₁", tip: "x₂ değerinden küçük olan ilk karşılaştırma noktasını seçer.", min: -3.5, max: 2.5, step: 0.5, val: st.monoX1, txt: fmt(st.monoX1), set: v => { st.monoX1 = Math.min(v, st.monoX2 - 0.5); } },
+        { id: "monoX2", lbl: "x₂", tip: "x₁ değerinden büyük olan ikinci karşılaştırma noktasını seçer.", min: -2.5, max: 3.5, step: 0.5, val: st.monoX2, txt: fmt(st.monoX2), set: v => { st.monoX2 = Math.max(v, st.monoX1 + 0.5); } }
       );
     } else if (st.mode === "parity") {
       h += `
@@ -1218,13 +1096,18 @@
         </div>
       `;
       specs.push(
-        { id: "parX0", lbl: "x₀ (simetri)", tip: "Simetrik −x₀ ve +x₀ girişlerindeki bileşke değerlerini karşılaştırır.", min: 0.5, max: 3, step: 0.5, val: st.parX0, txt: fmt(st.parX0), set: v => { st.parX0 = v; } }
+        { id: "parX0", lbl: "x₀", tip: "Simetrik −x₀ ve +x₀ girişlerindeki bileşke değerlerini karşılaştırır.", min: 0.5, max: 3, step: 0.5, val: st.parX0, txt: fmt(st.parX0), set: v => { st.parX0 = v; } }
       );
+      if (st.showHTest) {
+        specs.push(
+          { id: "parYTest", lbl: "y", tip: "Yatay y doğrusunun grafiği kaç noktada kestiğini sınar.", min: -4.5, max: 6.5, step: 0.5, val: st.parYTest, txt: fmt(st.parYTest), set: v => { st.parYTest = v; } }
+        );
+      }
     } else if (st.mode === "context") {
       specs.push(
-        { id: "ctxR", lbl: "İndirim (%)", tip: "Yüzde indirim oranını değiştirir; sıra farkını da etkiler.", min: 10, max: 50, step: 5, val: st.ctxR, txt: `%${st.ctxR}`, set: v => { st.ctxR = v; } },
-        { id: "ctxK", lbl: "Kupon (TL)", tip: "Sabit indirim kuponu tutarını değiştirir.", min: 50, max: 400, step: 50, val: st.ctxK, txt: `${st.ctxK} TL`, set: v => { st.ctxK = v; } },
-        { id: "ctxX0", lbl: "Etiket (TL)", tip: "Ürünün başlangıç fiyatını seçerek iki ödeme tutarını karşılaştırır.", min: 400, max: 2000, step: 50, val: st.ctxX0, txt: `${st.ctxX0} TL`, set: v => { st.ctxX0 = v; } }
+        { id: "ctxR", lbl: "İndirim Oranı", tip: "Yüzde indirim oranını değiştirir; sıra farkını da etkiler.", min: 10, max: 50, step: 5, val: st.ctxR, txt: `%${st.ctxR}`, set: v => { st.ctxR = v; } },
+        { id: "ctxK", lbl: "Kupon Tutarı", tip: "Sabit indirim kuponu tutarını değiştirir.", min: 50, max: 400, step: 50, val: st.ctxK, txt: `${st.ctxK} TL`, set: v => { st.ctxK = v; } },
+        { id: "ctxX0", lbl: "Etiket Fiyatı", tip: "Ürünün başlangıç fiyatını seçerek iki ödeme tutarını karşılaştırır.", min: 400, max: 2000, step: 50, val: st.ctxX0, txt: `${st.ctxX0} TL`, set: v => { st.ctxX0 = v; } }
       );
     }
 
@@ -1312,7 +1195,7 @@
     if (cL) cL.onchange = e => { st.showLhs = e.target.checked; draw(); };
     if (cR) cR.onchange = e => { st.showRhs = e.target.checked; draw(); };
     if (cA) cA.onchange = e => { st.showAux = e.target.checked; draw(); };
-    if (cH) cH.onchange = e => { st.showHTest = e.target.checked; draw(); };
+    if (cH) cH.onchange = e => { st.showHTest = e.target.checked; renderControls(); draw(); };
   }
 
   // ── Sağ Panel: Akordeon Mod Seçici ─────────────────────────────
@@ -1435,7 +1318,7 @@
       st.showDomBridge = !st.showDomBridge;
     } else if (st.mode === "parity") {
       st.showHTest = !st.showHTest;
-      const cH = document.getElementById("chkHTest"); if (cH) cH.checked = st.showHTest;
+      renderControls();
     } else if (st.mode === "context") {
       st.showCtxGap = !st.showCtxGap;
     }
@@ -1457,17 +1340,7 @@
     draw();
   };
 
-  // ── Doğrudan Grafik Etkileşimi: Tutamaç Sürükleme, Tıklama, Pan ─
-  function hitTestHandle(px, py) {
-    for (let i = activeHandles.length - 1; i >= 0; i--) {
-      const h = activeHandles[i];
-      if (Math.hypot(px - h.px, py - h.py) <= (h.radius || 20)) return h;
-      if (Number.isFinite(h.lineX) && Math.abs(px - h.lineX) <= 10) return h;
-      if (Number.isFinite(h.lineY) && Math.abs(py - h.lineY) <= 10) return h;
-    }
-    return null;
-  }
-
+  // ── Grafik Etkileşimi: Tıklama, Kaydırma ve Klavye ─────────────
   function snapPrimaryX(wx) {
     if (st.mode === "order") {
       st.ordX0 = snapClamp(wx, -3, 3, 0.5); syncSliderUI("ordX0", st.ordX0, fmt(st.ordX0));
@@ -1483,67 +1356,25 @@
     }
   }
 
-  let dragging = false, lastPx = 0, lastPy = 0, downX = 0, downY = 0, movedDist = 0;
+  let dragging = false, lastPx = 0, lastPy = 0, downX = 0, downY = 0;
 
   canvas.addEventListener("pointerdown", e => {
-    const rect = canvas.getBoundingClientRect();
-    const px = e.clientX - rect.left, py = e.clientY - rect.top;
-    downX = e.clientX; downY = e.clientY; movedDist = 0;
-
-    const hit = hitTestHandle(px, py);
-    if (hit) {
-      stopPlay();
-      dragHandle = hit;
-      hoveredHandleId = hit.id;
-      canvas.classList.toggle("hover-ew", hit.axis === "x");
-      canvas.classList.toggle("hover-ns", hit.axis === "y");
-      try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
-      e.preventDefault();
-      return;
-    }
-
     if (e.pointerType === "touch" && !st.touchUnlocked) return;
+    downX = e.clientX; downY = e.clientY;
     dragging = true; lastPx = e.clientX; lastPy = e.clientY;
     try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
   });
 
   canvas.addEventListener("pointermove", e => {
-    const rect = canvas.getBoundingClientRect();
-    const px = e.clientX - rect.left, py = e.clientY - rect.top;
-
-    if (dragHandle) {
-      const map = makeMap(rect.width, rect.height);
-      dragHandle.onChange(map.x2w(px), map.y2w(py));
-      draw();
-      return;
-    }
-
-    if (dragging) {
-      const dx = e.clientX - lastPx, dy = e.clientY - lastPy;
-      movedDist += Math.hypot(dx, dy);
-      lastPx = e.clientX; lastPy = e.clientY;
-      st.cx -= dx / (st.scale * st.scaleX);
-      st.cy += dy / st.scale;
-      draw();
-      return;
-    }
-
-    const hit = hitTestHandle(px, py);
-    const nextHover = hit ? hit.id : null;
-    canvas.classList.toggle("hover-ew", !!hit && hit.axis === "x");
-    canvas.classList.toggle("hover-ns", !!hit && hit.axis === "y");
-    if (nextHover !== hoveredHandleId) {
-      hoveredHandleId = nextHover;
-      draw();
-    }
+    if (!dragging) return;
+    const dx = e.clientX - lastPx, dy = e.clientY - lastPy;
+    lastPx = e.clientX; lastPy = e.clientY;
+    st.cx -= dx / (st.scale * st.scaleX);
+    st.cy += dy / st.scale;
+    draw();
   });
 
   const endPan = e => {
-    if (dragHandle) {
-      dragHandle = null;
-      draw();
-      return;
-    }
     if (dragging && e && Math.hypot(e.clientX - downX, e.clientY - downY) < 5) {
       const rect = canvas.getBoundingClientRect();
       const map = makeMap(rect.width, rect.height);
@@ -1555,15 +1386,8 @@
     dragging = false;
   };
   canvas.addEventListener("pointerup", endPan);
-  canvas.addEventListener("pointercancel", () => { dragHandle = null; dragging = false; });
-  canvas.addEventListener("lostpointercapture", () => { dragHandle = null; dragging = false; });
-  canvas.addEventListener("pointerleave", () => {
-    if (!dragHandle && hoveredHandleId !== null) {
-      hoveredHandleId = null;
-      canvas.classList.remove("hover-ew", "hover-ns");
-      draw();
-    }
-  });
+  canvas.addEventListener("pointercancel", () => { dragging = false; });
+  canvas.addEventListener("lostpointercapture", () => { dragging = false; });
 
   canvas.addEventListener("keydown", e => {
     const step = 36 / st.scale;
