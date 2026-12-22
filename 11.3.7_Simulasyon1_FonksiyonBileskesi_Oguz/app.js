@@ -10,6 +10,13 @@
     return String(Object.is(r, -0) ? 0 : r).replace(".", ",").replace("-", "−");
   };
 
+  const fmtSigned = n => {
+    if (!Number.isFinite(n)) return "—";
+    const r = Math.round(n * 100) / 100;
+    if (r > 0) return `+${fmt(r)}`;
+    return fmt(r);
+  };
+
   const fmtPair = (name, x, y) => {
     const sx = fmt(x), sy = fmt(y);
     const sep = (sx.includes(",") || sy.includes(",")) ? "; " : ", ";
@@ -23,26 +30,35 @@
 
   const coefStr = a => (a === 1 ? "" : a === -1 ? "−" : `${fmt(a)}`);
 
+  const snapClamp = (val, min, max, step) => {
+    const snapped = Math.round(val / step) * step;
+    const clamped = Math.max(min, Math.min(max, snapped));
+    return Math.round(clamped * 1000) / 1000;
+  };
+
   // ── 5 Keşif Modu ───────────────────────────────────────────────
   const MODES = [
     {
       id: "order",
       title: "1. Bileşke Sırası ve Değişme Özelliği",
       rule: "(f ∘ g)(x) = f(g(x)) ve (g ∘ f)(x) = g(f(x))",
-      desc: "Aynı f ve g fonksiyonlarında işlem sırası değiştiğinde eğrilerin ve sayısal çıktıların nasıl değiştiğini gözlemleyiniz.",
+      goal: "<strong>Amaç:</strong> Önce f ya da önce g uygulanmasının sonucu neden değiştirdiğini görünüz. Grafikte <strong>x<sub>0</sub></strong> tutamacını sürükleyiniz veya boş bir noktaya tıklayınız.",
+      desc: "Seçilen f ve g fonksiyonlarında işlem sırası değiştiğinde eğrilerin ve sayısal çıktıların nasıl değiştiğini gözlemleyiniz.",
       cam: { cx: 0.5, cy: 1.5, scale: 36 }
     },
     {
       id: "domain",
       title: "2. Tanım Kümesi Köprüsü",
       rule: "x ∈ [r, r + s²] ⇒ f(x) ≤ s",
-      desc: "İç fonksiyonun çıktısı dış fonksiyonun tanım kümesine girdiğinde bileşke eğrisinin hangi kapalı aralıkta oluştuğunu inceleyiniz.",
+      goal: "<strong>Amaç:</strong> g ∘ f fonksiyonunun hangi aralıkta tanımlı olduğunu keşfediniz. Grafikte <strong>x<sub>0</sub></strong> noktasını, <strong>x = r</strong> sınırını veya <strong>y = s</strong> doğrusunu sürükleyiniz.",
+      desc: "f fonksiyonunun görüntüsü g fonksiyonunun tanım kümesinde yer aldığında bileşke eğrisinin hangi kapalı aralıkta oluştuğunu inceleyiniz.",
       cam: { cx: 11.5, cy: 8.5, scale: 20 }
     },
     {
       id: "mono",
-      title: "3. Artanlık ve Azalanlık Kuralı",
+      title: "3. Artanlık ve Azalanlık İlişkisi",
       rule: "g ∘ f eğimi = a · c",
+      goal: "<strong>Amaç:</strong> İki doğrunun eğim işaretleri birleştiğinde g ∘ f fonksiyonunun yönünü inceleyiniz. Grafikte <strong>x<sub>1</sub></strong> ve <strong>x<sub>2</sub></strong> tutamaçlarını sürükleyiniz.",
       desc: "f ve g doğrularının eğim işaretlerini değiştirerek aynı yönlü ve zıt yönlü bileşkelerin davranışını karşılaştırınız.",
       cam: { cx: 0.5, cy: 2.0, scale: 36 }
     },
@@ -50,13 +66,15 @@
       id: "parity",
       title: "4. Teklik, Çiftlik ve Bire Birlik",
       rule: "(g ∘ f)(−x₀) ile (g ∘ f)(x₀) karşılaştırması",
-      desc: "Farklı f ve g fonksiyonları seçerek simetrik noktaların ve bire birlik özelliğinin bileşkede nasıl korunduğunu sınayınız.",
+      goal: "<strong>Amaç:</strong> Simetrik girişlerin ve yatay doğru testinin bileşkede ne gösterdiğini sınayınız. Grafikte <strong>x<sub>0</sub></strong> tutamacını sürükleyiniz ve <strong>Yatay doğru testi</strong> aracını açınız.",
+      desc: "Farklı f ve g fonksiyonları seçerek simetrik noktaların ve bire birlik özelliğinin bileşkede nasıl davrandığını sınayınız.",
       cam: { cx: 0, cy: 2.0, scale: 36 }
     },
     {
       id: "context",
       title: "5. İndirim ve Kupon Sırası",
       rule: "Fark = (r / 100) · k TL",
+      goal: "<strong>Amaç:</strong> Yüzde indirim ile sabit kuponun uygulanma sırası değiştiğinde oluşan sabit fiyat farkını görünüz. Grafikte <strong>Etiket Fiyatı (x<sub>0</sub>)</strong> tutamacını sürükleyiniz.",
       desc: "Yüzde indirim ve sabit kuponun uygulanma sırasını değiştirerek ödeme tutarları arasındaki sabit farkı inceleyiniz.",
       cam: { cx: 950, cy: 650, scale: 0.25 }
     }
@@ -105,6 +123,10 @@
     showLhs: true,
     showRhs: true,
     showAux: false,
+    showDomBridge: true,
+    showHTest: false,
+    showCtxGap: true,
+    playing: false,
     // Kamera
     cx: 0.5,
     cy: 1.5,
@@ -115,12 +137,23 @@
     // Mod 2: domain
     domR: 5, domS: 4, domX0: 9,
     // Mod 3: mono
-    monoA: -2, monoB: 2, monoC: -1, monoD: 3, monoX2: 2,
+    monoA: -2, monoB: 2, monoC: -1, monoD: 3, monoX1: -1, monoX2: 2,
     // Mod 4: parity
-    parF: "sq", parG: "lin", parX0: 1.5,
+    parF: "sq", parG: "lin", parX0: 1.5, parYTest: 2,
     // Mod 5: context
     ctxR: 20, ctxK: 200, ctxX0: 1000
   };
+
+  // Etkileşimli tutamaç kayıtları
+  let activeHandles = [];
+  let hoveredHandleId = null;
+  let dragHandle = null;
+
+  // Animasyon
+  let playRaf = null;
+  let playTimer = null;
+  let playDir = 1;
+  let lastFrameTs = 0;
 
   // ── Ses ────────────────────────────────────────────────────────
   let ac = null;
@@ -145,7 +178,10 @@
   const okSfx = () => { beep(523, 0.09, "triangle"); setTimeout(() => beep(659, 0.13, "triangle"), 75); };
   const clkSfx = () => beep(420, 0.04, "sine");
 
-  // ── Canvas Motoru (4 Eksen Oku + Chevron Eğri Okları + Çakışma Önleyici Etiket) ─
+  const prefersReducedMotion = () =>
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // ── Canvas Motoru ──────────────────────────────────────────────
   const canvas = document.getElementById("graphCanvas");
   const ctx = canvas.getContext("2d");
   const canvasWrap = document.getElementById("canvasWrap");
@@ -272,6 +308,19 @@
     ctx.restore();
   }
 
+  function drawSmallHead(x, y, ang, color, sz) {
+    const s = sz || 6.5;
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x - s * Math.cos(ang - 0.45), y - s * Math.sin(ang - 0.45));
+    ctx.lineTo(x - s * Math.cos(ang + 0.45), y - s * Math.sin(ang + 0.45));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
   function clipSegToBox(x0, y0, x1, y1, minX, minY, maxX, maxY) {
     const dx = x1 - x0, dy = y1 - y0;
     let t0 = 0, t1 = 1;
@@ -346,6 +395,76 @@
     }
   }
 
+  function drawCurveTag(W, H, map, wx, wy, label, color, surfaceCol, placed) {
+    const px = map.w2x(wx), py = map.w2y(wy);
+    ctx.save();
+    ctx.font = "800 11.5px 'Segoe UI', system-ui, sans-serif";
+    const tw = ctx.measureText(label).width + 10, bh = 19;
+    const bx = Math.max(8, Math.min(W - tw - 8, px - tw / 2));
+    let by = Math.max(8, Math.min(H - bh - 8, py - bh / 2));
+    if (placed) {
+      for (const dy of [0, -24, 24, -44, 44]) {
+        const ty = Math.max(8, Math.min(H - bh - 8, py - bh / 2 + dy));
+        const hit = placed.some(b => !(bx + tw + 4 < b.x || bx > b.x + b.w + 4 || ty + bh + 4 < b.y || ty > b.y + b.h + 4));
+        if (!hit) { by = ty; break; }
+      }
+      placed.push({ x: bx, y: by, w: tw, h: bh });
+    }
+    ctx.fillStyle = surfaceCol;
+    ctx.globalAlpha = 0.94;
+    ctx.beginPath(); ctx.roundRect(bx, by, tw, bh, 5); ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.textAlign = "center";
+    ctx.fillText(label, bx + tw / 2, by + 13.5);
+    ctx.restore();
+  }
+
+  function findVisibleAnchor(W, H, map, fn, preferredXs, minX, maxX) {
+    const xL = Number.isFinite(minX) ? Math.max(minX, map.x2w(24)) : map.x2w(24);
+    const xR = Number.isFinite(maxX) ? Math.min(maxX, map.x2w(W - 50)) : map.x2w(W - 50);
+    const yLo = map.y2w(H - 28), yHi = map.y2w(28);
+    for (const x of preferredXs) {
+      if (x < xL || x > xR) continue;
+      const y = fn(x);
+      if (Number.isFinite(y) && y >= yLo && y <= yHi) return [x, y];
+    }
+    if (xR > xL) {
+      for (let i = 1; i <= 18; i++) {
+        const x = xL + (i / 19) * (xR - xL);
+        const y = fn(x);
+        if (Number.isFinite(y) && y >= yLo && y <= yHi) return [x, y];
+      }
+    }
+    return null;
+  }
+
+  function drawDragHandle(px, py, color, axis, label, isHovered, surfaceCol) {
+    ctx.save();
+    ctx.font = "800 11.5px 'Segoe UI', system-ui, sans-serif";
+    const arrow = axis === "y" ? "↕ " : "↔ ";
+    const txt = arrow + label;
+    const tw = Math.max(38, ctx.measureText(txt).width + 14);
+    const bh = 22;
+    const rx = px - tw / 2, ry = py - bh / 2;
+    if (isHovered) {
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = 0.32;
+      ctx.lineWidth = 6;
+      ctx.beginPath(); ctx.roundRect(rx, ry, tw, bh, 11); ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+    ctx.fillStyle = isHovered ? color : surfaceCol;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(rx, ry, tw, bh, 11); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = isHovered ? "#FFFFFF" : color;
+    ctx.textAlign = "center";
+    ctx.fillText(txt, px, py + 4);
+    ctx.restore();
+  }
+
   function drawSmartDotLabels(W, H, map, items, surfaceCol) {
     const screenPts = items
       .map(it => ({ ...it, px: map.w2x(it.wx), py: map.w2y(it.wy) }))
@@ -356,7 +475,7 @@
       ctx.fillStyle = p.color;
       ctx.strokeStyle = surfaceCol;
       ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(p.px, p.py, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(p.px, p.py, p.radius || 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.restore();
     });
 
@@ -371,9 +490,7 @@
       if (!p.label) return;
       const tw = ctx.measureText(p.label).width + 10;
       const prefAng = Number.isFinite(p.prefAng) ? p.prefAng : -Math.PI / 4;
-      let chosen = null;
-      let bestScore = Infinity;
-      let foundZero = false;
+      let chosen = null, bestScore = Infinity, foundZero = false;
       for (const r of radii) {
         for (const off of angOffsets) {
           const ang = prefAng + off;
@@ -411,12 +528,111 @@
     ctx.restore();
   }
 
+  function drawDiffBracket(xPx, y1Px, y2Px, color, label, surfaceCol) {
+    if (Math.abs(y2Px - y1Px) < 10) return;
+    const bx = xPx + 14;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(xPx + 4, y1Px); ctx.lineTo(bx, y1Px);
+    ctx.moveTo(xPx + 4, y2Px); ctx.lineTo(bx, y2Px);
+    ctx.moveTo(bx, y1Px); ctx.lineTo(bx, y2Px);
+    ctx.stroke();
+    const topY = Math.min(y1Px, y2Px), botY = Math.max(y1Px, y2Px);
+    if (botY - topY > 22) {
+      drawSmallHead(bx, topY, -Math.PI / 2, color, 5.5);
+      drawSmallHead(bx, botY, Math.PI / 2, color, 5.5);
+    }
+    const midY = (topY + botY) / 2;
+    ctx.font = "800 11.5px 'Segoe UI', system-ui, sans-serif";
+    const tw = ctx.measureText(label).width + 10, bh = 19;
+    const tx = bx + 6, ty = midY - bh / 2;
+    ctx.fillStyle = surfaceCol;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.roundRect(tx, ty, tw, bh, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.textAlign = "left";
+    ctx.fillText(label, tx + 5, ty + 13.5);
+    ctx.restore();
+  }
+
+  function findHorizontalRoots(fn, yTarget, xMin, xMax) {
+    const g = x => fn(x) - yTarget;
+    const N = 280;
+    const roots = [];
+    let px = xMin, py = g(px);
+    for (let i = 1; i <= N; i++) {
+      const cx = xMin + (i / N) * (xMax - xMin);
+      const cy = g(cx);
+      if (Number.isFinite(py) && Number.isFinite(cy)) {
+        if (Math.abs(cy) < 1e-4) {
+          roots.push(cx);
+        } else if ((py < 0 && cy > 0) || (py > 0 && cy < 0)) {
+          let lo = px, hi = cx, flo = py;
+          for (let k = 0; k < 22; k++) {
+            const mid = (lo + hi) / 2;
+            const fm = g(mid);
+            if (!Number.isFinite(fm)) break;
+            if ((flo <= 0 && fm <= 0) || (flo >= 0 && fm >= 0)) { lo = mid; flo = fm; }
+            else { hi = mid; }
+          }
+          roots.push((lo + hi) / 2);
+        }
+      }
+      px = cx; py = cy;
+    }
+    // Deduplicate nearby roots
+    const uniq = [];
+    roots.sort((a, b) => a - b);
+    for (const r of roots) {
+      if (!uniq.length || Math.abs(r - uniq[uniq.length - 1]) > 0.03) uniq.push(r);
+    }
+    return uniq;
+  }
+
+  function syncSliderUI(id, val, textVal) {
+    const sl = document.getElementById(`sl_${id}`);
+    const vp = document.getElementById(`vp_${id}`);
+    if (sl) sl.value = String(val);
+    if (vp) vp.textContent = textVal;
+  }
+
   function resetCamera(modeId) {
     const m = MODES.find(x => x.id === modeId) || MODES[0];
     st.cx = m.cam.cx;
     st.cy = m.cam.cy;
     st.scale = m.cam.scale;
-    st.scaleX = modeId === "domain" ? 1.0 : modeId === "context" ? 1.0 : 1.0;
+    st.scaleX = 1.0;
+  }
+
+  function updateToolbar() {
+    const btnPlay = document.getElementById("btnPlay");
+    if (btnPlay) {
+      btnPlay.classList.toggle("active", st.playing);
+      btnPlay.setAttribute("aria-pressed", String(st.playing));
+      btnPlay.textContent = st.playing ? "⏸ Durdur" : "▶ Oynat";
+    }
+    const btnTool = document.getElementById("btnModeTool");
+    if (!btnTool) return;
+    if (st.mode === "order" || st.mode === "mono") {
+      btnTool.textContent = "f ve g eğrileri";
+      btnTool.classList.toggle("active", st.showAux);
+      btnTool.setAttribute("aria-pressed", String(st.showAux));
+    } else if (st.mode === "domain") {
+      btnTool.textContent = "Adım köprüsü";
+      btnTool.classList.toggle("active", st.showDomBridge);
+      btnTool.setAttribute("aria-pressed", String(st.showDomBridge));
+    } else if (st.mode === "parity") {
+      btnTool.textContent = "Yatay doğru testi";
+      btnTool.classList.toggle("active", st.showHTest);
+      btnTool.setAttribute("aria-pressed", String(st.showHTest));
+    } else if (st.mode === "context") {
+      btnTool.textContent = "Fark çizgisi";
+      btnTool.classList.toggle("active", st.showCtxGap);
+      btnTool.setAttribute("aria-pressed", String(st.showCtxGap));
+    }
   }
 
   // ── Grafik & HUD Çizimi ────────────────────────────────────────
@@ -431,10 +647,13 @@
 
     const col = getColors();
     const map = makeMap(W, H);
+    const modeObj = MODES.find(m => m.id === st.mode) || MODES[0];
+    activeHandles = [];
 
     const isCtx = st.mode === "context";
     drawAxes(W, H, map, col, isCtx ? "x (TL)" : "x", isCtx ? "y (TL)" : "y");
 
+    document.getElementById("stageGoal").innerHTML = modeObj.goal;
     const lhsRule = document.getElementById("stageLhsRule");
     const rhsRule = document.getElementById("stageRhsRule");
     const note = document.getElementById("stagePropNote");
@@ -446,6 +665,9 @@
     const legAux = document.getElementById("legAux");
     const legAuxWrap = document.getElementById("legAuxWrap");
     const legPt = document.getElementById("legPt");
+    updateToolbar();
+
+    const axY = Math.max(26, Math.min(H - 26, map.w2y(0)));
 
     if (st.mode === "order") {
       const a = st.ordA, b = st.ordB, p = st.ordP, d = st.ordD, x0 = st.ordX0;
@@ -454,9 +676,9 @@
       const fg = x => f(g(x));
       const gf = x => g(f(x));
 
-      lhsRule.innerHTML = `(f ∘ g)(x) = ${coefStr(a)}((x${signedConst(p)})<sup>2</sup>${signedConst(d)})${signedConst(b)}`;
-      rhsRule.innerHTML = `(g ∘ f)(x) = (${coefStr(a)}x${signedConst(b + p)})<sup>2</sup>${signedConst(d)}`;
-      note.innerHTML = `f(x) = ${coefStr(a)}x${signedConst(b)} ve g(x) = (x${signedConst(p)})<sup>2</sup>${signedConst(d)}`;
+      lhsRule.innerHTML = `<span class="math-nowrap">(f ∘ g)(x) = ${coefStr(a)}((x${signedConst(p)})<sup>2</sup>${signedConst(d)})${signedConst(b)}</span>`;
+      rhsRule.innerHTML = `<span class="math-nowrap">(g ∘ f)(x) = (${coefStr(a)}x${signedConst(b + p)})<sup>2</sup>${signedConst(d)}</span>`;
+      note.innerHTML = `<span class="math-nowrap">f(x) = ${coefStr(a)}x${signedConst(b)}</span> ve <span class="math-nowrap">g(x) = (x${signedConst(p)})<sup>2</sup>${signedConst(d)}</span>`;
       legLhs.textContent = "(f ∘ g)(x)";
       legRhs.textContent = "(g ∘ f)(x)";
       legRhsWrap.hidden = false;
@@ -465,18 +687,39 @@
       legPt.textContent = `x₀ = ${fmt(x0)}`;
 
       if (st.showAux) {
-        drawCurve(W, H, map, f, null, null, col.aux, 1.8, [5, 4], true, true, 0.7);
-        drawCurve(W, H, map, g, null, null, col.aux, 1.8, [2, 3], true, true, 0.7);
+        drawCurve(W, H, map, f, null, null, col.aux, 1.8, [5, 4], true, true, 0.72);
+        drawCurve(W, H, map, g, null, null, col.aux, 1.8, [2, 3], true, true, 0.72);
       }
       if (st.showLhs) drawCurve(W, H, map, fg, null, null, col.lhs, 3, null, true, true);
       if (st.showRhs) drawCurve(W, H, map, gf, null, null, col.rhs, 3, null, true, true);
 
+      const placedTags = [];
+      if (st.showAux) {
+        const af = findVisibleAnchor(W, H, map, f, [-2.5, 2.5, 0], null, null);
+        const ag = findVisibleAnchor(W, H, map, g, [-3.0, 1.5, -2], null, null);
+        if (af) drawCurveTag(W, H, map, af[0], af[1], "f", col.aux, col.surface, placedTags);
+        if (ag) drawCurveTag(W, H, map, ag[0], ag[1], "g", col.aux, col.surface, placedTags);
+      }
+      if (st.showLhs) {
+        const afg = findVisibleAnchor(W, H, map, fg, [-2.8, 1.2, -1.8, 2.2], null, null);
+        if (afg) drawCurveTag(W, H, map, afg[0], afg[1], "f ∘ g", col.lhs, col.surface, placedTags);
+      }
+      if (st.showRhs) {
+        const agf = findVisibleAnchor(W, H, map, gf, [2.6, 3.2, -1.2, 1.6], null, null);
+        if (agf) drawCurveTag(W, H, map, agf[0], agf[1], "g ∘ f", col.rhs, col.surface, placedTags);
+      }
+
       const px = map.w2x(x0);
-      ctx.save(); ctx.strokeStyle = col.aux; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+      ctx.save(); ctx.strokeStyle = col.pt; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(px, 8); ctx.lineTo(px, H - 8); ctx.stroke(); ctx.restore();
 
       const yFg = fg(x0), yGf = gf(x0);
-      const eq = Math.abs(yFg - yGf) < 1e-6;
+      const diff = Math.abs(yFg - yGf);
+      const eq = diff < 1e-6;
+      if (!eq && st.showLhs && st.showRhs) {
+        drawDiffBracket(px, map.w2y(yFg), map.w2y(yGf), col.pt, `Fark = ${fmt(diff)}`, col.surface);
+      }
+
       const dots = eq
         ? [{ wx: x0, wy: yFg, color: col.pt, label: fmtPair("P = Q", x0, yFg), prefAng: -Math.PI / 4 }]
         : [
@@ -485,10 +728,38 @@
           ];
       drawSmartDotLabels(W, H, map, dots, col.surface);
 
+      const handlePx = Math.max(28, Math.min(W - 28, px));
+      const handlePy = Math.max(20, Math.min(H - 20, axY));
+      drawDragHandle(handlePx, handlePy, col.pt, "x", `x₀=${fmt(x0)}`, hoveredHandleId === "ordX0", col.surface);
+      activeHandles.push({
+        id: "ordX0", axis: "x", px: handlePx, py: handlePy, radius: 24,
+        onChange: wx => {
+          st.ordX0 = snapClamp(wx, -3, 3, 0.5);
+          syncSliderUI("ordX0", st.ordX0, fmt(st.ordX0));
+        }
+      });
+      if (st.showLhs) {
+        activeHandles.push({
+          id: "ordX0", axis: "x", px: map.w2x(x0), py: map.w2y(yFg), radius: 16,
+          onChange: wx => { st.ordX0 = snapClamp(wx, -3, 3, 0.5); syncSliderUI("ordX0", st.ordX0, fmt(st.ordX0)); }
+        });
+      }
+      if (st.showRhs) {
+        activeHandles.push({
+          id: "ordX0", axis: "x", px: map.w2x(x0), py: map.w2y(yGf), radius: 16,
+          onChange: wx => { st.ordX0 = snapClamp(wx, -3, 3, 0.5); syncSliderUI("ordX0", st.ordX0, fmt(st.ordX0)); }
+        });
+      }
+
       hud.innerHTML = eq
-        ? `x₀ = ${fmt(x0)} için <strong>(f ∘ g)(${fmt(x0)}) = (g ∘ f)(${fmt(x0)}) = ${fmt(yFg)}</strong> (iki eğri bu noktada kesişir; ancak fonksiyonlar farklı olabilir).`
-        : `x₀ = ${fmt(x0)} için <strong>(f ∘ g)(${fmt(x0)}) = ${fmt(yFg)}</strong> iken <strong>(g ∘ f)(${fmt(x0)}) = ${fmt(yGf)}</strong> elde edilir.`;
-      sum.innerHTML = `<strong>Zincir:</strong> f ∘ g: ${fmt(x0)} → g(${fmt(x0)}) = ${fmt(g(x0))} → f(${fmt(g(x0))}) = <strong>${fmt(yFg)}</strong> &nbsp;|&nbsp; g ∘ f: ${fmt(x0)} → f(${fmt(x0)}) = ${fmt(f(x0))} → g(${fmt(f(x0))}) = <strong>${fmt(yGf)}</strong>`;
+        ? `<span class="math-nowrap">x₀ = ${fmt(x0)}</span> için <span class="math-nowrap"><strong>(f ∘ g)(${fmt(x0)}) = (g ∘ f)(${fmt(x0)}) = ${fmt(yFg)}</strong></span> olur; ancak iki fonksiyon her x değerinde birbirine eşit değildir.`
+        : `<span class="math-nowrap">x₀ = ${fmt(x0)}</span> için <span class="math-nowrap"><strong>(f ∘ g)(${fmt(x0)}) = ${fmt(yFg)}</strong></span> iken <span class="math-nowrap"><strong>(g ∘ f)(${fmt(x0)}) = ${fmt(yGf)}</strong></span> elde edilir (fark: <strong>${fmt(diff)}</strong>).`;
+      sum.innerHTML = `
+        <div class="flow-strip">
+          <span class="flow-pill lhs">f ∘ g: ${fmt(x0)} → g(${fmt(x0)}) = ${fmt(g(x0))} → f(${fmt(g(x0))}) = ${fmt(yFg)}</span>
+          <span class="flow-pill rhs">g ∘ f: ${fmt(x0)} → f(${fmt(x0)}) = ${fmt(f(x0))} → g(${fmt(f(x0))}) = ${fmt(yGf)}</span>
+          <span class="flow-pill ${eq ? "ok" : "aux"}">${eq ? "Bu x₀ için eşit" : `Fark: ${fmt(diff)}`}</span>
+        </div>`;
       return;
     }
 
@@ -499,11 +770,11 @@
       const f = x => (x >= r ? Math.sqrt(x - r) : NaN);
       const gf = x => (x >= r && x <= xMax ? 3 * Math.sqrt(x - r) + 5 : NaN);
 
-      lhsRule.innerHTML = `g ∘ f: [${fmt(r)}, ${fmt(xMax)}] → ℝ`;
-      rhsRule.innerHTML = `(g ∘ f)(x) = 3 · ${mathSqrt(`<mi>x</mi>${r === 0 ? "" : `<mo>−</mo><mn>${r}</mn>`}`)} + 5`;
-      note.innerHTML = `f: [${r}, ∞) → ℝ ve g: (−∞, ${s}] → ℝ tanımlı; f(x) ≤ ${s} ⇒ x ≤ ${xMax}`;
+      lhsRule.innerHTML = `<span class="math-nowrap">g ∘ f: [${fmt(r)}, ${fmt(xMax)}] → ℝ</span>`;
+      rhsRule.innerHTML = `<span class="math-nowrap">(g ∘ f)(x) = 3 · ${mathSqrt(`<mi>x</mi>${r === 0 ? "" : `<mo>−</mo><mn>${r}</mn>`}`)} + 5</span>`;
+      note.innerHTML = `<span class="math-nowrap">f: [${r}, ∞) → ℝ</span> ve <span class="math-nowrap">g: (−∞, ${s}] → ℝ</span> tanımlı; <span class="math-nowrap">f(x) ≤ ${s} ⇒ x ≤ ${xMax}</span>`;
       legLhs.textContent = "(g ∘ f)(x)";
-      legRhs.textContent = `f(x) = √(x − ${r})`;
+      legRhs.innerHTML = `<span class="math-nowrap">f(x) = ${mathSqrt(`<mi>x</mi><mo>−</mo><mn>${r}</mn>`)}</span>`;
       legRhsWrap.hidden = false;
       legAux.textContent = `g sınırı (y = ${s})`;
       legAuxWrap.hidden = false;
@@ -513,12 +784,12 @@
       ctx.save();
       ctx.fillStyle = col.domBand;
       ctx.fillRect(xr, 8, xm - xr, H - 16);
-      ctx.strokeStyle = col.pt; ctx.lineWidth = 1.3; ctx.setLineDash([5, 4]);
+      ctx.strokeStyle = col.pt; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(xr, 8); ctx.lineTo(xr, H - 8); ctx.moveTo(xm, 8); ctx.lineTo(xm, H - 8); ctx.stroke();
       ctx.restore();
 
       const ys = map.w2y(s);
-      ctx.save(); ctx.strokeStyle = col.aux; ctx.lineWidth = 1.8; ctx.setLineDash([6, 4]);
+      ctx.save(); ctx.strokeStyle = col.aux; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
       ctx.beginPath(); ctx.moveTo(8, ys); ctx.lineTo(W - 8, ys); ctx.stroke(); ctx.restore();
 
       const px = map.w2x(x0);
@@ -529,6 +800,36 @@
       if (st.showRhs) drawCurve(W, H, map, f, r, null, col.rhs, 2.8, null, false, true);
       if (st.showLhs) drawCurve(W, H, map, gf, r, xMax, col.lhs, 3.2, null, false, false);
 
+      // Canlı adım köprüsü: x₀ -> f(x₀) -> (g∘f)(x₀)
+      if (st.showDomBridge && x0 >= r) {
+        const yF = f(x0);
+        const pyF = map.w2y(yF);
+        ctx.save();
+        ctx.strokeStyle = inDom ? col.rhs : col.err;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(px, axY); ctx.lineTo(px, pyF); ctx.stroke();
+        drawSmallHead(px, pyF, pyF < axY ? -Math.PI / 2 : Math.PI / 2, inDom ? col.rhs : col.err, 6.5);
+        if (inDom && st.showLhs) {
+          const yGf = gf(x0), pyGf = map.w2y(yGf);
+          ctx.strokeStyle = col.lhs;
+          ctx.setLineDash([3, 3]);
+          ctx.beginPath(); ctx.moveTo(px, pyF); ctx.lineTo(px, pyGf); ctx.stroke();
+          ctx.setLineDash([]);
+          drawSmallHead(px, pyGf, -Math.PI / 2, col.lhs, 6.5);
+        }
+        ctx.restore();
+      }
+
+      const placedTags = [];
+      if (st.showRhs) {
+        const af = findVisibleAnchor(W, H, map, f, [r + 12, r + 6, r + 18], r, null);
+        if (af) drawCurveTag(W, H, map, af[0], af[1], "f", col.rhs, col.surface, placedTags);
+      }
+      if (st.showLhs) {
+        const agf = findVisibleAnchor(W, H, map, gf, [r + (xMax - r) * 0.65, r + 4], r, xMax);
+        if (agf) drawCurveTag(W, H, map, agf[0], agf[1], "g ∘ f", col.lhs, col.surface, placedTags);
+      }
+
       const dots = [
         { wx: r, wy: 0, color: col.rhs, label: fmtPair("", r, 0), prefAng: 2.35 },
         { wx: r, wy: 5, color: col.lhs, label: fmtPair("", r, 5), prefAng: -2.35 },
@@ -536,38 +837,86 @@
       ];
       if (inDom) {
         dots.push({ wx: x0, wy: gf(x0), color: col.pt, label: fmtPair("P", x0, gf(x0)), prefAng: -0.9 });
+        if (st.showDomBridge) dots.push({ wx: x0, wy: f(x0), color: col.rhs, label: `f(${fmt(x0)})=${fmt(f(x0))}`, prefAng: 0.55 });
       } else if (x0 > xMax) {
-        dots.push({ wx: x0, wy: f(x0), color: col.err, label: fmtPair("f", x0, f(x0)), prefAng: -2.2 });
+        dots.push({ wx: x0, wy: f(x0), color: col.err, label: `f(${fmt(x0)})=${fmt(f(x0))} > ${s}`, prefAng: -2.2 });
       }
       drawSmartDotLabels(W, H, map, dots, col.surface);
 
+      // 3 sürüklenebilir tutamaç: x₀, x = r, y = s
+      const hR_py = Math.max(30, Math.min(H - 36, map.w2y(-1.2)));
+      drawDragHandle(xr, hR_py, col.pt, "x", `r=${fmt(r)}`, hoveredHandleId === "domR", col.surface);
+      activeHandles.push({
+        id: "domR", axis: "x", lineX: xr, px: xr, py: hR_py, radius: 22,
+        onChange: wx => { st.domR = snapClamp(wx, 0, 8, 1); syncSliderUI("domR", st.domR, fmt(st.domR)); }
+      });
+
+      const hS_px = Math.max(54, Math.min(W - 60, map.w2x(Math.max(1, r - 2.2))));
+      drawDragHandle(hS_px, ys, col.aux, "y", `s=${fmt(s)}`, hoveredHandleId === "domS", col.surface);
+      activeHandles.push({
+        id: "domS", axis: "y", lineY: ys, px: hS_px, py: ys, radius: 22,
+        onChange: (_wx, wy) => { st.domS = snapClamp(wy, 1, 5, 1); syncSliderUI("domS", st.domS, fmt(st.domS)); }
+      });
+
+      const hX_px = Math.max(34, Math.min(W - 34, px));
+      const hX_py = Math.max(22, Math.min(H - 22, axY));
+      drawDragHandle(hX_px, hX_py, inDom ? col.pt : col.err, "x", `x₀=${fmt(x0)}`, hoveredHandleId === "domX0", col.surface);
+      activeHandles.push({
+        id: "domX0", axis: "x", px: hX_px, py: hX_py, radius: 24,
+        onChange: wx => { st.domX0 = snapClamp(wx, 0, 28, 1); syncSliderUI("domX0", st.domX0, fmt(st.domX0)); }
+      });
+
       if (x0 < r) {
-        hud.innerHTML = `x₀ = ${fmt(x0)} için karekökün içi negatiftir; <strong>f(${fmt(x0)}) ve (g ∘ f)(${fmt(x0)}) tanımsızdır.</strong>`;
+        hud.innerHTML = `<span class="math-nowrap">x₀ = ${fmt(x0)} &lt; ${fmt(r)}</span> olduğu için karekökün içi negatiftir; <strong>f(${fmt(x0)}) ve (g ∘ f)(${fmt(x0)}) tanımsızdır.</strong>`;
+        sum.innerHTML = `
+          <div class="flow-strip">
+            <span class="flow-pill err">x₀ = ${fmt(x0)} ∉ [${fmt(r)}, ∞)</span>
+            <span class="flow-sep">⇒</span>
+            <span class="flow-pill err">f(${fmt(x0)}) tanımsız</span>
+            <span class="flow-pill lhs">Tanım Kümesi: [${fmt(r)}, ${fmt(xMax)}]</span>
+          </div>`;
       } else if (x0 <= xMax) {
-        hud.innerHTML = `✓ x₀ = ${fmt(x0)} → f(${fmt(x0)}) = ${fmt(f(x0))} ≤ ${s} olduğundan <strong>(g ∘ f)(${fmt(x0)}) = ${fmt(gf(x0))}</strong> tanımlıdır.`;
+        hud.innerHTML = `✓ <span class="math-nowrap">x₀ = ${fmt(x0)}</span> için <span class="math-nowrap">f(${fmt(x0)}) = ${fmt(f(x0))} ≤ ${s}</span> olduğundan <span class="math-nowrap"><strong>(g ∘ f)(${fmt(x0)}) = ${fmt(gf(x0))}</strong></span> tanımlıdır.`;
+        sum.innerHTML = `
+          <div class="flow-strip">
+            <span class="flow-pill ok">x₀ = ${fmt(x0)} ∈ [${fmt(r)}, ∞)</span>
+            <span class="flow-sep">→</span>
+            <span class="flow-pill ok">f(${fmt(x0)}) = ${fmt(f(x0))} ≤ ${s}</span>
+            <span class="flow-sep">→</span>
+            <span class="flow-pill lhs">(g ∘ f)(${fmt(x0)}) = ${fmt(gf(x0))}</span>
+            <span class="flow-pill aux">Görüntü: [5, ${fmt(yMax)}]</span>
+          </div>`;
       } else {
-        hud.innerHTML = `x₀ = ${fmt(x0)} → f(${fmt(x0)}) = ${fmt(f(x0))} &gt; ${s} olduğundan çıktı <strong>g'nin tanım kümesi dışındadır.</strong>`;
+        hud.innerHTML = `<span class="math-nowrap">x₀ = ${fmt(x0)}</span> için <span class="math-nowrap">f(${fmt(x0)}) = ${fmt(f(x0))} &gt; ${s}</span> olduğundan bu görüntü <strong>g fonksiyonunun tanım kümesinde değildir.</strong>`;
+        sum.innerHTML = `
+          <div class="flow-strip">
+            <span class="flow-pill ok">x₀ = ${fmt(x0)} ∈ [${fmt(r)}, ∞)</span>
+            <span class="flow-sep">→</span>
+            <span class="flow-pill err">f(${fmt(x0)}) = ${fmt(f(x0))} ∉ (−∞, ${s}]</span>
+            <span class="flow-sep">⇒</span>
+            <span class="flow-pill err">(g ∘ f)(${fmt(x0)}) tanımsız</span>
+          </div>`;
       }
-      sum.innerHTML = `<strong>Tanım Kümesi:</strong> [${fmt(r)}, ${fmt(xMax)}] &nbsp;|&nbsp; <strong>Görüntü Kümesi:</strong> [5, ${fmt(yMax)}]`;
       return;
     }
 
     if (st.mode === "mono") {
-      const a = st.monoA, b = st.monoB, c = st.monoC, d = st.monoD, x2 = st.monoX2, x1 = -1;
+      const a = st.monoA, b = st.monoB, c = st.monoC, d = st.monoD;
+      const x1 = st.monoX1, x2 = st.monoX2;
       const f = x => a * x + b;
       const g = x => c * x + d;
       const gf = x => g(f(x));
       const slope = a * c, cst = c * b + d;
 
-      lhsRule.innerHTML = `(g ∘ f)(x) = ${fmt(slope)}x${signedConst(cst)}`;
-      rhsRule.innerHTML = `Eğim çarpımı: a · c = ${fmt(slope)}`;
-      note.innerHTML = `f(x) = ${coefStr(a)}x${signedConst(b)} (${a > 0 ? "artan" : "azalan"}) · g(x) = ${coefStr(c)}x${signedConst(d)} (${c > 0 ? "artan" : "azalan"})`;
+      lhsRule.innerHTML = `<span class="math-nowrap">(g ∘ f)(x) = ${fmt(slope)}x${signedConst(cst)}</span>`;
+      rhsRule.innerHTML = `<span class="math-nowrap">Eğim çarpımı: a · c = ${fmt(slope)}</span>`;
+      note.innerHTML = `<span class="math-nowrap">f(x) = ${coefStr(a)}x${signedConst(b)}</span> (${a > 0 ? "artan" : "azalan"}) · <span class="math-nowrap">g(x) = ${coefStr(c)}x${signedConst(d)}</span> (${c > 0 ? "artan" : "azalan"})`;
       legLhs.textContent = "(g ∘ f)(x)";
       legRhs.textContent = "f(x) (kesikli)";
       legRhsWrap.hidden = !st.showAux;
       legAux.textContent = "g(x) (kesikli)";
       legAuxWrap.hidden = !st.showAux;
-      legPt.textContent = `x₁ = −1, x₂ = ${fmt(x2)}`;
+      legPt.textContent = `x₁ = ${fmt(x1)}, x₂ = ${fmt(x2)}`;
 
       if (st.showAux) {
         drawCurve(W, H, map, f, null, null, col.rhs, 1.8, [5, 4], true, true, 0.72);
@@ -575,15 +924,81 @@
       }
       if (st.showLhs) drawCurve(W, H, map, gf, null, null, col.lhs, 3.2, null, true, true);
 
+      const placedTags = [];
+      if (st.showAux) {
+        const af = findVisibleAnchor(W, H, map, f, [-2.2, 2.2, 0], null, null);
+        const ag = findVisibleAnchor(W, H, map, g, [2.2, -2.2, 0], null, null);
+        if (af) drawCurveTag(W, H, map, af[0], af[1], "f", col.rhs, col.surface, placedTags);
+        if (ag) drawCurveTag(W, H, map, ag[0], ag[1], "g", col.aux, col.surface, placedTags);
+      }
+      if (st.showLhs) {
+        const agf = findVisibleAnchor(W, H, map, gf, [0.5, 1.5, -1.5], null, null);
+        if (agf) drawCurveTag(W, H, map, agf[0], agf[1], "g ∘ f", col.lhs, col.surface, placedTags);
+      }
+
+      // Yön üçgeni (Δx, Δy)
+      const y1 = gf(x1), y2 = gf(x2);
+      const dxVal = x2 - x1, dyVal = y2 - y1;
+      const p1x = map.w2x(x1), p1y = map.w2y(y1);
+      const p2x = map.w2x(x2), p2y = map.w2y(y2);
+      const dirCol = dyVal >= 0 ? col.pt : col.err;
+      if (st.showLhs) {
+        ctx.save();
+        ctx.strokeStyle = col.muted; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(p1x, p1y); ctx.lineTo(p2x, p1y); ctx.stroke();
+        ctx.setLineDash([]);
+        drawSmallHead(p2x, p1y, 0, col.muted, 6);
+        ctx.strokeStyle = dirCol; ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(p2x, p1y); ctx.lineTo(p2x, p2y); ctx.stroke();
+        drawSmallHead(p2x, p2y, dyVal >= 0 ? -Math.PI / 2 : Math.PI / 2, dirCol, 7);
+
+        ctx.font = "800 11px 'Segoe UI', system-ui, sans-serif";
+        ctx.fillStyle = col.muted; ctx.textAlign = "center";
+        ctx.fillText(`Δx = +${fmt(dxVal)}`, (p1x + p2x) / 2, p1y + (dyVal >= 0 ? 15 : -8));
+        ctx.fillStyle = dirCol; ctx.textAlign = "left";
+        const dyLbl = `Δy = ${fmtSigned(dyVal)}`;
+        const lx = Math.min(W - ctx.measureText(dyLbl).width - 8, p2x + 8);
+        ctx.fillText(dyLbl, lx, (p1y + p2y) / 2 + 4);
+        ctx.restore();
+      }
+
       drawSmartDotLabels(W, H, map, [
-        { wx: x1, wy: gf(x1), color: col.pt, label: fmtPair("P₁", x1, gf(x1)), prefAng: 2.3 },
-        { wx: x2, wy: gf(x2), color: col.rhs, label: fmtPair("P₂", x2, gf(x2)), prefAng: -0.6 }
+        { wx: x1, wy: y1, color: col.pt, label: fmtPair("P₁", x1, y1), prefAng: 2.3 },
+        { wx: x2, wy: y2, color: col.rhs, label: fmtPair("P₂", x2, y2), prefAng: -0.6 }
       ], col.surface);
+
+      const h1x = Math.max(30, Math.min(W - 30, p1x));
+      const h2x = Math.max(30, Math.min(W - 30, p2x));
+      drawDragHandle(h1x, axY, col.pt, "x", `x₁=${fmt(x1)}`, hoveredHandleId === "monoX1", col.surface);
+      drawDragHandle(h2x, axY, col.rhs, "x", `x₂=${fmt(x2)}`, hoveredHandleId === "monoX2", col.surface);
+      activeHandles.push(
+        {
+          id: "monoX1", axis: "x", px: h1x, py: axY, radius: 22,
+          onChange: wx => {
+            st.monoX1 = snapClamp(wx, -3.5, st.monoX2 - 0.5, 0.5);
+            syncSliderUI("monoX1", st.monoX1, fmt(st.monoX1));
+          }
+        },
+        {
+          id: "monoX2", axis: "x", px: h2x, py: axY, radius: 22,
+          onChange: wx => {
+            st.monoX2 = snapClamp(wx, st.monoX1 + 0.5, 3.5, 0.5);
+            syncSliderUI("monoX2", st.monoX2, fmt(st.monoX2));
+          }
+        }
+      );
 
       const s1 = a > 0 ? "&lt;" : "&gt;";
       const s2 = slope > 0 ? "&lt;" : "&gt;";
-      hud.innerHTML = `−1 &lt; ${fmt(x2)} ⇒ f(−1) = ${fmt(f(x1))} ${s1} f(${fmt(x2)}) = ${fmt(f(x2))} ⇒ <strong>(g ∘ f)(−1) = ${fmt(gf(x1))} ${s2} (g ∘ f)(${fmt(x2)}) = ${fmt(gf(x2))}</strong>`;
-      sum.innerHTML = `<strong>Sonuç:</strong> f ${a > 0 ? "artan" : "azalan"}, g ${c > 0 ? "artan" : "azalan"} olduğundan <strong>g ∘ f ${slope > 0 ? "artan" : "azalan"}</strong> fonksiyondur.`;
+      hud.innerHTML = `<span class="math-nowrap">${fmt(x1)} &lt; ${fmt(x2)}</span> ⇒ <span class="math-nowrap">f(${fmt(x1)}) = ${fmt(f(x1))} ${s1} f(${fmt(x2)}) = ${fmt(f(x2))}</span> ⇒ <span class="math-nowrap"><strong>(g ∘ f)(${fmt(x1)}) = ${fmt(y1)} ${s2} (g ∘ f)(${fmt(x2)}) = ${fmt(y2)}</strong></span>`;
+      sum.innerHTML = `
+        <div class="flow-strip">
+          <span class="flow-pill ${a > 0 ? "ok" : "err"}">f: ${a > 0 ? "Artan (+)" : "Azalan (−)"}</span>
+          <span class="flow-sep">∘</span>
+          <span class="flow-pill ${c > 0 ? "ok" : "err"}">g: ${c > 0 ? "Artan (+)" : "Azalan (−)"}</span>
+          <span class="flow-sep">⇒</span>
+          <span class="flow-pill ${slope > 0 ? "ok" : "err"}">g ∘ f: ${slope > 0 ? "Artan" : "Azalan"} (eğim ${fmt(slope)})</span>
+        </div>`;
       return;
     }
 
@@ -595,27 +1010,86 @@
       const par = composeParity(fObj, gObj);
       const bij = fObj.oneToOne && gObj.oneToOne;
 
-      lhsRule.innerHTML = `f(x) = ${fObj.label} (${parityLabel(fObj.parity)})`;
-      rhsRule.innerHTML = `g(x) = ${gObj.label} (${parityLabel(gObj.parity)})`;
-      note.innerHTML = `Bileşke: ${par} · ${bij ? "Bire bir" : "Bire bir değil"}`;
+      lhsRule.innerHTML = `<span class="math-nowrap">f(x) = ${fObj.label}</span> (${parityLabel(fObj.parity)})`;
+      rhsRule.innerHTML = `<span class="math-nowrap">g(x) = ${gObj.label}</span> (${parityLabel(gObj.parity)})`;
+      note.innerHTML = `Bileşke fonksiyon: <strong>${par}</strong> · <strong>${bij ? "Bire bir" : "Bire bir değil"}</strong>`;
       legLhs.textContent = "(g ∘ f)(x)";
       legRhsWrap.hidden = true;
-      legAuxWrap.hidden = true;
+      legAux.textContent = st.showHTest ? `Yatay doğru (y = ${fmt(st.parYTest)})` : "Simetri çizgisi";
+      legAuxWrap.hidden = !st.showHTest && par === "Ne tek ne çift";
       legPt.textContent = `P(${fmt(x0)}) ve P′(−${fmt(x0)})`;
 
       if (st.showLhs) drawCurve(W, H, map, gf, null, null, col.lhs, 3.1, null, true, true);
+
       const px1 = map.w2x(x0), px2 = map.w2x(-x0);
-      ctx.save(); ctx.strokeStyle = col.aux; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
+      ctx.save(); ctx.strokeStyle = col.muted; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.4; ctx.setLineDash([5, 4]);
       ctx.beginPath(); ctx.moveTo(px1, 8); ctx.lineTo(px1, H - 8); ctx.moveTo(px2, 8); ctx.lineTo(px2, H - 8); ctx.stroke(); ctx.restore();
 
       const yPos = gf(x0), yNeg = gf(-x0);
+      // Simetri rehber çizgisi
+      if (par === "Çift") {
+        ctx.save(); ctx.strokeStyle = col.pt; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(px2, map.w2y(yNeg)); ctx.lineTo(px1, map.w2y(yPos)); ctx.stroke(); ctx.restore();
+      } else if (par === "Tek") {
+        ctx.save(); ctx.strokeStyle = col.pt; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(px2, map.w2y(yNeg)); ctx.lineTo(px1, map.w2y(yPos)); ctx.stroke(); ctx.restore();
+      }
+
+      // Sürüklenebilir yatay doğru testi
+      let hTestInfo = "";
+      if (st.showHTest) {
+        const pyT = map.w2y(st.parYTest);
+        ctx.save(); ctx.strokeStyle = col.aux; ctx.lineWidth = 2.2; ctx.setLineDash([7, 4]);
+        ctx.beginPath(); ctx.moveTo(8, pyT); ctx.lineTo(W - 8, pyT); ctx.stroke(); ctx.restore();
+
+        const roots = findHorizontalRoots(gf, st.parYTest, -10, 10);
+        roots.forEach(rx => {
+          const rpx = map.w2x(rx);
+          if (rpx >= 6 && rpx <= W - 6 && pyT >= 6 && pyT <= H - 6) {
+            ctx.save();
+            ctx.fillStyle = col.surface; ctx.strokeStyle = col.aux; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.arc(rpx, pyT, 7, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.restore();
+          }
+        });
+        const hPx = Math.max(58, Math.min(W - 60, map.w2x(-2.4)));
+        drawDragHandle(hPx, Math.max(20, Math.min(H - 20, pyT)), col.aux, "y", `y=${fmt(st.parYTest)}`, hoveredHandleId === "parYTest", col.surface);
+        activeHandles.push({
+          id: "parYTest", axis: "y", lineY: pyT, px: hPx, py: pyT, radius: 24,
+          onChange: (_wx, wy) => { st.parYTest = snapClamp(wy, -4.5, 6.5, 0.5); }
+        });
+        hTestInfo = roots.length >= 2
+          ? `<span class="flow-pill err">Yatay doğru: ${roots.length} kesişim → Bire bir değil</span>`
+          : `<span class="flow-pill ok">Yatay doğru: ${roots.length} kesişim</span>`;
+      }
+
+      const agf = findVisibleAnchor(W, H, map, gf, [0.8, 2.2, -2.2], null, null);
+      if (st.showLhs && agf) drawCurveTag(W, H, map, agf[0], agf[1], "g ∘ f", col.lhs, col.surface, []);
+
       drawSmartDotLabels(W, H, map, [
         { wx: x0, wy: yPos, color: col.pt, label: fmtPair("P", x0, yPos), prefAng: -0.6 },
         { wx: -x0, wy: yNeg, color: col.rhs, label: fmtPair("P′", -x0, yNeg), prefAng: -2.5 }
       ], col.surface);
 
-      hud.innerHTML = `(g ∘ f)(−${fmt(x0)}) = <strong>${fmt(yNeg)}</strong> ve (g ∘ f)(${fmt(x0)}) = <strong>${fmt(yPos)}</strong>`;
-      sum.innerHTML = `<strong>Teklik / Çiftlik:</strong> ${par} &nbsp;|&nbsp; <strong>Bire Birlik:</strong> ${bij ? "Bire bir (f ve g'nin ikisi de bire bir)" : "Bire bir değil"}`;
+      const hx = Math.max(34, Math.min(W - 34, px1));
+      drawDragHandle(hx, axY, col.pt, "x", `x₀=${fmt(x0)}`, hoveredHandleId === "parX0", col.surface);
+      activeHandles.push({
+        id: "parX0", axis: "x", px: hx, py: axY, radius: 22,
+        onChange: wx => {
+          const val = Math.abs(wx);
+          st.parX0 = snapClamp(val, 0.5, 3, 0.5);
+          syncSliderUI("parX0", st.parX0, fmt(st.parX0));
+        }
+      });
+
+      const eqTxt = par === "Çift" ? " (y eksenine göre simetrik)" : par === "Tek" ? " (orijine göre simetrik)" : "";
+      hud.innerHTML = `<span class="math-nowrap">(g ∘ f)(−${fmt(x0)}) = <strong>${fmt(yNeg)}</strong></span> ve <span class="math-nowrap">(g ∘ f)(${fmt(x0)}) = <strong>${fmt(yPos)}</strong></span>${eqTxt}`;
+      sum.innerHTML = `
+        <div class="flow-strip">
+          <span class="flow-pill ${par === "Çift" ? "ok" : par === "Tek" ? "lhs" : "neutral"}">Teklik / Çiftlik: ${par}</span>
+          <span class="flow-pill ${bij ? "ok" : "err"}">Bire Birlik: ${bij ? "Bire bir" : "Bire bir değil"}</span>
+          ${hTestInfo}
+        </div>`;
       return;
     }
 
@@ -627,9 +1101,9 @@
       const zGf = k / mult;
       const diff = (r / 100) * k;
 
-      lhsRule.innerHTML = `Önce %${r}: (g ∘ f)(x) = ${fmt(mult)}x − ${k}`;
-      rhsRule.innerHTML = `Önce ${k} TL: (f ∘ g)(x) = ${fmt(mult)}(x − ${k})`;
-      note.innerHTML = `İki doğru paraleldir; aralarındaki sabit fark ${fmt(diff)} TL'dir.`;
+      lhsRule.innerHTML = `<span class="math-nowrap">Önce %${r}: (g ∘ f)(x) = ${fmt(mult)}x − ${k}</span>`;
+      rhsRule.innerHTML = `<span class="math-nowrap">Önce ${k} TL: (f ∘ g)(x) = ${fmt(mult)}(x − ${k})</span>`;
+      note.innerHTML = `İki doğru birbirine paraleldir; aralarındaki sabit fark <strong>${fmt(diff)} TL</strong>'dir.`;
       legLhs.textContent = "Önce % indirim (g ∘ f)";
       legRhs.textContent = "Önce kupon (f ∘ g)";
       legRhsWrap.hidden = false;
@@ -639,24 +1113,51 @@
       if (st.showLhs) drawCurve(W, H, map, gf, zGf, null, col.lhs, 3, null, false, true);
       if (st.showRhs) drawCurve(W, H, map, fg, k, null, col.rhs, 3, null, false, true);
 
+      const placedTags = [];
+      if (st.showLhs) {
+        const agf = findVisibleAnchor(W, H, map, gf, [1600, 1400, 800], zGf, null);
+        if (agf) drawCurveTag(W, H, map, agf[0], agf[1], "g ∘ f", col.lhs, col.surface, placedTags);
+      }
+      if (st.showRhs) {
+        const afg = findVisibleAnchor(W, H, map, fg, [1500, 700, 1200], k, null);
+        if (afg) drawCurveTag(W, H, map, afg[0], afg[1], "f ∘ g", col.rhs, col.surface, placedTags);
+      }
+
       const px = map.w2x(x0);
-      ctx.save(); ctx.strokeStyle = col.aux; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
+      ctx.save(); ctx.strokeStyle = col.pt; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(px, 8); ctx.lineTo(px, H - 8); ctx.stroke(); ctx.restore();
+
+      const yGf = gf(x0), yFg = fg(x0);
+      if (st.showCtxGap && st.showLhs && st.showRhs) {
+        drawDiffBracket(px, map.w2y(yGf), map.w2y(yFg), col.pt, `Fark = ${fmt(diff)} TL`, col.surface);
+      }
 
       drawSmartDotLabels(W, H, map, [
         { wx: zGf, wy: 0, color: col.lhs, label: `${fmt(zGf)} TL`, prefAng: 1.4 },
         { wx: k, wy: 0, color: col.rhs, label: `${fmt(k)} TL`, prefAng: 2.3 },
-        { wx: x0, wy: gf(x0), color: col.lhs, label: `${fmt(gf(x0))} TL`, prefAng: 0.7 },
-        { wx: x0, wy: fg(x0), color: col.rhs, label: `${fmt(fg(x0))} TL`, prefAng: -2.4 }
+        ...(st.showLhs ? [{ wx: x0, wy: yGf, color: col.lhs, label: `${fmt(yGf)} TL`, prefAng: 1.9 }] : []),
+        ...(st.showRhs ? [{ wx: x0, wy: yFg, color: col.rhs, label: `${fmt(yFg)} TL`, prefAng: -2.2 }] : [])
       ], col.surface);
 
-      hud.innerHTML = `Etiket <strong>${x0} TL</strong> için: Önce %${r} indirim → <strong>${fmt(gf(x0))} TL</strong> · Önce ${k} TL kupon → <strong>${fmt(fg(x0))} TL</strong>`;
-      sum.innerHTML = `<strong>Ekonomik Sıra:</strong> Önce %${r} indirim sonra ${k} TL kupon (<strong>g ∘ f</strong>) her zaman <strong>${fmt(diff)} TL</strong> daha düşüktür.`;
+      const hx = Math.max(44, Math.min(W - 44, px));
+      drawDragHandle(hx, axY, col.pt, "x", `${x0} TL`, hoveredHandleId === "ctxX0", col.surface);
+      activeHandles.push({
+        id: "ctxX0", axis: "x", px: hx, py: axY, radius: 26,
+        onChange: wx => { st.ctxX0 = snapClamp(wx, 400, 2000, 50); syncSliderUI("ctxX0", st.ctxX0, `${st.ctxX0} TL`); }
+      });
+
+      hud.innerHTML = `Etiket fiyatı <strong>${x0} TL</strong> için: Önce %${r} indirim → <strong>${fmt(yGf)} TL</strong> · Önce ${k} TL kupon → <strong>${fmt(yFg)} TL</strong>`;
+      sum.innerHTML = `
+        <div class="flow-strip">
+          <span class="flow-pill lhs">g ∘ f: ${x0} → ${fmt(mult * x0)} → ${fmt(yGf)} TL</span>
+          <span class="flow-pill rhs">f ∘ g: ${x0} → ${x0 - k} → ${fmt(yFg)} TL</span>
+          <span class="flow-pill ok">Önce %${r} indirim her zaman ${fmt(diff)} TL daha düşüktür</span>
+        </div>`;
     }
   }
 
   // ── Sol Panel Kontrolleri + (i) Bilgi Butonları ────────────────
-  function makeSlider(id, label, tip, min, max, step, val, valText, onInput) {
+  function makeSlider(id, label, tip, min, max, step, val, valText) {
     const tipOpen = st.openTips.has(id);
     return `
       <div class="slider-card">
@@ -684,12 +1185,12 @@
         { id: "ordB", lbl: "b (f sabiti)", tip: "f(x) doğrusunu düşey eksende kaydırır; g ∘ f için yatay kaymaya dönüşür.", min: -4, max: 4, step: 1, val: st.ordB, txt: fmt(st.ordB), set: v => { st.ordB = v; } },
         { id: "ordP", lbl: "p (g kayması)", tip: "g(x) parabolünün tepe noktasını yatay eksende kaydırır.", min: -3, max: 3, step: 1, val: st.ordP, txt: fmt(st.ordP), set: v => { st.ordP = v; } },
         { id: "ordD", lbl: "d (g sabiti)", tip: "g(x) parabolünü düşey eksende yukarı veya aşağı kaydırır.", min: -3, max: 3, step: 1, val: st.ordD, txt: fmt(st.ordD), set: v => { st.ordD = v; } },
-        { id: "ordX0", lbl: "x₀ (giriş)", tip: "Her iki bileşkede aynı anda karşılaştırılan giriş değerini seçer.", min: -3, max: 3, step: 0.5, val: st.ordX0, txt: fmt(st.ordX0), set: v => { st.ordX0 = v; } }
+        { id: "ordX0", lbl: "x₀ (giriş)", tip: "Her iki bileşkede birlikte karşılaştırılan giriş değerini seçer.", min: -3, max: 3, step: 0.5, val: st.ordX0, txt: fmt(st.ordX0), set: v => { st.ordX0 = v; } }
       );
     } else if (st.mode === "domain") {
       specs.push(
         { id: "domR", lbl: "r (f sınırı)", tip: "f(x) karekök fonksiyonunun başladığı alt sınırı değiştirir.", min: 0, max: 8, step: 1, val: st.domR, txt: fmt(st.domR), set: v => { st.domR = v; } },
-        { id: "domS", lbl: "s (g sınırı)", tip: "g fonksiyonunun kabul ettiği en büyük f(x) çıktısını belirler.", min: 1, max: 5, step: 1, val: st.domS, txt: fmt(st.domS), set: v => { st.domS = v; } },
+        { id: "domS", lbl: "s (g sınırı)", tip: "g fonksiyonunun kabul ettiği en büyük f(x) görüntüsünü belirler.", min: 1, max: 5, step: 1, val: st.domS, txt: fmt(st.domS), set: v => { st.domS = v; } },
         { id: "domX0", lbl: "x₀ (sınama)", tip: "Tanım kümesi içinde veya dışında kalan değerleri anlık olarak sınar.", min: 0, max: 28, step: 1, val: st.domX0, txt: fmt(st.domX0), set: v => { st.domX0 = v; } }
       );
     } else if (st.mode === "mono") {
@@ -698,7 +1199,8 @@
         { id: "monoB", lbl: "b (f sabiti)", tip: "f doğrusunu düşeyde kaydırır; yön işaretini değiştirmez.", min: -3, max: 3, step: 1, val: st.monoB, txt: fmt(st.monoB), set: v => { st.monoB = v; } },
         { id: "monoC", lbl: "c (g eğimi)", tip: "g fonksiyonunun artan (c > 0) veya azalan (c < 0) olduğunu belirler.", min: 0, max: 5, step: 1, val: MONO_VALS.indexOf(st.monoC), txt: fmt(st.monoC), set: v => { st.monoC = MONO_VALS[v]; } },
         { id: "monoD", lbl: "d (g sabiti)", tip: "g doğrusunu düşeyde kaydırır; yön işaretini değiştirmez.", min: -3, max: 3, step: 1, val: st.monoD, txt: fmt(st.monoD), set: v => { st.monoD = v; } },
-        { id: "monoX2", lbl: "x₂ (x₁ = −1)", tip: "x₁ = −1 noktasından büyük bir karşılaştırma noktası seçer.", min: 0, max: 3, step: 0.5, val: st.monoX2, txt: fmt(st.monoX2), set: v => { st.monoX2 = v; } }
+        { id: "monoX1", lbl: "x₁ (ilk nokta)", tip: "x₂ değerinden küçük olan ilk karşılaştırma noktasını seçer.", min: -3.5, max: 2.5, step: 0.5, val: st.monoX1, txt: fmt(st.monoX1), set: v => { st.monoX1 = Math.min(v, st.monoX2 - 0.5); } },
+        { id: "monoX2", lbl: "x₂ (ikinci nokta)", tip: "x₁ değerinden büyük olan ikinci karşılaştırma noktasını seçer.", min: -2.5, max: 3.5, step: 0.5, val: st.monoX2, txt: fmt(st.monoX2), set: v => { st.monoX2 = Math.max(v, st.monoX1 + 0.5); } }
       );
     } else if (st.mode === "parity") {
       h += `
@@ -722,20 +1224,29 @@
       specs.push(
         { id: "ctxR", lbl: "İndirim (%)", tip: "Yüzde indirim oranını değiştirir; sıra farkını da etkiler.", min: 10, max: 50, step: 5, val: st.ctxR, txt: `%${st.ctxR}`, set: v => { st.ctxR = v; } },
         { id: "ctxK", lbl: "Kupon (TL)", tip: "Sabit indirim kuponu tutarını değiştirir.", min: 50, max: 400, step: 50, val: st.ctxK, txt: `${st.ctxK} TL`, set: v => { st.ctxK = v; } },
-        { id: "ctxX0", lbl: "Etiket (TL)", tip: "Ürünün başlangıç fiyatını seçerek iki ödeme tutarını karşılaştırır.", min: 400, max: 2000, step: 100, val: st.ctxX0, txt: `${st.ctxX0} TL`, set: v => { st.ctxX0 = v; } }
+        { id: "ctxX0", lbl: "Etiket (TL)", tip: "Ürünün başlangıç fiyatını seçerek iki ödeme tutarını karşılaştırır.", min: 400, max: 2000, step: 50, val: st.ctxX0, txt: `${st.ctxX0} TL`, set: v => { st.ctxX0 = v; } }
       );
     }
 
     h += specs.map(sp => makeSlider(sp.id, sp.lbl, sp.tip, sp.min, sp.max, sp.step, sp.val, sp.txt)).join("");
 
-    // Katman Görünürlüğü
+    // Moda özgü açık katman etiketleri
+    const lhsLbl = st.mode === "order" ? "(f ∘ g)(x)"
+      : st.mode === "context" ? "Önce % indirim (g ∘ f)"
+      : "(g ∘ f)(x)";
+    const rhsLbl = st.mode === "order" ? "(g ∘ f)(x)"
+      : st.mode === "domain" ? "f(x)"
+      : st.mode === "context" ? "Önce kupon (f ∘ g)"
+      : "";
+
     h += `
       <div class="layer-card">
         <div class="layer-title">Grafik Katmanları</div>
         <div class="layer-checks">
-          <label class="layer-chk"><input type="checkbox" id="chkLhs"${st.showLhs ? " checked" : ""}>Ana eğri</label>
-          ${st.mode !== "parity" ? `<label class="layer-chk"><input type="checkbox" id="chkRhs"${st.showRhs ? " checked" : ""}>İkinci eğri</label>` : ""}
-          ${st.mode === "order" || st.mode === "mono" ? `<label class="layer-chk"><input type="checkbox" id="chkAux"${st.showAux ? " checked" : ""}>f ve g eğrileri</label>` : ""}
+          <label class="layer-chk"><input type="checkbox" id="chkLhs"${st.showLhs ? " checked" : ""}>${lhsLbl}</label>
+          ${rhsLbl ? `<label class="layer-chk"><input type="checkbox" id="chkRhs"${st.showRhs ? " checked" : ""}>${rhsLbl}</label>` : ""}
+          ${st.mode === "order" || st.mode === "mono" ? `<label class="layer-chk"><input type="checkbox" id="chkAux"${st.showAux ? " checked" : ""}>f(x) ve g(x)</label>` : ""}
+          ${st.mode === "parity" ? `<label class="layer-chk"><input type="checkbox" id="chkHTest"${st.showHTest ? " checked" : ""}>Yatay doğru testi</label>` : ""}
         </div>
       </div>
     `;
@@ -747,15 +1258,21 @@
       const pill = document.getElementById(`vp_${sp.id}`);
       if (inp) {
         inp.oninput = e => {
-          sp.set(Number(e.target.value));
+          stopPlay();
+          const num = Number(e.target.value);
+          sp.set(num);
+          if (sp.id === "monoX1") inp.value = String(st.monoX1);
+          if (sp.id === "monoX2") inp.value = String(st.monoX2);
           if (pill) {
             pill.textContent = sp.id === "ordA" ? fmt(st.ordA)
               : sp.id === "monoA" ? fmt(st.monoA)
               : sp.id === "monoC" ? fmt(st.monoC)
+              : sp.id === "monoX1" ? fmt(st.monoX1)
+              : sp.id === "monoX2" ? fmt(st.monoX2)
               : sp.id === "ctxR" ? `%${st.ctxR}`
               : sp.id === "ctxK" ? `${st.ctxK} TL`
               : sp.id === "ctxX0" ? `${st.ctxX0} TL`
-              : fmt(Number(e.target.value));
+              : fmt(num);
           }
           draw();
         };
@@ -791,9 +1308,11 @@
     const cL = document.getElementById("chkLhs");
     const cR = document.getElementById("chkRhs");
     const cA = document.getElementById("chkAux");
+    const cH = document.getElementById("chkHTest");
     if (cL) cL.onchange = e => { st.showLhs = e.target.checked; draw(); };
     if (cR) cR.onchange = e => { st.showRhs = e.target.checked; draw(); };
     if (cA) cA.onchange = e => { st.showAux = e.target.checked; draw(); };
+    if (cH) cH.onchange = e => { st.showHTest = e.target.checked; draw(); };
   }
 
   // ── Sağ Panel: Akordeon Mod Seçici ─────────────────────────────
@@ -828,6 +1347,7 @@
     list.querySelectorAll("[data-go]").forEach(btn => {
       btn.onclick = () => {
         clkSfx();
+        stopPlay();
         st.mode = btn.dataset.go;
         st.openAcc = btn.dataset.go;
         st.explored.add(btn.dataset.go);
@@ -845,39 +1365,205 @@
     document.getElementById("btnDone").textContent = `Simülasyonu Tamamla (${st.explored.size} / ${MODES.length})`;
   }
 
+  // ── Animasyon (Oynat / Durdur) & Mod Aracı ─────────────────────
+  function stopPlay() {
+    st.playing = false;
+    if (playRaf) { cancelAnimationFrame(playRaf); playRaf = null; }
+    if (playTimer) { clearInterval(playTimer); playTimer = null; }
+    updateToolbar();
+  }
+
+  function stepSweep(deltaFrac) {
+    if (st.mode === "order") {
+      st.ordX0 += playDir * deltaFrac * 6;
+      if (st.ordX0 >= 3) { st.ordX0 = 3; playDir = -1; }
+      if (st.ordX0 <= -3) { st.ordX0 = -3; playDir = 1; }
+      syncSliderUI("ordX0", Math.round(st.ordX0 * 2) / 2, fmt(st.ordX0));
+    } else if (st.mode === "domain") {
+      st.domX0 += playDir * deltaFrac * 24;
+      if (st.domX0 >= 28) { st.domX0 = 28; playDir = -1; }
+      if (st.domX0 <= 0) { st.domX0 = 0; playDir = 1; }
+      syncSliderUI("domX0", Math.round(st.domX0), fmt(st.domX0));
+    } else if (st.mode === "mono") {
+      const lo = st.monoX1 + 0.5;
+      st.monoX2 += playDir * deltaFrac * (3.5 - lo);
+      if (st.monoX2 >= 3.5) { st.monoX2 = 3.5; playDir = -1; }
+      if (st.monoX2 <= lo) { st.monoX2 = lo; playDir = 1; }
+      syncSliderUI("monoX2", Math.round(st.monoX2 * 2) / 2, fmt(st.monoX2));
+    } else if (st.mode === "parity") {
+      st.parX0 += playDir * deltaFrac * 2.5;
+      if (st.parX0 >= 3) { st.parX0 = 3; playDir = -1; }
+      if (st.parX0 <= 0.5) { st.parX0 = 0.5; playDir = 1; }
+      syncSliderUI("parX0", Math.round(st.parX0 * 2) / 2, fmt(st.parX0));
+    } else if (st.mode === "context") {
+      st.ctxX0 += playDir * deltaFrac * 1600;
+      if (st.ctxX0 >= 2000) { st.ctxX0 = 2000; playDir = -1; }
+      if (st.ctxX0 <= 400) { st.ctxX0 = 400; playDir = 1; }
+      const snapped = Math.round(st.ctxX0 / 50) * 50;
+      syncSliderUI("ctxX0", snapped, `${snapped} TL`);
+    }
+    draw();
+  }
+
+  document.getElementById("btnPlay").onclick = () => {
+    clkSfx();
+    if (st.playing) { stopPlay(); return; }
+    st.playing = true;
+    playDir = 1;
+    updateToolbar();
+    if (prefersReducedMotion()) {
+      playTimer = setInterval(() => stepSweep(0.16), 700);
+    } else {
+      lastFrameTs = performance.now();
+      const tick = now => {
+        if (!st.playing) return;
+        const dt = Math.min(0.08, (now - lastFrameTs) / 1000);
+        lastFrameTs = now;
+        stepSweep(dt * 0.28);
+        playRaf = requestAnimationFrame(tick);
+      };
+      playRaf = requestAnimationFrame(tick);
+    }
+  };
+
+  document.getElementById("btnModeTool").onclick = () => {
+    clkSfx();
+    if (st.mode === "order" || st.mode === "mono") {
+      st.showAux = !st.showAux;
+      const cA = document.getElementById("chkAux"); if (cA) cA.checked = st.showAux;
+    } else if (st.mode === "domain") {
+      st.showDomBridge = !st.showDomBridge;
+    } else if (st.mode === "parity") {
+      st.showHTest = !st.showHTest;
+      const cH = document.getElementById("chkHTest"); if (cH) cH.checked = st.showHTest;
+    } else if (st.mode === "context") {
+      st.showCtxGap = !st.showCtxGap;
+    }
+    draw();
+  };
+
   // ── Başlangıç Değerlerine Al ───────────────────────────────────
   document.getElementById("btnReset").onclick = () => {
     clkSfx();
+    stopPlay();
     if (st.mode === "order") { st.ordA = 1; st.ordB = -3; st.ordP = 1; st.ordD = -1; st.ordX0 = 0; }
-    if (st.mode === "domain") { st.domR = 5; st.domS = 4; st.domX0 = 9; }
-    if (st.mode === "mono") { st.monoA = -2; st.monoB = 2; st.monoC = -1; st.monoD = 3; st.monoX2 = 2; }
-    if (st.mode === "parity") { st.parF = "sq"; st.parG = "lin"; st.parX0 = 1.5; }
-    if (st.mode === "context") { st.ctxR = 20; st.ctxK = 200; st.ctxX0 = 1000; }
+    if (st.mode === "domain") { st.domR = 5; st.domS = 4; st.domX0 = 9; st.showDomBridge = true; }
+    if (st.mode === "mono") { st.monoA = -2; st.monoB = 2; st.monoC = -1; st.monoD = 3; st.monoX1 = -1; st.monoX2 = 2; }
+    if (st.mode === "parity") { st.parF = "sq"; st.parG = "lin"; st.parX0 = 1.5; st.parYTest = 2; st.showHTest = false; }
+    if (st.mode === "context") { st.ctxR = 20; st.ctxK = 200; st.ctxX0 = 1000; st.showCtxGap = true; }
     st.showLhs = true; st.showRhs = true; st.showAux = false;
     resetCamera(st.mode);
     renderControls();
     draw();
   };
 
-  // ── Pan, Zoom, Dokunma Kilidi ve Klavye ────────────────────────
-  let dragging = false, lastPx = 0, lastPy = 0;
+  // ── Doğrudan Grafik Etkileşimi: Tutamaç Sürükleme, Tıklama, Pan ─
+  function hitTestHandle(px, py) {
+    for (let i = activeHandles.length - 1; i >= 0; i--) {
+      const h = activeHandles[i];
+      if (Math.hypot(px - h.px, py - h.py) <= (h.radius || 20)) return h;
+      if (Number.isFinite(h.lineX) && Math.abs(px - h.lineX) <= 10) return h;
+      if (Number.isFinite(h.lineY) && Math.abs(py - h.lineY) <= 10) return h;
+    }
+    return null;
+  }
+
+  function snapPrimaryX(wx) {
+    if (st.mode === "order") {
+      st.ordX0 = snapClamp(wx, -3, 3, 0.5); syncSliderUI("ordX0", st.ordX0, fmt(st.ordX0));
+    } else if (st.mode === "domain") {
+      st.domX0 = snapClamp(wx, 0, 28, 1); syncSliderUI("domX0", st.domX0, fmt(st.domX0));
+    } else if (st.mode === "mono") {
+      if (wx < st.monoX2) { st.monoX1 = snapClamp(wx, -3.5, st.monoX2 - 0.5, 0.5); syncSliderUI("monoX1", st.monoX1, fmt(st.monoX1)); }
+      else { st.monoX2 = snapClamp(wx, st.monoX1 + 0.5, 3.5, 0.5); syncSliderUI("monoX2", st.monoX2, fmt(st.monoX2)); }
+    } else if (st.mode === "parity") {
+      st.parX0 = snapClamp(Math.abs(wx), 0.5, 3, 0.5); syncSliderUI("parX0", st.parX0, fmt(st.parX0));
+    } else if (st.mode === "context") {
+      st.ctxX0 = snapClamp(wx, 400, 2000, 50); syncSliderUI("ctxX0", st.ctxX0, `${st.ctxX0} TL`);
+    }
+  }
+
+  let dragging = false, lastPx = 0, lastPy = 0, downX = 0, downY = 0, movedDist = 0;
+
   canvas.addEventListener("pointerdown", e => {
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left, py = e.clientY - rect.top;
+    downX = e.clientX; downY = e.clientY; movedDist = 0;
+
+    const hit = hitTestHandle(px, py);
+    if (hit) {
+      stopPlay();
+      dragHandle = hit;
+      hoveredHandleId = hit.id;
+      canvas.classList.toggle("hover-ew", hit.axis === "x");
+      canvas.classList.toggle("hover-ns", hit.axis === "y");
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
+      e.preventDefault();
+      return;
+    }
+
     if (e.pointerType === "touch" && !st.touchUnlocked) return;
     dragging = true; lastPx = e.clientX; lastPy = e.clientY;
     try { canvas.setPointerCapture(e.pointerId); } catch (_) { }
   });
+
   canvas.addEventListener("pointermove", e => {
-    if (!dragging) return;
-    const dx = e.clientX - lastPx, dy = e.clientY - lastPy;
-    lastPx = e.clientX; lastPy = e.clientY;
-    st.cx -= dx / (st.scale * st.scaleX);
-    st.cy += dy / st.scale;
-    draw();
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left, py = e.clientY - rect.top;
+
+    if (dragHandle) {
+      const map = makeMap(rect.width, rect.height);
+      dragHandle.onChange(map.x2w(px), map.y2w(py));
+      draw();
+      return;
+    }
+
+    if (dragging) {
+      const dx = e.clientX - lastPx, dy = e.clientY - lastPy;
+      movedDist += Math.hypot(dx, dy);
+      lastPx = e.clientX; lastPy = e.clientY;
+      st.cx -= dx / (st.scale * st.scaleX);
+      st.cy += dy / st.scale;
+      draw();
+      return;
+    }
+
+    const hit = hitTestHandle(px, py);
+    const nextHover = hit ? hit.id : null;
+    canvas.classList.toggle("hover-ew", !!hit && hit.axis === "x");
+    canvas.classList.toggle("hover-ns", !!hit && hit.axis === "y");
+    if (nextHover !== hoveredHandleId) {
+      hoveredHandleId = nextHover;
+      draw();
+    }
   });
-  const endPan = () => { dragging = false; };
+
+  const endPan = e => {
+    if (dragHandle) {
+      dragHandle = null;
+      draw();
+      return;
+    }
+    if (dragging && e && Math.hypot(e.clientX - downX, e.clientY - downY) < 5) {
+      const rect = canvas.getBoundingClientRect();
+      const map = makeMap(rect.width, rect.height);
+      stopPlay();
+      clkSfx();
+      snapPrimaryX(map.x2w(e.clientX - rect.left));
+      draw();
+    }
+    dragging = false;
+  };
   canvas.addEventListener("pointerup", endPan);
-  canvas.addEventListener("pointercancel", endPan);
-  canvas.addEventListener("lostpointercapture", endPan);
+  canvas.addEventListener("pointercancel", () => { dragHandle = null; dragging = false; });
+  canvas.addEventListener("lostpointercapture", () => { dragHandle = null; dragging = false; });
+  canvas.addEventListener("pointerleave", () => {
+    if (!dragHandle && hoveredHandleId !== null) {
+      hoveredHandleId = null;
+      canvas.classList.remove("hover-ew", "hover-ns");
+      draw();
+    }
+  });
 
   canvas.addEventListener("keydown", e => {
     const step = 36 / st.scale;
@@ -911,10 +1597,9 @@
   document.getElementById("btnHideRight").onclick = () => { st.hideRight = true; root.classList.add("hide-right"); requestAnimationFrame(draw); };
   document.getElementById("btnShowRight").onclick = () => { st.hideRight = false; root.classList.remove("hide-right"); requestAnimationFrame(draw); };
 
-  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const jump = id => {
     const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
+    if (el) el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
   };
   document.getElementById("btnJumpModes").onclick = () => jump("rightPanel");
   document.getElementById("btnJumpSliders").onclick = () => jump("leftPanel");
@@ -980,6 +1665,7 @@
 
   document.getElementById("btnDone").onclick = () => {
     okSfx();
+    stopPlay();
     document.getElementById("doneText").textContent = st.explored.size === MODES.length
       ? `${MODES.length} simülasyon modunun tamamını incelediniz. Tebrikler!`
       : `${MODES.length} moddan ${st.explored.size} tanesi incelendi. Dilerseniz pencereyi kapatıp diğer modları da keşfedebilirsiniz.`;
@@ -1013,7 +1699,7 @@
   }
   window.addEventListener("resize", draw);
 
-  applyTheme(darkMql && darkMql.matches ? "dark" : "light", false);
+  applyTheme("light", false);
   renderControls();
   renderModeList();
   updateDoneBtn();

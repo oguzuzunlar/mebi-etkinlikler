@@ -168,8 +168,11 @@ math {
   font-style: normal !important;
   text-transform: none !important;
   math-style: normal;
-  vertical-align: middle;
+  vertical-align: baseline;
   line-height: 1.1;
+}
+math:has(mfrac) {
+  vertical-align: middle;
 }
 
 math *,
@@ -508,6 +511,22 @@ sub { bottom: -0.32em; margin-left: 0.5px; margin-right: 1px; }
   gap: 8px;
 }
 
+.mode-goal {
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: var(--ms-slidebar-grad);
+  border: 1px solid var(--ms-divider);
+  border-left: 4px solid var(--ms-primary);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ms-text);
+  line-height: 1.42;
+}
+.mode-goal strong {
+  color: var(--ms-info-text);
+  font-weight: 800;
+}
+
 .rule-pill {
   padding: 5px 11px;
   border-radius: 9px;
@@ -546,13 +565,51 @@ sub { bottom: -0.32em; margin-left: 0.5px; margin-right: 1px; }
 .float-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 13px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 7px 12px;
   padding: 7px 12px;
   background: var(--ms-panel-grad);
   border-bottom: 1px solid var(--ms-divider);
   font-size: 12.5px;
   font-weight: 700;
   color: var(--ms-text);
+}
+
+.legend-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.graph-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tool-chip {
+  min-height: 29px;
+  padding: 3px 11px;
+  border-radius: 999px;
+  border: 1.5px solid var(--ms-border);
+  background: var(--ms-surface);
+  color: var(--ms-text);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.tool-chip:hover { background: var(--ms-select-bg); }
+.tool-chip.active {
+  background: var(--ms-btn-grad);
+  border-color: transparent;
+  color: #FFFFFF;
 }
 
 .leg-item { display: inline-flex; align-items: center; gap: 5px; }
@@ -582,6 +639,9 @@ sub { bottom: -0.32em; margin-left: 0.5px; margin-right: 1px; }
 }
 
 .canvas-wrap canvas:active { cursor: grabbing; }
+.canvas-wrap canvas.hover-ew { cursor: ew-resize; }
+.canvas-wrap canvas.hover-ns { cursor: ns-resize; }
+.canvas-wrap canvas.hover-move { cursor: grab; }
 
 .edge-restore-btn {
   position: absolute;
@@ -677,6 +737,32 @@ sub { bottom: -0.32em; margin-left: 0.5px; margin-right: 1px; }
   line-height: 1.48;
   box-shadow: 0 3px 12px var(--ms-shadow);
 }
+
+.flow-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+}
+
+.flow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  font-size: 12.5px;
+  font-weight: 800;
+  border: 1px solid var(--ms-divider);
+  background: var(--ms-surface);
+  color: var(--ms-text);
+}
+.flow-pill.lhs { color: var(--col-lhs); border-color: var(--col-lhs); background: var(--ms-info-bg); }
+.flow-pill.rhs { color: var(--col-rhs); border-color: var(--col-rhs); }
+.flow-pill.ok { color: var(--ms-success-text); border-color: var(--ms-success-text); background: var(--ms-success-bg); }
+.flow-pill.err { color: var(--ms-error-text); border-color: var(--ms-error-text); background: var(--ms-error-bg); }
+.flow-pill.aux { color: var(--col-aux); border-color: var(--col-aux); }
+.flow-sep { color: var(--ms-text-muted); font-weight: 900; font-size: 13px; }
 
 /* ── Sağ Panel: Akordeon Mod Seçici ───────────────────────────── */
 .acc-card {
@@ -862,6 +948,28 @@ sub { bottom: -0.32em; margin-left: 0.5px; margin-right: 1px; }
 .info-card.accent-violet .info-card-title { color: var(--card-violet-tx); }
 .info-card.accent-teal .info-card-title { color: var(--card-teal-tx); }
 .info-card.accent-amber .info-card-title { color: var(--card-amber-tx); }
+
+.summary-box {
+  background: var(--ms-slidebar-grad);
+  border: 1.5px solid var(--card-blue-bd);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.summary-box h3 {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--card-blue-tx);
+  margin-bottom: 7px;
+}
+.summary-box ul {
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 13.5px;
+  line-height: 1.46;
+  color: var(--ms-text);
+}
 
 .modal-actions {
   display: flex;

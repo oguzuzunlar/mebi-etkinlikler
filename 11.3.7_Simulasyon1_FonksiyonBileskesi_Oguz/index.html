@@ -36,6 +36,7 @@
     <!-- ORTA SÜTUN: Etkileşimli Grafik Ekranı -->
     <section class="stage-col" id="centerStage" aria-label="Etkileşimli grafik ekranı">
       <div class="stage-bar">
+        <div class="mode-goal" id="stageGoal" aria-live="polite"></div>
         <div class="stage-rules-wrap">
           <div class="rule-pill lhs" aria-live="polite"><span id="stageLhsRule"></span></div>
           <div class="rule-pill rhs" aria-live="polite"><span id="stageRhsRule"></span></div>
@@ -48,15 +49,21 @@
       </div>
 
       <div class="canvas-stage" id="canvasStage">
-        <div class="float-legend" aria-label="Grafik açıklaması">
-          <span class="leg-item"><span class="leg-line lhs"></span><span id="legLhs">(f ∘ g)(x)</span></span>
-          <span class="leg-item" id="legRhsWrap"><span class="leg-line rhs"></span><span id="legRhs">(g ∘ f)(x)</span></span>
-          <span class="leg-item" id="legAuxWrap"><span class="leg-line aux"></span><span id="legAux">Referans</span></span>
-          <span class="leg-item"><span class="leg-dot"></span><span id="legPt">İnceleme noktası</span></span>
+        <div class="float-legend" aria-label="Grafik açıklaması ve etkileşim araçları">
+          <div class="legend-items">
+            <span class="leg-item"><span class="leg-line lhs"></span><span id="legLhs">(f ∘ g)(x)</span></span>
+            <span class="leg-item" id="legRhsWrap"><span class="leg-line rhs"></span><span id="legRhs">(g ∘ f)(x)</span></span>
+            <span class="leg-item" id="legAuxWrap"><span class="leg-line aux"></span><span id="legAux">Referans</span></span>
+            <span class="leg-item"><span class="leg-dot"></span><span id="legPt">İnceleme noktası</span></span>
+          </div>
+          <div class="graph-toolbar" aria-label="Grafik etkileşim araçları">
+            <button type="button" class="tool-chip" id="btnPlay" aria-pressed="false">▶ Oynat</button>
+            <button type="button" class="tool-chip" id="btnModeTool" aria-pressed="false"></button>
+          </div>
         </div>
 
         <div class="canvas-wrap" id="canvasWrap">
-          <canvas id="graphCanvas" tabindex="0" aria-label="Fonksiyonların bileşkesi etkileşimli koordinat düzlemi. Kaydırmak için ok tuşlarını, yakınlaştırmak için artı ve eksi tuşlarını, görünümü sıfırlamak için 0 tuşunu kullanabilirsiniz."></canvas>
+          <canvas id="graphCanvas" tabindex="0" aria-label="Fonksiyonların bileşkesi etkileşimli koordinat düzlemi. Grafik üzerindeki tutamaçları ve sınır çizgilerini doğrudan sürükleyebilir, boş bir noktaya tıklayarak giriş değerini seçebilir; klavyede ok tuşlarıyla kaydırabilir, artı ve eksi tuşlarıyla yakınlaştırabilir ve 0 tuşuyla görünümü sıfırlayabilirsiniz."></canvas>
 
           <button type="button" class="edge-restore-btn" id="btnShowLeft" title="Sürgü panelini göster" aria-label="Sürgü panelini göster">▶</button>
           <button type="button" class="edge-restore-btn" id="btnShowRight" title="Modlar panelini göster" aria-label="Modlar panelini göster">◀</button>
@@ -111,21 +118,21 @@
             <span class="info-badge" aria-hidden="true">1</span>
             <div class="info-card-body">
               <strong class="info-card-title">Mod Seçiniz</strong>
-              <span>Sağ panelden incelemek istediğiniz bileşke özelliğini seçip <strong>Grafikte Göster</strong> butonuna tıklayınız.</span>
+              <span><strong>Simülasyon Modları</strong> bölümünden incelemek istediğiniz bileşke özelliğini seçip <strong>Grafikte Göster</strong> butonuna tıklayınız.</span>
             </div>
           </div>
           <div class="info-card accent-violet">
             <span class="info-badge" aria-hidden="true">2</span>
             <div class="info-card-body">
-              <strong class="info-card-title">Değerleri Değiştiriniz</strong>
-              <span>Sol paneldeki sürgüleri ve seçicileri oynatarak eğrilerin, noktaların ve sayısal çıktıların anlık değişimini izleyiniz.</span>
+              <strong class="info-card-title">Grafik Üzerinde Doğrudan Etkileşim</strong>
+              <span>Grafikteki renkli tutamaçları ve sınır doğrularını doğrudan sürükleyebilir, herhangi bir x değerini incelemek için koordinat düzlemine tıklayabilir veya <strong>▶ Oynat</strong> butonuyla değişimi izleyebilirsiniz.</span>
             </div>
           </div>
           <div class="info-card accent-teal">
             <span class="info-badge" aria-hidden="true">3</span>
             <div class="info-card-body">
-              <strong class="info-card-title">Sonuçları Karşılaştırınız</strong>
-              <span>Grafik altındaki sayısal zincir ve nitel özellik özetleriyle varsayımlarınızı sınayınız.</span>
+              <strong class="info-card-title">Sürgüleri ve Araçları Kullanınız</strong>
+              <span><strong>Sürgü Değerleri</strong> bölümündeki kontrolleri hareket ettirip her modun amaç şeridi ve adım zinciriyle neyin neden değiştiğini karşılaştırınız.</span>
             </div>
           </div>
         </div>
@@ -152,24 +159,24 @@
             </div>
           </div>
           <div class="info-card accent-violet">
-            <span class="info-badge" aria-hidden="true">+</span>
+            <span class="info-badge" aria-hidden="true">↔</span>
             <div class="info-card-body">
-              <strong class="info-card-title">Yakınlaştırma ve Klavye</strong>
-              <span><strong>+</strong>, <strong>−</strong> ve <strong>⌖</strong> butonlarıyla ya da grafiğe odaklanıp ok tuşları, <strong>+ / −</strong> ve <strong>0</strong> tuşlarıyla görünümü kontrol edebilirsiniz.</span>
+              <strong class="info-card-title">Sürükleme, Tıklama ve Oynatma</strong>
+              <span>Grafikteki x<sub>0</sub>, x<sub>1</sub>, x<sub>2</sub> tutamaçları ile x = r, y = s ve yatay doğru testi çizgilerini doğrudan sürükleyebilirsiniz; boş bir alana tıkladığınızda inceleme noktası o x değerine taşınır.</span>
             </div>
           </div>
           <div class="info-card accent-amber">
             <span class="info-badge" aria-hidden="true">⇄</span>
             <div class="info-card-body">
-              <strong class="info-card-title">Dokunmatik Ekran</strong>
-              <span>Mobil görünümde grafik başlangıçta kilitlidir; sayfayı kaydırmak yerine grafiği sürüklemek için sağ üstteki kilit butonuna dokununuz.</span>
+              <strong class="info-card-title">Dokunmatik Ekran ve Yakınlaştırma</strong>
+              <span>Mobil görünümde grafiği kaydırmak için grafik üzerindeki kilit butonuna dokununuz; <strong>+</strong>, <strong>−</strong>, <strong>⌖</strong> butonları ya da klavyedeki ok tuşları, <strong>+ / −</strong> ve <strong>0</strong> tuşları ile görünümü kontrol ediniz.</span>
             </div>
           </div>
           <div class="info-card accent-teal">
             <span class="info-badge" aria-hidden="true">✓</span>
             <div class="info-card-body">
               <strong class="info-card-title">Katman Görünürlüğü</strong>
-              <span>Sol panelin altındaki kutucuklardan bileşke eğrilerini ve referans fonksiyonlarını tek tek açıp kapatabilirsiniz.</span>
+              <span><strong>Grafik Katmanları</strong> bölümündeki kutucuklardan bileşke eğrilerini, f ve g fonksiyonlarını ya da yardımcı testi açıp kapatabilirsiniz.</span>
             </div>
           </div>
         </div>
@@ -188,6 +195,16 @@
       </div>
       <div class="modal-body">
         <p id="doneText" class="modal-lead"></p>
+        <div class="summary-box">
+          <h3>Kavram Özeti</h3>
+          <ul>
+            <li>Genel durumda <strong>(f ∘ g)(x)</strong> ve <strong>(g ∘ f)(x)</strong> fonksiyonlarının cebirsel temsilleri birbirine eşit değildir; işlem sırası sonucu değiştirir.</li>
+            <li><strong>g ∘ f</strong> fonksiyonunun tanımlı olması için x değerinin f fonksiyonunun tanım kümesinde ve f(x) görüntüsünün g fonksiyonunun tanım kümesinde yer alması gerekir.</li>
+            <li>f ve g fonksiyonlarının ikisi de artan veya ikisi de azalan ise <strong>g ∘ f</strong> artan; biri artan diğeri azalan ise <strong>g ∘ f</strong> azalan olur.</li>
+            <li><strong>f çift</strong> ise g ∘ f çift olur; <strong>f ve g bire bir</strong> ise g ∘ f bire birdir (yatay doğrular grafiği en çok bir noktada keser).</li>
+            <li>Gerçek yaşamda yüzde indirim ve sabit tutar indiriminin uygulanma sırası değiştirildiğinde sonuç farklılaşır.</li>
+          </ul>
+        </div>
         <div class="modal-actions">
           <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
         </div>
