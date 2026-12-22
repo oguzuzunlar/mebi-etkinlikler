@@ -42,9 +42,9 @@
       id: "order",
       title: "1. Bileşke Sırası ve Değişme Özelliği",
       rule: "(f ∘ g)(x) = f(g(x)) ve (g ∘ f)(x) = g(f(x))",
-      goal: "<strong>Amaç:</strong> Önce f ya da önce g uygulanmasının sonucu neden değiştirdiğini görünüz. Sürgüleri hareket ettiriniz veya grafik üzerinde bir noktaya tıklayarak x<sub>0</sub> değerini değiştiriniz.",
-      desc: "Seçilen f ve g fonksiyonlarında işlem sırası değiştiğinde eğrilerin ve sayısal çıktıların nasıl değiştiğini gözlemleyiniz.",
-      cam: { cx: 0.5, cy: 1.5, scale: 36 }
+      goal: "<strong>Amaç:</strong> Önce f sonra g (veya önce g sonra f) uygulanarak değer tablosundan noktaların nasıl oluştuğunu, ardından grafiği ve cebirsel temsili adım adım gözlemleyiniz.",
+      desc: "Seçilen f ve g fonksiyonlarında işlem sırası değiştiğinde değer tablosunun, noktaların ve grafiğin nasıl değiştiğini gözlemleyiniz.",
+      cam: { cx: 0.2, cy: 2.5, scale: 34 }
     },
     {
       id: "domain",
@@ -108,6 +108,48 @@
     return p === "even" ? "Çift" : p === "odd" ? "Tek" : "Ne tek ne çift";
   }
 
+  const ORD_XS = [-2, -1, 0, 1, 2];
+
+  function fmtLinear(a, b) {
+    return `${coefStr(a)}x${signedConst(b)}`;
+  }
+
+  function fmtQuadG(p, d) {
+    const base = Math.abs(p) < 1e-9 ? "x<sup>2</sup>" : `(x${signedConst(p)})<sup>2</sup>`;
+    return `${base}${signedConst(d)}`;
+  }
+
+  function fmtPoly(A, B, C) {
+    const parts = [];
+    if (Math.abs(A) > 1e-9) parts.push(`${coefStr(A)}x<sup>2</sup>`);
+    if (Math.abs(B) > 1e-9) {
+      if (!parts.length) parts.push(`${coefStr(B)}x`);
+      else parts.push(B > 0 ? `+ ${coefStr(B)}x` : `− ${coefStr(Math.abs(B))}x`);
+    }
+    if (Math.abs(C) > 1e-9 || !parts.length) {
+      if (!parts.length) parts.push(fmt(C));
+      else parts.push(C > 0 ? `+ ${fmt(C)}` : `− ${fmt(Math.abs(C))}`);
+    }
+    return parts.join(" ");
+  }
+
+  function fmtGofAlg(a, b, p, d) {
+    const k = b + p;
+    const innerTxt = fmtLinear(a, k);
+    const sub = Math.abs(k) < 1e-9 && a === 1
+      ? `x<sup>2</sup>${signedConst(d)}`
+      : `(${innerTxt})<sup>2</sup>${signedConst(d)}`;
+    const simp = fmtPoly(a * a, 2 * a * k, k * k + d);
+    return `<span class="math-nowrap">(g ∘ f)(x) = g(f(x))</span> = <span class="math-nowrap">${sub}</span> = <span class="math-nowrap">${simp}</span>`;
+  }
+
+  function fmtFogAlg(a, b, p, d) {
+    const gTxt = fmtQuadG(p, d);
+    const sub = `${coefStr(a)}(${gTxt})${signedConst(b)}`;
+    const simp = fmtPoly(a, 2 * a * p, a * (p * p + d) + b);
+    return `<span class="math-nowrap">(f ∘ g)(x) = f(g(x))</span> = <span class="math-nowrap">${sub}</span> = <span class="math-nowrap">${simp}</span>`;
+  }
+
   // ── Durum ──────────────────────────────────────────────────────
   const st = {
     mode: "order",
@@ -128,12 +170,17 @@
     showCtxGap: true,
     playing: false,
     // Kamera
-    cx: 0.5,
-    cy: 1.5,
-    scale: 36,
+    cx: 0.2,
+    cy: 2.5,
+    scale: 34,
     scaleX: 1,
-    // Mod 1: order
-    ordA: 1, ordB: -3, ordP: 1, ordD: -1, ordX0: 0,
+    // Mod 1: order (değer tablosundan grafiğe)
+    ordA: 1, ordB: -1, ordP: 0, ordD: -1,
+    ordOrder: "gof",
+    ordRevealed: new Set([-2]),
+    ordActiveX: -2,
+    ordShowCurve: false,
+    ordCompareBoth: false,
     // Mod 2: domain
     domR: 5, domS: 4, domX0: 9,
     // Mod 3: mono
@@ -605,8 +652,80 @@
     }
   }
 
+  function renderOrderTable() {
+    const panel = document.getElementById("orderTablePanel");
+    if (!panel) return;
+    panel.hidden = st.mode !== "order";
+    if (st.mode !== "order") return;
+
+    const a = st.ordA, b = st.ordB, p = st.ordP, d = st.ordD;
+    const f = x => a * x + b;
+    const g = x => (x + p) * (x + p) + d;
+    const isGof = st.ordOrder === "gof";
+
+    const btnGof = document.getElementById("btnOrdGof");
+    const btnFog = document.getElementById("btnOrdFog");
+    if (btnGof) { btnGof.classList.toggle("active", isGof); btnGof.setAttribute("aria-pressed", String(isGof)); }
+    if (btnFog) { btnFog.classList.toggle("active", !isGof); btnFog.setAttribute("aria-pressed", String(!isGof)); }
+
+    document.getElementById("ordTableHead").innerHTML = isGof
+      ? "<tr><th>x</th><th>f(x)</th><th>g(f(x))</th></tr>"
+      : "<tr><th>x</th><th>g(x)</th><th>f(g(x))</th></tr>";
+
+    const tbody = document.getElementById("ordTableBody");
+    tbody.innerHTML = ORD_XS.map(x => {
+      const rev = st.ordRevealed.has(x);
+      const cur = rev && st.ordActiveX === x;
+      const mid = isGof ? f(x) : g(x);
+      const out = isGof ? g(mid) : f(mid);
+      const cls = `${rev ? "revealed" : "pending"}${!isGof ? " fog-row" : ""}${cur ? " current" : ""}`;
+      return `<tr class="${cls}" data-ox="${x}" tabindex="0" role="button" aria-label="x = ${fmt(x)} satırını ${rev ? "seç" : "hesapla"}">
+        <td>${fmt(x)}</td>
+        <td class="val-cell">${rev ? fmt(mid) : "?"}</td>
+        <td class="val-cell out-cell">${rev ? fmt(out) : "?"}</td>
+      </tr>`;
+    }).join("");
+
+    tbody.querySelectorAll("tr[data-ox]").forEach(tr => {
+      const pick = () => {
+        stopPlay();
+        clkSfx();
+        const xv = Number(tr.dataset.ox);
+        st.ordRevealed.add(xv);
+        st.ordActiveX = xv;
+        renderOrderTable();
+        draw();
+      };
+      tr.onclick = pick;
+      tr.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } };
+    });
+
+    const allRev = ORD_XS.every(x => st.ordRevealed.has(x));
+    const btnStep = document.getElementById("btnOrdStep");
+    if (btnStep) {
+      btnStep.textContent = !allRev
+        ? "Sonraki Noktayı Hesapla →"
+        : (!st.ordShowCurve ? "Grafiği ve Cebirsel Temsili Göster ✓" : (isGof ? "Diğer Sıraya Geç (f ∘ g)" : "Diğer Sıraya Geç (g ∘ f)"));
+    }
+    const btnCurve = document.getElementById("btnOrdCurve");
+    if (btnCurve) {
+      btnCurve.textContent = st.ordShowCurve ? "Grafiği ve Cebirsel Temsili Gizle" : "Grafiği ve Cebirsel Temsili Göster";
+    }
+    const algBox = document.getElementById("ordAlgBox");
+    if (algBox) {
+      algBox.classList.toggle("shown", st.ordShowCurve);
+      algBox.innerHTML = st.ordShowCurve
+        ? `<strong>Cebirsel Temsil:</strong><br>${isGof ? fmtGofAlg(a, b, p, d) : fmtFogAlg(a, b, p, d)}`
+        : "Noktaları işaretledikten sonra cebirsel temsili ve grafiği görüntüleyebilirsiniz.";
+    }
+  }
+
   // ── Grafik & HUD Çizimi ────────────────────────────────────────
   function draw() {
+    const tablePanel = document.getElementById("orderTablePanel");
+    if (tablePanel) tablePanel.hidden = st.mode !== "order";
+    if (st.mode === "order") renderOrderTable();
+
     const rect = canvasWrap.getBoundingClientRect();
     const W = Math.max(260, Math.floor(rect.width));
     const H = Math.max(230, Math.floor(rect.height));
@@ -639,73 +758,113 @@
     const axY = Math.max(26, Math.min(H - 26, map.w2y(0)));
 
     if (st.mode === "order") {
-      const a = st.ordA, b = st.ordB, p = st.ordP, d = st.ordD, x0 = st.ordX0;
+      const a = st.ordA, b = st.ordB, p = st.ordP, d = st.ordD;
       const f = x => a * x + b;
       const g = x => (x + p) * (x + p) + d;
-      const fg = x => f(g(x));
       const gf = x => g(f(x));
+      const fg = x => f(g(x));
+      const isGof = st.ordOrder === "gof";
+      const activeFn = isGof ? gf : fg;
+      const otherFn = isGof ? fg : gf;
+      const activeCol = isGof ? col.lhs : col.rhs;
+      const otherCol = isGof ? col.rhs : col.lhs;
+      const activeName = isGof ? "g ∘ f" : "f ∘ g";
+      const otherName = isGof ? "f ∘ g" : "g ∘ f";
 
-      lhsRule.innerHTML = `<span class="math-nowrap">(f ∘ g)(x) = ${coefStr(a)}((x${signedConst(p)})<sup>2</sup>${signedConst(d)})${signedConst(b)}</span>`;
-      rhsRule.innerHTML = `<span class="math-nowrap">(g ∘ f)(x) = (${coefStr(a)}x${signedConst(b + p)})<sup>2</sup>${signedConst(d)}</span>`;
-      note.innerHTML = `<span class="math-nowrap">f(x) = ${coefStr(a)}x${signedConst(b)}</span> ve <span class="math-nowrap">g(x) = (x${signedConst(p)})<sup>2</sup>${signedConst(d)}</span>`;
-      legLhs.textContent = "(f ∘ g)(x)";
-      legRhs.textContent = "(g ∘ f)(x)";
-      legRhsWrap.hidden = false;
+      lhsRule.innerHTML = `<span class="math-nowrap">f(x) = ${fmtLinear(a, b)}</span>`;
+      rhsRule.innerHTML = `<span class="math-nowrap">g(x) = ${fmtQuadG(p, d)}</span>`;
+      note.innerHTML = st.ordShowCurve
+        ? (isGof ? fmtGofAlg(a, b, p, d) : fmtFogAlg(a, b, p, d))
+        : "Değer tablosundaki satırlara tıklayarak önce noktaları grafikte işaretleyiniz.";
+
+      legLhs.textContent = isGof ? "(g ∘ f)(x)" : "(f ∘ g)(x)";
+      const legLhsLine = legLhs.previousElementSibling;
+      if (legLhsLine) legLhsLine.style.background = activeCol;
+      legRhs.textContent = isGof ? "(f ∘ g)(x)" : "(g ∘ f)(x)";
+      const legRhsLine = legRhs.previousElementSibling;
+      if (legRhsLine) legRhsLine.style.background = otherCol;
+      legRhsWrap.hidden = !(st.ordShowCurve && st.ordCompareBoth);
       legAux.textContent = "f(x) ve g(x)";
       legAuxWrap.hidden = !st.showAux;
-      legPt.textContent = `x₀ = ${fmt(x0)}`;
+      legPt.textContent = `${st.ordRevealed.size} / ${ORD_XS.length} nokta`;
 
       if (st.showAux) {
         drawCurve(W, H, map, f, null, null, col.aux, 1.8, [5, 4], true, true, 0.72);
         drawCurve(W, H, map, g, null, null, col.aux, 1.8, [2, 3], true, true, 0.72);
       }
-      if (st.showLhs) drawCurve(W, H, map, fg, null, null, col.lhs, 3, null, true, true);
-      if (st.showRhs) drawCurve(W, H, map, gf, null, null, col.rhs, 3, null, true, true);
+      if (st.ordShowCurve && st.ordCompareBoth) {
+        drawCurve(W, H, map, otherFn, null, null, otherCol, 2.5, [6, 4], true, true, 0.85);
+      }
+      if (st.ordShowCurve && st.showLhs) {
+        drawCurve(W, H, map, activeFn, null, null, activeCol, 3.2, null, true, true);
+      }
 
       const placedTags = [];
       if (st.showAux) {
-        const af = findVisibleAnchor(W, H, map, f, [-2.5, 2.5, 0], null, null);
-        const ag = findVisibleAnchor(W, H, map, g, [-3.0, 1.5, -2], null, null);
+        const af = findVisibleAnchor(W, H, map, f, [-2.2, 2.2, 0.5], null, null);
+        const ag = findVisibleAnchor(W, H, map, g, [-2.6, 1.8, 2.4], null, null);
         if (af) drawCurveTag(W, H, map, af[0], af[1], "f", col.aux, col.surface, placedTags);
         if (ag) drawCurveTag(W, H, map, ag[0], ag[1], "g", col.aux, col.surface, placedTags);
       }
-      if (st.showLhs) {
-        const afg = findVisibleAnchor(W, H, map, fg, [-2.8, 1.2, -1.8, 2.2], null, null);
-        if (afg) drawCurveTag(W, H, map, afg[0], afg[1], "f ∘ g", col.lhs, col.surface, placedTags);
+      if (st.ordShowCurve && st.showLhs) {
+        const aa = findVisibleAnchor(W, H, map, activeFn, [2.2, -1.8, 1.2], null, null);
+        if (aa) drawCurveTag(W, H, map, aa[0], aa[1], activeName, activeCol, col.surface, placedTags);
       }
-      if (st.showRhs) {
-        const agf = findVisibleAnchor(W, H, map, gf, [2.6, 3.2, -1.2, 1.6], null, null);
-        if (agf) drawCurveTag(W, H, map, agf[0], agf[1], "g ∘ f", col.rhs, col.surface, placedTags);
-      }
-
-      const px = map.w2x(x0);
-      ctx.save(); ctx.strokeStyle = col.pt; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
-      ctx.beginPath(); ctx.moveTo(px, 8); ctx.lineTo(px, H - 8); ctx.stroke(); ctx.restore();
-
-      const yFg = fg(x0), yGf = gf(x0);
-      const diff = Math.abs(yFg - yGf);
-      const eq = diff < 1e-6;
-      if (!eq && st.showLhs && st.showRhs) {
-        drawDiffBracket(px, map.w2y(yFg), map.w2y(yGf), col.pt, `Fark = ${fmt(diff)}`, col.surface);
+      if (st.ordShowCurve && st.ordCompareBoth) {
+        const ao = findVisibleAnchor(W, H, map, otherFn, [-2.4, 2.6, 1.4], null, null);
+        if (ao) drawCurveTag(W, H, map, ao[0], ao[1], otherName, otherCol, col.surface, placedTags);
       }
 
-      const dots = eq
-        ? [{ wx: x0, wy: yFg, color: col.pt, label: fmtPair("P = Q", x0, yFg), prefAng: -Math.PI / 4 }]
-        : [
-            ...(st.showLhs ? [{ wx: x0, wy: yFg, color: col.lhs, label: fmtPair("P", x0, yFg), prefAng: yFg >= yGf ? -2.1 : 2.1 }] : []),
-            ...(st.showRhs ? [{ wx: x0, wy: yGf, color: col.rhs, label: fmtPair("Q", x0, yGf), prefAng: yGf > yFg ? -0.9 : 0.9 }] : [])
-          ];
-      drawSmartDotLabels(W, H, map, dots, col.surface);
+      if (st.ordActiveX !== null && st.ordRevealed.has(st.ordActiveX)) {
+        const axP = map.w2x(st.ordActiveX);
+        const ayP = map.w2y(activeFn(st.ordActiveX));
+        ctx.save(); ctx.strokeStyle = activeCol; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.6; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(axP, axY); ctx.lineTo(axP, ayP); ctx.stroke(); ctx.restore();
+      }
 
-      hud.innerHTML = eq
-        ? `<span class="math-nowrap">x₀ = ${fmt(x0)}</span> için <span class="math-nowrap"><strong>(f ∘ g)(${fmt(x0)}) = (g ∘ f)(${fmt(x0)}) = ${fmt(yFg)}</strong></span> olur; ancak iki fonksiyon her x değerinde birbirine eşit değildir.`
-        : `<span class="math-nowrap">x₀ = ${fmt(x0)}</span> için <span class="math-nowrap"><strong>(f ∘ g)(${fmt(x0)}) = ${fmt(yFg)}</strong></span> iken <span class="math-nowrap"><strong>(g ∘ f)(${fmt(x0)}) = ${fmt(yGf)}</strong></span> elde edilir (fark: <strong>${fmt(diff)}</strong>).`;
-      sum.innerHTML = `
-        <div class="flow-strip">
-          <span class="flow-pill lhs">f ∘ g: ${fmt(x0)} → g(${fmt(x0)}) = ${fmt(g(x0))} → f(${fmt(g(x0))}) = ${fmt(yFg)}</span>
-          <span class="flow-pill rhs">g ∘ f: ${fmt(x0)} → f(${fmt(x0)}) = ${fmt(f(x0))} → g(${fmt(f(x0))}) = ${fmt(yGf)}</span>
-          <span class="flow-pill ${eq ? "ok" : "aux"}">${eq ? "Bu x₀ için eşit" : `Fark: ${fmt(diff)}`}</span>
-        </div>`;
+      const dots = ORD_XS.filter(x => st.ordRevealed.has(x)).map((x, idx) => {
+        const y = activeFn(x);
+        const isCur = st.ordActiveX === x;
+        return {
+          wx: x,
+          wy: y,
+          color: isCur ? col.pt : activeCol,
+          radius: isCur ? 7 : 5.5,
+          label: fmtPair("", x, y),
+          prefAng: idx % 2 === 0 ? -Math.PI * 0.72 : -Math.PI * 0.28
+        };
+      });
+      if (dots.length) drawSmartDotLabels(W, H, map, dots, col.surface);
+
+      if (st.ordActiveX !== null && st.ordRevealed.has(st.ordActiveX)) {
+        const xv = st.ordActiveX;
+        const mid = isGof ? f(xv) : g(xv);
+        const out = isGof ? g(mid) : f(mid);
+        const step1 = isGof ? `f(${fmt(xv)}) = ${fmt(mid)}` : `g(${fmt(xv)}) = ${fmt(mid)}`;
+        const step2 = isGof ? `g(${fmt(mid)}) = ${fmt(out)}` : `f(${fmt(mid)}) = ${fmt(out)}`;
+        hud.innerHTML = `<span class="math-nowrap">x = ${fmt(xv)}</span> için önce <span class="math-nowrap"><strong>${step1}</strong></span>, sonra <span class="math-nowrap"><strong>${step2}</strong></span> hesaplanır ve <span class="math-nowrap"><strong>${fmtPair("", xv, out)}</strong></span> noktası grafikte işaretlenir.`;
+        sum.innerHTML = `
+          <div class="flow-strip">
+            <span class="flow-pill">x = ${fmt(xv)}</span>
+            <span class="flow-sep">→</span>
+            <span class="flow-pill ${isGof ? "lhs" : "rhs"}">${step1}</span>
+            <span class="flow-sep">→</span>
+            <span class="flow-pill ${isGof ? "lhs" : "rhs"}">${step2}</span>
+            <span class="flow-sep">⇒</span>
+            <span class="flow-pill ok">Nokta: ${fmtPair("", xv, out)}</span>
+            ${st.ordShowCurve ? `<span class="flow-pill aux">(${activeName})(x) çizildi</span>` : ""}
+          </div>`;
+      } else {
+        hud.innerHTML = "Başlamak için değer tablosundaki bir satıra veya <strong>Sonraki Noktayı Hesapla</strong> butonuna tıklayınız.";
+        sum.innerHTML = `
+          <div class="flow-strip">
+            <span class="flow-pill">1. Değerleri hesapla</span>
+            <span class="flow-sep">→</span>
+            <span class="flow-pill">2. Noktaları grafikte işaretle</span>
+            <span class="flow-sep">→</span>
+            <span class="flow-pill ok">3. Grafiği ve cebirsel temsili gör</span>
+          </div>`;
+      }
       return;
     }
 
@@ -1062,8 +1221,7 @@
         { id: "ordA", lbl: "a", tip: "f(x) = ax + b doğrusunun eğimini ve yönünü değiştirir.", min: 0, max: 3, step: 1, val: A_VALS.indexOf(st.ordA), txt: fmt(st.ordA), set: v => { st.ordA = A_VALS[v]; } },
         { id: "ordB", lbl: "b", tip: "f(x) doğrusunu düşey eksende kaydırır; g ∘ f için yatay kaymaya dönüşür.", min: -4, max: 4, step: 1, val: st.ordB, txt: fmt(st.ordB), set: v => { st.ordB = v; } },
         { id: "ordP", lbl: "p", tip: "g(x) parabolünün tepe noktasını yatay eksende kaydırır.", min: -3, max: 3, step: 1, val: st.ordP, txt: fmt(st.ordP), set: v => { st.ordP = v; } },
-        { id: "ordD", lbl: "d", tip: "g(x) parabolünü düşey eksende yukarı veya aşağı kaydırır.", min: -3, max: 3, step: 1, val: st.ordD, txt: fmt(st.ordD), set: v => { st.ordD = v; } },
-        { id: "ordX0", lbl: "x₀", tip: "Her iki bileşkede birlikte karşılaştırılan giriş değerini seçer.", min: -3, max: 3, step: 0.5, val: st.ordX0, txt: fmt(st.ordX0), set: v => { st.ordX0 = v; } }
+        { id: "ordD", lbl: "d", tip: "g(x) parabolünü düşey eksende yukarı veya aşağı kaydırır.", min: -3, max: 3, step: 1, val: st.ordD, txt: fmt(st.ordD), set: v => { st.ordD = v; } }
       );
     } else if (st.mode === "domain") {
       specs.push(
@@ -1114,11 +1272,10 @@
     h += specs.map(sp => makeSlider(sp.id, sp.lbl, sp.tip, sp.min, sp.max, sp.step, sp.val, sp.txt)).join("");
 
     // Moda özgü açık katman etiketleri
-    const lhsLbl = st.mode === "order" ? "(f ∘ g)(x)"
+    const lhsLbl = st.mode === "order" ? (st.ordOrder === "gof" ? "(g ∘ f)(x)" : "(f ∘ g)(x)")
       : st.mode === "context" ? "Önce % indirim (g ∘ f)"
       : "(g ∘ f)(x)";
-    const rhsLbl = st.mode === "order" ? "(g ∘ f)(x)"
-      : st.mode === "domain" ? "f(x)"
+    const rhsLbl = st.mode === "domain" ? "f(x)"
       : st.mode === "context" ? "Önce kupon (f ∘ g)"
       : "";
 
@@ -1126,8 +1283,9 @@
       <div class="layer-card">
         <div class="layer-title">Grafik Katmanları</div>
         <div class="layer-checks">
-          <label class="layer-chk"><input type="checkbox" id="chkLhs"${st.showLhs ? " checked" : ""}>${lhsLbl}</label>
+          ${st.mode !== "order" ? `<label class="layer-chk"><input type="checkbox" id="chkLhs"${st.showLhs ? " checked" : ""}>${lhsLbl}</label>` : ""}
           ${rhsLbl ? `<label class="layer-chk"><input type="checkbox" id="chkRhs"${st.showRhs ? " checked" : ""}>${rhsLbl}</label>` : ""}
+          ${st.mode === "order" ? `<label class="layer-chk"><input type="checkbox" id="chkOrdCmp"${st.ordCompareBoth ? " checked" : ""}>Diğer sırayla karşılaştır</label>` : ""}
           ${st.mode === "order" || st.mode === "mono" ? `<label class="layer-chk"><input type="checkbox" id="chkAux"${st.showAux ? " checked" : ""}>f(x) ve g(x)</label>` : ""}
           ${st.mode === "parity" ? `<label class="layer-chk"><input type="checkbox" id="chkHTest"${st.showHTest ? " checked" : ""}>Yatay doğru testi</label>` : ""}
         </div>
@@ -1192,10 +1350,16 @@
     const cR = document.getElementById("chkRhs");
     const cA = document.getElementById("chkAux");
     const cH = document.getElementById("chkHTest");
+    const cOC = document.getElementById("chkOrdCmp");
     if (cL) cL.onchange = e => { st.showLhs = e.target.checked; draw(); };
     if (cR) cR.onchange = e => { st.showRhs = e.target.checked; draw(); };
     if (cA) cA.onchange = e => { st.showAux = e.target.checked; draw(); };
     if (cH) cH.onchange = e => { st.showHTest = e.target.checked; renderControls(); draw(); };
+    if (cOC) cOC.onchange = e => {
+      st.ordCompareBoth = e.target.checked;
+      if (st.ordCompareBoth) st.ordShowCurve = true;
+      draw();
+    };
   }
 
   // ── Sağ Panel: Akordeon Mod Seçici ─────────────────────────────
@@ -1248,6 +1412,36 @@
     document.getElementById("btnDone").textContent = `Simülasyonu Tamamla (${st.explored.size} / ${MODES.length})`;
   }
 
+  // Mod 1 tablo butonları
+  document.getElementById("btnOrdGof").onclick = () => {
+    stopPlay(); clkSfx(); st.ordOrder = "gof"; st.ordRevealed = new Set([-2]); st.ordActiveX = -2; st.ordShowCurve = false; draw();
+  };
+  document.getElementById("btnOrdFog").onclick = () => {
+    stopPlay(); clkSfx(); st.ordOrder = "fog"; st.ordRevealed = new Set([-2]); st.ordActiveX = -2; st.ordShowCurve = false; draw();
+  };
+  document.getElementById("btnOrdStep").onclick = () => {
+    stopPlay(); clkSfx();
+    const next = ORD_XS.find(x => !st.ordRevealed.has(x));
+    if (next !== undefined) {
+      st.ordRevealed.add(next); st.ordActiveX = next;
+    } else if (!st.ordShowCurve) {
+      st.ordShowCurve = true; okSfx();
+    } else {
+      st.ordOrder = st.ordOrder === "gof" ? "fog" : "gof";
+      st.ordRevealed = new Set([-2]); st.ordActiveX = -2; st.ordShowCurve = false;
+    }
+    draw();
+  };
+  document.getElementById("btnOrdCurve").onclick = () => {
+    stopPlay(); clkSfx(); st.ordShowCurve = !st.ordShowCurve;
+    if (st.ordShowCurve) okSfx();
+    draw();
+  };
+  document.getElementById("btnOrdClear").onclick = () => {
+    stopPlay(); clkSfx(); st.ordRevealed = new Set(); st.ordActiveX = null; st.ordShowCurve = false; st.ordCompareBoth = false;
+    renderControls(); draw();
+  };
+
   // ── Animasyon (Oynat / Durdur) & Mod Aracı ─────────────────────
   function stopPlay() {
     st.playing = false;
@@ -1258,10 +1452,11 @@
 
   function stepSweep(deltaFrac) {
     if (st.mode === "order") {
-      st.ordX0 += playDir * deltaFrac * 6;
-      if (st.ordX0 >= 3) { st.ordX0 = 3; playDir = -1; }
-      if (st.ordX0 <= -3) { st.ordX0 = -3; playDir = 1; }
-      syncSliderUI("ordX0", Math.round(st.ordX0 * 2) / 2, fmt(st.ordX0));
+      const next = ORD_XS.find(x => !st.ordRevealed.has(x));
+      if (next !== undefined) { st.ordRevealed.add(next); st.ordActiveX = next; draw(); }
+      else if (!st.ordShowCurve) { st.ordShowCurve = true; okSfx(); draw(); stopPlay(); }
+      else { stopPlay(); }
+      return;
     } else if (st.mode === "domain") {
       st.domX0 += playDir * deltaFrac * 24;
       if (st.domX0 >= 28) { st.domX0 = 28; playDir = -1; }
@@ -1291,11 +1486,14 @@
   document.getElementById("btnPlay").onclick = () => {
     clkSfx();
     if (st.playing) { stopPlay(); return; }
+    if (st.mode === "order" && ORD_XS.every(x => st.ordRevealed.has(x)) && st.ordShowCurve) {
+      st.ordRevealed = new Set(); st.ordActiveX = null; st.ordShowCurve = false; draw();
+    }
     st.playing = true;
     playDir = 1;
     updateToolbar();
-    if (prefersReducedMotion()) {
-      playTimer = setInterval(() => stepSweep(0.16), 700);
+    if (st.mode === "order" || prefersReducedMotion()) {
+      playTimer = setInterval(() => stepSweep(0.16), st.mode === "order" ? 850 : 700);
     } else {
       lastFrameTs = performance.now();
       const tick = now => {
@@ -1329,7 +1527,11 @@
   document.getElementById("btnReset").onclick = () => {
     clkSfx();
     stopPlay();
-    if (st.mode === "order") { st.ordA = 1; st.ordB = -3; st.ordP = 1; st.ordD = -1; st.ordX0 = 0; }
+    if (st.mode === "order") {
+      st.ordA = 1; st.ordB = -1; st.ordP = 0; st.ordD = -1;
+      st.ordOrder = "gof"; st.ordRevealed = new Set([-2]); st.ordActiveX = -2;
+      st.ordShowCurve = false; st.ordCompareBoth = false;
+    }
     if (st.mode === "domain") { st.domR = 5; st.domS = 4; st.domX0 = 9; st.showDomBridge = true; }
     if (st.mode === "mono") { st.monoA = -2; st.monoB = 2; st.monoC = -1; st.monoD = 3; st.monoX1 = -1; st.monoX2 = 2; }
     if (st.mode === "parity") { st.parF = "sq"; st.parG = "lin"; st.parX0 = 1.5; st.parYTest = 2; st.showHTest = false; }
@@ -1343,7 +1545,9 @@
   // ── Grafik Etkileşimi: Tıklama, Kaydırma ve Klavye ─────────────
   function snapPrimaryX(wx) {
     if (st.mode === "order") {
-      st.ordX0 = snapClamp(wx, -3, 3, 0.5); syncSliderUI("ordX0", st.ordX0, fmt(st.ordX0));
+      let best = ORD_XS[0], bestD = Infinity;
+      for (const x of ORD_XS) { const d = Math.abs(wx - x); if (d < bestD) { bestD = d; best = x; } }
+      st.ordRevealed.add(best); st.ordActiveX = best;
     } else if (st.mode === "domain") {
       st.domX0 = snapClamp(wx, 0, 28, 1); syncSliderUI("domX0", st.domX0, fmt(st.domX0));
     } else if (st.mode === "mono") {
