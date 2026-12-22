@@ -354,10 +354,50 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 }
 @media (max-width: 720px) {
   .app-container { padding: 6px; gap: 6px; }
-  .app-topbar { padding: 6px 8px; gap: 6px; }
-  .app-header { font-size: .9em; flex-basis: 100%; }
-  .topbar-controls { width: 100%; justify-content: flex-end; gap: 8px; }
-  .theme-switcher { flex: 0 0 auto; display: inline-flex; gap: 4px; }
+  .app-topbar { padding: 4px 8px 2px; gap: 0; }
+  .app-header { font-size: .88em; flex-basis: 100%; text-align: center; }
+  .topbar-controls { width: 100%; justify-content: center; gap: 2px; }
+  .ui-icon { width: 16px; height: 16px; }
+  .theme-switcher {
+    position: relative; flex: 0 0 auto; display: inline-flex; gap: 0;
+    padding: 0; border: none; background: transparent;
+  }
+  .theme-switcher::before {
+    content: ''; position: absolute; inset: 6px 2px; border-radius: 9px;
+    background: var(--bg-tertiary); border: 1.5px solid var(--border-color);
+    pointer-events: none; z-index: 0;
+  }
+  .theme-btn {
+    position: relative; z-index: 1;
+    width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+    background: transparent; border: none;
+  }
+  .theme-btn::before {
+    content: ''; position: absolute; inset: 8px 6px; border-radius: 6px;
+    background: transparent; z-index: -1; transition: background .15s;
+  }
+  .theme-btn:hover { background: transparent; }
+  .theme-btn:hover::before { background: var(--ms-sel-bg); }
+  .theme-btn[aria-pressed="true"] {
+    background: transparent; border-color: transparent; color: var(--button-text);
+  }
+  .theme-btn[aria-pressed="true"]::before { background: var(--button-bg); }
+  .icon-button, .overlay-nav-btn.icon-only {
+    position: relative; z-index: 1;
+    width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0;
+    background: transparent; border: none;
+  }
+  .icon-button::before, .overlay-nav-btn.icon-only::before {
+    content: ''; position: absolute; inset: 6px; border-radius: 8px;
+    background: var(--bg-tertiary); border: 1.5px solid var(--border-color);
+    z-index: -1; transition: background .15s, border-color .15s;
+  }
+  .icon-button:hover, .overlay-nav-btn.icon-only:hover {
+    background: transparent; color: var(--button-text);
+  }
+  .icon-button:hover::before, .overlay-nav-btn.icon-only:hover::before {
+    background: var(--button-bg); border-color: var(--button-bg);
+  }
   .main-content { flex-direction: column; overflow: hidden; min-height: 0; gap: 6px; }
   .left-panel {
     width: 100%; max-width: 100%; min-width: 0;
@@ -368,16 +408,29 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
   .right-panel { flex: 1 1 58%; min-height: 170px; border-radius: 12px; }
   .tab-container { grid-template-columns: repeat(2, 1fr); gap: 5px; }
   .tab-button { font-size: 11.5px; padding: 6px 4px; }
-  #overlayHeader { padding: 5px 6px; gap: 5px; }
+  #overlayHeader { padding: 2px 6px; gap: 0; }
   #overlayNav { width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-  .overlay-nav-btn { font-size: 10.5px; padding: 6px 3px; text-align: center; }
-  .overlay-nav-btn.icon-only { padding: 0; width: 44px; height: 44px; }
-  #overlayTools { width: 100%; justify-content: flex-end; gap: 8px; }
-  #overlayTools .theme-switcher { flex: 0 0 auto; display: inline-flex; gap: 4px; }
+  #overlayNav .overlay-nav-btn {
+    position: relative; z-index: 1;
+    min-height: 44px; min-width: 44px; padding: 0 3px;
+    font-size: 10.5px; text-align: center;
+    background: transparent; border: none;
+  }
+  #overlayNav .overlay-nav-btn::before {
+    content: ''; position: absolute; inset: 6px 0; border-radius: 8px;
+    background: var(--bg-tertiary); border: 1.5px solid var(--border-color);
+    z-index: -1; transition: background .15s, border-color .15s;
+  }
+  #overlayNav .overlay-nav-btn:hover { background: transparent; color: #FFFFFF; }
+  #overlayNav .overlay-nav-btn:hover::before { background: var(--button-hover); border-color: var(--button-hover); }
+  #overlayNav .overlay-nav-btn.active { background: transparent; color: #FFFFFF; }
+  #overlayNav .overlay-nav-btn.active::before { background: var(--button-bg); border-color: var(--button-bg); }
+  #overlayTools { width: 100%; justify-content: center; gap: 2px; }
+  #overlayTools .theme-switcher { flex: 0 0 auto; display: inline-flex; gap: 0; }
+  .theme-btn:focus-visible, .icon-button:focus-visible, .overlay-nav-btn:focus-visible { outline-offset: -3px; }
 }
 @media (max-width: 360px) {
-  .overlay-nav-btn { font-size: 9.5px; padding: 6px 2px; }
-  .overlay-nav-btn.icon-only { padding: 0; width: 44px; height: 44px; }
+  #overlayNav .overlay-nav-btn { font-size: 9.5px; padding: 0 2px; }
 }
 @media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) {
   .app-container { padding: 4px; gap: 4px; }
