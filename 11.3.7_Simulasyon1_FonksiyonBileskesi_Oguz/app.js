@@ -36,7 +36,7 @@
     return Math.round(clamped * 1000) / 1000;
   };
 
-  // ── 5 Keşif Modu ───────────────────────────────────────────────
+  // ── 4 Keşif Modu ───────────────────────────────────────────────
   const MODES = [
     {
       id: "order",
@@ -58,7 +58,7 @@
       id: "mono",
       title: "3. Artanlık ve Azalanlık İlişkisi",
       rule: "g ∘ f eğimi = a · c",
-      goal: "<strong>Amaç:</strong> İki doğrunun eğim işaretleri birleştiğinde g ∘ f fonksiyonunun yönünü inceleyiniz. a, c, x<sub>1</sub> ve x<sub>2</sub> sürgüleriyle yön üçgenindeki değişimi gözlemleyiniz.",
+      goal: "<strong>Amaç:</strong> İki doğrunun eğim işaretleri birleştiğinde g ∘ f fonksiyonunun yönünü inceleyiniz. Yalnız <strong>a</strong> ve <strong>c</strong> sürgü değerlerini değiştirerek artanlık ve azalanlık ilişkisini gözlemleyiniz.",
       desc: "f ve g doğrularının eğim işaretlerini değiştirerek aynı yönlü ve zıt yönlü bileşkelerin davranışını karşılaştırınız.",
       cam: { cx: 0.5, cy: 2.0, scale: 36 }
     },
@@ -66,46 +66,40 @@
       id: "parity",
       title: "4. Teklik, Çiftlik ve Bire Birlik",
       rule: "(g ∘ f)(−x₀) ile (g ∘ f)(x₀) karşılaştırması",
-      goal: "<strong>Amaç:</strong> Simetrik girişlerin ve yatay doğru testinin bileşkede ne gösterdiğini sınayınız. f ve g seçimleriyle birlikte <strong>Yatay doğru testi</strong> aracını kullanınız.",
-      desc: "Farklı f ve g fonksiyonları seçerek simetrik noktaların ve bire birlik özelliğinin bileşkede nasıl davrandığını sınayınız.",
+      goal: "<strong>Amaç:</strong> f ve g fonksiyonlarındaki sabit terimler ile simetrik girişlerin teklik, çiftlik ve bire birliği nasıl etkilediğini sınayınız. b, d ve x<sub>0</sub> sürgüleriyle <strong>Yatay doğru testi</strong> aracını kullanınız.",
+      desc: "Farklı f ve g fonksiyonları seçerek sabit terimlerin, simetrik noktaların ve bire birlik özelliğinin bileşkede nasıl davrandığını sınayınız.",
       cam: { cx: 0, cy: 2.0, scale: 36 }
-    },
-    {
-      id: "context",
-      title: "5. İndirim ve Kupon Sırası",
-      rule: "Fark = (r / 100) · k TL",
-      goal: "<strong>Amaç:</strong> Yüzde indirim ile sabit kuponun uygulanma sırası değiştiğinde oluşan sabit fiyat farkını görünüz. Sürgüleri hareket ettirerek iki doğru arasındaki farkı inceleyiniz.",
-      desc: "Yüzde indirim ve sabit kuponun uygulanma sırasını değiştirerek ödeme tutarları arasındaki sabit farkı inceleyiniz.",
-      cam: { cx: 950, cy: 650, scale: 0.25 }
     }
   ];
 
   const A_VALS = [-2, -1, 1, 2];
   const MONO_VALS = [-3, -2, -1, 1, 2, 3];
+  const MONO_CYCLE = [[2, 1], [2, -1], [-2, 1], [-2, -1]];
 
   const PARITY_F = [
-    { id: "id", label: "x", parity: "odd", oneToOne: true, fn: x => x },
-    { id: "sq", label: "x²", parity: "even", oneToOne: false, fn: x => x * x },
-    { id: "cu", label: "x³", parity: "odd", oneToOne: true, fn: x => x * x * x },
-    { id: "sh", label: "x + 1", parity: "none", oneToOne: true, fn: x => x + 1 }
+    { id: "id", baseLbl: "x + b", oneToOne: true, fn: (x, b) => x + b, label: b => `x${signedConst(b)}` },
+    { id: "sq", baseLbl: "x² + b", oneToOne: false, fn: (x, b) => x * x + b, label: b => `x<sup>2</sup>${signedConst(b)}` },
+    { id: "cu", baseLbl: "x³ + b", oneToOne: true, fn: (x, b) => x * x * x + b, label: b => `x<sup>3</sup>${signedConst(b)}` }
   ];
 
   const PARITY_G = [
-    { id: "lin", label: "2x", parity: "odd", oneToOne: true, fn: x => 2 * x },
-    { id: "sq1", label: "x² − 1", parity: "even", oneToOne: false, fn: x => x * x - 1 },
-    { id: "cu", label: "x³", parity: "odd", oneToOne: true, fn: x => x * x * x },
-    { id: "sh2", label: "x + 2", parity: "none", oneToOne: true, fn: x => x + 2 }
+    { id: "lin", baseLbl: "2x + d", oneToOne: true, fn: (x, d) => 2 * x + d, label: d => `2x${signedConst(d)}` },
+    { id: "sq", baseLbl: "x² + d", oneToOne: false, fn: (x, d) => x * x + d, label: d => `x<sup>2</sup>${signedConst(d)}` },
+    { id: "cu", baseLbl: "x³ + d", oneToOne: true, fn: (x, d) => x * x * x + d, label: d => `x<sup>3</sup>${signedConst(d)}` }
   ];
 
-  function composeParity(f, g) {
-    if (f.parity === "even") return "Çift";
-    if (f.parity === "odd" && g.parity === "even") return "Çift";
-    if (f.parity === "odd" && g.parity === "odd") return "Tek";
+  function detectParity(fn) {
+    const xs = [0.5, 1, 1.5, 2, 2.5];
+    let isEven = true, isOdd = true;
+    for (const x of xs) {
+      const yp = fn(x), yn = fn(-x);
+      if (!Number.isFinite(yp) || !Number.isFinite(yn)) return "Ne tek ne çift";
+      if (Math.abs(yn - yp) > 1e-7) isEven = false;
+      if (Math.abs(yn + yp) > 1e-7) isOdd = false;
+    }
+    if (isEven) return "Çift";
+    if (isOdd) return "Tek";
     return "Ne tek ne çift";
-  }
-
-  function parityLabel(p) {
-    return p === "even" ? "Çift" : p === "odd" ? "Tek" : "Ne tek ne çift";
   }
 
   const ORD_XS = [-2, -1, 0, 1, 2];
@@ -167,7 +161,6 @@
     showAux: false,
     showDomBridge: true,
     showHTest: false,
-    showCtxGap: true,
     playing: false,
     // Kamera
     cx: 0.2,
@@ -175,7 +168,7 @@
     scale: 34,
     scaleX: 1,
     // Mod 1: order (değer tablosundan grafiğe)
-    ordA: 1, ordB: -1, ordP: 0, ordD: -1,
+    ordA: 1, ordB: -1, ordD: -1,
     ordOrder: "gof",
     ordRevealed: new Set([-2]),
     ordActiveX: -2,
@@ -184,11 +177,9 @@
     // Mod 2: domain
     domR: 5, domS: 4, domX0: 9,
     // Mod 3: mono
-    monoA: -2, monoB: 2, monoC: -1, monoD: 3, monoX1: -1, monoX2: 2,
+    monoA: -2, monoC: -1,
     // Mod 4: parity
-    parF: "sq", parG: "lin", parX0: 1.5, parYTest: 2,
-    // Mod 5: context
-    ctxR: 20, ctxK: 200, ctxX0: 1000
+    parF: "sq", parG: "lin", parB: 0, parD: 0, parX0: 1.5, parYTest: 2
   };
 
   // Animasyon
@@ -196,6 +187,7 @@
   let playTimer = null;
   let playDir = 1;
   let lastFrameTs = 0;
+  let monoCycleIdx = 0;
 
   // ── Ses ────────────────────────────────────────────────────────
   let ac = null;
@@ -545,36 +537,6 @@
     ctx.restore();
   }
 
-  function drawDiffBracket(xPx, y1Px, y2Px, color, label, surfaceCol) {
-    if (Math.abs(y2Px - y1Px) < 10) return;
-    const bx = xPx + 14;
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(xPx + 4, y1Px); ctx.lineTo(bx, y1Px);
-    ctx.moveTo(xPx + 4, y2Px); ctx.lineTo(bx, y2Px);
-    ctx.moveTo(bx, y1Px); ctx.lineTo(bx, y2Px);
-    ctx.stroke();
-    const topY = Math.min(y1Px, y2Px), botY = Math.max(y1Px, y2Px);
-    if (botY - topY > 22) {
-      drawSmallHead(bx, topY, -Math.PI / 2, color, 5.5);
-      drawSmallHead(bx, botY, Math.PI / 2, color, 5.5);
-    }
-    const midY = (topY + botY) / 2;
-    ctx.font = "800 11.5px 'Segoe UI', system-ui, sans-serif";
-    const tw = ctx.measureText(label).width + 10, bh = 19;
-    const tx = bx + 6, ty = midY - bh / 2;
-    ctx.fillStyle = surfaceCol;
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath(); ctx.roundRect(tx, ty, tw, bh, 5); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = color;
-    ctx.textAlign = "left";
-    ctx.fillText(label, tx + 5, ty + 13.5);
-    ctx.restore();
-  }
-
   function findHorizontalRoots(fn, yTarget, xMin, xMax) {
     const g = x => fn(x) - yTarget;
     const N = 280;
@@ -645,10 +607,6 @@
       btnTool.textContent = "Yatay doğru testi";
       btnTool.classList.toggle("active", st.showHTest);
       btnTool.setAttribute("aria-pressed", String(st.showHTest));
-    } else if (st.mode === "context") {
-      btnTool.textContent = "Fark çizgisi";
-      btnTool.classList.toggle("active", st.showCtxGap);
-      btnTool.setAttribute("aria-pressed", String(st.showCtxGap));
     }
   }
 
@@ -658,9 +616,9 @@
     panel.hidden = st.mode !== "order";
     if (st.mode !== "order") return;
 
-    const a = st.ordA, b = st.ordB, p = st.ordP, d = st.ordD;
+    const a = st.ordA, b = st.ordB, d = st.ordD;
     const f = x => a * x + b;
-    const g = x => (x + p) * (x + p) + d;
+    const g = x => x * x + d;
     const isGof = st.ordOrder === "gof";
 
     const btnGof = document.getElementById("btnOrdGof");
@@ -715,7 +673,7 @@
     if (algBox) {
       algBox.classList.toggle("shown", st.ordShowCurve);
       algBox.innerHTML = st.ordShowCurve
-        ? `<strong>Cebirsel Temsil:</strong><br>${isGof ? fmtGofAlg(a, b, p, d) : fmtFogAlg(a, b, p, d)}`
+        ? `<strong>Cebirsel Temsil:</strong><br>${isGof ? fmtGofAlg(a, b, 0, d) : fmtFogAlg(a, b, 0, d)}`
         : "Noktaları işaretledikten sonra cebirsel temsili ve grafiği görüntüleyebilirsiniz.";
     }
   }
@@ -738,8 +696,7 @@
     const map = makeMap(W, H);
     const modeObj = MODES.find(m => m.id === st.mode) || MODES[0];
 
-    const isCtx = st.mode === "context";
-    drawAxes(W, H, map, col, isCtx ? "x (TL)" : "x", isCtx ? "y (TL)" : "y");
+    drawAxes(W, H, map, col, "x", "y");
 
     document.getElementById("stageGoal").innerHTML = modeObj.goal;
     const lhsRule = document.getElementById("stageLhsRule");
@@ -758,9 +715,9 @@
     const axY = Math.max(26, Math.min(H - 26, map.w2y(0)));
 
     if (st.mode === "order") {
-      const a = st.ordA, b = st.ordB, p = st.ordP, d = st.ordD;
+      const a = st.ordA, b = st.ordB, d = st.ordD;
       const f = x => a * x + b;
-      const g = x => (x + p) * (x + p) + d;
+      const g = x => x * x + d;
       const gf = x => g(f(x));
       const fg = x => f(g(x));
       const isGof = st.ordOrder === "gof";
@@ -772,9 +729,9 @@
       const otherName = isGof ? "f ∘ g" : "g ∘ f";
 
       lhsRule.innerHTML = `<span class="math-nowrap">f(x) = ${fmtLinear(a, b)}</span>`;
-      rhsRule.innerHTML = `<span class="math-nowrap">g(x) = ${fmtQuadG(p, d)}</span>`;
+      rhsRule.innerHTML = `<span class="math-nowrap">g(x) = ${fmtQuadG(0, d)}</span>`;
       note.innerHTML = st.ordShowCurve
-        ? (isGof ? fmtGofAlg(a, b, p, d) : fmtFogAlg(a, b, p, d))
+        ? (isGof ? fmtGofAlg(a, b, 0, d) : fmtFogAlg(a, b, 0, d))
         : "Değer tablosundaki satırlara tıklayarak önce noktaları grafikte işaretleyiniz.";
 
       legLhs.textContent = isGof ? "(g ∘ f)(x)" : "(f ∘ g)(x)";
@@ -983,8 +940,8 @@
     }
 
     if (st.mode === "mono") {
-      const a = st.monoA, b = st.monoB, c = st.monoC, d = st.monoD;
-      const x1 = st.monoX1, x2 = st.monoX2;
+      const a = st.monoA, b = 1, c = st.monoC, d = 0;
+      const x1 = -1, x2 = 2;
       const f = x => a * x + b;
       const g = x => c * x + d;
       const gf = x => g(f(x));
@@ -1064,15 +1021,20 @@
     }
 
     if (st.mode === "parity") {
+      const b = st.parB, d = st.parD;
       const fObj = PARITY_F.find(o => o.id === st.parF) || PARITY_F[0];
       const gObj = PARITY_G.find(o => o.id === st.parG) || PARITY_G[0];
-      const gf = x => gObj.fn(fObj.fn(x));
+      const fFn = x => fObj.fn(x, b);
+      const gFn = x => gObj.fn(x, d);
+      const gf = x => gFn(fFn(x));
       const x0 = st.parX0;
-      const par = composeParity(fObj, gObj);
+      const parF = detectParity(fFn);
+      const parG = detectParity(gFn);
+      const par = detectParity(gf);
       const bij = fObj.oneToOne && gObj.oneToOne;
 
-      lhsRule.innerHTML = `<span class="math-nowrap">f(x) = ${fObj.label}</span> (${parityLabel(fObj.parity)})`;
-      rhsRule.innerHTML = `<span class="math-nowrap">g(x) = ${gObj.label}</span> (${parityLabel(gObj.parity)})`;
+      lhsRule.innerHTML = `<span class="math-nowrap">f(x) = ${fObj.label(b)}</span> (${parF})`;
+      rhsRule.innerHTML = `<span class="math-nowrap">g(x) = ${gObj.label(d)}</span> (${parG})`;
       note.innerHTML = `Bileşke fonksiyon: <strong>${par}</strong> · <strong>${bij ? "Bire bir" : "Bire bir değil"}</strong>`;
       legLhs.textContent = "(g ∘ f)(x)";
       legRhsWrap.hidden = true;
@@ -1136,61 +1098,6 @@
         </div>`;
       return;
     }
-
-    if (st.mode === "context") {
-      const r = st.ctxR, k = st.ctxK, x0 = st.ctxX0;
-      const mult = 1 - r / 100;
-      const gf = x => mult * x - k;
-      const fg = x => mult * (x - k);
-      const zGf = k / mult;
-      const diff = (r / 100) * k;
-
-      lhsRule.innerHTML = `<span class="math-nowrap">Önce %${r}: (g ∘ f)(x) = ${fmt(mult)}x − ${k}</span>`;
-      rhsRule.innerHTML = `<span class="math-nowrap">Önce ${k} TL: (f ∘ g)(x) = ${fmt(mult)}(x − ${k})</span>`;
-      note.innerHTML = `İki doğru birbirine paraleldir; aralarındaki sabit fark <strong>${fmt(diff)} TL</strong>'dir.`;
-      legLhs.textContent = "Önce % indirim (g ∘ f)";
-      legRhs.textContent = "Önce kupon (f ∘ g)";
-      legRhsWrap.hidden = false;
-      legAuxWrap.hidden = true;
-      legPt.textContent = `Etiket Fiyatı: ${x0} TL`;
-
-      if (st.showLhs) drawCurve(W, H, map, gf, zGf, null, col.lhs, 3, null, false, true);
-      if (st.showRhs) drawCurve(W, H, map, fg, k, null, col.rhs, 3, null, false, true);
-
-      const placedTags = [];
-      if (st.showLhs) {
-        const agf = findVisibleAnchor(W, H, map, gf, [1600, 1400, 800], zGf, null);
-        if (agf) drawCurveTag(W, H, map, agf[0], agf[1], "g ∘ f", col.lhs, col.surface, placedTags);
-      }
-      if (st.showRhs) {
-        const afg = findVisibleAnchor(W, H, map, fg, [1500, 700, 1200], k, null);
-        if (afg) drawCurveTag(W, H, map, afg[0], afg[1], "f ∘ g", col.rhs, col.surface, placedTags);
-      }
-
-      const px = map.w2x(x0);
-      ctx.save(); ctx.strokeStyle = col.pt; ctx.globalAlpha = 0.5; ctx.lineWidth = 1.5; ctx.setLineDash([4, 4]);
-      ctx.beginPath(); ctx.moveTo(px, 8); ctx.lineTo(px, H - 8); ctx.stroke(); ctx.restore();
-
-      const yGf = gf(x0), yFg = fg(x0);
-      if (st.showCtxGap && st.showLhs && st.showRhs) {
-        drawDiffBracket(px, map.w2y(yGf), map.w2y(yFg), col.pt, `Fark = ${fmt(diff)} TL`, col.surface);
-      }
-
-      drawSmartDotLabels(W, H, map, [
-        { wx: zGf, wy: 0, color: col.lhs, label: `${fmt(zGf)} TL`, prefAng: 1.4 },
-        { wx: k, wy: 0, color: col.rhs, label: `${fmt(k)} TL`, prefAng: 2.3 },
-        ...(st.showLhs ? [{ wx: x0, wy: yGf, color: col.lhs, label: `${fmt(yGf)} TL`, prefAng: 1.9 }] : []),
-        ...(st.showRhs ? [{ wx: x0, wy: yFg, color: col.rhs, label: `${fmt(yFg)} TL`, prefAng: -2.2 }] : [])
-      ], col.surface);
-
-      hud.innerHTML = `Etiket fiyatı <strong>${x0} TL</strong> için: Önce %${r} indirim → <strong>${fmt(yGf)} TL</strong> · Önce ${k} TL kupon → <strong>${fmt(yFg)} TL</strong>`;
-      sum.innerHTML = `
-        <div class="flow-strip">
-          <span class="flow-pill lhs">g ∘ f: ${x0} → ${fmt(mult * x0)} → ${fmt(yGf)} TL</span>
-          <span class="flow-pill rhs">f ∘ g: ${x0} → ${x0 - k} → ${fmt(yFg)} TL</span>
-          <span class="flow-pill ok">Önce %${r} indirim her zaman ${fmt(diff)} TL daha düşüktür</span>
-        </div>`;
-    }
   }
 
   // ── Sol Panel Kontrolleri + (i) Bilgi Butonları ────────────────
@@ -1220,7 +1127,6 @@
       specs.push(
         { id: "ordA", lbl: "a", tip: "f(x) = ax + b doğrusunun eğimini ve yönünü değiştirir.", min: 0, max: 3, step: 1, val: A_VALS.indexOf(st.ordA), txt: fmt(st.ordA), set: v => { st.ordA = A_VALS[v]; } },
         { id: "ordB", lbl: "b", tip: "f(x) doğrusunu düşey eksende kaydırır; g ∘ f için yatay kaymaya dönüşür.", min: -4, max: 4, step: 1, val: st.ordB, txt: fmt(st.ordB), set: v => { st.ordB = v; } },
-        { id: "ordP", lbl: "p", tip: "g(x) parabolünün tepe noktasını yatay eksende kaydırır.", min: -3, max: 3, step: 1, val: st.ordP, txt: fmt(st.ordP), set: v => { st.ordP = v; } },
         { id: "ordD", lbl: "d", tip: "g(x) parabolünü düşey eksende yukarı veya aşağı kaydırır.", min: -3, max: 3, step: 1, val: st.ordD, txt: fmt(st.ordD), set: v => { st.ordD = v; } }
       );
     } else if (st.mode === "domain") {
@@ -1232,28 +1138,26 @@
     } else if (st.mode === "mono") {
       specs.push(
         { id: "monoA", lbl: "a", tip: "f fonksiyonunun artan (a > 0) veya azalan (a < 0) olduğunu belirler.", min: 0, max: 5, step: 1, val: MONO_VALS.indexOf(st.monoA), txt: fmt(st.monoA), set: v => { st.monoA = MONO_VALS[v]; } },
-        { id: "monoB", lbl: "b", tip: "f doğrusunu düşeyde kaydırır; yön işaretini değiştirmez.", min: -3, max: 3, step: 1, val: st.monoB, txt: fmt(st.monoB), set: v => { st.monoB = v; } },
-        { id: "monoC", lbl: "c", tip: "g fonksiyonunun artan (c > 0) veya azalan (c < 0) olduğunu belirler.", min: 0, max: 5, step: 1, val: MONO_VALS.indexOf(st.monoC), txt: fmt(st.monoC), set: v => { st.monoC = MONO_VALS[v]; } },
-        { id: "monoD", lbl: "d", tip: "g doğrusunu düşeyde kaydırır; yön işaretini değiştirmez.", min: -3, max: 3, step: 1, val: st.monoD, txt: fmt(st.monoD), set: v => { st.monoD = v; } },
-        { id: "monoX1", lbl: "x₁", tip: "x₂ değerinden küçük olan ilk karşılaştırma noktasını seçer.", min: -3.5, max: 2.5, step: 0.5, val: st.monoX1, txt: fmt(st.monoX1), set: v => { st.monoX1 = Math.min(v, st.monoX2 - 0.5); } },
-        { id: "monoX2", lbl: "x₂", tip: "x₁ değerinden büyük olan ikinci karşılaştırma noktasını seçer.", min: -2.5, max: 3.5, step: 0.5, val: st.monoX2, txt: fmt(st.monoX2), set: v => { st.monoX2 = Math.max(v, st.monoX1 + 0.5); } }
+        { id: "monoC", lbl: "c", tip: "g fonksiyonunun artan (c > 0) veya azalan (c < 0) olduğunu belirler.", min: 0, max: 5, step: 1, val: MONO_VALS.indexOf(st.monoC), txt: fmt(st.monoC), set: v => { st.monoC = MONO_VALS[v]; } }
       );
     } else if (st.mode === "parity") {
       h += `
         <div class="slider-card">
           <div class="layer-title">f(x) Fonksiyonunu Seçiniz</div>
           <div class="fn-pick-grid" id="pickF">
-            ${PARITY_F.map(o => `<button type="button" class="fn-pick-btn${st.parF === o.id ? " active" : ""}" data-pf="${o.id}">${o.label}</button>`).join("")}
+            ${PARITY_F.map(o => `<button type="button" class="fn-pick-btn${st.parF === o.id ? " active" : ""}" data-pf="${o.id}">${o.baseLbl}</button>`).join("")}
           </div>
         </div>
         <div class="slider-card">
           <div class="layer-title">g(x) Fonksiyonunu Seçiniz</div>
           <div class="fn-pick-grid" id="pickG">
-            ${PARITY_G.map(o => `<button type="button" class="fn-pick-btn${st.parG === o.id ? " active" : ""}" data-pg="${o.id}">${o.label}</button>`).join("")}
+            ${PARITY_G.map(o => `<button type="button" class="fn-pick-btn${st.parG === o.id ? " active" : ""}" data-pg="${o.id}">${o.baseLbl}</button>`).join("")}
           </div>
         </div>
       `;
       specs.push(
+        { id: "parB", lbl: "b", tip: "f fonksiyonuna eklenen sabit terimi değiştirir.", min: -2, max: 2, step: 1, val: st.parB, txt: fmt(st.parB), set: v => { st.parB = v; } },
+        { id: "parD", lbl: "d", tip: "g fonksiyonuna eklenen sabit terimi değiştirir.", min: -2, max: 2, step: 1, val: st.parD, txt: fmt(st.parD), set: v => { st.parD = v; } },
         { id: "parX0", lbl: "x₀", tip: "Simetrik −x₀ ve +x₀ girişlerindeki bileşke değerlerini karşılaştırır.", min: 0.5, max: 3, step: 0.5, val: st.parX0, txt: fmt(st.parX0), set: v => { st.parX0 = v; } }
       );
       if (st.showHTest) {
@@ -1261,23 +1165,14 @@
           { id: "parYTest", lbl: "y", tip: "Yatay y doğrusunun grafiği kaç noktada kestiğini sınar.", min: -4.5, max: 6.5, step: 0.5, val: st.parYTest, txt: fmt(st.parYTest), set: v => { st.parYTest = v; } }
         );
       }
-    } else if (st.mode === "context") {
-      specs.push(
-        { id: "ctxR", lbl: "İndirim Oranı", tip: "Yüzde indirim oranını değiştirir; sıra farkını da etkiler.", min: 10, max: 50, step: 5, val: st.ctxR, txt: `%${st.ctxR}`, set: v => { st.ctxR = v; } },
-        { id: "ctxK", lbl: "Kupon Tutarı", tip: "Sabit indirim kuponu tutarını değiştirir.", min: 50, max: 400, step: 50, val: st.ctxK, txt: `${st.ctxK} TL`, set: v => { st.ctxK = v; } },
-        { id: "ctxX0", lbl: "Etiket Fiyatı", tip: "Ürünün başlangıç fiyatını seçerek iki ödeme tutarını karşılaştırır.", min: 400, max: 2000, step: 50, val: st.ctxX0, txt: `${st.ctxX0} TL`, set: v => { st.ctxX0 = v; } }
-      );
     }
 
     h += specs.map(sp => makeSlider(sp.id, sp.lbl, sp.tip, sp.min, sp.max, sp.step, sp.val, sp.txt)).join("");
 
     // Moda özgü açık katman etiketleri
     const lhsLbl = st.mode === "order" ? (st.ordOrder === "gof" ? "(g ∘ f)(x)" : "(f ∘ g)(x)")
-      : st.mode === "context" ? "Önce % indirim (g ∘ f)"
       : "(g ∘ f)(x)";
-    const rhsLbl = st.mode === "domain" ? "f(x)"
-      : st.mode === "context" ? "Önce kupon (f ∘ g)"
-      : "";
+    const rhsLbl = st.mode === "domain" ? "f(x)" : "";
 
     h += `
       <div class="layer-card">
@@ -1302,17 +1197,10 @@
           stopPlay();
           const num = Number(e.target.value);
           sp.set(num);
-          if (sp.id === "monoX1") inp.value = String(st.monoX1);
-          if (sp.id === "monoX2") inp.value = String(st.monoX2);
           if (pill) {
             pill.textContent = sp.id === "ordA" ? fmt(st.ordA)
               : sp.id === "monoA" ? fmt(st.monoA)
               : sp.id === "monoC" ? fmt(st.monoC)
-              : sp.id === "monoX1" ? fmt(st.monoX1)
-              : sp.id === "monoX2" ? fmt(st.monoX2)
-              : sp.id === "ctxR" ? `%${st.ctxR}`
-              : sp.id === "ctxK" ? `${st.ctxK} TL`
-              : sp.id === "ctxX0" ? `${st.ctxX0} TL`
               : fmt(num);
           }
           draw();
@@ -1463,22 +1351,17 @@
       if (st.domX0 <= 0) { st.domX0 = 0; playDir = 1; }
       syncSliderUI("domX0", Math.round(st.domX0), fmt(st.domX0));
     } else if (st.mode === "mono") {
-      const lo = st.monoX1 + 0.5;
-      st.monoX2 += playDir * deltaFrac * (3.5 - lo);
-      if (st.monoX2 >= 3.5) { st.monoX2 = 3.5; playDir = -1; }
-      if (st.monoX2 <= lo) { st.monoX2 = lo; playDir = 1; }
-      syncSliderUI("monoX2", Math.round(st.monoX2 * 2) / 2, fmt(st.monoX2));
+      const pair = MONO_CYCLE[monoCycleIdx % MONO_CYCLE.length];
+      monoCycleIdx = (monoCycleIdx + 1) % MONO_CYCLE.length;
+      st.monoA = pair[0];
+      st.monoC = pair[1];
+      syncSliderUI("monoA", MONO_VALS.indexOf(st.monoA), fmt(st.monoA));
+      syncSliderUI("monoC", MONO_VALS.indexOf(st.monoC), fmt(st.monoC));
     } else if (st.mode === "parity") {
       st.parX0 += playDir * deltaFrac * 2.5;
       if (st.parX0 >= 3) { st.parX0 = 3; playDir = -1; }
       if (st.parX0 <= 0.5) { st.parX0 = 0.5; playDir = 1; }
       syncSliderUI("parX0", Math.round(st.parX0 * 2) / 2, fmt(st.parX0));
-    } else if (st.mode === "context") {
-      st.ctxX0 += playDir * deltaFrac * 1600;
-      if (st.ctxX0 >= 2000) { st.ctxX0 = 2000; playDir = -1; }
-      if (st.ctxX0 <= 400) { st.ctxX0 = 400; playDir = 1; }
-      const snapped = Math.round(st.ctxX0 / 50) * 50;
-      syncSliderUI("ctxX0", snapped, `${snapped} TL`);
     }
     draw();
   }
@@ -1492,8 +1375,10 @@
     st.playing = true;
     playDir = 1;
     updateToolbar();
-    if (st.mode === "order" || prefersReducedMotion()) {
-      playTimer = setInterval(() => stepSweep(0.16), st.mode === "order" ? 850 : 700);
+    if (st.mode === "order" || st.mode === "mono" || prefersReducedMotion()) {
+      const intervalMs = st.mode === "mono" ? 1100 : (st.mode === "order" ? 850 : 700);
+      if (st.mode === "mono") stepSweep(0);
+      playTimer = setInterval(() => stepSweep(0.16), intervalMs);
     } else {
       lastFrameTs = performance.now();
       const tick = now => {
@@ -1517,8 +1402,6 @@
     } else if (st.mode === "parity") {
       st.showHTest = !st.showHTest;
       renderControls();
-    } else if (st.mode === "context") {
-      st.showCtxGap = !st.showCtxGap;
     }
     draw();
   };
@@ -1528,14 +1411,13 @@
     clkSfx();
     stopPlay();
     if (st.mode === "order") {
-      st.ordA = 1; st.ordB = -1; st.ordP = 0; st.ordD = -1;
+      st.ordA = 1; st.ordB = -1; st.ordD = -1;
       st.ordOrder = "gof"; st.ordRevealed = new Set([-2]); st.ordActiveX = -2;
       st.ordShowCurve = false; st.ordCompareBoth = false;
     }
     if (st.mode === "domain") { st.domR = 5; st.domS = 4; st.domX0 = 9; st.showDomBridge = true; }
-    if (st.mode === "mono") { st.monoA = -2; st.monoB = 2; st.monoC = -1; st.monoD = 3; st.monoX1 = -1; st.monoX2 = 2; }
-    if (st.mode === "parity") { st.parF = "sq"; st.parG = "lin"; st.parX0 = 1.5; st.parYTest = 2; st.showHTest = false; }
-    if (st.mode === "context") { st.ctxR = 20; st.ctxK = 200; st.ctxX0 = 1000; st.showCtxGap = true; }
+    if (st.mode === "mono") { st.monoA = -2; st.monoC = -1; monoCycleIdx = 0; }
+    if (st.mode === "parity") { st.parF = "sq"; st.parG = "lin"; st.parB = 0; st.parD = 0; st.parX0 = 1.5; st.parYTest = 2; st.showHTest = false; }
     st.showLhs = true; st.showRhs = true; st.showAux = false;
     resetCamera(st.mode);
     renderControls();
@@ -1550,13 +1432,8 @@
       st.ordRevealed.add(best); st.ordActiveX = best;
     } else if (st.mode === "domain") {
       st.domX0 = snapClamp(wx, 0, 28, 1); syncSliderUI("domX0", st.domX0, fmt(st.domX0));
-    } else if (st.mode === "mono") {
-      if (wx < st.monoX2) { st.monoX1 = snapClamp(wx, -3.5, st.monoX2 - 0.5, 0.5); syncSliderUI("monoX1", st.monoX1, fmt(st.monoX1)); }
-      else { st.monoX2 = snapClamp(wx, st.monoX1 + 0.5, 3.5, 0.5); syncSliderUI("monoX2", st.monoX2, fmt(st.monoX2)); }
     } else if (st.mode === "parity") {
       st.parX0 = snapClamp(Math.abs(wx), 0.5, 3, 0.5); syncSliderUI("parX0", st.parX0, fmt(st.parX0));
-    } else if (st.mode === "context") {
-      st.ctxX0 = snapClamp(wx, 400, 2000, 50); syncSliderUI("ctxX0", st.ctxX0, `${st.ctxX0} TL`);
     }
   }
 
