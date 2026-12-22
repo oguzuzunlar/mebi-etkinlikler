@@ -172,7 +172,7 @@ button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
 
 /* ─── Kontrol ve Bilgi Paneli ─── */
 .left-panel {
-  width: 370px; min-width: 280px; max-width: 400px;
+  width: 340px; min-width: 280px; max-width: 360px;
   display: flex; flex-direction: column; gap: 10px;
   overflow-y: auto; overflow-x: hidden;
   border-radius: 14px; border: 1.5px solid var(--panel-border);
@@ -539,10 +539,13 @@ body.preview-mode .right-panel { flex: 1 1 auto !important; max-height: none !im
     <main class="right-panel" aria-label="Koordinat düzlemi">
       <div id="coordHint" role="status" aria-live="polite">Koordinat düzlemi — Dönme dönüşümü animasyonu</div>
       <div id="coordContainer">
-        <svg id="rotSVG" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="P(4, 3) noktasının orijin etrafında dönme dönüşümü">
+        <svg id="rotSVG" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="P(4, 3) noktası ve dik üçgenin orijin etrafında dönme dönüşümü">
           <defs>
-            <marker id="ax" markerWidth="7" markerHeight="7" refX="5" refY="3.5" orient="auto">
-              <polygon points="0 0,7 3.5,0 7" fill="var(--axis-color)" opacity=".95"/>
+            <marker id="ax-x" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <polygon id="ax-x-poly" points="0 0,8 4,0 8" fill="#B91C1C"/>
+            </marker>
+            <marker id="ax-y" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+              <polygon id="ax-y-poly" points="0 0,8 4,0 8" fill="#15803D"/>
             </marker>
           </defs>
           <g id="sv-grid"></g>
@@ -1317,18 +1320,25 @@ function buildGrid() {
   gEl.innerHTML = ''; aEl.innerHTML = '';
 
   const isDark = theme === 'dark';
-  const gridC = isDark ? 'rgba(172,187,215,.16)' : 'rgba(20,36,72,.10)';
-  const gridM = isDark ? 'rgba(162,189,255,.32)' : 'rgba(40,92,209,.24)';
-  const axC = isDark ? '#7DD3FC' : '#1D4ED8';
-  const lblC = isDark ? '#ACBBD7' : '#475569';
+  const gridC = isDark ? 'rgba(172,187,215,.16)' : 'rgba(59,130,246,.16)';
+  const gridM = isDark ? 'rgba(162,189,255,.32)' : 'rgba(37,99,235,.28)';
+  const axX = isDark ? '#F87171' : '#B91C1C';
+  const axY = isDark ? '#4ADE80' : '#15803D';
+  const lblC = isDark ? '#CBD5E1' : '#334155';
+  const pxPoly = document.getElementById('ax-x-poly');
+  const pyPoly = document.getElementById('ax-y-poly');
+  if (pxPoly) pxPoly.setAttribute('fill', axX);
+  if (pyPoly) pyPoly.setAttribute('fill', axY);
 
+  const tickEvery = CS.scale >= 44 ? 1 : 2;
+  const tickFontSize = Math.max(9.5, Math.min(12, CS.scale * 0.24)).toFixed(1);
   const xRange = Math.ceil(Math.max(CS.ox, W - CS.ox) / CS.scale) + 1;
   const yRange = Math.ceil(Math.max(CS.oy, H - CS.oy) / CS.scale) + 1;
   const gridMax = Math.max(xRange, yRange);
 
   for (let i = -gridMax; i <= gridMax; i++) {
     const isMaj = (i % 5 === 0);
-    const sw = isMaj ? '1.2' : '0.7';
+    const sw = isMaj ? '1.2' : '0.8';
     const sc = isMaj ? gridM : gridC;
     const sp = m2s(i, 0);
     const vl = document.createElementNS(ns, 'line');
@@ -1338,43 +1348,52 @@ function buildGrid() {
     const hl = document.createElementNS(ns, 'line');
     hl.setAttribute('x1', 0); hl.setAttribute('y1', sp2.y); hl.setAttribute('x2', W); hl.setAttribute('y2', sp2.y);
     hl.setAttribute('stroke', sc); hl.setAttribute('stroke-width', sw); gEl.appendChild(hl);
-    if (i !== 0 && i % 2 === 0) {
-      const tx = document.createElementNS(ns, 'text');
-      tx.setAttribute('x', CS.ox + 5); tx.setAttribute('y', m2s(0, i).y + 4);
-      tx.setAttribute('font-size', '10'); tx.setAttribute('font-weight', '600');
-      tx.setAttribute('fill', lblC); tx.setAttribute('font-family', 'Segoe UI,sans-serif');
-      tx.textContent = i; aEl.appendChild(tx);
-      const ty = document.createElementNS(ns, 'text');
-      ty.setAttribute('x', m2s(i, 0).x); ty.setAttribute('y', CS.oy + 14);
-      ty.setAttribute('font-size', '10'); ty.setAttribute('font-weight', '600');
-      ty.setAttribute('fill', lblC); ty.setAttribute('text-anchor', 'middle');
-      ty.setAttribute('font-family', 'Segoe UI,sans-serif');
-      ty.textContent = i; aEl.appendChild(ty);
+    if (i !== 0 && i % tickEvery === 0) {
+      const py = m2s(0, i).y;
+      if (py > 18 && py < H - 14) {
+        const tx = document.createElementNS(ns, 'text');
+        tx.setAttribute('x', CS.ox + 7); tx.setAttribute('y', py + 4);
+        tx.setAttribute('font-size', tickFontSize); tx.setAttribute('font-weight', '600');
+        tx.setAttribute('fill', lblC); tx.setAttribute('font-family', 'Segoe UI,sans-serif');
+        tx.textContent = i; aEl.appendChild(tx);
+      }
+      const px = m2s(i, 0).x;
+      if (px > 18 && px < W - 22) {
+        const ty = document.createElementNS(ns, 'text');
+        ty.setAttribute('x', px); ty.setAttribute('y', CS.oy + 16);
+        ty.setAttribute('font-size', tickFontSize); ty.setAttribute('font-weight', '600');
+        ty.setAttribute('fill', lblC); ty.setAttribute('text-anchor', 'middle');
+        ty.setAttribute('font-family', 'Segoe UI,sans-serif');
+        ty.textContent = i; aEl.appendChild(ty);
+      }
     }
   }
-  function mkLine(x1, y1, x2, y2, m) {
+  function mkLine(x1, y1, x2, y2, color, markerId) {
     const l = document.createElementNS(ns, 'line');
     l.setAttribute('x1', x1); l.setAttribute('y1', y1); l.setAttribute('x2', x2); l.setAttribute('y2', y2);
-    l.setAttribute('stroke', axC); l.setAttribute('stroke-width', '2');
-    if (m) l.setAttribute('marker-end', 'url(#ax)'); return l;
+    l.setAttribute('stroke', color); l.setAttribute('stroke-width', '2.6');
+    if (markerId) l.setAttribute('marker-end', `url(#${markerId})`);
+    return l;
   }
-  aEl.appendChild(mkLine(CS.ox, CS.oy, W - 8, CS.oy, true));
-  aEl.appendChild(mkLine(CS.ox, CS.oy, 8, CS.oy, true));
-  aEl.appendChild(mkLine(CS.ox, CS.oy, CS.ox, 8, true));
-  aEl.appendChild(mkLine(CS.ox, CS.oy, CS.ox, H - 8, true));
-  function mkText(x, y, txt, anc) {
+  aEl.appendChild(mkLine(CS.ox, CS.oy, W - 10, CS.oy, axX, 'ax-x'));
+  aEl.appendChild(mkLine(CS.ox, CS.oy, 10, CS.oy, axX, 'ax-x'));
+  aEl.appendChild(mkLine(CS.ox, CS.oy, CS.ox, 10, axY, 'ax-y'));
+  aEl.appendChild(mkLine(CS.ox, CS.oy, CS.ox, H - 10, axY, 'ax-y'));
+  function mkText(x, y, txt, color, anc) {
     const t = document.createElementNS(ns, 'text');
-    t.setAttribute('x', x); t.setAttribute('y', y); t.setAttribute('font-size', '13');
-    t.setAttribute('font-weight', '700'); t.setAttribute('fill', axC);
+    t.setAttribute('x', x); t.setAttribute('y', y);
+    t.setAttribute('font-size', String(Math.max(13, Math.min(17, CS.scale * 0.34)).toFixed(1)));
+    t.setAttribute('font-weight', '800'); t.setAttribute('fill', color);
     t.setAttribute('font-family', 'Segoe UI,sans-serif'); t.setAttribute('text-anchor', anc || 'middle');
     t.textContent = txt; return t;
   }
-  aEl.appendChild(mkText(W - 8, CS.oy - 8, 'x', 'end'));
-  aEl.appendChild(mkText(CS.ox + 16, 16, 'y', 'start'));
+  aEl.appendChild(mkText(W - 14, CS.oy - 10, 'x', axX, 'end'));
+  aEl.appendChild(mkText(CS.ox + 14, 20, 'y', axY, 'start'));
   const orig = document.createElementNS(ns, 'text');
-  orig.setAttribute('x', CS.ox + 5); orig.setAttribute('y', CS.oy + 14);
-  orig.setAttribute('font-size', '10.5'); orig.setAttribute('fill', lblC);
-  orig.setAttribute('font-family', 'Segoe UI,sans-serif'); orig.setAttribute('font-weight', '700');
+  orig.setAttribute('x', CS.ox - 10); orig.setAttribute('y', CS.oy + 17);
+  orig.setAttribute('font-size', String(Math.max(11, Math.min(14, CS.scale * 0.28)).toFixed(1)));
+  orig.setAttribute('fill', lblC); orig.setAttribute('text-anchor', 'end');
+  orig.setAttribute('font-family', 'Segoe UI,sans-serif'); orig.setAttribute('font-weight', '800');
   orig.textContent = 'O'; aEl.appendChild(orig);
 }
 
@@ -1421,6 +1440,16 @@ function formatTRCoord(x, y) {
   return `(${formatTRNum(x)} , ${formatTRNum(y)})`;
 }
 
+function wedgePath(cx, cy, r, startDeg, endDeg) {
+  const sRad = startDeg * Math.PI / 180;
+  const eRad = endDeg * Math.PI / 180;
+  const sx = cx + r * Math.cos(sRad), sy = cy - r * Math.sin(sRad);
+  const ex = cx + r * Math.cos(eRad), ey = cy - r * Math.sin(eRad);
+  let diff = ((endDeg - startDeg) % 360 + 360) % 360;
+  const large = diff > 180 ? 1 : 0;
+  return `M ${cx} ${cy} L ${sx} ${sy} A ${r} ${r} 0 ${large} 0 ${ex} ${ey} Z`;
+}
+
 function drawRotation(angleDeg) {
   currentDisplayAngle = angleDeg;
   const arcG = document.getElementById('sv-rot-arc');
@@ -1430,67 +1459,176 @@ function drawRotation(angleDeg) {
   arcG.innerHTML = ''; shapeG.innerHTML = ''; lblG.innerHTML = '';
 
   const isDark = theme === 'dark';
-  const pColor = isDark ? '#67E8F9' : '#0E7490';
-  const ppColor = isDark ? '#FDBA74' : '#C2410C';
+  const k = Math.max(0.75, Math.min(1.45, CS.scale / 38));
   const arcColor = isDark ? '#C084FC' : '#7E22CE';
-  const lineColor = isDark ? 'rgba(237,243,255,.35)' : 'rgba(20,36,72,.30)';
-  const labelBg = isDark ? 'rgba(16,30,57,.92)' : 'rgba(255,255,255,.94)';
-
-  const orig = P0;
-  const rot = rotateXY(orig.x, orig.y, angleDeg);
-  const r = Math.sqrt(orig.x ** 2 + orig.y ** 2);
-  const o = m2s(0, 0);
-  const p = m2s(orig.x, orig.y);
-  const pp = m2s(rot.x, rot.y);
-
-  const svgR = r * CS.scale;
-  if (angleDeg !== 0) {
-    if (angleDeg >= 359.5) {
-      arcG.appendChild(makeSVGEl('circle', { cx: o.x, cy: o.y, r: svgR, fill: 'none', stroke: arcColor, 'stroke-width': '2.2', opacity: '.9' }));
-    } else {
-      const startA = Math.atan2(orig.y, orig.x) * 180 / Math.PI;
-      arcG.appendChild(makeSVGEl('path', { d: arcPath(o.x, o.y, svgR, startA, startA + angleDeg), fill: 'none', stroke: arcColor, 'stroke-width': '2.2', 'stroke-dasharray': '6,4', opacity: '.92' }));
-    }
-    const midAngle = (Math.atan2(orig.y, orig.x) * 180 / Math.PI) + angleDeg / 2;
-    const lblR = svgR + 18;
-    const lx = o.x + lblR * Math.cos(midAngle * Math.PI / 180);
-    const ly = o.y - lblR * Math.sin(midAngle * Math.PI / 180);
-    const arcLbl = makeSVGEl('text', { x: lx, y: ly, 'font-size': '12', 'font-weight': '700', fill: arcColor, 'font-family': 'Segoe UI,sans-serif', 'text-anchor': 'middle', 'dominant-baseline': 'middle' });
-    arcLbl.textContent = Math.round(angleDeg) + '°';
-    lblG.appendChild(arcLbl);
-  }
-
-  shapeG.appendChild(makeSVGEl('line', { x1: o.x, y1: o.y, x2: p.x, y2: p.y, stroke: lineColor, 'stroke-width': '1.8', 'stroke-dasharray': '5,4' }));
-  if (angleDeg !== 0) {
-    shapeG.appendChild(makeSVGEl('line', { x1: o.x, y1: o.y, x2: pp.x, y2: pp.y, stroke: ppColor, 'stroke-width': '2', 'stroke-dasharray': '5,4', opacity: '.85' }));
-  }
-
-  const xFoot = m2s(orig.x, 0);
-  const s2 = CS.scale * 0.36;
-  shapeG.appendChild(makeSVGEl('polyline', { points: `${xFoot.x},${xFoot.y} ${xFoot.x},${xFoot.y - s2} ${xFoot.x - s2},${xFoot.y - s2} ${xFoot.x - s2},${xFoot.y}`, fill: 'none', stroke: lineColor, 'stroke-width': '1.2' }));
-  shapeG.appendChild(makeSVGEl('circle', { cx: xFoot.x - s2 / 2, cy: xFoot.y - s2 / 2, r: Math.max(1.5, s2 * 0.14), fill: lineColor }));
-
-  if (angleDeg !== 0) {
-    shapeG.appendChild(makeSVGEl('circle', { cx: p.x, cy: p.y, r: '5', fill: pColor, opacity: '.4' }));
-  }
-  shapeG.appendChild(makeSVGEl('circle', { cx: pp.x, cy: pp.y, r: '7', fill: ppColor, stroke: labelBg, 'stroke-width': '2', opacity: angleDeg === 0 ? '0' : '1' }));
-  shapeG.appendChild(makeSVGEl('circle', { cx: p.x, cy: p.y, r: '7', fill: pColor, stroke: labelBg, 'stroke-width': '2' }));
+  const baseCol = isDark ? '#F87171' : '#DC2626';
+  const legCol = isDark ? '#4ADE80' : '#22C55E';
+  const hypCol = isDark ? '#22D3EE' : '#06B6D4';
+  const raStroke = isDark ? '#60A5FA' : '#2563EB';
+  const raFill = isDark ? 'rgba(96,165,250,0.24)' : 'rgba(59,130,246,0.24)';
+  const triFill = isDark ? 'rgba(56,189,248,0.22)' : 'rgba(56,189,248,0.24)';
+  const ghostFill = isDark ? 'rgba(56,189,248,0.09)' : 'rgba(56,189,248,0.10)';
+  const ghostStroke = isDark ? 'rgba(103,232,249,0.34)' : 'rgba(14,116,144,0.35)';
+  const pillBg = isDark ? '#0F2442' : '#1E3A5F';
+  const pillStroke = isDark ? 'rgba(148,163,184,0.45)' : 'rgba(15,23,42,0.18)';
+  const dotStroke = isDark ? '#09132A' : '#FFFFFF';
+  const anglePillBg = isDark ? 'rgba(16,30,57,0.92)' : 'rgba(255,255,255,0.94)';
 
   const svgEl = document.getElementById('rotSVG');
   const W = svgEl.clientWidth || 600;
-  function drawLabel(sx, sy, txt, color) {
-    const w = txt.length * 6.8 + 12;
-    let bx = sx + 10;
-    if (bx + w > W - 6) bx = sx - w - 10;
-    if (bx < 4) bx = 4;
-    let by = sy - 24;
-    if (by < 4) by = sy + 10;
-    lblG.appendChild(makeSVGEl('rect', { x: bx, y: by, width: w, height: 20, rx: '5', fill: labelBg, stroke: color, 'stroke-width': '1.2' }));
-    const t = makeSVGEl('text', { x: bx + 6, y: by + 14, 'font-size': '11.5', 'font-weight': '700', fill: color, 'font-family': 'Segoe UI,sans-serif' });
-    t.textContent = txt; lblG.appendChild(t);
+  const H = svgEl.clientHeight || 600;
+
+  const orig = P0;
+  const A0 = { x: 4, y: 0 };
+  const rot = rotateXY(orig.x, orig.y, angleDeg);
+  const Arot = rotateXY(A0.x, A0.y, angleDeg);
+  const r = Math.sqrt(orig.x ** 2 + orig.y ** 2);
+  const o = m2s(0, 0);
+  const a0 = m2s(A0.x, A0.y);
+  const p0 = m2s(orig.x, orig.y);
+  const ar = m2s(Arot.x, Arot.y);
+  const pp = m2s(rot.x, rot.y);
+
+  // 1. Initial reference ghost triangle when rotating
+  if (angleDeg > 0.2) {
+    shapeG.appendChild(makeSVGEl('polygon', {
+      points: `${o.x},${o.y} ${a0.x},${a0.y} ${p0.x},${p0.y}`,
+      fill: ghostFill, stroke: ghostStroke, 'stroke-width': (1.4 * k).toFixed(2), 'stroke-dasharray': '5,4'
+    }));
+    shapeG.appendChild(makeSVGEl('circle', {
+      cx: p0.x, cy: p0.y, r: (4.6 * k).toFixed(2), fill: isDark ? '#67E8F9' : '#0E7490', opacity: '0.55'
+    }));
   }
-  drawLabel(p.x, p.y, 'P' + formatTRCoord(orig.x, orig.y), pColor);
-  if (angleDeg !== 0) drawLabel(pp.x, pp.y, "P'" + formatTRCoord(rot.x, rot.y), ppColor);
+
+  // 2. Rotation circular arc (r = 5) & angle pill
+  const svgR = r * CS.scale;
+  if (angleDeg > 0.2) {
+    const startA = Math.atan2(orig.y, orig.x) * 180 / Math.PI;
+    if (angleDeg >= 359.5) {
+      arcG.appendChild(makeSVGEl('circle', {
+        cx: o.x, cy: o.y, r: svgR, fill: 'none', stroke: arcColor, 'stroke-width': (2.4 * k).toFixed(2), opacity: '.88'
+      }));
+    } else {
+      arcG.appendChild(makeSVGEl('path', {
+        d: arcPath(o.x, o.y, svgR, startA, startA + angleDeg),
+        fill: 'none', stroke: arcColor, 'stroke-width': (2.4 * k).toFixed(2), 'stroke-dasharray': '7,5', opacity: '.92'
+      }));
+    }
+    const midAngle = startA + angleDeg / 2;
+    const lblR = svgR + Math.max(20, 22 * k);
+    const lx = o.x + lblR * Math.cos(midAngle * Math.PI / 180);
+    const ly = o.y - lblR * Math.sin(midAngle * Math.PI / 180);
+    const angTxt = Math.round(angleDeg) + '°';
+    const aw = angTxt.length * 7.2 * k + 12 * k;
+    const ah = 20 * k;
+    const abx = Math.max(4, Math.min(W - aw - 4, lx - aw / 2));
+    const aby = Math.max(4, Math.min(H - ah - 4, ly - ah / 2));
+    lblG.appendChild(makeSVGEl('rect', { x: abx, y: aby, width: aw, height: ah, rx: (5 * k).toFixed(1), fill: anglePillBg, stroke: arcColor, 'stroke-width': '1.2' }));
+    const arcLbl = makeSVGEl('text', { x: abx + aw / 2, y: aby + ah / 2 + 0.5, 'font-size': (11.5 * k).toFixed(1), 'font-weight': '800', fill: arcColor, 'font-family': 'Segoe UI,sans-serif', 'text-anchor': 'middle', 'dominant-baseline': 'middle' });
+    arcLbl.textContent = angTxt;
+    lblG.appendChild(arcLbl);
+  }
+
+  // 3. Active rotating 3-4-5 right triangle O-A'-P'
+  shapeG.appendChild(makeSVGEl('polygon', {
+    points: `${o.x},${o.y} ${ar.x},${ar.y} ${pp.x},${pp.y}`,
+    fill: triFill
+  }));
+
+  // Orange angle sector at O (∠A'OP')
+  const wedgeR = 0.80 * CS.scale;
+  const alphaO = Math.atan2(3, 4) * 180 / Math.PI;
+  shapeG.appendChild(makeSVGEl('path', {
+    d: wedgePath(o.x, o.y, wedgeR, angleDeg, angleDeg + alphaO),
+    fill: '#F59E0B', opacity: '0.88'
+  }));
+
+  // Purple angle sector at P' (∠OP'A')
+  const angPA = Math.atan2(Arot.y - rot.y, Arot.x - rot.x) * 180 / Math.PI;
+  const angPO = Math.atan2(-rot.y, -rot.x) * 180 / Math.PI;
+  let sweep = ((angPO - angPA) % 360 + 360) % 360;
+  let pStart = angPA, pEnd = angPO;
+  if (sweep > 180) { pStart = angPO; pEnd = angPA; }
+  shapeG.appendChild(makeSVGEl('path', {
+    d: wedgePath(pp.x, pp.y, wedgeR, pStart, pEnd),
+    fill: '#A855F7', opacity: '0.88'
+  }));
+
+  // Dotted blue right-angle square at A' rotating rigidly with triangle
+  const rad = angleDeg * Math.PI / 180;
+  const u1x = -Math.cos(rad), u1y = -Math.sin(rad); // A' -> O
+  const u2x = -Math.sin(rad), u2y =  Math.cos(rad); // A' -> P'
+  const sq = 0.56;
+  const c0 = m2s(Arot.x, Arot.y);
+  const c1 = m2s(Arot.x + sq * u1x, Arot.y + sq * u1y);
+  const c2 = m2s(Arot.x + sq * (u1x + u2x), Arot.y + sq * (u1y + u2y));
+  const c3 = m2s(Arot.x + sq * u2x, Arot.y + sq * u2y);
+  const cd = m2s(Arot.x + 0.5 * sq * (u1x + u2x), Arot.y + 0.5 * sq * (u1y + u2y));
+  shapeG.appendChild(makeSVGEl('polygon', {
+    points: `${c0.x},${c0.y} ${c1.x},${c1.y} ${c2.x},${c2.y} ${c3.x},${c3.y}`,
+    fill: raFill, stroke: raStroke, 'stroke-width': Math.max(1.6, 2 * k).toFixed(2)
+  }));
+  shapeG.appendChild(makeSVGEl('circle', {
+    cx: cd.x, cy: cd.y, r: Math.max(2.2, CS.scale * 0.075).toFixed(2), fill: raStroke
+  }));
+
+  // 3 colored edges: base OA' (red), vertical leg A'P' (green), hypotenuse OP' (cyan)
+  shapeG.appendChild(makeSVGEl('line', { x1: o.x, y1: o.y, x2: ar.x, y2: ar.y, stroke: baseCol, 'stroke-width': (2.8 * k).toFixed(2), 'stroke-linecap': 'round' }));
+  shapeG.appendChild(makeSVGEl('line', { x1: ar.x, y1: ar.y, x2: pp.x, y2: pp.y, stroke: legCol, 'stroke-width': (2.8 * k).toFixed(2), 'stroke-linecap': 'round' }));
+  shapeG.appendChild(makeSVGEl('line', { x1: o.x, y1: o.y, x2: pp.x, y2: pp.y, stroke: hypCol, 'stroke-width': (2.6 * k).toFixed(2), 'stroke-linecap': 'round' }));
+
+  // Vertex red dot at P'
+  shapeG.appendChild(makeSVGEl('circle', {
+    cx: pp.x, cy: pp.y, r: Math.max(5.5, 7 * k).toFixed(2), fill: '#EF4444', stroke: dotStroke, 'stroke-width': '1.8'
+  }));
+
+  // Helper: dark navy pill badge (matching user reference screenshot)
+  function drawPill(cx, cy, txt, fontSize, padX, padY, opacity) {
+    const w = Math.max(fontSize * 1.65, txt.length * fontSize * 0.60 + padX * 2);
+    const h = fontSize + padY * 2;
+    const bx = Math.max(4, Math.min(W - w - 4, cx - w / 2));
+    const by = Math.max(4, Math.min(H - h - 4, cy - h / 2));
+    const g = makeSVGEl('g', { opacity: opacity === undefined ? '1' : String(opacity) });
+    g.appendChild(makeSVGEl('rect', {
+      x: bx, y: by, width: w, height: h, rx: (5 * k).toFixed(1),
+      fill: pillBg, stroke: pillStroke, 'stroke-width': '1'
+    }));
+    const t = makeSVGEl('text', {
+      x: bx + w / 2, y: by + h / 2 + 0.5,
+      'font-size': fontSize.toFixed(1), 'font-weight': '800', fill: '#FFFFFF',
+      'font-family': 'Segoe UI,sans-serif', 'text-anchor': 'middle', 'dominant-baseline': 'middle'
+    });
+    t.textContent = txt;
+    g.appendChild(t);
+    lblG.appendChild(g);
+  }
+
+  // Edge length pill badges '4' and '3' on midpoints of OA' and A'P'
+  const edgeFS = Math.max(10.5, Math.min(15, 12.2 * k));
+  drawPill((o.x + ar.x) / 2, (o.y + ar.y) / 2, '4', edgeFS, 5.5 * k, 3.2 * k);
+  drawPill((ar.x + pp.x) / 2, (ar.y + pp.y) / 2, '3', edgeFS, 5.5 * k, 3.2 * k);
+
+  // Coordinate pill badge helper anchored cleanly near vertex
+  function drawCoordPill(sx, sy, txt, opacity) {
+    const fs = Math.max(10.5, Math.min(14, 11.8 * k));
+    const padX = 7 * k, padY = 4 * k;
+    const w = txt.length * fs * 0.58 + padX * 2;
+    const h = fs + padY * 2;
+    let bx = sx + 10 * k;
+    if (bx + w > W - 6) bx = sx - w - 10 * k;
+    if (bx < 4) bx = 4;
+    let by = sy - h - 8 * k;
+    if (by < 4) by = sy + 10 * k;
+    if (by + h > H - 4) by = H - h - 4;
+    drawPill(bx + w / 2, by + h / 2, txt, fs, padX, padY, opacity);
+  }
+
+  if (angleDeg > 0.2) {
+    drawCoordPill(p0.x, p0.y, 'P' + formatTRCoord(orig.x, orig.y), 0.55);
+    drawCoordPill(pp.x, pp.y, "P'" + formatTRCoord(rot.x, rot.y), 1);
+  } else {
+    drawCoordPill(p0.x, p0.y, 'P' + formatTRCoord(orig.x, orig.y), 1);
+  }
 }
 
 function isReducedMotion() {
@@ -1568,12 +1706,19 @@ try {
 
 function onResize() {
   const svgEl = document.getElementById('rotSVG');
+  if (!svgEl) return;
   const minDim = Math.min(svgEl.clientWidth || 300, svgEl.clientHeight || 300);
-  CS.scale = Math.max(11, Math.min(28, Math.floor(minDim / 13.5)));
+  CS.scale = Math.max(15, Math.min(64, Math.floor(minDim / 12.2)));
   buildGrid();
   drawRotation(currentDisplayAngle);
 }
 window.addEventListener('resize', onResize);
+try {
+  if (typeof ResizeObserver !== 'undefined') {
+    const cc = document.getElementById('coordContainer');
+    if (cc) new ResizeObserver(onResize).observe(cc);
+  }
+} catch (e) {}
 
 window.addEventListener('load', () => {
   if (document.documentElement.dataset.mathjaxUnavailable === 'true' || !window.MathJax || typeof window.MathJax.typesetPromise !== 'function') {
