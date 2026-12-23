@@ -373,7 +373,7 @@ window.__kuplerTheme = (function(){
 ═══════════════════════════════════════════════════════════════ */
 #scene-tools-bar {
   position: absolute;
-  bottom: 62px;
+  bottom: 12px;
   left: 12px;
   right: 12px;
   z-index: 19;
@@ -415,7 +415,7 @@ window.__kuplerTheme = (function(){
 }
 #cube-inspect-bar {
   position: absolute;
-  bottom: 112px;
+  bottom: 64px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 19;
@@ -461,15 +461,15 @@ html[data-preview="1"] #cube-inspect-bar {
 @media (max-width: 1050px) {
   html:not([data-preview="1"]) #canvas-wrap,
   html:not([data-preview="1"]) body.guided-active #canvas-wrap {
-    grid-template-rows: auto auto minmax(160px, 1fr) auto auto auto auto !important;
+    grid-template-rows: auto auto minmax(180px, 1fr) auto auto auto !important;
     height: auto !important;
-    min-height: 310px !important;
+    min-height: 290px !important;
     max-height: none !important;
     overflow: visible !important;
   }
   html:not([data-preview="1"]) #scene-stage {
-    height: clamp(170px, 31dvh, 260px) !important;
-    min-height: 170px !important;
+    height: clamp(190px, 36dvh, 300px) !important;
+    min-height: 190px !important;
   }
   html:not([data-preview="1"]) #cube-inspect-bar {
     position: static !important;
@@ -498,11 +498,8 @@ html[data-preview="1"] #cube-inspect-bar {
     min-width: 44px;
     box-shadow: none;
   }
-  html:not([data-preview="1"]) #cam-key-bar {
-    grid-row: 6 !important;
-  }
   html:not([data-preview="1"]) #ant-canvas-prompt {
-    grid-row: 7 !important;
+    grid-row: 6 !important;
   }
 }
 @media (min-width: 651px) and (max-width: 1050px) {
@@ -597,12 +594,6 @@ html[data-preview="1"] #cube-inspect-bar {
     <button type="button" id="btn-toggle-diff" aria-pressed="false">↕ Fark (+d)</button>
     <button type="button" id="btn-toggle-ruler" aria-pressed="false">📏 Cetvel</button>
     <button type="button" id="btn-toggle-facegrid" aria-pressed="false">⊞ Yüz Izgarası</button>
-  </div>
-  <!-- Klavye / Hızlı Kamera Butonları -->
-  <div id="cam-key-bar" role="toolbar" aria-label="Kamera Görünüm Kontrolleri">
-    <button type="button" class="cam-mini-btn" onclick="setCameraView('iso')">3B Açılı</button>
-    <button type="button" class="cam-mini-btn" onclick="setCameraView('front')">Ön</button>
-    <button type="button" class="cam-mini-btn" onclick="setCameraView('top')">Üst</button>
   </div>
 
   <div id="scene-stage">

@@ -516,15 +516,15 @@ const activeRevealDone = new Set();
 function makePillSprite(text, bgColor, textColor, borderColor, scaleMul = 1) {
   const cv = document.createElement('canvas');
   const ctx = cv.getContext('2d');
-  const font = 'bold 34px "Segoe UI", Arial, sans-serif';
+  const font = 'bold 44px "Segoe UI", Arial, sans-serif';
   ctx.font = font;
   const tw = Math.ceil(ctx.measureText(text).width);
-  const padX = 24, padY = 14;
-  cv.width = Math.max(88, tw + padX * 2);
-  cv.height = 68;
+  const padX = 28;
+  cv.width = Math.max(108, tw + padX * 2);
+  cv.height = 82;
   ctx.font = font;
-  const r = 18;
-  const x = 3, y = 4, w = cv.width - 6, h = cv.height - 8;
+  const r = 22;
+  const x = 4, y = 4, w = cv.width - 8, h = cv.height - 8;
   ctx.beginPath();
   ctx.moveTo(x + r, y); ctx.lineTo(x + w - r, y);
   ctx.quadraticCurveTo(x + w, y, x + w, y + r);
@@ -537,7 +537,7 @@ function makePillSprite(text, bgColor, textColor, borderColor, scaleMul = 1) {
   ctx.closePath();
   ctx.fillStyle = bgColor;
   ctx.fill();
-  ctx.lineWidth = 4;
+  ctx.lineWidth = 5;
   ctx.strokeStyle = borderColor;
   ctx.stroke();
   ctx.fillStyle = textColor;
@@ -547,7 +547,7 @@ function makePillSprite(text, bgColor, textColor, borderColor, scaleMul = 1) {
   const tex = new THREE.CanvasTexture(cv);
   const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true });
   const sp = new THREE.Sprite(mat);
-  const worldH = 2.6 * scaleMul;
+  const worldH = 3.1 * scaleMul;
   sp.scale.set(worldH * (cv.width / cv.height), worldH, 1);
   sp.renderOrder = 10;
   return sp;
@@ -625,10 +625,10 @@ function add3DRuler(maxHeight, xPos, zPos) {
 
 function addDiffOverlay(items, layout, dVal) {
   const dark = isDarkTheme();
-  const sliceColor = 0xf59e0b;
-  const badgeBg = dark ? '#78350f' : '#fef3c7';
-  const badgeFg = dark ? '#fde68a' : '#78350f';
-  const badgeBorder = '#f59e0b';
+  const sliceColor = dark ? 0xfbbf24 : 0xd97706;
+  const badgeBg = dark ? '#451a03' : '#fffbeb';
+  const badgeFg = dark ? '#fef3c7' : '#78350f';
+  const badgeBorder = dark ? '#fbbf24' : '#d97706';
 
   if (layout === 'side') {
     const pairs = [];
@@ -639,80 +639,122 @@ function addDiffOverlay(items, layout, dVal) {
     } else {
       for (let i = 1; i < items.length; i++) pairs.push([i - 1, i]);
     }
+    const shaftMat = new THREE.MeshBasicMaterial({ color: sliceColor });
+    const refMat = new THREE.LineDashedMaterial({
+      color: sliceColor,
+      dashSize: 0.45,
+      gapSize: 0.3
+    });
+    const tickMat = new THREE.LineBasicMaterial({ color: sliceColor });
+
     pairs.forEach(([iA, iB]) => {
       const a = items[iA], b = items[iB];
       if (!a || !b || a.hidden || b.hidden || a.isGhost || b.isGhost) return;
       const diff = b.edge - a.edge;
       if (diff <= 0) return;
-      // Ghost wire outline showing previous cube height inside current cube
-      const gGeo = new THREE.BoxGeometry(b.edge + 0.16, a.edge, b.edge + 0.16);
-      const gWire = new THREE.LineSegments(
-        new THREE.EdgesGeometry(gGeo),
-        new THREE.LineBasicMaterial({ color: dark ? 0x93c5fd : 0x1d4ed8, transparent: true, opacity: 0.72 })
+
+      const frontZ = b.z + b.edge / 2 + 0.35;
+      const refLine = new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(a.x + a.edge / 2, a.edge, frontZ),
+          new THREE.Vector3(b.x - b.edge / 2, a.edge, frontZ)
+        ]),
+        refMat
       );
-      gWire.position.set(b.x, a.edge / 2, b.z);
-      stageGroup.add(gWire);
+      refLine.computeLineDistances();
+      stageGroup.add(refLine);
 
-      // Highlighted +d band above previous height
-      const bandGeo = new THREE.BoxGeometry(b.edge + 0.24, diff, b.edge + 0.24);
-      const bandMat = new THREE.MeshBasicMaterial({
-        color: sliceColor,
-        transparent: true,
-        opacity: dark ? 0.36 : 0.28,
-        depthWrite: false
-      });
-      const band = new THREE.Mesh(bandGeo, bandMat);
-      band.position.set(b.x, a.edge + diff / 2, b.z);
-      stageGroup.add(band);
+      // Vertical double-headed dimension arrow (↕) cleanly outside the cube mouth
+      const ax = b.x - b.edge / 2 - 0.55;
+      const coneH = Math.min(0.62, diff * 0.32);
+      const coneR = Math.min(0.28, coneH * 0.52);
+      const shaftH = Math.max(0.1, diff - coneH * 1.4);
 
-      const bandEdge = new THREE.LineSegments(
-        new THREE.EdgesGeometry(bandGeo),
-        new THREE.LineBasicMaterial({ color: sliceColor })
+      const shaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.095, 0.095, shaftH, 8),
+        shaftMat
       );
-      bandEdge.position.copy(band.position);
-      stageGroup.add(bandEdge);
+      shaft.position.set(ax, a.edge + diff / 2, frontZ);
+      stageGroup.add(shaft);
 
-      // Vertical bracket + +d badge on front-right edge
-      const bx = b.x + b.edge / 2 + 0.65;
-      const bz = b.z + b.edge / 2 + 0.35;
-      const brPts = [
-        new THREE.Vector3(bx - 0.35, a.edge, bz),
-        new THREE.Vector3(bx, a.edge, bz),
-        new THREE.Vector3(bx, b.edge, bz),
-        new THREE.Vector3(bx - 0.35, b.edge, bz)
-      ];
+      const topCone = new THREE.Mesh(new THREE.ConeGeometry(coneR, coneH, 10), shaftMat);
+      topCone.position.set(ax, b.edge - coneH / 2, frontZ);
+      stageGroup.add(topCone);
+
+      const botCone = new THREE.Mesh(new THREE.ConeGeometry(coneR, coneH, 10), shaftMat);
+      botCone.rotation.x = Math.PI;
+      botCone.position.set(ax, a.edge + coneH / 2, frontZ);
+      stageGroup.add(botCone);
+
+      // Crisp horizontal end ticks linking the arrow to cube edges
       stageGroup.add(new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(brPts),
-        new THREE.LineBasicMaterial({ color: sliceColor })
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(ax - 0.28, b.edge, frontZ),
+          new THREE.Vector3(b.x - b.edge / 2 + 0.05, b.edge, frontZ)
+        ]),
+        tickMat
       ));
-      const pill = makePillSprite(`+${diff} cm`, badgeBg, badgeFg, badgeBorder, 0.76);
-      pill.position.set(b.x, b.edge + 1.85, b.z + b.edge * 0.15);
+      stageGroup.add(new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(ax - 0.28, a.edge, frontZ),
+          new THREE.Vector3(ax + 0.28, a.edge, frontZ)
+        ]),
+        tickMat
+      ));
+
+      const pill = makePillSprite(`+${diff} cm`, badgeBg, badgeFg, badgeBorder, 0.86);
+      pill.position.set(ax, b.edge + 2.0, frontZ);
       stageGroup.add(pill);
     });
-  } else if (layout === 'nested' && items.length >= 2) {
-    const outer = items[items.length - 1];
-    const prev = items[items.length - 2];
-    if (!outer.hidden && !prev.hidden) {
-      const gap = (outer.edge - prev.edge) / 2;
-      const topY = outer.y + outer.edge + 0.8;
-      const pts = [
-        new THREE.Vector3(prev.edge / 2, topY, 0),
-        new THREE.Vector3(outer.edge / 2, topY, 0)
-      ];
-      stageGroup.add(new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(pts),
-        new THREE.LineBasicMaterial({ color: sliceColor })
-      ));
-      const pill = makePillSprite(`Her yanda ${gap} cm (toplam +${outer.edge - prev.edge} cm)`, badgeBg, badgeFg, badgeBorder, 0.72);
-      pill.position.set(0, topY + 2.2, 0);
-      stageGroup.add(pill);
+  } else if (layout === 'nested') {
+    const vis = items.filter(it => !it.hidden && !it.isGhost).sort((u, v) => u.edge - v.edge);
+    if (vis.length >= 2) {
+      const prev = vis[vis.length - 2];
+      const outer = vis[vis.length - 1];
+      const diff = outer.edge - prev.edge;
+      if (diff > 0) {
+        const gap = diff / 2;
+        const gapStr = Number.isInteger(gap) ? String(gap) : String(gap).replace('.', ',');
+        const topY = outer.y + outer.edge + 0.55;
+        const barMat = new THREE.MeshBasicMaterial({ color: sliceColor });
+        const tickMat = new THREE.LineBasicMaterial({ color: sliceColor });
+        const span = Math.max(0.2, (outer.edge - prev.edge) / 2);
+
+        const bar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.11, span, 8),
+          barMat
+        );
+        bar.rotation.z = Math.PI / 2;
+        bar.position.set((prev.edge + outer.edge) / 4, topY, 0);
+        stageGroup.add(bar);
+
+        stageGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(prev.edge / 2, topY - 0.45, 0),
+            new THREE.Vector3(prev.edge / 2, topY + 0.45, 0)
+          ]),
+          tickMat
+        ));
+        stageGroup.add(new THREE.Line(
+          new THREE.BufferGeometry().setFromPoints([
+            new THREE.Vector3(outer.edge / 2, topY - 0.45, 0),
+            new THREE.Vector3(outer.edge / 2, topY + 0.45, 0)
+          ]),
+          tickMat
+        ));
+
+        const pill = makePillSprite(`Kenar farkı: ${gapStr} cm (+${diff} cm)`, badgeBg, badgeFg, badgeBorder, 0.94);
+        pill.position.set(0, outer.y + outer.edge + 3.4, 0);
+        stageGroup.add(pill);
+      }
     }
   } else if (layout === 'tower') {
-    for (let i = 1; i < items.length; i++) {
-      const a = items[i - 1], b = items[i];
-      if (a.hidden || b.hidden) continue;
+    const vis = items.filter(it => !it.hidden && !it.isGhost).sort((u, v) => u.edge - v.edge);
+    for (let i = 1; i < vis.length; i++) {
+      const a = vis[i - 1], b = vis[i];
       const diff = b.edge - a.edge;
-      const pill = makePillSprite(`+${diff} cm`, badgeBg, badgeFg, badgeBorder, 0.68);
+      if (diff <= 0) continue;
+      const pill = makePillSprite(`+${diff} cm`, badgeBg, badgeFg, badgeBorder, 0.72);
       pill.position.set(b.edge / 2 + 2.8, b.y + b.edge * 0.5, 0);
       stageGroup.add(pill);
     }
@@ -790,7 +832,7 @@ function updateInspectBar(customText) {
   if (ui3d.selectedIdx === null || !ui3d.interactables[ui3d.selectedIdx]) {
     if (labState.viewMode === 'u1') {
       const step = currentGuidedStep();
-      if (step?.id === 'general-rule') {
+      if (step?.id === 'general-rule' && ui3d.builderDraft?.some(Boolean)) {
         const draft = ui3d.builderDraft;
         bar.textContent = (draft && draft[2] === '0')
           ? 'Dikkat: n = 5 için 0 çıkarıldığında 5 artış gerekir; 1. küpten 5. küpe 4 geçiş vardır.'
@@ -798,14 +840,6 @@ function updateInspectBar(customText) {
         bar.hidden = false;
         return;
       }
-      bar.textContent = 'İncelemek için bir küpe, grafik sütununa veya tablo satırına dokununuz.';
-      bar.hidden = false;
-      return;
-    }
-    if (labState.viewMode === 'u2') {
-      bar.textContent = 'Ön yüz ızgarasını görmek için bir küpe dokununuz veya Yüz Izgarası butonunu açınız.';
-      bar.hidden = false;
-      return;
     }
     bar.hidden = true;
     return;
@@ -1040,7 +1074,7 @@ function renderActiveSceneAndHUD() {
             isRevealedTarget ? '#059669' : '#2563eb',
             0.84
           );
-          pill.position.set(0, sz + (ui3d.showDiff && !isRevealedTarget ? 4.3 : 2.3), 0);
+          pill.position.set(0, sz + (ui3d.showDiff && !isRevealedTarget ? 5.3 : 2.3), 0);
           cubeGroup.add(pill);
         }
         stageGroup.add(cubeGroup);
@@ -1251,7 +1285,8 @@ function renderActiveSceneAndHUD() {
   updateInspectBar();
 }
 function fitScene(view=null) {
-  view=view||(labState.viewMode==='u1'?'iso-front':'iso');
+  const activeLayout = labState.viewMode === 'u1' ? ui3d.u1Layout : labState.freeSubMode;
+  view = view || (activeLayout === 'nested' ? 'iso-top' : (labState.viewMode === 'u1' ? 'iso-front' : 'iso'));
   const box=new THREE.Box3().setFromObject(stageGroup);
   const center=box.getCenter(new THREE.Vector3());
   const size=box.getSize(new THREE.Vector3());
@@ -1261,7 +1296,7 @@ function fitScene(view=null) {
   controls.minDistance=mobileScene?4:16;
   // Labels and camera buttons have separate mobile rows outside the drawing stage.
   camera.clearViewOffset();
-  const dir=view==='front'?new THREE.Vector3(0,0,1):view==='iso-front'?new THREE.Vector3(0.36,0.34,1.0).normalize():view==='top'?new THREE.Vector3(0,1,0.001):new THREE.Vector3(1,0.65,1.3).normalize();
+  const dir=view==='front'?new THREE.Vector3(0,0,1):view==='iso-front'?new THREE.Vector3(0.36,0.34,1.0).normalize():view==='iso-top'?new THREE.Vector3(0.58,1.18,0.92).normalize():view==='top'?new THREE.Vector3(0,1,0.001):new THREE.Vector3(1,0.65,1.3).normalize();
   controls.target.copy(center); camera.position.copy(center).addScaledVector(dir,dist);
   controls.maxDistance=Math.max(175,dist*2); camera.far=Math.max(500,dist*4);camera.updateProjectionMatrix();controls.update();
 }
