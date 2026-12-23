@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Oyun Yönlendirme ve Trigonometri Laboratuvarı</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <circle cx="18" cy="18" r="13" stroke="#7c3aed" stroke-width="2.1" opacity="0.35"/>
+            <line x1="18" y1="18" x2="27" y2="18" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round"/>
+            <line x1="27" y1="18" x2="27" y2="9" stroke="#ea580c" stroke-width="2.6" stroke-dasharray="3 2.5" stroke-linecap="round"/>
+            <line x1="18" y1="18" x2="27" y2="9" stroke="#7c3aed" stroke-width="2.6" stroke-linecap="round"/>
+            <circle cx="27" cy="9" r="3" fill="#7c3aed"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Oyun Yönlendirme ve Trigonometri Laboratuvarı</h1>
+          <p class="subtitle">
+            <span class="chip-inline trig">Ok Tuşları → Açı (θ)</span>
+            <span class="arrow-sep" aria-hidden="true">·</span>
+            <span class="chip-inline linear">Yatay Hız: v·cos(θ)</span>
+            <span class="arrow-sep" aria-hidden="true">·</span>
+            <span class="chip-inline quadratic">Düşey Hız: v·sin(θ)</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <nav class="quick-links" aria-label="İlgili ders materyalleri">
+          <a href="../Fonksiyon_Aileleri_Simulasyonu/index.html" class="nav-pill" title="Fonksiyon Aileleri Keşif Laboratuvarı">Fonksiyon Aileleri</a>
+          <a href="../Ilk_Trigonometri_Dersi_Tahta/index.html" class="nav-pill" title="Etkileşimli ders tahtası">Ders Tahtası</a>
+        </nav>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Açık ve koyu tema arasında geçiş yap" title="Tema değiştir">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tab-bar" role="tablist" aria-label="Etkinlik sekmeleri">
+      <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-play" id="tab-play" data-tab="play" type="button">
+        <span aria-hidden="true">🎮</span> Canlı Oyun ve Birim Çember
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-graph" id="tab-graph" data-tab="graph" type="button">
+        <span aria-hidden="true">📈</span> Açı–Bileşen Grafiği ve Yön Tablosu
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-quiz" id="tab-quiz" data-tab="quiz" type="button">
+        <span aria-hidden="true">🎯</span> Görev: Yön ve Bileşen Testi (6 Soru)
+      </button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- SEKME 1: CANLI OYUN VE BİRİM ÇEMBER -->
+    <section id="panel-play" class="tab-panel active" role="tabpanel" aria-labelledby="tab-play">
+      <div class="card mode-toolbar">
+        <div class="mode-strip" role="group" aria-label="Oyun kontrol biçimi seçimi">
+          <button class="mode-btn active" data-cmode="8way" id="mode8WayBtn" type="button">
+            <span class="dot trig"></span> 8 Yönlü Ok Tuşları (Klasik Oyun)
+          </button>
+          <button class="mode-btn" data-cmode="steer" id="modeSteerBtn" type="button">
+            <span class="dot linear"></span> 360° Direksiyon (Uzay Gemisi)
+          </button>
+        </div>
+
+        <div class="toolbar-right">
+          <button class="norm-toggle on" id="normToggleBtn" type="button" aria-pressed="true" aria-label="Trigonometrik normalleştirme açma veya kapatma butonu">
+            <span class="norm-dot" aria-hidden="true"></span>
+            <span id="normToggleLabel">Trigonometrik Normalleştirme: AÇIK</span>
+          </button>
+          <div class="score-badge" aria-live="polite">
+            <span aria-hidden="true">⭐</span>
+            <span>Toplanan Yıldız: <strong id="starScoreVal">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sim-stage-grid">
+        <article class="card canvas-card">
+          <div class="card-head">
+            <h2>Oyun Alanı: Ok Tuşlarıyla Yönlendirme</h2>
+            <p class="card-hint" id="arenaHint">Klavyeden ok tuşlarını (veya W, A, S, D tuşlarını) basılı tutarak altın yıldızı toplayınız.</p>
+          </div>
+          <div class="canvas-wrap arena-wrap">
+            <canvas id="arenaCanvas" aria-label="Ok tuşları ile yönlendirilen uzay aracının koordinat düzlemindeki oyun alanı"></canvas>
+          </div>
+          <div class="legend-bar" id="arenaLegend" aria-live="polite"></div>
+        </article>
+
+        <article class="card canvas-card">
+          <div class="card-head">
+            <h2>Eş Zamanlı Birim Çember ve Dik Üçgen</h2>
+            <p class="card-hint">Seçilen yön açısı (θ), birim çember üzerinde (cos θ, sin θ) koordinatlarını üretir.</p>
+          </div>
+          <div class="canvas-wrap unit-wrap">
+            <canvas id="unitCanvas" aria-label="Seçilen yön açısına göre kosinüs ve sinüs bileşenlerini gösteren birim çember"></canvas>
+          </div>
+          <div class="legend-bar" id="unitLegend" aria-live="polite"></div>
+        </article>
+      </div>
+
+      <div class="controls-grid">
+        <article class="card control-card">
+          <div class="card-head">
+            <h2>Oyun Kumandası ve Sürgüler</h2>
+            <p class="card-hint">Yön butonlarına dokunabilir, klavye ok tuşlarını kullanabilir veya sürgüleri hareket ettirebilirsiniz.</p>
+          </div>
+
+          <div class="pad-and-sliders">
+            <div class="dpad-box">
+              <div class="dpad-grid" role="group" aria-label="8 yönlü ekran kumandası">
+                <button type="button" class="dpad-btn" data-dir="135" data-dx="-1" data-dy="1" aria-label="Sol yukarı 135 derece">↖<span>135°</span></button>
+                <button type="button" class="dpad-btn" data-dir="90" data-dx="0" data-dy="1" aria-label="Yukarı 90 derece">↑<span>90°</span></button>
+                <button type="button" class="dpad-btn" data-dir="45" data-dx="1" data-dy="1" aria-label="Sağ yukarı 45 derece">↗<span>45°</span></button>
+                <button type="button" class="dpad-btn" data-dir="180" data-dx="-1" data-dy="0" aria-label="Sol 180 derece">←<span>180°</span></button>
+                <button type="button" class="dpad-btn stop-btn" id="dpadStopBtn" aria-label="Hareketi durdur">●<span>Dur</span></button>
+                <button type="button" class="dpad-btn" data-dir="0" data-dx="1" data-dy="0" aria-label="Sağ 0 derece">→<span>0°</span></button>
+                <button type="button" class="dpad-btn" data-dir="225" data-dx="-1" data-dy="-1" aria-label="Sol aşağı 225 derece">↙<span>225°</span></button>
+                <button type="button" class="dpad-btn" data-dir="270" data-dx="0" data-dy="-1" aria-label="Aşağı 270 derece">↓<span>270°</span></button>
+                <button type="button" class="dpad-btn" data-dir="315" data-dx="1" data-dy="-1" aria-label="Sağ aşağı 315 derece">↘<span>315°</span></button>
+              </div>
+              <label class="cruise-check">
+                <input type="checkbox" id="cruiseToggle">
+                <span>Sürekli ilerle (akıllı tahta modu)</span>
+              </label>
+            </div>
+
+            <div class="sliders-stack">
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="speedSlider">Sabit hız sürgüsü (v)</label>
+                  <span class="slider-val trig" id="speedSliderVal">5,0 birim/sn</span>
+                </div>
+                <input class="trig" type="range" id="speedSlider" min="1" max="10" step="0.5" value="5" aria-label="Karakter sabit hız sürgüsü">
+                <span class="slider-desc">Koşul: v ∈ ℝ⁺ (her yönde hedeflenen toplam hız büyüklüğü)</span>
+              </div>
+
+              <div class="slider-item">
+                <div class="slider-head">
+                  <label for="angleSlider">Yön açısı sürgüsü (θ)</label>
+                  <span class="slider-val linear" id="angleSliderVal">45°</span>
+                </div>
+                <input class="linear" type="range" id="angleSlider" min="0" max="360" step="5" value="45" aria-label="Karakter yön açısı sürgüsü">
+                <span class="slider-desc">Koşul: θ ∈ ℝ (bu ekranda [0°, 360°] aralığı gösterilir)</span>
+              </div>
+
+              <div class="action-btns-row">
+                <button type="button" class="secondary-btn" id="centerShipBtn">↺ Merkeze Al (0, 0)</button>
+                <button type="button" class="secondary-btn" id="clearTrailBtn">İzi Temizle</button>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card eq-card">
+          <div class="card-head">
+            <h2>Canlı Trigonometrik Bağıntılar ve Bölge</h2>
+            <p class="card-hint" id="activeKeysLabel">Etkin yön tuşu yok · Seçili yön açısı gösterilir.</p>
+          </div>
+
+          <div class="eq-metrics-grid">
+            <div class="metric-chip">
+              <span class="metric-label">Yön Açısı (θ)</span>
+              <span class="metric-value" id="readAngle">45° (π/4 rad)</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-label">Araç Konumu (x; y)</span>
+              <span class="metric-value" id="readPos">(0,00; 0,00)</span>
+            </div>
+            <div class="metric-chip speed-chip" id="speedMeterChip">
+              <span class="metric-label">Toplam Hız |v|</span>
+              <span class="metric-value" id="readSpeed">5,00 (%100)</span>
+            </div>
+          </div>
+
+          <div class="live-eq-list">
+            <div class="live-eq-row linear">
+              <span class="eq-tag">Yatay hız (v<sub>x</sub>)</span>
+              <span class="math-inline" id="eqVx">v<sub>x</sub> = 5,0 · cos(45°) = 5,0 · 0,71 = +3,54 birim/sn</span>
+            </div>
+            <div class="live-eq-row quadratic">
+              <span class="eq-tag">Düşey hız (v<sub>y</sub>)</span>
+              <span class="math-inline" id="eqVy">v<sub>y</sub> = 5,0 · sin(45°) = 5,0 · 0,71 = +3,54 birim/sn</span>
+            </div>
+            <div class="live-eq-row trig" id="identityRow">
+              <span class="eq-tag">Özdeşlik kontrolü</span>
+              <span class="math-inline" id="eqIdentity">cos²(45°) + sin²(45°) = 0,50 + 0,50 = 1,00</span>
+            </div>
+            <div class="live-eq-row neutral">
+              <span class="eq-tag">Konum güncelleme</span>
+              <span class="math-inline">x<sub>yeni</sub> = x + v<sub>x</sub>·Δt &nbsp;|&nbsp; y<sub>yeni</sub> = y + v<sub>y</sub>·Δt</span>
+            </div>
+          </div>
+
+          <div class="insight-callout trig" id="quadrantCallout"></div>
+          <p class="coord-note"><strong>Ekran koordinatı notu:</strong> Bilgisayar ekranlarında düşey piksel ekseni aşağı doğru arttığından oyun kodunda y değeri genellikle <code>y<sub>ekran</sub> = y<sub>ekran</sub> − v·sin(θ)·Δt</code> eşitliğiyle güncellenir.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SEKME 2: AÇI–BİLEŞEN GRAFİĞİ VE YÖN TABLOSU -->
+    <section id="panel-graph" class="tab-panel" role="tabpanel" aria-labelledby="tab-graph">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Açıya Bağlı cos(θ) ve sin(θ) Fonksiyonlarının Grafiği</h2>
+            <p class="card-hint">Açı sürgüsünü hareket ettirerek veya tablodan bir yön satırını seçerek yatay ve düşey bileşen değişimini inceleyiniz.</p>
+          </div>
+          <div class="compare-checks" role="group" aria-label="Grafikte gösterilecek eğri seçimleri">
+            <label class="chk-pill linear">
+              <input type="checkbox" id="chkCos" checked>
+              <span>Yatay bileşen: cos(θ)</span>
+            </label>
+            <label class="chk-pill quadratic">
+              <input type="checkbox" id="chkSin" checked>
+              <span>Düşey bileşen: sin(θ)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="wave-stage">
+          <div class="canvas-wrap wave-wrap">
+            <canvas id="waveCanvas" aria-label="0 ile 360 derece aralığında kosinüs ve sinüs fonksiyonlarının grafikleri"></canvas>
+          </div>
+          <div class="compass-card">
+            <span class="compass-title">Seçili Yön</span>
+            <div id="graphCompassSvg"></div>
+            <div class="compass-vals" id="graphCompassVals"></div>
+          </div>
+        </div>
+
+        <div class="legend-bar" id="waveLegend" aria-live="polite"></div>
+
+        <div class="wave-sliders-row">
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="waveAngleSlider">İncelenen yön açısı (θ)</label>
+              <span class="slider-val trig" id="waveAngleVal">45° (π/4)</span>
+            </div>
+            <input class="trig" type="range" id="waveAngleSlider" min="0" max="360" step="5" value="45" aria-label="Grafik açı sürgüsü">
+          </div>
+          <div class="slider-item">
+            <div class="slider-head">
+              <label for="waveSpeedSlider">Hız katsayısı sürgüsü (v)</label>
+              <span class="slider-val linear" id="waveSpeedVal">5,0 birim/sn</span>
+            </div>
+            <input class="linear" type="range" id="waveSpeedSlider" min="1" max="10" step="0.5" value="5" aria-label="Grafik hız katsayısı sürgüsü">
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>8 Temel Oyun Yönü ve Trigonometrik Bileşen Tablosu</h2>
+          <span class="card-hint">Bir satıra tıklayarak o yön açısını grafikte ve pusulada vurgulayabilirsiniz.</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table dir-table" id="directionTable">
+            <thead>
+              <tr>
+                <th>Tuş Kombinasyonu</th>
+                <th>Açı (Derece / Radyan)</th>
+                <th class="col-linear">cos(θ)</th>
+                <th class="col-quadratic">sin(θ)</th>
+                <th class="col-linear">v<sub>x</sub> = v·cos(θ)</th>
+                <th class="col-quadratic">v<sub>y</sub> = v·sin(θ)</th>
+                <th>Bölge ve İşaret Yorumu</th>
+              </tr>
+            </thead>
+            <tbody id="directionTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card kavram-card">
+        <div class="card-head">
+          <h2>Kavram Özeti</h2>
+          <span class="card-hint">Oyun yönlendirme mekaniğinde kullanılan temel trigonometrik bağıntılar</span>
+        </div>
+        <ul class="kavram-list">
+          <li><strong>Birim Çember Temsili:</strong> Merkezi orijin ve yarıçapı 1 birim olan çember üzerindeki her P(x, y) noktası için <em>x = cos(θ)</em> ve <em>y = sin(θ)</em> eşitlikleri sağlanır (<em>θ ∈ ℝ</em>).</li>
+          <li><strong>Temel Trigonometrik Özdeşlik:</strong> Birim çember üzerindeki her açı için <em>cos²(θ) + sin²(θ) = 1</em> eşitliği geçerlidir. Bu özdeşlik, karakterin hız büyüklüğünün tüm yönlerde sabit kalmasını güvence altına alır.</li>
+          <li><strong>Hız Bileşenlerinin Ayrıştırılması:</strong> Sabit <em>v ∈ ℝ⁺</em> hızıyla <em>θ</em> yönünde hareket eden bir karakterin yatay hızı <em>v<sub>x</sub> = v·cos(θ)</em> ve düşey hızı <em>v<sub>y</sub> = v·sin(θ)</em> eşitlikleriyle bulunur.</li>
+          <li><strong>Çapraz Hareket Uyarısı:</strong> Normalleştirme yapılmadan <em>(+v, +v)</em> değerleri doğrudan kullanıldığında hız büyüklüğü <em>√(v² + v²) = v√2 ≈ 1,41·v</em> olur; karakter çapraz yönde yaklaşık %41 daha hızlı hareket eder.</li>
+          <li><strong>Bölgelere Göre İşaretler:</strong> I. bölgede <em>cos(θ) &gt; 0, sin(θ) &gt; 0</em>; II. bölgede <em>cos(θ) &lt; 0, sin(θ) &gt; 0</em>; III. bölgede <em>cos(θ) &lt; 0, sin(θ) &lt; 0</em>; IV. bölgede <em>cos(θ) &gt; 0, sin(θ) &lt; 0</em> işaretleri geçerlidir.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SEKME 3: GÖREV: YÖN VE BİLEŞEN TESTİ (6 SORU) -->
+    <section id="panel-quiz" class="tab-panel" role="tabpanel" aria-labelledby="tab-quiz">
+      <div class="card quiz-shell">
+        <div class="quiz-header">
+          <div>
+            <h2>Görev: Yön ve Bileşen Testi (6 Soru)</h2>
+            <p class="card-hint">Bu ekrandaki tek soruyu okuyarak uygun seçenek butonunu işaretleyiniz.</p>
+          </div>
+          <div class="quiz-progress-box">
+            <span id="quizProgressText">Soru 1 / 6</span>
+            <span class="score-pill" id="quizScoreText">Doğru: 0</span>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="quizProgressBar"></div>
+        </div>
+
+        <div id="quizBody" class="quiz-body"></div>
+
+        <div id="quizNav" class="quiz-nav">
+          <button id="quizPrevBtn" class="secondary-btn" type="button">← Önceki Soru</button>
+          <button id="quizNextBtn" class="primary-btn" type="button">Sonraki Soru →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>11. Sınıf Trigonometri Uygulamalı Etkinlik · Çevrimdışı çalışmaya uygundur (harici bağlantı gerektirmez).</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
