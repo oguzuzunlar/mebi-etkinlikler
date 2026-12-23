@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fonksiyon Aileleri Keşif Laboratuvarı</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <line x1="4" y1="28" x2="32" y2="8" stroke="#0284c7" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M4 28 Q18 -2 32 28" stroke="#ea580c" stroke-width="2.4" stroke-dasharray="4 3" stroke-linecap="round"/>
+            <path d="M4 18 Q11 6 18 18 T32 18" stroke="#7c3aed" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Fonksiyon Aileleri Keşif Laboratuvarı</h1>
+          <p class="subtitle">
+            <span class="chip-inline linear">9. Sınıf Doğrusal</span>
+            <span class="arrow-sep" aria-hidden="true">→</span>
+            <span class="chip-inline quadratic">10. Sınıf Karesel</span>
+            <span class="arrow-sep" aria-hidden="true">→</span>
+            <span class="chip-inline trig">11. Sınıf Trigonometrik</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <nav class="quick-links" aria-label="Ders materyalleri bağlantıları">
+          <a href="../Ilk_Trigonometri_Dersi_Tahta/index.html" class="nav-pill" title="Etkileşimli ders tahtasına dön">Ders Tahtası</a>
+          <a href="../Ogrenci_Defterleri/index.html" class="nav-pill" title="Öğrenci defterlerine dön">Öğrenci Defterleri</a>
+        </nav>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Koyu ve açık tema arasında geçiş yap" title="Tema değiştir">
+          <span class="theme-icon" id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tab-bar" role="tablist" aria-label="Etkinlik sekmeleri">
+      <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-sim" id="tab-sim" data-tab="sim" type="button">
+        <span aria-hidden="true">🎬</span> Canlı Simülasyon &amp; Grafik
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-table" id="tab-table" data-tab="table" type="button">
+        <span aria-hidden="true">🔬</span> Değişim Tablosu (Fark Analizi)
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-scenarios" id="tab-scenarios" data-tab="scenarios" type="button">
+        <span aria-hidden="true">🌍</span> Nerede İşe Yarar? (9 Senaryo)
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-quiz" id="tab-quiz" data-tab="quiz" type="button">
+        <span aria-hidden="true">🎯</span> Hangi Fonksiyon? (Karar Oyunu)
+      </button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- SEKME 1: CANLI SİMÜLASYON & GRAFİK -->
+    <section id="panel-sim" class="tab-panel active" role="tabpanel" aria-labelledby="tab-sim">
+      <div class="mode-strip" role="group" aria-label="Simülasyon görünüm seçimi">
+        <button class="mode-btn active" data-mode="linear" type="button">
+          <span class="dot linear"></span> Doğrusal (Tren)
+        </button>
+        <button class="mode-btn" data-mode="quadratic" type="button">
+          <span class="dot quadratic"></span> Karesel (Eğik Atış)
+        </button>
+        <button class="mode-btn" data-mode="trig" type="button">
+          <span class="dot trig"></span> Trigonometrik (Dönme Dolap)
+        </button>
+        <button class="mode-btn compare-btn" data-mode="compare" type="button">
+          <span aria-hidden="true">⚡</span> 3'ünü Birlikte Karşılaştır
+        </button>
+      </div>
+
+      <!-- TEKLİ SİMÜLASYON GÖRÜNÜMÜ -->
+      <div id="singleSimView">
+        <div class="sim-top-banner card">
+          <div class="formula-box">
+            <span class="family-tag" id="simFamilyTag">9. Sınıf · Doğrusal Fonksiyon</span>
+            <div class="math-expr" id="simEquation">f(t) = 1,2·t + 1,0</div>
+            <p class="condition-note" id="simCondition">Cebirsel temsil koşulu: a, b ∈ ℝ ve a ≠ 0</p>
+          </div>
+          <div class="live-metrics" id="simLiveMetrics">
+            <div class="metric-chip">
+              <span class="metric-label">Zaman (t)</span>
+              <span class="metric-value" id="metricTime">0,00 sn</span>
+            </div>
+            <div class="metric-chip">
+              <span class="metric-label" id="metricOutputLabel">Konum f(t)</span>
+              <span class="metric-value" id="metricOutput">1,00 m</span>
+            </div>
+            <div class="metric-chip" id="metricExtraChip">
+              <span class="metric-label" id="metricExtraLabel">Değişim Hızı (a)</span>
+              <span class="metric-value" id="metricExtra">1,20 m/sn</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-stage-grid" id="simStageGrid">
+          <article class="card canvas-card">
+            <div class="card-head">
+              <h2 id="sceneTitle">Fiziksel Hareket: Sabit Hızlı Tren</h2>
+              <span class="card-hint" id="sceneHint">Eşit zaman aralıklarında eşit yer değiştirme</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="sceneCanvas" aria-label="Seçilen fonksiyon ailesine ait fiziksel hareket simülasyonu"></canvas>
+            </div>
+          </article>
+
+          <article class="card canvas-card">
+            <div class="card-head">
+              <h2 id="graphTitle">Eş Zamanlı Koordinat Grafiği</h2>
+              <span class="card-hint" id="graphHint">Nokta izleri 1 saniyelik aralıkları gösterir</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="graphCanvas" aria-label="Seçilen fonksiyon ailesinin zamana bağlı grafiği"></canvas>
+            </div>
+            <div class="legend-bar" id="singleLegend" aria-live="polite"></div>
+          </article>
+        </div>
+
+        <div class="controls-grid">
+          <article class="card control-card">
+            <div class="card-head">
+              <h2>Hareket Kontrolleri ve Sürgüler</h2>
+              <span class="card-hint">Grafikteki değişimi izlemek için sürgüleri hareket ettiriniz</span>
+            </div>
+
+            <div class="transport-row">
+              <button id="playPauseBtn" class="primary-btn" type="button" aria-label="Simülasyonu oynat veya duraklat">
+                <span id="playPauseIcon" aria-hidden="true">▶</span>
+                <span id="playPauseText">Oynat</span>
+              </button>
+              <button id="resetSimBtn" class="secondary-btn" type="button" aria-label="Simülasyon zamanını sıfırla">
+                <span aria-hidden="true">↺</span> Sıfırla
+              </button>
+              <div class="time-scrubber">
+                <label for="timeSlider">Zaman sürgüsü (t): <strong id="timeSliderVal">0,00</strong> sn</label>
+                <input type="range" id="timeSlider" min="0" max="8" step="0.02" value="0" aria-label="Simülasyon zaman sürgüsü">
+              </div>
+            </div>
+
+            <div class="sliders-container" id="singleSliders"></div>
+          </article>
+
+          <article class="card properties-card">
+            <div class="card-head">
+              <h2>Nitel Özellikler Kartı</h2>
+              <span class="card-hint" id="propScopeNote">Gerçek sayılar kümesi (ℝ) için</span>
+            </div>
+            <dl class="prop-list" id="propList"></dl>
+            <div class="insight-callout" id="simInsight"></div>
+          </article>
+        </div>
+      </div>
+
+      <!-- 3'LÜ KARŞILAŞTIRMA GÖRÜNÜMÜ -->
+      <div id="compareSimView" class="hidden">
+        <div class="card compare-hero">
+          <div class="card-head">
+            <div>
+              <h2>Üç Fonksiyon Ailesinin Aynı Koordinat Düzleminde Karşılaştırılması</h2>
+              <p class="card-hint">Zaman sınırı sürgüsünü hareket ettirerek karesel büyümenin doğrusal büyümeyi nasıl geçtiğini ve trigonometrik fonksiyonun sınırlı salınımını inceleyiniz.</p>
+            </div>
+            <div class="compare-checks" role="group" aria-label="Grafikte gösterilecek fonksiyon seçimleri">
+              <label class="chk-pill linear">
+                <input type="checkbox" id="chkLinear" checked>
+                <span>Doğrusal: f(t) = 0,6t + 1</span>
+              </label>
+              <label class="chk-pill quadratic">
+                <input type="checkbox" id="chkQuadratic" checked>
+                <span>Karesel: g(t) = 0,15t² + 0,5</span>
+              </label>
+              <label class="chk-pill trig">
+                <input type="checkbox" id="chkTrig" checked>
+                <span>Trigonometrik: h(t) = 2sin(1,2t) + 3</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="canvas-wrap compare-canvas-wrap">
+            <canvas id="compareCanvas" aria-label="Doğrusal, karesel ve trigonometrik fonksiyonların karşılaştırmalı grafiği"></canvas>
+          </div>
+
+          <div class="legend-bar" id="compareLegend" aria-live="polite"></div>
+
+          <div class="compare-controls-row">
+            <button id="cmpPlayBtn" class="primary-btn" type="button" aria-label="Karşılaştırma animasyonunu oynat veya duraklat">
+              <span id="cmpPlayIcon" aria-hidden="true">▶</span>
+              <span id="cmpPlayText">Oynat</span>
+            </button>
+            <button id="cmpResetBtn" class="secondary-btn" type="button" aria-label="Karşılaştırma zamanını sıfırla">
+              <span aria-hidden="true">↺</span> Sıfırla
+            </button>
+            <div class="compare-slider-box">
+              <label for="cmpTimeSlider">İncelenen an (t): <strong id="cmpTimeVal">4,00</strong></label>
+              <input type="range" id="cmpTimeSlider" min="0" max="12" step="0.05" value="4" aria-label="Karşılaştırma grafiği zaman sürgüsü">
+            </div>
+            <div class="compare-slider-box">
+              <label for="cmpTMaxSlider">Zaman üst sınırı (t<sub>maks</sub>): <strong id="cmpTMaxVal">12</strong></label>
+              <input type="range" id="cmpTMaxSlider" min="6" max="24" step="1" value="12" aria-label="Karşılaştırma grafiği zaman üst sınırı sürgüsü">
+            </div>
+          </div>
+
+          <div class="compare-readouts" id="compareReadouts" aria-live="polite"></div>
+          <div class="insight-callout" id="compareInsight">
+            Zaman değeri büyüdüğünde seçilen karesel fonksiyon (t ≈ 4,71 anından sonra) doğrusal fonksiyonu aşarak hızla artar; trigonometrik fonksiyon ise her zaman 1 ile 5 arasındaki sabit bant içinde salınım yapar.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 2: DEĞİŞİM TABLOSU (FARK ANALİZİ) -->
+    <section id="panel-table" class="tab-panel" role="tabpanel" aria-labelledby="tab-table">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Değişim Tablosu ve Ardışık Fark Analizi</h2>
+            <p class="card-hint">Seçilen fonksiyon ailesine ait sürgü değerlerini değiştirerek ardışık birinci fark (Δy) ve ikinci fark (Δ²y) sütunlarını inceleyiniz.</p>
+          </div>
+          <div class="mode-strip compact" role="group" aria-label="Fark tablosu görünüm seçimi">
+            <button class="tbl-mode-btn active" data-tmode="linear" type="button"><span class="dot linear"></span> Doğrusal</button>
+            <button class="tbl-mode-btn" data-tmode="quadratic" type="button"><span class="dot quadratic"></span> Karesel</button>
+            <button class="tbl-mode-btn" data-tmode="trig" type="button"><span class="dot trig"></span> Trigonometrik</button>
+            <button class="tbl-mode-btn" data-tmode="all" type="button">3'lü Karşılaştırma</button>
+          </div>
+        </div>
+
+        <div id="tableControlsArea" class="sliders-container table-sliders"></div>
+        <div class="table-scroll" id="diffTableWrap"></div>
+        <div class="insight-callout" id="diffTableInsight"></div>
+      </div>
+
+      <div class="card summary-table-card">
+        <div class="card-head">
+          <h2>Kavram Özeti: Üç Fonksiyon Ailesinin Karşılaştırılması</h2>
+          <span class="card-hint">Her üç aile için cebirsel temsiller, koşullar ve nitel özellikler</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table summary-matrix">
+            <thead>
+              <tr>
+                <th>Özellik</th>
+                <th class="col-linear">Doğrusal Fonksiyon (9. Sınıf)</th>
+                <th class="col-quadratic">Karesel Fonksiyon (10. Sınıf)</th>
+                <th class="col-trig">Trigonometrik Fonksiyon (11. Sınıf)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Cebirsel Temsili ve Koşullar</strong></td>
+                <td><span class="math-inline">f(x) = a·x + b</span><br><small>a, b ∈ ℝ ve a ≠ 0</small></td>
+                <td><span class="math-inline">g(x) = a·(x − h)² + k</span><br><small>a, h, k ∈ ℝ ve a ≠ 0</small></td>
+                <td><span class="math-inline">h(x) = A·sin(ω·x) + d</span><br><small>A, d ∈ ℝ, A ≠ 0 ve ω ∈ ℝ⁺</small></td>
+              </tr>
+              <tr>
+                <td><strong>Tanım Kümesi</strong></td>
+                <td>Gerçek sayılar kümesi (ℝ)</td>
+                <td>Gerçek sayılar kümesi (ℝ)</td>
+                <td>Gerçek sayılar kümesi (ℝ)</td>
+              </tr>
+              <tr>
+                <td><strong>Görüntü Kümesi</strong></td>
+                <td>ℝ kümesine eşittir (çift yönlü sınırsızdır).</td>
+                <td>a &gt; 0 ise [k, ∞); a &lt; 0 ise (−∞, k] (tek yönlü sınırlıdır).</td>
+                <td>[d − |A|, d + |A|] aralığına eşittir (çift yönlü sınırlıdır).</td>
+              </tr>
+              <tr>
+                <td><strong>Değişim Özelliği</strong></td>
+                <td>Ardışık 1. farklar (Δy = a) sabittir; değişim hızı sabit kalır.</td>
+                <td>Ardışık 2. farklar (Δ²y = 2a) sabittir; tepe noktasında artan-azalan davranış değişir.</td>
+                <td>Sabit 1. veya 2. fark yoktur; T = 2π / ω periyodu ile aynı değerler düzenli olarak tekrarlanır.</td>
+              </tr>
+              <tr>
+                <td><strong>Bire Birlik ve Örtenlik (ℝ → ℝ)</strong></td>
+                <td>Doğrusal fonksiyon, a ≠ 0 koşulu altında bire birdir ve örtendir.</td>
+                <td>Karesel fonksiyon, simetri eksenine göre eşit değerler aldığından bire bir değildir ve ℝ kümesine göre örten değildir.</td>
+                <td>Trigonometrik fonksiyon, periyodik olarak değer tekrarladığından bire bir değildir ve sınırlı görüntü kümesi nedeniyle ℝ kümesine göre örten değildir.</td>
+              </tr>
+              <tr>
+                <td><strong>Grafik Biçimi</strong></td>
+                <td>Fonksiyonun grafiği eğimi a olan bir doğru biçimindedir.</td>
+                <td>Fonksiyonun grafiği tepe noktası T(h, k) olan bir parabol biçimindedir.</td>
+                <td>Fonksiyonun grafiği y = d ekseni etrafında düzenli salınım yapan bir dalga eğrisi biçimindedir.</td>
+              </tr>
+              <tr>
+                <td><strong>Gerçek Yaşam Örneği</strong></td>
+                <td>Sabit hızlı tren hareketi, taksimetre ücreti, derece–radyan dönüşümü.</td>
+                <td>Eğik atış yörüngesi, asma köprü kemeri, araç fren mesafesi.</td>
+                <td>Dönme dolap kabini yüksekliği, liman gelgit derinliği, ses dalgası ve alternatif akım.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEKME 3: NEREDE İŞE YARAR? (9 SENARYO) -->
+    <section id="panel-scenarios" class="tab-panel" role="tabpanel" aria-labelledby="tab-scenarios">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Gerçek Yaşamda Fonksiyon Aileleri (9 Senaryo)</h2>
+            <p class="card-hint">İncelemek istediğiniz senaryo kartını seçerek ayrıntıları görüntüleyiniz ve ilgili simülasyonu doğrudan başlatınız.</p>
+          </div>
+          <div class="filter-pills" role="group" aria-label="Senaryo filtre butonları">
+            <button class="filter-btn active" data-filter="all" type="button">Tümü (9)</button>
+            <button class="filter-btn" data-filter="linear" type="button"><span class="dot linear"></span> Doğrusal (3)</button>
+            <button class="filter-btn" data-filter="quadratic" type="button"><span class="dot quadratic"></span> Karesel (3)</button>
+            <button class="filter-btn" data-filter="trig" type="button"><span class="dot trig"></span> Trigonometrik (3)</button>
+          </div>
+        </div>
+
+        <div id="scenarioDetailPanel" class="scenario-detail hidden" aria-live="polite"></div>
+        <div id="scenarioGrid" class="scenario-grid"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 4: HANGİ FONKSİYON? (8 SORULUK KARAR ETKİNLİĞİ) -->
+    <section id="panel-quiz" class="tab-panel" role="tabpanel" aria-labelledby="tab-quiz">
+      <div class="card quiz-shell">
+        <div class="quiz-header">
+          <div>
+            <h2>Hangi Fonksiyonu Seçersin? (8 Soruluk Karar Etkinliği)</h2>
+            <p class="card-hint">Bu ekrandaki tek soruya ait senaryoyu veya değer tablosunu inceleyip uygun fonksiyon ailesi butonuna tıklayınız.</p>
+          </div>
+          <div class="quiz-progress-box">
+            <span class="progress-text" id="quizProgressText">Soru 1 / 8</span>
+            <span class="score-pill" id="quizScoreText">Doğru: 0</span>
+          </div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="quizProgressBar"></div>
+        </div>
+
+        <div id="quizBody" class="quiz-body"></div>
+
+        <div id="quizNav" class="quiz-nav">
+          <button id="quizPrevBtn" class="secondary-btn" type="button">← Önceki Soru</button>
+          <button id="quizNextBtn" class="primary-btn" type="button">Sonraki Soru →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>11. Sınıf Trigonometri Hazırlık Etkinliği · Çevrimdışı çalışmaya uygundur (harici bağlantı gerektirmez).</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
