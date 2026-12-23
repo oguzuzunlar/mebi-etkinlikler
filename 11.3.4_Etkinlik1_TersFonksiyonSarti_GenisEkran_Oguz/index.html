@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Üstel Fonksiyonun Tersi Ne Zaman Fonksiyondur?</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header id="material-header">
+    <h1 class="material-title">Üstel Fonksiyonun Tersi Ne Zaman Fonksiyondur?</h1>
+    <div class="top-actions">
+      <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
+      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <main class="activity-shell">
+    <nav class="stage-nav" aria-label="Etkinlik aşamaları">
+      <button type="button" class="stage-tab active" data-stage="0" aria-current="step">
+        <span class="stage-num">1</span>
+        <span>Keşfet: Değer Kümesi Laboratuvarı</span>
+      </button>
+      <button type="button" class="stage-tab" data-stage="1">
+        <span class="stage-num">2</span>
+        <span>Grafikle Uygulama</span>
+      </button>
+      <button type="button" class="stage-tab" data-stage="2">
+        <span class="stage-num">3</span>
+        <span>Pekiştirme Soruları</span>
+      </button>
+    </nav>
+
+    <!-- AŞAMA 1: KEŞFET LABORATUVARI -->
+    <section class="stage-panel" id="stagePanel_0" aria-labelledby="stageTitle_0">
+      <div class="stage-head">
+        <h2 class="stage-title" id="stageTitle_0">1. Keşfet: Değer Kümesi ve Örtenlik Laboratuvarı</h2>
+        <p class="stage-desc">Üstel fonksiyon ve değer kümesi seçeneklerinden birer seçim yapınız. Grafikte yeşil renkle gösterilen görüntü kümesini ve varsa kırmızı renkle gösterilen eşleşmeyen değerler bölgesini inceleyerek üstel fonksiyonun tersinin ne zaman fonksiyon olduğunu gözlemleyiniz.</p>
+        <div class="guide-note"><strong>Hatırlatma:</strong> Bir fonksiyonun tersinin de fonksiyon olması için <strong>bire bir</strong> ve <strong>örten</strong> olması gerekir.</div>
+      </div>
+
+      <div class="discover-layout">
+        <div class="ctrl-stack">
+          <div class="sub-box">
+            <div class="sub-box-title">Üstel Fonksiyon Seçiniz</div>
+            <div class="pill-group" id="fnGroup">
+              <button type="button" class="pill-btn active" data-fn="g">g(x) = 2<sup>x</sup></button>
+              <button type="button" class="pill-btn" data-fn="h">h(x) = 5<sup>x</sup> + 1</button>
+              <button type="button" class="pill-btn" data-fn="p">p(x) = 3 · 2<sup>x</sup> − 1</button>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <div class="sub-box-title">Değer Kümesi Seçiniz</div>
+            <div class="pill-group row" id="codomainGroup">
+              <button type="button" class="pill-btn active" data-cod="R">ℝ</button>
+              <button type="button" class="pill-btn" data-cod="Rpos">ℝ<sup>+</sup></button>
+              <button type="button" class="pill-btn" data-cod="gt1">(1, ∞)</button>
+              <button type="button" class="pill-btn" data-cod="gtNeg1">(−1, ∞)</button>
+            </div>
+          </div>
+
+          <div class="sub-box">
+            <div class="sub-box-title">Değer Tablosu</div>
+            <p class="table-hint">Seçili nokta çiftini grafikte görmek için bir satıra tıklayınız.</p>
+            <table class="val-table" aria-label="Fonksiyon ve fonksiyonun tersi nokta tablosu">
+              <thead>
+                <tr>
+                  <th>(x, y) Noktası</th>
+                  <th>Değişkenleri Yer Değiştirmiş Nokta</th>
+                </tr>
+              </thead>
+              <tbody id="discoverTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="graph-card">
+          <div class="graph-legend" aria-label="Grafik açıklaması">
+            <span class="leg-item"><span class="leg-line exp"></span><span id="discLegFn">g(x) = 2<sup>x</sup></span></span>
+            <span class="leg-item"><span class="leg-line inv"></span><span>y = x doğrusuna göre simetrik grafik</span></span>
+            <span class="leg-item"><span class="leg-line sym"></span><span>y = x</span></span>
+            <span class="leg-item"><span class="leg-swatch range"></span><span>Görüntü kümesi</span></span>
+            <span class="leg-item"><span class="leg-swatch uncov"></span><span>Eşleşmeyen değerler</span></span>
+          </div>
+          <div class="canvas-wrap" id="discoverCanvasWrap">
+            <canvas id="discoverCanvas" aria-label="Üstel fonksiyon, y = x doğrusuna göre simetrik grafik, görüntü kümesi ve değer kümesi karşılaştırma grafiği"></canvas>
+          </div>
+          <div class="status-banner err" id="discoverStatus" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="stage-footer" style="justify-content:flex-end;">
+        <div class="footer-group">
+          <button type="button" class="btn-primary" data-goto="1">2. Aşamaya Geç →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AŞAMA 2: GRAFİKLE UYGULAMA (SORU 1–2) -->
+    <section class="stage-panel" id="stagePanel_1" hidden aria-labelledby="stageTitle_1">
+      <div class="stage-head">
+        <div class="stage-head-row">
+          <h2 class="stage-title" id="stageTitle_1">2. Grafikle Uygulama</h2>
+          <div class="q-slide-bar" role="region" aria-label="2. aşama soruları">
+            <div class="q-slide-pills">
+              <button type="button" class="q-slide-pill active" data-stage-slide="1:0" aria-current="step">Soru 1</button>
+              <button type="button" class="q-slide-pill" data-stage-slide="1:1">Soru 2</button>
+            </div>
+            <span class="q-slide-counter" id="stage1Counter">1 / 2</span>
+          </div>
+        </div>
+        <p class="stage-desc">Grafikleri kullanarak bağımlı ve bağımsız değişkenlerin yer değişimini ve örtenliği sağlayan değer kümesini belirleyiniz.</p>
+      </div>
+
+      <!-- SORU 1 -->
+      <article class="q-card" id="cardQ1">
+        <div class="q-head">
+          <p class="q-context">Aşağıdaki dik koordinat sisteminde <strong>g: ℝ → ℝ<sup>+</sup>, g(x) = 2<sup>x</sup></strong> fonksiyonunun grafiği ile <strong>A(0, 1)</strong>, <strong>B(1, 2)</strong> ve <strong>C(2, 4)</strong> noktaları verilmiştir.</p>
+          <button type="button" class="hint-btn" data-hint="hintQ1" aria-expanded="false" aria-controls="hintQ1">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ1" hidden>
+          Bağımlı ve bağımsız değişken yer değiştirdiğinde her <strong>(x, y)</strong> noktası <strong>(y, x)</strong> noktasına dönüşür. Örneğin <strong>(0, 1)</strong> noktasının <strong>y = x</strong> doğrusuna göre simetriği <strong>(1, 0)</strong> noktasıdır.
+        </div>
+        <p class="q-stem">Bağımlı ve bağımsız değişken yer değiştirdiğinde oluşan üç simetrik noktayı koordinat düzlemine tıklayarak veya x ve y seçicilerini kullanarak işaretleyiniz.</p>
+
+        <div class="q-split">
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 1 grafik açıklaması">
+              <span class="leg-item"><span class="leg-line exp"></span><span>g(x) = 2<sup>x</sup></span></span>
+              <span class="leg-item"><span class="leg-line inv"></span><span id="q1LegInv">Ters fonksiyon g<sup>−1</sup> — kontrol sonrası</span></span>
+              <span class="leg-item"><span class="leg-line sym"></span><span>y = x</span></span>
+            </div>
+            <div class="canvas-wrap" id="q1CanvasWrap">
+              <canvas id="q1Canvas" tabindex="0" aria-label="Soru 1 etkileşimli koordinat düzlemi. Nokta işaretlemek için tıklayınız veya x ve y seçicilerini kullanınız."></canvas>
+            </div>
+          </div>
+
+          <div class="q-side">
+            <div class="pt-add-bar" aria-label="Klavye ile nokta ekleme">
+              <label for="selPtX">x:</label>
+              <select id="selPtX" class="pt-select">
+                <option value="0">0</option>
+                <option value="1" selected>1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+              <label for="selPtY">y:</label>
+              <select id="selPtY" class="pt-select">
+                <option value="-1">−1</option>
+                <option value="0" selected>0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5">5</option>
+              </select>
+              <button type="button" class="btn-secondary" id="btnAddPt" style="min-height:36px;padding:4px 12px;">Nokta Ekle</button>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-box-title">İşaretlenen Noktalar (<span id="q1PtCount">0</span> / 3)</div>
+              <div class="chip-list" id="q1ChipList"></div>
+            </div>
+
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ1">Noktaları Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ1">Kontrol Et</button>
+            </div>
+
+            <div class="item-feedback" id="fbQ1" hidden aria-live="polite"></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SORU 2 -->
+      <article class="q-card" id="cardQ2" hidden>
+        <div class="q-head">
+          <p class="q-context"><strong>k: ℝ → A, k(x) = 5<sup>x</sup> + 1</strong> şeklinde tanımlı üstel fonksiyonun tersinin de bir fonksiyon olması istenmektedir.</p>
+          <button type="button" class="hint-btn" data-hint="hintQ2" aria-expanded="false" aria-controls="hintQ2">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ2" hidden>
+          Her x ∈ ℝ için <strong>5<sup>x</sup> &gt; 0</strong> olur. Bu eşitsizliğin her iki tarafına 1 eklendiğinde <strong>5<sup>x</sup> + 1</strong> ifadesi hangi sayıdan büyük değerler alır? Bu fonksiyon 1 değerini alabilir mi?
+        </div>
+        <p class="q-stem">Buna göre k fonksiyonunun örten olmasını sağlayan A değer kümesi aşağıdakilerden hangisidir?</p>
+
+        <div class="q-split">
+          <div class="q-side">
+            <div class="q-options row" id="q2Options"></div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ2">Seçimi Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ2">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ2" hidden aria-live="polite"></div>
+          </div>
+
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 2 grafik açıklaması">
+              <span class="leg-item"><span class="leg-line exp"></span><span>k(x) = 5<sup>x</sup> + 1</span></span>
+              <span class="leg-item"><span class="leg-line sym"></span><span>y = 1</span></span>
+              <span class="leg-item"><span class="leg-swatch range"></span><span>Görüntü kümesi</span></span>
+              <span class="leg-item"><span class="leg-swatch uncov"></span><span>Eşleşmeyen değerler</span></span>
+            </div>
+            <div class="canvas-wrap mini" id="q2CanvasWrap">
+              <canvas id="q2Canvas" aria-label="k(x) = 5 üssü x artı 1 fonksiyonunun görüntü ve seçilen değer kümesi grafiği"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <div class="stage-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnStage1Prev">← 1. Aşamaya Dön</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" id="btnStage1Next">Sonraki Soru →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AŞAMA 3: PEKİŞTİRME SORULARI (SORU 3–5) -->
+    <section class="stage-panel" id="stagePanel_2" hidden aria-labelledby="stageTitle_2">
+      <div class="stage-head">
+        <div class="stage-head-row">
+          <h2 class="stage-title" id="stageTitle_2">3. Pekiştirme Soruları</h2>
+          <div class="q-slide-bar" role="region" aria-label="3. aşama soruları">
+            <div class="q-slide-pills">
+              <button type="button" class="q-slide-pill active" data-stage-slide="2:0" aria-current="step">Soru 3</button>
+              <button type="button" class="q-slide-pill" data-stage-slide="2:1">Soru 4</button>
+              <button type="button" class="q-slide-pill" data-stage-slide="2:2">Soru 5</button>
+            </div>
+            <span class="q-slide-counter" id="stage2Counter">1 / 3</span>
+          </div>
+        </div>
+        <p class="stage-desc">Bu aşamadaki üç soruyu üstteki soru butonlarıyla veya alttaki gezinme butonlarıyla sırayla çözebilirsiniz. Her soruyu ayrı ayrı kontrol edebilir, gerek duyarsanız ipucunu açabilirsiniz.</p>
+      </div>
+
+      <!-- SORU 3 -->
+      <article class="q-card" id="cardQ3">
+        <div class="q-head">
+          <p class="q-context"><strong>f: ℝ → ℝ, f(x) = 3<sup>x</sup></strong> ve <strong>g: ℝ → ℝ<sup>+</sup>, g(x) = 3<sup>x</sup></strong> fonksiyonları veriliyor.</p>
+          <button type="button" class="hint-btn" data-hint="hintQ3" aria-expanded="false" aria-controls="hintQ3">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ3" hidden>
+          İki fonksiyonun cebirsel temsili aynıdır; yalnızca değer kümeleri farklıdır. <strong>3<sup>x</sup></strong> ifadesi negatif değer veya 0 alabilir mi?
+        </div>
+        <p class="q-stem">Buna göre f ve g fonksiyonlarının terslerinin fonksiyon olma durumları aşağıdakilerden hangisidir?</p>
+        <div class="q-options" id="q3Options"></div>
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnResetQ3">Seçimi Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheckQ3">Kontrol Et</button>
+        </div>
+        <div class="item-feedback" id="fbQ3" hidden aria-live="polite"></div>
+      </article>
+
+      <!-- SORU 4 -->
+      <article class="q-card" id="cardQ4" hidden>
+        <div class="q-head">
+          <p class="q-context">Aşağıdaki grafikte <strong>n: ℝ → A, n(x) = −(<math><mfrac linethickness="1.6px"><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac></math>)<sup>x</sup> + 2</strong> fonksiyonunun grafiği ve <strong>y = 2</strong> doğrusu gösterilmiştir.</p>
+          <button type="button" class="hint-btn" data-hint="hintQ4" aria-expanded="false" aria-controls="hintQ4">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ4" hidden>
+          Pozitif bir üstel ifade olan <strong>(<math><mfrac linethickness="1.6px"><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac></math>)<sup>x</sup></strong> ifadesi önüne eksi işareti aldığında daima negatif değer alır. Bu ifadeye 2 eklendiğinde elde edilen değerler 2'den büyük mü, yoksa 2'den küçük mü olur?
+        </div>
+        <p class="q-stem">Buna göre n fonksiyonunun tersinin de bir fonksiyon olması için A değer kümesi aşağıdakilerden hangisi olmalıdır?</p>
+        <div class="q-split">
+          <div class="q-side">
+            <div class="q-options row" id="q4Options"></div>
+            <div class="footer-group">
+              <button type="button" class="btn-secondary" id="btnResetQ4">Seçimi Temizle</button>
+              <button type="button" class="btn-primary" id="btnCheckQ4">Kontrol Et</button>
+            </div>
+            <div class="item-feedback" id="fbQ4" hidden aria-live="polite"></div>
+          </div>
+          <div class="graph-card">
+            <div class="graph-legend" aria-label="Soru 4 grafik açıklaması">
+              <span class="leg-item"><span class="leg-line exp"></span><span>n(x) = −(<math><mfrac linethickness="1.6px"><mrow><mn>1</mn></mrow><mrow><mn>3</mn></mrow></mfrac></math>)<sup>x</sup> + 2</span></span>
+              <span class="leg-item"><span class="leg-line sym"></span><span>y = 2</span></span>
+            </div>
+            <div class="canvas-wrap mini" id="q4CanvasWrap">
+              <canvas id="q4Canvas" aria-label="n(x) fonksiyonu ve y = 2 doğrusunun grafiği"></canvas>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- SORU 5 -->
+      <article class="q-card" id="cardQ5" hidden>
+        <div class="q-head">
+          <p class="q-context"><strong>p: ℝ → (−1, ∞), p(x) = 3 · 2<sup>x</sup> − 1</strong> fonksiyonunu inceleyen bir öğrenci: <em>“Değer kümesinde negatif sayılar bulunduğu için bu fonksiyonun tersi fonksiyon olamaz.”</em> yorumunu yapmıştır.</p>
+          <button type="button" class="hint-btn" data-hint="hintQ5" aria-expanded="false" aria-controls="hintQ5">İpucu Göster</button>
+        </div>
+        <div class="hint-box" id="hintQ5" hidden>
+          Bir üstel fonksiyonun tersinin fonksiyon olmasını değer kümesinde negatif sayı olup olmaması değil, <strong>görüntü kümesinin değer kümesine eşit olması</strong> belirler.
+        </div>
+        <p class="q-stem">Buna göre öğrencinin yorumuyla ilgili aşağıdakilerden hangisi doğrudur?</p>
+        <div class="q-options" id="q5Options"></div>
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnResetQ5">Seçimi Temizle</button>
+          <button type="button" class="btn-primary" id="btnCheckQ5">Kontrol Et</button>
+        </div>
+        <div class="item-feedback" id="fbQ5" hidden aria-live="polite"></div>
+      </article>
+
+      <div class="stage-footer">
+        <div class="footer-group">
+          <button type="button" class="btn-secondary" id="btnStage2Prev">← 2. Aşamaya Dön</button>
+        </div>
+        <div class="footer-group">
+          <button type="button" class="btn-primary" id="btnStage2Next">Sonraki Soru →</button>
+          <button type="button" class="btn-secondary" id="btnDone">Etkinliği Tamamla</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Giriş Penceresi -->
+  <div class="modal-backdrop" id="introModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="modal-head">
+        <h2 id="introTitle" tabindex="-1">Üstel Fonksiyonun Tersi Ne Zaman Fonksiyondur?</h2>
+        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">Bu etkileşimli etkinlikte bir üstel fonksiyonun tersinin hangi koşullarda fonksiyon olduğunu kendi başınıza keşfedip pekiştireceksiniz.</p>
+        <div class="modal-cards">
+          <div class="info-card accent-blue">
+            <span class="info-badge" aria-hidden="true">1</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Keşfet</strong>
+              <span>Fonksiyon ve değer kümesi seçerek grafikte eşleşmeyen değerleri inceleyiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-violet">
+            <span class="info-badge" aria-hidden="true">2</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Grafikle Uygulama</strong>
+              <span>Koordinat düzleminde y = x doğrusuna göre simetrik noktaları işaretleyiniz ve örtenliği sağlayan değer kümesini belirleyiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-teal">
+            <span class="info-badge" aria-hidden="true">3</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Pekiştirme Soruları</strong>
+              <span>İpuçları ve açıklamalı geri bildirimlerle pekiştirme sorularını tamamlayınız.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnStart">Başla →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kullanım Kılavuzu -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <h2 id="helpTitle" tabindex="-1">Kullanım Kılavuzu</h2>
+      </div>
+      <div class="modal-body">
+        <div class="modal-cards">
+          <div class="info-card accent-blue">
+            <span class="info-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/><polyline points="15 18 21 12 15 6"/></svg></span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Aşama ve Soru Geçişi</strong>
+              <span>Üstteki sekmelerden aşamalar arasında; başlık satırındaki soru butonları veya alttaki gezinme butonlarıyla aynı aşamadaki sorular arasında serbestçe geçebilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-violet">
+            <span class="info-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/></svg></span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Etkileşimli Araçlar</strong>
+              <span><strong>Soru 1</strong>'de koordinat düzlemine tıklayarak veya <strong>x, y</strong> seçicilerini kullanarak nokta ekleyebilir; işaretlediğiniz noktaları tekrar tıklayarak ya da listedeki ✕ butonundan kaldırabilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-amber">
+            <span class="info-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6m-5 3h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2h6c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg></span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Yönlendirici İpuçları</strong>
+              <span>Her soruda takıldığınızda <strong>İpucu Göster</strong> butonuna tıklayarak yönlendirici ipucunu açabilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-teal">
+            <span class="info-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Kontrol ve Tekrar Deneme</strong>
+              <span><strong>Kontrol Et</strong> butonu yanlış cevapta da açıklayıcı geri bildirim verir; yanıtınızı düzeltip yeniden deneyebilirsiniz.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tamamlama Penceresi -->
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <div class="modal-head">
+        <h2 id="doneTitle" tabindex="-1">Etkinlik Özeti</h2>
+      </div>
+      <div class="modal-body">
+        <p id="doneText" class="modal-lead"></p>
+        <div class="summary-box">
+          <h3>Kavram Özeti</h3>
+          <ul>
+            <li>Bir üstel fonksiyon daima <strong>bire birdir</strong>; bu fonksiyonun tersinin de fonksiyon olması için fonksiyonun <strong>örten</strong> olması yeterlidir.</li>
+            <li><strong>(x, y)</strong> noktasının <strong>y = x</strong> doğrusuna göre simetriği <strong>(y, x)</strong> noktasıdır.</li>
+            <li><strong>a ∈ ℝ<sup>+</sup>, a ≠ 1</strong> olmak üzere gerçek sayılarda tanımlı <strong>g(x) = a<sup>x</sup> + b</strong> fonksiyonunun görüntü kümesi <strong>(b, ∞)</strong>; <strong>n(x) = −a<sup>x</sup> + b</strong> fonksiyonunun görüntü kümesi <strong>(−∞, b)</strong> olur.</li>
+          </ul>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
