@@ -5,7 +5,7 @@
     sound: true,
     theme: "light",
     hideLeft: false,
-    hideRight: false,
+    propsOpen: false,
     started: false,
     // g(x) = k * log_a(m*x + r) + s
     aMode: "2", // "0.5" | "2" | "e" | "10"
@@ -28,7 +28,6 @@
     monoOffset: 1.0,
     rangeOffset: 2.0,
     invOffset: 2.0,
-    hoverWorldX: null,
     exploredProps: new Set()
   };
 
@@ -207,117 +206,154 @@
     ctx.restore();
   }
 
-  function drawLogPath(evalFn, boundaryX, dir, color, lw, dashed) {
-    const xMin = s2wX(0), xMax = s2wX(W);
-    const yMin = s2wY(H) - 2, yMax = s2wY(0) + 2;
-    const xs = [];
-    for (let e = -4.5; e <= 0.2; e += 0.07) {
-      const x = boundaryX + dir * Math.pow(10, e);
-      if (x >= xMin - 1 && x <= xMax + 1) xs.push(x);
-    }
-    const steps = Math.max(240, Math.min(480, Math.floor(W * 0.7)));
-    for (let i = 0; i <= steps; i++) {
-      const x = xMin + (i / steps) * (xMax - xMin);
-      if ((dir > 0 && x > boundaryX + 1e-5) || (dir < 0 && x < boundaryX - 1e-5)) {
-        xs.push(x);
-      }
-    }
-    xs.sort((u, v) => u - v);
-
-    ctx.save();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = lw;
-    ctx.lineCap = "round";
-    ctx.lineJoin = "round";
-    if (dashed) ctx.setLineDash(dashed);
-
-    ctx.beginPath();
-    let started = false;
-    let labelPt = null;
-    for (let i = 0; i < xs.length; i++) {
-      const x = xs[i];
-      const y = evalFn(x);
-      if (!Number.isFinite(y) || y < yMin - 20 || y > yMax + 20) {
-        started = false;
-        continue;
-      }
-      const sx = w2sX(x);
-      const sy = w2sY(y);
-      if (!started) {
-        ctx.moveTo(sx, sy);
-        started = true;
-      } else {
-        ctx.lineTo(sx, sy);
-      }
-      if (sx > 60 && sx < W - 90 && sy > 55 && sy < H - 70) {
-        labelPt = { sx, sy };
-      }
-    }
-    ctx.stroke();
-    ctx.restore();
-    return labelPt;
+  function graphObstacles() {
+    const r = canvas.getBoundingClientRect();
+    return Array.from(canvasStage.querySelectorAll(
+      ".float-legend, .overlay-hud, .float-zoom, #btnTouchPan, .edge-restore-btn"
+    )).map(el => el.getBoundingClientRect()).filter(b => b.width && b.height &&
+      b.bottom > r.top && b.top < r.bottom).map(b => ({
+        l:b.left-r.left, t:b.top-r.top, r:b.right-r.left, b:b.bottom-r.top
+      }));
   }
 
-  let activePillBoxes = [];
+  // Örnekleme iki eksende de yapılır. Sınırdaki kesişim de örneklere dahildir.
+  function sampleGraph(fn, inverse, increasing) {
+    const points = [];
+    function add(x,y) {
+      if (x>=-1e-6 && x<=W+1e-6 && y>=-1e-6 && y<=H+1e-6)
+        points.push({x:Math.max(0,Math.min(W,x)), y:Math.max(0,Math.min(H,y))});
+    }
+    for (let x=0; x<=W; x++) add(x,w2sY(fn(s2wX(x))));
+    if (inverse) for (let y=0; y<=H; y++) add(w2sX(inverse(s2wY(y))),y);
+    const sign=increasing ? -1 : 1;
+    return points.sort((a,b)=>a.x-b.x+sign*(a.y-b.y));
+  }
 
-  function drawPillTag(sx, sy, text, bg, fg) {
+  // Panelin arkasından çıkan kısa parçaları kaldır ve ucu panel kenarına oturt.
+  function trimEnd(points, boxes) {
+    for (const box of boxes) {
+      const inside = p => p.x>=box.l && p.x<=box.r && p.y>=box.t && p.y<=box.b;
+      let i=0;
+      while (i<points.length && !inside(points[i]) &&
+             Math.hypot(points[i].x-points[0].x,points[i].y-points[0].y)<25) i++;
+      if (i>=points.length || !inside(points[i])) continue;
+      while (i<points.length && inside(points[i])) i++;
+      if (i===points.length) return [];
+      const a=points[i-1], b=points[i];
+      let t=1;
+      for (const [key,min,max] of [['x',box.l,box.r],['y',box.t,box.b]]) {
+        if (b[key]<min || b[key]>max)
+          t=Math.min(t,((b[key]<min?min:max)-a[key])/(b[key]-a[key]));
+      }
+      points=points.slice(i);
+      points.unshift({x:a.x+t*(b.x-a.x),y:a.y+t*(b.y-a.y)});
+    }
+    return points;
+  }
+
+  function paintGraph(points, boxes, layers, finiteStart=false) {
+    points=trimEnd(trimEnd(points,boxes).reverse(),boxes).reverse();
+    if (points.length<2) return;
+    const first=points[0], last=points[points.length-1];
+    const length=Math.min(15,Math.hypot(last.x-first.x,last.y-first.y)*0.38);
+    if (length<2) return;
+    const heads=[];
+    function prepare(tip,step) {
+      let i=step>0 ? 0 : points.length-1;
+      while (points[i] && Math.hypot(tip.x-points[i].x,tip.y-points[i].y)<length) i+=step;
+      const angle=Math.atan2(tip.y-points[i].y,tip.x-points[i].x);
+      heads.push({tip,angle});
+      return i;
+    }
+    const begin=finiteStart ? 0 : prepare(first,1);
+    const end=prepare(last,-1);
+    const neck=h=>({x:h.tip.x-Math.cos(h.angle)*length*0.72,
+                    y:h.tip.y-Math.sin(h.angle)*length*0.72});
+    const a=finiteStart ? first : neck(heads[0]), b=neck(heads[heads.length-1]);
     ctx.save();
-    ctx.font = "700 13px 'Segoe UI', system-ui, sans-serif";
+    ctx.lineCap="butt";
+    ctx.lineJoin="round";
+    for (const [color,width,dash] of layers) {
+      ctx.strokeStyle=color;
+      ctx.lineWidth=width;
+      ctx.setLineDash(dash || []);
+      ctx.beginPath();
+      ctx.moveTo(a.x,a.y);
+      for (let i=begin;i<=end;i++) ctx.lineTo(points[i].x,points[i].y);
+      ctx.lineTo(b.x,b.y);
+      ctx.stroke();
+    }
+    for (const {tip,angle} of heads) {
+      ctx.save();
+      ctx.translate(tip.x,tip.y);
+      ctx.rotate(angle);
+      layers.forEach(([color],i)=>{
+        const half=length*(i ? 0.26 : 0.45);
+        ctx.fillStyle=color;
+        ctx.beginPath();
+        ctx.moveTo(i ? -length*0.26 : 0,0);
+        ctx.lineTo(-length,-half);
+        ctx.lineTo(-length,half);
+        ctx.closePath();
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+    ctx.restore();
+    return points;
+  }
+
+  function drawAxis(x,y,horizontal,color) {
+    const size=horizontal ? W : H;
+    ctx.save();
+    ctx.translate(x,y);
+    if (!horizontal) ctx.rotate(Math.PI/2);
+    ctx.fillStyle=color;
+    ctx.fillRect(8,-1,size-16,2);
+    for (const side of [0,size]) {
+      const back=side ? size-10 : 10;
+      ctx.beginPath();
+      ctx.moveTo(side,0);
+      ctx.lineTo(back,-4.5);
+      ctx.lineTo(back,4.5);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function drawStaticTag(sx, sy, text, bg, fg, align) {
+    ctx.save();
+    ctx.font = "700 12.5px 'Segoe UI', system-ui, sans-serif";
     const padX = 8;
     const bw = ctx.measureText(text).width + padX * 2;
-    const bh = 25;
-    const clampX = x => Math.max(8, Math.min(W - bw - 8, x));
-    const clampY = y => Math.max(8, Math.min(H - bh - 8, y));
-
-    const collides = (x, y) => {
-      // Üst sol açıklama kutusundan kaçın (yalnız masaüstünde grafik üstünde yüzer)
-      if (window.innerWidth > 768) {
-        const legW = W < 480 ? W - 20 : 350;
-        const legH = W < 480 ? 82 : 42;
-        if (x < legW && y < legH) return true;
-      }
-      for (const b of activePillBoxes) {
-        if (x < b.x + b.w + 6 && x + bw + 6 > b.x && y < b.y + b.h + 6 && y + bh + 6 > b.y) {
-          return true;
-        }
-      }
-      return false;
-    };
-
-    const candidates = [
-      [sx, sy],
-      [sx, sy + 28],
-      [sx, sy - 28],
-      [sx - bw - 14, sy],
-      [sx + bw + 14, sy],
-      [sx - bw - 14, sy + 26],
-      [sx - bw - 14, sy - 26],
-      [sx, sy + 56],
-      [sx, sy - 56]
-    ];
-
-    let bx = clampX(sx), by = clampY(sy);
-    for (const [cx, cy] of candidates) {
-      const tx = clampX(cx), ty = clampY(cy);
-      if (!collides(tx, ty)) {
-        bx = tx;
-        by = ty;
-        break;
-      }
-    }
-
-    activePillBoxes.push({ x: bx, y: by, w: bw, h: bh });
+    const bh = 24;
+    const rawX = align === "right" ? sx - bw : align === "center" ? sx - bw / 2 : sx;
+    const minTop = window.innerWidth > 768 ? 50 : 8;
+    const bx = Math.max(8, Math.min(W - bw - 8, rawX));
+    const by = Math.max(minTop, Math.min(H - bh - 8, sy));
     ctx.fillStyle = bg;
     ctx.beginPath();
     ctx.roundRect(bx, by, bw, bh, 6);
     ctx.fill();
     ctx.fillStyle = fg;
-    ctx.fillText(text, bx + padX, by + 17);
+    ctx.fillText(text, bx + padX, by + 16);
     ctx.restore();
   }
 
+  function updateLegend() {
+    const setShow = (id, show) => {
+      const el = document.getElementById(id);
+      if (el) el.hidden = !show;
+    };
+    setShow("legBijective", st.activeProp === "bijective");
+    setShow("legParityEven", st.activeProp === "parity");
+    setShow("legParityOdd", st.activeProp === "parity");
+    setShow("legInvSym", st.activeProp === "inverse");
+    setShow("legInvCurve", st.activeProp === "inverse");
+  }
+
   function drawGraph() {
-    activePillBoxes = [];
     const cs = getComputedStyle(document.documentElement);
     const col = {
       bg: cs.getPropertyValue("--ms-preview-bg").trim() || "#F4F6F9",
@@ -378,41 +414,6 @@
         ctx.stroke();
         ctx.restore();
       }
-
-      // Bölge etiketleri ("Tanımsız Olduğu Bölge" / "Tanımlı Olduğu Bölge")
-      const hasFloatLegend = window.innerWidth > 768;
-      const tagY = hasFloatLegend ? (W < 480 ? 112 : 76) : 14;
-      const drawRegionBadge = (rx0, rw, text, bg, fg, borderCol) => {
-        if (rw < 105) return;
-        ctx.save();
-        ctx.font = W < 480 ? "800 12px 'Segoe UI', system-ui, sans-serif" : "800 13px 'Segoe UI', system-ui, sans-serif";
-        const padX = 9;
-        const tw = ctx.measureText(text).width + padX * 2;
-        if (tw > rw - 12) { ctx.restore(); return; }
-        const bx = rx0 + (rw - tw) / 2;
-        ctx.fillStyle = bg;
-        ctx.strokeStyle = borderCol;
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.roundRect(bx, tagY, tw, 26, 7);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = fg;
-        ctx.textAlign = "center";
-        ctx.fillText(text, bx + tw / 2, tagY + 17);
-        ctx.restore();
-      };
-
-      drawRegionBadge(
-        ux0, uw, "Tanımsız Olduğu Bölge",
-        col.dark ? "rgba(46, 24, 33, 0.90)" : "rgba(255, 241, 242, 0.92)",
-        col.asym, col.asym
-      );
-      drawRegionBadge(
-        dx0, dw, "Tanımlı Olduğu Bölge",
-        col.dark ? "rgba(19, 42, 35, 0.90)" : "rgba(236, 253, 245, 0.92)",
-        col.zero, col.zero
-      );
       ctx.restore();
     } else if (st.activeProp === "zero") {
       // Pozitif (y > 0) ve Negatif (y < 0) şeritler + "+" / "−" sembolleri
@@ -491,16 +492,14 @@
 
     // ── Koordinat Eksenleri ─────────────────────────────────────
     const ox = w2sX(0), oy = w2sY(0);
-    if (oy >= -20 && oy <= H + 20) {
-      drawArrow(12, oy, W - 12, oy, col.axis, 2);
-      drawArrow(W - 12, oy, 12, oy, col.axis, 2);
+    if (oy >= 0 && oy <= H) {
+      drawAxis(0,oy,true,col.axis);
       ctx.fillStyle = col.axis;
       ctx.font = "800 15px 'Segoe UI', system-ui, sans-serif";
       ctx.fillText("x", W - 22, oy - 10);
     }
-    if (ox >= -20 && ox <= W + 20) {
-      drawArrow(ox, H - 12, ox, 12, col.axis, 2);
-      drawArrow(ox, 12, ox, H - 12, col.axis, 2);
+    if (ox >= 0 && ox <= W) {
+      drawAxis(ox,0,false,col.axis);
       ctx.fillStyle = col.axis;
       ctx.font = "800 15px 'Segoe UI', system-ui, sans-serif";
       ctx.fillText("y", ox + 10, 22);
@@ -541,113 +540,20 @@
       ctx.stroke();
       ctx.restore();
       const asymText = `x = ${fmtFrac(-st.r, st.m)}`;
-      const hasFloatLegend = window.innerWidth > 768;
-      drawPillTag(ax > W - 100 ? ax - 76 : ax + 7, hasFloatLegend ? (W < 480 ? 84 : 46) : 14, asymText, col.asym, "#ffffff");
+      const tagTop = window.innerWidth > 768 ? 52 : 12;
+      drawStaticTag(ax > W - 95 ? ax - 8 : ax + 8, tagTop, asymText, col.asym, "#ffffff", ax > W - 95 ? "right" : "left");
     }
 
     // ── Referans f(x) ve Dönüştürülmüş g(x) Eğrileri ────────────
-    drawLogPath(evalF, 0, 1, col.ref, 2.3, [7, 5]);
-    drawLogPath(evalG, asymX, dir, col.tr, 3.2, null);
-
-    // Akıllı, eğrilerle ve birbiriyle çakışmayan fonksiyon etiket yerleşimi
-    const placedBoxes = [];
-    const legendBottom = W < 480 ? 86 : 56;
-    function placeCurveLabel(fn, text, colorHex) {
-      ctx.save();
-      ctx.font = "800 13.5px 'Segoe UI', system-ui, sans-serif";
-      const padX = 7;
-      const bw = ctx.measureText(text).width + padX * 2;
-      const bh = 23;
-      let best = null;
-      let bestScore = -1e9;
-
-      const xStart = Math.max(24, W * 0.12);
-      const xEnd = Math.min(W - bw - 14, W - 54);
-      const steps = 28;
-      for (let i = 0; i <= steps; i++) {
-        const bx = xStart + ((xEnd - xStart) * i) / steps;
-        const cx = bx + bw / 2;
-        const wx = s2wX(cx);
-        const wy = fn(wx);
-        if (!Number.isFinite(wy)) continue;
-        const sy = w2sY(wy);
-        if (sy < legendBottom + 16 || sy > H - 28) continue;
-
-        for (const side of [-1, 1]) {
-          const by = side < 0 ? sy - bh - 12 : sy + 12;
-          if (by < legendBottom || by + bh > H - 10) continue;
-          // Sağ alt yakınlaştırma düğmelerinden kaçın
-          if (bx + bw > W - 56 && by + bh > H - 138) continue;
-
-          // İki eğriye minimum mesafe (kutu yatay aralığında 5 örnek)
-          let minCurveDist = 999;
-          for (let s = 0; s <= 4; s++) {
-            const sampleX = bx - 4 + ((bw + 8) * s) / 4;
-            const swx = s2wX(sampleX);
-            const fY = evalF(swx);
-            const gY = evalG(swx);
-            if (Number.isFinite(fY)) {
-              const fsy = w2sY(fY);
-              const d = fsy < by ? by - fsy : fsy > by + bh ? fsy - (by + bh) : 0;
-              if (d < minCurveDist) minCurveDist = d;
-            }
-            if (Number.isFinite(gY)) {
-              const gsy = w2sY(gY);
-              const d = gsy < by ? by - gsy : gsy > by + bh ? gsy - (by + bh) : 0;
-              if (d < minCurveDist) minCurveDist = d;
-            }
-          }
-
-          // Diğer yerleştirilmiş etiketlerle çakışma kontrolü
-          let overlapsLabel = false;
-          let minLabelDist = 999;
-          for (const pb of placedBoxes) {
-            const dx = Math.max(0, pb.x - (bx + bw), bx - (pb.x + pb.w));
-            const dy = Math.max(0, pb.y - (by + bh), by - (pb.y + pb.h));
-            const dist = Math.hypot(dx, dy);
-            if (dist < 10) overlapsLabel = true;
-            if (dist < minLabelDist) minLabelDist = dist;
-          }
-
-          // Asimptot çizgisinden ve x ekseninden mesafe
-          const asymDist = Math.min(Math.abs(bx - ax), Math.abs(bx + bw - ax));
-          const crossesAsym = bx - 4 < ax && bx + bw + 4 > ax;
-          const crossesXAxis = by - 4 < oy && by + bh + 4 > oy;
-
-          let score = Math.min(minCurveDist, 32) * 4;
-          if (minCurveDist < 8) score -= 220;
-          if (overlapsLabel) score -= 500;
-          else score += Math.min(minLabelDist, 40) * 1.5;
-          if (crossesAsym) score -= 80;
-          else score += Math.min(asymDist, 24) * 0.8;
-          if (crossesXAxis) score -= 110;
-          // Sağ yarıyı hafifçe tercih et (okunaklılık)
-          score += (cx / W) * 18;
-
-          if (score > bestScore) {
-            bestScore = score;
-            best = { x: bx, y: by, w: bw, h: bh };
-          }
-        }
-      }
-
-      if (best) {
-        placedBoxes.push(best);
-        ctx.fillStyle = col.dark ? "rgba(20, 23, 31, 0.88)" : "rgba(255, 255, 255, 0.90)";
-        ctx.strokeStyle = colorHex;
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.roundRect(best.x, best.y, best.w, best.h, 6);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = colorHex;
-        ctx.fillText(text, best.x + padX, best.y + 16);
-      }
-      ctx.restore();
+    const boxes=graphObstacles();
+    function plot(fn,inverse,increasing,color,width,dash) {
+      const pts=paintGraph(sampleGraph(fn,inverse,increasing),boxes,[[color,width,dash]]);
+      if (!pts) return null;
+      const p=pts[Math.floor(pts.length/2)];
+      return {sx:p.x,sy:p.y};
     }
-
-    placeCurveLabel(evalF, "y = f(x)", col.ref);
-    placeCurveLabel(evalG, "y = g(x)", col.tr);
+    plot(evalF,y=>Math.pow(st.a,y),st.a>1,col.ref,2.3,[7,5]);
+    plot(evalG,evalInvG,isIncreasing(),col.tr,3.2);
 
     // ── Fonksiyonun Sıfırı Noktası ──────────────────────────────
     if (Number.isFinite(zeroX)) {
@@ -663,24 +569,61 @@
         ctx.stroke();
         ctx.restore();
         if (st.activeProp === "zero") {
-          drawPillTag(zx + 8, oy - 28, `Sıfır: ${fmtPair(zeroX, 0)}`, col.zero, "#ffffff");
+          drawStaticTag(zx > W - 130 ? zx - 8 : zx + 8, oy - 30, `Sıfır: ${fmtPair(zeroX, 0)}`, col.zero, "#ffffff", zx > W - 130 ? "right" : "left");
         }
       }
     }
 
     // ── ÖN PLAN ETKİLEŞİMLİ NİTEL ÖZELLİK KATMANLARI ────────────
-    if (st.activeProp === "range") {
+    if (st.activeProp === "domain") {
+      // Bölge etiketlerini ızgara, eksen ve eğrilerin ÜST katmanında net ve opak çiz
+      const ax = w2sX(asymX);
+      const dx0 = dir > 0 ? Math.max(0, ax) : 0;
+      const dw = dir > 0 ? W - dx0 : Math.min(W, ax);
+      const ux0 = dir > 0 ? 0 : Math.max(0, ax);
+      const uw = dir > 0 ? Math.min(W, ax) : W - Math.max(0, ax);
+      const hasFloatLegend = window.innerWidth > 768;
+      const tagY = hasFloatLegend ? (W < 480 ? 112 : 76) : 14;
+      const drawRegionBadge = (rx0, rw, text, bg, fg, borderCol) => {
+        if (rw < 105) return;
+        ctx.save();
+        ctx.font = W < 480 ? "800 12px 'Segoe UI', system-ui, sans-serif" : "800 13px 'Segoe UI', system-ui, sans-serif";
+        const padX = 10;
+        const tw = ctx.measureText(text).width + padX * 2;
+        if (tw > rw - 12) { ctx.restore(); return; }
+        const bx = rx0 + (rw - tw) / 2;
+        ctx.fillStyle = bg;
+        ctx.strokeStyle = borderCol;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(bx, tagY, tw, 28, 8);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = fg;
+        ctx.textAlign = "center";
+        ctx.fillText(text, bx + tw / 2, tagY + 18.5);
+        ctx.restore();
+      };
+      drawRegionBadge(
+        ux0, uw, "Tanımsız Olduğu Bölge",
+        col.dark ? "#2E1821" : "#FFF1F2",
+        col.asym, col.asym
+      );
+      drawRegionBadge(
+        dx0, dw, "Tanımlı Olduğu Bölge",
+        col.dark ? "#132A23" : "#ECFDF5",
+        col.zero, col.zero
+      );
+    } else if (st.activeProp === "range") {
       // y ekseni boyunca çift yönlü (-∞, +∞) görüntü kümesi oku + izdüşüm noktası
       const px = asymX + dir * st.rangeOffset;
       const py = evalG(px);
       if (ox >= 10 && ox <= W - 10) {
         drawArrow(ox, H / 2, ox, 26, col.zero, 4);
         drawArrow(ox, H / 2, ox, H - 26, col.zero, 4);
-        const rangeTagText = "Görüntü Kümesi: ℝ = (−∞, +∞)";
-        const rangeTagW = 205;
-        const rangeTagX = ox > rangeTagW + 18 ? ox - rangeTagW - 10 : ox + 12;
-        const rangeTagY = window.innerWidth > 768 ? (W < 480 ? 112 : 66) : 14;
-        drawPillTag(rangeTagX, rangeTagY, rangeTagText, col.zero, "#ffffff");
+        const rangeTagText = "Görüntü Kümesi: ℝ";
+        const rangeTagY = window.innerWidth > 768 ? 52 : 12;
+        drawStaticTag(ox > 180 ? ox - 10 : ox + 12, rangeTagY, rangeTagText, col.zero, "#ffffff", ox > 180 ? "right" : "left");
       }
       if (Number.isFinite(py)) {
         const sx = w2sX(px), sy = w2sY(py);
@@ -696,7 +639,7 @@
         ctx.fillStyle = col.zero;
         ctx.beginPath(); ctx.arc(ox, sy, 6, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-        drawPillTag(sx + 8, sy - 26, `P${fmtPair(px, py)}`, col.tr, "#ffffff");
+        drawStaticTag(sx + 10, sy - 26, "P", col.tr, "#ffffff", "left");
       }
     } else if (st.activeProp === "mono") {
       // İki nokta karşılaştırması: x1 < x2 iken g(x1) ile g(x2)
@@ -717,11 +660,11 @@
         ctx.fillStyle = y2 > y1 ? col.zero : col.asym;
         ctx.beginPath(); ctx.arc(s2x, s2y, 6.5, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-        drawPillTag(s1x - 10, s1y + 10, `A${fmtPair(x1, y1)}`, col.ref, "#ffffff");
-        drawPillTag(s2x + 8, s2y - 24, `B${fmtPair(x2, y2)}`, y2 > y1 ? col.zero : col.asym, "#ffffff");
+        drawStaticTag(s1x - 8, s1y + 8, "A", col.ref, "#ffffff", "right");
+        drawStaticTag(s2x + 10, s2y - 26, "B", y2 > y1 ? col.zero : col.asym, "#ffffff", "left");
       }
     } else if (st.activeProp === "bijective") {
-      // Yatay doğru testi y = c (sürüklenebilir!)
+      // Yatay doğru testi y = c (sürüklenebilir)
       const sy = w2sY(st.hlineY);
       ctx.save();
       ctx.strokeStyle = col.ghost1;
@@ -744,56 +687,17 @@
         ctx.fill();
         ctx.stroke();
         ctx.restore();
-        drawPillTag(isx + 10, sy - 28, `Tek kesişim: ${fmtPair(ix, st.hlineY)}`, col.ghost1, "#ffffff");
+        drawStaticTag(isx + 10, sy - 28, "K", col.ghost1, "#ffffff", "left");
       }
-      drawPillTag(14, sy - 26, `y = ${fmt(st.hlineY)} (sürükleyiniz)`, col.ghost1, "#ffffff");
+      drawStaticTag(12, sy - 28, `y = ${fmt(st.hlineY)}`, col.ghost1, "#ffffff", "left");
     } else if (st.activeProp === "parity") {
-      // g(-x) (y eksenine yansıma - çift testi) ve -g(-x) (orijine yansıma - tek testi)
-      const ptEven = drawLogPath(x => evalG(-x), -asymX, -dir, col.ghost1, 2.2, [5, 5]);
-      const ptOdd = drawLogPath(x => -evalG(-x), -asymX, -dir, col.ghost2, 2.2, [2, 4]);
-      if (ptEven) drawPillTag(ptEven.sx, ptEven.sy - 20, "g(−x) [Çift testi]", col.ghost1, "#ffffff");
-      if (ptOdd) drawPillTag(ptOdd.sx, ptOdd.sy + 10, "−g(−x) [Tek testi]", col.ghost2, "#ffffff");
+      // g(-x) (y eksenine yansıma - çift testi) ve -g(-x) (orijine yansıma - tek testi) — lejandda gösterilir
+      plot(x=>evalG(-x),y=>-evalInvG(y),!isIncreasing(),col.ghost1,2.2,[5,5]);
+      plot(x=>-evalG(-x),y=>-evalInvG(-y),isIncreasing(),col.ghost2,2.2,[2,4]);
     } else if (st.activeProp === "inverse") {
-      // y = x simetri doğrusu
-      const dMin = Math.min(xMin, yMin) - 2;
-      const dMax = Math.max(xMax, yMax) + 2;
-      ctx.save();
-      ctx.strokeStyle = col.ghost1;
-      ctx.lineWidth = 2;
-      ctx.setLineDash([7, 5]);
-      ctx.beginPath();
-      ctx.moveTo(w2sX(dMin), w2sY(dMin));
-      ctx.lineTo(w2sX(dMax), w2sY(dMax));
-      ctx.stroke();
-      ctx.restore();
-      const yxPos = Math.min(xMax - 1.4, yMax - 1.8);
-      drawPillTag(w2sX(yxPos) + 12, w2sY(yxPos) - 10, "y = x", col.ghost1, "#ffffff");
-
-      // Ters üstel fonksiyon y = g^(-1)(x)
-      ctx.save();
-      ctx.strokeStyle = col.ghost2;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      let started = false;
-      let invLabelPt = null;
-      const steps = Math.max(240, Math.min(480, Math.floor(W * 0.7)));
-      for (let i = 0; i <= steps; i++) {
-        const x = xMin + (i / steps) * (xMax - xMin);
-        const y = evalInvG(x);
-        if (!Number.isFinite(y) || y < yMin - 20 || y > yMax + 20) {
-          started = false;
-          continue;
-        }
-        const sx = w2sX(x), sy = w2sY(y);
-        if (!started) { ctx.moveTo(sx, sy); started = true; }
-        else ctx.lineTo(sx, sy);
-        if (!invLabelPt && sx > 40 && sx < W * 0.45 && sy > 70 && sy < H - 80) {
-          invLabelPt = { sx, sy };
-        }
-      }
-      ctx.stroke();
-      ctx.restore();
-      if (invLabelPt) drawPillTag(invLabelPt.sx + 6, invLabelPt.sy - 30, "y = g⁻¹(x)", col.ghost2, "#ffffff");
+      // y = x simetri doğrusu ve g⁻¹ — lejandda gösterilir
+      plot(x=>x,y=>y,true,col.ghost1,2,[7,5]);
+      plot(evalInvG,evalG,isIncreasing(),col.ghost2,3);
 
       // Simetrik nokta çifti P(x0, y0) ve P'(y0, x0)
       const px0 = asymX + dir * st.invOffset;
@@ -814,28 +718,8 @@
         ctx.fillStyle = col.ghost2;
         ctx.beginPath(); ctx.arc(qsx, qsy, 6, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
-        drawPillTag(psx + 10, psy - 26, `P${fmtPair(px0, py0)}`, col.tr, "#ffffff");
-        drawPillTag(qsx - 82, qsy - 26, `P'${fmtPair(py0, px0)}`, col.ghost2, "#ffffff");
-      }
-    }
-
-    // ── Fare Üzerinde Canlı Koordinat İmleci ───────────────────
-    if (st.hoverWorldX !== null && !isDragging) {
-      const hy = evalG(st.hoverWorldX);
-      if (Number.isFinite(hy)) {
-        const hsx = w2sX(st.hoverWorldX), hsy = w2sY(hy);
-        if (hsy >= 0 && hsy <= H) {
-          ctx.save();
-          ctx.fillStyle = col.tr;
-          ctx.strokeStyle = col.surface;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.arc(hsx, hsy, 5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.stroke();
-          ctx.restore();
-          drawPillTag(hsx + 10, hsy - 26, fmtPair(st.hoverWorldX, hy), col.axis, col.surface);
-        }
+        drawStaticTag(psx + 10, psy - 26, "P", col.tr, "#ffffff", "left");
+        drawStaticTag(qsx - 10, qsy - 26, "P′", col.ghost2, "#ffffff", "right");
       }
     }
   }
@@ -843,6 +727,7 @@
   // ── Grafik Üstü Etkileşimli HUD Çubuğu (Sürüklerken DOM sıfırlanmaz) ──
   let lastHudProp = null;
   function renderOverlayHud() {
+    updateLegend();
     if (!st.activeProp) {
       overlayHud.hidden = true;
       lastHudProp = null;
@@ -885,8 +770,9 @@
         : (st.m > 0 ? fmtPair(boundStr, zeroX) : fmtPair("−∞", zeroX));
       body = `g(x) = 0 eşitliğini sağlayan <strong>x = ${fmt(zeroX)}</strong> değeri fonksiyonun sıfırıdır. Üst bölge pozitif (+), alt bölge negatif (−) değerlidir (pozitif aralık: ${posRange}).`;
     } else if (st.activeProp === "bijective") {
+      const ix = (Math.pow(st.a, (st.hlineY - st.s) / st.k) - st.r) / st.m;
       title = "Bire Birlik ve Örtenlik İncelemesi";
-      body = `<strong>y = ${fmt(st.hlineY)}</strong> doğrusunu yukarı-aşağı sürükleyiniz. Her y değeri için tanım kümesinde yalnızca bir x değeri bulunduğundan g <strong>bire bir ve örten</strong>dir.`;
+      body = `<strong>y = ${fmt(st.hlineY)}</strong> doğrusunu yukarı-aşağı sürükleyiniz. Tek kesişim noktası: <strong>K${fmtPair(ix, st.hlineY)}</strong>. Her y değeri için tanım kümesinde yalnızca bir x değeri bulunduğundan g <strong>bire bir ve örten</strong>dir.`;
       ctrlHtml = `<div class="hud-ctrl"><label>y değeri: <input type="range" id="hudHline" min="-4" max="5" step="0.05" value="${st.hlineY}"></label></div>`;
     } else if (st.activeProp === "parity") {
       title = "Teklik-Çiftlik ve Periyot İncelemesi";
@@ -1259,7 +1145,7 @@
     taskHost.innerHTML = `
       <div class="section-head">
         <span>Fonksiyonun Nitel Özellikleri</span>
-        <button type="button" class="panel-icon-btn" id="btnHideRight" title="Nitel özellikler panelini gizle" aria-label="Nitel özellikler panelini gizle">▶</button>
+        <button type="button" class="panel-icon-btn" id="btnHideRight" title="Nitel özellikler menüsünü kapat" aria-label="Nitel özellikler menüsünü kapat">✕</button>
       </div>
       <div class="acc-list" id="accList">
         ${PROP_DEFS.map(p => `
@@ -1287,7 +1173,7 @@
     `;
 
     const hideRightBtn = document.getElementById("btnHideRight");
-    if (hideRightBtn) hideRightBtn.onclick = () => setPanelHidden("right", true);
+    if (hideRightBtn) hideRightBtn.onclick = () => setPropsDrawer(false, true);
 
     taskHost.querySelectorAll("[data-acc-head]").forEach(btn => {
       btn.onclick = () => {
@@ -1310,6 +1196,9 @@
         renderOverlayHud();
         renderPanel();
         drawGraph();
+        if (st.activeProp) {
+          setPropsDrawer(false, false);
+        }
       };
     });
   }
@@ -1337,6 +1226,10 @@
         ? "Simülasyonu Tamamla ✓"
         : `Simülasyonu Tamamla (${exploredCount} / ${totalProps})`;
     }
+    const propsMenuBtn = document.getElementById("btnPropsMenu");
+    const propsMenuLbl = document.getElementById("propsMenuLabel");
+    if (propsMenuLbl) propsMenuLbl.textContent = `Nitel Özellikler (${exploredCount} / ${totalProps})`;
+    if (propsMenuBtn) propsMenuBtn.classList.toggle("has-active-prop", !!st.activeProp);
 
     for (const p of PROP_DEFS) {
       const item = taskHost.querySelector(`[data-acc-item="${p.id}"]`);
@@ -1363,6 +1256,7 @@
     renderControls();
     renderPanel();
     renderOverlayHud();
+    updateLegend();
     drawGraph();
   }
 
@@ -1371,7 +1265,20 @@
   let dragMode = "pan"; // "pan" | "hline"
   let lastX = 0, lastY = 0;
 
+  const touchPan = document.getElementById("btnTouchPan");
+  const scrollLayout = window.matchMedia("(max-width: 1120px), (any-pointer: coarse)");
+  function setTouchPan(active) {
+    canvas.classList.toggle("touch-pan", active);
+    touchPan.title = active ? "Grafiği kilitle ve sayfayı kaydır" : "Grafiğin kilidini aç";
+    touchPan.setAttribute("aria-label", touchPan.title);
+  }
+  touchPan.onclick = () => setTouchPan(!canvas.classList.contains("touch-pan"));
+  scrollLayout.addEventListener?.("change", () => setTouchPan(false));
+  const skipPointer = e => !e.isPrimary ||
+    (e.pointerType === "touch" && !canvas.classList.contains("touch-pan"));
+
   canvas.addEventListener("pointerdown", e => {
+    if (skipPointer(e)) return;
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
@@ -1389,39 +1296,34 @@
   });
 
   canvas.addEventListener("pointermove", e => {
+    if (skipPointer(e) || !isDragging) return;
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
     const sy = e.clientY - rect.top;
-    if (isDragging) {
-      if (dragMode === "hline") {
-        st.hlineY = Math.max(-6, Math.min(6, Math.round(s2wY(sy) * 10) / 10));
-        renderOverlayHud();
-        drawGraph();
-      } else {
-        st.cx -= (sx - lastX) / st.scale;
-        st.cy += (sy - lastY) / st.scale;
-        lastX = sx;
-        lastY = sy;
-        drawGraph();
-      }
-      return;
+    if (dragMode === "hline") {
+      st.hlineY = Math.max(-6, Math.min(6, Math.round(s2wY(sy) * 10) / 10));
+      renderOverlayHud();
+      drawGraph();
+    } else {
+      st.cx -= (sx - lastX) / st.scale;
+      st.cy += (sy - lastY) / st.scale;
+      lastX = sx;
+      lastY = sy;
+      drawGraph();
     }
-    st.hoverWorldX = s2wX(sx);
-    drawGraph();
   });
 
-  const endDrag = () => {
+  const endDrag = e => {
+    if (!e.isPrimary) return;
     isDragging = false;
     canvas.classList.remove("dragging", "dragging-hline");
   };
   canvas.addEventListener("pointerup", endDrag);
   canvas.addEventListener("pointercancel", endDrag);
-  canvas.addEventListener("pointerleave", () => {
-    st.hoverWorldX = null;
-    if (!isDragging) drawGraph();
-  });
+  canvas.addEventListener("lostpointercapture", endDrag);
 
   canvas.addEventListener("wheel", e => {
+    if (scrollLayout.matches || e.ctrlKey) return;
     e.preventDefault();
     const rect = canvas.getBoundingClientRect();
     const sx = e.clientX - rect.left;
@@ -1449,22 +1351,36 @@
     else if (e.key === "0") { e.preventDefault(); st.cx = 1.5; st.cy = 0.5; st.scale = 46; drawGraph(); }
   });
 
-  // ── Sol ve Sağ Panelleri Ayrı Ayrı Gizleme / Gösterme ──────────
-  function setPanelHidden(side, hidden) {
+  // ── Sürgü Paneli Gizleme ve Açılır-Kapanır Nitel Özellikler Menüsü ──
+  const rightPanel = document.getElementById("rightPanel");
+  const drawerBackdrop = document.getElementById("drawerBackdrop");
+  const btnPropsMenu = document.getElementById("btnPropsMenu");
+
+  function setPanelHidden(hidden) {
     clkSfx();
-    if (side === "left") {
-      st.hideLeft = hidden;
-      document.body.classList.toggle("hide-left", st.hideLeft);
-    } else {
-      st.hideRight = hidden;
-      document.body.classList.toggle("hide-right", st.hideRight);
-    }
+    st.hideLeft = hidden;
+    document.body.classList.toggle("hide-left", st.hideLeft);
     requestAnimationFrame(resizeCanvas);
   }
 
-  document.getElementById("btnHideLeft").onclick = () => setPanelHidden("left", true);
-  document.getElementById("btnShowLeft").onclick = () => setPanelHidden("left", false);
-  document.getElementById("btnShowRight").onclick = () => setPanelHidden("right", false);
+  function setPropsDrawer(open, focusReturn) {
+    st.propsOpen = !!open;
+    document.body.classList.toggle("props-open", st.propsOpen);
+    if (drawerBackdrop) drawerBackdrop.hidden = !st.propsOpen;
+    if (rightPanel) rightPanel.setAttribute("aria-hidden", String(!st.propsOpen));
+    if (btnPropsMenu) btnPropsMenu.setAttribute("aria-expanded", String(st.propsOpen));
+    if (st.propsOpen) {
+      const firstTarget = rightPanel && rightPanel.querySelector("[data-acc-head], #btnHideRight");
+      if (firstTarget && typeof firstTarget.focus === "function") firstTarget.focus();
+    } else if (focusReturn && btnPropsMenu && typeof btnPropsMenu.focus === "function") {
+      btnPropsMenu.focus();
+    }
+  }
+
+  document.getElementById("btnHideLeft").onclick = () => setPanelHidden(true);
+  document.getElementById("btnShowLeft").onclick = () => setPanelHidden(false);
+  if (btnPropsMenu) btnPropsMenu.onclick = () => { clkSfx(); setPropsDrawer(!st.propsOpen, true); };
+  if (drawerBackdrop) drawerBackdrop.onclick = () => { clkSfx(); setPropsDrawer(false, true); };
 
   const darkMql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
   const themeBtns = [
@@ -1592,6 +1508,7 @@
       if (helpModal && !helpModal.hidden) closeModal(helpModal);
       else if (doneModal && !doneModal.hidden) closeModal(doneModal);
       else if (introModal && !introModal.hidden && st.started) closeModal(introModal, document.getElementById("ra"));
+      else if (st.propsOpen) setPropsDrawer(false, true);
     }
   });
 
