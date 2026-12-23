@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fourier Dönen Çemberler Laboratuvarı</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 36 36" width="28" height="28" fill="none">
+            <circle cx="15" cy="18" r="10" stroke="#0284c7" stroke-width="2" opacity="0.5"/>
+            <line x1="15" y1="18" x2="22" y2="11" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="22" cy="11" r="4.5" stroke="#ea580c" stroke-width="1.8" opacity="0.75"/>
+            <line x1="22" y1="11" x2="26" y2="9" stroke="#ea580c" stroke-width="2" stroke-linecap="round"/>
+            <path d="M26 9 Q31 15 26 24" stroke="#7c3aed" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="26" cy="9" r="2.6" fill="#7c3aed"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>Fourier Dönen Çemberler Laboratuvarı</h1>
+          <p class="subtitle">
+            <span class="chip-inline linear">1 Çember → Saf Dalga</span>
+            <span class="arrow-sep" aria-hidden="true">·</span>
+            <span class="chip-inline quadratic">Çoklu Çember → Dalga Sentezi</span>
+            <span class="arrow-sep" aria-hidden="true">·</span>
+            <span class="chip-inline trig">2B Episikller → Kapalı Şekiller</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <nav class="quick-links" aria-label="İlgili ders uygulamaları">
+          <a href="../Oyun_Yonlendirme_Trigonometri/index.html" class="nav-pill" title="Oyun Yönlendirme ve Trigonometri Laboratuvarı">Oyun Yönlendirme</a>
+          <a href="../Fonksiyon_Aileleri_Simulasyonu/index.html" class="nav-pill" title="Fonksiyon Aileleri Keşif Laboratuvarı">Fonksiyon Aileleri</a>
+        </nav>
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Açık ve koyu tema arasında geçiş yap" title="Tema değiştir">
+          <span id="themeIcon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="tab-bar" role="tablist" aria-label="Etkinlik sekmeleri">
+      <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-epicycle" id="tab-epicycle" data-tab="epicycle" type="button">
+        <span aria-hidden="true">🌀</span> 2B Şekil Çizimi (Dönen Çemberler)
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-wave" id="tab-wave" data-tab="wave" type="button">
+        <span aria-hidden="true">〰️</span> 1B Dalga Sentezi (Kare / Testere / Üçgen)
+      </button>
+      <button class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-guide" id="tab-guide" data-tab="guide" type="button">
+        <span aria-hidden="true">📘</span> Nasıl Çalışır ve Kavram Özeti
+      </button>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- SEKME 1: 2B ŞEKİL ÇİZİMİ (EPİSİKLLER) -->
+    <section id="panel-epicycle" class="tab-panel active" role="tabpanel" aria-labelledby="tab-epicycle">
+      <div class="card shape-toolbar">
+        <div class="mode-strip" role="group" aria-label="Hazır şekil ve serbest çizim seçimi">
+          <button class="shape-btn active" data-shape="seljuk" type="button">✦ Selçuklu Yıldızı</button>
+          <button class="shape-btn" data-shape="star5" type="button">★ 5-Köşeli Yıldız</button>
+          <button class="shape-btn" data-shape="heart" type="button">♥ Kalp Eğrisi</button>
+          <button class="shape-btn" data-shape="square" type="button">■ Kare</button>
+          <button class="shape-btn" data-shape="triangle" type="button">▲ Eşkenar Üçgen</button>
+          <button class="shape-btn draw-mode-btn" data-shape="draw" type="button">✏️ Serbest Çizim</button>
+        </div>
+        <button id="newDrawBtn" class="secondary-btn hidden" type="button">Yeni Çizim Yap</button>
+      </div>
+
+      <div class="epi-stage-grid">
+        <article class="card canvas-card">
+          <div class="card-head">
+            <h2 id="epiCanvasTitle">Dönen Çember Zinciri: Selçuklu Yıldızı</h2>
+            <p class="card-hint" id="epiCanvasHint">Uç uca eklenen N dönen çemberin son ucu hedef şeklin sınır eğrisini çizer.</p>
+          </div>
+          <div class="canvas-wrap epi-wrap">
+            <canvas id="epicycleCanvas" aria-label="Fourier dönen çember zincirinin iki boyutlu şekil çizimi"></canvas>
+          </div>
+          <div class="legend-bar" id="epiLegend" aria-live="polite"></div>
+
+          <div class="transport-bar">
+            <div class="transport-btns">
+              <button id="epiPlayBtn" class="primary-btn" type="button" aria-label="2B animasyonu oynat veya duraklat">
+                <span id="epiPlayIcon" aria-hidden="true">⏸</span>
+                <span id="epiPlayText">Duraklat</span>
+              </button>
+              <button id="epiResetBtn" class="secondary-btn" type="button" aria-label="Çizim izini sıfırla">↺ İzi Sıfırla</button>
+            </div>
+            <div class="transport-sliders">
+              <div class="slider-item compact">
+                <div class="slider-head">
+                  <label for="epiNSlider">Çember sayısı sürgüsü (N)</label>
+                  <span class="slider-val trig" id="epiNVal">12</span>
+                </div>
+                <input class="trig" type="range" id="epiNSlider" min="1" max="64" step="1" value="12" aria-label="2B dönen çember sayısı sürgüsü">
+              </div>
+              <div class="slider-item compact">
+                <div class="slider-head">
+                  <label for="epiSpeedSlider">Dönme hızı sürgüsü</label>
+                  <span class="slider-val linear" id="epiSpeedVal">1,0x</span>
+                </div>
+                <input class="linear" type="range" id="epiSpeedSlider" min="0.2" max="2.5" step="0.1" value="1.0" aria-label="2B dönen çember hız sürgüsü">
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card analysis-card">
+          <div class="card-head">
+            <h2>Nicel Yaklaşım Analizi ve Baskın Çemberler</h2>
+            <p class="card-hint">Sıralama yöntemini ve çember sayısı sürgüsünü değiştirerek yakınsamayı inceleyiniz.</p>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric-chip">
+              <span class="metric-label">Çember Sayısı</span>
+              <span class="metric-value" id="epiMetricN">12 / 64</span>
+            </div>
+            <div class="metric-chip accent-trig">
+              <span class="metric-label">Enerji Koruma (Parseval)</span>
+              <span class="metric-value" id="epiMetricEnergy">%0,0</span>
+            </div>
+            <div class="metric-chip accent-quad">
+              <span class="metric-label">Yaklaşım Hatası (RMS)</span>
+              <span class="metric-value" id="epiMetricRms">0,000</span>
+            </div>
+          </div>
+
+          <div class="sort-and-checks">
+            <div class="sort-group" role="group" aria-label="Çember sıralama yöntemi">
+              <span class="sub-label">Çember Sıralama Yöntemi:</span>
+              <div class="sort-btns">
+                <button class="sort-btn active" data-sort="amp" id="sortAmpBtn" type="button">Genliğe Göre Sırala</button>
+                <button class="sort-btn" data-sort="freq" id="sortFreqBtn" type="button">Frekansa Göre Sırala</button>
+              </div>
+            </div>
+            <div class="chk-row">
+              <label class="chk-inline">
+                <input type="checkbox" id="chkRefShape" checked>
+                <span>Hedef şekli göster</span>
+              </label>
+              <label class="chk-inline">
+                <input type="checkbox" id="chkShowCircles" checked>
+                <span>Çember halkalarını göster</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="table-scroll">
+            <h3 class="mini-title">İlk 6 Baskın Çember</h3>
+            <table class="data-table compact-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Frekans (k)</th>
+                  <th class="col-linear">Yarıçap (r<sub>k</sub>)</th>
+                  <th class="col-quadratic">Başlangıç Açısı (φ<sub>k</sub>)</th>
+                </tr>
+              </thead>
+              <tbody id="epiTopTableBody"></tbody>
+            </table>
+          </div>
+
+          <div class="insight-callout trig" id="epiInsight"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SEKME 2: 1B DALGA SENTEZİ -->
+    <section id="panel-wave" class="tab-panel" role="tabpanel" aria-labelledby="tab-wave">
+      <div class="card shape-toolbar">
+        <div class="mode-strip" role="group" aria-label="Periyodik dalga türü seçimi">
+          <button class="wave-btn active" data-wave="square" type="button"><span class="dot trig"></span> Kare Dalga</button>
+          <button class="wave-btn" data-wave="sawtooth" type="button"><span class="dot linear"></span> Testere Dişi Dalga</button>
+          <button class="wave-btn" data-wave="triangle" type="button"><span class="dot quadratic"></span> Üçgen Dalga</button>
+        </div>
+        <div class="chk-row">
+          <label class="chk-inline">
+            <input type="checkbox" id="chkIdealWave" checked>
+            <span>Hedef dalgayı göster</span>
+          </label>
+          <label class="chk-inline">
+            <input type="checkbox" id="chkHarmonics">
+            <span>Tekil sinüs bileşenlerini göster</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="wave-dual-grid">
+        <article class="card canvas-card">
+          <div class="card-head">
+            <h2>Dönen Çember Zinciri (Episikl)</h2>
+            <p class="card-hint">Son ucun düşey yüksekliği yatay kesikli çizgiyle dalga grafiğine aktarılır.</p>
+          </div>
+          <div class="canvas-wrap wave-dual-wrap">
+            <canvas id="waveCirclesCanvas" aria-label="Seçilen periyodik dalgayı oluşturan dönen çemberler"></canvas>
+          </div>
+        </article>
+
+        <article class="card canvas-card">
+          <div class="card-head">
+            <h2 id="waveGraphTitle">Eş Zamanlı Dalga Grafiği: Kare Dalga</h2>
+            <p class="card-hint">Terim sayısı (N) arttıkça sinüs toplamı hedef dalgaya yaklaşır.</p>
+          </div>
+          <div class="canvas-wrap wave-dual-wrap">
+            <canvas id="waveGraphCanvas" aria-label="Dönen çemberlerin ürettiği Fourier dalga sentezi grafiği"></canvas>
+          </div>
+          <div class="legend-bar" id="waveLegend" aria-live="polite"></div>
+        </article>
+      </div>
+
+      <div class="card">
+        <div class="transport-bar wave-transport">
+          <div class="transport-btns">
+            <button id="wavePlayBtn" class="primary-btn" type="button" aria-label="Dalga sentezini oynat veya duraklat">
+              <span id="wavePlayIcon" aria-hidden="true">⏸</span>
+              <span id="wavePlayText">Duraklat</span>
+            </button>
+            <button id="waveResetBtn" class="secondary-btn" type="button" aria-label="Dalga açısını sıfırla">↺ Sıfırla</button>
+          </div>
+          <div class="slider-item compact wave-n-slider">
+            <div class="slider-head">
+              <label for="waveNSlider">Terim (çember) sayısı sürgüsü (N)</label>
+              <span class="slider-val trig" id="waveNVal">5 terim</span>
+            </div>
+            <input class="trig" type="range" id="waveNSlider" min="1" max="25" step="1" value="5" aria-label="Dalga sentezi terim sayısı sürgüsü">
+          </div>
+        </div>
+
+        <div class="algebra-box">
+          <span class="sub-label" style="text-transform:none;">Cebirsel Temsil (t ∈ ℝ):</span>
+          <div class="math-expr-sm" id="waveEquationBox"></div>
+        </div>
+        <div class="insight-callout linear" id="waveInsight"></div>
+      </div>
+    </section>
+
+    <!-- SEKME 3: NASIL ÇALIŞIR VE KAVRAM ÖZETİ -->
+    <section id="panel-guide" class="tab-panel" role="tabpanel" aria-labelledby="tab-guide">
+      <div class="guide-cards-grid">
+        <article class="card guide-step">
+          <span class="step-pill linear">1. Adım · Birim Çember</span>
+          <h2>Tek Dönen Vektör</h2>
+          <p>Bir çember üzerinde sabit hızla dönen tek bir vektörün konumu <em>(r·cos(t), r·sin(t))</em> eşitliğiyle bulunur. Yatay ve düşey izdüşümleri saf bir kosinüs ve sinüs dalgası üretir.</p>
+        </article>
+        <article class="card guide-step">
+          <span class="step-pill quadratic">2. Adım · Harmonik Toplam</span>
+          <h2>1B Dalga Sentezi</h2>
+          <p>Farklı yarıçaplı ve tam sayı katlarıyla dönen çemberlerin düşey bileşenleri toplandığında kare, testere dişi ve üçgen gibi keskin geçişli periyodik dalgalar elde edilir.</p>
+        </article>
+        <article class="card guide-step">
+          <span class="step-pill trig">3. Adım · 2B Episikller</span>
+          <h2>Kapalı Şekil Çizimi</h2>
+          <p>Dönen okların hem yatay hem düşey bileşenleri uç uca eklendiğinde <em>(x(t), y(t))</em> eğrisi yıldız, kalp, çokgen veya serbest çizilmiş herhangi bir kapalı şekli çizebilir.</p>
+        </article>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2>Her Bir Dönen Çemberi Tanımlayan 3 Büyüklük</h2>
+          <span class="card-hint">Fourier toplamındaki her terim yalnızca bu üç nicelikle belirlenir</span>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Nicelik</th>
+                <th>Gösterim ve Koşul</th>
+                <th>Görsel Anlamı</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Yarıçap (Genlik)</strong></td>
+                <td><em>r<sub>k</sub> ∈ ℝ⁺ ∪ {0}</em></td>
+                <td>İlgili dönen çemberin büyüklüğüdür; şekle yapılan katkının ağırlığını belirler.</td>
+              </tr>
+              <tr>
+                <td><strong>Frekans Çarpanı</strong></td>
+                <td><em>k ∈ ℤ</em></td>
+                <td>Bir ana turda (2π) çemberin kaç kez döndüğünü ve dönme yönünü (+ saat yönü tersi, − saat yönü) belirler.</td>
+              </tr>
+              <tr>
+                <td><strong>Başlangıç Açısı (Faz)</strong></td>
+                <td><em>φ<sub>k</sub> ∈ [−π, π]</em></td>
+                <td>t = 0 anında dönen okun hangi yöne baktığını belirler.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card kavram-card">
+        <div class="card-head">
+          <h2>Kavram Özeti</h2>
+          <span class="card-hint">Trigonometri ve Fourier serileri arasındaki temel matematiksel bağıntılar</span>
+        </div>
+        <ul class="kavram-list">
+          <li><strong>2B Fourier Toplamı:</strong> Her <em>t ∈ ℝ</em> için kapalı bir eğri, <em>x(t) = Σ r<sub>k</sub>·cos(k·t + φ<sub>k</sub>)</em> ve <em>y(t) = Σ r<sub>k</sub>·sin(k·t + φ<sub>k</sub>)</em> eşitliklerinin toplamıyla yaklaşık olarak temsil edilir (<em>r<sub>k</sub> ≥ 0, k ∈ ℤ</em>).</li>
+          <li><strong>Enerji Koruma (Parseval Bağıntısı):</strong> Seçilen çemberlerin yarıçap kareleri toplamının tüm çemberlerin yarıçap kareleri toplamına oranı, şeklin bilgisinin yüzde kaçının korunduğunu ölçer.</li>
+          <li><strong>Genlik ve Frekans Sıralaması:</strong> Çemberler yarıçapa göre büyükten küçüğe sıralandığında genellikle aynı <em>N</em> değeri için daha düşük ortalama yaklaşım hatası (RMS) elde edilir.</li>
+          <li><strong>Gibbs Olayı (Köşe Salınımı):</strong> Kare dalga veya keskin köşeli yıldız gibi süreksizlik içeren hedeflerde terim sayısı <em>N</em> büyütülse de köşelere yakın bölgelerde küçük aşma/salınım izleri oluşur.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <p>11. Sınıf Trigonometri Keşif Uygulaması · Çevrimdışı çalışmaya uygundur (harici bağlantı gerektirmez).</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
