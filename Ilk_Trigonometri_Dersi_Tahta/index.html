@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>İlk Trigonometri Dersi • Akıllı Çizim Tahtası</title>
+  <meta name="description" content="9. sınıf doğrusal fonksiyon kavramlarıyla ilişkilendirilmiş 11. sınıf ilk trigonometri dersi ve etkileşimli çizim tahtası.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Üst Kontrol Çubuğu -->
+  <header class="top-header" id="topHeader">
+    <div class="header-left">
+      <button id="toggleDrawerBtn" class="hdr-btn drawer-toggle-btn" title="Ders Akışı Çekmecesini Aç veya Kapat (D)" aria-expanded="false" aria-controls="lessonDrawer">
+        <span class="btn-icon">📚</span>
+        <span class="btn-label">Ders Akışı</span>
+      </button>
+
+      <div class="slide-title-pill" id="slideTitlePill" title="Geçerli slayt">
+        <span class="slide-badge" id="currentSlideBadge">11. SINIF</span>
+        <span class="slide-title-text" id="currentSlideTitle">Doğrusal Fonksiyondan Trigonometriye</span>
+      </div>
+    </div>
+
+    <!-- Slayt ve Sayfa Gezinimi -->
+    <div class="page-controls" role="group" aria-label="Slayt ve sayfa gezinimi">
+      <button id="prevPageBtn" class="page-nav-btn" title="Önceki Slayt (Alt + Sol Ok)" aria-label="Önceki slayt">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <div class="page-indicator" id="pageIndicator" title="Slayt konumu">
+        <strong id="currentPageNum">1</strong> / <span id="totalPagesNum">19</span>
+      </div>
+      <button id="nextPageBtn" class="page-nav-btn" title="Sonraki Slayt (Alt + Sağ Ok)" aria-label="Sonraki slayt">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button id="addPageBtn" class="add-page-btn" title="Yeni boş çalışma sayfası ekle (Alt + N)" aria-label="Yeni boş sayfa ekle">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>Ek Sayfa</span>
+      </button>
+      <button id="deletePageBtn" class="page-action-btn" title="Yalnızca ek çalışma sayfalarını siler" aria-label="Mevcut ek sayfayı sil">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </button>
+    </div>
+
+    <!-- Ders Araçları & Tahta Ayarları -->
+    <div class="header-right">
+      <!-- 9. Sınıf Bağlantısı Butonu -->
+      <button id="bridgeBtn" class="hdr-btn lesson-accent-btn bridge-btn" title="9. Sınıf Doğrusal Fonksiyon Bağlantısı (B)" aria-expanded="false" aria-controls="bridgeCard">
+        <span class="btn-icon">🔗</span>
+        <span class="btn-label">9. Sınıf Bağlantısı</span>
+      </button>
+
+      <!-- Çözüm / Cevap Butonu -->
+      <button id="solutionBtn" class="hdr-btn lesson-accent-btn solution-btn" title="Çözümü veya Cevabı Göster (C)" disabled>
+        <span class="btn-icon">💡</span>
+        <span class="btn-label">Çözüm / Cevap</span>
+      </button>
+
+      <!-- Soru Kartı Boyutu & Yerleşim -->
+      <div class="card-layout-group" id="cardLayoutGroup" title="Soru kartı boyutu ve konumu">
+        <button class="mini-seg-btn" data-scale="s" title="Küçük soru kartı">S</button>
+        <button class="mini-seg-btn active" data-scale="m" title="Orta soru kartı">M</button>
+        <button class="mini-seg-btn" data-scale="l" title="Büyük soru kartı">L</button>
+        <span class="mini-seg-divider"></span>
+        <button id="layoutToggleBtn" class="mini-seg-btn layout-btn" title="Soru kartı yerleşimini değiştir (Yan Yana / Üst-Alt)" aria-label="Yerleşimi değiştir">◧</button>
+      </div>
+
+      <!-- Tahta Rengi Seçici -->
+      <div class="dropdown-wrapper">
+        <button id="boardColorBtn" class="hdr-btn" title="Tahta arka plan rengini değiştir">
+          <span class="board-color-dot" id="currentBoardColorDot" style="background:#ffffff;"></span>
+          <span class="btn-label" id="currentBoardColorLabel">Beyaz</span>
+          <svg class="chevron-down" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="dropdown-menu board-color-menu" id="boardColorMenu">
+          <div class="dropdown-sub-label" style="padding: 4px 10px 2px;">Tahta Zemini</div>
+          <button class="dropdown-item board-color-option active" data-board-color="#ffffff" data-board-theme="light" data-board-name="Beyaz">
+            <span class="board-swatch" style="background:#ffffff;"></span> Klasik Beyaz Tahta (Varsayılan)
+          </button>
+          <button class="dropdown-item board-color-option" data-board-color="#fef5e0" data-board-theme="light" data-board-name="Krem">
+            <span class="board-swatch" style="background:#fef5e0;"></span> Sıcak Krem Kağıt
+          </button>
+          <button class="dropdown-item board-color-option" data-board-color="#eef6ff" data-board-theme="light" data-board-name="Buz Mavisi">
+            <span class="board-swatch" style="background:#eef6ff;"></span> Pastel Buz Mavisi
+          </button>
+          <button class="dropdown-item board-color-option" data-board-color="#f1f5f9" data-board-theme="light" data-board-name="Açık Gri">
+            <span class="board-swatch" style="background:#f1f5f9;"></span> Açık Gri Zemin
+          </button>
+          <button class="dropdown-item board-color-option" data-board-color="#0b1120" data-board-theme="dark" data-board-name="Gece">
+            <span class="board-swatch" style="background:#0b1120;"></span> Gece Laciverti
+          </button>
+          <button class="dropdown-item board-color-option" data-board-color="#143326" data-board-theme="dark" data-board-name="Yeşil">
+            <span class="board-swatch" style="background:#143326;"></span> Klasik Yeşil Tahta
+          </button>
+          <button class="dropdown-item board-color-option" data-board-color="#141418" data-board-theme="dark" data-board-name="Antrasit">
+            <span class="board-swatch" style="background:#141418;"></span> Mat Siyah / Antrasit
+          </button>
+          <div class="dropdown-divider"></div>
+          <label class="custom-board-color-row" for="customBoardColorPicker">
+            <span>Özel Tahta Rengi:</span>
+            <input type="color" id="customBoardColorPicker" value="#ffffff" title="Özel tahta rengi seçiniz">
+          </label>
+        </div>
+      </div>
+
+      <!-- Izgara Tipi Seçici -->
+      <div class="dropdown-wrapper">
+        <button id="gridTypeBtn" class="hdr-btn" title="Tahta zemin desenini değiştir (G)">
+          <span class="btn-icon">📐</span>
+          <span class="btn-label" id="currentGridLabel">Kareli</span>
+          <svg class="chevron-down" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="dropdown-menu" id="gridMenu">
+          <button class="dropdown-item active" data-grid="squared">
+            <span>📐</span> Kareli Tahta (Varsayılan)
+          </button>
+          <button class="dropdown-item" data-grid="dotted">
+            <span>⠇</span> Noktalı Zemin
+          </button>
+          <button class="dropdown-item" data-grid="ruled">
+            <span>📋</span> Çizgili Defter
+          </button>
+          <button class="dropdown-item" data-grid="blank">
+            <span>⬜</span> Düz / Desensiz Tahta
+          </button>
+          <div class="dropdown-divider"></div>
+          <div class="grid-size-selector">
+            <span class="dropdown-sub-label">Kare Boyutu:</span>
+            <div class="grid-size-buttons">
+              <button class="size-pill" data-gridsize="20">Küçük</button>
+              <button class="size-pill active" data-gridsize="30">Orta</button>
+              <button class="size-pill" data-gridsize="44">Geniş</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Görsel Ekle -->
+      <label class="hdr-icon-btn" for="imageUploadInput" title="Tahtaya görsel ekle veya Ctrl+V ile yapıştır" aria-label="Görsel ekle">
+        <span>🖼️</span>
+        <input type="file" id="imageUploadInput" accept="image/*" style="display:none;">
+      </label>
+
+      <!-- Dışa Aktarma -->
+      <div class="dropdown-wrapper">
+        <button id="exportBtn" class="hdr-icon-btn" title="Çizimi kaydet veya dışa aktar" aria-label="Kaydetme seçenekleri">
+          <span>💾</span>
+        </button>
+        <div class="dropdown-menu" id="exportMenu">
+          <button class="dropdown-item" id="downloadPngBtn">
+            <span>📷</span> PNG Görseli Olarak İndir
+          </button>
+          <button class="dropdown-item" id="copyToClipboardBtn">
+            <span>📋</span> Panoya Kopyala
+          </button>
+          <button class="dropdown-item" id="downloadPdfBtn">
+            <span>📄</span> Yazdır / PDF Olarak Kaydet
+          </button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item" id="saveBoardStateBtn">
+            <span>💾</span> Çizim Yedeğini İndir (.json)
+          </button>
+          <label class="dropdown-item" for="loadBoardStateInput" style="cursor:pointer;">
+            <span>📂</span> Çizim Yedeğini Aç (.json)
+            <input type="file" id="loadBoardStateInput" accept=".json" style="display:none;">
+          </label>
+        </div>
+      </div>
+
+      <button id="shortcutsBtn" class="hdr-icon-btn" title="Klavye Kısayolları (?)" aria-label="Klavye kısayolları"><span>⌨️</span></button>
+      <button id="themeToggleBtn" class="hdr-icon-btn" title="Aydınlık veya Karanlık Tema (Shift+T)" aria-label="Tema değiştir"><span id="themeIcon">☀️</span></button>
+      <button id="fullscreenBtn" class="hdr-icon-btn" title="Tam Ekran (F11)" aria-label="Tam ekran"><span id="fullscreenIcon">⛶</span></button>
+      <button id="toggleToolbarVisibilityBtn" class="hdr-icon-btn" title="Araç Çubuğunu Gizle veya Göster" aria-label="Araç çubuğunu gizle veya göster"><span>👁️</span></button>
+    </div>
+  </header>
+
+  <!-- Ana Çalışma Sahnesi -->
+  <main class="canvas-viewport" id="canvasViewport">
+
+    <!-- Ders Akışı Çekmecesi -->
+    <aside class="lesson-drawer" id="lessonDrawer" aria-label="Ders akışı listesi">
+      <div class="drawer-header">
+        <div>
+          <div class="drawer-kicker">11. SINIF • 3. TEMA • 1. DERS</div>
+          <h2 class="drawer-title">İlk Trigonometri Dersi</h2>
+        </div>
+        <button id="closeDrawerBtn" class="modal-close-btn" title="Çekmeceyi kapat" aria-label="Çekmeceyi kapat">&times;</button>
+      </div>
+      <div class="drawer-body" id="drawerList"></div>
+    </aside>
+
+    <!-- 9. Sınıf Bağlantısı Kartı -->
+    <section class="bridge-card" id="bridgeCard" aria-live="polite" aria-label="9. sınıf doğrusal fonksiyon bağlantısı">
+      <div class="bridge-card-header">
+        <div class="bridge-card-title-wrap">
+          <span class="bridge-chip">9. SINIF KÖPRÜSÜ</span>
+          <h3 id="bridgeTitle">Doğrusal Fonksiyon Bağlantısı</h3>
+        </div>
+        <button id="closeBridgeBtn" class="modal-close-btn" title="Bağlantı kartını kapat" aria-label="Bağlantı kartını kapat">&times;</button>
+      </div>
+      <div class="bridge-card-body" id="bridgeBody"></div>
+      <div class="bridge-teacher-tip" id="bridgeTeacherTipWrap">
+        <strong>Öğretmen İpucu:</strong> <span id="bridgeTeacherTip"></span>
+      </div>
+    </section>
+
+    <!-- Araçlar Gizliyken Tekrar Göster Butonu -->
+    <button id="restoreToolbarBtn" class="restore-toolbar-btn" title="Araç çubuğunu geri getir" aria-label="Araç çubuğunu geri getir">👁️ Araçları Göster</button>
+
+    <!-- Çizim Katmanları -->
+    <div id="canvasHolder" class="canvas-holder grid-squared cursor-pen">
+      <canvas id="bgCanvas"></canvas>
+      <canvas id="mainCanvas"></canvas>
+      <canvas id="tempCanvas"></canvas>
+      <canvas id="laserCanvas"></canvas>
+
+      <div id="eraserCursor" class="eraser-cursor"></div>
+
+      <!-- Alan Seç / Taşı / Boyutlandır -->
+      <div id="selectionOverlay" class="selection-overlay" style="display:none;">
+        <div class="sel-handle sel-nw" data-handle="nw" title="Köşeden sürükleyerek boyutlandır"></div>
+        <div class="sel-handle sel-ne" data-handle="ne" title="Köşeden sürükleyerek boyutlandır"></div>
+        <div class="sel-handle sel-sw" data-handle="sw" title="Köşeden sürükleyerek boyutlandır"></div>
+        <div class="sel-handle sel-se" data-handle="se" title="Köşeden sürükleyerek boyutlandır"></div>
+        <div class="sel-mini-bar" id="selMiniBar">
+          <button type="button" class="sel-mini-btn" id="selShrinkBtn" title="Seçili alanı küçült">− Küçült</button>
+          <button type="button" class="sel-mini-btn" id="selGrowBtn" title="Seçili alanı büyüt">+ Büyüt</button>
+          <button type="button" class="sel-mini-btn confirm" id="selCommitBtn" title="Tahtaya yerleştir (Enter)">✓ Yerleştir</button>
+          <button type="button" class="sel-mini-btn danger" id="selDeleteBtn" title="Seçili alanı sil (Delete)">🗑️</button>
+        </div>
+      </div>
+
+      <!-- Metin Giriş Katmanı -->
+      <div id="textEditorContainer" class="text-editor-container" style="display:none;">
+        <textarea id="textEditorInput" class="text-editor-input" placeholder="Notunuzu veya matematik ifadesini yazınız..." rows="2"></textarea>
+        <div class="text-editor-actions">
+          <button id="textEditorConfirmBtn" class="text-act-btn confirm">✓ Ekle</button>
+          <button id="textEditorCancelBtn" class="text-act-btn cancel">✕ İptal</button>
+        </div>
+      </div>
+
+      <!-- Sürükle Bırak Görsel Overlay -->
+      <div id="dragDropOverlay" class="drag-drop-overlay">
+        <div class="drag-drop-card">
+          <span class="drop-icon">📂</span>
+          <h3>Görseli Tahtaya Bırakınız</h3>
+          <p>PNG, JPG veya WebP dosyasını açık çizim alanına ekleyebilirsiniz.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Yüzen Araç Çubuğu -->
+    <aside class="floating-toolbar" id="floatingToolbar" aria-label="Çizim araç çubuğu">
+      <div class="toolbar-drag-handle" id="toolbarDragHandle" title="Araç çubuğunu taşımak için sürükleyiniz">
+        <span class="handle-dots">⋮⋮</span>
+      </div>
+
+      <div class="toolbar-section tools-section">
+        <button class="tool-btn active" data-tool="pen" id="toolPen" title="Yazı Kalemi (P)">
+          <span class="tool-icon">✏️</span>
+          <span class="tool-name">Kalem</span>
+          <span class="tool-hotkey">P</span>
+        </button>
+        <button class="tool-btn" data-tool="highlighter" id="toolHighlighter" title="Fosforlu Kalem (H)">
+          <span class="tool-icon">🖍️</span>
+          <span class="tool-name">Fosforlu</span>
+          <span class="tool-hotkey">H</span>
+        </button>
+        <button class="tool-btn" data-tool="eraser" id="toolEraser" title="Silgi — yalnızca çizimlerinizi siler (E)">
+          <span class="tool-icon">🧹</span>
+          <span class="tool-name">Silgi</span>
+          <span class="tool-hotkey">E</span>
+        </button>
+        <button class="tool-btn" data-tool="select" id="toolSelect" title="Alan Seç, Taşı ve Boyutlandır (V)">
+          <span class="tool-icon">✂️</span>
+          <span class="tool-name">Seç/Taşı</span>
+          <span class="tool-hotkey">V</span>
+        </button>
+        <button class="tool-btn" data-tool="laser" id="toolLaser" title="Lazer İşaretçi (L)">
+          <span class="tool-icon">⚡</span>
+          <span class="tool-name">Lazer</span>
+          <span class="tool-hotkey">L</span>
+        </button>
+        <button class="tool-btn" data-tool="text" id="toolText" title="Metin / Not Ekle (T)">
+          <span class="tool-icon">🔤</span>
+          <span class="tool-name">Metin</span>
+          <span class="tool-hotkey">T</span>
+        </button>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <!-- Geometrik Şekiller -->
+      <div class="toolbar-section shapes-section">
+        <div class="dropdown-wrapper">
+          <button class="tool-btn shape-trigger-btn" id="shapeTriggerBtn" title="Geometrik Şekiller (S)">
+            <span class="tool-icon" id="activeShapeIcon">📏</span>
+            <span class="tool-name" id="activeShapeName">Çizgi</span>
+            <svg class="chevron-down" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="shape-picker-popover" id="shapePickerPopover">
+            <div class="shape-picker-grid">
+              <button class="shape-option-btn active" data-shape="line" title="Doğru Parçası"><span>📏</span> Çizgi</button>
+              <button class="shape-option-btn" data-shape="arrow" title="Ok / Vektör"><span>➔</span> Vektör / Ok</button>
+              <button class="shape-option-btn" data-shape="doubleArrow" title="Çift Taraflı Ok"><span>⇄</span> Boyut Oku</button>
+              <button class="shape-option-btn" data-shape="rect" title="Dikdörtgen / Kare"><span>▢</span> Dikdörtgen</button>
+              <button class="shape-option-btn" data-shape="circle" title="Çember / Elips"><span>◯</span> Çember</button>
+              <button class="shape-option-btn" data-shape="triangle" title="Üçgen"><span>△</span> Üçgen</button>
+              <button class="shape-option-btn" data-shape="rightTriangle" title="Dik Üçgen"><span>📐</span> Dik Üçgen</button>
+            </div>
+            <div class="shape-fill-toggle">
+              <label class="toggle-checkbox-label">
+                <input type="checkbox" id="shapeFillCheckbox">
+                <span>Yarı saydam dolgu rengi ekle</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <!-- Matematik Şablonları -->
+      <div class="toolbar-section math-section">
+        <div class="dropdown-wrapper">
+          <button class="tool-btn math-stamp-btn" id="mathStampBtn" title="Hazır Matematik Şablonları (M)">
+            <span class="tool-icon">📊</span>
+            <span class="tool-name">Şablonlar</span>
+            <svg class="chevron-down" viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="math-stamps-popover" id="mathStampsPopover">
+            <div class="popover-heading">Hızlı Matematik Şablonları</div>
+            <div class="stamp-list">
+              <button class="stamp-item-btn" id="stampAxesBtn">
+                <div class="stamp-preview">📈</div>
+                <div class="stamp-info">
+                  <strong>Koordinat Sistemi (x-y)</strong>
+                  <span>Açık çalışma alanına eksen ekler</span>
+                </div>
+              </button>
+              <button class="stamp-item-btn" id="stampNumberLineBtn">
+                <div class="stamp-preview">🔢</div>
+                <div class="stamp-info">
+                  <strong>Sayı Doğrusu</strong>
+                  <span>Ölçekli ve yönlü sayı doğrusu</span>
+                </div>
+              </button>
+              <button class="stamp-item-btn" id="stampUnitCircleBtn">
+                <div class="stamp-preview">⭕</div>
+                <div class="stamp-info">
+                  <strong>Birim Çember (x² + y² = 1)</strong>
+                  <span>30°, 45°, 60° referans açılarıyla</span>
+                </div>
+              </button>
+              <button class="stamp-item-btn" id="stampSignTableBtn">
+                <div class="stamp-preview">▦</div>
+                <div class="stamp-info">
+                  <strong>İşaret İnceleme Tablosu</strong>
+                  <span>Değişim ve işaret tablosu ızgarası</span>
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <!-- Renk Paleti -->
+      <div class="toolbar-section colors-section">
+        <div class="color-palette">
+          <button class="swatch-btn active" data-color="#0f172a" style="background:#0f172a;" title="Siyah / Mürekkep" aria-label="Siyah"></button>
+          <button class="swatch-btn" data-color="#0284c7" style="background:#0284c7;" title="Mavi" aria-label="Mavi"></button>
+          <button class="swatch-btn" data-color="#dc2626" style="background:#dc2626;" title="Kırmızı" aria-label="Kırmızı"></button>
+          <button class="swatch-btn" data-color="#059669" style="background:#059669;" title="Yeşil" aria-label="Yeşil"></button>
+          <button class="swatch-btn" data-color="#d97706" style="background:#d97706;" title="Kehribar" aria-label="Kehribar"></button>
+          <button class="swatch-btn" data-color="#7c3aed" style="background:#7c3aed;" title="Mor" aria-label="Mor"></button>
+          <button class="swatch-btn" data-color="#ea580c" style="background:#ea580c;" title="Turuncu" aria-label="Turuncu"></button>
+          <button class="swatch-btn" data-color="#db2777" style="background:#db2777;" title="Pembe" aria-label="Pembe"></button>
+          <input type="color" id="customColorPicker" value="#0284c7" title="Özel renk seçiniz" class="custom-color-input" aria-label="Özel renk">
+        </div>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <!-- Çizgi Kalınlığı -->
+      <div class="toolbar-section stroke-section">
+        <div class="stroke-sizes">
+          <button class="stroke-btn" data-size="2" title="İnce (2px)" aria-label="İnce çizgi"><span class="stroke-dot" style="width:4px; height:4px;"></span></button>
+          <button class="stroke-btn active" data-size="4" title="Normal (4px)" aria-label="Normal çizgi"><span class="stroke-dot" style="width:7px; height:7px;"></span></button>
+          <button class="stroke-btn" data-size="8" title="Orta (8px)" aria-label="Orta çizgi"><span class="stroke-dot" style="width:11px; height:11px;"></span></button>
+          <button class="stroke-btn" data-size="14" title="Kalın (14px)" aria-label="Kalın çizgi"><span class="stroke-dot" style="width:16px; height:16px;"></span></button>
+          <button class="stroke-btn" data-size="24" title="Ekstra Kalın (24px)" aria-label="Ekstra kalın çizgi"><span class="stroke-dot" style="width:20px; height:20px;"></span></button>
+        </div>
+      </div>
+
+      <div class="toolbar-divider"></div>
+
+      <!-- Geri Al / İleri Al / Çizimleri Temizle -->
+      <div class="toolbar-section actions-section">
+        <button id="undoBtn" class="action-icon-btn" title="Geri Al (Ctrl + Z)" aria-label="Geri al">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        </button>
+        <button id="redoBtn" class="action-icon-btn" title="İleri Al (Ctrl + Y)" aria-label="İleri al">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+        </button>
+        <button id="clearBoardBtn" class="action-icon-btn danger" title="Çizimleri Temizle — soru kartı korunur (Delete)" aria-label="Çizimleri temizle">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>
+        </button>
+      </div>
+
+      <button id="dockPositionBtn" class="dock-toggle-btn" title="Araç çubuğu konumunu değiştir" aria-label="Araç çubuğu konumunu değiştir">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="7 10 12 15 17 10"/></svg>
+      </button>
+    </aside>
+  </main>
+
+  <!-- Bildirim Toast Kutusu -->
+  <div id="toastNotification" class="toast-notification" role="status" aria-live="polite"></div>
+
+  <!-- Çözüm / Cevap Modalı -->
+  <div id="solutionModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="solutionModalTitle">
+    <div class="modal-window solution-modal-window">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="modal-icon">💡</span>
+          <h2 id="solutionModalTitle">Çözüm ve Cevap</h2>
+        </div>
+        <button id="closeSolutionModalBtn" class="modal-close-btn" aria-label="Çözüm penceresini kapat">&times;</button>
+      </div>
+      <div class="modal-body solution-modal-body">
+        <div id="solutionImageWrap" class="solution-image-wrap" style="display:none;">
+          <img id="solutionImageEl" src="" alt="Örnek çözüm görseli">
+        </div>
+        <div id="solutionAnswerBox" class="solution-answer-box" style="display:none;">
+          <div class="solution-answer-label">Cevap</div>
+          <pre id="solutionAnswerText" class="solution-answer-text"></pre>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="closeSolutionFooterBtn" class="modal-action-btn">Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Klavye Kısayolları Modalı -->
+  <div id="shortcutsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="shortcutsModalTitle">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title-row">
+          <span class="modal-icon">⌨️</span>
+          <h2 id="shortcutsModalTitle">Klavye Kısayolları</h2>
+        </div>
+        <button id="closeShortcutsModalBtn" class="modal-close-btn" aria-label="Kısayollar penceresini kapat">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="shortcuts-grid">
+          <div class="shortcut-card"><span class="shortcut-tool">📚 Ders Akışı</span><span class="shortcut-keys"><kbd>D</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">🔗 9. Sınıf Bağlantısı</span><span class="shortcut-keys"><kbd>B</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">💡 Çözüm / Cevap</span><span class="shortcut-keys"><kbd>C</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">◀ / ▶ Slayt Geçişi</span><span class="shortcut-keys"><kbd>Alt</kbd> + <kbd>←</kbd>/<kbd>→</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">✏️ Kalem</span><span class="shortcut-keys"><kbd>P</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">🖍️ Fosforlu Kalem</span><span class="shortcut-keys"><kbd>H</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">🧹 Silgi</span><span class="shortcut-keys"><kbd>E</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">✂️ Seç / Taşı</span><span class="shortcut-keys"><kbd>V</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">⚡ Lazer İşaretçi</span><span class="shortcut-keys"><kbd>L</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">📏 Şekiller</span><span class="shortcut-keys"><kbd>S</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">🔤 Metin Aracı</span><span class="shortcut-keys"><kbd>T</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">📐 Izgara Deseni</span><span class="shortcut-keys"><kbd>G</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">↩️ Geri Al</span><span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Z</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">↪️ İleri Al</span><span class="shortcut-keys"><kbd>Ctrl</kbd> + <kbd>Y</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">🗑️ Çizimleri Temizle</span><span class="shortcut-keys"><kbd>Delete</kbd></span></div>
+          <div class="shortcut-card"><span class="shortcut-tool">➕ Ek Çalışma Sayfası</span><span class="shortcut-keys"><kbd>Alt</kbd> + <kbd>N</kbd></span></div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="understandShortcutsBtn" class="modal-action-btn">Anladım, Kapat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="slides_data.js"></script>
+  <script src="board.js"></script>
+</body>
+</html>
