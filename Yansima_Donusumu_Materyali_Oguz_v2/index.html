@@ -2835,15 +2835,28 @@ window.__yansimaTheme = (function(){
         ln.setAttribute('stroke-dasharray', '8,4');
         g.appendChild(ln);
 
-        // Label
-        const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+        // Label inside rounded pill positioned to avoid point labels & UI overlays
+        const lblGroup = document.createElementNS(ns, 'g');
+        lblGroup.setAttribute('id', 'sv-mirror-label');
+        const bgRect = document.createElementNS(ns, 'rect');
+        bgRect.setAttribute('rx', '6');
+        bgRect.setAttribute('ry', '6');
+        bgRect.setAttribute('fill', 'var(--bg-secondary)');
+        bgRect.setAttribute('fill-opacity', '0.94');
+        bgRect.setAttribute('stroke', mc);
+        bgRect.setAttribute('stroke-width', '1.2');
         const lbl = document.createElementNS(ns, 'text');
-        lbl.setAttribute('x', mx + 10); lbl.setAttribute('y', my - 10);
-        lbl.setAttribute('font-size', '11'); lbl.setAttribute('font-weight', '700');
-        lbl.setAttribute('fill', mc); lbl.setAttribute('font-family', 'Segoe UI,sans-serif');
-        lbl.setAttribute('filter', 'url(#mirror-glow)');
+        lbl.setAttribute('font-size', '10.5');
+        lbl.setAttribute('font-weight', '700');
+        lbl.setAttribute('fill', mc);
+        lbl.setAttribute('font-family', 'Segoe UI,sans-serif');
+        lbl.setAttribute('text-anchor', 'middle');
+        lbl.setAttribute('dominant-baseline', 'central');
         lbl.textContent = getMirrorLabel();
-        g.appendChild(lbl);
+        lblGroup.appendChild(bgRect);
+        lblGroup.appendChild(lbl);
+        g.appendChild(lblGroup);
+        repositionMirrorLabel();
       }
 
       // ═══════════════════════════════════════════════
@@ -2870,7 +2883,211 @@ window.__yansimaTheme = (function(){
       // ═══════════════════════════════════════════════
       const ns = 'http://www.w3.org/2000/svg';
 
-      function clearLayer(id) { document.getElementById(id).innerHTML = ''; }
+      // 2D Label Collision Solver State
+      let placedLabelBoxes = [];
+      let placedDots = [];
+      let placedPolygons = [];
+      let mirrorRepositionQueued = false;
+
+      function clearLayer(id) {
+        document.getElementById(id).innerHTML = '';
+        if (id === 'sv-points') {
+          placedLabelBoxes = [];
+          placedDots = [];
+        }
+        if (id === 'sv-orig-shapes') {
+          placedPolygons = [];
+        }
+      }
+
+      function boxOverlapArea(a, b, pad = 4) {
+        const ax1 = a.x1 - pad, ay1 = a.y1 - pad, ax2 = a.x2 + pad, ay2 = a.y2 + pad;
+        const ox = Math.max(0, Math.min(ax2, b.x2) - Math.max(ax1, b.x1));
+        const oy = Math.max(0, Math.min(ay2, b.y2) - Math.max(ay1, b.y1));
+        return ox * oy;
+      }
+
+      function pointInPoly(px, py, poly) {
+        if (!poly || poly.length < 3) return false;
+        let inside = false;
+        for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+          const xi = poly[i].x, yi = poly[i].y, xj = poly[j].x, yj = poly[j].y;
+          const intersect = ((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi);
+          if (intersect) inside = !inside;
+        }
+        return inside;
+      }
+
+      function pointToSegmentDist(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1;
+        const len2 = dx * dx + dy * dy;
+        if (len2 < 1e-9) return Math.hypot(px - x1, py - y1);
+        const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+        return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+      }
+
+      function boxCrossesLine(box, p1, p2) {
+        const dx = p2.x - p1.x, dy = p2.y - p1.y;
+        const side = (x, y) => dx * (y - p1.y) - dy * (x - p1.x);
+        const s = [
+          side(box.x1, box.y1), side(box.x2, box.y1),
+          side(box.x1, box.y2), side(box.x2, box.y2)
+        ];
+        const hasPos = s.some(v => v > 0);
+        const hasNeg = s.some(v => v < 0);
+        if (hasPos && hasNeg) return true;
+        const cx = (box.x1 + box.x2) / 2, cy = (box.y1 + box.y2) / 2;
+        return pointToSegmentDist(cx, cy, p1.x, p1.y, p2.x, p2.y) < 10;
+      }
+
+      function getSvgBounds() {
+        const svg = document.getElementById('coordSVG');
+        const width = svg ? (svg.clientWidth || 600) : 600;
+        const height = svg ? (svg.clientHeight || 600) : 600;
+        const isCompact = width < 460;
+        return {
+          width,
+          height,
+          isCompact,
+          minX: 6,
+          maxX: width - 6,
+          minY: 28,
+          maxY: height - (isCompact ? 10 : 54)
+        };
+      }
+
+      function overlapsMobileFab(box, bounds) {
+        if (!bounds.isCompact) return false;
+        const fab = { x1: bounds.width - 68, y1: bounds.height - 74, x2: bounds.width, y2: bounds.height };
+        return boxOverlapArea(box, fab, 4) > 0;
+      }
+
+      function scheduleMirrorLabelReposition() {
+        if (mirrorRepositionQueued) return;
+        mirrorRepositionQueued = true;
+        Promise.resolve().then(() => {
+          mirrorRepositionQueued = false;
+          repositionMirrorLabel();
+        });
+      }
+
+      function repositionMirrorLabel() {
+        const lblGroup = document.getElementById('sv-mirror-label');
+        if (!lblGroup) return;
+        const rect = lblGroup.querySelector('rect');
+        const txt = lblGroup.querySelector('text');
+        if (!rect || !txt) return;
+
+        const bounds = getSvgBounds();
+        const labelStr = txt.textContent || '';
+        let tw = labelStr.length * 6.4;
+        try {
+          const m = txt.getComputedTextLength();
+          if (m > 0) tw = m;
+        } catch (e) {}
+        const pw = Math.max(36, tw + 14);
+        const ph = 20;
+
+        const ep = getMirrorEndpoints();
+        const p1 = m2s(ep[0].x, ep[0].y), p2 = m2s(ep[1].x, ep[1].y);
+
+        // Build candidate pill centers along the visible portion of the mirror line
+        const cands = [];
+        const samples = [0.22, 0.34, 0.66, 0.78, 0.5, 0.14, 0.86];
+        const dx = p2.x - p1.x, dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy) || 1;
+        // Normal perpendicular to the mirror line
+        const nx = -dy / len, ny = dx / len;
+        const isVertical = Math.abs(dx) < Math.abs(dy) * 0.25;
+        const isHorizontal = Math.abs(dy) < Math.abs(dx) * 0.25;
+
+        // Clip line endpoints to padded safe area first
+        const padX = pw / 2 + 12, padY = ph / 2 + 34;
+        const cX1 = bounds.minX + padX, cX2 = bounds.maxX - padX;
+        const cY1 = bounds.minY + padY - 22, cY2 = bounds.maxY - ph / 2 - 8;
+
+        // Compute visible parametric span [tMin, tMax]
+        let tMin = 0, tMax = 1;
+        for (const [val, delta, lo, hi] of [[p1.x, dx, bounds.minX + 6, bounds.maxX - 6], [p1.y, dy, bounds.minY + 4, bounds.maxY - 4]]) {
+          if (Math.abs(delta) < 1e-6) continue;
+          const t1 = (lo - val) / delta, t2 = (hi - val) / delta;
+          tMin = Math.max(tMin, Math.min(t1, t2));
+          tMax = Math.min(tMax, Math.max(t1, t2));
+        }
+        if (tMax <= tMin) { tMin = 0.2; tMax = 0.8; }
+
+        const pushCand = (cx, cy, bias) => {
+          cands.push({
+            cx, cy, bias,
+            box: { x1: cx - pw / 2, y1: cy - ph / 2, x2: cx + pw / 2, y2: cy + ph / 2 }
+          });
+        };
+
+        if (isHorizontal) {
+          // Prefer below the horizontal line on the left/right edges so it doesn't sit on the origin
+          for (const t of [0.16, 0.84, 0.28, 0.72, 0.5]) {
+            const px = p1.x + dx * (tMin + (tMax - tMin) * t);
+            const py = p1.y + dy * (tMin + (tMax - tMin) * t);
+            pushCand(Math.max(cX1, Math.min(cX2, px)), py + 22, Math.abs(t - 0.16) * 8);
+            pushCand(Math.max(cX1, Math.min(cX2, px)), py - 22, Math.abs(t - 0.16) * 8 + 4);
+          }
+        } else if (isVertical) {
+          // Prefer lower half (away from Q1/Q2 typical shapes) slightly off to the left/right
+          for (const t of [0.80, 0.70, 0.20, 0.30, 0.5]) {
+            const px = p1.x + dx * (tMin + (tMax - tMin) * t);
+            const py = p1.y + dy * (tMin + (tMax - tMin) * t);
+            const sideShift = pw / 2 + 12;
+            pushCand(px + sideShift, Math.max(cY1, Math.min(cY2, py)), Math.abs(t - 0.80) * 10);
+            pushCand(px - sideShift, Math.max(cY1, Math.min(cY2, py)), Math.abs(t - 0.80) * 10 + 2);
+          }
+        } else {
+          for (const t of samples) {
+            const px = p1.x + dx * (tMin + (tMax - tMin) * t);
+            const py = p1.y + dy * (tMin + (tMax - tMin) * t);
+            for (const sgn of [-1, 1]) {
+              const cx = px + nx * sgn * 26;
+              const cy = py + ny * sgn * 20;
+              pushCand(Math.max(cX1, Math.min(cX2, cx)), Math.max(cY1, Math.min(cY2, cy)), Math.abs(t - 0.22) * 8);
+            }
+          }
+        }
+
+        let best = cands[0];
+        let bestScore = Infinity;
+        for (const c of cands) {
+          let score = c.bias;
+          const b = c.box;
+          if (b.x1 < bounds.minX || b.x2 > bounds.maxX || b.y1 < bounds.minY || b.y2 > bounds.maxY) score += 6000;
+          if (overlapsMobileFab(b, bounds)) score += 6000;
+          for (const pb of placedLabelBoxes) {
+            const area = boxOverlapArea(b, pb, 6);
+            if (area > 0) score += 12000 + area * 120;
+          }
+          for (const d of placedDots) {
+            const nearX = Math.max(b.x1, Math.min(d.x, b.x2));
+            const nearY = Math.max(b.y1, Math.min(d.y, b.y2));
+            if (Math.hypot(d.x - nearX, d.y - nearY) < d.r + 6) score += 1800;
+          }
+          for (const poly of placedPolygons) {
+            if (pointInPoly(c.cx, c.cy, poly)) score += 900;
+          }
+          // Slightly avoid sitting directly on origin O
+          if (Math.hypot(c.cx - CS.ox, c.cy - CS.oy) < 38) score += 350;
+          if (score < bestScore) {
+            bestScore = score;
+            best = c;
+          }
+        }
+
+        if (best) {
+          rect.setAttribute('x', best.cx - pw / 2);
+          rect.setAttribute('y', best.cy - ph / 2);
+          rect.setAttribute('width', pw);
+          rect.setAttribute('height', ph);
+          txt.setAttribute('x', best.cx);
+          txt.setAttribute('y', best.cy + 0.5);
+        }
+      }
 
       function makeSVGEl(tag, attrs) {
         const e = document.createElementNS(ns, tag);
@@ -2895,29 +3112,194 @@ window.__yansimaTheme = (function(){
 
       function svgPoint(mx, my, color, r, layerId, labelTxt, labelOffset) {
         const sp = m2s(mx, my);
+        const rad = r || 5;
+        placedDots.push({ x: sp.x, y: sp.y, r: rad });
         const g = document.createElementNS(ns, 'g');
-        const circ = makeSVGEl('circle', { cx: sp.x, cy: sp.y, r: r || 5, fill: color, filter: 'url(#point-glow)' });
+        const circ = makeSVGEl('circle', { cx: sp.x, cy: sp.y, r: rad, fill: color, filter: 'url(#point-glow)' });
         g.appendChild(circ);
+        const targetLayer = document.getElementById(layerId || 'sv-points');
+        targetLayer.appendChild(g);
+
         if (labelTxt) {
-          const off = { dx: 8, dy: -8, anchor: 'start', ...(labelOffset || {}) };
-          const svg = document.getElementById('coordSVG');
-          const width = svg.clientWidth || 600, height = svg.clientHeight || 600;
-          const estimatedWidth = Math.max(18, String(labelTxt).length * 6.6);
-          let anchor = off.anchor, tx = sp.x + off.dx, ty = sp.y + off.dy;
-          if (anchor === 'end' && tx - estimatedWidth < 4) { anchor = 'start'; tx = 4; ty = sp.y + (off.dy >= 0 ? 18 : -13); }
-          else if (anchor !== 'end' && tx + estimatedWidth > width - 4) { anchor = 'end'; tx = width - 6; ty = sp.y + (off.dy >= 0 ? 18 : -13); }
-          if (ty < 14) ty = sp.y + 15;
-          else if (ty > height - 4) ty = sp.y - 10;
-          const t = makeSVGEl('text', { x: tx, y: ty, 'text-anchor': anchor, 'font-size': '12', 'font-weight': '700', fill: color, stroke: 'var(--bg-secondary)', 'stroke-width': '3', 'stroke-linejoin': 'round', 'paint-order': 'stroke', 'font-family': 'Segoe UI,sans-serif' });
+          const off = { dx: 8, dy: -10, anchor: 'start', ...(labelOffset || {}) };
+          const bounds = getSvgBounds();
+          const fontSize = bounds.isCompact ? 10 : 11.5;
+          const th = bounds.isCompact ? 13 : 15;
+          const t = makeSVGEl('text', {
+            x: sp.x + off.dx,
+            y: sp.y + off.dy,
+            'text-anchor': off.anchor,
+            'font-size': String(fontSize),
+            'font-weight': '700',
+            fill: color,
+            stroke: 'var(--bg-secondary)',
+            'stroke-width': bounds.isCompact ? '3.5' : '3',
+            'stroke-linejoin': 'round',
+            'paint-order': 'stroke',
+            'font-family': 'Segoe UI,sans-serif'
+          });
           t.textContent = labelTxt;
           g.appendChild(t);
+
+          let tw = Math.max(16, String(labelTxt).length * (bounds.isCompact ? 5.6 : 6.4));
+          try {
+            const measured = t.getComputedTextLength();
+            if (measured > 0) tw = measured;
+          } catch (e) {}
+
+          const ep = getMirrorEndpoints();
+          const mp1 = m2s(ep[0].x, ep[0].y), mp2 = m2s(ep[1].x, ep[1].y);
+
+          // 18 candidate offsets: Ring 1 (close, natural) + Ring 2 (stepped out)
+          const rawCandidates = [
+            { dx: off.dx, dy: off.dy, anchor: off.anchor, ring: 0 },
+            { dx: 0, dy: -12, anchor: 'middle', ring: 1 },
+            { dx: 0, dy: 18, anchor: 'middle', ring: 1 },
+            { dx: 10, dy: -10, anchor: 'start', ring: 1 },
+            { dx: -10, dy: -10, anchor: 'end', ring: 1 },
+            { dx: 10, dy: 17, anchor: 'start', ring: 1 },
+            { dx: -10, dy: 17, anchor: 'end', ring: 1 },
+            { dx: 11, dy: 4, anchor: 'start', ring: 1 },
+            { dx: -11, dy: 4, anchor: 'end', ring: 1 },
+            { dx: 0, dy: -26, anchor: 'middle', ring: 2 },
+            { dx: 0, dy: 32, anchor: 'middle', ring: 2 },
+            { dx: 16, dy: -24, anchor: 'start', ring: 2 },
+            { dx: -16, dy: -24, anchor: 'end', ring: 2 },
+            { dx: 16, dy: 30, anchor: 'start', ring: 2 },
+            { dx: -16, dy: 30, anchor: 'end', ring: 2 },
+            { dx: 22, dy: 4, anchor: 'start', ring: 2 },
+            { dx: -22, dy: 4, anchor: 'end', ring: 2 },
+            { dx: 0, dy: -40, anchor: 'middle', ring: 2 },
+            { dx: 0, dy: 46, anchor: 'middle', ring: 2 },
+            { dx: -18, dy: -36, anchor: 'end', ring: 2 },
+            { dx: 18, dy: -36, anchor: 'start', ring: 2 },
+            { dx: -18, dy: 40, anchor: 'end', ring: 2 },
+            { dx: 18, dy: 40, anchor: 'start', ring: 2 },
+            { dx: 0, dy: -56, anchor: 'middle', ring: 2 },
+            { dx: 0, dy: 60, anchor: 'middle', ring: 2 },
+          ];
+
+          const makeBox = (tx, ty, anchor) => {
+            const x1 = anchor === 'end' ? tx - tw : anchor === 'middle' ? tx - tw / 2 : tx;
+            return { x1, y1: ty - th + 3, x2: x1 + tw, y2: ty + 3 };
+          };
+
+          const prefX = sp.x + off.dx, prefY = sp.y + off.dy;
+          let best = null;
+          let bestScore = Infinity;
+
+          for (const c of rawCandidates) {
+            let anchor = c.anchor;
+            let tx = sp.x + c.dx;
+            let ty = sp.y + c.dy;
+            let box = makeBox(tx, ty, anchor);
+
+            // Clamp horizontally inside viewport
+            if (box.x1 < bounds.minX) {
+              const shift = bounds.minX - box.x1;
+              tx += shift;
+              box = makeBox(tx, ty, anchor);
+            } else if (box.x2 > bounds.maxX) {
+              const shift = box.x2 - bounds.maxX;
+              tx -= shift;
+              box = makeBox(tx, ty, anchor);
+            }
+            if (box.y1 < bounds.minY) {
+              const shift = bounds.minY - box.y1;
+              ty += shift;
+              box = makeBox(tx, ty, anchor);
+            } else if (box.y2 > bounds.maxY) {
+              const shift = box.y2 - bounds.maxY;
+              ty -= shift;
+              box = makeBox(tx, ty, anchor);
+            }
+
+            let score = 0;
+            for (const pb of placedLabelBoxes) {
+              const area = boxOverlapArea(box, pb, 4);
+              if (area > 0) score += 12000 * area;
+            }
+            if (box.x1 < bounds.minX - 0.5 || box.x2 > bounds.maxX + 0.5 || box.y1 < bounds.minY - 0.5 || box.y2 > bounds.maxY + 0.5) {
+              score += 6000;
+            }
+            if (overlapsMobileFab(box, bounds)) {
+              score += 6000;
+            }
+            for (const d of placedDots) {
+              const nearX = Math.max(box.x1, Math.min(d.x, box.x2));
+              const nearY = Math.max(box.y1, Math.min(d.y, box.y2));
+              if (Math.hypot(d.x - nearX, d.y - nearY) < d.r + 4.5) {
+                score += 1400;
+              }
+            }
+            if (boxCrossesLine(box, mp1, mp2)) {
+              score += 550;
+            }
+            const cx = (box.x1 + box.x2) / 2, cy = (box.y1 + box.y2) / 2;
+            for (const poly of placedPolygons) {
+              const cornerHits = [
+                pointInPoly(cx, cy, poly),
+                pointInPoly(box.x1, box.y1, poly),
+                pointInPoly(box.x2, box.y1, poly),
+                pointInPoly(box.x1, box.y2, poly),
+                pointInPoly(box.x2, box.y2, poly),
+              ].filter(Boolean).length;
+              if (cornerHits >= 1) score += 260 * cornerHits;
+            }
+            if (box.y1 < CS.oy && box.y2 > CS.oy) score += 75;
+            if (box.x1 < CS.ox && box.x2 > CS.ox) score += 75;
+            score += 1.2 * Math.hypot(tx - prefX, ty - prefY) + (c.ring === 2 ? 45 : 0);
+
+            if (score < bestScore) {
+              bestScore = score;
+              best = { tx, ty, anchor, box, ring: c.ring };
+            }
+          }
+
+          // If clamped labels still overlap (e.g. off-screen vertices on 320px), nudge vertically until free
+          const hasAnyOverlap = (b) => placedLabelBoxes.some(pb => boxOverlapArea(b, pb, 2) > 0);
+          if (hasAnyOverlap(best.box)) {
+            for (const stepDir of [1, -1]) {
+              for (let k = 1; k <= 6; k++) {
+                const tryTy = best.ty + stepDir * k * (th + 3);
+                const tryBox = makeBox(best.tx, tryTy, best.anchor);
+                if (tryBox.y1 >= bounds.minY && tryBox.y2 <= bounds.maxY && !hasAnyOverlap(tryBox)) {
+                  best.ty = tryTy;
+                  best.box = tryBox;
+                  break;
+                }
+              }
+              if (!hasAnyOverlap(best.box)) break;
+            }
+          }
+
+          t.setAttribute('x', best.tx);
+          t.setAttribute('y', best.ty);
+          t.setAttribute('text-anchor', best.anchor);
+          placedLabelBoxes.push(best.box);
+
+          const bcx = (best.box.x1 + best.box.x2) / 2;
+          const bcy = (best.box.y1 + best.box.y2) / 2;
+          if (best.ring === 2 && Math.hypot(bcx - sp.x, bcy - sp.y) > 26) {
+            const leader = makeSVGEl('line', {
+              x1: sp.x, y1: sp.y,
+              x2: Math.max(best.box.x1, Math.min(sp.x, best.box.x2)),
+              y2: Math.max(best.box.y1, Math.min(sp.y, best.box.y2)),
+              stroke: color,
+              'stroke-opacity': '0.45',
+              'stroke-width': '1.1',
+              'stroke-dasharray': '2,2'
+            });
+            g.insertBefore(leader, t);
+          }
+          scheduleMirrorLabelReposition();
         }
-        document.getElementById(layerId || 'sv-points').appendChild(g);
         return g;
       }
 
       function svgPolygon(mathPts, fillColor, strokeColor, opacity, layerId, dashed) {
         const pts = mathPts.map(p => m2s(p.x, p.y));
+        placedPolygons.push(pts);
         const ptStr = pts.map(p => `${p.x},${p.y}`).join(' ');
         const poly = makeSVGEl('polygon', {
           points: ptStr, fill: fillColor,
@@ -2951,7 +3333,13 @@ window.__yansimaTheme = (function(){
         const v = Math.abs(n) < 1e-9 ? 0 : n;
         return Number.isInteger(v) ? String(v) : Number(v).toFixed(2).replace(/0$/, '').replace(/\.$/, '').replace('.', ',');
       }
-      function formatCoordTR(x, y) { return `(${formatNumTR(x)} , ${formatNumTR(y)})`; }
+      function formatCoordTR(x, y) {
+        const xs = formatNumTR(x), ys = formatNumTR(y);
+        const sep = (xs.includes(',') || ys.includes(',')) ? ';' : ',';
+        const svg = document.getElementById('coordSVG');
+        const compact = svg && (svg.clientWidth || 600) < 460;
+        return compact ? `(${xs}${sep}${ys})` : `(${xs}${sep} ${ys})`;
+      }
 
       function showAllHelpers(origPts) {
         clearLayer('sv-helpers');
@@ -3104,6 +3492,13 @@ window.__yansimaTheme = (function(){
           document.getElementById('sv-ref-shapes').appendChild(rln);
         }
 
+        // Pre-register all vertex dots so labels never cover sibling vertices
+        origPts.forEach((p, i) => {
+          const sp = m2s(p.x, p.y);
+          const rsp = m2s(refPts[i].x, refPts[i].y);
+          placedDots.push({ x: sp.x, y: sp.y, r: 5 }, { x: rsp.x, y: rsp.y, r: 5 });
+        });
+
         origPts.forEach((p, i) => {
           const lbl = origLabel ? origLabel(i) : String.fromCharCode(65 + i);
           const rlbl = reflLabel ? reflLabel(i) : (lbl + "'");
@@ -3112,6 +3507,7 @@ window.__yansimaTheme = (function(){
         });
 
         if (showHelpers) showAllHelpers(origPts);
+        repositionMirrorLabel();
       }
 
       // ═══════════════════════════════════════════════
