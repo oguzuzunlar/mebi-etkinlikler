@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Logaritmik Fonksiyonların Grafik Dönüşümleri Simülasyonu</title>
-  <link rel="stylesheet" href="style.css?v=calm3">
+  <link rel="stylesheet" href="style.css?v=calm4">
 </head>
 
 <body>
@@ -32,6 +32,14 @@
             aria-label="Sürgü panelini gizle">◀</button>
         </div>
 
+        <div class="mobile-slider-tabs" id="mobileSliderTabs" role="tablist" aria-label="Sürgü seçimi">
+          <button type="button" class="m-stab active" data-ms="a" role="tab" aria-selected="true"><span class="m-stab-k">a</span><span class="m-stab-v" id="mValA">2</span></button>
+          <button type="button" class="m-stab" data-ms="k" role="tab" aria-selected="false"><span class="m-stab-k">k</span><span class="m-stab-v" id="mValK">1</span></button>
+          <button type="button" class="m-stab" data-ms="m" role="tab" aria-selected="false"><span class="m-stab-k">m</span><span class="m-stab-v" id="mValM">1</span></button>
+          <button type="button" class="m-stab" data-ms="r" role="tab" aria-selected="false"><span class="m-stab-k">r</span><span class="m-stab-v" id="mValR">−2</span></button>
+          <button type="button" class="m-stab" data-ms="s" role="tab" aria-selected="false"><span class="m-stab-k">s</span><span class="m-stab-v" id="mValS">1</span></button>
+        </div>
+
         <div id="ctrlStrip"></div>
       </div>
       <div class="col-footer">
@@ -53,9 +61,6 @@
         </div>
         <div class="stage-meta-row">
           <div class="domain-note"><span><span class="gen-tag">Genel:</span> g(x) = k · log<sub>a</sub>(mx + r) + s (a ∈ ℝ⁺\{1}, k, m ∈ ℝ\{0}, r, s ∈ ℝ)</span></div>
-          <div class="mobile-jump-bar" aria-label="Hızlı bölüm geçişi">
-            <button type="button" class="mobile-jump-btn" id="btnJumpSliders">Sürgüler ↓</button>
-          </div>
         </div>
       </div>
 
@@ -90,7 +95,13 @@
         <div class="overlay-hud" id="overlayHud" hidden aria-live="polite"></div>
       </div>
 
-      <div class="stage-bottom-bar" id="transformDesc" aria-live="polite"></div>
+      <div class="stage-bottom-wrap" id="transformWrap">
+        <button type="button" class="transform-toggle-btn" id="btnTransformToggle" aria-expanded="false" aria-controls="transformDesc">
+          <span id="transformToggleLabel">Uygulanan Dönüşümler (2 adım)</span>
+          <span class="transform-caret" aria-hidden="true">▾</span>
+        </button>
+        <div class="stage-bottom-bar" id="transformDesc" aria-live="polite"></div>
+      </div>
     </section>
 
     <!-- AÇILIR-KAPANIR MENÜ: Etkileşimli Nitel Özellikler ve Sayısal Doğrulama -->
@@ -134,7 +145,7 @@
         <li><strong>Sürgü Değerleri:</strong> <strong>a, k, m, r ve s</strong> sürgüleriyle veya hazır taban butonlarıyla (1/2, 2, e, 10) fonksiyonun cebirsel temsilini anlık olarak değiştirebilirsiniz. Her sürgünün grafiğe etkisini görmek için yanındaki bilgi (<strong>i</strong>) butonuna tıklayabilirsiniz.</li>
         <li><strong>Grafik Ekranı:</strong> <span class="mouse-tip">Fareyle grafiği doğrudan sürükleyebilirsiniz. </span><strong>+</strong> grafiği yakınlaştırır, <strong>−</strong> uzaklaştırır ve <strong>⌖</strong> başlangıç görünümünü geri getirir. Klavyeyle grafik alanına odaklanıp <strong>ok tuşları</strong> ile kaydırabilir, <strong>+ / −</strong> ile yakınlaştırıp uzaklaştırabilir ve <strong>0</strong> tuşuyla görünümü sıfırlayabilirsiniz.</li>
         <li class="lock-tip"><svg class="lock-closed" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2"/></svg> <strong>Kilit kapalıyken</strong> parmağınızı grafiğin üzerinde yukarı veya aşağı hareket ettirdiğinizde sayfa kayar. Kilidi açmak için grafik üzerindeki kilit simgesine dokununuz.<br><svg class="lock-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 10V6a5 5 0 0 1 10 0"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2"/></svg> <strong>Kilit açıkken</strong> grafiği sürükleyebilirsiniz. Bire birliği incelerken yatay doğruyu da sürükleyebilirsiniz. Sayfayı yeniden kaydırmak için açık kilide dokununuz.</li>
-        <li><strong>Panel Gizleme:</strong> Masaüstünde <strong>◀ / ▶</strong> butonlarıyla sürgü panelini gizleyip grafiği genişletebilir; mobilde <strong>Sürgüler ↓</strong> butonuyla sürgü bölümüne geçebilirsiniz.</li>
+        <li><strong>Panel Gizleme:</strong> Masaüstünde <strong>◀ / ▶</strong> butonlarıyla sürgü panelini gizleyip grafiği genişletebilir; mobilde grafik altındaki <strong>a, k, m, r, s</strong> sekmelerinden istediğiniz sürgüyü seçerek grafiği aynı ekranda izleyebilirsiniz.</li>
         <li><strong>Nitel Özellikler Menüsü:</strong> Grafik üstündeki <strong>Nitel Özellikler</strong> butonuna tıklayarak açılır-kapanır menüyü açınız. Bir özellik kartını açıp inceleme butonuna tıkladığınızda ilgili katman ve alt kontrol sürgüsü grafikte açılır, menü otomatik kapanır.</li>
       </ul>
       <div class="modal-actions">
@@ -157,18 +168,7 @@
   </div>
 
   <script src="completion.js"></script>
-  <script src="app.js?v=calm3"></script>
-  <script>
-    (function () {
-      const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const jump = (id) => {
-        const el = document.getElementById(id);
-        if (el) el.scrollIntoView({ behavior: prefersReduced ? "auto" : "smooth", block: "start" });
-      };
-      const bSliders = document.getElementById("btnJumpSliders");
-      if (bSliders) bSliders.addEventListener("click", () => jump("leftPanel"));
-    })();
-  </script>
+  <script src="app.js?v=calm4"></script>
 </body>
 
 </html>

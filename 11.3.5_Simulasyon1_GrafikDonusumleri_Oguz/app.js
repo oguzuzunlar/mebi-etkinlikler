@@ -28,6 +28,8 @@
     monoOffset: 1.0,
     rangeOffset: 2.0,
     invOffset: 2.0,
+    mobileSlider: "a",
+    mobileTransformOpen: false,
     exploredProps: new Set()
   };
 
@@ -165,12 +167,21 @@
     }
     const refLabel = st.aMode === "e" ? "ln x" : st.aMode === "10" ? "log x" : `log<sub>${st.aMode === "0.5" ? "1/2" : fmt(st.a)}</sub>x`;
     if (parts.length === 0) {
-      return `<strong>Uygulanan Dönüşüm:</strong> g(x), f(x) = ${refLabel} logaritmik referans fonksiyonunun kendisidir.`;
+      return {
+        count: 0,
+        html: `<strong>Uygulanan Dönüşüm:</strong> g(x), f(x) = ${refLabel} logaritmik referans fonksiyonunun kendisidir.`
+      };
     }
     if (parts.length === 1) {
-      return `<strong>Uygulanan Dönüşüm (f → g):</strong> ${parts[0]}.`;
+      return {
+        count: 1,
+        html: `<strong>Uygulanan Dönüşüm (f → g):</strong> ${parts[0]}.`
+      };
     }
-    return `<strong>Uygulanan Dönüşümler (f → g, sırasıyla):</strong> ${parts.join(" → ")}.`;
+    return {
+      count: parts.length,
+      html: `<strong>Uygulanan Dönüşümler (f → g, sırasıyla):</strong> ${parts.join(" → ")}.`
+    };
   }
 
   // ── GeoGebra-Benzeri Yüksek-DPI Canvas Grafik Motoru ───────────
@@ -902,7 +913,7 @@
     const infoIconSvg = `<svg class="ctrl-info-svg" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="5.4" r="1.8" fill="currentColor"/><rect x="8.5" y="8.8" width="3" height="6.8" rx="1.5" fill="currentColor"/></svg>`;
 
     ctrlStrip.innerHTML = `
-      <div class="ctrl-card">
+      <div class="ctrl-card" data-ctrl-card="a">
         <div class="ctrl-top">
           <span class="ctrl-label-wrap">
             <span class="ctrl-label">a sürgüsü (Taban)</span>
@@ -928,7 +939,7 @@
           <button type="button" class="chip-btn" data-a="10">10</button>
         </div>
       </div>
-      <div class="ctrl-card">
+      <div class="ctrl-card" data-ctrl-card="k">
         <div class="ctrl-top">
           <span class="ctrl-label-wrap">
             <span class="ctrl-label">k sürgüsü</span>
@@ -949,7 +960,7 @@
           ${kmTicks}
         </div>
       </div>
-      <div class="ctrl-card">
+      <div class="ctrl-card" data-ctrl-card="m">
         <div class="ctrl-top">
           <span class="ctrl-label-wrap">
             <span class="ctrl-label">m sürgüsü</span>
@@ -970,7 +981,7 @@
           ${kmTicks}
         </div>
       </div>
-      <div class="ctrl-card">
+      <div class="ctrl-card" data-ctrl-card="r">
         <div class="ctrl-top">
           <span class="ctrl-label-wrap">
             <span class="ctrl-label">r sürgüsü</span>
@@ -989,7 +1000,7 @@
           ${symTicks}
         </div>
       </div>
-      <div class="ctrl-card">
+      <div class="ctrl-card" data-ctrl-card="s">
         <div class="ctrl-top">
           <span class="ctrl-label-wrap">
             <span class="ctrl-label">s sürgüsü</span>
@@ -1055,6 +1066,36 @@
 
     rr.oninput = e => { st.r = Number(e.target.value); syncAll(); };
     rs.oninput = e => { st.s = Number(e.target.value); syncAll(); };
+
+    // Mobil sürgü sekmeleri ve açılır-kapanır dönüşüm özeti
+    document.querySelectorAll("[data-ms]").forEach(btn => {
+      btn.onclick = () => {
+        clkSfx();
+        st.mobileSlider = btn.dataset.ms;
+        applyMobileSliderTab();
+      };
+    });
+    const tBtn = document.getElementById("btnTransformToggle");
+    const tWrap = document.getElementById("transformWrap");
+    if (tBtn && tWrap) {
+      tBtn.onclick = () => {
+        clkSfx();
+        st.mobileTransformOpen = !st.mobileTransformOpen;
+        tWrap.classList.toggle("open", st.mobileTransformOpen);
+        tBtn.setAttribute("aria-expanded", String(st.mobileTransformOpen));
+      };
+    }
+  }
+
+  function applyMobileSliderTab() {
+    document.querySelectorAll("[data-ms]").forEach(btn => {
+      const act = btn.dataset.ms === st.mobileSlider;
+      btn.classList.toggle("active", act);
+      btn.setAttribute("aria-selected", String(act));
+    });
+    ctrlStrip.querySelectorAll("[data-ctrl-card]").forEach(card => {
+      card.classList.toggle("mobile-active", card.dataset.ctrlCard === st.mobileSlider);
+    });
   }
 
   function renderControls() {
@@ -1082,16 +1123,34 @@
     stageRefRule.innerHTML = `Referans: f(x) = ${refSub}`;
     formulaLive.innerHTML = liveGHtml;
 
-    transformDesc.innerHTML = buildTransformSummary();
+    const summary = buildTransformSummary();
+    transformDesc.innerHTML = summary.html;
+    const tLbl = document.getElementById("transformToggleLabel");
+    if (tLbl) {
+      tLbl.textContent = summary.count === 0
+        ? "Uygulanan Dönüşüm: Referans fonksiyon"
+        : summary.count === 1
+          ? "Uygulanan Dönüşüm (1 adım)"
+          : `Uygulanan Dönüşümler (${summary.count} adım)`;
+    }
 
     const aText = st.aMode === "e" ? "e" : st.aMode === "0.5" ? "1/2" : fmt(st.a);
     const kText = fmt(st.k);
     const mText = fmt(st.m);
+    const rText = fmt(st.r);
+    const sText = fmt(st.s);
     document.getElementById("valA").textContent = aText;
     document.getElementById("valK").textContent = kText;
     document.getElementById("valM").textContent = mText;
-    document.getElementById("valR").textContent = fmt(st.r);
-    document.getElementById("valS").textContent = fmt(st.s);
+    document.getElementById("valR").textContent = rText;
+    document.getElementById("valS").textContent = sText;
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt("mValA", aText);
+    setTxt("mValK", kText);
+    setTxt("mValM", mText);
+    setTxt("mValR", rText);
+    setTxt("mValS", sText);
+    applyMobileSliderTab();
 
     const ra = document.getElementById("ra");
     if (document.activeElement !== ra) ra.value = String(nearestIdx(A_VALS, st.aMode === "e" ? 2.75 : st.a));
