@@ -66,12 +66,12 @@
   --col-axis: #142448;
 
   /* Sınırlı Dinamik Punto Ölçeği */
-  --fs-xs: clamp(12.5px, 0.72vw + 4px, 15px);
-  --fs-sm: clamp(13px, 0.78vw + 4px, 15.5px);
-  --fs-base: clamp(14px, 0.88vw + 4px, 17.5px);
-  --fs-stem: clamp(15px, 0.98vw + 4px, 19px);
-  --fs-h2: clamp(18px, 1.35vw + 4px, 24px);
-  --fs-h1: clamp(17px, 1.45vw + 4px, 24px);
+  --fs-xs: clamp(12px, 1.35vmin, 15px);
+  --fs-sm: clamp(12.5px, 1.48vmin, 15.5px);
+  --fs-base: clamp(13.5px, 1.6vmin, 17px);
+  --fs-stem: clamp(14.5px, 1.75vmin, 19px);
+  --fs-h2: clamp(17px, 2.15vmin, 23px);
+  --fs-h1: clamp(16.5px, 2.15vmin, 23px);
 }
 
 :root[data-theme="dark"] {
@@ -162,7 +162,8 @@ body {
 body {
   display: flex;
   flex-direction: column;
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 button:focus-visible,
@@ -219,12 +220,12 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 /* ── Üst Başlık ───────────────────────────────────────────────── */
 #material-header {
   flex-shrink: 0;
-  min-height: 60px;
+  min-height: clamp(46px, 5.4dvh, 58px);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 9px clamp(14px, 3vw, 32px);
+  padding: clamp(5px, 0.7dvh, 9px) clamp(14px, 3vw, 32px);
   background: var(--ms-brand-grad);
   border-bottom: 2px solid var(--ms-divider);
   box-shadow: 0 2px 10px var(--ms-shadow);
@@ -272,23 +273,27 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 /* ── Ana Çerçeve & 3 Aşamalı Sekme Çubuğu ─────────────────────── */
 .activity-shell {
   width: min(90vw, 1680px);
-  margin: 0 auto;
-  padding: 12px clamp(10px, 1.2vw, 20px) 24px;
+  height: 100%;
+  max-height: calc(95dvh - 48px);
+  margin: 0 auto auto;
+  padding: clamp(6px, 0.9dvh, 12px) clamp(8px, 1vw, 16px);
   display: flex;
   flex-direction: column;
-  gap: clamp(10px, 1vw, 14px);
+  gap: clamp(6px, 0.9dvh, 12px);
   flex: 1 1 auto;
+  min-height: 0;
 }
 
 .stage-nav {
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(8px, 1vw, 14px);
 }
 
 .stage-tab {
-  min-height: clamp(40px, 2.7vw, 48px);
-  padding: 7px 11px;
+  min-height: clamp(36px, 4.4dvh, 46px);
+  padding: clamp(4px, 0.55dvh, 7px) 11px;
   border-radius: 12px;
   border: 1.5px solid var(--ms-border);
   background: var(--ms-surface);
@@ -336,14 +341,16 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 
 /* ── Aşama Kartı ──────────────────────────────────────────────── */
 .stage-panel {
+  flex: 1 1 auto;
+  min-height: 0;
   background: var(--ms-panel-grad);
   border: 1px solid var(--ms-border);
   border-radius: 16px;
   box-shadow: 0 6px 22px var(--ms-shadow);
-  padding: clamp(16px, 1.4vw, 24px) clamp(16px, 1.8vw, 26px);
+  padding: clamp(10px, 1.3dvh, 18px) clamp(14px, 1.6vw, 24px);
   display: flex;
   flex-direction: column;
-  gap: clamp(12px, 1.1vw, 16px);
+  gap: clamp(7px, 1dvh, 12px);
   position: relative;
   overflow: hidden;
 }
@@ -357,10 +364,11 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 }
 
 .stage-head {
+  flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-bottom: 10px;
+  gap: clamp(3px, 0.45dvh, 5px);
+  padding-bottom: clamp(6px, 0.8dvh, 10px);
   border-bottom: 1px solid var(--ms-divider);
 }
 
@@ -382,11 +390,10 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
   font-size: var(--fs-base);
   color: var(--ms-text);
   line-height: 1.5;
-  max-width: 82ch;
 }
 
 .guide-note {
-  padding: 10px 13px;
+  padding: clamp(6px, 0.8dvh, 10px) 12px;
   border-radius: 10px;
   background: var(--ms-slidebar-grad);
   border: 1px solid var(--ms-divider);
@@ -398,26 +405,31 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 
 /* ── Aşama 1: Keşfet Laboratuvarı ─────────────────────────────── */
 .discover-layout {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
-  gap: clamp(14px, 1.4vw, 22px);
-  align-items: start;
+  gap: clamp(12px, 1.3vw, 20px);
+  align-items: stretch;
 }
 
 .ctrl-stack {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: clamp(6px, 0.85dvh, 11px);
 }
 
 .sub-box {
   background: var(--ms-sub1-grad);
   border: 1px solid var(--ms-divider);
   border-radius: 12px;
-  padding: 12px;
+  padding: clamp(7px, 0.9dvh, 12px) clamp(10px, 1vw, 13px);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: clamp(4px, 0.6dvh, 8px);
   box-shadow: 0 2px 8px var(--ms-shadow);
 }
 
@@ -442,8 +454,8 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 }
 
 .pill-btn {
-  min-height: clamp(40px, 2.7vw, 48px);
-  padding: 7px 12px;
+  min-height: clamp(30px, 3.6dvh, 42px);
+  padding: clamp(4px, 0.5dvh, 7px) 11px;
   border-radius: 9px;
   border: 1.5px solid var(--ms-border);
   background: var(--ms-surface);
@@ -487,7 +499,7 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 
 .val-table th,
 .val-table td {
-  padding: 7px 8px;
+  padding: clamp(4px, 0.55dvh, 7px) 8px;
   text-align: center;
   border-bottom: 1px solid var(--ms-divider);
 }
@@ -520,6 +532,8 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 
 /* Grafik Kartı (Lejant Her Zaman Grafiğin Üstünde — Sıfır Çakışma) */
 .graph-card {
+  height: 100%;
+  min-height: 0;
   border: 1.5px solid var(--ms-border);
   border-radius: 13px;
   overflow: hidden;
@@ -529,10 +543,11 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 }
 
 .graph-legend {
+  flex-shrink: 0;
   display: flex;
   flex-wrap: wrap;
   gap: 8px 14px;
-  padding: 8px 12px;
+  padding: clamp(5px, 0.7dvh, 8px) 12px;
   background: var(--ms-panel-grad);
   border-bottom: 1px solid var(--ms-divider);
   font-size: var(--fs-sm);
@@ -570,11 +585,15 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 .canvas-wrap {
   position: relative;
   width: 100%;
-  height: clamp(320px, 29vw, 480px);
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 180px;
 }
 
 .canvas-wrap.mini {
-  height: clamp(240px, 22vw, 360px);
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 180px;
 }
 
 .canvas-wrap canvas {
@@ -588,7 +607,8 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 }
 
 .status-banner {
-  padding: 11px 14px;
+  flex-shrink: 0;
+  padding: clamp(7px, 0.9dvh, 11px) 13px;
   font-size: var(--fs-base);
   font-weight: 700;
   line-height: 1.45;
@@ -670,13 +690,16 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 
 /* ── Soru Kartları ve Soru Başlığı ────────────────────────────── */
 .q-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   background: var(--ms-qcard-grad);
   border: 1.5px solid var(--ms-divider);
   border-radius: 14px;
-  padding: 14px 15px;
+  padding: clamp(10px, 1.2dvh, 16px) clamp(12px, 1.4vw, 18px);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: clamp(7px, 0.9dvh, 11px);
   box-shadow: 0 3px 12px var(--ms-shadow);
 }
 
@@ -733,14 +756,12 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
   font-size: var(--fs-sm);
   font-weight: 600;
   line-height: 1.48;
-  max-width: 82ch;
 }
 
 .q-context {
   font-size: var(--fs-base);
   color: var(--ms-text);
   line-height: 1.52;
-  max-width: 82ch;
 }
 
 .q-stem {
@@ -748,14 +769,15 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
   font-weight: 800;
   color: var(--ms-text);
   line-height: 1.46;
-  max-width: 82ch;
 }
 
 .q-split {
+  flex: 1 1 auto;
+  min-height: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
   gap: clamp(14px, 1.4vw, 22px);
-  align-items: start;
+  align-items: stretch;
 }
 
 .q-side {
@@ -834,14 +856,10 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
   flex-wrap: wrap;
 }
 
-.q-card > .q-options:not(.row) {
-  max-width: 86ch;
-}
-
 .opt-btn {
   width: 100%;
-  min-height: clamp(40px, 2.7vw, 48px);
-  padding: 9px 13px;
+  min-height: clamp(34px, 4dvh, 46px);
+  padding: clamp(6px, 0.7dvh, 9px) 13px;
   border-radius: 10px;
   border: 1.5px solid var(--ms-border);
   background: var(--ms-surface);
@@ -881,12 +899,13 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 
 /* ── Alt Aşama Çubuğu ve Butonlar ─────────────────────────────── */
 .stage-footer {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
-  padding-top: 12px;
+  padding-top: clamp(6px, 0.85dvh, 11px);
   border-top: 1px solid var(--ms-divider);
 }
 
@@ -898,8 +917,8 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 
 .btn-primary,
 .btn-secondary {
-  min-height: clamp(40px, 2.7vw, 48px);
-  padding: 8px 16px;
+  min-height: clamp(34px, 4dvh, 44px);
+  padding: clamp(5px, 0.6dvh, 8px) 15px;
   border-radius: 10px;
   font-size: var(--fs-base);
   font-weight: 700;
@@ -1082,6 +1101,35 @@ sup sub { font-size: 0.82em; bottom: -0.22em; }
 
 /* ── Tablet & Mobil ───────────────────────────────────────────── */
 @media (max-width: 900px) {
+  body {
+    height: auto;
+    min-height: 100dvh;
+    overflow: auto;
+  }
+  .activity-shell {
+    height: auto;
+    max-height: none;
+  }
+  .stage-panel,
+  .discover-layout,
+  .q-card,
+  .q-split {
+    flex: none;
+    overflow: visible;
+  }
+  .ctrl-stack,
+  .graph-card {
+    height: auto;
+    overflow: visible;
+  }
+  .canvas-wrap {
+    flex: none;
+    height: 320px;
+  }
+  .canvas-wrap.mini {
+    flex: none;
+    height: 240px;
+  }
   .discover-layout,
   .q-split {
     grid-template-columns: 1fr;

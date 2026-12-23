@@ -21,4 +21,4 @@ Bu belge geliştirme/denetim teslim notudur; öğrenci arayüzünde gösterilmez
 - Tüm grafiklerde lejant grafiğin üstünde ayrı şeritte (masaüstü ve mobilde sıfır çakışma).
 - Fare olmadan kullanım (`Soru 1` klavye `x`/`y` seçicisi), modal odak tuzağı, `prefers-color-scheme` + `#btnTheme` / `#btnModalTheme`, kalın/dik yerel MathML kesirler (`<math><mfrac linethickness="1.6px">`), sıfır harici kütüphane.
 - `#btnDone` her zaman etkindir ve click işleyicisinin sonunda `if` bloğu dışında koşulsuz `sinyalYolla();` çağırır.
-- **Geniş Ekran Sürüm Notu:** Bu klasör `11.3.4_Etkinlik1_TersFonksiyonSarti_Oguz` etkinliğinin `%90` genişlik (`min(90vw, 1680px)`), sınırlı dinamik punto (`clamp(...)`) ve orantılı grafik yüksekliği uygulanan ayrı sürümüdür; orijinal klasör değiştirilmemiştir.
+- **Geniş Ekran Sürüm Notu:** Bu klasör `11.3.4_Etkinlik1_TersFonksiyonSarti_Oguz` etkinliğinin `%90` genişlik (`min(90vw, 1680px)`), `%95` ekran yüksekliğine tek ekranda sığdırma (`max-height: calc(95dvh - 48px)` + esnek grafik/panel boyutları), sınırlı dinamik punto (`clamp(..., vmin, ...)`) ve tam satır genişliği uygulanan ayrı sürümüdür; orijinal klasör değiştirilmemiştir.
