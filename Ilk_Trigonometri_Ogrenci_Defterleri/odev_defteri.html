@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A4 Ödev Defteri • İlk Trigonometri Dersi (11. Sınıf)</title>
+  <meta name="description" content="11. sınıf ilk trigonometri dersi için puan baremli, iki sütunlu A4 öğrenci ödev defteri.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+
+  <script src="odev_data.js"></script>
+
+  <style>
+    :root {
+      --bg-screen: #0f172a;
+      --bg-panel: #1e293b;
+      --text-screen: #f8fafc;
+      --border-screen: rgba(255, 255, 255, 0.14);
+      --grid-dot-color: #94a3b8;
+      --grid-line-color: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-screen);
+      color: var(--text-screen);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .screen-toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-screen);
+      padding: 12px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+
+    .toolbar-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .brand-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand-badge {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 6px;
+      letter-spacing: 0.5px;
+    }
+    .brand-title { font-family: 'Outfit', sans-serif; font-size: 18px; font-weight: 800; color: #ffffff; }
+    .brand-subtitle { font-size: 12px; color: #94a3b8; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-secondary {
+      background: var(--bg-panel);
+      color: #e2e8f0;
+      border-color: var(--border-screen);
+    }
+    .btn-secondary:hover { background: #334155; color: #ffffff; }
+
+    .toolbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: rgba(30, 41, 59, 0.72);
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-screen);
+      font-size: 12px;
+    }
+    .control-group { display: flex; align-items: center; gap: 7px; }
+    .control-label { font-weight: 700; color: #94a3b8; text-transform: uppercase; font-size: 11px; letter-spacing: 0.4px; }
+    .select-input {
+      background: #0f172a;
+      color: #ffffff;
+      border: 1px solid #475569;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+    .toggle-checkbox {
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #e2e8f0;
+      user-select: none;
+    }
+
+    .preview-viewport {
+      width: 100%;
+      padding: 22px 10px 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+    .preview-info-card {
+      max-width: 210mm;
+      width: 100%;
+      background: rgba(30, 41, 59, 0.65);
+      border: 1px dashed #64748b;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .pages-container { display: flex; flex-direction: column; align-items: center; gap: 22px; width: 100%; }
+
+    .a4-page,
+    .answer-key-page {
+      width: 210mm;
+      height: 297mm;
+      min-height: 297mm;
+      max-height: 297mm;
+      background: #ffffff;
+      color: #000000;
+      padding: 7mm;
+      box-shadow: 0 10px 35px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+
+    .page-outer-frame,
+    .ak-outer-frame {
+      border: 2.2px solid #000000;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 1. Sayfa Öğrenci Kapak Başlığı */
+    .homework-cover-header {
+      border-bottom: 2px solid #000000;
+      padding: 2.6mm 3.8mm;
+      background: #f8fafc;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2mm;
+    }
+    .cover-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1.2px solid #cbd5e1;
+      padding-bottom: 1.4mm;
+    }
+    .cover-main-badge { font-family: 'Outfit', sans-serif; font-size: 11.5pt; font-weight: 900; color: #000000; }
+    .cover-sub-badge { font-size: 7.6pt; font-weight: 700; color: #475569; margin-top: 0.4mm; }
+    .cover-student-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 0.8fr 1fr 1.2fr;
+      gap: 2mm;
+      font-size: 7.6pt;
+      font-weight: 700;
+      color: #1e293b;
+      align-items: center;
+    }
+    .info-cell {
+      border: 1px solid #94a3b8;
+      background: #ffffff;
+      padding: 1.4mm 2mm;
+      border-radius: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+    .score-cell {
+      border: 1.5px solid #000000;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 900;
+      text-align: center;
+      padding: 1.4mm 2mm;
+      border-radius: 3px;
+    }
+
+    /* Devam Sayfaları Kompakt Başlık */
+    .homework-running-header {
+      border-bottom: 2px solid #000000;
+      padding: 2mm 4mm;
+      background: #f8fafc;
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.8pt;
+    }
+    .running-title { font-family: 'Outfit', sans-serif; font-weight: 800; font-size: 9.2pt; }
+
+    /* İki Sütunlu Gövde */
+    .page-columns-body {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      padding: 2.8mm 3.6mm;
+      gap: 4mm;
+      overflow: hidden;
+    }
+    .page-col { flex: 1; width: 50%; display: flex; flex-direction: column; overflow: hidden; }
+    .page-vertical-divider { width: 2px; background: #000000; flex-shrink: 0; height: 100%; }
+
+    .col-example-container { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+
+    .example-title-header {
+      font-family: 'Outfit', sans-serif;
+      font-size: 10pt;
+      font-weight: 900;
+      color: #000000;
+      padding-bottom: 1.2mm;
+      margin-bottom: 1.8mm;
+      border-bottom: 1.5px solid #000000;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .ex-topic-text {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 6.6pt;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 50%;
+    }
+
+    .questions-stack { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 1.8mm; overflow: hidden; }
+    .question-item { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+    .q-head-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 0.7mm;
+      flex-shrink: 0;
+    }
+    .q-head-left { display: flex; align-items: center; gap: 5px; }
+    .q-number-bold { font-family: 'Outfit', sans-serif; font-size: 10pt; font-weight: 900; color: #000000; min-width: 14px; }
+    .q-level-badge {
+      font-size: 6.3pt;
+      font-weight: 800;
+      color: #334155;
+      border: 1px solid #94a3b8;
+      padding: 0.4px 3.5px;
+      border-radius: 3px;
+      text-transform: uppercase;
+    }
+    .q-score-badge {
+      font-size: 6.6pt;
+      font-weight: 800;
+      color: #065f46;
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      padding: 0.4px 4px;
+      border-radius: 3px;
+    }
+
+    .q-body-text {
+      font-size: 8.1pt;
+      font-weight: 600;
+      line-height: 1.34;
+      color: #111827;
+      margin-left: 16px;
+      flex-shrink: 0;
+    }
+
+    .solution-box {
+      margin-top: 1.2mm;
+      margin-left: 16px;
+      flex: 1;
+      min-height: 16mm;
+      border: 1px solid #94a3b8;
+      border-radius: 3px;
+      position: relative;
+      background-color: #ffffff;
+    }
+    .solution-box.pattern-dot {
+      background-size: 4mm 4mm;
+      background-image: radial-gradient(circle, var(--grid-dot-color) 0.75px, transparent 0.75px);
+    }
+    .solution-box.pattern-grid {
+      background-size: 4mm 4mm;
+      background-image:
+        linear-gradient(to right, var(--grid-line-color) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--grid-line-color) 1px, transparent 1px);
+    }
+    .solution-box.pattern-lined {
+      background-size: 100% 6mm;
+      background-image: linear-gradient(var(--grid-line-color) 1px, transparent 1px);
+    }
+    .solution-box.pattern-plain { background-image: none; }
+    .solution-box.pattern-none { display: none !important; }
+
+    .box-watermark {
+      position: absolute;
+      bottom: 1.2mm;
+      right: 2mm;
+      font-size: 6pt;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .page-footer {
+      border-top: 1px solid #000000;
+      padding: 1.5mm 4mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 7.3pt;
+      color: #475569;
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+    .page-footer-num { font-weight: 800; color: #000000; }
+
+    /* Cevap Anahtarı */
+    .ak-inner { padding: 5mm 6mm; display: flex; flex-direction: column; flex: 1; overflow: hidden; }
+    .ak-header {
+      font-family: 'Outfit', sans-serif;
+      font-size: 12.5pt;
+      font-weight: 900;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 2mm;
+      margin-bottom: 3.5mm;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ak-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 3mm 4mm;
+      font-size: 7.8pt;
+      flex: 1;
+      overflow: hidden;
+    }
+    .ak-cell {
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      padding: 2mm 2.8mm;
+      background: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2mm;
+    }
+    .ak-cell-title {
+      font-weight: 800;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.8mm;
+      font-size: 8pt;
+    }
+    .ak-cell-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; color: #334155; }
+    .ak-ans-text { font-weight: 700; color: #047857; text-align: right; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 0mm !important; }
+      html, body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        width: 210mm !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+      .screen-toolbar, .preview-info-card, .no-print { display: none !important; }
+      .preview-viewport { padding: 0 !important; margin: 0 !important; display: block !important; }
+      .pages-container { display: block !important; width: 210mm !important; }
+      .a4-page, .answer-key-page {
+        margin: 0 !important;
+        padding: 7mm !important;
+        box-shadow: none !important;
+        page-break-after: always !important;
+        break-after: page !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="screen-toolbar no-print">
+    <div class="toolbar-top">
+      <div class="brand-title-wrap">
+        <a href="index.html" class="btn btn-secondary" title="Defterler giriş sayfasına dön">◀ Defterler</a>
+        <a href="../Ilk_Trigonometri_Dersi_Tahta/index.html" class="btn btn-secondary" title="Çizim tahtası uygulamasına geç">🖍️ Çizim Tahtası</a>
+        <a href="ders_takip_defteri.html" class="btn btn-secondary" title="Ders takip defterine geç">📖 Ders Takip Defteri</a>
+        <span class="brand-badge">ÖDEV SETİ • 100 PUAN</span>
+        <div>
+          <h1 id="brandTitle" class="brand-title">İlk Trigonometri Dersi • Ödev Defteri</h1>
+          <div id="brandSubtitle" class="brand-subtitle">8 Örnek Başlığı • 32 Özgün Ödev Sorusu • A4 İki Sütunlu Baskı</div>
+        </div>
+      </div>
+      <button id="btnPrint" class="btn btn-primary" onclick="window.print()">🖨️ Ödevi Yazdır / PDF Kaydet</button>
+    </div>
+
+    <div class="toolbar-controls">
+      <div class="control-group">
+        <span class="control-label">Ödev Kapsamı:</span>
+        <select id="selectSection" class="select-input">
+          <option value="all" selected>Tüm Ödev (Örnek 1 - 8)</option>
+          <option value="s1">1. Yönlü Açılar (Örnek 1 - 2)</option>
+          <option value="s2">2. Açı Ölçü Birimleri (Örnek 3 - 4)</option>
+          <option value="s3">3. Birim Çember (Örnek 5 - 6)</option>
+          <option value="s4">4. Esas Ölçü (Örnek 7 - 8)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Soru Kapsamı:</span>
+        <select id="selectLevels" class="select-input">
+          <option value="1-3">1, 2 ve 3. Seviyeler (İdeal Boşluk)</option>
+          <option value="all" selected>Tüm Seviyeler (1 - 4 • Modelleme Dâhil)</option>
+          <option value="only4">Yalnızca 4. Seviye (Bağlam &amp; Modelleme)</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">Çözüm Alanı:</span>
+        <select id="selectWsPattern" class="select-input">
+          <option value="pattern-dot" selected>Noktalı Izgara</option>
+          <option value="pattern-grid">Kareli Izgara</option>
+          <option value="pattern-lined">Çizgili</option>
+          <option value="pattern-plain">Boş Beyaz</option>
+          <option value="pattern-none">Çözüm Alanı Yok</option>
+        </select>
+      </div>
+
+      <label class="toggle-checkbox"><input type="checkbox" id="checkScores" checked><span>Puan Kutuları</span></label>
+      <label class="toggle-checkbox"><input type="checkbox" id="checkAnswerKey"><span>Cevap Anahtarı Sayfası</span></label>
+    </div>
+  </header>
+
+  <main class="preview-viewport">
+    <div class="preview-info-card no-print">
+      <span id="previewInfoText"><strong>Ödev Fasikülü Düzeni:</strong> Seçili kapsamda 4 A4 sayfası yer alır.</span>
+      <span id="pageCountStat" style="font-weight:800; color:#34d399;">4 Sayfa A4 Ödev</span>
+    </div>
+    <div id="pagesContainer" class="pages-container"></div>
+  </main>
+
+  <script>
+    (function () {
+      const data = window.TRIG_ODEV_DATA;
+      if (!data) { console.error("TRIG_ODEV_DATA yüklenemedi."); return; }
+
+      const pagesContainer = document.getElementById('pagesContainer');
+      const pageCountStat = document.getElementById('pageCountStat');
+      const previewInfoText = document.getElementById('previewInfoText');
+      const selectSection = document.getElementById('selectSection');
+      const selectLevels = document.getElementById('selectLevels');
+      const selectWsPattern = document.getElementById('selectWsPattern');
+      const checkScores = document.getElementById('checkScores');
+      const checkAnswerKey = document.getElementById('checkAnswerKey');
+
+      function renderMath(el) {
+        if (window.renderMathInElement) {
+          window.renderMathInElement(el || pagesContainer, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        }
+      }
+
+      function getFilteredExamples() {
+        const sec = selectSection.value;
+        if (sec === 'all') return data.examples;
+        return data.examples.filter(ex => ex.sectionId === sec);
+      }
+
+      function getFilteredQuestions(questions) {
+        const mode = selectLevels.value;
+        return questions.filter((q, idx) => {
+          const lvl = q.level || (idx + 1);
+          if (mode === '1-3') return lvl >= 1 && lvl <= 3;
+          if (mode === 'only4') return lvl === 4;
+          return true;
+        });
+      }
+
+      function formatText(str) {
+        if (!str) return '';
+        return str.replace(/\n/g, '<br>').replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+      }
+
+      function buildColumnHtml(ex, wsPattern, showScores) {
+        if (!ex) return '';
+        const qs = getFilteredQuestions(ex.questions);
+        let qHtml = '';
+        qs.forEach((q, idx) => {
+          const lvl = q.level || (idx + 1);
+          const tag = lvl === 1 ? 'Kolay' : lvl === 2 ? 'Kolay-Orta' : lvl === 3 ? 'Orta' : 'Modelleme';
+          const scoreHtml = showScores ? `<span class="q-score-badge">[ ${q.points || 25} Puan ]</span>` : '';
+          qHtml += `
+            <div class="question-item">
+              <div class="q-head-line">
+                <div class="q-head-left">
+                  <span class="q-number-bold">${lvl}.</span>
+                  <span class="q-level-badge">${tag}</span>
+                </div>
+                ${scoreHtml}
+              </div>
+              <div class="q-body-text">${formatText(q.text)}</div>
+              ${wsPattern !== 'pattern-none' ? `<div class="solution-box ${wsPattern}"><span class="box-watermark">Çözüm Alanı</span></div>` : ''}
+            </div>
+          `;
+        });
+        return `
+          <div class="col-example-container">
+            <div class="example-title-header">
+              <span>Örnek ${ex.exampleNo} Ödev Soruları</span>
+              <span class="ex-topic-text" title="${ex.topic}">${ex.topic}</span>
+            </div>
+            <div class="questions-stack">${qHtml}</div>
+          </div>
+        `;
+      }
+
+      function renderHomeworkPages() {
+        pagesContainer.innerHTML = '';
+        const examples = getFilteredExamples();
+        const wsPattern = selectWsPattern.value;
+        const showScores = checkScores.checked;
+        const showAnswerKey = checkAnswerKey.checked;
+
+        const totalPages = Math.ceil(examples.length / 2);
+        const finalTotalPages = showAnswerKey && examples.length > 0 ? totalPages + 1 : totalPages;
+        let pageIndex = 1;
+
+        for (let i = 0; i < examples.length; i += 2) {
+          const exL = examples[i];
+          const exR = examples[i + 1] || null;
+          const pageEl = document.createElement('div');
+          pageEl.className = 'a4-page';
+
+          const headerHtml = (pageIndex === 1) ? `
+            <div class="homework-cover-header">
+              <div class="cover-top-row">
+                <div>
+                  <div class="cover-main-badge">11. SINIF MATEMATİK • İLK TRİGONOMETRİ DERSİ ÖDEV DEFTERİ</div>
+                  <div class="cover-sub-badge">3. Tema: Nicelikler ve Değişimler (1) • Her örnek grubu toplam 100 puan üzerinden değerlendirilir.</div>
+                </div>
+                <div style="font-weight:800; font-size:8pt; color:#475569;">${examples.length} ÖRNEK</div>
+              </div>
+              <div class="cover-student-grid">
+                <div class="info-cell"><strong>Adı Soyadı:</strong> .................................</div>
+                <div class="info-cell"><strong>Sınıf/Şube:</strong> ...........</div>
+                <div class="info-cell"><strong>No:</strong> ..........</div>
+                <div class="info-cell"><strong>Tarih:</strong> .../.../20..</div>
+                <div class="score-cell">PUAN: [ &nbsp;&nbsp;&nbsp; / 100 ]</div>
+              </div>
+            </div>
+          ` : `
+            <div class="homework-running-header">
+              <span class="running-title">İLK TRİGONOMETRİ DERSİ • ÖDEV DEFTERİ</span>
+              <span><strong>Adı Soyadı:</strong> ................................................</span>
+              <span style="font-weight:800;">Sayfa ${pageIndex} / ${finalTotalPages}</span>
+            </div>
+          `;
+
+          pageEl.innerHTML = `
+            <div class="page-outer-frame">
+              ${headerHtml}
+              <div class="page-columns-body">
+                <div class="page-col col-left">${buildColumnHtml(exL, wsPattern, showScores)}</div>
+                <div class="page-vertical-divider"></div>
+                <div class="page-col col-right">${buildColumnHtml(exR, wsPattern, showScores)}</div>
+              </div>
+              <div class="page-footer">
+                <span>11. Sınıf Matematik • İlk Trigonometri Dersi Ödev Seti</span>
+                <span class="page-footer-num">Sayfa ${pageIndex} / ${finalTotalPages}</span>
+                <span>Öğretmen İmzası: .................................</span>
+              </div>
+            </div>
+          `;
+          pagesContainer.appendChild(pageEl);
+          pageIndex++;
+        }
+
+        if (showAnswerKey && examples.length > 0) {
+          const akPage = document.createElement('div');
+          akPage.className = 'answer-key-page';
+          let cells = '';
+          examples.forEach(ex => {
+            const qs = getFilteredQuestions(ex.questions);
+            if (!qs.length) return;
+            let rows = '';
+            qs.forEach((q, idx) => {
+              const lvl = q.level || (idx + 1);
+              rows += `<div class="ak-cell-row"><span>${lvl}. Soru (${q.points || 25} P):</span><span class="ak-ans-text">${q.finalAnswer}</span></div>`;
+            });
+            cells += `<div class="ak-cell"><div class="ak-cell-title">Örnek ${ex.exampleNo} — ${ex.topic}</div>${rows}</div>`;
+          });
+          akPage.innerHTML = `
+            <div class="ak-outer-frame">
+              <div class="ak-inner">
+                <div class="ak-header">
+                  <span>CEVAP ANAHTARI VE PUANLAMA BAREMİ</span>
+                  <span style="font-size:9pt; font-weight:700; color:#475569;">Öğretmen Nüshası</span>
+                </div>
+                <div class="ak-grid">${cells}</div>
+              </div>
+              <div class="page-footer">
+                <span>11. Sınıf Matematik • İlk Trigonometri Dersi</span>
+                <span class="page-footer-num">Sayfa ${pageIndex} / ${finalTotalPages} (Cevap Anahtarı)</span>
+                <span>Öğretmen Nüshası</span>
+              </div>
+            </div>
+          `;
+          pagesContainer.appendChild(akPage);
+        }
+
+        previewInfoText.innerHTML = `<strong>Ödev Fasikülü Düzeni:</strong> Seçili kapsamda <strong>${totalPages}</strong> öğrenci A4 sayfası${showAnswerKey ? ' ve <strong>1</strong> cevap anahtarı sayfası' : ''} yer alır.`;
+        pageCountStat.textContent = `${finalTotalPages} Sayfa A4 Ödev`;
+        renderMath(pagesContainer);
+      }
+
+      [selectSection, selectLevels, selectWsPattern, checkScores, checkAnswerKey]
+        .forEach(el => el.addEventListener('change', renderHomeworkPages));
+
+      renderHomeworkPages();
+      window.addEventListener('load', () => renderMath(pagesContainer));
+    })();
+  </script>
+</body>
+</html>
