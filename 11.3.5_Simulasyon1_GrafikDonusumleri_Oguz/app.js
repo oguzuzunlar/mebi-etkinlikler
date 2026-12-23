@@ -31,6 +31,22 @@
     exploredProps: new Set()
   };
 
+  // Yasaklı noktaları (k ≠ 0, m ≠ 0, a ≠ 1) atlayan indeksli sürgü dizileri
+  const KM_VALS = [-5, -4.5, -4, -3.5, -3, -2.5, -2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
+  const A_VALS = [];
+  for (let v = 0.25; v <= 10.001; v += 0.25) {
+    const r = Number(v.toFixed(2));
+    if (Math.abs(r - 1) > 1e-6) A_VALS.push(r);
+  }
+  function nearestIdx(arr, val) {
+    let best = 0, bestD = Infinity;
+    for (let i = 0; i < arr.length; i++) {
+      const d = Math.abs(arr[i] - val);
+      if (d < bestD) { bestD = d; best = i; }
+    }
+    return best;
+  }
+
   let ac = null;
   function beep(f, d, t) {
     if (!st.sound) return;
@@ -852,12 +868,36 @@
     return `<div class="slider-ticks" aria-hidden="true">${items.join("")}</div>`;
   }
 
+  function buildIndexTicksHtml(vals, majorList, labelSet, gapAfterIdx, gapLabel) {
+    const items = [];
+    const last = vals.length - 1;
+    for (let i = 0; i <= last; i++) {
+      const val = vals[i];
+      const pct = (i / last) * 100;
+      const isMajor = majorList.some(m => Math.abs(m - val) < 1e-6);
+      const hasLabel = labelSet.some(l => Math.abs(l - val) < 1e-6);
+      const cls = isMajor ? "slider-tick major" : "slider-tick";
+      const lblText = hasLabel ? (Math.abs(val - 0.5) < 1e-6 && vals[0] > 0 ? "0,5" : fmt(val)) : "";
+      items.push(
+        `<span class="${cls}" style="left:${pct.toFixed(3)}%"><span class="tick-mark"></span>${lblText ? `<span class="tick-lbl">${lblText}</span>` : ""}</span>`
+      );
+    }
+    if (gapAfterIdx !== null) {
+      const gapPct = ((gapAfterIdx + 0.5) / last) * 100;
+      items.push(
+        `<span class="slider-tick major zero" style="left:${gapPct.toFixed(3)}%"><span class="tick-mark"></span>${gapLabel ? `<span class="tick-lbl">${gapLabel}</span>` : ""}</span>`
+      );
+    }
+    return `<div class="slider-ticks" aria-hidden="true">${items.join("")}</div>`;
+  }
+
   function mountControlsOnce() {
     if (controlsMounted) return;
     controlsMounted = true;
 
     const symTicks = buildTicksHtml(-5, 5, 0.5, [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5], [-5, -2.5, 0, 2.5, 5], 0);
-    const aTicks = buildTicksHtml(0.25, 10, 0.25, [0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0.5, 2, 4, 6, 8, 10], null);
+    const kmTicks = buildIndexTicksHtml(KM_VALS, [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5], [-5, -2.5, 2.5, 5], 9, "0");
+    const aTicks = buildIndexTicksHtml(A_VALS, [0.5, 2, 3, 4, 5, 6, 7, 8, 9, 10], [0.5, 2, 4, 6, 8, 10], 2, "1");
 
     const infoIconSvg = `<svg class="ctrl-info-svg" viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><circle cx="10" cy="5.4" r="1.8" fill="currentColor"/><rect x="8.5" y="8.8" width="3" height="6.8" rx="1.5" fill="currentColor"/></svg>`;
 
@@ -878,7 +918,7 @@
           </ul>
         </div>
         <div class="slider-wrap">
-          <input type="range" id="ra" min="0.25" max="10" step="0.25" value="${st.a}" aria-label="a sürgüsü">
+          <input type="range" id="ra" min="0" max="${A_VALS.length - 1}" step="1" value="${nearestIdx(A_VALS, st.a)}" aria-label="a sürgüsü">
           ${aTicks}
         </div>
         <div class="chip-row">
@@ -905,8 +945,8 @@
           </ul>
         </div>
         <div class="slider-wrap">
-          <input type="range" id="rk" min="-5" max="5" step="0.5" value="${st.k}" aria-label="k sürgüsü">
-          ${symTicks}
+          <input type="range" id="rk" min="0" max="${KM_VALS.length - 1}" step="1" value="${nearestIdx(KM_VALS, st.k)}" aria-label="k sürgüsü">
+          ${kmTicks}
         </div>
       </div>
       <div class="ctrl-card">
@@ -926,8 +966,8 @@
           </ul>
         </div>
         <div class="slider-wrap">
-          <input type="range" id="rm" min="-5" max="5" step="0.5" value="${st.m}" aria-label="m sürgüsü">
-          ${symTicks}
+          <input type="range" id="rm" min="0" max="${KM_VALS.length - 1}" step="1" value="${nearestIdx(KM_VALS, st.m)}" aria-label="m sürgüsü">
+          ${kmTicks}
         </div>
       </div>
       <div class="ctrl-card">
@@ -989,11 +1029,7 @@
     const rs = document.getElementById("rs");
 
     ra.oninput = e => {
-      let v = Number(e.target.value);
-      if (Math.abs(v - 1) < 1e-6) {
-        v = st.a > 1 ? 0.75 : 1.25;
-        ra.value = String(v);
-      }
+      const v = A_VALS[Number(e.target.value)] ?? 2;
       st.a = v;
       st.aMode = Math.abs(v - 0.5) < 1e-6 ? "0.5" : Math.abs(v - 2) < 1e-6 ? "2" : Math.abs(v - 10) < 1e-6 ? "10" : "custom";
       syncAll();
@@ -1003,27 +1039,17 @@
       clkSfx();
       st.aMode = b.dataset.a;
       st.a = st.aMode === "e" ? Math.E : Number(st.aMode);
-      ra.value = st.aMode === "e" ? "2.75" : String(st.a);
+      ra.value = String(nearestIdx(A_VALS, st.aMode === "e" ? 2.75 : st.a));
       syncAll();
     });
 
     rk.oninput = e => {
-      let v = Number(e.target.value);
-      if (Math.abs(v) < 1e-6) {
-        v = st.k > 0 ? -0.5 : 0.5;
-        rk.value = String(v);
-      }
-      st.k = v;
+      st.k = KM_VALS[Number(e.target.value)] ?? 1;
       syncAll();
     };
 
     rm.oninput = e => {
-      let v = Number(e.target.value);
-      if (Math.abs(v) < 1e-6) {
-        v = st.m > 0 ? -0.5 : 0.5;
-        rm.value = String(v);
-      }
-      st.m = v;
+      st.m = KM_VALS[Number(e.target.value)] ?? 1;
       syncAll();
     };
 
@@ -1058,18 +1084,24 @@
 
     transformDesc.innerHTML = buildTransformSummary();
 
-    document.getElementById("valA").textContent = st.aMode === "e" ? "e" : st.aMode === "0.5" ? "1/2" : fmt(st.a);
-    document.getElementById("valK").textContent = fmt(st.k);
-    document.getElementById("valM").textContent = fmt(st.m);
+    const aText = st.aMode === "e" ? "e" : st.aMode === "0.5" ? "1/2" : fmt(st.a);
+    const kText = fmt(st.k);
+    const mText = fmt(st.m);
+    document.getElementById("valA").textContent = aText;
+    document.getElementById("valK").textContent = kText;
+    document.getElementById("valM").textContent = mText;
     document.getElementById("valR").textContent = fmt(st.r);
     document.getElementById("valS").textContent = fmt(st.s);
 
     const ra = document.getElementById("ra");
-    if (document.activeElement !== ra) ra.value = st.aMode === "e" ? "2.75" : String(st.a);
+    if (document.activeElement !== ra) ra.value = String(nearestIdx(A_VALS, st.aMode === "e" ? 2.75 : st.a));
+    ra.setAttribute("aria-valuetext", aText);
     const rk = document.getElementById("rk");
-    if (document.activeElement !== rk) rk.value = String(st.k);
+    if (document.activeElement !== rk) rk.value = String(nearestIdx(KM_VALS, st.k));
+    rk.setAttribute("aria-valuetext", kText);
     const rm = document.getElementById("rm");
-    if (document.activeElement !== rm) rm.value = String(st.m);
+    if (document.activeElement !== rm) rm.value = String(nearestIdx(KM_VALS, st.m));
+    rm.setAttribute("aria-valuetext", mText);
     const rr = document.getElementById("rr");
     if (document.activeElement !== rr) rr.value = String(st.r);
     const rs = document.getElementById("rs");
