@@ -839,6 +839,7 @@ window.__yansimaTheme = (function(){
 
     #coordSVG.point-placement-active {
       cursor: none;
+      touch-action: none;
     }
 
     #coordHint {
@@ -860,8 +861,8 @@ window.__yansimaTheme = (function(){
     #keyboardPointControls {
       display: none;
       position: absolute;
-      left: 8px;
-      bottom: 58px;
+      left: 10px;
+      bottom: 76px;
       z-index: 25;
       align-items: end;
       gap: 6px;
@@ -1280,6 +1281,14 @@ window.__yansimaTheme = (function(){
       display: none;
     }
 
+    #mirrorLockedBadge {
+      display: none;
+    }
+
+    .mobile-quick-action {
+      display: none;
+    }
+
     @media(max-width:640px) {
       .app-container {
         height: 100vh;
@@ -1484,13 +1493,13 @@ window.__yansimaTheme = (function(){
         padding: 4px 8px;
       }
 
-      /* Collapsible floating toolbar on mobile — no right-side squeeze */
+      /* Collapsible floating toolbar on mobile — anchored top-right inside graph area */
       .side-toolbar {
-        top: auto;
-        bottom: 214px;
+        top: 146px;
+        bottom: auto;
         right: 10px;
         transform: none;
-        flex-direction: column-reverse;
+        flex-direction: column;
         border-radius: 16px;
         padding: 4px;
         gap: 4px;
@@ -1553,22 +1562,82 @@ window.__yansimaTheme = (function(){
         border-bottom: 0;
         box-shadow: none;
         justify-content: center;
-        padding: 6px 8px;
-        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+        padding: 5px 4px;
+        gap: 4px;
         flex-shrink: 0;
       }
 
+      #keyboardPointControls label {
+        display: inline-flex;
+        align-items: center;
+        gap: 2px;
+        font-size: 11px;
+      }
+
       #keyboardPointControls input {
-        width: 64px;
+        width: 46px;
+        min-width: 44px;
         min-height: 44px;
-        font-size: 13px;
+        padding: 4px 2px;
+        font-size: 12.5px;
+        text-align: center;
       }
 
       #keyboardPointControls button {
         min-height: 44px;
-        padding: 6px 12px;
-        font-size: 13px;
+        padding: 6px 8px;
+        font-size: 11.5px;
         white-space: nowrap;
+      }
+
+      #keyboardPointControls .mobile-quick-action.active-quick {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      #mobileQuickUndo {
+        min-width: 44px;
+        padding: 6px;
+        background: var(--bg-tertiary);
+        color: var(--text-primary);
+      }
+
+      #mobileQuickCheck.ready-pulse {
+        background: var(--success-bg);
+        color: var(--success-text);
+        border-color: var(--success-text);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--success-text) 28%, transparent);
+      }
+
+      #mobileQuickUndo:disabled,
+      #mobileQuickCheck:disabled {
+        opacity: .42;
+        cursor: not-allowed;
+      }
+
+      #coordContainer.mirror-locked #mirrorSelector,
+      #coordContainer.mirror-locked #mirrorParamRow {
+        display: none !important;
+      }
+
+      #coordContainer.mirror-locked #mirrorLockedBadge {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        min-height: 32px;
+        padding: 6px 10px;
+        background: var(--bg-tertiary);
+        border-top: 1px solid var(--border-color);
+        color: var(--text-accent);
+        font-size: 11.5px;
+        font-weight: 700;
+        text-align: center;
+        flex-shrink: 0;
       }
 
       #mirrorParamRow {
@@ -1582,7 +1651,7 @@ window.__yansimaTheme = (function(){
         border-right: 0;
         border-bottom: 0;
         justify-content: center;
-        padding: 6px 8px;
+        padding: 5px 8px;
         flex-shrink: 0;
       }
 
@@ -1599,8 +1668,8 @@ window.__yansimaTheme = (function(){
         border-bottom: 0;
         display: grid;
         grid-template-columns: repeat(3, 1fr);
-        gap: 5px;
-        padding: 6px 8px;
+        gap: 4px;
+        padding: 4px 6px;
         flex-shrink: 0;
       }
 
@@ -2440,6 +2509,8 @@ window.__yansimaTheme = (function(){
             <label for="keyboardPointX">x<input type="number" id="keyboardPointX" step="0.5" value="0"></label>
             <label for="keyboardPointY">y<input type="number" id="keyboardPointY" step="0.5" value="0"></label>
             <button type="button" id="keyboardPointAdd">Nokta ekle</button>
+            <button type="button" id="mobileQuickUndo" class="mobile-quick-action secondary-action" aria-label="Son eklenen noktayı geri al" title="Geri Al">↶</button>
+            <button type="button" id="mobileQuickCheck" class="mobile-quick-action" aria-label="Çizimi kontrol et">✓ Kontrol</button>
           </div>
           <!-- Mirror Selector (bottom) -->
           <div id="mirrorSelector">
@@ -2455,6 +2526,7 @@ window.__yansimaTheme = (function(){
             <input type="number" id="mirrorParamInput" value="2" step="1">
             <button class="mirror-btn active" id="mirrorParamApply">↵ Uygula</button>
           </div>
+          <div id="mirrorLockedBadge" role="status" aria-live="polite"></div>
         </div>
       </div>
     </div>
@@ -2958,7 +3030,22 @@ window.__yansimaTheme = (function(){
 
       function overlapsMobileFab(box, bounds) {
         if (!bounds.isCompact) return false;
-        const fab = { x1: bounds.width - 68, y1: bounds.height - 74, x2: bounds.width, y2: bounds.height };
+        const bar = document.getElementById('sideToolbar');
+        const svg = document.getElementById('coordSVG');
+        if (bar && svg) {
+          const br = bar.getBoundingClientRect();
+          const sr = svg.getBoundingClientRect();
+          if (br.width > 0 && br.height > 0 && sr.width > 0 && sr.height > 0) {
+            const fab = {
+              x1: br.left - sr.left,
+              y1: br.top - sr.top,
+              x2: br.right - sr.left,
+              y2: br.bottom - sr.top
+            };
+            return boxOverlapArea(box, fab, 4) > 0;
+          }
+        }
+        const fab = { x1: bounds.width - 68, y1: 0, x2: bounds.width, y2: 64 };
         return boxOverlapArea(box, fab, 4) > 0;
       }
 
@@ -3427,15 +3514,79 @@ window.__yansimaTheme = (function(){
         appState.snapCursorPoint = null;
       }
 
-      function drawSnapCursor(point) {
+      function isPointerBlockedByOverlay(clientX, clientY) {
+        const ids = window.innerWidth > 640
+          ? ['sideToolbar', 'mirrorSelector', 'mirrorParamRow', 'keyboardPointControls']
+          : ['sideToolbar'];
+        for (const id of ids) {
+          const el = document.getElementById(id);
+          if (!el) continue;
+          const style = window.getComputedStyle(el);
+          if (style.display === 'none' || style.visibility === 'hidden') continue;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) continue;
+          if (clientX >= r.left && clientX <= r.right && clientY >= r.top && clientY <= r.bottom) {
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function fitViewportToPoints(pts, padUnits = 1.6) {
+        const svgEl = document.getElementById('coordSVG');
+        if (!svgEl || !pts || !pts.length) return;
+        const W = svgEl.clientWidth || 600;
+        const H = svgEl.clientHeight || 600;
+        let maxAbsX = 4, maxAbsY = 4;
+        for (const p of pts) {
+          maxAbsX = Math.max(maxAbsX, Math.abs(p.x));
+          maxAbsY = Math.max(maxAbsY, Math.abs(p.y));
+        }
+        const padX = W < 460 ? 18 : 26;
+        const padY = W < 460 ? 22 : 42;
+        const scaleX = Math.max(10, (W / 2 - padX) / (maxAbsX + padUnits));
+        const scaleY = Math.max(10, (H / 2 - padY) / (maxAbsY + padUnits));
+        CS.scale = Math.max(11, Math.min(28, Math.floor(Math.min(scaleX, scaleY))));
+        buildGrid();
+        drawMirror();
+      }
+
+      function setMobileQuickActions(opts) {
+        const undoBtn = document.getElementById('mobileQuickUndo');
+        const checkBtn = document.getElementById('mobileQuickCheck');
+        const sheetTitle = document.getElementById('sheetTitle');
+        if (!undoBtn || !checkBtn) return;
+        if (!opts) {
+          undoBtn.classList.remove('active-quick');
+          checkBtn.classList.remove('active-quick', 'ready-pulse');
+          undoBtn.onclick = null;
+          checkBtn.onclick = null;
+          const activeTab = document.querySelector('#mainTabs .tab-button.active');
+          if (sheetTitle && activeTab) sheetTitle.textContent = activeTab.textContent.trim();
+          return;
+        }
+        undoBtn.classList.toggle('active-quick', Boolean(opts.showUndo));
+        checkBtn.classList.toggle('active-quick', Boolean(opts.showCheck));
+        undoBtn.disabled = Boolean(opts.undoDisabled);
+        checkBtn.disabled = Boolean(opts.checkDisabled);
+        checkBtn.classList.toggle('ready-pulse', Boolean(opts.checkReady));
+        undoBtn.onclick = opts.onUndo || null;
+        checkBtn.onclick = opts.onCheck || null;
+        if (sheetTitle && opts.progressText) sheetTitle.textContent = opts.progressText;
+      }
+
+      function drawSnapCursor(point, enlarged) {
         const layer = document.getElementById('sv-snap-cursor');
         if (!layer || !appState.pointEntry || !point) { clearSnapCursor(); return; }
         const p = m2s(point.x, point.y);
+        const outerR = enlarged ? 17 : 12;
+        const innerR = enlarged ? 13 : 10;
+        const cross = enlarged ? 20 : 15;
         layer.innerHTML = '';
-        layer.appendChild(makeSVGEl('circle', { cx: p.x, cy: p.y, r: 12, fill: 'rgba(253,152,67,.22)', stroke: '#fff', 'stroke-width': 5, opacity: .95 }));
-        layer.appendChild(makeSVGEl('circle', { cx: p.x, cy: p.y, r: 10, fill: 'none', stroke: '#fd9843', 'stroke-width': 3 }));
-        layer.appendChild(makeSVGEl('line', { x1: p.x - 15, y1: p.y, x2: p.x + 15, y2: p.y, stroke: '#fd9843', 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
-        layer.appendChild(makeSVGEl('line', { x1: p.x, y1: p.y - 15, x2: p.x, y2: p.y + 15, stroke: '#fd9843', 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
+        layer.appendChild(makeSVGEl('circle', { cx: p.x, cy: p.y, r: outerR, fill: 'rgba(253,152,67,.24)', stroke: '#fff', 'stroke-width': enlarged ? 5.5 : 5, opacity: .95 }));
+        layer.appendChild(makeSVGEl('circle', { cx: p.x, cy: p.y, r: innerR, fill: 'none', stroke: '#fd9843', 'stroke-width': 3 }));
+        layer.appendChild(makeSVGEl('line', { x1: p.x - cross, y1: p.y, x2: p.x + cross, y2: p.y, stroke: '#fd9843', 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
+        layer.appendChild(makeSVGEl('line', { x1: p.x, y1: p.y - cross, x2: p.x, y2: p.y + cross, stroke: '#fd9843', 'stroke-width': 2.5, 'stroke-linecap': 'round' }));
         layer.appendChild(makeSVGEl('circle', { cx: p.x, cy: p.y, r: 4, fill: '#0033b3', stroke: '#fff', 'stroke-width': 2 }));
         appState.snapCursorPoint = point;
       }
@@ -3563,11 +3714,16 @@ window.__yansimaTheme = (function(){
         buildGrid(); drawMirror(); refreshReflection();
       });
       $('#tbZoomReset').on('click', function () {
-        CS.scale = 25;
-        buildGrid(); drawMirror(); refreshReflection();
+        if (window.innerWidth <= 640 && appState._autoFitPoints && appState._autoFitPoints.length) {
+          fitViewportToPoints(appState._autoFitPoints, 1.6);
+        } else {
+          CS.scale = 25;
+          buildGrid(); drawMirror();
+        }
+        refreshReflection();
       });
       $('#tbZoomOut').on('click', function () {
-        CS.scale = Math.max(12, CS.scale - 5);
+        CS.scale = Math.max(11, CS.scale - 4);
         buildGrid(); drawMirror(); refreshReflection();
       });
       $('#tbCalc').on('click', function () {
@@ -3575,22 +3731,97 @@ window.__yansimaTheme = (function(){
       });
       $('#calcCloseBtn').on('click', function () { closeDialog($('#calcDialog')); });
 
-      // Hover coordinate display + magnetic grid target
+      // Hover coordinate display + magnetic grid target + touch aiming (press -> slide -> lift to place)
       const $svg = $('#coordSVG');
       const $hover = $('#coordHoverLabel');
-      $svg.on('pointermove', function (e) {
+      let touchAimActive = false, touchAimPoint = null, suppressNextClickUntil = 0;
+
+      function updateHoverPill(sx, sy, rect, snp, isTouch) {
+        const pillW = 68;
+        const labelLeft = isTouch
+          ? Math.max(4, Math.min(rect.width - pillW - 4, sx - pillW / 2))
+          : (sx > rect.width - 82 ? sx - 68 : sx + 14);
+        const labelTop = isTouch
+          ? (sy < 62 ? sy + 28 : sy - 50)
+          : (sy < 34 ? sy + 14 : sy - 28);
+        $hover.css({ display: 'block', left: labelLeft + 'px', top: labelTop + 'px' })
+          .text(`(${snp.x}, ${snp.y})`);
+      }
+
+      $svg.on('pointerdown', function (e) {
+        const orig = e.originalEvent || e;
+        if (orig.pointerType !== 'touch' || !appState.pointEntry) return;
+        if (isPointerBlockedByOverlay(orig.clientX, orig.clientY)) return;
         const rect = this.getBoundingClientRect();
-        const sx = e.clientX - rect.left, sy = e.clientY - rect.top;
+        const sx = orig.clientX - rect.left, sy = orig.clientY - rect.top;
+        if (sx < 0 || sy < 0 || sx > rect.width || sy > rect.height) return;
+        touchAimActive = true;
+        try { this.setPointerCapture(orig.pointerId); } catch (err) {}
+        const step = appState.pointEntrySnapStep || 0.5;
+        const mp = s2m(sx, sy);
+        const snp = snapPointToStep(mp.x, mp.y, step);
+        touchAimPoint = snp;
+        drawSnapCursor(snp, true);
+        updateHoverPill(sx, sy, rect, snp, true);
+        $('#keyboardPointX').val(snp.x);
+        $('#keyboardPointY').val(snp.y);
+      });
+
+      $svg.on('pointermove', function (e) {
+        const orig = e.originalEvent || e;
+        const rect = this.getBoundingClientRect();
+        const sx = orig.clientX - rect.left, sy = orig.clientY - rect.top;
+        if (touchAimActive && orig.pointerType === 'touch') {
+          if (sx < 0 || sy < 0 || sx > rect.width || sy > rect.height) {
+            touchAimPoint = null;
+            $hover.hide();
+            clearSnapCursor();
+            return;
+          }
+          const step = appState.pointEntrySnapStep || 0.5;
+          const mp = s2m(sx, sy);
+          const snp = snapPointToStep(mp.x, mp.y, step);
+          touchAimPoint = snp;
+          drawSnapCursor(snp, true);
+          updateHoverPill(sx, sy, rect, snp, true);
+          $('#keyboardPointX').val(snp.x);
+          $('#keyboardPointY').val(snp.y);
+          return;
+        }
+        if (isPointerBlockedByOverlay(orig.clientX, orig.clientY)) {
+          $hover.hide();
+          clearSnapCursor();
+          return;
+        }
         const mp = s2m(sx, sy);
         const step = appState.pointEntry ? appState.pointEntrySnapStep || 0.5 : 0.5;
         const snp = snapPointToStep(mp.x, mp.y, step);
-        const labelLeft = sx > rect.width - 82 ? sx - 68 : sx + 14;
-        const labelTop = sy < 34 ? sy + 14 : sy - 28;
-        $hover.css({ display: 'block', left: labelLeft + 'px', top: labelTop + 'px' })
-          .text(`(${snp.x}, ${snp.y})`);
-        if (appState.pointEntry && sy <= rect.height - 70) drawSnapCursor(snp);
+        updateHoverPill(sx, sy, rect, snp, false);
+        if (appState.pointEntry) drawSnapCursor(snp, false);
         else clearSnapCursor();
-      }).on('pointerleave', function () { $hover.hide(); clearSnapCursor(); });
+      }).on('pointerup', function (e) {
+        const orig = e.originalEvent || e;
+        if (!touchAimActive || orig.pointerType !== 'touch') return;
+        touchAimActive = false;
+        try { this.releasePointerCapture(orig.pointerId); } catch (err) {}
+        const pt = touchAimPoint;
+        touchAimPoint = null;
+        $hover.hide();
+        clearSnapCursor();
+        suppressNextClickUntil = Date.now() + 500;
+        if (pt && appState.pointEntry) {
+          appState.pointEntry(pt);
+        }
+      }).on('pointercancel', function (e) {
+        const orig = e.originalEvent || e;
+        if (orig.pointerType !== 'touch') return;
+        touchAimActive = false;
+        touchAimPoint = null;
+        $hover.hide();
+        clearSnapCursor();
+      }).on('pointerleave', function () {
+        if (!touchAimActive) { $hover.hide(); clearSnapCursor(); }
+      });
 
       // Wheel zoom
       document.getElementById('coordSVG').addEventListener('wheel', function (e) {
@@ -3677,6 +3908,7 @@ window.__yansimaTheme = (function(){
           if (appState[key]) svgEl.removeEventListener('click', appState[key]);
         });
         appState = {};
+        setMobileQuickActions(null);
         setMirrorControlsLocked(false);
         setPointEntry(null, 'Koordinat düzlemi. Yansıma doğrusunu seçiciden belirleyiniz.');
         clearLayer('sv-orig-shapes');
@@ -3690,6 +3922,14 @@ window.__yansimaTheme = (function(){
         else if (n === 'app2') loadApp2();
         else if (n === 'app3') loadApp3();
         else if (n === 'free') loadFree();
+        if (typeof window.__positionMobileToolbar === 'function') {
+          requestAnimationFrame(window.__positionMobileToolbar);
+        }
+      }
+
+      function syncLockedMirrorBadge() {
+        const badge = document.getElementById('mirrorLockedBadge');
+        if (badge) badge.textContent = `Yansıma doğrusu: ${getMirrorLabel()} (sabit)`;
       }
 
       function setMirrorUI(type, param) {
@@ -3704,6 +3944,7 @@ window.__yansimaTheme = (function(){
         } else {
           $('#mirrorParamRow').hide();
         }
+        syncLockedMirrorBadge();
         drawMirror();
       }
 
@@ -3712,6 +3953,12 @@ window.__yansimaTheme = (function(){
         $('#mirrorSelector,#mirrorParamRow').attr('aria-label', locked
           ? 'Bu adımda yansıma doğrusu soru tarafından belirlenmiştir.'
           : 'Yansıma doğrusu seçimi');
+        $('#coordContainer').toggleClass('mirror-locked', Boolean(locked));
+        syncLockedMirrorBadge();
+        requestAnimationFrame(function () {
+          if (typeof buildGrid === 'function') { buildGrid(); drawMirror(); refreshReflection(); }
+          if (typeof window.__positionMobileToolbar === 'function') window.__positionMobileToolbar();
+        });
       }
 
       // ═══════════════════════════════════════════════
@@ -3910,6 +4157,10 @@ window.__yansimaTheme = (function(){
               setMirrorUI('xa', 3);
               appState.currentOrig = [{ x: -4, y: 1 }, { x: -1, y: 1 }, { x: -1, y: 4 }, { x: -4, y: 4 }];
               appState.oColor = 'var(--shape-orig)'; appState.rColor = 'var(--shape-ref)';
+              if ((document.getElementById('coordSVG').clientWidth || 600) < 520) {
+                appState._autoFitPoints = appState.currentOrig.concat(reflectPolygonPts(appState.currentOrig));
+                fitViewportToPoints(appState._autoFitPoints, 1.4);
+              }
               renderShapeAndReflection(appState.currentOrig, (i) => ['A', 'B', 'C', 'D'][i], (i) => ["A'", "B'", "C'", "D'"][i]);
               break;
             case 6:
@@ -4320,6 +4571,8 @@ window.__yansimaTheme = (function(){
                 }
               }
               function onSVGClickOlcme(e) {
+                if (Date.now() < suppressNextClickUntil) return;
+                if (isPointerBlockedByOverlay(e.clientX, e.clientY)) return;
                 const rect = svgEl.getBoundingClientRect();
                 addOlcmePoint(snapPoint(s2m(e.clientX - rect.left, e.clientY - rect.top).x,
                   s2m(e.clientX - rect.left, e.clientY - rect.top).y));
@@ -4468,6 +4721,13 @@ window.__yansimaTheme = (function(){
         function drawShape() {
           const c = deck[cardIdx % deck.length];
           setMirrorUI(c.type, c.param !== null ? c.param : mirrorParam);
+          const expectedPts = currentShape.map(p => reflectPoint(p.x, p.y));
+          appState._autoFitPoints = currentShape.concat(expectedPts);
+          if ((document.getElementById('coordSVG').clientWidth || 600) < 560) {
+            fitViewportToPoints(appState._autoFitPoints, 1.6);
+          } else {
+            CS.scale = 25; buildGrid(); drawMirror();
+          }
           clearLayer('sv-orig-shapes'); clearLayer('sv-ref-shapes'); clearLayer('sv-points'); clearLayer('sv-helpers');
           svgPolygon(currentShape, SHAPE_COLOR, SHAPE_COLOR, 0.25, 'sv-orig-shapes');
           currentShape.forEach((p, i) => svgPoint(p.x, p.y, SHAPE_COLOR, 4, 'sv-points', LABELS[i], outwardLabelOffset(p, currentShape)));
@@ -4476,10 +4736,14 @@ window.__yansimaTheme = (function(){
         function renderOyunStep() {
           currentShape = [...SHAPE];
           clearLayer('sv-orig-shapes'); clearLayer('sv-ref-shapes'); clearLayer('sv-points'); clearLayer('sv-drawing'); clearLayer('sv-helpers');
-          drawShape();
           setMirrorControlsLocked(true);
           const card = deck[cardIdx % deck.length];
           let userPts = [];
+          requestAnimationFrame(function () {
+            drawShape();
+            updateCizim();
+          });
+          drawShape();
 
           let html = `<div class="progress-container">
 <div class="progress-label"><span>Soru ${cardIdx + 1}/${deck.length}</span><span class="score-badge">Puan: ${totalScore}</span></div>
@@ -4490,7 +4754,7 @@ window.__yansimaTheme = (function(){
 <div class="transform-card">&#x1F4CC; ${card.label}</div>
 <p style="margin-top:10px;font-size:.9em;"><strong>Simetrik şeklin köşelerini koordinat düzlemine çizerek gösteriniz!</strong></p>
 <p style="font-size:.85em;color:var(--text-accent);font-weight:600;">&#x1F535; Orijinal şekil: ${LABELS.join('')} dörtgeni</p>
-<div id="cizimInfo" style="font-size:.85em;color:var(--text-secondary);margin:8px 0;min-height:40px;line-height:1.6;">Düzleme tıklayınız... Dört köşeyi istediğiniz sırada ekleyebilirsiniz; harfler doğru şekil bulunduğunda yerleştirilir.</div>
+<div id="cizimInfo" style="font-size:.85em;color:var(--text-secondary);margin:8px 0;min-height:40px;line-height:1.6;">Düzleme dokunup kaydırarak veya tıklayarak dört köşeyi istediğiniz sırada ekleyebilirsiniz; harfler doğrulamadan sonra gösterilir.</div>
 <div id="oyunFeedback" role="status" aria-live="polite" style="min-height:28px;"></div>
 <div style="display:flex;gap:7px;flex-wrap:wrap;">
 <button class="action-button" id="gerial" style="flex:1;padding:9px;">↶ Geri Al</button>
@@ -4519,21 +4783,35 @@ window.__yansimaTheme = (function(){
             }
           }
           function onSVGClick(e) {
-            const rect = svgEl.getBoundingClientRect();
-            const sy = e.clientY - rect.top;
-            if (sy > rect.height - 70) return;
+            if (Date.now() < suppressNextClickUntil) return;
+            if (isPointerBlockedByOverlay(e.clientX, e.clientY)) return;
             addGamePoint(pointerToSnappedPoint(e, 1));
           }
           svgEl.addEventListener('click', onSVGClick);
           appState._gameSVGHandler = onSVGClick;
-          setPointEntry(addGamePoint, 'Turuncu hedef en yakın tam sayı kesişimini gösterir; tıklama o noktaya mıknatıslanır.', { step: 1 });
+          setPointEntry(addGamePoint, 'Turuncu hedef en yakın tam sayı kesişimini gösterir; parmağınızı kaydırıp bırakarak veya tıklayarak nokta ekleyebilirsiniz.', { step: 1 });
+
+          function syncApp3QuickActions() {
+            setMobileQuickActions({
+              showUndo: true,
+              showCheck: true,
+              undoDisabled: userPts.length === 0,
+              checkDisabled: userPts.length < 4,
+              checkReady: userPts.length === 4,
+              progressText: `Uygulama 3 (${userPts.length}/4)`,
+              onUndo: () => $('#gerial').trigger('click'),
+              onCheck: () => $('#kontrolEt').trigger('click')
+            });
+          }
 
           function updateCizimInfo() {
             const txt = userPts.length > 0
               ? `Seçilen köşeler: ${userPts.map(p => `(${p.x},${p.y})`).join(' ')}`
-              : 'Düzleme tıklayınız... Dört köşeyi istediğiniz sırada ekleyebilirsiniz; harfler doğrulamadan sonra gösterilir.'
+              : 'Düzleme dokunup kaydırarak veya tıklayarak dört köşeyi istediğiniz sırada ekleyebilirsiniz; harfler doğrulamadan sonra gösterilir.';
             $('#cizimInfo').text(txt);
+            syncApp3QuickActions();
           }
+          syncApp3QuickActions();
 
           function pointsInShapeOrder(points) {
             if (points.length < 3) return points.slice();
@@ -4582,6 +4860,7 @@ window.__yansimaTheme = (function(){
             }
             svgEl.removeEventListener('click', onSVGClick);
             appState._gameSVGHandler = null;
+            setMobileQuickActions(null);
             mirrorType = card.type;
             if (card.param !== null) mirrorParam = card.param;
             const expected = currentShape.map(p => reflectPoint(p.x, p.y));
@@ -4855,10 +5134,11 @@ ${totalScore < 3 ? `<p style="font-size:.95em;">İyi bir başlangıç yaptınız
         }
         function onSVGClick(e) {
           if (phase !== 'drawing') return;
+          if (Date.now() < suppressNextClickUntil) return;
+          if (isPointerBlockedByOverlay(e.clientX, e.clientY)) return;
           const rect = svgEl.getBoundingClientRect();
           const sx = e.clientX - rect.left;
           const sy = e.clientY - rect.top;
-          if (sy > rect.height - 70) return;
           addFreePoint(snapPoint(s2m(sx, sy).x, s2m(sx, sy).y));
         }
         svgEl.addEventListener('click', onSVGClick);
@@ -4942,9 +5222,28 @@ ${totalScore < 3 ? `<p style="font-size:.95em;">İyi bir başlangıç yaptınız
       (function () {
         const bar = document.getElementById('sideToolbar');
         const btn = document.getElementById('tbMobileToggle');
+        const svgEl = document.getElementById('coordSVG');
         if (!bar || !btn) return;
         const mqMob = window.matchMedia('(max-width: 640px)');
-        let tbDrag = false, tbMoved = false, tbJustDragged = false, sX = 0, sY = 0, startL = 0, startT = 0;
+        let tbDrag = false, tbMoved = false, tbJustDragged = false, tbUserDragged = false, sX = 0, sY = 0, startL = 0, startT = 0;
+
+        function positionMobileToolbar() {
+          if (!mqMob.matches || tbUserDragged) return;
+          const sr = svgEl ? svgEl.getBoundingClientRect() : null;
+          const topPx = (sr && sr.height > 40) ? Math.max(56, Math.round(sr.top + 8)) : 146;
+          bar.style.top = topPx + 'px';
+          bar.style.right = '10px';
+          bar.style.left = 'auto';
+          bar.style.bottom = 'auto';
+          bar.classList.add('expand-down');
+        }
+        window.__positionMobileToolbar = positionMobileToolbar;
+        positionMobileToolbar();
+        window.addEventListener('resize', positionMobileToolbar);
+        if (typeof ResizeObserver === 'function' && svgEl) {
+          new ResizeObserver(positionMobileToolbar).observe(svgEl);
+        }
+
         btn.addEventListener('pointerdown', function (e) {
           if (!mqMob.matches) return;
           tbDrag = true; tbMoved = false;
@@ -4957,6 +5256,7 @@ ${totalScore < 3 ? `<p style="font-size:.95em;">İyi bir başlangıç yaptınız
           const dx = e.clientX - sX, dy = e.clientY - sY;
           if (Math.abs(dx) > 6 || Math.abs(dy) > 6) tbMoved = true;
           if (!tbMoved) return;
+          tbUserDragged = true;
           const w = bar.offsetWidth || 52, h = bar.offsetHeight || 52;
           const maxL = Math.max(8, window.innerWidth - w - 8);
           const maxT = Math.max(56, window.innerHeight - h - 72);
@@ -4986,7 +5286,13 @@ ${totalScore < 3 ? `<p style="font-size:.95em;">İyi bir başlangıç yaptınız
           $(this).attr('aria-expanded', String(open));
         });
         mqMob.addEventListener('change', function (ev) {
-          if (!ev.matches) { bar.style.left = ''; bar.style.top = ''; bar.style.right = ''; bar.style.bottom = ''; bar.classList.remove('expand-down', 'mobile-open'); }
+          if (!ev.matches) {
+            tbUserDragged = false;
+            bar.style.left = ''; bar.style.top = ''; bar.style.right = ''; bar.style.bottom = '';
+            bar.classList.remove('expand-down', 'mobile-open');
+          } else {
+            positionMobileToolbar();
+          }
         });
       })();
       $(document).on('click.tbClose', function (e) {
