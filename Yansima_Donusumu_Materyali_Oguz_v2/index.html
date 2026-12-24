@@ -1089,7 +1089,7 @@ window.__yansimaTheme = (function(){
 
     #mirrorParamRow {
       position: absolute;
-      bottom: 56px;
+      bottom: 78px;
       left: 50%;
       transform: translateX(-50%);
       display: none;
@@ -2221,7 +2221,7 @@ window.__yansimaTheme = (function(){
       }
 
       #mirrorParamRow {
-        bottom: 38px;
+        bottom: 64px;
         padding: 4px 8px;
         gap: 5px;
         border-radius: 8px;
@@ -4173,6 +4173,7 @@ window.__yansimaTheme = (function(){
         const W = svgEl.clientWidth || 600, H = svgEl.clientHeight || 600;
         CS.ox = W / 2 + CS.panX; CS.oy = H / 2 + CS.panY;
         buildGrid(); drawMirror(); refreshReflection();
+        syncMirrorParamOffset();
       }
       window.addEventListener('resize', onResize);
 
@@ -4270,6 +4271,45 @@ window.__yansimaTheme = (function(){
         if (badge) badge.textContent = `Yansıma doğrusu: ${getMirrorLabel()} (sabit)`;
       }
 
+      function syncMirrorParamOffset() {
+        const paramRow = document.getElementById('mirrorParamRow');
+        const ms = document.getElementById('mirrorSelector');
+        const kp = document.getElementById('keyboardPointControls');
+        if (!paramRow || !ms) return;
+        if (window.innerWidth <= 640) {
+          paramRow.style.bottom = '';
+          if (kp) { kp.style.bottom = ''; kp.style.left = ''; kp.style.transform = ''; }
+          return;
+        }
+        const msBottom = parseFloat(window.getComputedStyle(ms).bottom) || 12;
+        const msH = ms.offsetHeight || 58;
+        const prVisible = window.getComputedStyle(paramRow).display !== 'none';
+        let stackTop = msBottom + msH;
+        if (prVisible) {
+          paramRow.style.bottom = Math.round(stackTop + 8) + 'px';
+          stackTop = stackTop + 8 + (paramRow.offsetHeight || 58);
+        }
+        if (kp) {
+          const kpVisible = kp.classList.contains('visible') && window.getComputedStyle(kp).display !== 'none';
+          if (kpVisible) {
+            // Check natural left-edge position vs mirrorSelector horizontal span
+            const containerW = (ms.parentElement && ms.parentElement.clientWidth) || window.innerWidth;
+            const kpW = kp.offsetWidth || 235;
+            const msW = ms.offsetWidth || 400;
+            const msLeft = (containerW - msW) / 2;
+            if (10 + kpW > msLeft - 6) {
+              kp.style.left = '50%';
+              kp.style.transform = 'translateX(-50%)';
+              kp.style.bottom = Math.round(stackTop + 8) + 'px';
+            } else {
+              kp.style.left = '';
+              kp.style.transform = '';
+              kp.style.bottom = '';
+            }
+          }
+        }
+      }
+
       function setMirrorUI(type, param) {
         mirrorType = type;
         if (param !== undefined) mirrorParam = param;
@@ -4279,6 +4319,7 @@ window.__yansimaTheme = (function(){
           $('#mirrorParamLabel').text(type === 'xa' ? 'a =' : 'b =');
           $('#mirrorParamInput').val(mirrorParam);
           $('#mirrorParamRow').css('display', 'flex');
+          syncMirrorParamOffset();
         } else {
           $('#mirrorParamRow').hide();
         }
@@ -5565,6 +5606,7 @@ ${totalScore < 3 ? `<p style="font-size:.95em;">İyi bir başlangıç yaptınız
           $('#mirrorParamLabel').text(mirrorType === 'xa' ? 'a =' : 'b =');
           $('#mirrorParamInput').val(mirrorParam);
           $('#mirrorParamRow').css('display', 'flex');
+          syncMirrorParamOffset();
         } else { $('#mirrorParamRow').hide(); }
         drawMirror();
         refreshReflection();
