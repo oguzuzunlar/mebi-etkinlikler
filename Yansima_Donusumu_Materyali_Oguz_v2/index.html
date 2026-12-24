@@ -1738,14 +1738,103 @@ window.__yansimaTheme = (function(){
       color: var(--text-primary) !important;
     }
 
-    /* Helper lines and coord label toggles */
+    /* Helper lines, pan-lock badge, and vertex inspection popover */
     #coordSVG.helpers-off #sv-helpers {
       display: none;
     }
 
-    #coordSVG.coords-off #sv-points text,
-    #coordSVG.coords-off #sv-ref-shapes text {
+    #panLockBtn {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      z-index: 35;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    #panLockBtn::before {
+      content: "";
+      position: absolute;
+      inset: 7px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-color);
+      background: var(--toolbar-bg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+      transition: background 0.16s ease, border-color 0.16s ease;
+      z-index: 0;
+    }
+
+    #panLockBtn .pan-lock-icon {
+      position: relative;
+      z-index: 1;
+      width: 15px;
+      height: 15px;
+    }
+
+    #panLockBtn:hover::before {
+      border-color: var(--button-bg);
+    }
+
+    #panLockBtn.unlocked::before,
+    #panLockBtn[aria-pressed="true"]::before {
+      background: var(--button-bg);
+      border-color: var(--button-bg);
+    }
+
+    #panLockBtn.unlocked,
+    #panLockBtn[aria-pressed="true"] {
+      color: #FFFFFF;
+    }
+
+    #coordSVG.pan-unlocked {
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #coordSVG.pan-unlocked.is-panning {
+      cursor: grabbing;
+    }
+
+    #vertexInspectCard {
+      position: absolute;
       display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 9px;
+      background: var(--toolbar-bg);
+      border: 1.5px solid var(--border-color);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+      pointer-events: none;
+      z-index: 36;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+    }
+
+    #vertexInspectCard .vi-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    #vertexInspectCard .vi-arrow {
+      color: var(--text-secondary);
+      font-weight: 600;
     }
 
     .left-panel {
@@ -2502,8 +2591,18 @@ window.__yansimaTheme = (function(){
             <g id="sv-mirror"></g>
             <g id="sv-points"></g>
             <g id="sv-drawing"></g>
+            <g id="sv-vertex-highlight" pointer-events="none" aria-hidden="true"></g>
             <g id="sv-snap-cursor" pointer-events="none" aria-hidden="true"></g>
           </svg>
+          <button type="button" id="panLockBtn" aria-pressed="false"
+            aria-label="Grafik kilidini aç ve düzlemi sürükle"
+            title="Grafik kilitli (kilidi açınca düzlemi sürükleyebilirsiniz)">
+            <svg class="ui-icon pan-lock-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="2" />
+              <path class="lock-shackle" d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </button>
+          <div id="vertexInspectCard" role="status" aria-live="polite"></div>
           <div id="coordHoverLabel"></div>
           <div id="keyboardPointControls" aria-label="Klavyeyle nokta ekleme">
             <label for="keyboardPointX">x<input type="number" id="keyboardPointX" step="0.5" value="0"></label>
@@ -2551,8 +2650,8 @@ window.__yansimaTheme = (function(){
           <circle cx="19" cy="12" r="2" fill="currentColor" />
         </svg>
       </button>
-      <button class="tb-btn" id="tbShowCoords" data-tip="Koordinatları Göster"
-        aria-label="Koordinat etiketlerini aç veya kapat" aria-pressed="true">
+      <button class="tb-btn" id="tbShowCoords" data-tip="Tüm Koordinatları Göster"
+        aria-label="Tüm koordinat etiketlerini aç veya kapat" aria-pressed="false">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <rect x="3" y="3" width="18" height="18" rx="2" />
           <line x1="3" y1="9" x2="21" y2="9" />
@@ -2620,6 +2719,9 @@ window.__yansimaTheme = (function(){
         <li><strong>x=a / y=b:</strong> Seçilince değer girme alanı açılır.</li>
         <li><strong>Koordinat düzlemi:</strong> Noktaları fare/dokunma ile veya görünür x ve y alanlarına değer girerek
           ekleyebilirsiniz.</li>
+        <li><strong>Grafik kilidi:</strong> Koordinat düzlemindeki kilit butonunu açarak düzlemi sürükleyebilirsiniz.</li>
+        <li><strong>Koordinat etiketleri:</strong> Köşelerin üzerine gelerek veya dokunarak koordinatları görebilir;
+          araç çubuğundan tüm koordinat etiketlerini açıp kapatabilirsiniz.</li>
         <li><strong>Yardımcı çizgiler:</strong> Araç çubuğundan açılıp kapanır.</li>
         <li><strong>Temizle butonu:</strong> Şekil ve noktaları temizler (ızgara ve eksenler kalır).</li>
         <li><strong>Yakınlaştırma:</strong> Araç çubuğundaki + / − butonları veya fare tekerleği kullanılır.</li>
@@ -2736,7 +2838,8 @@ window.__yansimaTheme = (function(){
       //  COORDINATE SYSTEM
       // ═══════════════════════════════════════════════
       const SVG_W = 600, SVG_H = 600;
-      let CS = { ox: 300, oy: 300, scale: 25 }; // 25px per unit, range -12..12
+      let CS = { ox: 300, oy: 300, scale: 25, panX: 0, panY: 0 }; // 25px per unit, range -12..12
+      let panUnlocked = false, isPanning = false, panStartX = 0, panStartY = 0, panOrigX = 0, panOrigY = 0, panRedrawQueued = false, savedHintBeforePan = '';
 
       function m2s(mx, my) { return { x: CS.ox + mx * CS.scale, y: CS.oy - my * CS.scale }; }
       function s2m(sx, sy) { return { x: (sx - CS.ox) / CS.scale, y: -(sy - CS.oy) / CS.scale }; }
@@ -2756,7 +2859,7 @@ window.__yansimaTheme = (function(){
       function buildGrid() {
         const svgEl = document.getElementById('coordSVG');
         const W = svgEl.clientWidth || 600, H = svgEl.clientHeight || 600;
-        CS.ox = W / 2; CS.oy = H / 2;
+        CS.ox = W / 2 + CS.panX; CS.oy = H / 2 + CS.panY;
         const gEl = document.getElementById('sv-grid');
         const aEl = document.getElementById('sv-axes');
         gEl.innerHTML = ''; aEl.innerHTML = '';
@@ -2768,47 +2871,54 @@ window.__yansimaTheme = (function(){
         const lblC = isDark ? '#7090b8' : '#64748b';
         const ns = 'http://www.w3.org/2000/svg';
 
-        // Dynamic grid range: cover entire visible canvas
-        const xRange = Math.ceil(Math.max(CS.ox, W - CS.ox) / CS.scale) + 1;
-        const yRange = Math.ceil(Math.max(CS.oy, H - CS.oy) / CS.scale) + 1;
-        const gridMax = Math.max(xRange, yRange);
-        // grid lines
-        for (let i = -gridMax; i <= gridMax; i++) {
+        // Dynamic grid range covering full visible canvas even when panned
+        const xMin = Math.floor(-CS.ox / CS.scale) - 1;
+        const xMax = Math.ceil((W - CS.ox) / CS.scale) + 1;
+        const yMin = Math.floor((CS.oy - H) / CS.scale) - 1;
+        const yMax = Math.ceil(CS.oy / CS.scale) + 1;
+
+        for (let i = xMin; i <= xMax; i++) {
           const isMaj = (i % 5 === 0);
           const sp = m2s(i, 0);
-          // vertical
           const vl = document.createElementNS(ns, 'line');
           vl.setAttribute('x1', sp.x); vl.setAttribute('y1', 0);
           vl.setAttribute('x2', sp.x); vl.setAttribute('y2', H);
           vl.setAttribute('stroke', isMaj ? gridM : gridC);
           vl.setAttribute('stroke-width', isMaj ? '1.2' : '0.65');
           gEl.appendChild(vl);
-          // horizontal
+          if (i !== 0 && i % 2 === 0 && CS.oy >= -12 && CS.oy <= H + 12) {
+            if (sp.x > 14 && sp.x < W - 14) {
+              const ty = document.createElementNS(ns, 'text');
+              const tickY = Math.max(14, Math.min(H - 6, CS.oy + 12));
+              ty.setAttribute('x', sp.x); ty.setAttribute('y', tickY);
+              ty.setAttribute('font-size', '9'); ty.setAttribute('fill', lblC);
+              ty.setAttribute('text-anchor', 'middle');
+              ty.setAttribute('font-family', 'Segoe UI,sans-serif');
+              ty.textContent = i;
+              aEl.appendChild(ty);
+            }
+          }
+        }
+
+        for (let j = yMin; j <= yMax; j++) {
+          const isMaj = (j % 5 === 0);
+          const sp2 = m2s(0, j);
           const hl = document.createElementNS(ns, 'line');
-          const sp2 = m2s(0, i);
           hl.setAttribute('x1', 0); hl.setAttribute('y1', sp2.y);
           hl.setAttribute('x2', W); hl.setAttribute('y2', sp2.y);
           hl.setAttribute('stroke', isMaj ? gridM : gridC);
           hl.setAttribute('stroke-width', isMaj ? '1.2' : '0.65');
           gEl.appendChild(hl);
-          // number labels every 2 (except 0)
-          if (i !== 0 && i % 2 === 0) {
-            const tickY = m2s(0, i).y;
-            if (tickY > 20 && tickY < H - 10) {
+          if (j !== 0 && j % 2 === 0 && CS.ox >= -12 && CS.ox <= W + 12) {
+            if (sp2.y > 20 && sp2.y < H - 10) {
               const tx = document.createElementNS(ns, 'text');
-              tx.setAttribute('x', CS.ox + 4); tx.setAttribute('y', tickY + 4);
+              const tickX = Math.max(8, Math.min(W - 22, CS.ox + 4));
+              tx.setAttribute('x', tickX); tx.setAttribute('y', sp2.y + 4);
               tx.setAttribute('font-size', '9'); tx.setAttribute('fill', lblC);
               tx.setAttribute('font-family', 'Segoe UI,sans-serif');
-              tx.textContent = i;
+              tx.textContent = j;
               aEl.appendChild(tx);
             }
-            const ty = document.createElementNS(ns, 'text');
-            ty.setAttribute('x', m2s(i, 0).x - 4); ty.setAttribute('y', CS.oy + 12);
-            ty.setAttribute('font-size', '9'); ty.setAttribute('fill', lblC);
-            ty.setAttribute('text-anchor', 'middle');
-            ty.setAttribute('font-family', 'Segoe UI,sans-serif');
-            ty.textContent = i;
-            aEl.appendChild(ty);
           }
         }
 
@@ -2821,14 +2931,6 @@ window.__yansimaTheme = (function(){
           if (marker) l.setAttribute('marker-end', 'url(#arrow-x)');
           return l;
         }
-        // x ekseni: sağ ve sol uçlara ok
-        aEl.appendChild(makeLine(CS.ox, CS.oy, W - 8, CS.oy, true));
-        aEl.appendChild(makeLine(CS.ox, CS.oy, 4, CS.oy, true));
-        // y ekseni: üst ve alt uçlara ok
-        aEl.appendChild(makeLine(CS.ox, CS.oy, CS.ox, 8, true));
-        aEl.appendChild(makeLine(CS.ox, CS.oy, CS.ox, H - 4, true));
-
-        // Axis labels
         function makeText(x, y, txt, anchor) {
           const t = document.createElementNS(ns, 'text');
           t.setAttribute('x', x); t.setAttribute('y', y);
@@ -2838,16 +2940,27 @@ window.__yansimaTheme = (function(){
           t.textContent = txt;
           return t;
         }
-        aEl.appendChild(makeText(W - 6, CS.oy - 6, 'x', 'end'));
-        aEl.appendChild(makeText(CS.ox + 20, 15, 'y', 'start'));
-        // Origin
-        const orig = document.createElementNS(ns, 'text');
-        orig.setAttribute('x', CS.ox + 4); orig.setAttribute('y', CS.oy + 12);
-        orig.setAttribute('font-size', '10'); orig.setAttribute('fill', lblC);
-        orig.setAttribute('font-family', 'Segoe UI,sans-serif');
-        orig.setAttribute('font-weight', '600');
-        orig.textContent = 'O';
-        aEl.appendChild(orig);
+        if (CS.oy >= -2 && CS.oy <= H + 2) {
+          const cx = Math.max(8, Math.min(W - 12, CS.ox));
+          aEl.appendChild(makeLine(cx, CS.oy, W - 8, CS.oy, true));
+          aEl.appendChild(makeLine(cx, CS.oy, 4, CS.oy, true));
+          aEl.appendChild(makeText(W - 6, Math.max(16, CS.oy - 6), 'x', 'end'));
+        }
+        if (CS.ox >= -2 && CS.ox <= W + 2) {
+          const cy = Math.max(12, Math.min(H - 8, CS.oy));
+          aEl.appendChild(makeLine(CS.ox, cy, CS.ox, 8, true));
+          aEl.appendChild(makeLine(CS.ox, cy, CS.ox, H - 4, true));
+          aEl.appendChild(makeText(Math.min(W - 16, CS.ox + 20), 15, 'y', 'start'));
+        }
+        if (CS.ox >= 0 && CS.ox <= W - 12 && CS.oy >= 0 && CS.oy <= H - 12) {
+          const orig = document.createElementNS(ns, 'text');
+          orig.setAttribute('x', CS.ox + 4); orig.setAttribute('y', CS.oy + 12);
+          orig.setAttribute('font-size', '10'); orig.setAttribute('fill', lblC);
+          orig.setAttribute('font-family', 'Segoe UI,sans-serif');
+          orig.setAttribute('font-weight', '600');
+          orig.textContent = 'O';
+          aEl.appendChild(orig);
+        }
       }
 
       // ═══════════════════════════════════════════════
@@ -2857,7 +2970,13 @@ window.__yansimaTheme = (function(){
 
       function getMirrorEndpoints() {
         const _svg = document.getElementById('coordSVG');
-        const big = Math.ceil(Math.max(_svg.clientWidth || 600, _svg.clientHeight || 600) / CS.scale) + 2;
+        const W = _svg.clientWidth || 600, H = _svg.clientHeight || 600;
+        const big = Math.max(
+          Math.abs(Math.floor(-CS.ox / CS.scale)),
+          Math.abs(Math.ceil((W - CS.ox) / CS.scale)),
+          Math.abs(Math.floor((CS.oy - H) / CS.scale)),
+          Math.abs(Math.ceil(CS.oy / CS.scale))
+        ) + 4;
         switch (mirrorType) {
           case 'xAxis': return [{ x: -big, y: 0 }, { x: big, y: 0 }];
           case 'yAxis': return [{ x: 0, y: -big }, { x: 0, y: big }];
@@ -2955,17 +3074,29 @@ window.__yansimaTheme = (function(){
       // ═══════════════════════════════════════════════
       const ns = 'http://www.w3.org/2000/svg';
 
-      // 2D Label Collision Solver State
+      // 2D Label Collision Solver State + Interactive Vertex Registry
       let placedLabelBoxes = [];
       let placedDots = [];
       let placedPolygons = [];
+      let interactiveVertices = [];
+      let pinnedVertexTimer = null;
       let mirrorRepositionQueued = false;
+
+      function hideVertexInspection() {
+        if (pinnedVertexTimer) { clearTimeout(pinnedVertexTimer); pinnedVertexTimer = null; }
+        const hl = document.getElementById('sv-vertex-highlight');
+        if (hl) hl.innerHTML = '';
+        const card = document.getElementById('vertexInspectCard');
+        if (card) card.style.display = 'none';
+      }
 
       function clearLayer(id) {
         document.getElementById(id).innerHTML = '';
         if (id === 'sv-points') {
           placedLabelBoxes = [];
           placedDots = [];
+          interactiveVertices = [];
+          hideVertexInspection();
         }
         if (id === 'sv-orig-shapes') {
           placedPolygons = [];
@@ -3029,6 +3160,8 @@ window.__yansimaTheme = (function(){
       }
 
       function overlapsMobileFab(box, bounds) {
+        const lockZone = { x1: 0, y1: 0, x2: 44, y2: 44 };
+        if (boxOverlapArea(box, lockZone, 2) > 0) return true;
         if (!bounds.isCompact) return false;
         const bar = document.getElementById('sideToolbar');
         const svg = document.getElementById('coordSVG');
@@ -3197,10 +3330,104 @@ window.__yansimaTheme = (function(){
         return { dx, dy, anchor: ux < 0 ? 'end' : 'start' };
       }
 
-      function svgPoint(mx, my, color, r, layerId, labelTxt, labelOffset) {
+      function findNearestVertex(sx, sy, maxDistPx) {
+        let best = null;
+        let bestDist = maxDistPx;
+        for (const v of interactiveVertices) {
+          const sp = m2s(v.mx, v.my);
+          const d = Math.hypot(sp.x - sx, sp.y - sy);
+          if (d <= bestDist) {
+            bestDist = d;
+            best = v;
+          }
+        }
+        return best;
+      }
+
+      function showVertexInspection(v, pinDurationMs) {
+        const hl = document.getElementById('sv-vertex-highlight');
+        const card = document.getElementById('vertexInspectCard');
+        const svg = document.getElementById('coordSVG');
+        if (!hl || !card || !svg || !v) return;
+        if (pinnedVertexTimer) { clearTimeout(pinnedVertexTimer); pinnedVertexTimer = null; }
+
+        const roleRank = { orig: 0, mid: 1, ref: 2, user: 3 };
+        const group = v.pairKey
+          ? interactiveVertices.filter(item => item.pairKey === v.pairKey).sort((a, b) => (roleRank[a.role] ?? 9) - (roleRank[b.role] ?? 9))
+          : [v];
+        // Deduplicate same role+coord entries if any
+        const uniqueGroup = [];
+        for (const item of group) {
+          if (!uniqueGroup.some(u => u.fullLabel === item.fullLabel && u.mx === item.mx && u.my === item.my)) {
+            uniqueGroup.push(item);
+          }
+        }
+
+        hl.innerHTML = '';
+        for (const item of uniqueGroup) {
+          const sp = m2s(item.mx, item.my);
+          hl.appendChild(makeSVGEl('circle', {
+            cx: sp.x, cy: sp.y, r: 11,
+            fill: 'none', stroke: item.color, 'stroke-width': 2.5, 'stroke-opacity': 0.9
+          }));
+          hl.appendChild(makeSVGEl('circle', {
+            cx: sp.x, cy: sp.y, r: 15,
+            fill: item.color, 'fill-opacity': 0.14
+          }));
+        }
+
+        card.innerHTML = '';
+        uniqueGroup.forEach((item, idx) => {
+          if (idx > 0) {
+            const sep = document.createElement('span');
+            sep.className = 'vi-arrow';
+            sep.textContent = uniqueGroup.length === 2 ? '↔' : '→';
+            card.appendChild(sep);
+          }
+          const wrap = document.createElement('span');
+          wrap.style.display = 'inline-flex';
+          wrap.style.alignItems = 'center';
+          wrap.style.gap = '4px';
+          const dot = document.createElement('span');
+          dot.className = 'vi-dot';
+          dot.style.background = item.color;
+          const txt = document.createElement('span');
+          txt.textContent = item.fullLabel;
+          wrap.appendChild(dot);
+          wrap.appendChild(txt);
+          card.appendChild(wrap);
+        });
+
+        card.style.display = 'inline-flex';
+        const svgW = svg.clientWidth || 600;
+        const svgH = svg.clientHeight || 600;
+        const sp = m2s(v.mx, v.my);
+        const cardW = card.offsetWidth || 120;
+        const cardH = card.offsetHeight || 28;
+        let left = Math.max(46, Math.min(svgW - cardW - 8, sp.x - cardW / 2));
+        let top = sp.y - cardH - 18;
+        if (top < 8) top = Math.min(svgH - cardH - 8, sp.y + 18);
+        card.style.left = Math.round(left) + 'px';
+        card.style.top = Math.round(top) + 'px';
+
+        if (pinDurationMs > 0) {
+          pinnedVertexTimer = setTimeout(hideVertexInspection, pinDurationMs);
+        }
+      }
+
+      function svgPoint(mx, my, color, r, layerId, labelTxt, labelOffset, meta) {
         const sp = m2s(mx, my);
         const rad = r || 5;
         placedDots.push({ x: sp.x, y: sp.y, r: rad });
+        const shortLbl = (meta && meta.shortLabel !== undefined) ? meta.shortLabel : (labelTxt || '');
+        const fullLbl = (meta && meta.fullLabel) ? meta.fullLabel : `${shortLbl}${formatCoordTR(mx, my)}`;
+        interactiveVertices.push({
+          mx, my, color,
+          shortLabel: shortLbl,
+          fullLabel: fullLbl,
+          pairKey: (meta && meta.pairKey) ? meta.pairKey : null,
+          role: (meta && meta.role) ? meta.role : 'orig'
+        });
         const g = document.createElementNS(ns, 'g');
         const circ = makeSVGEl('circle', { cx: sp.x, cy: sp.y, r: rad, fill: color, filter: 'url(#point-glow)' });
         g.appendChild(circ);
@@ -3516,8 +3743,8 @@ window.__yansimaTheme = (function(){
 
       function isPointerBlockedByOverlay(clientX, clientY) {
         const ids = window.innerWidth > 640
-          ? ['sideToolbar', 'mirrorSelector', 'mirrorParamRow', 'keyboardPointControls']
-          : ['sideToolbar'];
+          ? ['panLockBtn', 'sideToolbar', 'mirrorSelector', 'mirrorParamRow', 'keyboardPointControls']
+          : ['panLockBtn', 'sideToolbar'];
         for (const id of ids) {
           const el = document.getElementById(id);
           if (!el) continue;
@@ -3532,9 +3759,42 @@ window.__yansimaTheme = (function(){
         return false;
       }
 
+      function setPanUnlocked(unlocked) {
+        panUnlocked = Boolean(unlocked);
+        isPanning = false;
+        const btn = document.getElementById('panLockBtn');
+        const svgEl = document.getElementById('coordSVG');
+        if (btn) {
+          btn.classList.toggle('unlocked', panUnlocked);
+          btn.setAttribute('aria-pressed', String(panUnlocked));
+          btn.setAttribute('aria-label', panUnlocked ? 'Grafik kilidini kapat' : 'Grafik kilidini aç ve düzlemi sürükle');
+          btn.setAttribute('title', panUnlocked ? 'Kilidi kapat (nokta eklemek için)' : 'Grafik kilitli (kilidi açınca düzlemi sürükleyebilirsiniz)');
+          const shackle = btn.querySelector('.lock-shackle');
+          if (shackle) {
+            shackle.setAttribute('d', panUnlocked ? 'M8 11V7a4 4 0 0 1 7.4-2.1' : 'M8 11V7a4 4 0 0 1 8 0v4');
+          }
+        }
+        if (svgEl) {
+          svgEl.classList.toggle('pan-unlocked', panUnlocked);
+          svgEl.classList.remove('is-panning');
+        }
+        if (panUnlocked) {
+          clearSnapCursor();
+          hideVertexInspection();
+          $('#coordHoverLabel').hide();
+          savedHintBeforePan = $('#coordHint').text();
+          $('#coordHint').text('Grafik kilidi açık: Düzlemi sürükleyerek gezebilirsiniz. Nokta eklemek için kilidi kapatınız.');
+        } else if (savedHintBeforePan) {
+          $('#coordHint').text(savedHintBeforePan);
+          savedHintBeforePan = '';
+        }
+      }
+
       function fitViewportToPoints(pts, padUnits = 1.6) {
         const svgEl = document.getElementById('coordSVG');
         if (!svgEl || !pts || !pts.length) return;
+        CS.panX = 0;
+        CS.panY = 0;
         const W = svgEl.clientWidth || 600;
         const H = svgEl.clientHeight || 600;
         let maxAbsX = 4, maxAbsY = 4;
@@ -3619,7 +3879,7 @@ window.__yansimaTheme = (function(){
       // ═══════════════════════════════════════════════
       //  DRAW SHAPE + REFLECTION (Main renderer)
       // ═══════════════════════════════════════════════
-      function renderShapeAndReflection(origPts, origLabel, reflLabel, origColor, refColor) {
+      function renderShapeAndReflection(origPts, origLabel, reflLabel, origColor, refColor, forceCoords) {
         clearLayer('sv-orig-shapes');
         clearLayer('sv-ref-shapes');
         clearLayer('sv-points');
@@ -3630,6 +3890,7 @@ window.__yansimaTheme = (function(){
         const isDark = theme === 'dark';
         const oColor = origColor || 'var(--shape-orig)';
         const rColor = refColor || 'var(--shape-ref)';
+        const showFull = Boolean(showCoordLabels || forceCoords);
 
         if (origPts.length >= 3) {
           svgPolygon(origPts, oColor, oColor, 0.22, 'sv-orig-shapes');
@@ -3653,8 +3914,10 @@ window.__yansimaTheme = (function(){
         origPts.forEach((p, i) => {
           const lbl = origLabel ? origLabel(i) : String.fromCharCode(65 + i);
           const rlbl = reflLabel ? reflLabel(i) : (lbl + "'");
-          svgPoint(p.x, p.y, oColor, 5, 'sv-points', showCoordLabels ? `${lbl}${formatCoordTR(p.x, p.y)}` : lbl, outwardLabelOffset(p, origPts));
-          svgPoint(refPts[i].x, refPts[i].y, rColor, 5, 'sv-ref-shapes', showCoordLabels ? `${rlbl}${formatCoordTR(refPts[i].x, refPts[i].y)}` : rlbl, outwardLabelOffset(refPts[i], refPts));
+          const fullOrig = `${lbl}${formatCoordTR(p.x, p.y)}`;
+          const fullRef = `${rlbl}${formatCoordTR(refPts[i].x, refPts[i].y)}`;
+          svgPoint(p.x, p.y, oColor, 5, 'sv-points', showFull ? fullOrig : lbl, outwardLabelOffset(p, origPts), { shortLabel: lbl, fullLabel: fullOrig, pairKey: lbl, role: 'orig' });
+          svgPoint(refPts[i].x, refPts[i].y, rColor, 5, 'sv-ref-shapes', showFull ? fullRef : rlbl, outwardLabelOffset(refPts[i], refPts), { shortLabel: rlbl, fullLabel: fullRef, pairKey: lbl, role: 'ref' });
         });
 
         if (showHelpers) showAllHelpers(origPts);
@@ -3707,13 +3970,19 @@ window.__yansimaTheme = (function(){
         showCoordLabels = !showCoordLabels;
         $(this).toggleClass('active', showCoordLabels);
         $(this).attr('aria-pressed', String(showCoordLabels));
-        $('#coordSVG').toggleClass('coords-off', !showCoordLabels);
+        refreshReflection();
+      });
+      $('#panLockBtn').on('click', function (e) {
+        e.stopPropagation();
+        setPanUnlocked(!panUnlocked);
       });
       $('#tbZoomIn').on('click', function () {
         CS.scale = Math.min(50, CS.scale + 5);
         buildGrid(); drawMirror(); refreshReflection();
       });
       $('#tbZoomReset').on('click', function () {
+        CS.panX = 0;
+        CS.panY = 0;
         if (window.innerWidth <= 640 && appState._autoFitPoints && appState._autoFitPoints.length) {
           fitViewportToPoints(appState._autoFitPoints, 1.6);
         } else {
@@ -3731,30 +4000,44 @@ window.__yansimaTheme = (function(){
       });
       $('#calcCloseBtn').on('click', function () { closeDialog($('#calcDialog')); });
 
-      // Hover coordinate display + magnetic grid target + touch aiming (press -> slide -> lift to place)
+      // Hover coordinate display + magnetic grid target + touch aiming + pan-lock drag + vertex inspection
       const $svg = $('#coordSVG');
       const $hover = $('#coordHoverLabel');
       let touchAimActive = false, touchAimPoint = null, suppressNextClickUntil = 0;
 
-      function updateHoverPill(sx, sy, rect, snp, isTouch) {
-        const pillW = 68;
+      function updateHoverPill(sx, sy, rect, snp, isTouch, customText) {
+        const pillText = customText || `(${snp.x}, ${snp.y})`;
+        const pillW = Math.max(68, pillText.length * 7 + 16);
         const labelLeft = isTouch
           ? Math.max(4, Math.min(rect.width - pillW - 4, sx - pillW / 2))
-          : (sx > rect.width - 82 ? sx - 68 : sx + 14);
+          : (sx > rect.width - pillW - 14 ? sx - pillW - 8 : sx + 14);
         const labelTop = isTouch
           ? (sy < 62 ? sy + 28 : sy - 50)
           : (sy < 34 ? sy + 14 : sy - 28);
         $hover.css({ display: 'block', left: labelLeft + 'px', top: labelTop + 'px' })
-          .text(`(${snp.x}, ${snp.y})`);
+          .text(pillText);
       }
 
       $svg.on('pointerdown', function (e) {
         const orig = e.originalEvent || e;
-        if (orig.pointerType !== 'touch' || !appState.pointEntry) return;
         if (isPointerBlockedByOverlay(orig.clientX, orig.clientY)) return;
         const rect = this.getBoundingClientRect();
         const sx = orig.clientX - rect.left, sy = orig.clientY - rect.top;
         if (sx < 0 || sy < 0 || sx > rect.width || sy > rect.height) return;
+
+        if (panUnlocked) {
+          isPanning = true;
+          panStartX = orig.clientX;
+          panStartY = orig.clientY;
+          panOrigX = CS.panX;
+          panOrigY = CS.panY;
+          $(this).addClass('is-panning');
+          hideVertexInspection();
+          try { this.setPointerCapture(orig.pointerId); } catch (err) {}
+          return;
+        }
+
+        if (orig.pointerType !== 'touch' || !appState.pointEntry) return;
         touchAimActive = true;
         try { this.setPointerCapture(orig.pointerId); } catch (err) {}
         const step = appState.pointEntrySnapStep || 0.5;
@@ -3762,7 +4045,8 @@ window.__yansimaTheme = (function(){
         const snp = snapPointToStep(mp.x, mp.y, step);
         touchAimPoint = snp;
         drawSnapCursor(snp, true);
-        updateHoverPill(sx, sy, rect, snp, true);
+        const hit = findNearestVertex(m2s(snp.x, snp.y).x, m2s(snp.x, snp.y).y, 10);
+        updateHoverPill(sx, sy, rect, snp, true, hit ? hit.fullLabel : null);
         $('#keyboardPointX').val(snp.x);
         $('#keyboardPointY').val(snp.y);
       });
@@ -3771,6 +4055,28 @@ window.__yansimaTheme = (function(){
         const orig = e.originalEvent || e;
         const rect = this.getBoundingClientRect();
         const sx = orig.clientX - rect.left, sy = orig.clientY - rect.top;
+
+        if (isPanning && panUnlocked) {
+          const maxPanX = (rect.width || 400) * 1.4;
+          const maxPanY = (rect.height || 400) * 1.4;
+          CS.panX = Math.max(-maxPanX, Math.min(maxPanX, panOrigX + (orig.clientX - panStartX)));
+          CS.panY = Math.max(-maxPanY, Math.min(maxPanY, panOrigY + (orig.clientY - panStartY)));
+          if (!panRedrawQueued) {
+            panRedrawQueued = true;
+            requestAnimationFrame(function () {
+              panRedrawQueued = false;
+              buildGrid(); drawMirror(); refreshReflection();
+            });
+          }
+          return;
+        }
+
+        if (panUnlocked) {
+          $hover.hide();
+          clearSnapCursor();
+          return;
+        }
+
         if (touchAimActive && orig.pointerType === 'touch') {
           if (sx < 0 || sy < 0 || sx > rect.width || sy > rect.height) {
             touchAimPoint = null;
@@ -3783,7 +4089,8 @@ window.__yansimaTheme = (function(){
           const snp = snapPointToStep(mp.x, mp.y, step);
           touchAimPoint = snp;
           drawSnapCursor(snp, true);
-          updateHoverPill(sx, sy, rect, snp, true);
+          const hit = findNearestVertex(m2s(snp.x, snp.y).x, m2s(snp.x, snp.y).y, 10);
+          updateHoverPill(sx, sy, rect, snp, true, hit ? hit.fullLabel : null);
           $('#keyboardPointX').val(snp.x);
           $('#keyboardPointY').val(snp.y);
           return;
@@ -3791,7 +4098,17 @@ window.__yansimaTheme = (function(){
         if (isPointerBlockedByOverlay(orig.clientX, orig.clientY)) {
           $hover.hide();
           clearSnapCursor();
+          hideVertexInspection();
           return;
+        }
+        if (orig.pointerType !== 'touch') {
+          const hit = findNearestVertex(sx, sy, 18);
+          if (hit) {
+            showVertexInspection(hit, 0);
+            if (!appState.pointEntry) { $hover.hide(); clearSnapCursor(); return; }
+          } else {
+            hideVertexInspection();
+          }
         }
         const mp = s2m(sx, sy);
         const step = appState.pointEntry ? appState.pointEntrySnapStep || 0.5 : 0.5;
@@ -3801,6 +4118,13 @@ window.__yansimaTheme = (function(){
         else clearSnapCursor();
       }).on('pointerup', function (e) {
         const orig = e.originalEvent || e;
+        if (isPanning) {
+          isPanning = false;
+          $(this).removeClass('is-panning');
+          try { this.releasePointerCapture(orig.pointerId); } catch (err) {}
+          suppressNextClickUntil = Date.now() + 350;
+          return;
+        }
         if (!touchAimActive || orig.pointerType !== 'touch') return;
         touchAimActive = false;
         try { this.releasePointerCapture(orig.pointerId); } catch (err) {}
@@ -3814,19 +4138,30 @@ window.__yansimaTheme = (function(){
         }
       }).on('pointercancel', function (e) {
         const orig = e.originalEvent || e;
+        if (isPanning) {
+          isPanning = false;
+          $(this).removeClass('is-panning');
+        }
         if (orig.pointerType !== 'touch') return;
         touchAimActive = false;
         touchAimPoint = null;
         $hover.hide();
         clearSnapCursor();
       }).on('pointerleave', function () {
-        if (!touchAimActive) { $hover.hide(); clearSnapCursor(); }
+        if (!touchAimActive && !isPanning) { $hover.hide(); clearSnapCursor(); if (!pinnedVertexTimer) hideVertexInspection(); }
+      }).on('click', function (e) {
+        if (panUnlocked || isPanning || appState.pointEntry) return;
+        if (isPointerBlockedByOverlay(e.clientX, e.clientY)) return;
+        const rect = this.getBoundingClientRect();
+        const hit = findNearestVertex(e.clientX - rect.left, e.clientY - rect.top, 26);
+        if (hit) showVertexInspection(hit, 4500);
+        else hideVertexInspection();
       });
 
       // Wheel zoom
       document.getElementById('coordSVG').addEventListener('wheel', function (e) {
         e.preventDefault();
-        CS.scale = e.deltaY < 0 ? Math.min(50, CS.scale + 3) : Math.max(12, CS.scale - 3);
+        CS.scale = e.deltaY < 0 ? Math.min(50, CS.scale + 3) : Math.max(11, CS.scale - 3);
         buildGrid(); drawMirror(); refreshReflection();
       }, { passive: false });
 
@@ -3836,7 +4171,7 @@ window.__yansimaTheme = (function(){
       function onResize() {
         const svgEl = document.getElementById('coordSVG');
         const W = svgEl.clientWidth || 600, H = svgEl.clientHeight || 600;
-        CS.ox = W / 2; CS.oy = H / 2;
+        CS.ox = W / 2 + CS.panX; CS.oy = H / 2 + CS.panY;
         buildGrid(); drawMirror(); refreshReflection();
       }
       window.addEventListener('resize', onResize);
@@ -3908,6 +4243,9 @@ window.__yansimaTheme = (function(){
           if (appState[key]) svgEl.removeEventListener('click', appState[key]);
         });
         appState = {};
+        CS.panX = 0;
+        CS.panY = 0;
+        setPanUnlocked(false);
         setMobileQuickActions(null);
         setMirrorControlsLocked(false);
         setPointEntry(null, 'Koordinat düzlemi. Yansıma doğrusunu seçiciden belirleyiniz.');
@@ -4204,9 +4542,23 @@ window.__yansimaTheme = (function(){
                   svgPolygon(orig7, 'var(--shape-orig)', 'var(--shape-orig)', 0.2, 'sv-orig-shapes');
                   svgPolygon(mid7, 'var(--mirror-color)', 'var(--mirror-color)', 0.2, 'sv-ref-shapes');
                   svgPolygon(fin7, 'var(--shape-ref)', 'var(--shape-ref)', 0.2, 'sv-ref-shapes', true);
-                  orig7.forEach((p, i) => svgPoint(p.x, p.y, 'var(--shape-orig)', 5, 'sv-points', ['A', 'B', 'C', 'D'][i]));
-                  mid7.forEach((p, i) => svgPoint(p.x, p.y, 'var(--mirror-color)', 5, 'sv-points', ["A'", "B'", "C'", "D'"][i]));
-                  fin7.forEach((p, i) => svgPoint(p.x, p.y, 'var(--shape-ref)', 5, 'sv-points', ['A"', 'B"', 'C"', 'D"'][i]));
+                  orig7.forEach((p, i) => {
+                    const lbl = ['A', 'B', 'C', 'D'][i];
+                    const full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+                    svgPoint(p.x, p.y, 'var(--shape-orig)', 5, 'sv-points', showCoordLabels ? full : lbl, outwardLabelOffset(p, orig7), { shortLabel: lbl, fullLabel: full, pairKey: lbl, role: 'orig' });
+                  });
+                  mid7.forEach((p, i) => {
+                    const lbl = ["A'", "B'", "C'", "D'"][i];
+                    const key = ['A', 'B', 'C', 'D'][i];
+                    const full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+                    svgPoint(p.x, p.y, 'var(--mirror-color)', 5, 'sv-points', showCoordLabels ? full : lbl, outwardLabelOffset(p, mid7), { shortLabel: lbl, fullLabel: full, pairKey: key, role: 'mid' });
+                  });
+                  fin7.forEach((p, i) => {
+                    const lbl = ['A"', 'B"', 'C"', 'D"'][i];
+                    const key = ['A', 'B', 'C', 'D'][i];
+                    const full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+                    svgPoint(p.x, p.y, 'var(--shape-ref)', 5, 'sv-points', showCoordLabels ? full : lbl, outwardLabelOffset(p, fin7), { shortLabel: lbl, fullLabel: full, pairKey: key, role: 'ref' });
+                  });
                 };
                 drawStep7();
                 appState.currentOrig = [];
@@ -4236,9 +4588,23 @@ window.__yansimaTheme = (function(){
                   svgPolygon(orig8, 'var(--shape-orig)', 'var(--shape-orig)', 0.2, 'sv-orig-shapes');
                   svgPolygon(mid8, 'var(--mirror-color)', 'var(--mirror-color)', 0.2, 'sv-ref-shapes');
                   svgPolygon(fin8, 'var(--shape-ref)', 'var(--shape-ref)', 0.2, 'sv-ref-shapes', true);
-                  orig8.forEach((p, i) => svgPoint(p.x, p.y, 'var(--shape-orig)', 5, 'sv-points', ['A', 'B', 'C', 'D'][i]));
-                  mid8.forEach((p, i) => svgPoint(p.x, p.y, 'var(--mirror-color)', 5, 'sv-points', ["A'", "B'", "C'", "D'"][i]));
-                  fin8.forEach((p, i) => svgPoint(p.x, p.y, 'var(--shape-ref)', 5, 'sv-points', ['A"', 'B"', 'C"', 'D"'][i]));
+                  orig8.forEach((p, i) => {
+                    const lbl = ['A', 'B', 'C', 'D'][i];
+                    const full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+                    svgPoint(p.x, p.y, 'var(--shape-orig)', 5, 'sv-points', showCoordLabels ? full : lbl, outwardLabelOffset(p, orig8), { shortLabel: lbl, fullLabel: full, pairKey: lbl, role: 'orig' });
+                  });
+                  mid8.forEach((p, i) => {
+                    const lbl = ["A'", "B'", "C'", "D'"][i];
+                    const key = ['A', 'B', 'C', 'D'][i];
+                    const full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+                    svgPoint(p.x, p.y, 'var(--mirror-color)', 5, 'sv-points', showCoordLabels ? full : lbl, outwardLabelOffset(p, mid8), { shortLabel: lbl, fullLabel: full, pairKey: key, role: 'mid' });
+                  });
+                  fin8.forEach((p, i) => {
+                    const lbl = ['A"', 'B"', 'C"', 'D"'][i];
+                    const key = ['A', 'B', 'C', 'D'][i];
+                    const full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+                    svgPoint(p.x, p.y, 'var(--shape-ref)', 5, 'sv-points', showCoordLabels ? full : lbl, outwardLabelOffset(p, fin8), { shortLabel: lbl, fullLabel: full, pairKey: key, role: 'ref' });
+                  });
                 };
                 drawStep8();
                 appState.currentOrig = [];
@@ -4354,17 +4720,18 @@ window.__yansimaTheme = (function(){
           let step2Checked = false;
           appState._onMirrorChange = function () {
             if (step2Checked) {
-              renderShapeAndReflection([p], (i) => 'P', (i) => "P'", 'var(--shape-orig)', 'var(--shape-ref)');
+              renderShapeAndReflection([p], (i) => 'P', (i) => "P'", 'var(--shape-orig)', 'var(--shape-ref)', true);
             } else {
               clearLayer('sv-orig-shapes'); clearLayer('sv-ref-shapes'); clearLayer('sv-points'); clearLayer('sv-helpers');
-              svgPoint(p.x, p.y, 'var(--shape-orig)', 5, 'sv-points', showCoordLabels ? `P(${p.x},${p.y})` : 'P', { dx: 10, dy: -10 });
+              const fullP = `P${formatCoordTR(p.x, p.y)}`;
+              svgPoint(p.x, p.y, 'var(--shape-orig)', 5, 'sv-points', fullP, { dx: 10, dy: -10 }, { shortLabel: 'P', fullLabel: fullP, pairKey: 'P', role: 'orig' });
             }
           };
 
-          // Draw the point (no reflection yet)
+          // Draw the point (no reflection yet) — single point keeps its coordinate visible
           appState.currentOrig = [p];
           clearLayer('sv-orig-shapes'); clearLayer('sv-ref-shapes'); clearLayer('sv-points'); clearLayer('sv-helpers');
-          svgPoint(p.x, p.y, 'var(--shape-orig)', 6, 'sv-points', `P(${p.x},${p.y})`, { dx: 10, dy: -10 });
+          svgPoint(p.x, p.y, 'var(--shape-orig)', 6, 'sv-points', `P${formatCoordTR(p.x, p.y)}`, { dx: 10, dy: -10 }, { shortLabel: 'P', fullLabel: `P${formatCoordTR(p.x, p.y)}`, pairKey: 'P', role: 'orig' });
 
           let html = `<div class="progress-container">
 <div class="progress-label"><span>Soru ${i + 1}/${steps.length}</span><span class="score-badge">Puan: ${score}</span></div>
@@ -4399,7 +4766,7 @@ window.__yansimaTheme = (function(){
               $('#checkFeedback').html(`<div class="success-message">✓ Doğru! P'(${ref.x},${ref.y})</div>`);
               // show both points + helpers via renderShapeAndReflection so toggle works
               step2Checked = true;
-              renderShapeAndReflection([p], (i) => 'P', (i) => "P'", 'var(--shape-orig)', 'var(--shape-ref)');
+              renderShapeAndReflection([p], (i) => 'P', (i) => "P'", 'var(--shape-orig)', 'var(--shape-ref)', true);
               // reveal formula
               $('#checkFeedback').append(`<div class="formula-reveal"><p class="f-label">Kural:</p><p class="f-label">${st.formulaLabel}</p><p class="f-math">${st.formulaMath}</p></div>`);
               $('#checkBtn').prop('disabled', true);
@@ -4429,9 +4796,10 @@ window.__yansimaTheme = (function(){
             clearLayer('sv-orig-shapes'); clearLayer('sv-ref-shapes');
             clearLayer('sv-points'); clearLayer('sv-helpers'); clearLayer('sv-drawing');
             if (olcmePts.length === 0) return;
-            // Orijinal doğru parçası (yeşil)
+            // Orijinal doğru parçası (mavi)
             olcmePts.forEach((p, i) => {
-              svgPoint(p.x, p.y, 'var(--shape-orig)', 5, 'sv-points', `P${i + 1}(${p.x},${p.y})`, { dx: 9, dy: -9 });
+              const lbl = `P${i + 1}`, full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+              svgPoint(p.x, p.y, 'var(--shape-orig)', 5, 'sv-points', showCoordLabels ? full : lbl, { dx: 9, dy: -9 }, { shortLabel: lbl, fullLabel: full, pairKey: lbl, role: 'orig' });
             });
             if (olcmePts.length === 2) {
               const p1 = m2s(olcmePts[0].x, olcmePts[0].y), p2 = m2s(olcmePts[1].x, olcmePts[1].y);
@@ -4440,7 +4808,8 @@ window.__yansimaTheme = (function(){
               // Ötelenmiş doğru parçası (turuncu)
               const tPts = olcmePts.map(p => ({ x: p.x + OFFSET.x, y: p.y + OFFSET.y }));
               tPts.forEach((p, i) => {
-                svgPoint(p.x, p.y, 'var(--shape-ref)', 5, 'sv-points', `Q${i + 1}(${p.x},${p.y})`, { dx: 9, dy: -9 });
+                const lbl = `Q${i + 1}`, full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+                svgPoint(p.x, p.y, 'var(--shape-ref)', 5, 'sv-points', showCoordLabels ? full : lbl, { dx: 9, dy: -9 }, { shortLabel: lbl, fullLabel: full, pairKey: lbl, role: 'orig' });
               });
               const q1 = m2s(tPts[0].x, tPts[0].y), q2 = m2s(tPts[1].x, tPts[1].y);
               const ln2 = makeSVGEl('line', { x1: q1.x, y1: q1.y, x2: q2.x, y2: q2.y, stroke: 'var(--shape-ref)', 'stroke-width': '2.5', 'stroke-dasharray': '6,3' });
@@ -4465,25 +4834,37 @@ window.__yansimaTheme = (function(){
             const rOrig = olcmePts.map(p => reflectPoint(p.x, p.y));
             const rTrans = tPts.map(p => reflectPoint(p.x, p.y));
 
-            // Orijinal (yeşil)
-            olcmePts.forEach((p, i) => svgPoint(p.x, p.y, 'var(--shape-orig)', 5, 'sv-points', `P${i + 1}`, { dx: 8, dy: -8 }));
+            // Orijinal
+            olcmePts.forEach((p, i) => {
+              const lbl = `P${i + 1}`, full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+              svgPoint(p.x, p.y, 'var(--shape-orig)', 5, 'sv-points', showCoordLabels ? full : lbl, { dx: 8, dy: -8 }, { shortLabel: lbl, fullLabel: full, pairKey: lbl, role: 'orig' });
+            });
             const p1 = m2s(olcmePts[0].x, olcmePts[0].y), p2 = m2s(olcmePts[1].x, olcmePts[1].y);
             document.getElementById('sv-orig-shapes').appendChild(
               makeSVGEl('line', { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, stroke: 'var(--shape-orig)', 'stroke-width': '2' }));
 
             // Ötelenmiş (turuncu)
-            tPts.forEach((p, i) => svgPoint(p.x, p.y, 'var(--shape-ref)', 5, 'sv-points', `Q${i + 1}`, { dx: 8, dy: -8 }));
+            tPts.forEach((p, i) => {
+              const lbl = `Q${i + 1}`, full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+              svgPoint(p.x, p.y, 'var(--shape-ref)', 5, 'sv-points', showCoordLabels ? full : lbl, { dx: 8, dy: -8 }, { shortLabel: lbl, fullLabel: full, pairKey: lbl, role: 'orig' });
+            });
             const q1 = m2s(tPts[0].x, tPts[0].y), q2 = m2s(tPts[1].x, tPts[1].y);
             document.getElementById('sv-orig-shapes').appendChild(
               makeSVGEl('line', { x1: q1.x, y1: q1.y, x2: q2.x, y2: q2.y, stroke: 'var(--shape-ref)', 'stroke-width': '2', 'stroke-dasharray': '5,3' }));
 
-            // Yansımalar (soluk renkler)
-            rOrig.forEach((p, i) => svgPoint(p.x, p.y, '#6f9dff', 4, 'sv-points', `P${i + 1}'`, { dx: 7, dy: -7 }));
+            // Yansımalar
+            rOrig.forEach((p, i) => {
+              const key = `P${i + 1}`, lbl = `${key}'`, full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+              svgPoint(p.x, p.y, '#6f9dff', 4, 'sv-points', showCoordLabels ? full : lbl, { dx: 7, dy: -7 }, { shortLabel: lbl, fullLabel: full, pairKey: key, role: 'ref' });
+            });
             const r1 = m2s(rOrig[0].x, rOrig[0].y), r2 = m2s(rOrig[1].x, rOrig[1].y);
             document.getElementById('sv-ref-shapes').appendChild(
               makeSVGEl('line', { x1: r1.x, y1: r1.y, x2: r2.x, y2: r2.y, stroke: '#6f9dff', 'stroke-width': '2.2' }));
 
-            rTrans.forEach((p, i) => svgPoint(p.x, p.y, '#fdba74', 4, 'sv-points', `Q${i + 1}'`, { dx: 7, dy: -7 }));
+            rTrans.forEach((p, i) => {
+              const key = `Q${i + 1}`, lbl = `${key}'`, full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+              svgPoint(p.x, p.y, '#fdba74', 4, 'sv-points', showCoordLabels ? full : lbl, { dx: 7, dy: -7 }, { shortLabel: lbl, fullLabel: full, pairKey: key, role: 'ref' });
+            });
             const s1 = m2s(rTrans[0].x, rTrans[0].y), s2 = m2s(rTrans[1].x, rTrans[1].y);
             document.getElementById('sv-ref-shapes').appendChild(
               makeSVGEl('line', { x1: s1.x, y1: s1.y, x2: s2.x, y2: s2.y, stroke: '#fdba74', 'stroke-width': '2.2', 'stroke-dasharray': '5,3' }));
@@ -4571,6 +4952,7 @@ window.__yansimaTheme = (function(){
                 }
               }
               function onSVGClickOlcme(e) {
+                if (panUnlocked) return;
                 if (Date.now() < suppressNextClickUntil) return;
                 if (isPointerBlockedByOverlay(e.clientX, e.clientY)) return;
                 const rect = svgEl.getBoundingClientRect();
@@ -4783,6 +5165,7 @@ window.__yansimaTheme = (function(){
             }
           }
           function onSVGClick(e) {
+            if (panUnlocked) return;
             if (Date.now() < suppressNextClickUntil) return;
             if (isPointerBlockedByOverlay(e.clientX, e.clientY)) return;
             addGamePoint(pointerToSnappedPoint(e, 1));
@@ -4822,10 +5205,14 @@ window.__yansimaTheme = (function(){
 
           function updateCizim() {
             clearLayer('sv-ref-shapes'); clearLayer('sv-drawing');
+            // Re-register only base shape vertices before user dots when drawing
+            interactiveVertices = interactiveVertices.filter(v => v.role !== 'user');
             const displayPts = pointsInShapeOrder(userPts);
             displayPts.forEach(p => {
+              const coordTxt = formatCoordTR(p.x, p.y);
               svgPoint(p.x, p.y, 'var(--shape-ref)', 5, 'sv-drawing',
-                showCoordLabels ? `(${p.x},${p.y})` : '', outwardLabelOffset(p, displayPts));
+                showCoordLabels ? coordTxt : '', outwardLabelOffset(p, displayPts),
+                { shortLabel: '', fullLabel: coordTxt, pairKey: null, role: 'user' });
             });
             if (displayPts.length >= 2) {
               if (displayPts.length === 2) {
@@ -4838,11 +5225,14 @@ window.__yansimaTheme = (function(){
             }
           }
 
-          // Zoom yapıldığında orijinal şekil + kullanıcı noktalarını yeniden çiz
+          // Zoom/pan/label toggle olduğunda orijinal şekil + kullanıcı noktalarını yeniden çiz
           appState._onMirrorChange = function () {
             clearLayer('sv-orig-shapes'); clearLayer('sv-points'); clearLayer('sv-helpers');
             svgPolygon(currentShape, SHAPE_COLOR, SHAPE_COLOR, 0.25, 'sv-orig-shapes');
-            currentShape.forEach((p, i) => svgPoint(p.x, p.y, SHAPE_COLOR, 4, 'sv-points', LABELS[i], outwardLabelOffset(p, currentShape)));
+            currentShape.forEach((p, i) => {
+              const lbl = LABELS[i], full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+              svgPoint(p.x, p.y, SHAPE_COLOR, 4, 'sv-points', showCoordLabels ? full : lbl, outwardLabelOffset(p, currentShape), { shortLabel: lbl, fullLabel: full, pairKey: lbl, role: 'orig' });
+            });
             updateCizim();
           };
 
@@ -4868,32 +5258,28 @@ window.__yansimaTheme = (function(){
             if (allOk) {
               totalScore++;
               $('#oyunFeedback').html('<div class="success-message">✓ Doğru! Tam puan!</div>');
-              // Tüm katmanları temizle, her iki şekli ayrı ayrı çiz
-              clearLayer('sv-orig-shapes'); clearLayer('sv-ref-shapes'); clearLayer('sv-points'); clearLayer('sv-helpers'); clearLayer('sv-drawing');
-              // Orijinal şekil (mavi - kendi yerinde)
-              svgPolygon(currentShape, SHAPE_COLOR, SHAPE_COLOR, 0.25, 'sv-orig-shapes');
-              currentShape.forEach((p, i) => svgPoint(p.x, p.y, SHAPE_COLOR, 4, 'sv-points', LABELS[i] + '(' + p.x + ',' + p.y + ')', outwardLabelOffset(p, currentShape)));
-              // Yansıma şekli (turuncu kesikli - kendi yerinde)
-              const refColor = 'var(--shape-ref)';
-              svgPolygon(expected, refColor, refColor, 0.25, 'sv-ref-shapes', true);
-              expected.forEach((p, i) => svgPoint(p.x, p.y, refColor, 5, 'sv-ref-shapes', LABELS[i] + "'(" + p.x + ',' + p.y + ')', outwardLabelOffset(p, expected)));
-              // Yardımcı kesikli çizgiler
-              if (showHelpers) currentShape.forEach((p, i) => svgDashedLine(p.x, p.y, expected[i].x, expected[i].y, 'rgba(255,215,0,.4)'));
+              const _snapOrig = [...currentShape];
+              const _snapExp = expected.map(p => ({ x: p.x, y: p.y }));
+              const drawCorrectSnapshot = function () {
+                clearLayer('sv-orig-shapes'); clearLayer('sv-ref-shapes'); clearLayer('sv-points'); clearLayer('sv-helpers'); clearLayer('sv-drawing');
+                svgPolygon(_snapOrig, SHAPE_COLOR, SHAPE_COLOR, 0.25, 'sv-orig-shapes');
+                _snapOrig.forEach((p, i) => {
+                  const lbl = LABELS[i], full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+                  svgPoint(p.x, p.y, SHAPE_COLOR, 4, 'sv-points', showCoordLabels ? full : lbl, outwardLabelOffset(p, _snapOrig), { shortLabel: lbl, fullLabel: full, pairKey: lbl, role: 'orig' });
+                });
+                const _rc = 'var(--shape-ref)';
+                svgPolygon(_snapExp, _rc, _rc, 0.25, 'sv-ref-shapes', true);
+                _snapExp.forEach((p, i) => {
+                  const lbl = LABELS[i] + "'", full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+                  svgPoint(p.x, p.y, _rc, 5, 'sv-ref-shapes', showCoordLabels ? full : lbl, outwardLabelOffset(p, _snapExp), { shortLabel: lbl, fullLabel: full, pairKey: LABELS[i], role: 'ref' });
+                });
+                if (showHelpers) _snapOrig.forEach((p, i) => svgDashedLine(p.x, p.y, _snapExp[i].x, _snapExp[i].y, 'rgba(255,215,0,.4)'));
+              };
+              drawCorrectSnapshot();
               $('#kontrolEt').prop('disabled', true);
               $('#gerial,#temizle').prop('disabled', true);
               setPointEntry(null, 'Doğru çizim. Sonraki karta geçebilirsiniz.');
-              // Doğru cevap sonrası zoom için her iki şekli yeniden çizecek handler
-              const _snapOrig = [...currentShape];
-              const _snapExp = expected.map(p => ({ x: p.x, y: p.y }));
-              appState._onMirrorChange = function () {
-                clearLayer('sv-orig-shapes'); clearLayer('sv-ref-shapes'); clearLayer('sv-points'); clearLayer('sv-helpers'); clearLayer('sv-drawing');
-                svgPolygon(_snapOrig, SHAPE_COLOR, SHAPE_COLOR, 0.25, 'sv-orig-shapes');
-                _snapOrig.forEach((p, i) => svgPoint(p.x, p.y, SHAPE_COLOR, 4, 'sv-points', LABELS[i] + '(' + p.x + ',' + p.y + ')', outwardLabelOffset(p, _snapOrig)));
-                const _rc = 'var(--shape-ref)';
-                svgPolygon(_snapExp, _rc, _rc, 0.25, 'sv-ref-shapes', true);
-                _snapExp.forEach((p, i) => svgPoint(p.x, p.y, _rc, 5, 'sv-ref-shapes', LABELS[i] + "'(" + p.x + ',' + p.y + ')', outwardLabelOffset(p, _snapExp)));
-                if (showHelpers) _snapOrig.forEach((p, i) => svgDashedLine(p.x, p.y, _snapExp[i].x, _snapExp[i].y, 'rgba(255,215,0,.4)'));
-              };
+              appState._onMirrorChange = drawCorrectSnapshot;
             } else {
               $('#oyunFeedback').html('<div class="error-message">✗ Seçilen köşeler doğru simetrik şekli oluşturmuyor. Tur tamamlandı; doğru görüntüyü inceleyiniz.</div>');
               const _snapOrigErr = [...currentShape];
@@ -4901,10 +5287,16 @@ window.__yansimaTheme = (function(){
               const drawWrongSnapshot = function () {
                 clearLayer('sv-orig-shapes'); clearLayer('sv-ref-shapes'); clearLayer('sv-points'); clearLayer('sv-helpers'); clearLayer('sv-drawing');
                 svgPolygon(_snapOrigErr, SHAPE_COLOR, SHAPE_COLOR, 0.25, 'sv-orig-shapes');
-                _snapOrigErr.forEach((p, i) => svgPoint(p.x, p.y, SHAPE_COLOR, 4, 'sv-points', LABELS[i] + formatCoordTR(p.x, p.y), outwardLabelOffset(p, _snapOrigErr)));
+                _snapOrigErr.forEach((p, i) => {
+                  const lbl = LABELS[i], full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+                  svgPoint(p.x, p.y, SHAPE_COLOR, 4, 'sv-points', showCoordLabels ? full : lbl, outwardLabelOffset(p, _snapOrigErr), { shortLabel: lbl, fullLabel: full, pairKey: lbl, role: 'orig' });
+                });
                 const refColor = 'var(--shape-ref)';
                 svgPolygon(_snapExpErr, refColor, refColor, 0.18, 'sv-ref-shapes', true);
-                _snapExpErr.forEach((p, i) => svgPoint(p.x, p.y, refColor, 5, 'sv-ref-shapes', LABELS[i] + "'" + formatCoordTR(p.x, p.y), outwardLabelOffset(p, _snapExpErr)));
+                _snapExpErr.forEach((p, i) => {
+                  const lbl = LABELS[i] + "'", full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+                  svgPoint(p.x, p.y, refColor, 5, 'sv-ref-shapes', showCoordLabels ? full : lbl, outwardLabelOffset(p, _snapExpErr), { shortLabel: lbl, fullLabel: full, pairKey: LABELS[i], role: 'ref' });
+                });
               };
               drawWrongSnapshot();
               appState._onMirrorChange = drawWrongSnapshot;
@@ -5066,7 +5458,8 @@ ${totalScore < 3 ? `<p style="font-size:.95em;">İyi bir başlangıç yaptınız
           // draw points
           freePts.forEach((p, i) => {
             const lbl = String.fromCharCode(65 + Math.min(i, 25));
-            svgPoint(p.x, p.y, 'var(--shape-orig)', 5, 'sv-points', `${lbl}${formatCoordTR(p.x, p.y)}`, outwardLabelOffset(p, freePts));
+            const full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+            svgPoint(p.x, p.y, 'var(--shape-orig)', 5, 'sv-points', showCoordLabels ? full : lbl, outwardLabelOffset(p, freePts), { shortLabel: lbl, fullLabel: full, pairKey: lbl, role: 'orig' });
           });
           if (freePts.length === 1) return;
           const color = 'var(--shape-orig)';
@@ -5086,12 +5479,15 @@ ${totalScore < 3 ? `<p style="font-size:.95em;">İyi bir başlangıç yaptınız
           const color = 'var(--shape-orig)', rColor = 'var(--shape-ref)';
           freePts.forEach((p, i) => {
             const lbl = String.fromCharCode(65 + Math.min(i, 25));
-            svgPoint(p.x, p.y, color, 5, 'sv-points', `${lbl}${formatCoordTR(p.x, p.y)}`, outwardLabelOffset(p, freePts));
+            const full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+            svgPoint(p.x, p.y, color, 5, 'sv-points', showCoordLabels ? full : lbl, outwardLabelOffset(p, freePts), { shortLabel: lbl, fullLabel: full, pairKey: lbl, role: 'orig' });
           });
           const refPts = reflectPolygonPts(freePts);
           refPts.forEach((p, i) => {
-            const lbl = String.fromCharCode(65 + Math.min(i, 25)) + "'";
-            svgPoint(p.x, p.y, rColor, 5, 'sv-ref-shapes', `${lbl}${formatCoordTR(p.x, p.y)}`, outwardLabelOffset(p, refPts));
+            const key = String.fromCharCode(65 + Math.min(i, 25));
+            const lbl = key + "'";
+            const full = `${lbl}${formatCoordTR(p.x, p.y)}`;
+            svgPoint(p.x, p.y, rColor, 5, 'sv-ref-shapes', showCoordLabels ? full : lbl, outwardLabelOffset(p, refPts), { shortLabel: lbl, fullLabel: full, pairKey: key, role: 'ref' });
           });
           if (freePts.length === 2) {
             const p1 = m2s(freePts[0].x, freePts[0].y), p2 = m2s(freePts[1].x, freePts[1].y);
@@ -5133,7 +5529,7 @@ ${totalScore < 3 ? `<p style="font-size:.95em;">İyi bir başlangıç yaptınız
           $('#freeFinishBtn').prop('disabled', freePts.length < 2);
         }
         function onSVGClick(e) {
-          if (phase !== 'drawing') return;
+          if (phase !== 'drawing' || panUnlocked) return;
           if (Date.now() < suppressNextClickUntil) return;
           if (isPointerBlockedByOverlay(e.clientX, e.clientY)) return;
           const rect = svgEl.getBoundingClientRect();
@@ -5403,10 +5799,10 @@ ${totalScore < 3 ? `<p style="font-size:.95em;">İyi bir başlangıç yaptınız
         handle.addEventListener('pointerup', endDrag);
         handle.addEventListener('pointercancel', endDrag);
       })();
-      // Start with helpers active
+      // Start with helpers active and clean letter-only coordinate labels (hover/tap shows coordinates)
       $('#tbShowHelpers').addClass('active');
-      $('#tbShowCoords').addClass('active');
-      showHelpers = true; showCoordLabels = true;
+      $('#tbShowCoords').removeClass('active').attr('aria-pressed', 'false');
+      showHelpers = true; showCoordLabels = false;
     });
   </script>
 </body>
