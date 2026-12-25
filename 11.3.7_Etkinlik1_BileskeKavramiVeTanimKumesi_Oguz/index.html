@@ -42,6 +42,8 @@
       </button>
     </nav>
 
+    <section class="guide-module" id="guideModule" aria-label="Kanca soru ve adım kılavuzu"></section>
+
     <div class="workspace-grid">
       <section class="mobile-lead" id="mobileLead" aria-label="Görev yönergesi"></section>
       <section class="work-panel" id="workPanel" aria-label="Etkileşimli çalışma alanı"></section>
@@ -67,39 +69,32 @@
         <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
       </div>
       <div class="modal-body">
-        <p class="modal-lead">Bu etkileşimli etkinlikte fonksiyonların bileşkesini dört öğrenme adımıyla keşfedip doğrulayacaksınız:</p>
-        <div class="modal-cards">
-          <div class="info-card accent-blue">
-            <span class="info-badge" aria-hidden="true">1</span>
-            <div class="info-card-body">
-              <strong class="info-card-title">Çözümle</strong>
-              <span>Fonksiyon makinesi ve değer tablosuyla işlem sırasını izleyiniz; sınır sınama sürgüsüyle tanım kümesi köprüsünü inceleyiniz.</span>
-            </div>
-          </div>
-          <div class="info-card accent-violet">
-            <span class="info-badge" aria-hidden="true">2</span>
-            <div class="info-card-body">
-              <strong class="info-card-title">Yorumla</strong>
-              <span>Sürgülerle hedef bileşke grafiğini oluşturunuz; öteleme yönünü önce tahmin edip ardından grafikte sınayınız.</span>
-            </div>
-          </div>
-          <div class="info-card accent-amber">
-            <span class="info-badge" aria-hidden="true">3</span>
-            <div class="info-card-body">
-              <strong class="info-card-title">Çıkarım Yap</strong>
-              <span>Farklı örnekler kaydederek artanlık-azalanlık kuralını genelleyiniz ve değişme özelliği iddiasına karşı örnek üretiniz.</span>
-            </div>
-          </div>
-          <div class="info-card accent-teal">
-            <span class="info-badge" aria-hidden="true">4</span>
-            <div class="info-card-body">
-              <strong class="info-card-title">Doğrula ve İspatla</strong>
-              <span>Cebirsel ispatı tamamlayınız, indirim-kupon sırasını karşılaştırınız ve uygun doğrulama yöntemini gerekçelendiriniz.</span>
-            </div>
-          </div>
+        <div class="journey-strip" aria-label="Dört öğrenme adımı">
+          <span class="journey-pill blue"><strong>1</strong> Çözümle</span>
+          <span class="journey-arrow" aria-hidden="true">→</span>
+          <span class="journey-pill violet"><strong>2</strong> Yorumla</span>
+          <span class="journey-arrow" aria-hidden="true">→</span>
+          <span class="journey-pill amber"><strong>3</strong> Çıkarım Yap</span>
+          <span class="journey-arrow" aria-hidden="true">→</span>
+          <span class="journey-pill teal"><strong>4</strong> Doğrula ve İspatla</span>
         </div>
-        <div class="modal-actions">
-          <button type="button" class="btn-primary" id="btnStart">Başla →</button>
+
+        <div class="hook-intro-card">
+          <span class="hook-kicker">Giriş Kanca Sorusu · Mağaza Kasa İkilemi</span>
+          <p class="hook-intro-prompt">Bir mağazada 1000 TL'lik bir üründe hem <strong>%20 indirim</strong> hem de <strong>200 TL indirim kuponu</strong> hakkınız var. Kasada hangi sırayla uygulatırsanız daha az ödersiniz?</p>
+          <div class="hook-options" role="group" aria-label="Giriş kanca sorusu tahmin seçenekleri">
+            <button type="button" class="hook-opt-btn" data-hook="gf">Önce %20 indirim, sonra 200 TL kupon</button>
+            <button type="button" class="hook-opt-btn" data-hook="fg">Önce 200 TL kupon, sonra %20 indirim</button>
+            <button type="button" class="hook-opt-btn" data-hook="same">Sıra fark etmez, ikisinde de aynı tutarı öderim</button>
+          </div>
+          <div class="hook-reveal" id="introHookReveal" hidden aria-live="polite"></div>
+        </div>
+
+        <p class="hook-guide-note">Her görevde ekrandaki <strong>Kanca Soru ve Adım Kılavuzu</strong> sizi sıradaki eyleme vurgulayarak yönlendirir.</p>
+
+        <div class="modal-actions modal-actions-split">
+          <button type="button" class="btn-secondary" id="btnSkipHook">Doğrudan Etkinliğe Geç</button>
+          <button type="button" class="btn-primary" id="btnStart">1. Kanca Modülüne Başla →</button>
         </div>
       </div>
     </div>
@@ -117,14 +112,14 @@
             <span class="info-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/><polyline points="15 18 21 12 15 6"/></svg></span>
             <div class="info-card-body">
               <strong class="info-card-title">Adım ve Görev Geçişi</strong>
-              <span>Üstteki dört öğrenme adımı sekmesinden veya görev kartındaki noktalar ile alt gezinme butonlarından istediğiniz göreve geçebilirsiniz.</span>
+              <span>Dört öğrenme adımı sekmesinden veya görev kartındaki noktalar ile gezinme butonlarından istediğiniz göreve geçebilirsiniz.</span>
             </div>
           </div>
           <div class="info-card accent-violet">
             <span class="info-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg></span>
             <div class="info-card-body">
-              <strong class="info-card-title">Göreve Özel Araçlar</strong>
-              <span>Her görevde sol panelde ilgili etkileşimli araç (fonksiyon makinesi, sınır sürgüsü, hedef grafik, örnek kaydedici, karşı örnek grafiği, fiyat modeli) yer alır.</span>
+              <strong class="info-card-title">Kanca Soru ve Canlı Kılavuz</strong>
+              <span>Her görevde kılavuz modül sıradaki mikro adımı gösterir ve ilgili aracı (tablo sütunu, sürgü veya Kontrol Et butonu) vurgular. İsterseniz odak vurgusunu kapatabilirsiniz.</span>
             </div>
           </div>
           <div class="info-card accent-amber">
@@ -138,7 +133,7 @@
             <span class="info-badge" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>
             <div class="info-card-body">
               <strong class="info-card-title">Klavye ve Dokunma Desteği</strong>
-              <span>Sürgüleri yön tuşlarıyla değiştirebilir, karşı örnek grafiğinde doğrudan dokunup sürükleyebilirsiniz.</span>
+              <span>Sürgü değerlerini yön tuşlarıyla değiştirebilir, karşı örnek grafiğinde doğrudan dokunup sürükleyebilirsiniz.</span>
             </div>
           </div>
         </div>
@@ -158,11 +153,11 @@
       <div class="modal-body">
         <p id="doneText" class="modal-lead"></p>
         <div class="summary-box">
-          <h3>Akılda Kalması Gerekenler</h3>
+          <h3>Kavram Özeti</h3>
           <ul>
             <li><strong>(g ∘ f)(x) = g(f(x))</strong> işleminde önce içteki <strong>f</strong>, ardından dıştaki <strong>g</strong> fonksiyonu uygulanır.</li>
-            <li>Genel olarak bileşke işleminde değişme özelliği yoktur; tek bir ortak nokta eşitliği iki fonksiyonun aynı olduğunu kanıtlamaz.</li>
-            <li>Aynı yönlü iki fonksiyonun bileşkesi <strong>artan</strong>, zıt yönlü iki fonksiyonun bileşkesi <strong>azalan</strong> olur; genel kurallar cebirsel ispatla, karşı iddialar tek bir karşı örnekle gösterilir.</li>
+            <li>Genel olarak bileşke işleminde değişme özelliği yoktur; tek bir ortak nokta eşitliği iki fonksiyonun birbirine eşit olduğunu kanıtlamaz.</li>
+            <li>Aynı yönlü iki fonksiyonun bileşkesi <strong>artan</strong>, zıt yönlü iki fonksiyonun bileşkesi <strong>azalan</strong> olur; genel önermeler cebirsel ispatla, karşı iddialar tek bir karşı örnekle gösterilir.</li>
           </ul>
         </div>
         <div class="modal-actions">

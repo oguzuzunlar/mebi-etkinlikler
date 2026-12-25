@@ -34,7 +34,13 @@
       id: "m0",
       mode: "machine",
       title: "İçten Dışa İşlem Zinciri",
-      prompt: `Aşağıdaki değer tablosunu ve fonksiyon makinesini inceleyiniz. <strong>(f ∘ g)(2)</strong> ile <strong>(g ∘ f)(3)</strong> değerlerini belirleyiniz.`,
+      hook: "f(g(2)) ifadesinde önce f mi, yoksa g mi çalışır?",
+      guideSteps: (s, solved) => [
+        { text: "Tabloda x = 2 sütununu seçiniz ve g(2) çıktısını izleyiniz.", done: s.seenCols.has(1), target: '[data-col="1"]' },
+        { text: "Tabloda x = 3 sütununu seçiniz ve f(3) çıktısını izleyiniz.", done: s.seenCols.has(2), target: '[data-col="2"]' },
+        { text: "İki bileşke değerini seçip Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+      ],
+      prompt: `Bu değer tablosunu ve fonksiyon makinesini inceleyiniz. <strong>(f ∘ g)(2)</strong> ile <strong>(g ∘ f)(3)</strong> değerlerini belirleyiniz.`,
       hint: "Tabloda önce içteki fonksiyonun çıktısını okuyunuz; sonra o sayıyı x satırında tekrar bulup dıştaki fonksiyonun çıktısına bakınız.",
       fields: [
         { id: "fg2", label: "(f ∘ g)(2) = f(g(2)) değeri", opts: ["5", "6", "3"], ans: 1, err: "Önce g(2) = 5 bulunur; ardından x = 5 sütununda f(5) değerine bakınız." },
@@ -46,11 +52,17 @@
       id: "m1",
       mode: "domain",
       title: "Tanım Kümesi Köprüsü",
-      prompt: `<span class="math-nowrap"><strong>f: [5, ∞) → ℝ, f(x) = ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")}</strong></span> ve <span class="math-nowrap"><strong>g: (−∞, 4] → ℝ, g(x) = 3x + 5</strong></span> veriliyor. Sürgüyle sınırları sınayıp <strong>g ∘ f</strong> fonksiyonunun en geniş tanım kümesini ve kuralını seçiniz.`,
+      hook: "f fonksiyonunun ürettiği her çıktı g fonksiyonunun tanım kümesine girebilir mi?",
+      guideSteps: (s, solved) => [
+        { text: "Sınır sürgüsünü x < 5 değerine hareket ettirip f(x) çıktısının neden tanımsız olduğunu görünüz.", done: s.domSeenLow, target: "#domRange" },
+        { text: "Sınır sürgüsünü x > 21 değerine hareket ettirip g sınırının (y ≤ 4) nasıl aşıldığını görünüz.", done: s.domSeenHigh, target: "#domRange" },
+        { text: "En geniş tanım kümesi ile cebirsel temsili seçip Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+      ],
+      prompt: `<span class="math-nowrap"><strong>f: [5, ∞) → ℝ, f(x) = ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")}</strong></span> ve <span class="math-nowrap"><strong>g: (−∞, 4] → ℝ, g(x) = 3x + 5</strong></span> veriliyor. Sürgüyle sınırları sınayıp <strong>g ∘ f</strong> fonksiyonunun en geniş tanım kümesini ve cebirsel temsilini seçiniz.`,
       hint: `Hem x değeri f'nin tanım kümesinde (x ≥ 5) hem de f(x) çıktısı g'nin tanım kümesinde (${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} ≤ 4) yer almalıdır.`,
       fields: [
         { id: "dom", label: "g ∘ f fonksiyonunun en geniş tanım kümesi", opts: ["[5, ∞)", "[5, 16]", "[5, 21]", "(−∞, 4]"], ans: 2, err: `${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} ≤ 4 eşitsizliğinde iki tarafın karesi alınınca x − 5 ≤ 16 ⇒ x ≤ 21 bulunur; f'nin sınırı x ≥ 5 ile birleştiriniz.` },
-        { id: "rule", label: "(g ∘ f)(x) cebirsel kuralı", opts: ["3 · √(x − 5) + 5", "√(3x)", "3 · √x + 5"], ans: 0, err: "g(x) = 3x + 5 kuralında x gördüğünüz yere f(x) = √(x − 5) ifadesini yazınız." }
+        { id: "rule", label: "(g ∘ f)(x) cebirsel temsili", opts: ["3 · √(x − 5) + 5", "√(3x)", "3 · √x + 5"], ans: 0, err: "g(x) = 3x + 5 cebirsel temsilinde x gördüğünüz yere f(x) = √(x − 5) ifadesini yazınız." }
       ],
       okMsg: `Doğru! x ≥ 5 ve x ≤ 21 koşulları [5, 21] tanım kümesini verir. Grafikte (g ∘ f)(x) = 3 · ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} + 5 eğrisi (5, 5) ile (21, 17) noktaları arasında kapalı olarak yer alır.`
     },
@@ -58,6 +70,12 @@
       id: "m2",
       mode: "move",
       title: "Hedef Bileşke Grafiğini Oluştur",
+      hook: "Yalnızca n ve m sürgülerini hareket ettirerek doğruyu iki hedef halkadan geçirebilir misiniz?",
+      guideSteps: (s, solved) => [
+        { text: "Önce n sürgüsünü hareket ettirerek f(0) = 1 koşulunu sağlayınız.", done: s.moveN === 1, target: "#slN" },
+        { text: "Şimdi m sürgüsünü hareket ettirerek doğruyu A(0, 5) ve B(1, 7) halkalarından geçiriniz.", done: s.moveN === 1 && s.moveM === 2, target: "#slM" },
+        { text: "Her iki hedef sağlandığında Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+      ],
       prompt: `<span class="math-nowrap"><strong>f(x) = 2x + n</strong></span> ve <span class="math-nowrap"><strong>g(x) = x + m</strong></span> olmak üzere <strong>f(0) = 1</strong> koşulunu sağlayacak ve <strong>(f ∘ g)(x)</strong> grafiği <strong>A(0, 5)</strong> ile <strong>B(1, 7)</strong> noktalarından geçecek biçimde sürgüleri ayarlayınız.`,
       hint: "Önce n sürgüsüyle f(0) = n = 1 koşulunu sağlayınız. Ardından (f ∘ g)(0) = 2m + 1 = 5 eşitliğini veren m değerini seçiniz.",
       okMsg: "Doğru! n = 1 ve m = 2 seçildiğinde (f ∘ g)(x) = 2(x + 2) + 1 = 2x + 5 doğrusu hem A(0, 5) hem de B(1, 7) noktasından geçer."
@@ -66,6 +84,11 @@
       id: "m3",
       mode: "predict",
       title: "Önce Tahmin Et, Sonra Grafikte Sına",
+      hook: "Dıştan 3 çıkarmak parabolü aşağı mı, yoksa sağa mı öteler?",
+      guideSteps: (s, solved) => [
+        { text: "Grafikteki g(x) parabolünü inceleyip öteleme tahmininizi işaretleyiniz.", done: !!s.selOpt.m3, target: ".q-options" },
+        { text: "Grafikte Sına butonuna tıklayarak üç parabolü karşılaştırınız.", done: solved, target: "#btnCheckTask" }
+      ],
       prompt: `<span class="math-nowrap"><strong>g(x) = (x + 1)<sup>2</sup> − 1</strong></span> fonksiyonuna dıştan <span class="math-nowrap"><strong>f(x) = x − 3</strong></span> uygulandığında elde edilen <strong>(f ∘ g)(x)</strong> grafiği, g(x) grafiğine göre nasıl değişir? Tahmininizi seçip grafikte sınayınız.`,
       hint: "(f ∘ g)(x) = f(g(x)) = g(x) − 3 eşitliği çıktılardan 3 çıkarıldığını gösterir. Dıştan ekleme veya çıkarma grafiği hangi yöne kaydırır?",
       options: [
@@ -83,8 +106,14 @@
     {
       id: "m4",
       mode: "trial",
-      title: "Örnek Kaydet ve Kuralı Genelle",
-      prompt: `Sol paneldeki <strong>a</strong> ve <strong>b</strong> sürgüleriyle <strong>en az iki farklı yön bileşimi</strong> oluşturup kaydediniz. Ardından <strong>g ∘ f</strong> fonksiyonunun artanlık-azalanlık kuralını tamamlayınız.`,
+      title: "Örnek Kaydet ve Genelleme Yap",
+      hook: "İki azalan fonksiyon arka arkaya uygulanırsa bileşke fonksiyon azalan mı, yoksa artan mı olur?",
+      guideSteps: (s, solved) => [
+        { text: "a ve b sürgülerini hareket ettirip Örneği Kaydet butonuyla 1. yön bileşimini kaydediniz.", done: s.trialSaved.length >= 1, target: "#btnSaveTrial" },
+        { text: "Farklı işaretli a veya b seçip 2. yön bileşimini kaydediniz (2/2).", done: s.trialSaved.length >= 2, target: "#btnSaveTrial" },
+        { text: "Üç genelleme alanını tamamlayıp Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+      ],
+      prompt: `Çalışma alanındaki <strong>a</strong> ve <strong>b</strong> sürgüleriyle <strong>en az iki farklı yön bileşimi</strong> oluşturup kaydediniz. Ardından <strong>g ∘ f</strong> fonksiyonunun artanlık-azalanlık genellemesini tamamlayınız.`,
       hint: "(g ∘ f)(x) = b(ax + 1) − 1 = (a · b)x + b − 1 doğrusal fonksiyonunun eğimi a · b çarpımıdır. İki negatif sayının çarpımının işaretini düşününüz.",
       fields: [
         { id: "pp", label: "f artan ve g artan ise g ∘ f", opts: ["Artandır", "Azalandır"], ans: 0, err: "Pozitif iki eğimin çarpımı pozitif olduğundan bileşke artan olur." },
@@ -97,11 +126,16 @@
       id: "m5",
       mode: "counter",
       title: "Karşı Örnek Oluştur",
-      prompt: `Bir öğrenci, “<span class="math-nowrap"><strong>x = 1</strong></span> için <span class="math-nowrap"><strong>(f ∘ g)(1) = (g ∘ f)(1) = 0</strong></span> olduğundan <strong>f ∘ g</strong> ile <strong>g ∘ f</strong> aynı fonksiyondur.” diyor. Sürgüyle bu iddiaya bir karşı örnek oluşturunuz ve gerekçenizi seçiniz.`,
+      hook: "Tek bir noktada eşit değer alan iki bileşke fonksiyon her noktada eşit midir?",
+      guideSteps: (s, solved) => [
+        { text: "x₀ sürgüsünü hareket ettirerek x₀ = 1 dışındaki bir değerde P ve Q noktalarının ayrıldığını görünüz.", done: s.counterX !== 1, target: "#slCounter" },
+        { text: "Gerekçe seçeneğini işaretleyip Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+      ],
+      prompt: `Bir öğrenci, “<span class="math-nowrap"><strong>x = 1</strong></span> için <span class="math-nowrap"><strong>(f ∘ g)(1) = (g ∘ f)(1) = 0</strong></span> olduğundan <strong>f ∘ g</strong> ile <strong>g ∘ f</strong> birbirine eşit fonksiyonlardır.” diyor. Sürgüyle bu iddiaya bir karşı örnek oluşturunuz ve gerekçenizi seçiniz.`,
       hint: "x₀ = 1 dışında herhangi bir değer seçerek P(x₀, fg) ve Q(x₀, gf) noktalarının farklı yüksekliklerde olduğunu gözlemleyiniz.",
       options: [
         { id: "o0", label: "x = 1 dışındaki değerlerde çıktılar farklı olduğundan tek ortak nokta eşitlik kanıtlamaz." },
-        { id: "o1", label: "İki bileşke fonksiyon x = 1 noktasında 0 olduğu için tüm x değerlerinde eşittir." },
+        { id: "o1", label: "İki bileşke fonksiyon x = 1 noktasında 0 olduğu için tüm x değerlerinde birbirine eşittir." },
         { id: "o2", label: "Tek bir karşı örnek genel bir iddiayı çürütmek için yeterli değildir." }
       ],
       ans: "o0",
@@ -115,8 +149,13 @@
       id: "m6",
       mode: "proof",
       title: "Cebirsel İspatı Tamamla",
+      hook: "Bir eşitsizliğin yönü iki kez ters dönerse son yön ne olur?",
+      guideSteps: (s, solved) => [
+        { text: "x₂ sürgüsünü hareket ettirerek sayısal eşitsizlik zincirinin iki kez yön değiştirdiğini izleyiniz.", done: s.proofMoved, target: "#slProofX2" },
+        { text: "Üç cebirsel ispat adımını sırayla seçip Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+      ],
       prompt: `“<strong>f ve g azalan iki fonksiyon ise g ∘ f artan fonksiyondur.</strong>” önermesinin her <strong>x<sub>1</sub> &lt; x<sub>2</sub></strong> için geçerli ispat adımlarını tamamlayınız.`,
-      hint: "Azalan bir fonksiyon uygulandığında eşitsizliğin yönü ters döner. Sol grafikteki sürgüyle eşitsizlik zincirini sayısal olarak da izleyebilirsiniz.",
+      hint: "Azalan bir fonksiyon uygulandığında eşitsizliğin yönü ters döner. Grafikteki sürgüyle eşitsizlik zincirini sayısal olarak da izleyebilirsiniz.",
       fields: [
         { id: "p1", label: "1. x₁ < x₂ iken f azalan olduğundan", opts: ["f(x₁) > f(x₂)", "f(x₁) < f(x₂)", "f(x₁) = f(x₂)"], ans: 0, err: "f azalan olduğundan küçük girdinin çıktısı daha büyüktür: f(x₁) > f(x₂)." },
         { id: "p2", label: "2. g de azalan olduğundan g uygulandığında", opts: ["g(f(x₁)) < g(f(x₂))", "g(f(x₁)) > g(f(x₂))", "g(f(x₁)) = g(f(x₂))"], ans: 0, err: "Azalan g fonksiyonu f(x₁) > f(x₂) eşitsizliğinin yönünü bir kez daha çevirir." },
@@ -128,12 +167,17 @@
       id: "m7",
       mode: "context",
       title: "İndirim ve Kupon Sırası",
+      hook: "Girişteki 40 TL'lik fark etiket fiyatı değiştiğinde büyür mü, yoksa sabit mi kalır?",
+      guideSteps: (s, solved) => [
+        { text: "Etiket fiyatı sürgüsünü en az bir farklı fiyata hareket ettirip iki tutarı karşılaştırınız.", done: s.seenPrices.size >= 2, target: "#slPrice" },
+        { text: "Doğru karşılaştırma seçeneğini işaretleyip Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+      ],
       prompt: `Bir mağazada <strong>f(x) = 0,8x</strong> (%20 indirim) ve <strong>g(x) = x − 200</strong> (200 TL kupon) uygulanmaktadır. En az <strong>iki farklı etiket fiyatı</strong> deneyiniz; müşteri için her zaman daha ekonomik olan işlem sırasını ve farkı seçiniz.`,
       hint: "Önce %20 indirim yapıldığında kupon tutarı olan 200 TL'nin tamamı fiyattan düşer. Önce kupon kullanılırsa 200 TL'lik indirim %20 azalmış olur.",
       options: [
         { id: "o0", label: "Önce %20 indirim sonra 200 TL kupon (g ∘ f) her zaman 40 TL daha ekonomiktir." },
         { id: "o1", label: "Önce 200 TL kupon sonra %20 indirim (f ∘ g) her zaman 40 TL daha ekonomiktir." },
-        { id: "o2", label: "İki işlem sırası da aynı ödeme tutarını verir." },
+        { id: "o2", label: "İki işlem sırası da birbirine eşit ödeme tutarını verir." },
         { id: "o3", label: "Etiket fiyatı arttıkça iki sıra arasındaki fark da artar." }
       ],
       ans: "o0",
@@ -148,11 +192,16 @@
       id: "m8",
       mode: "method",
       title: "Hangi Yöntem, Neden?",
+      hook: "Grafikte iki örnek çizmek genel bir önermeyi ispatlamaya yeter mi?",
+      guideSteps: (s, solved) => [
+        { text: "Doğrulama yöntemleri kartlarını inceleyip uygun seçeneği işaretleyiniz.", done: !!s.selOpt.m8, target: ".q-options" },
+        { text: "Kontrol Et butonuna tıklayarak seçiminizi doğrulayınız.", done: solved, target: "#btnCheckTask" }
+      ],
       prompt: `İki azalan fonksiyonun bileşkesinin her zaman artan olduğunu göstermek ile <strong>“f ∘ g = g ∘ f”</strong> iddiasını çürütmek için hangi yöntem seçimi gerekçesiyle birlikte doğrudur?`,
-      hint: "Bir grafikte veya tabloda sonlu sayıda değer incelersiniz. Genel bir kuralı kanıtlamakla genel bir iddiayı çürütmenin farklı ihtiyaçlarını düşününüz.",
+      hint: "Bir grafikte veya tabloda sonlu sayıda değer incelersiniz. Genel bir önermeyi kanıtlamakla genel bir iddiayı çürütmenin farklı ihtiyaçlarını düşününüz.",
       options: [
-        { id: "o0", label: "Genel kuralı göstermek için tüm değerleri kapsayan cebirsel ispat gerekir; iddiayı çürütmek için ise tek bir karşı örnek yeterlidir." },
-        { id: "o1", label: "Grafikte iki farklı örnek çizmek tüm gerçek fonksiyonlar için genel kuralı ispatlamaya yeterlidir." },
+        { id: "o0", label: "Genel önermeyi göstermek için tüm değerleri kapsayan cebirsel ispat gerekir; iddiayı çürütmek için ise tek bir karşı örnek yeterlidir." },
+        { id: "o1", label: "Grafikte iki farklı örnek çizmek tüm gerçek fonksiyonlar için genel önermeyi ispatlamaya yeterlidir." },
         { id: "o2", label: "Tek bir karşı örnek genel bir iddiayı çürütmek için yeterli değildir; tüm x değerleri denenmelidir." },
         { id: "o3", label: "Yalnız tek bir etiket fiyatı denemek tüm fiyatlar için kesin genelleme kanıtı oluşturur." }
       ],
@@ -175,8 +224,11 @@
     solved: {},
     errFlags: new Set(),
     // Göreve özel durumlar
-    tblCol: 2,
+    tblCol: 0,
+    seenCols: new Set(),
     domTestX: 9,
+    domSeenLow: false,
+    domSeenHigh: false,
     moveM: 0,
     moveN: 0,
     predRevealed: false,
@@ -185,8 +237,11 @@
     trialSaved: [],
     counterX: 1,
     proofX2: 2,
+    proofMoved: false,
     priceX: 1000,
     seenPrices: new Set([1000]),
+    showSpotlight: true,
+    hookPicked: null,
     selOpt: {},
     selFields: {},
     noteText: ""
@@ -638,7 +693,14 @@
         <div class="status-banner info">${solved ? "✓ Tablodaki her iki bileşke zinciri de başarıyla tamamlandı." : `İlk adım makinede gösterildi: <strong>g(${xv}) = ${gx}</strong> ve <strong>f(${xv}) = ${fx}</strong>. Son çıktıyı tablodan okuyunuz.`}</div>
       `;
       panel.querySelectorAll("[data-col]").forEach(el => {
-        el.onclick = () => { clkSfx(); st.tblCol = Number(el.dataset.col); renderWork(); };
+        el.onclick = () => {
+          clkSfx();
+          const c = Number(el.dataset.col);
+          st.tblCol = c;
+          st.seenCols.add(c);
+          renderWork();
+          updateGuideUI();
+        };
       });
       return;
     }
@@ -670,8 +732,11 @@
       updateDomProbe();
       document.getElementById("domRange").oninput = e => {
         st.domTestX = Number(e.target.value);
+        if (st.domTestX < 5) st.domSeenLow = true;
+        if (st.domTestX > 21) st.domSeenHigh = true;
         updateDomProbe();
         drawActiveCanvas();
+        updateGuideUI();
       };
       requestAnimationFrame(drawActiveCanvas);
       return;
@@ -707,8 +772,8 @@
         </div>
       `;
       updateMoveReadout();
-      document.getElementById("slM").oninput = e => { st.moveM = Number(e.target.value); updateMoveReadout(); drawActiveCanvas(); };
-      document.getElementById("slN").oninput = e => { st.moveN = Number(e.target.value); updateMoveReadout(); drawActiveCanvas(); };
+      document.getElementById("slM").oninput = e => { st.moveM = Number(e.target.value); updateMoveReadout(); drawActiveCanvas(); updateGuideUI(); };
+      document.getElementById("slN").oninput = e => { st.moveN = Number(e.target.value); updateMoveReadout(); drawActiveCanvas(); updateGuideUI(); };
       requestAnimationFrame(drawActiveCanvas);
       return;
     }
@@ -727,7 +792,7 @@
           </div>
           <div class="canvas-wrap"><canvas id="activeCanvas" aria-label="Tahmin ve sınama parabol grafiği"></canvas></div>
         </div>
-        <div class="status-banner ${showComp ? "ok" : "info"}">${showComp ? "Mavi eğri (f ∘ g)(x) = (x + 1)<sup>2</sup> − 4 (3 birim aşağı), turuncu eğri ise (g ∘ f)(x) = (x − 2)<sup>2</sup> − 1 (3 birim sağa) grafiğidir." : "Şu anda yalnız <strong>g(x)</strong> grafiğini görüyorsunuz. Sağ panelden tahmininizi seçip <strong>Grafikte Sına</strong> butonuna tıklayınız."}</div>
+        <div class="status-banner ${showComp ? "ok" : "info"}">${showComp ? "Mavi eğri (f ∘ g)(x) = (x + 1)<sup>2</sup> − 4 (3 birim aşağı), turuncu eğri ise (g ∘ f)(x) = (x − 2)<sup>2</sup> − 1 (3 birim sağa) grafiğidir." : "Şu anda yalnız <strong>g(x)</strong> grafiğini görüyorsunuz. Görev alanından tahmininizi seçip <strong>Grafikte Sına</strong> butonuna tıklayınız."}</div>
       `;
       requestAnimationFrame(drawActiveCanvas);
       return;
@@ -768,8 +833,8 @@
         </details>
       `;
       updateTrialUI();
-      document.getElementById("slA").oninput = e => { st.trialA = AB_VALS[Number(e.target.value)]; updateTrialUI(); drawActiveCanvas(); };
-      document.getElementById("slB").oninput = e => { st.trialB = AB_VALS[Number(e.target.value)]; updateTrialUI(); drawActiveCanvas(); };
+      document.getElementById("slA").oninput = e => { st.trialA = AB_VALS[Number(e.target.value)]; updateTrialUI(); drawActiveCanvas(); updateGuideUI(); };
+      document.getElementById("slB").oninput = e => { st.trialB = AB_VALS[Number(e.target.value)]; updateTrialUI(); drawActiveCanvas(); updateGuideUI(); };
       document.getElementById("btnSaveTrial").onclick = () => {
         clkSfx();
         const key = `${st.trialA > 0 ? "+" : "-"}${st.trialB > 0 ? "+" : "-"}`;
@@ -780,12 +845,15 @@
           });
         }
         updateTrialUI();
+        updateGuideUI();
       };
       requestAnimationFrame(drawActiveCanvas);
       return;
     }
 
     if (m.mode === "counter") {
+      const legFg = solved ? "(f ∘ g)(x)" : "(f ∘ g)(x) (kontrol sonrası)";
+      const legGf = solved ? "(g ∘ f)(x)" : "(g ∘ f)(x) (kontrol sonrası)";
       panel.innerHTML = `
         <div class="work-head">
           <h3 class="work-title">Karşı Örnek Grafiği</h3>
@@ -793,8 +861,8 @@
         </div>
         <div class="graph-card">
           <div class="graph-legend">
-            <span class="leg-item"><span class="leg-line exp"></span><span>(f ∘ g)(x)</span></span>
-            <span class="leg-item"><span class="leg-line inv"></span><span>(g ∘ f)(x)</span></span>
+            <span class="leg-item"><span class="leg-line exp"></span><span>${legFg}</span></span>
+            <span class="leg-item"><span class="leg-line inv"></span><span>${legGf}</span></span>
           </div>
           <div class="canvas-wrap draggable"><canvas id="activeCanvas" aria-label="Karşı örnek oluşturma grafiği"></canvas></div>
         </div>
@@ -812,6 +880,7 @@
         st.counterX = Number(e.target.value);
         updateCounterUI();
         drawActiveCanvas();
+        updateGuideUI();
       };
       const cnv = document.getElementById("activeCanvas");
       const moveCounter = e => {
@@ -823,6 +892,7 @@
           document.getElementById("slCounter").value = String(nx);
           updateCounterUI();
           drawActiveCanvas();
+          updateGuideUI();
         }
       };
       cnv.addEventListener("pointerdown", e => { counterDrag = true; try { cnv.setPointerCapture(e.pointerId); } catch (_) { } moveCounter(e); });
@@ -860,8 +930,10 @@
       updateProofUI();
       document.getElementById("slProofX2").oninput = e => {
         st.proofX2 = Number(e.target.value);
+        st.proofMoved = true;
         updateProofUI();
         drawActiveCanvas();
+        updateGuideUI();
       };
       requestAnimationFrame(drawActiveCanvas);
       return;
@@ -895,6 +967,7 @@
         st.seenPrices.add(st.priceX);
         updatePriceUI();
         drawActiveCanvas();
+        updateGuideUI();
       };
       requestAnimationFrame(drawActiveCanvas);
       return;
@@ -1197,7 +1270,68 @@
     }
   }
 
-  // ── Sağ Görev Kartı ────────────────────────────────────────────
+  // ── Kanca Soru ve Canlı Kılavuz Modülü ─────────────────────────
+  function updateGuideUI() {
+    const host = document.getElementById("guideModule");
+    if (!host) return;
+    const m = MISSIONS[st.idx];
+    const solved = !!st.solved[m.id];
+    const steps = m.guideSteps ? m.guideSteps(st, solved) : [];
+    let firstUndone = steps.findIndex(s => !s.done);
+    if (solved) firstUndone = -1;
+
+    host.className = `guide-module${solved ? " all-done" : ""}`;
+    const isLast = st.idx === MISSIONS.length - 1;
+    const nextBtnHtml = solved
+      ? `<button type="button" class="btn-primary guide-next-btn" id="btnGuideNext">${isLast ? "Etkinliği Tamamla ✓" : "Sonraki Göreve Geç →"}</button>`
+      : "";
+
+    const stepsHtml = steps.map((step, i) => {
+      const cls = step.done || solved ? "done" : (i === firstUndone ? "current" : "todo");
+      const badge = cls === "done" ? "✓" : String(i + 1);
+      return `<div class="guide-step-pill ${cls}"><span class="guide-step-num" aria-hidden="true">${badge}</span><span>${step.text}</span></div>`;
+    }).join("");
+
+    host.innerHTML = `
+      <div class="guide-head">
+        <div class="guide-hook-wrap">
+          <span class="guide-kicker">${solved ? "Kılavuz Tamamlandı" : `Kanca Soru · Görev ${st.idx + 1} / ${MISSIONS.length}`}</span>
+          <p class="guide-hook-text">${m.hook || m.title}</p>
+        </div>
+        <div class="guide-actions">
+          <button type="button" class="spot-toggle-btn${st.showSpotlight ? "" : " off"}" id="btnToggleSpot" aria-pressed="${st.showSpotlight}">${st.showSpotlight ? "Odak Vurgusu: Açık" : "Odak Vurgusu: Kapalı"}</button>
+          ${nextBtnHtml}
+        </div>
+      </div>
+      <div class="guide-steps" aria-live="polite">${stepsHtml}</div>
+    `;
+
+    const togBtn = document.getElementById("btnToggleSpot");
+    if (togBtn) {
+      togBtn.onclick = () => {
+        clkSfx();
+        st.showSpotlight = !st.showSpotlight;
+        updateGuideUI();
+      };
+    }
+
+    const nxtBtn = document.getElementById("btnGuideNext");
+    if (nxtBtn) {
+      nxtBtn.onclick = () => {
+        if (isLast) document.getElementById("btnDone").click();
+        else goToMission(st.idx + 1, true);
+      };
+    }
+
+    // Canlı odak vurgusu güncelle (DOM yeniden çizmeden)
+    document.querySelectorAll(".guide-spotlight").forEach(el => el.classList.remove("guide-spotlight"));
+    if (st.showSpotlight && !solved && firstUndone >= 0 && steps[firstUndone].target) {
+      const targetEl = document.querySelector(steps[firstUndone].target);
+      if (targetEl) targetEl.classList.add("guide-spotlight");
+    }
+  }
+
+  // ── Görev Kartı ────────────────────────────────────────────────
   function renderTask(focusTitle) {
     const m = MISSIONS[st.idx];
     const gi = groupOf(st.idx);
@@ -1289,6 +1423,7 @@
         if (fc) fc.className = "field-card";
         hideFb();
         updateTopUI();
+        updateGuideUI();
       };
     });
 
@@ -1300,6 +1435,7 @@
         delete st.solved[m.id];
         renderTask(false);
         updateTopUI();
+        updateGuideUI();
       };
     });
 
@@ -1347,12 +1483,13 @@
     st.errFlags.delete(m.id);
     delete st.selOpt[m.id];
     delete st.selFields[m.id];
-    if (m.mode === "domain") st.domTestX = 9;
+    if (m.mode === "machine") { st.tblCol = 0; st.seenCols = new Set(); }
+    if (m.mode === "domain") { st.domTestX = 9; st.domSeenLow = false; st.domSeenHigh = false; }
     if (m.mode === "move") { st.moveM = 0; st.moveN = 0; }
     if (m.mode === "predict") st.predRevealed = false;
     if (m.mode === "trial") { st.trialA = 1; st.trialB = 1; st.trialSaved = []; }
     if (m.mode === "counter") st.counterX = 1;
-    if (m.mode === "proof") st.proofX2 = 2;
+    if (m.mode === "proof") { st.proofX2 = 2; st.proofMoved = false; }
     if (m.mode === "context") { st.priceX = 1000; st.seenPrices = new Set([1000]); }
     renderMission(false);
   }
@@ -1377,11 +1514,12 @@
       renderWork();
       renderTask(false);
       updateTopUI();
+      updateGuideUI();
     };
 
     if (m.mode === "move") {
-      if (st.moveN !== 1) return fail("err", `Şu anda f(0) = ${fmtNum(st.moveN)}. f(0) = 1 olması için n sürgüsünü ayarlayınız.`);
-      if (st.moveM !== 2) return fail("err", `f(0) = 1 doğru; ancak şu anda (f ∘ g)(0) = ${fmtNum(2 * st.moveM + st.moveN)} oluyor. Grafiği A(0, 5) noktasından geçirmek için m sürgüsünü değiştiriniz.`);
+      if (st.moveN !== 1) return fail("err", `Şu anda f(0) = ${fmtNum(st.moveN)}. f(0) = 1 olması için n sürgüsünü hareket ettiriniz.`);
+      if (st.moveM !== 2) return fail("err", `f(0) = 1 doğru; ancak şu anda (f ∘ g)(0) = ${fmtNum(2 * st.moveM + st.moveN)} oluyor. Grafiği A(0, 5) noktasından geçirmek için m sürgüsünü hareket ettiriniz.`);
       return succeed();
     }
 
@@ -1393,13 +1531,13 @@
       if (sel !== m.ans) {
         const btn = document.getElementById("btnCheckTask");
         if (btn) btn.textContent = "Kontrol Et";
-        return fail("err", m.errMap[sel] || "Grafikteki üç eğriyi karşılaştırıp yeniden deneyiniz.");
+        return fail("err", m.errMap[sel] || "Grafikteki üç eğriyi karşılaştırıp yanıtınızı düzeltip yeniden deneyiniz.");
       }
       return succeed();
     }
 
     if (m.mode === "trial" && st.trialSaved.length < 2) {
-      return fail("warn", "Kuralı genellemeden önce sürgülerle en az iki farklı yön bileşimi oluşturup “Örneği Kaydet” butonuna tıklayınız.");
+      return fail("warn", "Genelleme yapmadan önce sürgülerle en az iki farklı yön bileşimi oluşturup “Örneği Kaydet” butonuna tıklayınız.");
     }
 
     if (m.mode === "counter") {
@@ -1448,6 +1586,7 @@
     updateTopUI();
     renderWork();
     renderTask(focusTitle);
+    updateGuideUI();
   }
 
   function goToMission(nextIdx, focusTitle) {
@@ -1532,6 +1671,38 @@
   };
   document.getElementById("btnCloseHelp").onclick = () => { clkSfx(); closeModal(helpModal); };
   helpModal.addEventListener("click", e => { if (e.target === helpModal) closeModal(helpModal); });
+
+  // Giriş Kanca Sorusu (Mağaza Kasa İkilemi)
+  document.querySelectorAll(".hook-opt-btn").forEach(btn => {
+    btn.onclick = () => {
+      clkSfx();
+      const pick = btn.dataset.hook;
+      st.hookPicked = pick;
+      document.querySelectorAll(".hook-opt-btn").forEach(b => {
+        b.classList.remove("picked-ok", "picked-info");
+        if (b === btn) b.classList.add(pick === "gf" ? "picked-ok" : "picked-info");
+      });
+      const rev = document.getElementById("introHookReveal");
+      if (rev) {
+        rev.hidden = false;
+        rev.innerHTML = pick === "gf"
+          ? `İyi sezgi! Önce %20 indirim (800 TL), sonra 200 TL kuponla <strong>600 TL</strong> ödersiniz; ters sırada ise <strong>640 TL</strong> çıkar (40 TL fark!). İşlem sırasının sonucu neden değiştirdiğini şimdi 9 rehberli görevle adım adım keşfedelim.`
+          : `Şaşırtıcı sonuç! Önce %20 indirim sonra 200 TL kupon <strong>600 TL</strong> tutarken, önce 200 TL kupon sonra %20 indirim <strong>640 TL</strong> tutar (tam 40 TL fark!). İşlem sırasının sonucu neden değiştirdiğini şimdi 9 rehberli görevle adım adım keşfedelim.`;
+      }
+      const startBtn = document.getElementById("btnStart");
+      if (startBtn) startBtn.focus({ preventScroll: true });
+    };
+  });
+
+  const skipHookBtn = document.getElementById("btnSkipHook");
+  if (skipHookBtn) {
+    skipHookBtn.onclick = () => {
+      clkSfx();
+      st.started = true;
+      closeModal(introModal, document.querySelector(".stage-tab"));
+      requestAnimationFrame(drawActiveCanvas);
+    };
+  }
 
   document.getElementById("btnStart").onclick = () => {
     clkSfx();
