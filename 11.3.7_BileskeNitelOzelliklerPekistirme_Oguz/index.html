@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bileşke Fonksiyonların Nitel Özellikleri</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header id="material-header">
+    <h1 class="material-title">Bileşke Fonksiyonların Nitel Özellikleri</h1>
+    <div class="top-actions">
+      <div class="progress-pill" id="progressPill" aria-live="polite">
+        <span class="progress-ring" id="progressRing" style="--pct:0%" aria-hidden="true"></span>
+        <span id="progressText">0 / 8</span>
+      </div>
+      <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
+      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <main class="activity-shell">
+    <nav class="stage-nav" id="stageNav" aria-label="Etkinlik bölümleri">
+      <button type="button" class="stage-tab active" data-group="0" aria-current="step">
+        <span class="stage-num">a</span>
+        <span class="stage-meta"><span>Artanlık–Azalanlık ve Uç Değerler</span><span class="stage-sub">3 soru</span></span>
+      </button>
+      <button type="button" class="stage-tab" data-group="1">
+        <span class="stage-num">b</span>
+        <span class="stage-meta"><span>Teklik–Çiftlik ve Bire Birlik</span><span class="stage-sub">3 soru</span></span>
+      </button>
+      <button type="button" class="stage-tab" data-group="2">
+        <span class="stage-num">c</span>
+        <span class="stage-meta"><span>Cebirsel İspat ve Gerçek Yaşam</span><span class="stage-sub">2 soru</span></span>
+      </button>
+    </nav>
+
+    <section class="context-banner" id="contextBanner" aria-label="Problem bağlamı ve simülasyon kullanımı">
+      <div class="context-main">
+        <span class="context-kicker">Problem Bağlamı</span>
+        <p class="context-text">Uygun tanım ve değer kümelerinde verilen iki fonksiyonla oluşturulan <strong>g ∘ f</strong> bileşke fonksiyonunun artanlık–azalanlık, maksimum–minimum, teklik–çiftlik ve bire birlik gibi nitel özellikleri, bileşenleri olan <strong>f</strong> ve <strong>g</strong> fonksiyonlarının nitel özelliklerine bağlı olarak düzenli biçimde belirlenir. Bu ilişkiler grafik üzerinde gözlemlenebilir ve cebirsel olarak ispatlanabilir.</p>
+      </div>
+      <p class="context-usage"><strong>Simülasyonun Kullanımı:</strong> <strong>Etkileşimli İnceleme Alanı</strong> bölümündeki durum butonlarını ve sürgüleri hareket ettirerek ara çıktıları, simetri değerlerini ve grafik eğrilerini inceleyiniz; ardından sırayla yer alan soruları yanıtlayıp <strong>Devam Et</strong> butonuna tıklayarak ilerleyiniz.</p>
+    </section>
+
+    <div class="workspace-grid">
+      <section class="mobile-lead" id="mobileLead" aria-label="Aktif soru yönergesi"></section>
+      <section class="work-panel" id="workPanel" aria-label="Etkileşimli inceleme alanı"></section>
+      <section class="task-panel" id="taskPanel" aria-label="Aktif soru"></section>
+    </div>
+
+    <div class="stage-footer">
+      <div class="footer-group">
+        <button type="button" class="btn-secondary" id="btnPrevStep">← Önceki Soru</button>
+      </div>
+      <div class="footer-group">
+        <button type="button" class="btn-secondary" id="btnDone">Etkinliği Tamamla</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Kullanım Kılavuzu -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <h2 id="helpTitle" tabindex="-1">Kullanım Kılavuzu</h2>
+      </div>
+      <div class="modal-body">
+        <div class="modal-cards">
+          <div class="info-card accent-blue">
+            <span class="info-badge" aria-hidden="true">1</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Tek Soru, Net Odak</strong>
+              <span>Bu etkinlikte her ekranda yalnızca tek bir soru sunulur; yanıtınızı seçtiğiniz anda açıklayıcı geri bildirim alırsınız.</span>
+            </div>
+          </div>
+          <div class="info-card accent-amber">
+            <span class="info-badge" aria-hidden="true">2</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Katlanabilir İnceleme Aşamaları</strong>
+              <span>Yeni bir bölüme geçildiğinde önceki inceleme aşamaları otomatik olarak katlanır; başlığa tıklayarak önceki grafikleri ve tabloları yeniden açabilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-teal">
+            <span class="info-badge" aria-hidden="true">3</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">İpucu ve Tekrar Deneme</strong>
+              <span>Gerektiğinde <strong>İpucu</strong> butonunu kullanabilir veya <strong>Sıfırla</strong> butonuyla tüm soruları yeniden başlatabilirsiniz.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tamamlama Penceresi -->
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <div class="modal-head">
+        <h2 id="doneTitle" tabindex="-1">Etkinlik Özeti</h2>
+      </div>
+      <div class="modal-body">
+        <p id="doneText" class="modal-lead"></p>
+        <div class="summary-box">
+          <h3>Kavram Özeti</h3>
+          <ul>
+            <li><strong>Artanlık–Azalanlık:</strong> Uygun tanım ve değer kümelerinde tanımlı <em>f</em> ve <em>g</em> fonksiyonları aynı yönlü ise (ikisi de artan veya ikisi de azalan) <em>g ∘ f</em> fonksiyonu artandır; ters yönlü ise (biri artan, diğeri azalan) <em>g ∘ f</em> fonksiyonu azalandır.</li>
+            <li><strong>Maksimum ve Minimum:</strong> <em>f</em> fonksiyonunun minimum (veya maksimum) noktası varken <em>g</em> artan ise uç değer türü korunur; <em>g</em> azalan ise minimum maksimuma, maksimum ise minimuma dönüşür.</li>
+            <li><strong>Teklik–Çiftlik:</strong> Uygun tanım kümesinde <em>f</em> çift fonksiyon ise <em>g ∘ f</em> her zaman çift fonksiyondur; <em>f</em> tek iken <em>g</em> tek ise <em>g ∘ f</em> tek fonksiyon, <em>g</em> çift ise <em>g ∘ f</em> çift fonksiyon olur.</li>
+            <li><strong>Bire Birlik:</strong> Uygun tanım ve değer kümelerinde <em>f</em> ve <em>g</em> fonksiyonlarının her ikisi de bire bir ise <em>g ∘ f</em> kesinlikle bire birdir; <em>f</em> bire bir değilse <em>g ∘ f</em> fonksiyonu bire bir değildir.</li>
+          </ul>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
