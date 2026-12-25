@@ -3,11 +3,6 @@
 
   const REF_MASSES = [400, 800, 1000, 1600, 2000];
   const GROUPS = [[0, 1, 2], [3, 4], [5, 6]];
-  const GROUP_NAMES = [
-    "a) f ve g Fonksiyonlarının Cebirsel Temsilleri",
-    "b) C Ünitesini Temsil Eden h Fonksiyonu",
-    "c) Çok Aşamalı Genelleme ve Değerlendirme"
-  ];
   const groupOf = si => GROUPS.findIndex(g => g.includes(si));
 
   function fmtG(v) {
@@ -133,7 +128,7 @@
         "Yalnızca iki fonksiyon birleştirilebilir; üç veya daha fazla ardışık işlem tek bir bileşke fonksiyonla temsil edilemez."
       ],
       ans: 0,
-      okMsg: "Tebrikler. Tüm adımları başarıyla tamamladınız. İsterseniz günlük yaşam örneğinizi not edip sınıf arkadaşlarınızla paylaşabilirsiniz.",
+      okMsg: "Tebrikler. Tüm soruları başarıyla tamamladınız. İsterseniz günlük yaşam örneğinizi not edip sınıf arkadaşlarınızla paylaşabilirsiniz.",
       errMap: [
         "",
         "Bileşke işleminde cebirsel temsiller toplanmaz; bir fonksiyonun çıktısı diğerinin girdisi olarak yerine yazılır.",
@@ -423,25 +418,15 @@
 
     const segsHtml = STEPS.map((s, i) => {
       const cls = i === st.idx ? "current" : (st.done[s.id] ? "done" : "");
-      return `<button type="button" class="substep-seg ${cls}" data-si="${i}" aria-label="Adım ${i + 1}" title="${s.title}"></button>`;
+      return `<button type="button" class="substep-seg ${cls}" data-si="${i}" aria-label="Soru ${i + 1}" title="${s.title}"></button>`;
     }).join("");
 
-    const recaps = [];
-    for (let i = 0; i < st.idx; i++) {
-      if (st.done[STEPS[i].id]) recaps.push(`<span class="recap-chip">✓ ${STEPS[i].recap}</span>`);
-    }
-    const recapHtml = recaps.length ? `<div class="completed-recap">${recaps.join("")}</div>` : "";
-
     const makeLead = isMob => `
-      <div class="task-top-row">
-        <span class="step-kicker">${GROUP_NAMES[gi]}</span>
-      </div>
       <h2 class="task-title" ${isMob ? 'id="mobileTaskTitle"' : 'id="taskTitle"'} tabindex="-1">${step.title}</h2>
       <div class="substep-bar">
-        <div class="substep-bar-head"><span>Adım ${st.idx + 1} / ${STEPS.length}</span><span>${isDone ? "Tamamlandı" : "Tek soru · Tek eylem"}</span></div>
+        <div class="substep-bar-head"><span>Soru ${st.idx + 1} / ${STEPS.length}</span>${isDone ? `<span>Doğru yanıtlandı</span>` : ""}</div>
         <div class="substep-segs">${segsHtml}</div>
       </div>
-      ${recapHtml}
       <p class="task-prompt">${step.prompt}</p>
     `;
 
@@ -632,8 +617,8 @@
     okSfx();
     const solved = Object.keys(st.done).length;
     document.getElementById("doneText").textContent = solved === STEPS.length
-      ? `${STEPS.length} adımın tamamını başarıyla tamamladınız.`
-      : `${STEPS.length} adımdan ${solved} tanesi tamamlandı. Dilerseniz pencereyi kapatıp kalan adımları inceleyebilirsiniz.`;
+      ? `${STEPS.length} sorunun tamamını başarıyla tamamladınız.`
+      : `${STEPS.length} sorudan ${solved} tanesi tamamlandı. Dilerseniz pencereyi kapatıp kalan soruları inceleyebilirsiniz.`;
     openModal(doneModal, document.getElementById("doneTitle"), document.getElementById("btnDone"));
     if (typeof sinyalYolla === "function") sinyalYolla();
   };
