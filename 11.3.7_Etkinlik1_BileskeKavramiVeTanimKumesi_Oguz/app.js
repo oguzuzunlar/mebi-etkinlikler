@@ -34,11 +34,11 @@
       id: "m0",
       mode: "machine",
       title: "İçten Dışa İşlem Zinciri",
-      hook: "f(g(2)) ifadesinde önce f mi, yoksa g mi çalışır?",
+      hook: "f(g(2)) ifadesinde önce f fonksiyonu mu, yoksa g fonksiyonu mu uygulanır?",
       guideSteps: (s, solved) => [
-        { text: "Tabloda x = 2 sütununu seçiniz ve g(2) çıktısını izleyiniz.", done: s.seenCols.has(1), target: '[data-col="1"]' },
-        { text: "Tabloda x = 3 sütununu seçiniz ve f(3) çıktısını izleyiniz.", done: s.seenCols.has(2), target: '[data-col="2"]' },
-        { text: "İki bileşke değerini seçip Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+        { text: "Değer tablosunda x = 2 sütununu seçiniz ve g(2) değerini inceleyiniz.", done: s.seenCols.has(1), target: '[data-col="1"]' },
+        { text: "Değer tablosunda x = 3 sütununu seçiniz ve f(3) değerini inceleyiniz.", done: s.seenCols.has(2), target: '[data-col="2"]' },
+        { text: "İki bileşke değerini seçiniz ve Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
       ],
       prompt: `Bu değer tablosunu ve fonksiyon makinesini inceleyiniz. <strong>(f ∘ g)(2)</strong> ile <strong>(g ∘ f)(3)</strong> değerlerini belirleyiniz.`,
       hint: "Tabloda önce içteki fonksiyonun çıktısını okuyunuz; sonra o sayıyı x satırında tekrar bulup dıştaki fonksiyonun çıktısına bakınız.",
@@ -52,16 +52,16 @@
       id: "m1",
       mode: "domain",
       title: "Tanım Kümesi Köprüsü",
-      hook: "f fonksiyonunun ürettiği her çıktı g fonksiyonunun tanım kümesine girebilir mi?",
+      hook: "f fonksiyonunun her çıktısı g fonksiyonunun tanım kümesinde yer alabilir mi?",
       guideSteps: (s, solved) => [
-        { text: "Sınır sürgüsünü x < 5 değerine hareket ettirip f(x) çıktısının neden tanımsız olduğunu görünüz.", done: s.domSeenLow, target: "#domRange" },
-        { text: "Sınır sürgüsünü x > 21 değerine hareket ettirip g sınırının (y ≤ 4) nasıl aşıldığını görünüz.", done: s.domSeenHigh, target: "#domRange" },
-        { text: "En geniş tanım kümesi ile cebirsel temsili seçip Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+        { text: "Sınır sürgüsünü x < 5 değerine hareket ettirerek f(x) değerinin neden tanımsız olduğunu gözlemleyiniz.", done: s.domSeenLow, target: "#domRange" },
+        { text: "Sınır sürgüsünü x > 21 değerine hareket ettirerek f(x) değerinin g fonksiyonunun tanım kümesi sınırını (y ≤ 4) nasıl aştığını gözlemleyiniz.", done: s.domSeenHigh, target: "#domRange" },
+        { text: "g ∘ f fonksiyonunun en geniş tanım kümesi ile cebirsel temsilini seçiniz ve Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
       ],
       prompt: `<span class="math-nowrap"><strong>f: [5, ∞) → ℝ, f(x) = ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")}</strong></span> ve <span class="math-nowrap"><strong>g: (−∞, 4] → ℝ, g(x) = 3x + 5</strong></span> veriliyor. Sürgüyle sınırları sınayıp <strong>g ∘ f</strong> fonksiyonunun en geniş tanım kümesini ve cebirsel temsilini seçiniz.`,
-      hint: `Hem x değeri f'nin tanım kümesinde (x ≥ 5) hem de f(x) çıktısı g'nin tanım kümesinde (${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} ≤ 4) yer almalıdır.`,
+      hint: `Hem x değeri f fonksiyonunun tanım kümesinde (x ≥ 5) hem de f(x) çıktısı g fonksiyonunun tanım kümesinde (${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} ≤ 4) yer almalıdır.`,
       fields: [
-        { id: "dom", label: "g ∘ f fonksiyonunun en geniş tanım kümesi", opts: ["[5, ∞)", "[5, 16]", "[5, 21]", "(−∞, 4]"], ans: 2, err: `${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} ≤ 4 eşitsizliğinde iki tarafın karesi alınınca x − 5 ≤ 16 ⇒ x ≤ 21 bulunur; f'nin sınırı x ≥ 5 ile birleştiriniz.` },
+        { id: "dom", label: "g ∘ f fonksiyonunun en geniş tanım kümesi", opts: ["[5, ∞)", "[5, 16]", "[5, 21]", "(−∞, 4]"], ans: 2, err: `${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} ≤ 4 eşitsizliğinde iki tarafın karesi alınınca x − 5 ≤ 16 ⇒ x ≤ 21 bulunur; f fonksiyonunun sınırı x ≥ 5 ile birleştiriniz.` },
         { id: "rule", label: "(g ∘ f)(x) cebirsel temsili", opts: ["3 · √(x − 5) + 5", "√(3x)", "3 · √x + 5"], ans: 0, err: "g(x) = 3x + 5 cebirsel temsilinde x gördüğünüz yere f(x) = √(x − 5) ifadesini yazınız." }
       ],
       okMsg: `Doğru! x ≥ 5 ve x ≤ 21 koşulları [5, 21] tanım kümesini verir. Grafikte (g ∘ f)(x) = 3 · ${mathSqrt("<mi>x</mi><mo>−</mo><mn>5</mn>")} + 5 eğrisi (5, 5) ile (21, 17) noktaları arasında kapalı olarak yer alır.`
@@ -70,11 +70,11 @@
       id: "m2",
       mode: "move",
       title: "Hedef Bileşke Grafiğini Oluştur",
-      hook: "Yalnızca n ve m sürgülerini hareket ettirerek doğruyu iki hedef halkadan geçirebilir misiniz?",
+      hook: "n ve m sürgü değerlerini değiştirerek (f ∘ g)(x) fonksiyonunun grafiği A(0, 5) ve B(1, 7) noktalarından geçirilebilir mi?",
       guideSteps: (s, solved) => [
         { text: "Önce n sürgüsünü hareket ettirerek f(0) = 1 koşulunu sağlayınız.", done: s.moveN === 1, target: "#slN" },
-        { text: "Şimdi m sürgüsünü hareket ettirerek doğruyu A(0, 5) ve B(1, 7) halkalarından geçiriniz.", done: s.moveN === 1 && s.moveM === 2, target: "#slM" },
-        { text: "Her iki hedef sağlandığında Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+        { text: "Ardından m sürgüsünü hareket ettirerek (f ∘ g)(x) fonksiyonunun grafiğini A(0, 5) ve B(1, 7) noktalarından geçiriniz.", done: s.moveN === 1 && s.moveM === 2, target: "#slM" },
+        { text: "Her iki koşul sağlandığında Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
       ],
       prompt: `<span class="math-nowrap"><strong>f(x) = 2x + n</strong></span> ve <span class="math-nowrap"><strong>g(x) = x + m</strong></span> olmak üzere <strong>f(0) = 1</strong> koşulunu sağlayacak ve <strong>(f ∘ g)(x)</strong> grafiği <strong>A(0, 5)</strong> ile <strong>B(1, 7)</strong> noktalarından geçecek biçimde sürgüleri ayarlayınız.`,
       hint: "Önce n sürgüsüyle f(0) = n = 1 koşulunu sağlayınız. Ardından (f ∘ g)(0) = 2m + 1 = 5 eşitliğini veren m değerini seçiniz.",
@@ -84,10 +84,10 @@
       id: "m3",
       mode: "predict",
       title: "Önce Tahmin Et, Sonra Grafikte Sına",
-      hook: "Dıştan 3 çıkarmak parabolü aşağı mı, yoksa sağa mı öteler?",
+      hook: "g(x) fonksiyonuna dıştan f(x) = x − 3 fonksiyonu uygulandığında g(x) fonksiyonunun grafiği hangi yöne ötelenir?",
       guideSteps: (s, solved) => [
-        { text: "Grafikteki g(x) parabolünü inceleyip öteleme tahmininizi işaretleyiniz.", done: !!s.selOpt.m3, target: ".q-options" },
-        { text: "Grafikte Sına butonuna tıklayarak üç parabolü karşılaştırınız.", done: solved, target: "#btnCheckTask" }
+        { text: "g(x) fonksiyonunun grafiğini inceleyiniz ve öteleme tahmininizi işaretleyiniz.", done: !!s.selOpt.m3, target: ".q-options" },
+        { text: "Grafikte Sına butonuna tıklayarak elde edilen üç parabol grafiğini karşılaştırınız.", done: solved, target: "#btnCheckTask" }
       ],
       prompt: `<span class="math-nowrap"><strong>g(x) = (x + 1)<sup>2</sup> − 1</strong></span> fonksiyonuna dıştan <span class="math-nowrap"><strong>f(x) = x − 3</strong></span> uygulandığında elde edilen <strong>(f ∘ g)(x)</strong> grafiği, g(x) grafiğine göre nasıl değişir? Tahmininizi seçip grafikte sınayınız.`,
       hint: "(f ∘ g)(x) = f(g(x)) = g(x) − 3 eşitliği çıktılardan 3 çıkarıldığını gösterir. Dıştan ekleme veya çıkarma grafiği hangi yöne kaydırır?",
@@ -107,11 +107,11 @@
       id: "m4",
       mode: "trial",
       title: "Örnek Kaydet ve Genelleme Yap",
-      hook: "İki azalan fonksiyon arka arkaya uygulanırsa bileşke fonksiyon azalan mı, yoksa artan mı olur?",
+      hook: "İki azalan fonksiyonun bileşkesi artan bir fonksiyon mu, yoksa azalan bir fonksiyon mu olur?",
       guideSteps: (s, solved) => [
-        { text: "a ve b sürgülerini hareket ettirip Örneği Kaydet butonuyla 1. yön bileşimini kaydediniz.", done: s.trialSaved.length >= 1, target: "#btnSaveTrial" },
-        { text: "Farklı işaretli a veya b seçip 2. yön bileşimini kaydediniz (2/2).", done: s.trialSaved.length >= 2, target: "#btnSaveTrial" },
-        { text: "Üç genelleme alanını tamamlayıp Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+        { text: "a ve b sürgülerini hareket ettiriniz ve Örneği Kaydet butonuyla birinci yön bileşimini kaydediniz.", done: s.trialSaved.length >= 1, target: "#btnSaveTrial" },
+        { text: "Farklı işaretli a veya b değeri seçerek ikinci yön bileşimini kaydediniz (2/2).", done: s.trialSaved.length >= 2, target: "#btnSaveTrial" },
+        { text: "Üç genelleme alanını tamamlayınız ve Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
       ],
       prompt: `Çalışma alanındaki <strong>a</strong> ve <strong>b</strong> sürgüleriyle <strong>en az iki farklı yön bileşimi</strong> oluşturup kaydediniz. Ardından <strong>g ∘ f</strong> fonksiyonunun artanlık-azalanlık genellemesini tamamlayınız.`,
       hint: "(g ∘ f)(x) = b(ax + 1) − 1 = (a · b)x + b − 1 doğrusal fonksiyonunun eğimi a · b çarpımıdır. İki negatif sayının çarpımının işaretini düşününüz.",
@@ -126,10 +126,10 @@
       id: "m5",
       mode: "counter",
       title: "Karşı Örnek Oluştur",
-      hook: "Tek bir noktada eşit değer alan iki bileşke fonksiyon her noktada eşit midir?",
+      hook: "Tek bir noktada eşit değer alan f ∘ g ve g ∘ f fonksiyonları her gerçek sayı için birbirine eşit midir?",
       guideSteps: (s, solved) => [
-        { text: "x₀ sürgüsünü hareket ettirerek x₀ = 1 dışındaki bir değerde P ve Q noktalarının ayrıldığını görünüz.", done: s.counterX !== 1, target: "#slCounter" },
-        { text: "Gerekçe seçeneğini işaretleyip Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+        { text: "x₀ sürgüsünü hareket ettirerek x₀ = 1 dışındaki bir değerde P ve Q noktalarının farklı konumlarda yer aldığını gözlemleyiniz.", done: s.counterX !== 1, target: "#slCounter" },
+        { text: "Uygun gerekçe seçeneğini işaretleyiniz ve Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
       ],
       prompt: `Bir öğrenci, “<span class="math-nowrap"><strong>x = 1</strong></span> için <span class="math-nowrap"><strong>(f ∘ g)(1) = (g ∘ f)(1) = 0</strong></span> olduğundan <strong>f ∘ g</strong> ile <strong>g ∘ f</strong> birbirine eşit fonksiyonlardır.” diyor. Sürgüyle bu iddiaya bir karşı örnek oluşturunuz ve gerekçenizi seçiniz.`,
       hint: "x₀ = 1 dışında herhangi bir değer seçerek P(x₀, fg) ve Q(x₀, gf) noktalarının farklı yüksekliklerde olduğunu gözlemleyiniz.",
@@ -149,10 +149,10 @@
       id: "m6",
       mode: "proof",
       title: "Cebirsel İspatı Tamamla",
-      hook: "Bir eşitsizliğin yönü iki kez ters dönerse son yön ne olur?",
+      hook: "Bir eşitsizliğe iki azalan fonksiyon arka arkaya uygulandığında eşitsizliğin yönü nasıl değişir?",
       guideSteps: (s, solved) => [
         { text: "x₂ sürgüsünü hareket ettirerek sayısal eşitsizlik zincirinin iki kez yön değiştirdiğini izleyiniz.", done: s.proofMoved, target: "#slProofX2" },
-        { text: "Üç cebirsel ispat adımını sırayla seçip Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+        { text: "Üç cebirsel ispat adımını sırayla seçiniz ve Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
       ],
       prompt: `“<strong>f ve g azalan iki fonksiyon ise g ∘ f artan fonksiyondur.</strong>” önermesinin her <strong>x<sub>1</sub> &lt; x<sub>2</sub></strong> için geçerli ispat adımlarını tamamlayınız.`,
       hint: "Azalan bir fonksiyon uygulandığında eşitsizliğin yönü ters döner. Grafikteki sürgüyle eşitsizlik zincirini sayısal olarak da izleyebilirsiniz.",
@@ -167,10 +167,10 @@
       id: "m7",
       mode: "context",
       title: "İndirim ve Kupon Sırası",
-      hook: "Girişteki 40 TL'lik fark etiket fiyatı değiştiğinde büyür mü, yoksa sabit mi kalır?",
+      hook: "Etiket fiyatı değiştiğinde iki farklı işlem sırası arasındaki 40 TL'lik ödeme farkı değişir mi?",
       guideSteps: (s, solved) => [
-        { text: "Etiket fiyatı sürgüsünü en az bir farklı fiyata hareket ettirip iki tutarı karşılaştırınız.", done: s.seenPrices.size >= 2, target: "#slPrice" },
-        { text: "Doğru karşılaştırma seçeneğini işaretleyip Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
+        { text: "Etiket fiyatı sürgüsünü farklı bir değere hareket ettirerek iki işlem sırasının ödeme tutarlarını karşılaştırınız.", done: s.seenPrices.size >= 2, target: "#slPrice" },
+        { text: "Doğru karşılaştırma seçeneğini işaretleyiniz ve Kontrol Et butonuna tıklayınız.", done: solved, target: "#btnCheckTask" }
       ],
       prompt: `Bir mağazada <strong>f(x) = 0,8x</strong> (%20 indirim) ve <strong>g(x) = x − 200</strong> (200 TL kupon) uygulanmaktadır. En az <strong>iki farklı etiket fiyatı</strong> deneyiniz; müşteri için her zaman daha ekonomik olan işlem sırasını ve farkı seçiniz.`,
       hint: "Önce %20 indirim yapıldığında kupon tutarı olan 200 TL'nin tamamı fiyattan düşer. Önce kupon kullanılırsa 200 TL'lik indirim %20 azalmış olur.",
@@ -192,9 +192,9 @@
       id: "m8",
       mode: "method",
       title: "Hangi Yöntem, Neden?",
-      hook: "Grafikte iki örnek çizmek genel bir önermeyi ispatlamaya yeter mi?",
+      hook: "Grafikte iki örnek incelemek tüm gerçek sayılar için geçerli bir önermeyi ispatlamaya yeterli midir?",
       guideSteps: (s, solved) => [
-        { text: "Doğrulama yöntemleri kartlarını inceleyip uygun seçeneği işaretleyiniz.", done: !!s.selOpt.m8, target: ".q-options" },
+        { text: "Doğrulama yöntemleri kartlarını inceleyiniz ve uygun seçeneği işaretleyiniz.", done: !!s.selOpt.m8, target: ".q-options" },
         { text: "Kontrol Et butonuna tıklayarak seçiminizi doğrulayınız.", done: solved, target: "#btnCheckTask" }
       ],
       prompt: `İki azalan fonksiyonun bileşkesinin her zaman artan olduğunu göstermek ile <strong>“f ∘ g = g ∘ f”</strong> iddiasını çürütmek için hangi yöntem seçimi gerekçesiyle birlikte doğrudur?`,
@@ -1020,7 +1020,7 @@
         b.innerHTML = `✓ <strong>x = ${fmtNum(x)}</strong> → f(${fmtNum(x)}) = ${fmtNum(fx)} ≤ 4 ⇒ <strong>(g ∘ f)(${fmtNum(x)}) = ${fmtNum(3 * fx + 5)}</strong> tanımlıdır.`;
       } else {
         b.className = "status-banner warn";
-        b.innerHTML = `<strong>x = ${fmtNum(x)}</strong> → f(${fmtNum(x)}) = ${fmtNum(fx)} &gt; 4 olduğundan çıktı g'nin tanım kümesi dışındadır.`;
+        b.innerHTML = `<strong>x = ${fmtNum(x)}</strong> → f(${fmtNum(x)}) = ${fmtNum(fx)} &gt; 4 olduğundan çıktı g fonksiyonunun tanım kümesi dışındadır.`;
       }
     }
   }
@@ -1295,7 +1295,7 @@
     host.innerHTML = `
       <div class="guide-head">
         <div class="guide-hook-wrap">
-          <span class="guide-kicker">${solved ? "Kılavuz Tamamlandı" : `Kanca Soru · Görev ${st.idx + 1} / ${MISSIONS.length}`}</span>
+          <span class="guide-kicker">${solved ? "Görev Tamamlandı" : `Yönlendirici Soru · Görev ${st.idx + 1} / ${MISSIONS.length}`}</span>
           <p class="guide-hook-text">${m.hook || m.title}</p>
         </div>
         <div class="guide-actions">
@@ -1686,8 +1686,8 @@
       if (rev) {
         rev.hidden = false;
         rev.innerHTML = pick === "gf"
-          ? `İyi sezgi! Önce %20 indirim (800 TL), sonra 200 TL kuponla <strong>600 TL</strong> ödersiniz; ters sırada ise <strong>640 TL</strong> çıkar (40 TL fark!). İşlem sırasının sonucu neden değiştirdiğini şimdi 9 rehberli görevle adım adım keşfedelim.`
-          : `Şaşırtıcı sonuç! Önce %20 indirim sonra 200 TL kupon <strong>600 TL</strong> tutarken, önce 200 TL kupon sonra %20 indirim <strong>640 TL</strong> tutar (tam 40 TL fark!). İşlem sırasının sonucu neden değiştirdiğini şimdi 9 rehberli görevle adım adım keşfedelim.`;
+          ? `Seçiminiz doğrudur. Önce %20 indirim (800 TL), ardından 200 TL kupon uygulandığında ödenecek tutar <strong>600 TL</strong> olur; ters sırada ise <strong>640 TL</strong> elde edilir (40 TL fark). Bu etkinlikte işlem sırasının sonucu nasıl etkilediğini fonksiyonların bileşkesi kavramıyla adım adım inceleyeceksiniz.`
+          : `İşlem sırası değiştiğinde ödenecek tutar değişmektedir. Önce %20 indirim ardından 200 TL kupon uygulandığında <strong>600 TL</strong>, önce 200 TL kupon ardından %20 indirim uygulandığında ise <strong>640 TL</strong> elde edilir (40 TL fark). Bu etkinlikte işlem sırasının sonucu neden değiştirdiğini fonksiyonların bileşkesi kavramıyla adım adım inceleyeceksiniz.`;
       }
       const startBtn = document.getElementById("btnStart");
       if (startBtn) startBtn.focus({ preventScroll: true });
