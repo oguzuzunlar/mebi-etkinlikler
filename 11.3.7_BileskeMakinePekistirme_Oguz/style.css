@@ -371,13 +371,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 
 /* Pipeline Visualizations */
 .pipe-section {
+  display: block;
   background: var(--ms-surface);
   border: 1.5px solid var(--ms-divider);
   border-radius: 13px;
   padding: 11px 12px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+}
+
+.pipe-section:not([open]) {
+  padding: 9px 12px;
 }
 
 .pipe-section.c-pipe { border-color: var(--card-teal-bd); background: var(--card-teal-bg); }
@@ -392,6 +394,52 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
   font-size: 12.5px;
   font-weight: 800;
   color: var(--ms-text-muted);
+}
+
+summary.pipe-label {
+  list-style: none;
+  cursor: pointer;
+  user-select: none;
+  border-radius: 8px;
+}
+
+summary.pipe-label::-webkit-details-marker {
+  display: none;
+}
+
+summary.pipe-label:focus-visible {
+  outline: 2px solid var(--ms-primary);
+  outline-offset: 2px;
+}
+
+.pipe-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.pipe-chevron {
+  display: inline-block;
+  font-size: 11px;
+  line-height: 1;
+  transition: transform 0.16s ease;
+}
+
+.pipe-section[open] > summary .pipe-chevron {
+  transform: rotate(90deg);
+}
+
+.pipe-meta {
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pipe-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 9px;
 }
 
 .pipe-section.c-pipe .pipe-label { color: var(--card-teal-tx); }

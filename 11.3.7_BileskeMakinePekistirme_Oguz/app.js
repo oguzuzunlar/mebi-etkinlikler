@@ -146,11 +146,17 @@
     done: {},     // stepId -> true
     pick: {},     // stepId -> option index
     status: {},   // stepId -> "ok" | "err"
+    pipeOpen: { ab: true, c: false, d: false },
     theme: "light",
     sound: true,
     started: false,
     noteText: ""
   };
+
+  function syncPipeOpenForStep(stepIdx) {
+    const g = groupOf(stepIdx);
+    st.pipeOpen = { ab: g === 0, c: g === 1, d: g === 2 };
+  }
 
   // ── Ses ────────────────────────────────────────────────────────
   let ac = null;
@@ -207,60 +213,64 @@
     const hasK = !!st.done.s5;
 
     const cSection = showC ? `
-      <div class="pipe-section c-pipe">
-        <div class="pipe-label">
-          <span>Tek Aşamalı Birleşik Üretim Hattı: C Ünitesi</span>
-          <span>${hasH ? "h(x) = g(f(x)) = 0,75x" : "Belirlenecek"}</span>
+      <details class="pipe-section c-pipe" id="pipeC"${st.pipeOpen.c ? " open" : ""}>
+        <summary class="pipe-label">
+          <span class="pipe-title-group"><span class="pipe-chevron" aria-hidden="true">▸</span><span>Tek Aşamalı Birleşik Üretim Hattı: C Ünitesi</span></span>
+          <span class="pipe-meta" id="metaC"></span>
+        </summary>
+        <div class="pipe-body">
+          <div class="pipe-flow">
+            <div class="tank-node">
+              <div class="tank-gauge"><div class="tank-fill orange" id="fillCIn"></div></div>
+              <span class="tank-name">Taze Portakal</span>
+              <span class="tank-val" id="valCIn"></span>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="unit-box unit-c">
+              <span class="unit-tag">C Ünitesi</span>
+              <span class="unit-rule">${hasH ? "h(x) = 0,75x" : "h(x) = ?"}</span>
+              <span class="unit-desc">${hasH ? "Tek aşamada meyve nektarı" : "A ve B üniteleri yerine tek aşama"}</span>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="tank-node">
+              <div class="tank-gauge"><div class="tank-fill nectar" id="fillCOut"></div></div>
+              <span class="tank-name">Meyve Nektarı</span>
+              <span class="tank-val" id="valCOut">${hasH ? "" : "?"}</span>
+            </div>
+          </div>
+          ${hasH ? `<div class="eq-badge" id="eqBadge"></div>` : ""}
         </div>
-        <div class="pipe-flow">
-          <div class="tank-node">
-            <div class="tank-gauge"><div class="tank-fill orange" id="fillCIn"></div></div>
-            <span class="tank-name">Taze Portakal</span>
-            <span class="tank-val" id="valCIn"></span>
-          </div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="unit-box unit-c">
-            <span class="unit-tag">C Ünitesi</span>
-            <span class="unit-rule">${hasH ? "h(x) = 0,75x" : "h(x) = ?"}</span>
-            <span class="unit-desc">${hasH ? "Tek aşamada meyve nektarı" : "A ve B üniteleri yerine tek aşama"}</span>
-          </div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="tank-node">
-            <div class="tank-gauge"><div class="tank-fill nectar" id="fillCOut"></div></div>
-            <span class="tank-name">Meyve Nektarı</span>
-            <span class="tank-val" id="valCOut">${hasH ? "" : "?"}</span>
-          </div>
-        </div>
-        ${hasH ? `<div class="eq-badge" id="eqBadge"></div>` : ""}
-      </div>
+      </details>
     ` : "";
 
     const dSection = showD ? `
-      <div class="pipe-section d-pipe">
-        <div class="pipe-label">
-          <span>Üç Aşamalı Üretim Hattı: D Paketleme Ünitesi</span>
-          <span>${hasK ? "(k ∘ g ∘ f)(x) = 0,75x + 100" : "k(x) = x + 100"}</span>
+      <details class="pipe-section d-pipe" id="pipeD"${st.pipeOpen.d ? " open" : ""}>
+        <summary class="pipe-label">
+          <span class="pipe-title-group"><span class="pipe-chevron" aria-hidden="true">▸</span><span>Üç Aşamalı Üretim Hattı: D Paketleme Ünitesi</span></span>
+          <span class="pipe-meta" id="metaD"></span>
+        </summary>
+        <div class="pipe-body">
+          <div class="pipe-flow">
+            <div class="tank-node">
+              <div class="tank-gauge"><div class="tank-fill nectar" id="fillDIn"></div></div>
+              <span class="tank-name">Meyve Nektarı</span>
+              <span class="tank-val" id="valDIn"></span>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="unit-box unit-d">
+              <span class="unit-tag">D Ünitesi</span>
+              <span class="unit-rule">k(x) = x + 100</span>
+              <span class="unit-desc">100 gram cam şişe kütlesi eklenir</span>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="tank-node">
+              <div class="tank-gauge"><div class="tank-fill bottle" id="fillDOut"></div></div>
+              <span class="tank-name">Şişelenmiş Ürün</span>
+              <span class="tank-val" id="valDOut">${hasK ? "" : "?"}</span>
+            </div>
+          </div>
         </div>
-        <div class="pipe-flow">
-          <div class="tank-node">
-            <div class="tank-gauge"><div class="tank-fill nectar" id="fillDIn"></div></div>
-            <span class="tank-name">Meyve Nektarı</span>
-            <span class="tank-val" id="valDIn"></span>
-          </div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="unit-box unit-d">
-            <span class="unit-tag">D Ünitesi</span>
-            <span class="unit-rule">k(x) = x + 100</span>
-            <span class="unit-desc">100 gram cam şişe kütlesi eklenir</span>
-          </div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="tank-node">
-            <div class="tank-gauge"><div class="tank-fill bottle" id="fillDOut"></div></div>
-            <span class="tank-name">Şişelenmiş Ürün</span>
-            <span class="tank-val" id="valDOut">${hasK ? "" : "?"}</span>
-          </div>
-        </div>
-      </div>
+      </details>
     ` : "";
 
     panel.innerHTML = `
@@ -277,43 +287,45 @@
         </div>
       </div>
 
-      <div class="pipe-section">
-        <div class="pipe-label">
-          <span>Ardışık Üretim Hattı: A ve B Üniteleri</span>
-          <span>${hasF && hasG ? "İki cebirsel temsil belirlendi" : "Aşamaları inceleyiniz"}</span>
+      <details class="pipe-section" id="pipeAB"${st.pipeOpen.ab ? " open" : ""}>
+        <summary class="pipe-label">
+          <span class="pipe-title-group"><span class="pipe-chevron" aria-hidden="true">▸</span><span>Ardışık Üretim Hattı: A ve B Üniteleri</span></span>
+          <span class="pipe-meta" id="metaAB"></span>
+        </summary>
+        <div class="pipe-body">
+          <div class="pipe-flow">
+            <div class="tank-node">
+              <div class="tank-gauge"><div class="tank-fill orange" id="fillIn"></div></div>
+              <span class="tank-name">Taze Portakal</span>
+              <span class="tank-val" id="valIn"></span>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="unit-box unit-a">
+              <span class="unit-tag">A Ünitesi</span>
+              <span class="unit-rule">${hasF ? "f(x) = 0,6x" : "Kütlenin %60'ı kadar portakal suyu"}</span>
+              <span class="unit-desc">f fonksiyonu</span>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="tank-node">
+              <div class="tank-gauge"><div class="tank-fill juice" id="fillMid"></div></div>
+              <span class="tank-name">Saf Portakal Suyu</span>
+              <span class="tank-val" id="valMid"></span>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="unit-box unit-b">
+              <span class="unit-tag">B Ünitesi</span>
+              <span class="unit-rule">${hasG ? "g(x) = 1,25x" : "Her 1000 gram için 250 gram içme suyu eklenir"}</span>
+              <span class="unit-desc">g fonksiyonu</span>
+            </div>
+            <span class="flow-arrow" aria-hidden="true">→</span>
+            <div class="tank-node">
+              <div class="tank-gauge"><div class="tank-fill nectar" id="fillOut"></div></div>
+              <span class="tank-name">Meyve Nektarı</span>
+              <span class="tank-val" id="valOut"></span>
+            </div>
+          </div>
         </div>
-        <div class="pipe-flow">
-          <div class="tank-node">
-            <div class="tank-gauge"><div class="tank-fill orange" id="fillIn"></div></div>
-            <span class="tank-name">Taze Portakal</span>
-            <span class="tank-val" id="valIn"></span>
-          </div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="unit-box unit-a">
-            <span class="unit-tag">A Ünitesi</span>
-            <span class="unit-rule">${hasF ? "f(x) = 0,6x" : "Kütlenin %60'ı kadar portakal suyu"}</span>
-            <span class="unit-desc">f fonksiyonu</span>
-          </div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="tank-node">
-            <div class="tank-gauge"><div class="tank-fill juice" id="fillMid"></div></div>
-            <span class="tank-name">Saf Portakal Suyu</span>
-            <span class="tank-val" id="valMid"></span>
-          </div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="unit-box unit-b">
-            <span class="unit-tag">B Ünitesi</span>
-            <span class="unit-rule">${hasG ? "g(x) = 1,25x" : "Her 1000 gram için 250 gram içme suyu eklenir"}</span>
-            <span class="unit-desc">g fonksiyonu</span>
-          </div>
-          <span class="flow-arrow" aria-hidden="true">→</span>
-          <div class="tank-node">
-            <div class="tank-gauge"><div class="tank-fill nectar" id="fillOut"></div></div>
-            <span class="tank-name">Meyve Nektarı</span>
-            <span class="tank-val" id="valOut"></span>
-          </div>
-        </div>
-      </div>
+      </details>
 
       ${cSection}
       ${dSection}
@@ -332,6 +344,16 @@
         </table>
       </div>
     `;
+
+    [["pipeAB", "ab"], ["pipeC", "c"], ["pipeD", "d"]].forEach(([id, key]) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.addEventListener("toggle", () => {
+          st.pipeOpen[key] = el.open;
+          updatePipelineValues();
+        });
+      }
+    });
 
     updatePipelineValues();
     document.getElementById("massSlider").oninput = e => {
@@ -353,6 +375,15 @@
 
     setT("massVal", fmtG(x));
     setT("liveChip", `x = ${fmtG(x)}`);
+    setT("metaAB", (st.done.s0 && st.done.s1)
+      ? `f(x) = 0,6x · g(x) = 1,25x · ${fmtG(x)} → ${fmtG(g)}`
+      : (st.pipeOpen.ab ? "Aşamaları inceleyiniz" : `${fmtG(x)} → ${fmtG(f)} → ${fmtG(g)}`));
+    setT("metaC", st.done.s4
+      ? `h(x) = 0,75x · ${fmtG(x)} → ${fmtG(g)}`
+      : "Belirlenecek");
+    setT("metaD", st.done.s5
+      ? `(k ∘ g ∘ f)(x) = 0,75x + 100 · ${fmtG(k)}`
+      : "k(x) = x + 100");
     setT("valIn", fmtG(x));
     setT("valMid", fmtG(f));
     setT("valOut", fmtG(g));
@@ -410,7 +441,6 @@
   // ── Sağ Panel: Tek Soru Kartı ──────────────────────────────────
   function renderTask(focusTitle) {
     const step = STEPS[st.idx];
-    const gi = groupOf(st.idx);
     const isDone = !!st.done[step.id];
     const isLast = st.idx === STEPS.length - 1;
     const picked = Number.isInteger(st.pick[step.id]) ? st.pick[step.id] : -1;
@@ -529,6 +559,7 @@
       st.pick = {};
       st.status = {};
       st.noteText = "";
+      syncPipeOpenForStep(0);
       renderAll(false);
     };
 
@@ -555,6 +586,9 @@
   function goToStep(nextIdx, focusTitle) {
     if (nextIdx < 0 || nextIdx >= STEPS.length) return;
     clkSfx();
+    if (groupOf(nextIdx) !== groupOf(st.idx)) {
+      syncPipeOpenForStep(nextIdx);
+    }
     st.idx = nextIdx;
     renderAll(focusTitle);
   }
