@@ -4,14 +4,14 @@
   const REF_MASSES = [400, 800, 1000, 1600, 2000];
   const GROUPS = [[0, 1, 2], [3, 4], [5, 6]];
   const GROUP_NAMES = [
-    "a) f ve g Cebirsel Temsilleri",
-    "b) Tek Ünite: h = g ∘ f",
-    "c) Genelleme ve Paylaşım"
+    "a) f ve g Fonksiyonlarının Cebirsel Temsilleri",
+    "b) C Ünitesini Temsil Eden h Fonksiyonu",
+    "c) Çok Aşamalı Genelleme ve Değerlendirme"
   ];
   const groupOf = si => GROUPS.findIndex(g => g.includes(si));
 
   function fmtG(v) {
-    return `${Math.round(v)} g`;
+    return `${Math.round(v)} gram`;
   }
 
   // ── 7 Odaklı Adım (Her Ekranda Tek Soru, Tek Eylem) ─────────────
@@ -52,18 +52,18 @@
       id: "s2",
       title: "İki Ünitede Sayısal Doğrulama",
       requireMass: 2000,
-      prompt: "Portakal kütlesi sürgüsünü <strong>x = 2000 g</strong> değerine hareket ettiriniz. A ve B ünitelerinden sırayla geçildiğinde elde edilen <strong>meyve nektarı kütlesi</strong> kaç gram olur?",
-      options: ["1500 g", "1200 g", "2250 g", "1750 g"],
+      prompt: "Portakal kütlesi sürgüsünü <strong>x = 2000 gram</strong> değerine hareket ettiriniz. A ve B ünitelerinden sırayla geçildiğinde elde edilen <strong>meyve nektarı kütlesi</strong> kaç gram olur?",
+      options: ["1500 gram", "1200 gram", "2250 gram", "1750 gram"],
       ans: 0,
       okMsg: "Doğru. f(2000) = 1200 gram saf portakal suyu ve g(1200) = 1500 gram meyve nektarı elde edilir.",
       errMap: [
         "",
-        "1200 g değeri yalnızca A ünitesinden çıkan saf portakal suyudur; B ünitesinden sonraki çıktı sorulmaktadır.",
-        "2250 g değeri yanlış orandan elde edilmiştir; önce 2000 · 0,6 = 1200 g değerini bulunuz.",
-        "B ünitesi sabit 250 g değil, 1200 g için 300 g su ekler."
+        "1200 gram değeri yalnızca A ünitesinden çıkan saf portakal suyudur; B ünitesinden sonraki çıktı sorulmaktadır.",
+        "2250 gram değeri yanlış orandan elde edilmiştir; önce 2000 · 0,6 = 1200 gram değerini bulunuz.",
+        "B ünitesi sabit 250 gram değil, 1200 gram için 300 gram içme suyu ekler."
       ],
-      hint: "Sürgüyü 2000 g değerine getiriniz; önce f(2000) = 1200 g, ardından g(1200) = 1,25 · 1200 g hesabını yapınız.",
-      recap: "x = 2000 g → 1500 g"
+      hint: "Sürgüyü 2000 gram değerine getiriniz; önce f(2000) = 1200 gram, ardından g(1200) = 1,25 · 1200 gram hesabını yapınız.",
+      recap: "x = 2000 gram → 1500 gram"
     },
     {
       id: "s3",
@@ -214,20 +214,20 @@
     const cSection = showC ? `
       <div class="pipe-section c-pipe">
         <div class="pipe-label">
-          <span>Tek Aşamalı Birleşik Hat (C Ünitesi)</span>
+          <span>Tek Aşamalı Birleşik Üretim Hattı: C Ünitesi</span>
           <span>${hasH ? "h(x) = g(f(x)) = 0,75x" : "Belirlenecek"}</span>
         </div>
         <div class="pipe-flow">
           <div class="tank-node">
             <div class="tank-gauge"><div class="tank-fill orange" id="fillCIn"></div></div>
-            <span class="tank-name">Portakal (x)</span>
+            <span class="tank-name">Taze Portakal</span>
             <span class="tank-val" id="valCIn"></span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="unit-box unit-c">
             <span class="unit-tag">C Ünitesi</span>
             <span class="unit-rule">${hasH ? "h(x) = 0,75x" : "h(x) = ?"}</span>
-            <span class="unit-desc">${hasH ? "Tek aşamada meyve nektarı" : "A ve B yerine tek aşama"}</span>
+            <span class="unit-desc">${hasH ? "Tek aşamada meyve nektarı" : "A ve B üniteleri yerine tek aşama"}</span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="tank-node">
@@ -243,7 +243,7 @@
     const dSection = showD ? `
       <div class="pipe-section d-pipe">
         <div class="pipe-label">
-          <span>Üç Aşamalı Genelleme (D Paketleme Ünitesi)</span>
+          <span>Üç Aşamalı Üretim Hattı: D Paketleme Ünitesi</span>
           <span>${hasK ? "(k ∘ g ∘ f)(x) = 0,75x + 100" : "k(x) = x + 100"}</span>
         </div>
         <div class="pipe-flow">
@@ -256,7 +256,7 @@
           <div class="unit-box unit-d">
             <span class="unit-tag">D Ünitesi</span>
             <span class="unit-rule">k(x) = x + 100</span>
-            <span class="unit-desc">+100 g cam şişe kütlesi</span>
+            <span class="unit-desc">100 gram cam şişe kütlesi eklenir</span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="tank-node">
@@ -284,13 +284,13 @@
 
       <div class="pipe-section">
         <div class="pipe-label">
-          <span>Ardışık Üretim Hattı (A → B)</span>
-          <span>${hasF && hasG ? "İki temsil belirlendi" : "Aşamaları inceleyiniz"}</span>
+          <span>Ardışık Üretim Hattı: A ve B Üniteleri</span>
+          <span>${hasF && hasG ? "İki cebirsel temsil belirlendi" : "Aşamaları inceleyiniz"}</span>
         </div>
         <div class="pipe-flow">
           <div class="tank-node">
             <div class="tank-gauge"><div class="tank-fill orange" id="fillIn"></div></div>
-            <span class="tank-name">Portakal</span>
+            <span class="tank-name">Taze Portakal</span>
             <span class="tank-val" id="valIn"></span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
@@ -302,13 +302,13 @@
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="tank-node">
             <div class="tank-gauge"><div class="tank-fill juice" id="fillMid"></div></div>
-            <span class="tank-name">Portakal Suyu</span>
+            <span class="tank-name">Saf Portakal Suyu</span>
             <span class="tank-val" id="valMid"></span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="unit-box unit-b">
             <span class="unit-tag">B Ünitesi</span>
-            <span class="unit-rule">${hasG ? "g(x) = 1,25x" : "Her 1000 g için +250 g içme suyu"}</span>
+            <span class="unit-rule">${hasG ? "g(x) = 1,25x" : "Her 1000 gram için 250 gram içme suyu eklenir"}</span>
             <span class="unit-desc">g fonksiyonu</span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
@@ -327,10 +327,10 @@
         <table class="val-table" aria-label="Kütle değerleri karşılaştırma tablosu">
           <thead>
             <tr>
-              <th>Portakal (x)</th>
-              <th>Portakal Suyu f(x)</th>
+              <th>Taze Portakal Kütlesi (x)</th>
+              <th>Saf Portakal Suyu f(x)</th>
               <th>Meyve Nektarı g(f(x))</th>
-              ${hasH ? `<th class="col-teal">C Ünitesi h(x)</th>` : ""}
+              ${hasH ? `<th class="col-teal">C Ünitesi Çıktısı h(x)</th>` : ""}
             </tr>
           </thead>
           <tbody id="refTableBody"></tbody>
@@ -586,7 +586,7 @@
 
   // ── Tema, Ses ve Modallar ──────────────────────────────────────
   const darkMql = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
-  const themeBtns = [document.getElementById("btnTheme"), document.getElementById("btnModalTheme")].filter(Boolean);
+  const themeBtns = [document.getElementById("btnTheme")].filter(Boolean);
   let userThemeOverride = false;
   const moonSvg = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`;
   const sunSvg = `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><line x1="12" y1="2.5" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="21.5"/><line x1="4.9" y1="4.9" x2="6.7" y2="6.7"/><line x1="17.3" y1="17.3" x2="19.1" y2="19.1"/><line x1="2.5" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="21.5" y2="12"/><line x1="4.9" y1="19.1" x2="6.7" y2="17.3"/><line x1="17.3" y1="6.7" x2="19.1" y2="4.9"/></svg>`;
@@ -607,7 +607,6 @@
   }
   document.getElementById("btnSound").onclick = e => { st.sound = !st.sound; e.target.textContent = st.sound ? "🔊" : "🔇"; };
 
-  const introModal = document.getElementById("introModal");
   const helpModal = document.getElementById("helpModal");
   const doneModal = document.getElementById("doneModal");
   let activeModal = null, lastTrigger = null;
@@ -623,10 +622,6 @@
     if (t && t.focus) t.focus();
   }
 
-  document.getElementById("btnStart").onclick = () => {
-    clkSfx(); st.started = true;
-    closeModal(introModal, document.querySelector(".stage-tab"));
-  };
   document.getElementById("btnHelp").onclick = () => {
     clkSfx(); openModal(helpModal, document.getElementById("helpTitle"), document.getElementById("btnHelp"));
   };
@@ -649,11 +644,9 @@
     if (e.key === "Escape") {
       if (!helpModal.hidden) closeModal(helpModal);
       else if (!doneModal.hidden) closeModal(doneModal);
-      else if (!introModal.hidden && st.started) closeModal(introModal, document.querySelector(".stage-tab"));
     }
   });
 
   applyTheme(darkMql && darkMql.matches ? "dark" : "light");
   renderAll(false);
-  openModal(introModal, document.getElementById("introTitle"), null);
 })();
