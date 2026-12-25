@@ -227,12 +227,12 @@
           <div class="unit-box unit-c">
             <span class="unit-tag">C Ünitesi</span>
             <span class="unit-rule">${hasH ? "h(x) = 0,75x" : "h(x) = ?"}</span>
-            <span class="unit-desc">${hasH ? "Tek aşamalı üretim" : "A ve B yerine"}</span>
+            <span class="unit-desc">${hasH ? "Tek aşamada meyve nektarı" : "A ve B yerine tek aşama"}</span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="tank-node">
             <div class="tank-gauge"><div class="tank-fill nectar" id="fillCOut"></div></div>
-            <span class="tank-name">Nektar</span>
+            <span class="tank-name">Meyve Nektarı</span>
             <span class="tank-val" id="valCOut">${hasH ? "" : "?"}</span>
           </div>
         </div>
@@ -249,19 +249,19 @@
         <div class="pipe-flow">
           <div class="tank-node">
             <div class="tank-gauge"><div class="tank-fill nectar" id="fillDIn"></div></div>
-            <span class="tank-name">Nektar (h(x))</span>
+            <span class="tank-name">Meyve Nektarı</span>
             <span class="tank-val" id="valDIn"></span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="unit-box unit-d">
             <span class="unit-tag">D Ünitesi</span>
             <span class="unit-rule">k(x) = x + 100</span>
-            <span class="unit-desc">+100 g cam şişe</span>
+            <span class="unit-desc">+100 g cam şişe kütlesi</span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="tank-node">
             <div class="tank-gauge"><div class="tank-fill bottle" id="fillDOut"></div></div>
-            <span class="tank-name">Toplam Paket</span>
+            <span class="tank-name">Şişelenmiş Ürün</span>
             <span class="tank-val" id="valDOut">${hasK ? "" : "?"}</span>
           </div>
         </div>
@@ -296,25 +296,25 @@
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="unit-box unit-a">
             <span class="unit-tag">A Ünitesi</span>
-            <span class="unit-rule">${hasF ? "f(x) = 0,6x" : "%60 sıkma"}</span>
+            <span class="unit-rule">${hasF ? "f(x) = 0,6x" : "Kütlenin %60'ı kadar portakal suyu"}</span>
             <span class="unit-desc">f fonksiyonu</span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="tank-node">
             <div class="tank-gauge"><div class="tank-fill juice" id="fillMid"></div></div>
-            <span class="tank-name">Saf Su</span>
+            <span class="tank-name">Portakal Suyu</span>
             <span class="tank-val" id="valMid"></span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="unit-box unit-b">
             <span class="unit-tag">B Ünitesi</span>
-            <span class="unit-rule">${hasG ? "g(x) = 1,25x" : "+250 g / 1000 g"}</span>
+            <span class="unit-rule">${hasG ? "g(x) = 1,25x" : "Her 1000 g için +250 g içme suyu"}</span>
             <span class="unit-desc">g fonksiyonu</span>
           </div>
           <span class="flow-arrow" aria-hidden="true">→</span>
           <div class="tank-node">
             <div class="tank-gauge"><div class="tank-fill nectar" id="fillOut"></div></div>
-            <span class="tank-name">Nektar</span>
+            <span class="tank-name">Meyve Nektarı</span>
             <span class="tank-val" id="valOut"></span>
           </div>
         </div>
@@ -328,8 +328,8 @@
           <thead>
             <tr>
               <th>Portakal (x)</th>
-              <th>Saf Su f(x)</th>
-              <th>Nektar g(f(x))</th>
+              <th>Portakal Suyu f(x)</th>
+              <th>Meyve Nektarı g(f(x))</th>
               ${hasH ? `<th class="col-teal">C Ünitesi h(x)</th>` : ""}
             </tr>
           </thead>
