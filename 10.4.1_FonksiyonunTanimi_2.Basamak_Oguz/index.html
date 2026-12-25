@@ -1,0 +1,2080 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fonksiyon Nitel Özellikleri Değerlendirme Sınavı</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #1a2a6c);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 15px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .screen {
+            display: none;
+            width: 100%;
+            max-width: 1000px;
+            margin: auto;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        .container {
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.98);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .intro-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .result-outer-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            color: white;
+            padding: 18px 24px;
+            text-align: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .logo-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.14);
+            color: #FFD700;
+            font-weight: 700;
+            font-size: 1.25rem;
+            flex-shrink: 0;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            margin-bottom: 4px;
+        }
+
+        .icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.1em;
+            height: 1.1em;
+            vertical-align: -0.15em;
+            flex-shrink: 0;
+        }
+
+        .icon svg {
+            width: 100%;
+            height: 100%;
+            fill: currentColor;
+        }
+
+        .exam-info,
+        .module-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 10px 14px;
+            border-radius: 6px;
+            margin-top: 12px;
+            font-size: 0.95rem;
+        }
+
+        .exam-info {
+            justify-content: space-around;
+        }
+
+        .exam-info span,
+        .module-info span {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .relation-info {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 10px 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 1.05rem;
+            text-align: center;
+        }
+
+        .math {
+            font-weight: bold;
+            font-size: 1.15rem;
+            color: #FFD700;
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+        }
+
+        .math-inline {
+            font-family: 'Cambria Math', 'Times New Roman', serif;
+            font-weight: 600;
+        }
+
+        .frac {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            vertical-align: middle;
+            line-height: 1;
+            margin: 0 3px;
+            font-size: 0.85em;
+        }
+
+        .frac .num {
+            border-bottom: 1.5px solid currentColor;
+            padding: 0 3px 2px;
+        }
+
+        .frac .den {
+            padding: 2px 3px 0;
+        }
+
+        .content {
+            padding: 20px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+
+        .intro-content {
+            display: block;
+            padding: 25px;
+        }
+
+        .section {
+            margin-bottom: 24px;
+        }
+
+        .section h2 {
+            color: #1a2a6c;
+            margin-bottom: 14px;
+            font-size: 1.35rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #1a2a6c;
+            padding-bottom: 8px;
+        }
+
+        .section h2 .icon {
+            color: #b21f1f;
+        }
+
+        .section p {
+            margin-bottom: 14px;
+            text-align: justify;
+            line-height: 1.7;
+        }
+
+        .rules {
+            background-color: #fff8e1;
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid #ffc107;
+            margin: 18px 0;
+        }
+
+        .rules h3 {
+            color: #b21f1f;
+            margin-bottom: 12px;
+            font-size: 1.15rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rules ul {
+            padding-left: 24px;
+        }
+
+        .rules li {
+            margin-bottom: 9px;
+            font-weight: 500;
+        }
+
+        .start-btn-container {
+            text-align: center;
+            margin-top: 26px;
+        }
+
+        .start-btn {
+            background: linear-gradient(to right, #1a2a6c, #3a5fc5);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            padding: 15px 32px;
+            font-size: 1.15rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(26, 42, 108, 0.3);
+        }
+
+        .start-btn:hover {
+            background: linear-gradient(to right, #0d1b4d, #2a4bbd);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(26, 42, 108, 0.4);
+        }
+
+        .graph-section {
+            background-color: #e9ecef;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .graph-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .graph-header h3 {
+            color: #1a2a6c;
+            font-size: 1.2rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .how-to-btn {
+            background: linear-gradient(to right, #1a2a6c, #3a5fc5);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            padding: 8px 15px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .how-to-btn:hover {
+            background: linear-gradient(to right, #0d1b4d, #2a4bbd);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .function-display {
+            text-align: center;
+            font-size: 1.25rem;
+            margin: 12px 0;
+            padding: 12px 15px;
+            background: #f0f7ff;
+            border-radius: 8px;
+            font-weight: 600;
+            color: #1a2a6c;
+        }
+
+        .canvas-wrapper-1 {
+            position: relative;
+            width: 100%;
+            padding-top: 56.25%;
+            min-height: 240px;
+            background-color: #fff;
+            border-radius: 4px;
+            box-shadow: 0 4px 5px rgba(0, 0, 0, 0.1);
+            margin: 0 auto;
+            overflow: hidden;
+        }
+
+        #graph-canvas-1 {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .canvas-wrapper-2 {
+            position: relative;
+            width: 100%;
+            height: 460px;
+            margin: 0 auto;
+            overflow: hidden;
+            background-color: #fff;
+            border-radius: 4px;
+            box-shadow: 0 4px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        #graph-canvas-2 {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .slider-container {
+            margin-top: 14px;
+            padding: 0 6px;
+        }
+
+        .sliders-container {
+            padding: 12px;
+            background-color: #f8f9fa;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 12px;
+            border-radius: 8px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1a2a6c;
+            font-size: 0.95rem;
+        }
+
+        .slider {
+            width: 100%;
+            height: 10px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: linear-gradient(to right, #1a2a6c, #b21f1f);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        #horizontal-slider-2 {
+            background: linear-gradient(to right, #2a6c1a, #1fb25e);
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #FFD700;
+            cursor: pointer;
+            border: 2px solid #1a2a6c;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        #horizontal-slider-2::-webkit-slider-thumb {
+            background: #4CAF50;
+            border: 3px solid #1a2a6c;
+        }
+
+        .graph-info {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            text-align: center;
+            border: 1px solid #dee2e6;
+        }
+
+        .test-info {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            color: #555;
+            font-weight: 600;
+        }
+
+        .properties-section {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 8px;
+            border-top: 3px solid #1a2a6c;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .properties-section h3 {
+            color: #1a2a6c;
+            margin-bottom: 12px;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .points-badge {
+            background: #b21f1f;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            margin-left: 6px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 8px;
+            background-color: #e0e0e0;
+            border-radius: 4px;
+            margin: 12px 0 16px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to right, #1a2a6c, #3a5fc5);
+            border-radius: 4px;
+            transition: width 0.4s ease;
+        }
+
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+            gap: 15px;
+        }
+
+        .property-card {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            border: 1px solid #dee2e6;
+            transition: all 0.25s ease;
+            position: relative;
+        }
+
+        .property-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .property-card h4 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+            padding-right: 65px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .property-card h4 .icon {
+            color: #b21f1f;
+        }
+
+        .property-card .points {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #1a2a6c;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: bold;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 9px;
+            margin: 10px 0;
+        }
+
+        .option {
+            padding: 10px;
+            background-color: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .option:hover {
+            background-color: #e9ecef;
+        }
+
+        .option.selected {
+            background-color: #1a2a6c;
+            color: white;
+            border-color: #1a2a6c;
+            box-shadow: 0 4px 8px rgba(26, 42, 108, 0.2);
+        }
+
+        .option.disabled {
+            pointer-events: none;
+            opacity: 0.75;
+            cursor: not-allowed;
+        }
+
+        .feedback {
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 8px;
+            display: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .feedback.correct {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .feedback.incorrect {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .note-box {
+            padding: 10px 12px;
+            border-radius: 8px;
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1.2;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: stretch;
+            margin-top: 16px;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-check {
+            background: linear-gradient(to right, #1a2a6c, #3a5fc5);
+            color: white;
+        }
+
+        .btn-check:hover:not(:disabled) {
+            background: linear-gradient(to right, #0d1b4d, #2a4bbd);
+            transform: translateY(-2px);
+        }
+
+        .btn-next {
+            background: linear-gradient(to right, #b21f1f, #d9534f);
+            color: white;
+        }
+
+        .btn-next:hover:not(:disabled) {
+            background: linear-gradient(to right, #8a1919, #c9302c);
+            transform: translateY(-2px);
+        }
+
+        .exam-result {
+            display: none;
+            background-color: #e2f0ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 8px;
+            text-align: center;
+            border: 2px solid #1a2a6c;
+        }
+
+        .exam-result h3 {
+            color: #1a2a6c;
+            margin-bottom: 12px;
+            font-size: 1.4rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .score-display {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 14px 0;
+            color: #1a2a6c;
+        }
+
+        .score-text {
+            font-size: 1.05rem;
+            margin-bottom: 16px;
+        }
+
+        .score-details {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: left;
+            margin: 15px 0;
+            border: 1px solid #dee2e6;
+        }
+
+        .score-details h4,
+        .score-details h3 {
+            color: #1a2a6c;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .score-details ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .score-details li {
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .score-details .score-value {
+            font-weight: bold;
+        }
+
+        .next-exam-btn {
+            display: none;
+            background: linear-gradient(to right, #1a6c2a, #3ac55f);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin: 16px auto 0;
+            transition: all 0.3s ease;
+            max-width: 260px;
+            width: 100%;
+            text-align: center;
+        }
+
+        .next-exam-btn:hover {
+            background: linear-gradient(to right, #0d4d1b, #2abd4b);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .result-container {
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-card {
+            margin-bottom: 14px;
+            padding: 15px;
+            background-color: #e9ecef;
+            border-radius: 8px;
+        }
+
+        .result-card h4 {
+            color: #1a2a6c;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .result-card .score {
+            font-weight: bold;
+            color: #b21f1f;
+            font-size: 1.15rem;
+        }
+
+        .total-score {
+            background-color: #1a2a6c;
+            color: white;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            margin-top: 18px;
+        }
+
+        .total-score h3 {
+            color: white;
+            margin-bottom: 8px;
+            font-size: 1.35rem;
+        }
+
+        .total-score .score {
+            font-size: 2.4rem;
+            font-weight: bold;
+            color: #FFD700;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .modal-content {
+            background-color: #fff;
+            padding: 22px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #1a2a6c;
+        }
+
+        .modal-header h2 {
+            color: #1a2a6c;
+            font-size: 1.35rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.8rem;
+            color: #b21f1f;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        .modal-instructions {
+            background-color: #f0f8ff;
+            padding: 18px;
+            border-radius: 8px;
+            border-left: 3px solid #1a2a6c;
+        }
+
+        .modal-instructions ol {
+            padding-left: 22px;
+            margin: 12px 0;
+        }
+
+        .modal-instructions li {
+            margin-bottom: 10px;
+        }
+
+        .modal-tip {
+            background-color: #fffde7;
+            padding: 14px;
+            border-radius: 8px;
+            border-left: 3px solid #ffd600;
+            margin-top: 12px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 15px;
+            background-color: #1a2a6c;
+            color: white;
+            font-size: 0.88rem;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+            }
+            .content,
+            .intro-content {
+                padding: 14px;
+            }
+            .graph-header {
+                flex-direction: column;
+                align-items: center;
+            }
+            .properties-grid {
+                grid-template-columns: 1fr;
+            }
+            .buttons {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+            }
+            .canvas-wrapper-2 {
+                height: 360px;
+            }
+            .slider-label {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.3rem;
+            }
+            .exam-info {
+                flex-direction: column;
+                align-items: center;
+            }
+            .how-to-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .start-btn {
+                width: 100%;
+                justify-content: center;
+            }
+            .canvas-wrapper-2 {
+                height: 280px;
+            }
+            .score-display {
+                font-size: 2.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 1. GİRİŞ EKRANI -->
+    <section id="screen-intro" class="screen active">
+        <div class="container intro-container">
+            <header>
+                <div class="logo">
+                    <div>
+                        <h1>2. Basamak Değerlendirme - Fonksiyonun Tanımı</h1>
+                    </div>
+                </div>
+                <div class="exam-info">
+                    <span>&#128218; Fonksiyonun Nitel Özellikleri</span>
+                    <span>&#10067; 2 Soru</span>
+                    <span>&#11088; Toplam 15 Puan</span>
+                </div>
+            </header>
+
+            <div class="intro-content">
+                <div class="section">
+                    <h2>&#127919; Sınavın Amacı</h2>
+                    <p>Bu sınav, gerçek sayılarda tanımlı fonksiyonların nitel özelliklerini analiz etme becerinizi ölçmek için tasarlanmıştır. Sınavda, fonksiyonların tanım ve görüntü kümeleri, artan-azalan aralıkları, sıfır noktaları, bire bir ve örten olma özellikleri gibi temel kavramları grafik ve cebirsel temsiller üzerinden değerlendireceksiniz.</p>
+                </div>
+
+                <div class="section">
+                    <h2>&#8505;&#65039; Sınav Hakkında</h2>
+                    <p>Sınav 2 sorudan oluşmaktadır ve toplam 15 puan üzerinden değerlendirilecektir. İlk soru doğrusal bir fonksiyonun özelliklerini, ikinci soru ise grafiği verilen bir fonksiyonun nitel özelliklerini incelemenizi isteyecektir.</p>
+
+                    <div class="rules">
+                        <h3>&#9888;&#65039; Sınav Kuralları</h3>
+                        <ul>
+                            <li><strong>Tüm sorular cevaplanmalıdır.</strong> Eksik cevaplanan sorular puan alamaz.</li>
+                            <li>Cevaplarınızı kontrol ettikten sonra <strong>değiştirme şansınız olmayacaktır.</strong></li>
+                            <li>Her sorunun puan değeri soru kartında belirtilmiştir.</li>
+                            <li>Sınav süresince geri butonunu kullanamazsınız.</li>
+                            <li>Verilen grafikleri inceleyerek fonksiyonların nitel özelliklerini belirleyebilirsiniz.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="start-btn-container">
+                    <button class="start-btn" id="start-exam">
+                        &#9654; Sınava Başla
+                    </button>
+                </div>
+            </div>
+
+            <footer>
+                <p>Fonksiyon Nitel Özellikleri Değerlendirme Sınavı</p>
+            </footer>
+        </div>
+    </section>
+
+    <!-- 2. SINAV 1 EKRANI -->
+    <section id="screen-exam1" class="screen">
+        <div class="container">
+            <header>
+                <div class="logo">
+                    <div>
+                        <h1>Fonksiyonun Nitel Özellikleri Değerlendirme Sınavı</h1>
+                    </div>
+                </div>
+                <div class="module-info">
+                    <span>&#128214; Soru: 1</span>
+                    <span>&#11088; Toplam 7 Puan</span>
+                </div>
+                <div class="relation-info">
+                    <p>Grafikte verilen <span class="math">&#8477; &rarr; &#8477;</span> tanımlı <span class="math">f(x) = 2x &minus; 3</span> fonksiyonunun özelliklerini inceleyeceğiz.</p>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="graph-section">
+                    <div class="graph-header">
+                        <h3>&#128200; Fonksiyon Grafiği</h3>
+                        <button class="how-to-btn" id="how-to-btn-1">&#10067; Nasıl Kullanılır?</button>
+                    </div>
+                    <div class="function-display">
+                        <p><span class="math-inline">f(x) = 2x &minus; 3</span> Fonksiyonunun Grafiği</p>
+                    </div>
+
+                    <div class="canvas-wrapper-1" id="canvas-wrapper-1">
+                        <canvas id="graph-canvas-1"></canvas>
+                    </div>
+                </div>
+
+                <div class="properties-section" id="properties-section-1">
+                    <h3>&#9989; Fonksiyon Nitel Özellikleri <span class="points-badge">7 Puan</span></h3>
+                    <p>Fonksiyonun temel özelliklerini belirlemek için aşağıdaki soruları cevaplayın:</p>
+
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progress-bar-1" style="width: 0%"></div>
+                    </div>
+
+                    <div class="properties-grid" id="properties-grid-1">
+                        <div class="property-card" data-key="domain">
+                            <div class="points">1 Puan</div>
+                            <h4>Tanım Kümesi</h4>
+                            <p>Fonksiyonun tanımlı olduğu x değerleri hangi aralıktadır?</p>
+                            <div class="options">
+                                <div class="option" data-value="reel">Gerçek sayılar</div>
+                                <div class="option" data-value="positive">Pozitif gerçek sayılar</div>
+                                <div class="option" data-value="negative">Negatif gerçek sayılar</div>
+                                <div class="option" data-value="interval">[0, &infin;)</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Tanım kümesi gerçek sayılardır.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Doğrusal fonksiyonlar gerçek sayılarda tanımlıdır.</div>
+                        </div>
+
+                        <div class="property-card" data-key="range">
+                            <div class="points">1 Puan</div>
+                            <h4>Görüntü Kümesi</h4>
+                            <p>Fonksiyonun alabileceği y değerleri hangi aralıktadır?</p>
+                            <div class="options">
+                                <div class="option" data-value="reel">Gerçek sayılar</div>
+                                <div class="option" data-value="positive">Pozitif gerçek sayılar</div>
+                                <div class="option" data-value="negative">Negatif gerçek sayılar</div>
+                                <div class="option" data-value="interval">[-3, &infin;)</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Görüntü kümesi gerçek sayılardır.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Doğrusal fonksiyonlar gerçek sayıları alabilir.</div>
+                        </div>
+
+                        <div class="property-card" data-key="zero">
+                            <div class="points">1 Puan</div>
+                            <h4>Fonksiyonun Sıfırı</h4>
+                            <p>Fonksiyon hangi x değerinde y = 0 olur?</p>
+                            <div class="options">
+                                <div class="option" data-value="1,5">x = 1,5</div>
+                                <div class="option" data-value="0">x = 0</div>
+                                <div class="option" data-value="2">x = 2</div>
+                                <div class="option" data-value="3">x = 3</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Fonksiyon x = 1,5'te sıfır olur.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. y = 0 için denklemi çözmelisiniz.</div>
+                        </div>
+
+                        <div class="property-card" data-key="mono">
+                            <div class="points">1 Puan</div>
+                            <h4>Artan/Azalan Aralıklar</h4>
+                            <p>Fonksiyon hangi aralıklarda artan/azalandır?</p>
+                            <div class="options">
+                                <div class="option" data-value="artan">Tanım kümesinde artan</div>
+                                <div class="option" data-value="azalan">Tanım kümesinde azalan</div>
+                                <div class="option" data-value="kismi">(-&infin;, 0)'nda azalan, (0, &infin;)'nda artan</div>
+                                <div class="option" data-value="sabit">Sabit</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Eğim pozitif olduğu için daima artandır.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Eğimi inceleyin; pozitif eğim artan demektir.</div>
+                        </div>
+
+                        <div class="property-card" data-key="sign">
+                            <div class="points">1 Puan</div>
+                            <h4>Pozitif/Negatif Aralıklar</h4>
+                            <p>Fonksiyon hangi aralıklarda pozitif/negatiftir?</p>
+                            <div class="options">
+                                <div class="option" data-value="poz-neg">x &lt; 1,5'te negatif, x &gt; 1,5'te pozitif</div>
+                                <div class="option" data-value="poz">Tanım kümesinde pozitif</div>
+                                <div class="option" data-value="neg">Tanım kümesinde negatif</div>
+                                <div class="option" data-value="neg-poz">x &lt; 0'da negatif, x &gt; 0'da pozitif</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Fonksiyon sıfır noktası olan x=1,5'te işaret değiştirir.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Fonksiyonun sıfır noktasını dikkate alın.</div>
+                        </div>
+
+                        <div class="property-card" data-key="surjective">
+                            <div class="points">1 Puan</div>
+                            <h4>Örten Olma</h4>
+                            <p>Bu fonksiyon örten midir?</p>
+                            <div class="options">
+                                <div class="option" data-value="evet">Evet, örtendir</div>
+                                <div class="option" data-value="hayir">Hayır, örten değildir</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Görüntü kümesi ile değer kümesi (&#8477;) birbirine eşit olduğu için f fonksiyonu örtendir.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Değer kümesindeki her y değerine karşılık gelen bir x değeri bulunduğundan fonksiyon örtendir.</div>
+                        </div>
+
+                        <div class="property-card" data-key="injective">
+                            <div class="points">1 Puan</div>
+                            <h4>Bire Bir Olma</h4>
+                            <p>Bu fonksiyon bire bir midir?</p>
+                            <div class="options">
+                                <div class="option" data-value="evet">Evet, bire birdir</div>
+                                <div class="option" data-value="hayir">Hayır, bire bir değildir</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Tanım kümesindeki farklı x değerlerinin görüntüleri de birbirinden farklıdır.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Tanım kümesindeki farklı x değerleri her zaman farklı y değerleriyle eşleşir.</div>
+                        </div>
+                    </div>
+
+                    <div class="buttons">
+                        <button class="btn btn-check" id="check-properties-1" disabled>&#10004; Cevapları Kontrol Et</button>
+                        <div id="properties-note-1" class="note-box">&#9888;&#65039; Butonun aktif olabilmesi için tüm soruları cevaplayınız!</div>
+                        <button class="btn btn-next" id="next-properties-btn-1" disabled>&#10145; 1. Soruyu Tamamla</button>
+                    </div>
+                </div>
+
+                <div class="exam-result" id="exam-result-1">
+                    <h3>&#127942; 1. Soru Sonucu</h3>
+                    <div class="score-display" id="total-score-display-1">0/7</div>
+                    <div class="score-details">
+                        <h4>Puan Dağılımı</h4>
+                        <ul>
+                            <li>
+                                <span>Fonksiyonun Nitel Özellikleri:</span>
+                                <span class="score-value" id="properties-score-1">0/7</span>
+                            </li>
+                            <li>
+                                <span>Toplam Puan:</span>
+                                <span class="score-value" id="final-score-1">0/7</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="score-text">
+                        <p>1. soru tamamlandı! Sonuçlarınız yukarıda gösterilmektedir.</p>
+                    </div>
+                    <button class="next-exam-btn" id="next-exam-btn-1">&#10145; 2. Soruya Geç</button>
+                </div>
+            </div>
+
+            <footer>
+                <p>Fonksiyon Nitel Özellikleri Değerlendirme Sınavı</p>
+            </footer>
+        </div>
+    </section>
+
+    <!-- 3. SINAV 2 EKRANI -->
+    <section id="screen-exam2" class="screen">
+        <div class="container">
+            <header>
+                <div class="logo">
+                    <div>
+                        <h1>Fonksiyonun Nitel Özellikleri Değerlendirme Testi</h1>
+                    </div>
+                </div>
+                <div class="module-info">
+                    <span>&#128214; Soru: 2</span>
+                    <span>&#11088; Toplam 8 Puan</span>
+                </div>
+                <div class="relation-info">
+                    Grafikte verilen <span class="math">[&minus;2, 3] &rarr; &#8477;</span> tanımlı <span class="math">f</span> fonksiyonunun nitel özelliklerini inceleyiniz.
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="graph-section">
+                    <div class="graph-header">
+                        <h3>&#128200; Fonksiyon Grafiği</h3>
+                        <button class="how-to-btn" id="how-to-btn-2">&#10067; Nasıl Kullanılır?</button>
+                    </div>
+                    <div class="function-display">
+                        <p><span class="math-inline">[&minus;2, 3] &rarr; &#8477;</span> Tanımlı <span class="math-inline">f</span> Fonksiyonunun Grafiği</p>
+                    </div>
+
+                    <div class="canvas-wrapper-2" id="canvas-wrapper-2">
+                        <canvas id="graph-canvas-2"></canvas>
+                    </div>
+                </div>
+
+                <div class="properties-section" id="properties-section-2">
+                    <h3>&#9989; Fonksiyonun Nitel Özellikleri <span class="points-badge">8 Puan</span></h3>
+                    <p>Fonksiyonun nitel özelliklerini belirlemek için aşağıdaki soruları cevaplayın:</p>
+
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progress-bar-2" style="width: 0%"></div>
+                    </div>
+
+                    <div class="properties-grid" id="properties-grid-2">
+                        <div class="property-card" data-key="domain">
+                            <div class="points">1 Puan</div>
+                            <h4>Tanım Kümesi</h4>
+                            <p>Fonksiyonun tanımlı olduğu x değerleri hangi aralıktadır?</p>
+                            <div class="options">
+                                <div class="option" data-value="reel">Gerçek sayılar</div>
+                                <div class="option" data-value="interval">[-2, 3]</div>
+                                <div class="option" data-value="positive">Pozitif gerçek sayılar</div>
+                                <div class="option" data-value="negative">Negatif gerçek sayılar</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Tanım kümesi [-2, 3] aralığıdır.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Soruda tanım kümesi [-2, 3] olarak belirtilmiştir.</div>
+                        </div>
+
+                        <div class="property-card" data-key="range">
+                            <div class="points">1 Puan</div>
+                            <h4>Görüntü Kümesi</h4>
+                            <p>Fonksiyonun alabileceği y değerleri hangi aralıktadır?</p>
+                            <div class="options">
+                                <div class="option" data-value="reel">Gerçek sayılar</div>
+                                <div class="option" data-value="interval">[&minus;5; &minus;2,75]</div>
+                                <div class="option" data-value="positive">Pozitif gerçek sayılar</div>
+                                <div class="option" data-value="negative">Negatif gerçek sayılar</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Görüntü kümesi [&minus;5; &minus;2,75] aralığıdır.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Grafikteki en küçük y değeri ile en büyük y değerini inceleyiniz.</div>
+                        </div>
+
+                        <div class="property-card" data-key="zero">
+                            <div class="points">1 Puan</div>
+                            <h4>Fonksiyonun Sıfırları</h4>
+                            <p>Fonksiyon hangi x değerlerinde y = 0 olur?</p>
+                            <div class="options">
+                                <div class="option" data-value="none">Sıfır noktası yok</div>
+                                <div class="option" data-value="0">x=0</div>
+                                <div class="option" data-value="1">x=1</div>
+                                <div class="option" data-value="1-3">x=1 ve x=3</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Fonksiyon bu tanım aralığında x eksenini kesmez.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Görüntü kümesi tamamen negatiftir.</div>
+                        </div>
+
+                        <div class="property-card" data-key="mono">
+                            <div class="points">1 Puan</div>
+                            <h4>Artan/Azalan Aralıklar</h4>
+                            <p>Fonksiyon hangi aralıklarda artan/azalandır?</p>
+                            <div class="options">
+                                <div class="option" data-value="artan">Tanım kümesinde artan</div>
+                                <div class="option" data-value="azalan">Tanım kümesinde azalan</div>
+                                <div class="option" data-value="kismi">[-2, 1]'nda azalan, [1, 3]'nda artan</div>
+                                <div class="option" data-value="sabit">Sabit</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Grafik x = 1 noktasına kadar azalıp bu noktadan sonra artmaktadır.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Fonksiyonun hangi x değerinde azalmadan artmaya geçtiğini grafik üzerinden inceleyiniz.</div>
+                        </div>
+
+                        <div class="property-card" data-key="sign">
+                            <div class="points">1 Puan</div>
+                            <h4>Pozitif/Negatif Aralıklar</h4>
+                            <p>Fonksiyon hangi aralıklarda pozitif/negatiftir?</p>
+                            <div class="options">
+                                <div class="option" data-value="poz-neg">[-2, 1]'nda pozitif, [1, 3]'nda negatif</div>
+                                <div class="option" data-value="poz">Tanım kümesinde pozitif</div>
+                                <div class="option" data-value="neg">Tanım kümesinde negatif</div>
+                                <div class="option" data-value="neg-poz">[-2, 0)'nda negatif, (0, 3]'nda pozitif</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Görüntü kümesi tamamen negatif olduğu için fonksiyon daima negatiftir.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Fonksiyonun x ekseninin altında mı üstünde mi kaldığına bakın.</div>
+                        </div>
+
+                        <div class="property-card" data-key="minval">
+                            <div class="points">1 Puan</div>
+                            <h4>Minimum Değeri</h4>
+                            <p>Fonksiyonun aldığı minimum değer kaçtır?</p>
+                            <div class="options">
+                                <div class="option" data-value="-5">&minus;5</div>
+                                <div class="option" data-value="-4">&minus;4</div>
+                                <div class="option" data-value="-2.75">&minus;2,75</div>
+                                <div class="option" data-value="1">1</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Fonksiyonun en küçük değeri x = 1 noktasında &minus;5 olur.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Grafikteki en alçak noktanın y koordinatını inceleyiniz.</div>
+                        </div>
+
+                        <div class="property-card" data-key="injective">
+                            <div class="points">1 Puan</div>
+                            <h4>Bire Bir Olma</h4>
+                            <p>Bu fonksiyon bire bir midir?</p>
+                            <div class="options">
+                                <div class="option" data-value="evet">Evet, bire birdir</div>
+                                <div class="option" data-value="hayir">Hayır, bire bir değildir</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Farklı x değerleri aynı y değeriyle eşleşebildiğinden (örneğin f(&minus;1) = f(3) = &minus;4) fonksiyon bire bir değildir.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Grafikte aynı y değerine karşılık gelen birden fazla x değeri olup olmadığını inceleyiniz.</div>
+                        </div>
+
+                        <div class="property-card" data-key="surjective">
+                            <div class="points">1 Puan</div>
+                            <h4>Örten Olma</h4>
+                            <p>Bu fonksiyon örten midir?</p>
+                            <div class="options">
+                                <div class="option" data-value="evet">Evet, örtendir</div>
+                                <div class="option" data-value="hayir">Hayır, örten değildir</div>
+                            </div>
+                            <div class="feedback correct">&#10004; Doğru! Değer kümesi (&#8477;) ile görüntü kümesi eşit değildir.</div>
+                            <div class="feedback incorrect">&#10008; Yanlış. Görüntü kümesi tüm gerçek sayıları kaplıyor mu?</div>
+                        </div>
+                    </div>
+
+                    <div class="buttons">
+                        <button class="btn btn-check" id="check-properties-2" disabled>&#10004; Cevapları Kontrol Et</button>
+                        <div id="properties-note-2" class="note-box">&#9888;&#65039; Butonun aktif olabilmesi için tüm soruları cevaplayınız!</div>
+                        <button class="btn btn-next" id="next-properties-btn-2" disabled>&#10145; Sınavı Tamamla</button>
+                    </div>
+                </div>
+
+                <div class="exam-result" id="exam-result-2">
+                    <h3>&#127942; 2. Soru Sonucu</h3>
+                    <div class="score-display" id="total-score-display-2">0/8</div>
+                    <div class="score-details">
+                        <h4>Puan Dağılımı</h4>
+                        <ul>
+                            <li>
+                                <span>Toplam Puan:</span>
+                                <span class="score-value" id="final-score-2">0/8</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="score-text">
+                        <p>Sınav tamamlandı! Sonuçlarınız yukarıda gösterilmektedir.</p>
+                    </div>
+                    <button class="next-exam-btn" id="next-exam-btn-2">&#10145; Sonuç Sayfasına Git</button>
+                </div>
+            </div>
+
+            <footer>
+                <p>Fonksiyon Nitel Özellikleri Değerlendirme Sınavı</p>
+            </footer>
+        </div>
+    </section>
+
+    <!-- 4. SONUÇ EKRANI -->
+    <section id="screen-result" class="screen">
+        <div class="container result-outer-container">
+            <header>
+                <div class="logo">
+                    <span class="logo-badge" aria-hidden="true">&#127942;</span>
+                    <div>
+                        <h1>2. Basamak Değerlendirme Sınav Sonucu</h1>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content">
+                <div class="result-container">
+                    <div class="score-display" id="total-score">0/15</div>
+
+                    <div class="score-details">
+                        <h3>&#128202; Puan Dağılımı</h3>
+
+                        <div class="result-card">
+                            <h4>&#128196; 1. Soru: Fonksiyon Nitel Özellikleri</h4>
+                            <p class="score" id="exam1-score">0/7</p>
+                        </div>
+
+                        <div class="result-card">
+                            <h4>&#128196; 2. Soru: Fonksiyon Nitel Özellikleri</h4>
+                            <p class="score" id="exam2-score">0/8</p>
+                        </div>
+
+                        <div class="total-score">
+                            <h3>&#11088; Toplam Puan</h3>
+                            <p class="score" id="final-score">0/15</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <footer>
+                <p>Fonksiyon Nitel Özellikleri Değerlendirme Sınavı</p>
+            </footer>
+        </div>
+    </section>
+
+    <!-- MODALLAR -->
+    <div class="modal" id="how-to-modal-1">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>&#10067; Nasıl Kullanılır?</h2>
+                <button class="close-modal" id="close-modal-1" aria-label="Kapat">&times;</button>
+            </div>
+            <div class="modal-instructions">
+                <p>Bu sınavda y = 2x &minus; 3 fonksiyonunun özelliklerini inceleyeceksiniz.</p>
+                <ol>
+                    <li><strong>Grafiği inceleyiniz:</strong> Fonksiyonun x ve y eksenlerindeki konumunu, işaretini ve artma-azalma davranışını gözlemleyiniz.</li>
+                    <li><strong>Bire birlik ve örtenlik:</strong> Farklı x değerlerinin farklı y değerleriyle eşleşip eşleşmediğini ve değer kümesindeki tüm y değerlerinin karşılanıp karşılanmadığını inceleyiniz.</li>
+                    <li><strong>Soruları cevaplayınız:</strong> Fonksiyonun nitel özellikleriyle ilgili tüm soruları yanıtlayıp kontrol ediniz.</li>
+                </ol>
+                <div class="modal-tip">
+                    <p><strong>&#128161; İpucu:</strong> Tanım kümesindeki farklı x değerleri farklı y değerleriyle eşleşiyorsa fonksiyon bire birdir.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="how-to-modal-2">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>&#10067; Nasıl Kullanılır?</h2>
+                <button class="close-modal" id="close-modal-2" aria-label="Kapat">&times;</button>
+            </div>
+            <div class="modal-instructions">
+                <p>Bu bölümde <span class="math-inline">[&minus;2, 3] &rarr; &#8477;</span> tanımlı <span class="math-inline">f</span> fonksiyonunun grafiğini inceleyeceksiniz:</p>
+                <ol>
+                    <li><strong>Grafiği gözlemleyiniz:</strong> Eğrinin uç noktalarındaki ve en alçak noktasındaki koordinatları okuyunuz.</li>
+                    <li><strong>Bire birlik ve örtenlik:</strong> Aynı y değerine karşılık gelen birden fazla x değeri olup olmadığını ve görüntü kümesinin değer kümesine eşit olup olmadığını belirleyiniz.</li>
+                    <li><strong>Soruları cevaplayınız:</strong> Grafikten edindiğiniz bilgileri kullanarak tüm soruları yanıtlayıp kontrol ediniz.</li>
+                </ol>
+                <div class="modal-tip">
+                    <p><strong>&#128161; İpucu:</strong> Görüntü kümesini belirlemek için grafikteki en küçük ve en büyük y değerlerini karşılaştırınız.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SES EFEKTLERİ -->
+    <audio id="sound-start" src="start-exam.mp3" preload="auto"></audio>
+    <audio id="sound-option-click" src="option-click.mp3" preload="auto"></audio>
+    <audio id="sound-correct" src="correct-answer.mp3" preload="auto"></audio>
+    <audio id="sound-incorrect" src="incorrect-answer.mp3" preload="auto"></audio>
+    <audio id="sound-next" src="next-question.mp3" preload="auto"></audio>
+    <audio id="sound-complete" src="exam-complete.mp3" preload="auto"></audio>
+    <audio id="sound-generic-click" src="button-click.mp3" preload="auto"></audio>
+
+    <script>
+        (function() {
+            'use strict';
+
+            let exam1Score = 0;
+            let exam2Score = 0;
+            let examStartTime = Date.now();
+            let lmsSent = false;
+
+            const exam1AnswerKey = {
+                domain: 'reel',
+                range: 'reel',
+                zero: '1,5',
+                mono: 'artan',
+                sign: 'poz-neg',
+                surjective: 'evet',
+                injective: 'evet'
+            };
+
+            const exam2AnswerKey = {
+                domain: 'interval',
+                range: 'interval',
+                zero: 'none',
+                mono: 'kismi',
+                sign: 'neg',
+                minval: '-5',
+                injective: 'hayir',
+                surjective: 'hayir'
+            };
+
+            function playSound(soundId) {
+                try {
+                    const sound = document.getElementById(soundId);
+                    if (sound) {
+                        sound.currentTime = 0;
+                        const playPromise = sound.play();
+                        if (playPromise && typeof playPromise.catch === 'function') {
+                            playPromise.catch(function() {});
+                        }
+                    }
+                } catch (e) {}
+            }
+
+            function lockBackNavigation() {
+                try {
+                    history.pushState(null, '', window.location.href);
+                    window.onpopstate = function() {
+                        try {
+                            history.pushState(null, '', window.location.href);
+                        } catch (err) {}
+                    };
+                } catch (e) {}
+            }
+
+            function showScreen(screenId) {
+                document.querySelectorAll('.screen').forEach(function(el) {
+                    el.classList.remove('active');
+                });
+                const target = document.getElementById(screenId);
+                if (target) {
+                    target.classList.add('active');
+                }
+                try {
+                    window.scrollTo(0, 0);
+                } catch (e) {}
+
+                if (screenId === 'screen-exam1') {
+                    requestAnimationFrame(function() {
+                        resizeAndDraw1();
+                    });
+                    setTimeout(resizeAndDraw1, 120);
+                } else if (screenId === 'screen-exam2') {
+                    requestAnimationFrame(function() {
+                        resizeAndDraw2();
+                    });
+                    setTimeout(resizeAndDraw2, 120);
+                }
+            }
+
+            function shuffleCardOptions(gridId) {
+                const cards = document.querySelectorAll('#' + gridId + ' .property-card');
+                cards.forEach(function(card) {
+                    const optionsContainer = card.querySelector('.options');
+                    const options = Array.from(optionsContainer.children);
+                    options.sort(function() { return Math.random() - 0.5; });
+                    options.forEach(function(option) {
+                        optionsContainer.appendChild(option);
+                    });
+                });
+            }
+
+            function getWrapperSize(wrapper) {
+                if (!wrapper) return { width: 0, height: 0 };
+                const rect = wrapper.getBoundingClientRect();
+                const width = Math.round(rect.width || wrapper.clientWidth || 0);
+                const height = Math.round(rect.height || wrapper.clientHeight || 0);
+                return { width: width, height: height };
+            }
+
+            function prepareCanvas(canvas, wrapper) {
+                const size = getWrapperSize(wrapper);
+                if (size.width <= 0 || size.height <= 0) {
+                    return null;
+                }
+                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const targetW = Math.round(size.width * dpr);
+                const targetH = Math.round(size.height * dpr);
+                if (canvas.width !== targetW || canvas.height !== targetH) {
+                    canvas.width = targetW;
+                    canvas.height = targetH;
+                }
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return null;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                return { ctx: ctx, width: size.width, height: size.height };
+            }
+
+            function drawArrow(ctx, fromX, fromY, toX, toY) {
+                const headLen = 8;
+                const angle = Math.atan2(toY - fromY, toX - fromX);
+                ctx.beginPath();
+                ctx.moveTo(toX, toY);
+                ctx.lineTo(toX - headLen * Math.cos(angle - Math.PI / 6), toY - headLen * Math.sin(angle - Math.PI / 6));
+                ctx.moveTo(toX, toY);
+                ctx.lineTo(toX - headLen * Math.cos(angle + Math.PI / 6), toY - headLen * Math.sin(angle + Math.PI / 6));
+                ctx.stroke();
+            }
+
+            // --- SINAV 1 GRAFİĞİ ---
+            const wrapper1 = document.getElementById('canvas-wrapper-1');
+            const canvas1 = document.getElementById('graph-canvas-1');
+
+            function resizeAndDraw1() {
+                const screen1 = document.getElementById('screen-exam1');
+                if (!screen1 || !screen1.classList.contains('active')) return;
+                const prepared = prepareCanvas(canvas1, wrapper1);
+                if (!prepared) return;
+                drawGraph1(prepared.ctx, prepared.width, prepared.height);
+            }
+
+            function drawGraph1(ctx, width, height) {
+                const originX = width / 2;
+                const originY = height / 2;
+                const scale = width / 20;
+
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+
+                // Izgara (tam sayı tikleriyle hizalı)
+                ctx.strokeStyle = '#eceff4';
+                ctx.lineWidth = 1;
+                for (let x = -9; x <= 9; x++) {
+                    const px = originX + x * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(px, 0);
+                    ctx.lineTo(px, height);
+                    ctx.stroke();
+                }
+                const maxYTick = Math.floor(originY / scale);
+                for (let y = -maxYTick; y <= maxYTick; y++) {
+                    const py = originY - y * scale;
+                    ctx.beginPath();
+                    ctx.moveTo(0, py);
+                    ctx.lineTo(width, py);
+                    ctx.stroke();
+                }
+
+                // Eksenler ve Oklar
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(0, originY);
+                ctx.lineTo(width, originY);
+                ctx.moveTo(originX, 0);
+                ctx.lineTo(originX, height);
+                ctx.stroke();
+
+                drawArrow(ctx, 0, originY, width, originY);
+                drawArrow(ctx, width, originY, 0, originY);
+                drawArrow(ctx, originX, height, originX, 0);
+                drawArrow(ctx, originX, 0, originX, height);
+
+                // Eksen Etiketleri
+                ctx.fillStyle = '#000';
+                ctx.font = 'bold 14px Arial, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('x', width - 14, originY - 14);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText('y', originX + 14, 18);
+                ctx.fillText('O', originX - 12, originY + 16);
+
+                // Sayı Etiketleri
+                ctx.font = '11px Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                for (let x = -9; x <= 9; x++) {
+                    if (x === 0) continue;
+                    const px = originX + x * scale;
+                    ctx.fillText(x.toString(), px, originY + 7);
+                    ctx.beginPath();
+                    ctx.arc(px, originY, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                for (let y = -5; y <= 5; y++) {
+                    if (y === 0) continue;
+                    const py = originY - y * scale;
+                    if (py >= 10 && py <= height - 10) {
+                        ctx.fillText(y.toString(), originX - 8, py);
+                        ctx.beginPath();
+                        ctx.arc(originX, py, 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Fonksiyon doğrusu: y = 2x - 3
+                ctx.strokeStyle = '#1a2a6c';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                for (let px = 0; px <= width; px += 2) {
+                    const x = (px - originX) / scale;
+                    const y = 2 * x - 3;
+                    const py = originY - y * scale;
+                    if (px === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Sıfır noktası (1.5, 0)
+                const zeroX = originX + 1.5 * scale;
+                ctx.fillStyle = '#b21f1f';
+                ctx.beginPath();
+                ctx.arc(zeroX, originY, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = 'bold 13px Arial, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText('(1,5; 0)', zeroX + 6, originY - 8);
+            }
+
+            // --- SINAV 2 GRAFİĞİ ---
+            const wrapper2 = document.getElementById('canvas-wrapper-2');
+            const canvas2 = document.getElementById('graph-canvas-2');
+
+            function resizeAndDraw2() {
+                const screen2 = document.getElementById('screen-exam2');
+                if (!screen2 || !screen2.classList.contains('active')) return;
+                const prepared = prepareCanvas(canvas2, wrapper2);
+                if (!prepared) return;
+                drawGraph2(prepared.ctx, prepared.width, prepared.height);
+            }
+
+            function drawGraph2(ctx, width, height) {
+                const DOMAIN_START = -2;
+                const DOMAIN_END = 3;
+                const MIN_X = -3;
+                const MAX_X = 4;
+                const X_RANGE = MAX_X - MIN_X;
+                const MIN_Y = -6;
+                const MAX_Y = 2;
+                const Y_RANGE = MAX_Y - MIN_Y;
+
+                function toPixelX(mathX) {
+                    return ((mathX - MIN_X) / X_RANGE) * width;
+                }
+
+                function toPixelY(mathY) {
+                    return ((MAX_Y - mathY) / Y_RANGE) * height;
+                }
+
+                ctx.clearRect(0, 0, width, height);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, width, height);
+
+                // Hafif Izgara
+                ctx.strokeStyle = '#eceff4';
+                ctx.lineWidth = 1;
+                for (let x = -2; x <= 3; x++) {
+                    const px = toPixelX(x);
+                    ctx.beginPath();
+                    ctx.moveTo(px, 0);
+                    ctx.lineTo(px, height);
+                    ctx.stroke();
+                }
+                for (let y = -5; y <= 1; y++) {
+                    const py = toPixelY(y);
+                    ctx.beginPath();
+                    ctx.moveTo(0, py);
+                    ctx.lineTo(width, py);
+                    ctx.stroke();
+                }
+
+                const originX = toPixelX(0);
+                const originY = toPixelY(0);
+
+                // Eksenler ve Oklar
+                ctx.strokeStyle = '#000';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(0, originY);
+                ctx.lineTo(width, originY);
+                ctx.moveTo(originX, 0);
+                ctx.lineTo(originX, height);
+                ctx.stroke();
+
+                drawArrow(ctx, 0, originY, width, originY);
+                drawArrow(ctx, width, originY, 0, originY);
+                drawArrow(ctx, originX, height, originX, 0);
+                drawArrow(ctx, originX, 0, originX, height);
+
+                // Eksen Etiketleri
+                ctx.fillStyle = '#000';
+                ctx.font = 'bold 14px Arial, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText('x', width - 14, originY - 14);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'bottom';
+                ctx.fillText('y', originX + 14, 18);
+                ctx.fillText('O', originX - 12, originY + 16);
+
+                // Eksen Sayıları
+                ctx.font = '13px Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                for (let x = -2; x <= 3; x++) {
+                    if (x === 0) continue;
+                    const px = toPixelX(x);
+                    ctx.fillText(x.toString(), px, originY + 18);
+                    ctx.beginPath();
+                    ctx.arc(px, originY, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                for (let y = -5; y <= 1; y++) {
+                    if (y === 0) continue;
+                    const py = toPixelY(y);
+                    ctx.fillText(y.toString(), originX - 18, py);
+                    ctx.beginPath();
+                    ctx.arc(originX, py, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // Grafik eğrisi
+                const f = function(x) {
+                    return 0.25 * Math.pow(x - 1, 2) - 5;
+                };
+                ctx.strokeStyle = '#1a2a6c';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                const steps = 250;
+                for (let i = 0; i <= steps; i++) {
+                    const x = DOMAIN_START + ((DOMAIN_END - DOMAIN_START) * i) / steps;
+                    const px = toPixelX(x);
+                    const py = toPixelY(f(x));
+                    if (i === 0) ctx.moveTo(px, py);
+                    else ctx.lineTo(px, py);
+                }
+                ctx.stroke();
+
+                // Önemli noktalar için eksenlere kesikli rehber çizgiler
+                const keyPoints = [
+                    { x: -2, y: -2.75, label: '(−2; −2,75)', dx: 8, dy: -8, align: 'left', base: 'bottom', color: '#000000' },
+                    { x: 1, y: -5, label: '(1, −5)', dx: 0, dy: 18, align: 'center', base: 'top', color: '#FF0000' },
+                    { x: 3, y: -4, label: '(3, −4)', dx: -8, dy: -8, align: 'right', base: 'bottom', color: '#000000' }
+                ];
+                ctx.save();
+                ctx.strokeStyle = '#9aa5b1';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([4, 4]);
+                keyPoints.forEach(function(pt) {
+                    const px = toPixelX(pt.x);
+                    const py = toPixelY(pt.y);
+                    ctx.beginPath();
+                    ctx.moveTo(px, originY);
+                    ctx.lineTo(px, py);
+                    ctx.lineTo(originX, py);
+                    ctx.stroke();
+                });
+                ctx.restore();
+
+                // Noktalar ve koordinat etiketleri
+                ctx.font = 'bold 12px Arial, sans-serif';
+                keyPoints.forEach(function(pt) {
+                    const px = toPixelX(pt.x);
+                    const py = toPixelY(pt.y);
+                    ctx.fillStyle = pt.color;
+                    ctx.beginPath();
+                    ctx.arc(px, py, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.textAlign = pt.align;
+                    ctx.textBaseline = pt.base;
+                    ctx.fillText(pt.label, px + pt.dx, py + pt.dy);
+                });
+            }
+
+            // --- SINAV MANTIĞI YARDIMCISI ---
+            function setupExam(config) {
+                const cards = document.querySelectorAll('#' + config.gridId + ' .property-card');
+                const checkBtn = document.getElementById(config.checkBtnId);
+                const nextStepBtn = document.getElementById(config.nextStepBtnId);
+                const progressBar = document.getElementById(config.progressBarId);
+                const noteBox = document.getElementById(config.noteId);
+                const resultBox = document.getElementById(config.resultBoxId);
+                const totalScoreEl = document.getElementById(config.totalScoreId);
+                const finalScoreEl = document.getElementById(config.finalScoreId);
+                const propScoreEl = config.propScoreId ? document.getElementById(config.propScoreId) : null;
+                const nextScreenBtn = document.getElementById(config.nextScreenBtnId);
+
+                let localScore = 0;
+
+                function checkAllAnswered() {
+                    const allAnswered = Array.from(cards).every(function(card) {
+                        return Boolean(card.querySelector('.option.selected'));
+                    });
+                    checkBtn.disabled = !allAnswered;
+                    if (allAnswered && noteBox) {
+                        noteBox.style.display = 'none';
+                    }
+                }
+
+                cards.forEach(function(card) {
+                    card.querySelectorAll('.option').forEach(function(option) {
+                        option.addEventListener('click', function() {
+                            if (this.classList.contains('disabled')) return;
+                            playSound('sound-option-click');
+                            card.querySelectorAll('.option').forEach(function(opt) {
+                                opt.classList.remove('selected');
+                            });
+                            this.classList.add('selected');
+                            checkAllAnswered();
+                        });
+                    });
+                });
+
+                checkBtn.addEventListener('click', function() {
+                    playSound('sound-generic-click');
+                    localScore = 0;
+                    cards.forEach(function(card) {
+                        const key = card.getAttribute('data-key');
+                        const selected = card.querySelector('.option.selected');
+                        const isCorrect = Boolean(selected && selected.dataset.value === config.answerKey[key]);
+                        const feedbackEl = card.querySelector(isCorrect ? '.feedback.correct' : '.feedback.incorrect');
+                        if (feedbackEl) {
+                            feedbackEl.style.display = 'block';
+                        }
+                        if (isCorrect) {
+                            localScore++;
+                        }
+                        card.querySelectorAll('.option').forEach(function(opt) {
+                            opt.classList.add('disabled');
+                        });
+                    });
+
+                    playSound(localScore === config.totalPoints ? 'sound-correct' : 'sound-incorrect');
+                    progressBar.style.width = '100%';
+                    checkBtn.textContent = '\u2714 Kontrol Edildi';
+                    checkBtn.disabled = true;
+                    nextStepBtn.disabled = false;
+                    config.onScored(localScore);
+                });
+
+                nextStepBtn.addEventListener('click', function() {
+                    playSound('sound-complete');
+                    const scoreStr = localScore + '/' + config.totalPoints;
+                    totalScoreEl.textContent = scoreStr;
+                    finalScoreEl.textContent = scoreStr;
+                    if (propScoreEl) {
+                        propScoreEl.textContent = scoreStr;
+                    }
+                    resultBox.style.display = 'block';
+                    nextScreenBtn.style.display = 'block';
+                    try {
+                        resultBox.scrollIntoView({ behavior: 'smooth' });
+                    } catch (e) {}
+                });
+
+                nextScreenBtn.addEventListener('click', function() {
+                    playSound('sound-next');
+                    setTimeout(config.onContinue, 250);
+                });
+            }
+
+            // --- MEBİ / LMS SONUÇ BİLDİRİMİ ---
+            function sendScoreToLMS(ogrenciPuani) {
+                if (lmsSent) return;
+                lmsSent = true;
+
+                const elapsedSeconds = Math.max(1, Math.round((Date.now() - examStartTime) / 1000));
+                const result = {
+                    score: {
+                        max: 15,
+                        min: 0,
+                        raw: ogrenciPuani,
+                        scaled: Number((ogrenciPuani / 15).toFixed(4))
+                    },
+                    completion: true,
+                    success: true,
+                    duration: 'PT' + elapsedSeconds + 'S'
+                };
+
+                let calledOnCompleted = false;
+
+                try {
+                    if (typeof window.onCompleted === 'function') {
+                        window.onCompleted(result);
+                        calledOnCompleted = true;
+                    }
+                } catch (e) {}
+
+                if (!calledOnCompleted) {
+                    try {
+                        const frm = window.parent && window.parent.document
+                            ? window.parent.document.getElementById('frmApp-0')
+                            : null;
+                        const lmsWin = frm && frm.contentWindow ? frm.contentWindow : null;
+                        if (lmsWin && typeof lmsWin.onCompleted === 'function') {
+                            lmsWin.onCompleted(result);
+                            calledOnCompleted = true;
+                        }
+                    } catch (e) {}
+                }
+
+                if (!calledOnCompleted) {
+                    try {
+                        if (window.parent && window.parent !== window && typeof window.parent.onCompleted === 'function') {
+                            window.parent.onCompleted(result);
+                            calledOnCompleted = true;
+                        }
+                    } catch (e) {}
+                }
+
+                if (!calledOnCompleted) {
+                    try {
+                        if (window.parent && window.parent !== window && typeof window.parent.postMessage === 'function') {
+                            window.parent.postMessage({
+                                type: 'onCompleted',
+                                event: 'onCompleted',
+                                result: result,
+                                score: result.score,
+                                completion: result.completion,
+                                success: result.success,
+                                duration: result.duration
+                            }, '*');
+                        }
+                    } catch (e) {}
+                }
+            }
+
+            function showFinalResultScreen() {
+                const totalScore = exam1Score + exam2Score;
+                document.getElementById('exam1-score').textContent = exam1Score + '/7';
+                document.getElementById('exam2-score').textContent = exam2Score + '/8';
+                document.getElementById('final-score').textContent = totalScore + '/15';
+                document.getElementById('total-score').textContent = totalScore + '/15';
+                showScreen('screen-result');
+                sendScoreToLMS(totalScore);
+            }
+
+            function bindModal(btnId, modalId, closeId) {
+                const btn = document.getElementById(btnId);
+                const modal = document.getElementById(modalId);
+                const closeBtn = document.getElementById(closeId);
+                if (!btn || !modal || !closeBtn) return;
+
+                btn.addEventListener('click', function() {
+                    playSound('sound-generic-click');
+                    modal.style.display = 'flex';
+                });
+                closeBtn.addEventListener('click', function() {
+                    playSound('sound-generic-click');
+                    modal.style.display = 'none';
+                });
+                window.addEventListener('click', function(e) {
+                    if (e.target === modal) {
+                        modal.style.display = 'none';
+                    }
+                });
+            }
+
+            // --- BAŞLANGIÇ BAĞLANTILARI ---
+            document.addEventListener('DOMContentLoaded', function() {
+                lockBackNavigation();
+                shuffleCardOptions('properties-grid-1');
+                shuffleCardOptions('properties-grid-2');
+
+                document.getElementById('start-exam').addEventListener('click', function() {
+                    playSound('sound-start');
+                    examStartTime = Date.now();
+                    try {
+                        sessionStorage.setItem('sinav_aktif', 'evet');
+                    } catch (e) {}
+                    showScreen('screen-exam1');
+                });
+
+                bindModal('how-to-btn-1', 'how-to-modal-1', 'close-modal-1');
+                bindModal('how-to-btn-2', 'how-to-modal-2', 'close-modal-2');
+
+                if (typeof ResizeObserver !== 'undefined') {
+                    const ro = new ResizeObserver(function() {
+                        resizeAndDraw1();
+                        resizeAndDraw2();
+                    });
+                    if (wrapper1) ro.observe(wrapper1);
+                    if (wrapper2) ro.observe(wrapper2);
+                }
+
+                window.addEventListener('resize', function() {
+                    resizeAndDraw1();
+                    resizeAndDraw2();
+                });
+
+                window.addEventListener('load', function() {
+                    resizeAndDraw1();
+                    resizeAndDraw2();
+                });
+
+                setupExam({
+                    gridId: 'properties-grid-1',
+                    checkBtnId: 'check-properties-1',
+                    nextStepBtnId: 'next-properties-btn-1',
+                    progressBarId: 'progress-bar-1',
+                    noteId: 'properties-note-1',
+                    resultBoxId: 'exam-result-1',
+                    totalScoreId: 'total-score-display-1',
+                    finalScoreId: 'final-score-1',
+                    propScoreId: 'properties-score-1',
+                    nextScreenBtnId: 'next-exam-btn-1',
+                    totalPoints: 7,
+                    answerKey: exam1AnswerKey,
+                    onScored: function(score) {
+                        exam1Score = score;
+                    },
+                    onContinue: function() {
+                        showScreen('screen-exam2');
+                    }
+                });
+
+                setupExam({
+                    gridId: 'properties-grid-2',
+                    checkBtnId: 'check-properties-2',
+                    nextStepBtnId: 'next-properties-btn-2',
+                    progressBarId: 'progress-bar-2',
+                    noteId: 'properties-note-2',
+                    resultBoxId: 'exam-result-2',
+                    totalScoreId: 'total-score-display-2',
+                    finalScoreId: 'final-score-2',
+                    propScoreId: null,
+                    nextScreenBtnId: 'next-exam-btn-2',
+                    totalPoints: 8,
+                    answerKey: exam2AnswerKey,
+                    onScored: function(score) {
+                        exam2Score = score;
+                    },
+                    onContinue: function() {
+                        showFinalResultScreen();
+                    }
+                });
+            });
+        })();
+    </script>
+</body>
+</html>
