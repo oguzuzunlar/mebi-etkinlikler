@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bileşke Fonksiyon: Ardışık Üretim Süreçleri</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <header id="material-header">
+    <h1 class="material-title">Bileşke Fonksiyon: Ardışık Üretim Süreçleri</h1>
+    <div class="top-actions">
+      <div class="progress-pill" id="progressPill" aria-live="polite">
+        <span class="progress-ring" id="progressRing" style="--pct:0%" aria-hidden="true"></span>
+        <span id="progressText">0 / 7</span>
+      </div>
+      <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
+      <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
+      <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+    </div>
+  </header>
+
+  <main class="activity-shell">
+    <nav class="stage-nav" id="stageNav" aria-label="Etkinlik bölümleri">
+      <button type="button" class="stage-tab active" data-group="0" aria-current="step">
+        <span class="stage-num">a</span>
+        <span class="stage-meta"><span>f ve g Cebirsel Temsilleri</span><span class="stage-sub">3 adım</span></span>
+      </button>
+      <button type="button" class="stage-tab" data-group="1">
+        <span class="stage-num">b</span>
+        <span class="stage-meta"><span>Tek Ünite: h = g ∘ f</span><span class="stage-sub">2 adım</span></span>
+      </button>
+      <button type="button" class="stage-tab" data-group="2">
+        <span class="stage-num">c</span>
+        <span class="stage-meta"><span>Genelleme ve Paylaşım</span><span class="stage-sub">2 adım</span></span>
+      </button>
+    </nav>
+
+    <div class="workspace-grid">
+      <section class="mobile-lead" id="mobileLead" aria-label="Aktif adım yönergesi"></section>
+      <section class="work-panel" id="workPanel" aria-label="Üretim hattı görselleştirmesi"></section>
+      <section class="task-panel" id="taskPanel" aria-label="Aktif soru"></section>
+    </div>
+
+    <div class="stage-footer">
+      <div class="footer-group">
+        <button type="button" class="btn-secondary" id="btnPrevStep">← Önceki Adım</button>
+      </div>
+      <div class="footer-group">
+        <button type="button" class="btn-secondary" id="btnDone">Etkinliği Tamamla</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Giriş Penceresi -->
+  <div class="modal-backdrop" id="introModal">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+      <div class="modal-head">
+        <h2 id="introTitle" tabindex="-1">Bileşke Fonksiyon: Ardışık Üretim Süreçleri</h2>
+        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-lead">Bir meyve suyu üretim tesisinde iki üretim ünitesi arka arkaya kullanılmaktadır:</p>
+        <div class="modal-cards">
+          <div class="info-card accent-blue">
+            <span class="info-badge" aria-hidden="true">A</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">A Ünitesi · f fonksiyonu</strong>
+              <span>İçerisine konulan taze portakalın kütlesinin <strong>%60'ı</strong> kadar saf portakal suyu elde etmektedir.</span>
+            </div>
+          </div>
+          <div class="info-card accent-amber">
+            <span class="info-badge" aria-hidden="true">B</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">B Ünitesi · g fonksiyonu</strong>
+              <span>İçerisine konulan saf portakal suyunun her <strong>1000 gramı için 250 gram</strong> içme suyu ekleyerek meyve nektarı elde etmektedir.</span>
+            </div>
+          </div>
+          <div class="info-card accent-teal">
+            <span class="info-badge" aria-hidden="true">C</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">C Ünitesi · h fonksiyonu</strong>
+              <span>A ve B ünitelerinin gerçekleştirdiği işlemleri tek başına yapabilen birleşik ünitedir.</span>
+            </div>
+          </div>
+        </div>
+        <p class="intro-note">Her ekranda yalnızca tek bir soru veya sürgü işlemi yer alır; bir adımı tamamladığınızda sıradaki adım açılır.</p>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnStart">Etkinliğe Başla →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Kullanım Kılavuzu -->
+  <div class="modal-backdrop" id="helpModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <div class="modal-head">
+        <h2 id="helpTitle" tabindex="-1">Kullanım Kılavuzu</h2>
+      </div>
+      <div class="modal-body">
+        <div class="modal-cards">
+          <div class="info-card accent-blue">
+            <span class="info-badge" aria-hidden="true">1</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Tek Soru, Tek Eylem</strong>
+              <span>Bu etkinlikte her adımda yalnızca tek bir soru veya sürgü görevi sunulur; yanıtınızı seçtiğiniz anda açıklayıcı geri bildirim alırsınız.</span>
+            </div>
+          </div>
+          <div class="info-card accent-amber">
+            <span class="info-badge" aria-hidden="true">2</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Canlı Üretim Hattı ve Tablo</strong>
+              <span>Portakal kütlesi sürgüsünü hareket ettirerek ünite çıktılarını, tank doluluk düzeylerini ve referans tablosunu canlı olarak inceleyebilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-teal">
+            <span class="info-badge" aria-hidden="true">3</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">İpucu ve Tekrar Deneme</strong>
+              <span>Gerektiğinde <strong>İpucu</strong> butonunu kullanabilir veya <strong>Sıfırla</strong> butonuyla tüm adımları yeniden başlatabilirsiniz.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tamamlama Penceresi -->
+  <div class="modal-backdrop" id="doneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
+      <div class="modal-head">
+        <h2 id="doneTitle" tabindex="-1">Etkinlik Özeti</h2>
+      </div>
+      <div class="modal-body">
+        <p id="doneText" class="modal-lead"></p>
+        <div class="summary-box">
+          <h3>Kavram Özeti</h3>
+          <ul>
+            <li><strong>A Ünitesi (x ≥ 0):</strong> <em>f(x) = 0,6x</em> cebirsel temsili portakal kütlesinden elde edilen saf portakal suyu kütlesini (gram) verir.</li>
+            <li><strong>B Ünitesi (x ≥ 0):</strong> <em>g(x) = 1,25x</em> cebirsel temsili saf portakal suyundan elde edilen meyve nektarı kütlesini (gram) verir.</li>
+            <li><strong>C Ünitesi (x ≥ 0):</strong> <em>h(x) = (g ∘ f)(x) = g(f(x)) = 1,25 · (0,6x) = 0,75x</em> eşitliği iki ardışık işlemi tek başına temsil eder.</li>
+            <li><strong>Genelleme:</strong> Önceki fonksiyonun çıktısı sonraki fonksiyonun tanım kümesinde yer aldığı sürece ikiden fazla ardışık işlem de (ör. <em>(k ∘ g ∘ f)(x) = 0,75x + 100</em>) tek bir bileşke fonksiyonla ifade edilebilir.</li>
+          </ul>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="completion.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
