@@ -1280,170 +1280,148 @@ sub { bottom: -0.32em; margin-left: 0.5px; margin-right: 1px; }
   border-top: 1px solid var(--ms-divider);
 }
 
-/* ── Kanca Soru ve Canlı Kılavuz Modülü ───────────────────────── */
-.guide-module {
-  background: var(--ms-panel-grad);
-  border: 1.5px solid var(--card-violet-bd);
-  border-radius: 14px;
-  padding: 12px 15px;
-  box-shadow: 0 4px 16px var(--ms-shadow);
+/* ── Kademeli Adım Çubuğu ve Önceki Bulgular Özeti ─────────────── */
+.substep-bar {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
+  padding: 9px 12px;
+  border-radius: 11px;
+  background: var(--ms-surface);
+  border: 1px solid var(--ms-divider);
 }
 
-.guide-module.all-done {
-  border-color: var(--ms-success-text);
-  background: var(--ms-success-bg);
-}
-
-.guide-head {
+.substep-bar-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.guide-hook-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-  flex: 1 1 320px;
-}
-
-.guide-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: var(--card-violet-tx);
-  text-transform: uppercase;
-}
-
-.guide-module.all-done .guide-kicker {
-  color: var(--ms-success-text);
-}
-
-.guide-hook-text {
-  font-size: 15px;
-  font-weight: 800;
-  color: var(--ms-text);
-  line-height: 1.36;
-}
-
-.guide-actions {
-  display: flex;
-  align-items: center;
   gap: 8px;
-  flex-wrap: wrap;
-  flex-shrink: 0;
-}
-
-.spot-toggle-btn {
-  min-height: 34px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  border: 1.5px solid var(--card-violet-bd);
-  background: var(--card-violet-bg);
-  color: var(--card-violet-tx);
   font-size: 12.5px;
   font-weight: 800;
-  cursor: pointer;
-  transition: filter 0.14s, background 0.14s;
+  color: var(--ms-info-text);
 }
 
-.spot-toggle-btn.off {
-  background: var(--ms-surface);
-  border-color: var(--ms-border);
-  color: var(--ms-text-muted);
-}
-
-.spot-toggle-btn:hover { filter: brightness(0.96); }
-
-.guide-next-btn {
-  min-height: 36px;
-  padding: 6px 14px;
-  font-size: 13.5px;
-}
-
-.guide-steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 8px;
-}
-
-.guide-step-pill {
+.substep-segs {
   display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 8px 11px;
-  border-radius: 10px;
-  border: 1.5px solid var(--ms-divider);
-  background: var(--ms-surface);
-  color: var(--ms-text-muted);
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.38;
-  transition: border-color 0.16s, background 0.16s, color 0.16s;
+  gap: 5px;
 }
 
-.guide-step-pill.current {
-  border-color: var(--ms-primary);
-  background: var(--ms-info-bg);
-  color: var(--ms-text);
-  font-weight: 700;
-  box-shadow: 0 2px 10px rgba(40, 92, 209, 0.14);
-}
-
-.guide-step-pill.done {
-  border-color: var(--ms-success-text);
-  background: var(--ms-success-bg);
-  color: var(--ms-success-text);
-  font-weight: 700;
-}
-
-.guide-step-num {
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 12px;
-  font-weight: 800;
+.substep-seg {
+  flex: 1 1 0;
+  height: 7px;
+  border-radius: 999px;
   background: var(--ms-divider);
-  color: var(--ms-text-muted);
+  border: 1px solid var(--ms-border);
+  cursor: pointer;
+  padding: 0;
+  transition: background 0.16s, border-color 0.16s;
 }
 
-.guide-step-pill.current .guide-step-num {
+.substep-seg.done {
+  background: var(--col-range);
+  border-color: var(--col-range);
+}
+
+.substep-seg.current {
   background: var(--ms-primary);
-  color: #FFFFFF;
+  border-color: var(--ms-primary);
 }
 
-.guide-step-pill.done .guide-step-num {
-  background: var(--ms-success-text);
-  color: #FFFFFF;
+.completed-recap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
-/* Canlı Odak Vurgusu (layout kaydırmaz) */
-.guide-spotlight {
-  position: relative;
-  z-index: 5;
-  box-shadow: 0 0 0 3px var(--col-inv), 0 0 18px rgba(234, 88, 12, 0.34) !important;
+.recap-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ms-success-bg);
+  border: 1.5px solid var(--ms-success-text);
+  color: var(--ms-success-text);
+  font-size: 12.5px;
+  font-weight: 800;
+}
+
+.step-action-status {
+  padding: 10px 12px;
   border-radius: 10px;
-  animation: guidePulse 1.9s ease-in-out infinite;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.46;
+  border: 1.5px solid var(--ms-divider);
+  background: var(--ms-info-bg);
+  color: var(--ms-info-text);
 }
 
-@keyframes guidePulse {
-  0%, 100% { box-shadow: 0 0 0 3px var(--col-inv), 0 0 10px rgba(234, 88, 12, 0.25); }
-  50% { box-shadow: 0 0 0 4.5px var(--col-inv), 0 0 22px rgba(234, 88, 12, 0.48); }
+.step-action-status.ready {
+  background: var(--ms-success-bg);
+  border-color: var(--ms-success-text);
+  color: var(--ms-success-text);
 }
 
-/* Giriş Kanca Modalı */
+.opt-btn.wrong {
+  background: var(--ms-error-bg);
+  border-color: var(--ms-error-text);
+  color: var(--ms-error-text);
+}
+
+.locked-row-note {
+  padding: 7px 11px;
+  border-radius: 9px;
+  background: var(--ms-success-bg);
+  border: 1.5px solid var(--ms-success-text);
+  color: var(--ms-success-text);
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.val-table th.target-cell,
+.val-table td.target-cell {
+  background: var(--ms-warn-bg);
+  color: var(--ms-warn-text);
+  font-weight: 800;
+  outline: 2px solid var(--ms-warn-text);
+  outline-offset: -2px;
+}
+
+.m-node.locked {
+  background: var(--ms-success-bg);
+  border-color: var(--ms-success-text);
+  color: var(--ms-success-text);
+}
+
+.m-fn.unknown-box {
+  background: var(--ms-warn-bg);
+  border: 1.5px dashed var(--ms-warn-text);
+  color: var(--ms-warn-text);
+}
+
+.btn-continue {
+  min-height: 42px;
+  padding: 8px 18px;
+  border-radius: 10px;
+  font-size: 14.5px;
+  font-weight: 800;
+  cursor: pointer;
+  background: var(--card-teal-badge);
+  color: #FFFFFF;
+  border: 1.5px solid transparent;
+  box-shadow: 0 3px 10px var(--ms-shadow);
+}
+
+.btn-continue:hover { filter: brightness(1.06); }
+
+.btn-continue:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+  filter: none;
+}
+
+/* Giriş Başlangıç Sorusu Modalı */
 .journey-strip {
   display: flex;
   align-items: center;
