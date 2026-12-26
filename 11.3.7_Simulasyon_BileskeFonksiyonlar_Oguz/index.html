@@ -4,138 +4,61 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fonksiyonların Bileşkesi Simülasyonu</title>
+  <title>Fonksiyonların Bileşkesi: Etkileşimli Simülasyon</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
   <header id="material-header">
-    <div class="header-title-wrap">
-      <h1 class="material-title">Fonksiyonların Bileşkesi Simülasyonu</h1>
-    </div>
-    <div class="top-floating-actions">
+    <h1 class="material-title">Fonksiyonların Bileşkesi: Etkileşimli Simülasyon</h1>
+    <div class="top-actions">
+      <div class="progress-pill" id="progressPill" aria-live="polite">
+        <span class="progress-ring" id="progressRing" style="--pct:25%" aria-hidden="true"></span>
+        <span id="progressText">1 / 4</span>
+      </div>
       <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
       <button type="button" class="icon-circle-btn" id="btnSound" title="Ses" aria-label="Sesi aç veya kapat">🔊</button>
       <button type="button" class="icon-circle-btn" id="btnTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
     </div>
   </header>
 
-  <main class="workspace-3col">
-    <!-- Sürgü Kontrolleri ve Fonksiyon Çifti Seçimi -->
-    <aside class="side-col" id="leftPanel" aria-label="Fonksiyon çifti ve sürgü kontrolleri">
-      <div class="col-scroll">
-        <div class="section-head">
-          <span>Fonksiyon Çifti ve Sürgüler</span>
-          <button type="button" class="panel-icon-btn" id="btnHideLeft" title="Sürgü alanını gizle" aria-label="Sürgü alanını gizle">◀</button>
-        </div>
+  <main class="activity-shell">
+    <nav class="stage-nav" id="mainTabs" aria-label="Simülasyon bölümleri">
+      <button type="button" class="stage-tab active" data-tab="0" aria-current="step">
+        <span class="stage-num">1</span>
+        <span class="stage-meta"><span>Ardışık Üretim Hattı</span><span class="stage-sub">A → B, C ve D üniteleri</span></span>
+      </button>
+      <button type="button" class="stage-tab" data-tab="1">
+        <span class="stage-num">2</span>
+        <span class="stage-meta"><span>Tanımlılık ve İşlem Sırası</span><span class="stage-sub">Tablo, tanım kümesi, p ∘ q</span></span>
+      </button>
+      <button type="button" class="stage-tab" data-tab="2">
+        <span class="stage-num">3</span>
+        <span class="stage-meta"><span>Nitel Özellikler</span><span class="stage-sub">Artanlık, simetri, indirim–KDV</span></span>
+      </button>
+      <button type="button" class="stage-tab" data-tab="3">
+        <span class="stage-num">4</span>
+        <span class="stage-meta"><span>Ters İlişki ve Grafik Okuma</span><span class="stage-sub">f ∘ f⁻¹, k = k⁻¹, grafik</span></span>
+      </button>
+    </nav>
 
-        <div class="family-grid" id="familyGrid" role="group" aria-label="Fonksiyon çifti seçimi">
-          <button type="button" class="fam-btn active" data-fam="quadLin" aria-pressed="true">Karesel + Doğrusal</button>
-          <button type="button" class="fam-btn" data-fam="linear" aria-pressed="false">Doğrusal + Doğrusal</button>
-          <button type="button" class="fam-btn" data-fam="sqrtLin" aria-pressed="false">Köklü + Kısıtlı Doğrusal</button>
-          <button type="button" class="fam-btn" data-fam="linQuad" aria-pressed="false">Doğrusal + Karesel</button>
-        </div>
-
-        <div class="preset-row" id="presetRow"></div>
-
-        <div class="mobile-slider-tabs" id="mobileSliderTabs" role="tablist" aria-label="Sürgü seçimi">
-          <button type="button" class="m-stab active" data-ms="a" role="tab" aria-selected="true"><span class="m-stab-k">a</span><span class="m-stab-v" id="mValA">1</span></button>
-          <button type="button" class="m-stab" data-ms="b" role="tab" aria-selected="false"><span class="m-stab-k">b</span><span class="m-stab-v" id="mValB">−2</span></button>
-          <button type="button" class="m-stab" data-ms="c" role="tab" aria-selected="false"><span class="m-stab-k">c</span><span class="m-stab-v" id="mValC">−1</span></button>
-          <button type="button" class="m-stab" data-ms="d" role="tab" aria-selected="false"><span class="m-stab-k">d</span><span class="m-stab-v" id="mValD">2</span></button>
-        </div>
-
-        <div id="ctrlStrip"></div>
-      </div>
-      <div class="col-footer">
-        <button type="button" class="btn-secondary" id="btnReset">Sürgüleri Başlangıç Değerine Al</button>
-      </div>
-    </aside>
-
-    <!-- Etkileşimli Grafik Ekranı -->
-    <section class="stage-col" id="centerStage" aria-label="Etkileşimli grafik ekranı">
-      <div class="stage-bar">
-        <div class="stage-top-row">
-          <div class="ref-pill"><span id="stageRefRule"></span></div>
-          <div class="formula-banner" aria-live="polite"><span id="formulaLive"></span></div>
-          <button type="button" class="menu-toggle-btn" id="btnPropsMenu" aria-expanded="false" aria-controls="rightPanel">
-            <span class="menu-active-dot" id="propsMenuDot" aria-hidden="true"></span>
-            <span id="propsMenuLabel">Nitel Özellikler (0 / 7)</span>
-            <span class="menu-caret" aria-hidden="true">▾</span>
-          </button>
-        </div>
-        <div class="stage-meta-row">
-          <div class="domain-note"><span id="domainNote"></span></div>
-        </div>
-      </div>
-
-      <div class="canvas-stage" id="canvasStage">
-        <div class="float-legend" aria-label="Grafik açıklaması">
-          <span class="leg-item"><span class="leg-line f"></span><span>y = f(x)</span></span>
-          <span class="leg-item"><span class="leg-line g"></span><span>y = g(x)</span></span>
-          <span class="leg-item"><span class="leg-line comp"></span><span>y = (g ∘ f)(x)</span></span>
-          <span class="leg-item" id="legLimit" hidden><span class="leg-line limit"></span><span>y = b (g tanım sınırı)</span></span>
-          <span class="leg-item" id="legTrace" hidden><span class="leg-line ray"></span><span>y = x ve izleme kılavuzu</span></span>
-          <span class="leg-item" id="legFog" hidden><span class="leg-line fog"></span><span>y = (f ∘ g)(x)</span></span>
-          <span class="leg-item" id="legZero" hidden><span class="leg-dot"></span><span>Sıfırları</span></span>
-          <span class="leg-item" id="legBijective" hidden><span class="leg-line ray"></span><span>y = c doğrusu</span></span>
-          <span class="leg-item" id="legParity" hidden><span class="leg-line ray"></span><span>y = (g ∘ f)(−x)</span></span>
-        </div>
-
-        <div class="canvas-wrap" id="canvasWrap">
-          <canvas id="graphCanvas" tabindex="0" aria-label="Bileşke fonksiyon etkileşimli koordinat düzlemi. Kaydırmak için ok tuşlarını, yakınlaştırmak için artı ve eksi tuşlarını, görünümü sıfırlamak için 0 tuşunu kullanabilirsiniz."></canvas>
-
-          <button type="button" class="edge-restore-btn" id="btnShowLeft" title="Sürgü alanını göster" aria-label="Sürgü alanını göster">▶</button>
-
-          <button type="button" id="btnTouchPan" aria-controls="graphCanvas" aria-label="Grafiğin kilidini aç" title="Grafiğin kilidini aç"><svg class="lock-closed" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2"/></svg><svg class="lock-open" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 10V6a5 5 0 0 1 10 0"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2"/></svg></button>
-          <div class="float-zoom" aria-label="Grafik görünüm kontrolleri">
-            <button type="button" class="zoom-btn" id="btnZoomIn" title="Yakınlaştır" aria-label="Yakınlaştır">+</button>
-            <button type="button" class="zoom-btn" id="btnZoomOut" title="Uzaklaştır" aria-label="Uzaklaştır">−</button>
-            <button type="button" class="zoom-btn" id="btnZoomReset" title="Görünümü sıfırla" aria-label="Görünümü sıfırla">⌖</button>
-          </div>
-        </div>
-
-        <div class="overlay-hud" id="overlayHud" hidden aria-live="polite"></div>
-      </div>
-
-      <div class="stage-bottom-wrap" id="transformWrap">
-        <button type="button" class="transform-toggle-btn" id="btnTransformToggle" aria-expanded="false" aria-controls="transformDesc">
-          <span id="transformToggleLabel">Canlı Gözlem</span>
-          <span class="transform-caret" aria-hidden="true">▾</span>
-        </button>
-        <div class="stage-bottom-bar" id="transformDesc" aria-live="polite"></div>
-      </div>
+    <section class="guide-strip" id="simGuide" aria-label="Simülasyon kullanım açıklaması">
+      <span class="guide-badge">Keşif Simülasyonu</span>
+      <p>Bu simülasyonda soru bulunmamaktadır. Üstteki dört bölümden birini seçip sürgüleri hareket ettirerek ve butonlara tıklayarak bileşke fonksiyonların davranışını özgürce gözlemleyiniz.</p>
     </section>
 
-    <!-- Açılır-Kapanır Nitel Özellikler Menüsü -->
-    <aside class="side-col props-drawer" id="rightPanel" role="region" aria-label="Nitel özellikler menüsü" aria-hidden="true">
-      <div class="col-scroll" id="taskHost"></div>
-      <div class="col-footer">
-        <button type="button" class="btn-primary" id="btnDone">Simülasyonu Tamamla (0 / 7)</button>
-      </div>
-    </aside>
-  </main>
-  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+    <section id="simHost" class="sim-host" aria-live="polite"></section>
 
-  <!-- Giriş Penceresi -->
-  <div class="modal-backdrop" id="introModal">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="introTitle">
-      <div class="modal-head">
-        <h2 id="introTitle" tabindex="-1">Fonksiyonların Bileşkesi Simülasyonu</h2>
-        <button type="button" class="icon-circle-btn" id="btnModalTheme" title="Gece / Gündüz Modu" aria-label="Gece moduna geç" aria-pressed="false"></button>
+    <div class="stage-footer">
+      <div class="footer-group">
+        <button type="button" class="btn-secondary" id="btnPrevTab">← Önceki Bölüm</button>
+        <button type="button" class="btn-secondary" id="btnNextTab">Sonraki Bölüm →</button>
       </div>
-      <p class="intro-lead">Farklı fonksiyon çiftleri seçip <strong>a, b, c, d</strong> sürgülerini hareket ettirerek <strong>f(x)</strong>, <strong>g(x)</strong> ve <strong>(g ∘ f)(x)</strong> grafiklerinin nasıl değiştiğini özgürce gözlemleyiniz.</p>
-      <ol class="intro-steps">
-        <li><strong>Fonksiyon çiftini ve sürgüleri değiştiriniz</strong><span>Dört farklı fonksiyon ailesi arasından seçim yapınız; her sürgünün etkisini bilgi (<strong>i</strong>) butonuyla inceleyiniz.</span></li>
-        <li><strong>Geometrik bileşkeyi ve işlem sırasını izleyiniz</strong><span><strong>y = x</strong> yansıma çizgisiyle iki aşamalı izlemeyi açınız; <strong>g ∘ f</strong> ve <strong>f ∘ g</strong> grafiklerini karşılaştırınız.</span></li>
-        <li><strong>Nitel özellikleri keşfediniz</strong><span><strong>Nitel Özellikler</strong> menüsünden tanım kümesi, artanlık–azalanlık, sıfırlar, bire birlik ve teklik–çiftlik katmanlarını açıp kapatınız.</span></li>
-      </ol>
-      <p class="lock-tip"><svg class="lock-closed" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2"/></svg> <strong>Grafik başlangıçta kilitlidir.</strong> Parmağınızı grafiğin üzerinde yukarı veya aşağı hareket ettirdiğinizde sayfa kayar. Grafiği taşımak için grafik üzerindeki kilit simgesine dokununuz.</p>
-      <div class="modal-actions">
-        <button type="button" class="btn-primary" id="btnStart">Başla <span aria-hidden="true">→</span></button>
+      <div class="footer-group">
+        <button type="button" class="btn-primary" id="btnDone">Simülasyonu Tamamla</button>
       </div>
     </div>
-  </div>
+  </main>
 
   <!-- Kullanım Kılavuzu -->
   <div class="modal-backdrop" id="helpModal" hidden>
@@ -143,14 +66,33 @@
       <div class="modal-head">
         <h2 id="helpTitle" tabindex="-1">Kullanım Kılavuzu</h2>
       </div>
-      <ul class="modal-list">
-        <li><strong>Fonksiyon Çifti ve Sürgüler:</strong> Dört fonksiyon ailesinden birini seçiniz ve <strong>a, b, c, d</strong> sürgülerini hareket ettiriniz. Hazır kısayol butonuyla ters çift, çift iç fonksiyon veya boş tanım kümesi durumunu tek tıkla görebilirsiniz.</li>
-        <li><strong>Grafik Ekranı:</strong> <span class="mouse-tip">Fareyle grafiği sürükleyebilir ve tekerlekle yakınlaştırıp uzaklaştırabilirsiniz. </span><strong>+</strong> yakınlaştırır, <strong>−</strong> uzaklaştırır ve <strong>⌖</strong> başlangıç görünümünü getirir. Klavyede ok tuşları, <strong>+ / −</strong> ve <strong>0</strong> tuşlarını kullanabilirsiniz.</li>
-        <li class="lock-tip"><svg class="lock-closed" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 10V7a5 5 0 0 1 10 0v3"/><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M12 15v2"/></svg> <strong>Kilit kapalıyken</strong> sayfa kayar; açıldığında grafiği sürükleyebilir ve bire birlik katmanındaki yatay doğruyu hareket ettirebilirsiniz.</li>
-        <li><strong>Nitel Özellikler Menüsü:</strong> Menüden bir katman seçtiğinizde menü otomatik kapanır ve grafik üzerinde ilgili sürgülü inceleme şeridi açılır.</li>
-      </ul>
-      <div class="modal-actions">
-        <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
+      <div class="modal-body">
+        <div class="modal-cards">
+          <div class="info-card accent-blue">
+            <span class="info-badge" aria-hidden="true">1</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Dört Odaklı Simülasyon Bölümü</strong>
+              <span>Üretim hattı, tanımlılık–işlem sırası, nitel özellikler ve ters ilişki–grafik okuma bölümlerini üst sekmelerden seçerek inceleyebilirsiniz.</span>
+            </div>
+          </div>
+          <div class="info-card accent-amber">
+            <span class="info-badge" aria-hidden="true">2</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Sürgüler ve Alt İnceleme Sekmeleri</strong>
+              <span>Her bölümdeki sürgüleri hareket ettirdiğinizde şemalar, tablolar ve grafik eğrileri anında güncellenir.</span>
+            </div>
+          </div>
+          <div class="info-card accent-teal">
+            <span class="info-badge" aria-hidden="true">3</span>
+            <div class="info-card-body">
+              <strong class="info-card-title">Soru Yok, Serbest Gözlem</strong>
+              <span>Bu dosya sınıf içi anlatım ve bireysel keşif için tasarlanmıştır; tüm değerleri ve katmanları istediğiniz sırayla deneyebilirsiniz.</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseHelp">Kapat</button>
+        </div>
       </div>
     </div>
   </div>
@@ -161,19 +103,20 @@
       <div class="modal-head">
         <h2 id="doneTitle" tabindex="-1">Simülasyon Özeti</h2>
       </div>
-      <p id="doneText" style="font-size:15px;margin-bottom:12px;"></p>
-      <div class="summary-box">
-        <h3>Kavram Özeti</h3>
-        <ul>
-          <li><strong>Tanımlılık Koşulu:</strong> <em>g ∘ f</em> bileşke fonksiyonunun tanımlı olabilmesi için <em>f</em> fonksiyonunun görüntü kümesindeki her eleman <em>g</em> fonksiyonunun tanım kümesinde yer almalıdır.</li>
-          <li><strong>İşlem Sırası:</strong> Uygun tanım kümelerinde tanımlı <em>f</em> ve <em>g</em> fonksiyonları için <em>g ∘ f</em> ve <em>f ∘ g</em> fonksiyonları genel olarak birbirine eşit değildir.</li>
-          <li><strong>Artanlık–Azalanlık ve Uç Değerler:</strong> <em>f</em> ve <em>g</em> aynı yönlü ise <em>g ∘ f</em> artandır; ters yönlü ise azalandır. Azalan dış fonksiyon, minimum noktasını maksimum noktasına dönüştürür.</li>
-          <li><strong>Teklik–Çiftlik ve Bire Birlik:</strong> <em>f</em> çift ise <em>g ∘ f</em> her zaman çifttir. Her iki fonksiyon bire bir ise <em>g ∘ f</em> kesinlikle bire birdir.</li>
-          <li><strong>Ters Fonksiyonla Bileşke:</strong> Bire bir ve örten <em>f</em> fonksiyonu ile tersi <em>f⁻¹</em> için <em>(f ∘ f⁻¹)(x) = (f⁻¹ ∘ f)(x) = x</em> olup sonuç doğrusal referans fonksiyona eşittir.</li>
-        </ul>
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+      <div class="modal-body">
+        <p id="doneText" class="modal-lead"></p>
+        <div class="summary-box">
+          <h3>Kavram Özeti</h3>
+          <ul>
+            <li><strong>Ardışık Üretim Süreçleri:</strong> <em>x ≥ 0</em> için ardışık işlemler tek bir bileşke fonksiyonla (ör. <em>h(x) = (g ∘ f)(x) = 0,75x</em> ve <em>(k ∘ g ∘ f)(x) = 0,75x + 100</em>) temsil edilebilir.</li>
+            <li><strong>Tanımlılık ve İşlem Sırası:</strong> <em>g ∘ f</em> fonksiyonunun tanımlı olması için <em>f</em> fonksiyonunun görüntü kümesindeki her eleman <em>g</em> fonksiyonunun tanım kümesinde yer almalıdır. Genel olarak <em>g ∘ f</em> ile <em>f ∘ g</em> fonksiyonları birbirine eşit değildir.</li>
+            <li><strong>Nitel Özellikler:</strong> <em>f</em> ve <em>g</em> aynı yönlü ise <em>g ∘ f</em> artandır, ters yönlü ise azalandır. <em>f</em> çift ise <em>g ∘ f</em> her zaman çift fonksiyondur. Her iki fonksiyon bire bir ise <em>g ∘ f</em> kesinlikle bire birdir.</li>
+            <li><strong>Ters İlişki ve Grafik Okuma:</strong> Bire bir ve örten <em>f</em> için <em>(f ∘ f⁻¹)(x) = (f⁻¹ ∘ f)(x) = x</em> olup sonuç doğrusal referans fonksiyona eşittir. <em>k = k⁻¹</em> iken çift sayıda tekrar <em>x</em>, tek sayıda tekrar <em>k(x)</em> değerini verir.</li>
+          </ul>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-primary" id="btnCloseDone">Kapat</button>
+        </div>
       </div>
     </div>
   </div>
