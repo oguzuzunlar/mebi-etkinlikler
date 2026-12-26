@@ -4,16 +4,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Fonksiyonların Bileşkesi: Etkileşimli Simülasyon</title>
+  <title>Fonksiyonların Bileşkesi Laboratuvarı</title>
   <link rel="stylesheet" href="style.css">
 </head>
 
 <body>
   <header id="material-header">
-    <h1 class="material-title">Fonksiyonların Bileşkesi: Etkileşimli Simülasyon</h1>
+    <div class="brand-wrap">
+      <span class="brand-mark" aria-hidden="true">∘</span>
+      <div class="brand-text">
+        <h1 class="material-title">Fonksiyonların Bileşkesi Laboratuvarı</h1>
+        <span class="brand-sub">Etkileşimli Keşif ve Gözlem Simülasyonu</span>
+      </div>
+    </div>
     <div class="top-actions">
       <div class="progress-pill" id="progressPill" aria-live="polite">
-        <span class="progress-ring" id="progressRing" style="--pct:25%" aria-hidden="true"></span>
+        <span class="progress-dot" aria-hidden="true"></span>
         <span id="progressText">1 / 4</span>
       </div>
       <button type="button" class="icon-circle-btn" id="btnHelp" title="Kullanım Kılavuzu" aria-label="Kullanım kılavuzunu aç">?</button>
@@ -22,42 +28,53 @@
     </div>
   </header>
 
-  <main class="activity-shell">
-    <nav class="stage-nav" id="mainTabs" aria-label="Simülasyon bölümleri">
-      <button type="button" class="stage-tab active" data-tab="0" aria-current="step">
-        <span class="stage-num">1</span>
-        <span class="stage-meta"><span>Ardışık Üretim Hattı</span><span class="stage-sub">A → B, C ve D üniteleri</span></span>
-      </button>
-      <button type="button" class="stage-tab" data-tab="1">
-        <span class="stage-num">2</span>
-        <span class="stage-meta"><span>Tanımlılık ve İşlem Sırası</span><span class="stage-sub">Tablo, tanım kümesi, p ∘ q</span></span>
-      </button>
-      <button type="button" class="stage-tab" data-tab="2">
-        <span class="stage-num">3</span>
-        <span class="stage-meta"><span>Nitel Özellikler</span><span class="stage-sub">Artanlık, simetri, indirim–KDV</span></span>
-      </button>
-      <button type="button" class="stage-tab" data-tab="3">
-        <span class="stage-num">4</span>
-        <span class="stage-meta"><span>Ters İlişki ve Grafik Okuma</span><span class="stage-sub">f ∘ f⁻¹, k = k⁻¹, grafik</span></span>
-      </button>
-    </nav>
+  <main class="studio-layout">
+    <aside class="lab-rail" aria-label="İnceleme bölümleri">
+      <div class="rail-head">İnceleme Bölümleri</div>
+      <nav class="rail-nav" id="mainTabs" aria-label="Laboratuvar sekmeleri">
+        <button type="button" class="rail-tab active" data-tab="0" aria-current="step">
+          <span class="rail-num">01</span>
+          <span class="rail-meta">
+            <span class="rail-title">Ardışık Süreç Hattı</span>
+            <span class="rail-sub">Zeytinyağı ve dolum</span>
+          </span>
+        </button>
+        <button type="button" class="rail-tab" data-tab="1">
+          <span class="rail-num">02</span>
+          <span class="rail-meta">
+            <span class="rail-title">Tanımlılık ve Sıra</span>
+            <span class="rail-sub">Tablo, tanım kümesi, p ∘ q</span>
+          </span>
+        </button>
+        <button type="button" class="rail-tab" data-tab="2">
+          <span class="rail-num">03</span>
+          <span class="rail-meta">
+            <span class="rail-title">Nitel Özellikler</span>
+            <span class="rail-sub">Artanlık, simetri, yakıt</span>
+          </span>
+        </button>
+        <button type="button" class="rail-tab" data-tab="3">
+          <span class="rail-num">04</span>
+          <span class="rail-meta">
+            <span class="rail-title">Ters ve Grafik Okuma</span>
+            <span class="rail-sub">f ∘ f⁻¹, k = k⁻¹, grafik</span>
+          </span>
+        </button>
+      </nav>
+      <div class="rail-foot">
+        <p class="rail-note">Bu laboratuvarda soru bulunmamaktadır; sürgü ve butonlarla serbestçe gözlem yapınız.</p>
+        <button type="button" class="btn-primary rail-done-btn" id="btnDone">Simülasyonu Tamamla</button>
+      </div>
+    </aside>
 
-    <section class="guide-strip" id="simGuide" aria-label="Simülasyon kullanım açıklaması">
-      <span class="guide-badge">Keşif Simülasyonu</span>
-      <p>Bu simülasyonda soru bulunmamaktadır. Üstteki dört bölümden birini seçip sürgüleri hareket ettirerek ve butonlara tıklayarak bileşke fonksiyonların davranışını özgürce gözlemleyiniz.</p>
-    </section>
+    <section class="studio-main">
+      <div id="simHost" class="sim-host" aria-live="polite"></div>
 
-    <section id="simHost" class="sim-host" aria-live="polite"></section>
-
-    <div class="stage-footer">
-      <div class="footer-group">
+      <footer class="studio-footer">
         <button type="button" class="btn-secondary" id="btnPrevTab">← Önceki Bölüm</button>
         <button type="button" class="btn-secondary" id="btnNextTab">Sonraki Bölüm →</button>
-      </div>
-      <div class="footer-group">
-        <button type="button" class="btn-primary" id="btnDone">Simülasyonu Tamamla</button>
-      </div>
-    </div>
+      </footer>
+    </section>
   </main>
 
   <!-- Kullanım Kılavuzu -->
@@ -68,25 +85,25 @@
       </div>
       <div class="modal-body">
         <div class="modal-cards">
-          <div class="info-card accent-blue">
+          <div class="info-card pine">
             <span class="info-badge" aria-hidden="true">1</span>
             <div class="info-card-body">
-              <strong class="info-card-title">Dört Odaklı Simülasyon Bölümü</strong>
-              <span>Üretim hattı, tanımlılık–işlem sırası, nitel özellikler ve ters ilişki–grafik okuma bölümlerini üst sekmelerden seçerek inceleyebilirsiniz.</span>
+              <strong class="info-card-title">Dört Laboratuvar Bölümü</strong>
+              <span>Bölüm menüsünden ardışık süreç hattı, tanımlılık ve sıra, nitel özellikler veya ters ve grafik okuma bölümünü seçiniz.</span>
             </div>
           </div>
-          <div class="info-card accent-amber">
+          <div class="info-card terra">
             <span class="info-badge" aria-hidden="true">2</span>
             <div class="info-card-body">
-              <strong class="info-card-title">Sürgüler ve Alt İnceleme Sekmeleri</strong>
-              <span>Her bölümdeki sürgüleri hareket ettirdiğinizde şemalar, tablolar ve grafik eğrileri anında güncellenir.</span>
+              <strong class="info-card-title">Anlık Güncelleme</strong>
+              <span>Sürgüleri hareket ettirdiğinizde veya butonlara tıkladığınızda tüm şemalar, tablolar ve grafik eğrileri anında güncellenir.</span>
             </div>
           </div>
-          <div class="info-card accent-teal">
+          <div class="info-card ochre">
             <span class="info-badge" aria-hidden="true">3</span>
             <div class="info-card-body">
-              <strong class="info-card-title">Soru Yok, Serbest Gözlem</strong>
-              <span>Bu dosya sınıf içi anlatım ve bireysel keşif için tasarlanmıştır; tüm değerleri ve katmanları istediğiniz sırayla deneyebilirsiniz.</span>
+              <strong class="info-card-title">Sınıf İçi Anlatım ve Keşif</strong>
+              <span>Soru veya puanlama içermez; grafik okuma bölümünde 2. adım kılavuzunu gizleyip açarak sınıfça tartışma yürütebilirsiniz.</span>
             </div>
           </div>
         </div>
@@ -101,17 +118,17 @@
   <div class="modal-backdrop" id="doneModal" hidden>
     <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="doneTitle">
       <div class="modal-head">
-        <h2 id="doneTitle" tabindex="-1">Simülasyon Özeti</h2>
+        <h2 id="doneTitle" tabindex="-1">Laboratuvar Özeti</h2>
       </div>
       <div class="modal-body">
         <p id="doneText" class="modal-lead"></p>
         <div class="summary-box">
           <h3>Kavram Özeti</h3>
           <ul>
-            <li><strong>Ardışık Üretim Süreçleri:</strong> <em>x ≥ 0</em> için ardışık işlemler tek bir bileşke fonksiyonla (ör. <em>h(x) = (g ∘ f)(x) = 0,75x</em> ve <em>(k ∘ g ∘ f)(x) = 0,75x + 100</em>) temsil edilebilir.</li>
-            <li><strong>Tanımlılık ve İşlem Sırası:</strong> <em>g ∘ f</em> fonksiyonunun tanımlı olması için <em>f</em> fonksiyonunun görüntü kümesindeki her eleman <em>g</em> fonksiyonunun tanım kümesinde yer almalıdır. Genel olarak <em>g ∘ f</em> ile <em>f ∘ g</em> fonksiyonları birbirine eşit değildir.</li>
-            <li><strong>Nitel Özellikler:</strong> <em>f</em> ve <em>g</em> aynı yönlü ise <em>g ∘ f</em> artandır, ters yönlü ise azalandır. <em>f</em> çift ise <em>g ∘ f</em> her zaman çift fonksiyondur. Her iki fonksiyon bire bir ise <em>g ∘ f</em> kesinlikle bire birdir.</li>
-            <li><strong>Ters İlişki ve Grafik Okuma:</strong> Bire bir ve örten <em>f</em> için <em>(f ∘ f⁻¹)(x) = (f⁻¹ ∘ f)(x) = x</em> olup sonuç doğrusal referans fonksiyona eşittir. <em>k = k⁻¹</em> iken çift sayıda tekrar <em>x</em>, tek sayıda tekrar <em>k(x)</em> değerini verir.</li>
+            <li><strong>Ardışık Süreç Hattı:</strong> <em>x ≥ 0</em> için zeytin sıkım ve süzme işlemleri tek başına <em>h(x) = (g ∘ f)(x) = 0,2x</em> eşitliğiyle, boş teneke eklendiğinde <em>(k ∘ g ∘ f)(x) = 0,2x + 250</em> eşitliğiyle ifade edilir.</li>
+            <li><strong>Tanımlılık ve İşlem Sırası:</strong> <em>f: [2, ∞) → ℝ, f(x) = √(x − 2)</em> ve <em>g: (−∞, 3] → ℝ, g(x) = 3x − 2</em> için <em>g ∘ f</em> tanım kümesi <strong>[2, 11]</strong> aralığına eşittir. Ayrıca <em>p(x) = 3x − 2</em> ve <em>q(x) = x² + 1</em> için <em>p ∘ q</em> ile <em>q ∘ p</em> fonksiyonları birbirine eşit değildir.</li>
+            <li><strong>Nitel Özellikler:</strong> <em>f</em> ve <em>g</em> aynı yönlü ise <em>g ∘ f</em> artandır, ters yönlü ise azalandır. Azalan dış fonksiyon maksimum noktasını minimum noktasına dönüştürür; iç fonksiyon çift ise <em>g ∘ f</em> her zaman çift fonksiyondur.</li>
+            <li><strong>Ters İlişki ve Tekrarlı Bileşke:</strong> Bire bir ve örten <em>f(x) = 2x + 3</em> için <em>(f ∘ f⁻¹)(x) = (f⁻¹ ∘ f)(x) = x</em> olur. <em>k: ℝ − {3} → ℝ − {3}, k(x) = (3x − 5) / (x − 3)</em> için <em>k = k⁻¹</em> olduğundan çift tekrar <em>x</em>, tek tekrar <em>k(x)</em> değerini verir.</li>
           </ul>
         </div>
         <div class="modal-actions">
