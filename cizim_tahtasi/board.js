@@ -10,7 +10,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const mainCanvas = document.getElementById('mainCanvas');
   const tempCanvas = document.getElementById('tempCanvas');
   const laserCanvas = document.getElementById('laserCanvas');
-  
+
   const bgCtx = bgCanvas.getContext('2d');
   const ctx = mainCanvas.getContext('2d');
   const tempCtx = tempCanvas.getContext('2d');
@@ -46,10 +46,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const stampUnitCircleBtn = document.getElementById('stampUnitCircleBtn');
   const stampSignTableBtn = document.getElementById('stampSignTableBtn');
 
-  // Renk & Kalınlık
+  // Renk & Kalınlık & Yumuşatma
   const swatches = document.querySelectorAll('.swatch-btn');
   const customColorPicker = document.getElementById('customColorPicker');
   const strokeButtons = document.querySelectorAll('.stroke-btn');
+  const smoothingBtn = document.getElementById('smoothingBtn');
+  const smoothingLabel = document.getElementById('smoothingLabel');
 
   // Aksiyonlar
   const undoBtn = document.getElementById('undoBtn');
@@ -98,22 +100,450 @@ document.addEventListener('DOMContentLoaded', () => {
   const understandShortcutsBtn = document.getElementById('understandShortcutsBtn');
 
   // --- UYGULAMA DURUMU (STATE) ---
-  let currentTool = 'pen'; // 'pen', 'highlighter', 'eraser', 'laser', 'shape', 'text'
+  let currentTool = 'pen'; // 'pen', 'highlighter', 'eraser', 'laser', 'shape', 'text', 'select'
   let currentShape = 'line'; // 'line', 'arrow', 'doubleArrow', 'rect', 'circle', 'triangle', 'rightTriangle'
   let currentColor = '#ffffff';
-  let currentSize = 4;
+  let currentSize = 3.5;
   let shapeHasFill = false;
   let currentGrid = 'squared';
   let currentBoardColor = '#0b1120';
   let isDockAtTop = false;
 
-  // Çizim Değişkenleri
+  // Kalem ve Fosforlu için bağımsız renk/kalınlık profilleri
+  const toolProfiles = {
+    pen: { color: '#ffffff', size: 3.5 },
+    highlighter: { color: '#fbbf24', size: 6 }
+  };
+
+  // Yumuşatma Seviyeleri (One-Euro Filter + Catmull-Rom)
+  const SMOOTHING_PRESETS = {
+    natural: { label: 'Doğal', desc: 'en hızlı tepki', minCutoff: 4.5, beta: 0.08, dCutoff: 1.0, relaxPasses: 1 },
+    balanced: { label: 'Dengeli', desc: 'önerilen', minCutoff: 2.0, beta: 0.04, dCutoff: 1.0, relaxPasses: 2 },
+    smooth: { label: 'Akıcı', desc: 'en yumuşak eğri', minCutoff: 1.0, beta: 0.018, dCutoff: 1.0, relaxPasses: 3 }
+  };
+  const SMOOTHING_ORDER = ['natural', 'balanced', 'smooth'];
+  let smoothingLevel = 'balanced';
+  try {
+    const savedSmooth = localStorage.getItem('cizim_tahtasi_smoothing');
+    if (savedSmooth && SMOOTHING_PRESETS[savedSmooth]) smoothingLevel = savedSmooth;
+  } catch (e) { }
+
+  // Çizim & Pointer Değişkenleri
   let isDrawing = false;
+  let activePointerId = null;
+  let activeInvertedErase = false;
+  let eraseUndoRecorded = false;
+  let lastPenTime = -Infinity;
   let startX = 0;
   let startY = 0;
   let lastX = 0;
   let lastY = 0;
+  let activeSamples = null;
+  let activeHasVariablePressure = false;
+  let lastSampleTime = 0;
   let textInsertPos = { x: 100, y: 100 };
+
+  // =========================================================================
+  // 0. ONE-EURO FILTER & ORGANİK MÜREKKEP YARDIMCILARI
+  // =========================================================================
+
+  class OneEuroFilter2D {
+    constructor(level) {
+      this.setLevel(level);
+      this.reset();
+    }
+
+    setLevel(level) {
+      const cfg = SMOOTHING_PRESETS[level] || SMOOTHING_PRESETS.balanced;
+      this.minCutoff = cfg.minCutoff;
+      this.beta = cfg.beta;
+      this.dCutoff = cfg.dCutoff;
+    }
+
+    reset() {
+      this.initialized = false;
+      this.prevTime = 0;
+      this.prevX = 0;
+      this.prevY = 0;
+      this.prevDx = 0;
+      this.prevDy = 0;
+    }
+
+    alpha(cutoff, dt) {
+      const r = 2 * Math.PI * cutoff * dt;
+      return r / (r + 1);
+    }
+
+    filter(x, y, time) {
+      if (!this.initialized) {
+        this.initialized = true;
+        this.prevTime = time;
+        this.prevX = x;
+        this.prevY = y;
+        this.prevDx = 0;
+        this.prevDy = 0;
+        return { x, y };
+      }
+
+      let dt = time - this.prevTime;
+      if (dt <= 0.0001) dt = 1 / 120;
+      if (dt > 0.25) dt = 0.25;
+      this.prevTime = time;
+
+      const dx = (x - this.prevX) / dt;
+      const dy = (y - this.prevY) / dt;
+      const aD = this.alpha(this.dCutoff, dt);
+      const edx = aD * dx + (1 - aD) * this.prevDx;
+      const edy = aD * dy + (1 - aD) * this.prevDy;
+      this.prevDx = edx;
+      this.prevDy = edy;
+
+      const speed = Math.hypot(edx, edy);
+      const cutoff = this.minCutoff + this.beta * speed;
+      const a = this.alpha(cutoff, dt);
+      const fx = a * x + (1 - a) * this.prevX;
+      const fy = a * y + (1 - a) * this.prevY;
+      this.prevX = fx;
+      this.prevY = fy;
+      return { x: fx, y: fy };
+    }
+  }
+
+  const strokeFilter = new OneEuroFilter2D(smoothingLevel);
+
+  function clampNumber(val, min, max) {
+    if (!Number.isFinite(val)) return min;
+    return val < min ? min : (val > max ? max : val);
+  }
+
+  function computeSamplesLength(samples) {
+    let total = 0;
+    for (let i = 1; i < samples.length; i++) {
+      total += Math.hypot(samples[i].x - samples[i - 1].x, samples[i].y - samples[i - 1].y);
+    }
+    return total;
+  }
+
+  function trimLiftOffHook(samples) {
+    if (!samples) return;
+    let trimmed = 0;
+    while (samples.length >= 4 && trimmed < 2) {
+      const n = samples.length;
+      const last = samples[n - 1];
+      const prev = samples[n - 2];
+      const prev2 = samples[n - 3];
+
+      const lx = last.x - prev.x;
+      const ly = last.y - prev.y;
+      const lLen = Math.hypot(lx, ly);
+
+      const px = prev.x - prev2.x;
+      const py = prev.y - prev2.y;
+      const pLen = Math.hypot(px, py);
+
+      let sharpBackHook = false;
+      if (lLen > 0.001 && lLen < 7 && pLen > 0.5) {
+        const dot = (px * lx + py * ly) / (pLen * lLen);
+        if (dot < -0.25) sharpBackHook = true;
+      }
+
+      const suddenPressureDrop = last.p < 0.10 && prev.p > 0.25 && lLen < 9;
+      if (sharpBackHook || suddenPressureDrop) {
+        samples.pop();
+        trimmed++;
+      } else {
+        break;
+      }
+    }
+  }
+
+  function relaxSamples(raw, passes) {
+    let current = raw.slice();
+    if (current.length < 3 || passes <= 0) return current;
+
+    for (let pass = 0; pass < passes; pass++) {
+      const next = new Array(current.length);
+      next[0] = current[0];
+      for (let i = 1; i < current.length - 1; i++) {
+        const a = current[i - 1];
+        const b = current[i];
+        const c = current[i + 1];
+        next[i] = {
+          x: 0.25 * a.x + 0.5 * b.x + 0.25 * c.x,
+          y: 0.25 * a.y + 0.5 * b.y + 0.25 * c.y,
+          p: 0.25 * a.p + 0.5 * b.p + 0.25 * c.p,
+          t: b.t
+        };
+      }
+      next[current.length - 1] = current[current.length - 1];
+      current = next;
+    }
+    return current;
+  }
+
+  function resampleCatmullRom(pts, targetStep) {
+    if (pts.length < 2) return pts.slice();
+    const result = [pts[0]];
+    const lastIdx = pts.length - 1;
+
+    for (let i = 0; i < lastIdx; i++) {
+      const p0 = i > 0 ? pts[i - 1] : pts[0];
+      const p1 = pts[i];
+      const p2 = pts[i + 1];
+      const p3 = (i + 2) <= lastIdx ? pts[i + 2] : pts[lastIdx];
+
+      const dist = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      if (dist < 0.01) continue;
+
+      let steps = Math.ceil(dist / targetStep);
+      if (steps < 1) steps = 1;
+      if (steps > 24) steps = 24;
+
+      const minX = Math.min(p1.x, p2.x) - dist * 0.35;
+      const maxX = Math.max(p1.x, p2.x) + dist * 0.35;
+      const minY = Math.min(p1.y, p2.y) - dist * 0.35;
+      const maxY = Math.max(p1.y, p2.y) + dist * 0.35;
+
+      for (let s = 1; s <= steps; s++) {
+        const t = s / steps;
+        const t2 = t * t;
+        const t3 = t2 * t;
+
+        let x = 0.5 * (
+          (2 * p1.x) +
+          (-p0.x + p2.x) * t +
+          (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * t2 +
+          (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * t3
+        );
+        let y = 0.5 * (
+          (2 * p1.y) +
+          (-p0.y + p2.y) * t +
+          (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * t2 +
+          (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * t3
+        );
+
+        x = clampNumber(x, minX, maxX);
+        y = clampNumber(y, minY, maxY);
+
+        result.push({
+          x,
+          y,
+          p: p1.p + (p2.p - p1.p) * t,
+          t: p1.t + (p2.t - p1.t) * t
+        });
+      }
+    }
+    return result;
+  }
+
+  function drawPenRibbon(targetCtx, raw, color, baseWidth, smoothing, hasVariablePressure) {
+    if (!raw || raw.length === 0) return;
+
+    const totalLen = computeSamplesLength(raw);
+    const dotThreshold = Math.max(2.2, baseWidth * 0.55);
+
+    // Kısa dokunuş / nokta koruması (i, ü, .)
+    if (raw.length === 1 || totalLen < dotThreshold) {
+      let cx = 0;
+      let cy = 0;
+      for (let i = 0; i < raw.length; i++) {
+        cx += raw[i].x;
+        cy += raw[i].y;
+      }
+      cx /= raw.length;
+      cy /= raw.length;
+      const r = Math.max(1.0, baseWidth * 0.56);
+      targetCtx.save();
+      targetCtx.globalCompositeOperation = 'source-over';
+      targetCtx.fillStyle = color;
+      targetCtx.beginPath();
+      targetCtx.arc(cx, cy, r, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.restore();
+      return;
+    }
+
+    const cfg = SMOOTHING_PRESETS[smoothing] || SMOOTHING_PRESETS.balanced;
+    const relaxed = relaxSamples(raw, cfg.relaxPasses);
+    const curve = resampleCatmullRom(relaxed, 1.8);
+    if (curve.length < 2) {
+      const r = Math.max(1.0, baseWidth * 0.56);
+      targetCtx.save();
+      targetCtx.fillStyle = color;
+      targetCtx.beginPath();
+      targetCtx.arc(curve[0].x, curve[0].y, r, 0, Math.PI * 2);
+      targetCtx.fill();
+      targetCtx.restore();
+      return;
+    }
+
+    const count = curve.length;
+    const arc = new Float64Array(count);
+    const radii = new Float64Array(count);
+    for (let i = 1; i < count; i++) {
+      arc[i] = arc[i - 1] + Math.hypot(curve[i].x - curve[i - 1].x, curve[i].y - curve[i - 1].y);
+    }
+    const curveLen = arc[count - 1];
+
+    for (let i = 0; i < count; i++) {
+      let mult;
+      if (hasVariablePressure) {
+        const normP = clampNumber(curve[i].p, 0, 1);
+        mult = 0.56 + 0.74 * Math.pow(normP, 0.75);
+      } else {
+        const iA = i > 0 ? i - 1 : 0;
+        const iB = i > 0 ? i : 1;
+        const ds = arc[iB] - arc[iA];
+        const dt = Math.max(0.002, curve[iB].t - curve[iA].t);
+        const speed = ds / dt;
+        const sNorm = clampNumber(speed / 900, 0, 1);
+        mult = 1.08 - 0.32 * sNorm;
+      }
+      radii[i] = baseWidth * 0.5 * mult;
+    }
+
+    // İleri + geri üstel yarıçap yumuşatma
+    const alpha = 0.35;
+    for (let i = 1; i < count; i++) {
+      radii[i] = alpha * radii[i] + (1 - alpha) * radii[i - 1];
+    }
+    for (let i = count - 2; i >= 0; i--) {
+      radii[i] = alpha * radii[i] + (1 - alpha) * radii[i + 1];
+    }
+
+    // Uzun çizgilerde baş/son hafif incelme (taper)
+    const minRadius = Math.max(0.45, baseWidth * 0.18);
+    if (curveLen > Math.max(14, baseWidth * 4)) {
+      const startTaperLen = 6;
+      const endTaperLen = 9;
+      for (let i = 0; i < count; i++) {
+        let scale = 1;
+        if (arc[i] < startTaperLen) {
+          scale = Math.min(scale, 0.68 + 0.32 * (arc[i] / startTaperLen));
+        }
+        const rem = curveLen - arc[i];
+        if (rem < endTaperLen) {
+          scale = Math.min(scale, 0.58 + 0.42 * (rem / endTaperLen));
+        }
+        radii[i] = Math.max(minRadius, radii[i] * scale);
+      }
+    } else {
+      for (let i = 0; i < count; i++) {
+        radii[i] = Math.max(minRadius, radii[i]);
+      }
+    }
+
+    // Birim teğet & normal vektörleri
+    const tx = new Float64Array(count);
+    const ty = new Float64Array(count);
+    const nx = new Float64Array(count);
+    const ny = new Float64Array(count);
+
+    let lastTx = 1;
+    let lastTy = 0;
+    for (let i = 0; i < count; i++) {
+      const i0 = i > 0 ? i - 1 : 0;
+      const i1 = i < count - 1 ? i + 1 : count - 1;
+      const dx = curve[i1].x - curve[i0].x;
+      const dy = curve[i1].y - curve[i0].y;
+      const len = Math.hypot(dx, dy);
+      if (len > 0.0001) {
+        lastTx = dx / len;
+        lastTy = dy / len;
+      }
+      tx[i] = lastTx;
+      ty[i] = lastTy;
+      nx[i] = -lastTy;
+      ny[i] = lastTx;
+    }
+
+    targetCtx.save();
+    targetCtx.globalCompositeOperation = 'source-over';
+    targetCtx.fillStyle = color;
+    targetCtx.beginPath();
+
+    // Sol kenar ileri
+    targetCtx.moveTo(curve[0].x + nx[0] * radii[0], curve[0].y + ny[0] * radii[0]);
+    for (let i = 1; i < count; i++) {
+      targetCtx.lineTo(curve[i].x + nx[i] * radii[i], curve[i].y + ny[i] * radii[i]);
+    }
+
+    // Bitiş yarım dairesi (5 segment)
+    const last = count - 1;
+    const rEnd = radii[last];
+    for (let s = 1; s <= 5; s++) {
+      const a = Math.PI * s / 5;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      targetCtx.lineTo(
+        curve[last].x + (nx[last] * ca + tx[last] * sa) * rEnd,
+        curve[last].y + (ny[last] * ca + ty[last] * sa) * rEnd
+      );
+    }
+
+    // Sağ kenar geri
+    for (let i = count - 2; i >= 0; i--) {
+      targetCtx.lineTo(curve[i].x - nx[i] * radii[i], curve[i].y - ny[i] * radii[i]);
+    }
+
+    // Başlangıç yarım dairesi (4 ara nokta)
+    const rStart = radii[0];
+    for (let s = 1; s < 5; s++) {
+      const a = Math.PI + Math.PI * s / 5;
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      targetCtx.lineTo(
+        curve[0].x + (nx[0] * ca + tx[0] * sa) * rStart,
+        curve[0].y + (ny[0] * ca + ty[0] * sa) * rStart
+      );
+    }
+
+    targetCtx.closePath();
+    targetCtx.fill('nonzero');
+    targetCtx.restore();
+  }
+
+  function drawHighlighterStroke(targetCtx, raw, color, baseWidth, smoothing, isCommit) {
+    if (!raw || raw.length === 0) return;
+
+    const cfg = SMOOTHING_PRESETS[smoothing] || SMOOTHING_PRESETS.balanced;
+    const width = baseWidth * 4;
+    const totalLen = computeSamplesLength(raw);
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+
+    targetCtx.save();
+    if (isCommit && isLight) {
+      targetCtx.globalCompositeOperation = 'multiply';
+      targetCtx.globalAlpha = 0.40;
+    } else if (isCommit) {
+      targetCtx.globalCompositeOperation = 'source-over';
+      targetCtx.globalAlpha = 0.32;
+    } else {
+      targetCtx.globalCompositeOperation = 'source-over';
+      targetCtx.globalAlpha = 0.34;
+    }
+
+    targetCtx.strokeStyle = color;
+    targetCtx.lineWidth = width;
+    targetCtx.lineCap = 'round';
+    targetCtx.lineJoin = 'round';
+    targetCtx.beginPath();
+
+    if (raw.length === 1 || totalLen < 1.5) {
+      targetCtx.moveTo(raw[0].x, raw[0].y);
+      targetCtx.lineTo(raw[0].x + 0.1, raw[0].y);
+    } else {
+      const relaxed = relaxSamples(raw, cfg.relaxPasses);
+      const curve = resampleCatmullRom(relaxed, 2.5);
+      targetCtx.moveTo(curve[0].x, curve[0].y);
+      for (let i = 1; i < curve.length; i++) {
+        targetCtx.lineTo(curve[i].x, curve[i].y);
+      }
+    }
+
+    targetCtx.stroke();
+    targetCtx.restore();
+  }
 
   // Seç / Taşı / Boyutlandır Durumu
   let selState = {
@@ -152,6 +582,15 @@ document.addEventListener('DOMContentLoaded', () => {
   // 1. TUVAL BOYUTLANDIRMA & HIGH-DPI DESTEĞİ
   // =========================================================================
 
+  function cloneCanvasPixels(sourceCanvas) {
+    const off = document.createElement('canvas');
+    off.width = sourceCanvas.width;
+    off.height = sourceCanvas.height;
+    const offCtx = off.getContext('2d');
+    offCtx.drawImage(sourceCanvas, 0, 0);
+    return off;
+  }
+
   function resizeAllCanvases() {
     const dpr = window.devicePixelRatio || 1;
     const w = canvasHolder.clientWidth;
@@ -159,29 +598,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (w <= 0 || h <= 0) return;
 
-    // Geçici olarak mevcut çizim içeriğini kaydet
-    const tempMainData = mainCanvas.toDataURL();
-    const tempBgData = bgCanvas.toDataURL();
+    // Geçici olarak mevcut çizim içeriğini hızlı offscreen kopyayla kaydet
+    const prevMain = mainCanvas.width > 0 && mainCanvas.height > 0 ? cloneCanvasPixels(mainCanvas) : null;
+    const prevBg = bgCanvas.width > 0 && bgCanvas.height > 0 ? cloneCanvasPixels(bgCanvas) : null;
 
     [bgCanvas, mainCanvas, tempCanvas, laserCanvas].forEach(c => {
-      c.width = w * dpr;
-      c.height = h * dpr;
+      c.width = Math.round(w * dpr);
+      c.height = Math.round(h * dpr);
       c.style.width = w + 'px';
       c.style.height = h + 'px';
       const cCtx = c.getContext('2d');
-      cCtx.scale(dpr, dpr);
+      cCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     });
 
     // Kayıtlı çizimi yeniden ölçeklendirerek çiz
-    if (tempMainData && tempMainData.length > 100) {
-      const img = new Image();
-      img.onload = () => ctx.drawImage(img, 0, 0, w, h);
-      img.src = tempMainData;
+    if (prevMain) {
+      ctx.drawImage(prevMain, 0, 0, w, h);
     }
-    if (tempBgData && tempBgData.length > 100) {
-      const img = new Image();
-      img.onload = () => bgCtx.drawImage(img, 0, 0, w, h);
-      img.src = tempBgData;
+    if (prevBg) {
+      bgCtx.drawImage(prevBg, 0, 0, w, h);
     }
   }
 
@@ -199,13 +634,16 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // =========================================================================
-  // 2. GEÇMİŞ (UNDO / REDO) YÖNETİMİ
+  // 2. GEÇMİŞ (UNDO / REDO) YÖNETİMİ — SIFIR GECİKMELİ OFFSCREEN SNAPSHOT
   // =========================================================================
+
+  function captureCanvasSnapshot() {
+    return cloneCanvasPixels(mainCanvas);
+  }
 
   function saveState() {
     const page = pages[currentPageIndex];
-    const data = mainCanvas.toDataURL();
-    page.undoStack.push(data);
+    page.undoStack.push(captureCanvasSnapshot());
     if (page.undoStack.length > 30) page.undoStack.shift();
     // Yeni bir hareket yapıldığında redo sıfırlanır
     page.redoStack = [];
@@ -217,7 +655,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (page.undoStack.length === 0) return;
 
     // Mevcut durumu redo yığınına at
-    page.redoStack.push(mainCanvas.toDataURL());
+    page.redoStack.push(captureCanvasSnapshot());
     const prevData = page.undoStack.pop();
 
     restoreCanvasData(prevData);
@@ -229,26 +667,33 @@ document.addEventListener('DOMContentLoaded', () => {
     if (page.redoStack.length === 0) return;
 
     // Mevcut durumu undo yığınına at
-    page.undoStack.push(mainCanvas.toDataURL());
+    page.undoStack.push(captureCanvasSnapshot());
     const nextData = page.redoStack.pop();
 
     restoreCanvasData(nextData);
     updateUndoRedoButtons();
   }
 
-  function restoreCanvasData(dataUrl) {
+  function restoreCanvasData(entry) {
     const dpr = window.devicePixelRatio || 1;
     const w = mainCanvas.width / dpr;
     const h = mainCanvas.height / dpr;
 
     ctx.clearRect(0, 0, w, h);
-    if (!dataUrl) return;
+    if (!entry) return;
 
+    if (typeof entry !== 'string') {
+      // Hızlı ve titreşimsiz senkron canvas geri yükleme
+      ctx.drawImage(entry, 0, 0, w, h);
+      return;
+    }
+
+    // Eski JSON yedekleri için DataURL desteği
     const img = new Image();
     img.onload = () => {
       ctx.drawImage(img, 0, 0, w, h);
     };
-    img.src = dataUrl;
+    img.src = entry;
   }
 
   function updateUndoRedoButtons() {
@@ -275,106 +720,320 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // =========================================================================
-  // 3. KOORDİNAT HESAPLAMA & POINTER ETKİLEŞİMİ
+  // 3. KOORDİNAT HESAPLAMA & POINTER EVENTS (HIGH-FREQ, PALM REJECTION, STYLUS)
   // =========================================================================
 
   function getCoords(e) {
     const rect = mainCanvas.getBoundingClientRect();
-    const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-    const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+    const clientX = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+    const clientY = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
     return [clientX - rect.left, clientY - rect.top];
   }
 
+  function getCoalescedPointerEvents(e) {
+    if (typeof e.getCoalescedEvents === 'function') {
+      const list = e.getCoalescedEvents();
+      if (list && list.length > 0) return list;
+    }
+    return [e];
+  }
+
+  function isInvertedPenEvent(e) {
+    return e.pointerType === 'pen' && (((e.buttons & 32) !== 0) || e.button === 5);
+  }
+
+  function readEventPressure(e) {
+    if (e.pointerType === 'pen' && typeof e.pressure === 'number' && e.pressure > 0 && e.pressure < 1) {
+      return clampNumber(e.pressure, 0.02, 1);
+    }
+    return 0.5;
+  }
+
+  function updateEraserCursorAt(x, y, show) {
+    if (!show) {
+      eraserCursor.style.display = 'none';
+      return;
+    }
+    eraserCursor.style.display = 'block';
+    eraserCursor.style.left = x + 'px';
+    eraserCursor.style.top = y + 'px';
+    const r = currentSize * 6;
+    eraserCursor.style.width = r + 'px';
+    eraserCursor.style.height = r + 'px';
+  }
+
+  function beginInkStroke(x, y, pressure, timeSec, pointerType) {
+    strokeFilter.setLevel(smoothingLevel);
+    strokeFilter.reset();
+    strokeFilter.filter(x, y, timeSec);
+
+    activeSamples = [{ x, y, p: pressure, t: timeSec }];
+    activeHasVariablePressure =
+      currentTool === 'pen' &&
+      pointerType === 'pen' &&
+      pressure > 0 &&
+      pressure < 1 &&
+      Math.abs(pressure - 0.5) > 0.02;
+    lastSampleTime = timeSec;
+  }
+
+  function appendInkSample(x, y, pressure, timeSec, pointerType) {
+    if (!activeSamples) return;
+    if (timeSec <= lastSampleTime) timeSec = lastSampleTime + 0.001;
+    lastSampleTime = timeSec;
+
+    if (currentTool === 'pen' && pointerType === 'pen' && pressure > 0 && pressure < 1 && Math.abs(pressure - 0.5) > 0.02) {
+      activeHasVariablePressure = true;
+    }
+
+    const filtered = strokeFilter.filter(x, y, timeSec);
+    const last = activeSamples[activeSamples.length - 1];
+    const dx = filtered.x - last.x;
+    const dy = filtered.y - last.y;
+    if (dx * dx + dy * dy >= 0.75 * 0.75) {
+      activeSamples.push({ x: filtered.x, y: filtered.y, p: pressure, t: timeSec });
+    }
+  }
+
+  function renderActiveInkPreview() {
+    if (!activeSamples || activeSamples.length === 0) return;
+    clearTempLayer();
+    if (currentTool === 'highlighter') {
+      drawHighlighterStroke(tempCtx, activeSamples, currentColor, currentSize, smoothingLevel, false);
+    } else {
+      drawPenRibbon(tempCtx, activeSamples, currentColor, currentSize, smoothingLevel, activeHasVariablePressure);
+    }
+  }
+
+  function commitActiveInkStroke() {
+    if (!activeSamples || activeSamples.length === 0) {
+      activeSamples = null;
+      clearTempLayer();
+      return;
+    }
+
+    const samples = activeSamples;
+    const hasPressure = activeHasVariablePressure;
+    activeSamples = null;
+    activeHasVariablePressure = false;
+
+    if (currentTool === 'pen') {
+      trimLiftOffHook(samples);
+    }
+
+    saveState();
+    clearTempLayer();
+    if (currentTool === 'highlighter') {
+      drawHighlighterStroke(ctx, samples, currentColor, currentSize, smoothingLevel, true);
+    } else {
+      drawPenRibbon(ctx, samples, currentColor, currentSize, smoothingLevel, hasPressure);
+    }
+  }
+
   function onPointerDown(e) {
-    // Dropdownları kapat
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+    const nowMs = performance.now();
+    if (e.pointerType === 'pen') {
+      lastPenTime = nowMs;
+    } else if (e.pointerType === 'touch') {
+      // Avuç içi koruması (Palm rejection)
+      if (nowMs - lastPenTime < 650) return;
+      if ((e.width && e.width > 34) || (e.height && e.height > 34)) return;
+      if (activePointerId !== null) return;
+    }
+
+    // Başka bir pointer zaten çizim yapıyorsa ikincil dokunuşu yok say
+    if (activePointerId !== null && activePointerId !== e.pointerId) return;
+
     closeAllPopovers();
+    const [x, y] = getCoords(e);
 
     if (currentTool === 'text') {
-      const [x, y] = getCoords(e);
       openTextEditor(x, y);
       return;
     }
 
     if (currentTool === 'select') {
-      // Eğer aktif seçim varsa ve dışına tıklandıysa mevcut seçimi tahtaya yerleştir
       if (selState.active) {
         commitSelection();
       }
+      activePointerId = e.pointerId;
       isDrawing = true;
       selState.phase = 'selecting';
-      [startX, startY] = getCoords(e);
-      [lastX, lastY] = [startX, startY];
+      startX = x;
+      startY = y;
+      lastX = x;
+      lastY = y;
+      try { mainCanvas.setPointerCapture(e.pointerId); } catch (_) { }
       return;
     }
 
+    activePointerId = e.pointerId;
     isDrawing = true;
-    [startX, startY] = getCoords(e);
-    [lastX, lastY] = [startX, startY];
+    activeInvertedErase = isInvertedPenEvent(e);
+    eraseUndoRecorded = false;
+    startX = x;
+    startY = y;
+    lastX = x;
+    lastY = y;
 
-    if (currentTool !== 'laser') {
+    try { mainCanvas.setPointerCapture(e.pointerId); } catch (_) { }
+    if (e.cancelable) e.preventDefault();
+
+    if (activeInvertedErase || currentTool === 'eraser') {
+      updateEraserCursorAt(x, y, true);
       saveState();
-    }
-
-    if (currentTool === 'select' && selState.phase === 'selecting') {
-      drawSelectionMarquee(startX, startY, x, y);
-      [lastX, lastY] = [x, y];
+      eraseUndoRecorded = true;
+      eraseSegment(x, y, x, y);
       return;
     }
 
-    if (currentTool === 'pen' || currentTool === 'highlighter' || currentTool === 'eraser') {
-      drawFreehand(startX, startY, startX, startY);
-    } else if (currentTool === 'laser') {
-      addLaserPoint(startX, startY);
-    }
-  }
-
-  function onPointerMove(e) {
-    const [x, y] = getCoords(e);
-
-    // Silgi imlecini güncelle
-    if (currentTool === 'eraser') {
-      eraserCursor.style.display = 'block';
-      eraserCursor.style.left = x + 'px';
-      eraserCursor.style.top = y + 'px';
-      const r = currentSize * 6;
-      eraserCursor.style.width = r + 'px';
-      eraserCursor.style.height = r + 'px';
-    } else {
-      eraserCursor.style.display = 'none';
-    }
-
-    if (!isDrawing) return;
-    e.preventDefault();
-
-    if (currentTool === 'select' && selState.phase === 'selecting') {
-      drawSelectionMarquee(startX, startY, x, y);
-      [lastX, lastY] = [x, y];
-      return;
-    }
-
-    if (currentTool === 'pen' || currentTool === 'highlighter' || currentTool === 'eraser') {
-      drawFreehand(lastX, lastY, x, y);
-      [lastX, lastY] = [x, y];
+    if (currentTool === 'pen' || currentTool === 'highlighter') {
+      const pressure = currentTool === 'highlighter' ? 0.5 : readEventPressure(e);
+      beginInkStroke(x, y, pressure, nowMs / 1000, e.pointerType);
+      renderActiveInkPreview();
     } else if (currentTool === 'shape') {
-      drawShapePreview(startX, startY, x, y, e.shiftKey);
+      drawShapePreview(x, y, x, y, e.shiftKey);
     } else if (currentTool === 'laser') {
       addLaserPoint(x, y);
     }
   }
 
-  function onPointerUp(e) {
+  function onPointerMove(e) {
+    const nowMs = performance.now();
+    if (e.pointerType === 'pen') {
+      lastPenTime = nowMs;
+    }
+
+    const [hx, hy] = getCoords(e);
+    const showEraserRing = currentTool === 'eraser' || isInvertedPenEvent(e) || activeInvertedErase;
+    updateEraserCursorAt(hx, hy, showEraserRing);
+
+    if (!isDrawing || (activePointerId !== null && e.pointerId !== activePointerId)) return;
+    if (e.cancelable) e.preventDefault();
+
+    if (currentTool === 'select' && selState.phase === 'selecting') {
+      drawSelectionMarquee(startX, startY, hx, hy);
+      lastX = hx;
+      lastY = hy;
+      return;
+    }
+
+    const events = getCoalescedPointerEvents(e);
+
+    if (activeInvertedErase || currentTool === 'eraser') {
+      if (!eraseUndoRecorded) {
+        saveState();
+        eraseUndoRecorded = true;
+      }
+      for (let i = 0; i < events.length; i++) {
+        const [ex, ey] = getCoords(events[i]);
+        eraseSegment(lastX, lastY, ex, ey);
+        lastX = ex;
+        lastY = ey;
+      }
+      updateEraserCursorAt(lastX, lastY, true);
+      return;
+    }
+
+    if (currentTool === 'pen' || currentTool === 'highlighter') {
+      const nowSec = nowMs / 1000;
+      const prevSec = lastSampleTime;
+      const endSec = nowSec > prevSec ? nowSec : prevSec + events.length * (1 / 240);
+      const stepSec = (endSec - prevSec) / events.length;
+
+      for (let i = 0; i < events.length; i++) {
+        const ev = events[i];
+        const [ex, ey] = getCoords(ev);
+        const pressure = currentTool === 'highlighter' ? 0.5 : readEventPressure(ev);
+        const sampleSec = prevSec + stepSec * (i + 1);
+        appendInkSample(ex, ey, pressure, sampleSec, e.pointerType);
+        lastX = ex;
+        lastY = ey;
+      }
+      renderActiveInkPreview();
+    } else if (currentTool === 'shape') {
+      drawShapePreview(startX, startY, hx, hy, e.shiftKey);
+      lastX = hx;
+      lastY = hy;
+    } else if (currentTool === 'laser') {
+      for (let i = 0; i < events.length; i++) {
+        const [ex, ey] = getCoords(events[i]);
+        addLaserPoint(ex, ey);
+        lastX = ex;
+        lastY = ey;
+      }
+    }
+  }
+
+  function finishActivePointer(e, commitStroke) {
     if (!isDrawing) return;
+    if (e && activePointerId !== null && e.pointerId !== activePointerId) return;
+
+    const pointerToRelease = activePointerId;
     isDrawing = false;
+    activePointerId = null;
+
+    if (pointerToRelease !== null) {
+      try {
+        if (mainCanvas.hasPointerCapture && mainCanvas.hasPointerCapture(pointerToRelease)) {
+          mainCanvas.releasePointerCapture(pointerToRelease);
+        }
+      } catch (_) { }
+    }
 
     if (currentTool === 'select' && selState.phase === 'selecting') {
       selState.phase = 'idle';
-      finalizeSelectionMarquee(startX, startY, lastX, lastY);
+      if (commitStroke) finalizeSelectionMarquee(startX, startY, lastX, lastY);
+      else clearTempLayer();
+      activeInvertedErase = false;
+      eraseUndoRecorded = false;
+      return;
+    }
+
+    if (activeInvertedErase || currentTool === 'eraser') {
+      activeInvertedErase = false;
+      eraseUndoRecorded = false;
+      if (currentTool !== 'eraser') {
+        eraserCursor.style.display = 'none';
+      }
+      return;
+    }
+
+    if (currentTool === 'pen' || currentTool === 'highlighter') {
+      if (commitStroke) {
+        commitActiveInkStroke();
+      } else {
+        activeSamples = null;
+        activeHasVariablePressure = false;
+        clearTempLayer();
+      }
       return;
     }
 
     if (currentTool === 'shape') {
-      // Şekli tempCanvas'tan mainCanvas'a aktar ve tempCanvas'ı temizle
-      commitShapeToMain();
+      if (commitStroke) {
+        saveState();
+        commitShapeToMain();
+      } else {
+        clearTempLayer();
+      }
+    }
+  }
+
+  function onPointerUp(e) {
+    finishActivePointer(e, true);
+  }
+
+  function onPointerCancel(e) {
+    // Dokunuş kesilirse yarım çizimi kaybetmeden tamamla
+    finishActivePointer(e, true);
+  }
+
+  function onLostPointerCapture(e) {
+    if (isDrawing && activePointerId === e.pointerId) {
+      finishActivePointer(e, true);
     }
   }
 
@@ -594,53 +1253,32 @@ document.addEventListener('DOMContentLoaded', () => {
   if (selCommitBtn) selCommitBtn.addEventListener('click', (e) => { e.stopPropagation(); commitSelection(); showToast('✓ Seçili alan yerleştirildi'); });
   if (selDeleteBtn) selDeleteBtn.addEventListener('click', (e) => { e.stopPropagation(); deleteSelection(); });
 
-  // Event Listeners for Drawing (Touch + Mouse)
-  mainCanvas.addEventListener('mousedown', onPointerDown);
-  window.addEventListener('mousemove', onPointerMove);
-  window.addEventListener('mouseup', onPointerUp);
-
-  mainCanvas.addEventListener('touchstart', onPointerDown, { passive: false });
-  window.addEventListener('touchmove', onPointerMove, { passive: false });
-  window.addEventListener('touchend', onPointerUp);
+  // Event Listeners for Drawing (Unified Pointer Events: Pen + Touch + Mouse)
+  mainCanvas.addEventListener('pointerdown', onPointerDown);
+  mainCanvas.addEventListener('pointermove', onPointerMove);
+  mainCanvas.addEventListener('pointerup', onPointerUp);
+  mainCanvas.addEventListener('pointercancel', onPointerCancel);
+  mainCanvas.addEventListener('lostpointercapture', onLostPointerCapture);
 
   // Silgi tuvalden çıkarsa imleci gizle
-  canvasHolder.addEventListener('mouseleave', () => {
+  canvasHolder.addEventListener('pointerleave', () => {
     eraserCursor.style.display = 'none';
   });
 
   // =========================================================================
-  // 4. ÇİZİM FONKSİYONLARI (SERBEST ÇİZİM & SİLGİ)
+  // 4. SİLGİ FONKSİYONU (SERBEST ÇİZİM YUKARIDAKİ MÜREKKEP MOTORUNDA)
   // =========================================================================
 
-  function drawFreehand(x1, y1, x2, y2) {
+  function eraseSegment(x1, y1, x2, y2) {
     ctx.save();
     ctx.beginPath();
     ctx.moveTo(x1, y1);
     ctx.lineTo(x2, y2);
-
-    if (currentTool === 'eraser') {
-      ctx.globalCompositeOperation = 'destination-out';
-      ctx.lineWidth = currentSize * 6;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.stroke();
-    } else if (currentTool === 'highlighter') {
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.strokeStyle = currentColor;
-      ctx.globalAlpha = 0.35;
-      ctx.lineWidth = currentSize * 4;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.stroke();
-    } else {
-      // Normal Kalem
-      ctx.globalCompositeOperation = 'source-over';
-      ctx.strokeStyle = currentColor;
-      ctx.lineWidth = currentSize;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.stroke();
-    }
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.lineWidth = currentSize * 6;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.stroke();
     ctx.restore();
   }
 
@@ -1318,11 +1956,83 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  function syncColorUI(colorHex) {
+    const target = colorHex.toLowerCase();
+    let matched = false;
+    swatches.forEach(s => {
+      const isMatch = s.dataset.color.toLowerCase() === target;
+      s.classList.toggle('active', isMatch);
+      if (isMatch) matched = true;
+    });
+    if (!matched && customColorPicker && /^#[0-9a-f]{6}$/i.test(colorHex)) {
+      customColorPicker.value = colorHex;
+    }
+  }
+
+  function syncSizeUI(sizeVal) {
+    strokeButtons.forEach(b => {
+      const btnSize = parseFloat(b.dataset.size);
+      b.classList.toggle('active', Math.abs(btnSize - sizeVal) < 0.01);
+    });
+  }
+
+  function updateSmoothingUI() {
+    const cfg = SMOOTHING_PRESETS[smoothingLevel] || SMOOTHING_PRESETS.balanced;
+    if (smoothingLabel) smoothingLabel.textContent = cfg.label;
+    if (smoothingBtn) {
+      smoothingBtn.title = `Yazı Yumuşatma: ${cfg.label} (${cfg.desc}) · Değiştirmek için Y`;
+    }
+  }
+
+  function cycleSmoothing() {
+    const idx = SMOOTHING_ORDER.indexOf(smoothingLevel);
+    smoothingLevel = SMOOTHING_ORDER[(idx + 1) % SMOOTHING_ORDER.length];
+    strokeFilter.setLevel(smoothingLevel);
+    updateSmoothingUI();
+    try {
+      localStorage.setItem('cizim_tahtasi_smoothing', smoothingLevel);
+    } catch (e) { }
+    const cfg = SMOOTHING_PRESETS[smoothingLevel];
+    showToast(`〰 Yumuşatma: ${cfg.label} (${cfg.desc})`);
+  }
+
+  if (smoothingBtn) {
+    smoothingBtn.addEventListener('click', cycleSmoothing);
+  }
+
+  function stepStrokeSize(delta) {
+    const btns = Array.from(strokeButtons);
+    if (btns.length === 0) return;
+    let curIdx = btns.findIndex(b => b.classList.contains('active'));
+    if (curIdx < 0) curIdx = 1;
+    const nextIdx = Math.max(0, Math.min(btns.length - 1, curIdx + delta));
+    const nextSize = parseFloat(btns[nextIdx].dataset.size);
+    currentSize = nextSize;
+    if (currentTool === 'pen' || currentTool === 'highlighter') {
+      toolProfiles[currentTool].size = nextSize;
+    }
+    syncSizeUI(nextSize);
+    showToast(`● Çizgi kalınlığı: ${nextSize} px`);
+  }
+
   function setTool(tool) {
     if (selState.active && tool !== 'select') {
       commitSelection();
     }
+    if (isDrawing) {
+      finishActivePointer(null, currentTool === 'pen' || currentTool === 'highlighter');
+    }
     currentTool = tool;
+
+    // Kalem ve Fosforlu arasında geçerken bağımsız renk/kalınlık profilini yükle
+    if (tool === 'pen' || tool === 'highlighter') {
+      const profile = toolProfiles[tool];
+      currentColor = profile.color;
+      currentSize = profile.size;
+      syncColorUI(currentColor);
+      syncSizeUI(currentSize);
+    }
+
     toolButtons.forEach(btn => {
       btn.classList.toggle('active', btn.dataset.tool === tool);
     });
@@ -1382,23 +2092,30 @@ document.addEventListener('DOMContentLoaded', () => {
   // Renk Paleti Seçimi
   swatches.forEach(btn => {
     btn.addEventListener('click', () => {
-      swatches.forEach(s => s.classList.remove('active'));
-      btn.classList.add('active');
       currentColor = btn.dataset.color;
+      if (currentTool === 'pen' || currentTool === 'highlighter') {
+        toolProfiles[currentTool].color = currentColor;
+      }
+      syncColorUI(currentColor);
     });
   });
 
   customColorPicker.addEventListener('input', (e) => {
     currentColor = e.target.value;
+    if (currentTool === 'pen' || currentTool === 'highlighter') {
+      toolProfiles[currentTool].color = currentColor;
+    }
     swatches.forEach(s => s.classList.remove('active'));
   });
 
   // Çizgi Kalınlığı Seçimi
   strokeButtons.forEach(btn => {
     btn.addEventListener('click', () => {
-      strokeButtons.forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      currentSize = parseInt(btn.dataset.size);
+      currentSize = parseFloat(btn.dataset.size);
+      if (currentTool === 'pen' || currentTool === 'highlighter') {
+        toolProfiles[currentTool].size = currentSize;
+      }
+      syncSizeUI(currentSize);
     });
   });
 
@@ -1460,11 +2177,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (currentBoardColorDot) currentBoardColorDot.style.background = colorHex;
     if (currentBoardColorLabel && labelName) currentBoardColorLabel.textContent = labelName;
 
-    // Açık zeminlerde beyaz kalem yerine koyu renk, koyu zeminlerde koyu yerine beyaz kalem ata
-    if (isLight && currentColor.toLowerCase() === '#ffffff') {
-      currentColor = '#0f172a';
-    } else if (!isLight && currentColor.toLowerCase() === '#0f172a') {
-      currentColor = '#ffffff';
+    // Açık zeminlerde beyaz kalem yerine koyu renk, koyu zeminlerde koyu yerine beyaz kalem ata (fosforlu rengi korunur)
+    if (isLight && toolProfiles.pen.color.toLowerCase() === '#ffffff') {
+      toolProfiles.pen.color = '#0f172a';
+    } else if (!isLight && toolProfiles.pen.color.toLowerCase() === '#0f172a') {
+      toolProfiles.pen.color = '#ffffff';
+    }
+
+    if (currentTool === 'pen') {
+      currentColor = toolProfiles.pen.color;
+    } else if (currentTool !== 'highlighter') {
+      if (isLight && currentColor.toLowerCase() === '#ffffff') currentColor = '#0f172a';
+      else if (!isLight && currentColor.toLowerCase() === '#0f172a') currentColor = '#ffffff';
     }
 
     if (swatches.length > 0) {
@@ -1478,6 +2202,7 @@ document.addEventListener('DOMContentLoaded', () => {
         swatches[0].title = 'Beyaz';
       }
     }
+    syncColorUI(currentColor);
 
     document.querySelectorAll('.board-color-option').forEach(opt => {
       opt.classList.toggle('active', opt.dataset.boardColor.toLowerCase() === colorHex.toLowerCase());
@@ -1485,7 +2210,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     try {
       localStorage.setItem('cizim_tahtasi_board_color', JSON.stringify({ color: colorHex, theme: nextTheme, name: labelName || 'Özel Renk' }));
-    } catch (e) {}
+    } catch (e) { }
   }
 
   if (boardColorBtn && boardColorMenu) {
@@ -1526,10 +2251,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Tam Ekran
   fullscreenBtn.addEventListener('click', () => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(err => {});
+      document.documentElement.requestFullscreen().catch(err => { });
       fullscreenBtn.querySelector('#fullscreenIcon').textContent = '⛶';
     } else {
-      document.exitFullscreen().catch(err => {});
+      document.exitFullscreen().catch(err => { });
     }
   });
 
@@ -1619,10 +2344,16 @@ document.addEventListener('DOMContentLoaded', () => {
   // Çizim Yedeği İndir (.json)
   saveBoardStateBtn.addEventListener('click', () => {
     saveCurrentPageSnapshot();
+    const serializablePages = pages.map(p => ({
+      mainData: p.mainData,
+      bgData: p.bgData,
+      undoStack: [],
+      redoStack: []
+    }));
     const payload = {
-      version: '1.0',
+      version: '1.1',
       timestamp: Date.now(),
-      pages: pages
+      pages: serializablePages
     };
     const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
     const link = document.createElement('a');
@@ -1701,6 +2432,12 @@ document.addEventListener('DOMContentLoaded', () => {
       setTool('laser');
     } else if (key === 's') {
       setTool('shape');
+    } else if (key === 'y' && !e.ctrlKey && !e.metaKey) {
+      cycleSmoothing();
+    } else if (e.key === '[' || e.key === '-') {
+      stepStrokeSize(-1);
+    } else if (e.key === ']' || e.key === '+' || e.key === '=') {
+      stepStrokeSize(1);
     } else if (key === 't' && !e.shiftKey && !e.ctrlKey) {
       setTool('text');
     } else if (e.shiftKey && key === 't') {
@@ -1843,8 +2580,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (savedBoard && savedBoard.color) {
       applyBoardColor(savedBoard.color, savedBoard.theme, savedBoard.name);
     }
-  } catch (e) {}
+  } catch (e) { }
   resizeAllCanvases();
+  updateSmoothingUI();
   updatePageUI();
   setTool('pen');
 });
