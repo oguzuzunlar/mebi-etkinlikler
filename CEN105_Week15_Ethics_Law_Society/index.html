@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CEN105 Hafta 15 — Etik, Hukuk &amp; Toplum | Etkileşimli Çalışma &amp; Sınav Pratiği</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+    .kw {
+      background: #fef08a;
+      color: #713f12;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-weight: 700;
+    }
+    .btn-3d {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+      border-bottom: 4px solid rgba(0,0,0,0.22);
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    .btn-green {
+      background: #58cc02;
+      color: #fff;
+      border-bottom: 4px solid #46a302;
+    }
+    .btn-green:hover:not(:disabled) { background: #61e002; }
+    .btn-indigo {
+      background: #4f46e5;
+      color: #fff;
+      border-bottom: 4px solid #3730a3;
+    }
+    .btn-indigo:hover:not(:disabled) { background: #6366f1; }
+    .btn-slate {
+      background: #e2e8f0;
+      color: #334155;
+      border-bottom: 4px solid #94a3b8;
+    }
+    .btn-slate:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-slate:disabled, .btn-green:disabled { opacity: 0.5; cursor: not-allowed; }
+    .duo-choice {
+      border: 2px solid #e2e8f0;
+      border-bottom: 4px solid #cbd5e1;
+      transition: all 0.12s ease;
+      background: #fff;
+    }
+    .duo-choice:hover:not(.locked) {
+      border-color: #6366f1;
+      background: #eef2ff;
+    }
+    .duo-choice.selected {
+      border-color: #4f46e5;
+      background: #e0e7ff;
+      color: #312e81;
+    }
+    .duo-choice.correct {
+      border-color: #22c55e !important;
+      background: #dcfce7 !important;
+      color: #14532d !important;
+    }
+    .duo-choice.wrong {
+      border-color: #ef4444 !important;
+      background: #fee2e2 !important;
+      color: #7f1d1d !important;
+    }
+    .tab-btn {
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: #4f46e5;
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(79,70,229,0.3);
+    }
+    .flip-card { perspective: 1000px; cursor: pointer; }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      min-height: 220px;
+      transition: transform 0.5s;
+      transform-style: preserve-3d;
+    }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      border-radius: 1.25rem;
+    }
+    .flip-back { transform: rotateY(180deg); }
+    .chip {
+      border: 2px solid #cbd5e1;
+      border-bottom: 3px solid #94a3b8;
+      background: #fff;
+      transition: all 0.12s;
+    }
+    .chip:hover:not(:disabled) { border-color: #4f46e5; background: #eef2ff; }
+    .chip.picked { background: #4f46e5; color: #fff; border-color: #3730a3; }
+    .drawer-up {
+      animation: slideUp 0.22s ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .blank-input {
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-weight: 700;
+      color: #1e1b4b;
+      background: #fff;
+      min-width: 140px;
+      max-width: 240px;
+      outline: none;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .blank-input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.15); }
+    .blank-input.ok { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+    .blank-input.bad { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- TOP BAR -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 text-white font-black flex items-center justify-center shadow">
+          W15
+        </div>
+        <div>
+          <h1 class="text-sm sm:text-base font-black text-slate-900 leading-tight">CEN105 · Engineering Ethics, Law &amp; Society</h1>
+          <p class="text-[11px] text-slate-500 font-medium">36 Slayt (p.1–108, Appendix hariç) · Duolingo Quiz · EN Boşluk Doldurma</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <span class="px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200" title="Toplam XP">⭐ <span id="hdr-xp">0</span> XP</span>
+        <span class="px-2.5 py-1.5 rounded-xl bg-orange-50 text-orange-800 border border-orange-200" title="Doğru Seri">🔥 <span id="hdr-streak">0</span></span>
+        <span class="px-2.5 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200" title="İncelenen Slaytlar">📖 <span id="hdr-slides">0</span>/36</span>
+        <button id="btn-sound" onclick="toggleSound()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-base" title="Sesi Aç/Kapat">🔊</button>
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="max-w-5xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto">
+      <button class="tab-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="slides" onclick="switchTab('slides')">📖 Etkileşimli Slaytlar</button>
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="duo" onclick="switchTab('duo')">🦉 Duolingo Quiz (40)</button>
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="blanks" onclick="switchTab('blanks')">✍️ EN Boşluk Doldurma (32)</button>
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="cards" onclick="switchTab('cards')">🃏 Terim Kartları (40)</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1">
+
+    <!-- ===================== TAB 1: SLIDES ===================== -->
+    <section id="tab-slides" class="space-y-4">
+      <!-- Progress & Section Filter -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Slayt İlerlemesi</span>
+          <span id="slide-prog-text" class="text-xs font-black text-indigo-700">0 / 36 slayt incelendi</span>
+        </div>
+        <div class="w-full h-3 bg-slate-200 rounded-full overflow-hidden mb-3">
+          <div id="slide-prog-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width:0%"></div>
+        </div>
+        <div id="section-pills" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Slide Viewer Card -->
+      <div class="bg-white rounded-2xl border-2 border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span id="sl-badge" class="px-2.5 py-0.5 rounded-lg bg-indigo-500 text-white text-xs font-black">SLIDE 1 / 36</span>
+            <span id="sl-pages" class="text-xs text-slate-300 font-mono">p.1</span>
+          </div>
+          <button id="sl-mark-btn" onclick="toggleSlideRead()" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white transition">
+            ☐ İncelendi İşaretle
+          </button>
+        </div>
+
+        <div class="p-5 sm:p-6">
+          <h2 id="sl-title" class="text-xl sm:text-2xl font-black text-slate-900 mb-4"></h2>
+          <div id="sl-body" class="space-y-3"></div>
+          <div id="sl-reveal-area" class="mt-4 space-y-2"></div>
+
+          <!-- Keywords -->
+          <div id="sl-keywords" class="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center gap-1.5 text-xs"></div>
+
+          <!-- Collapsible Turkish Explanation -->
+          <div class="mt-4">
+            <button onclick="toggleTrNote()" class="w-full flex items-center justify-between px-4 py-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-bold transition">
+              <span>🇹🇷 Türkçe Açıklama &amp; Sınav Notu</span>
+              <span id="tr-chev">▼</span>
+            </button>
+            <div id="tr-note-box" class="hidden mt-2 p-4 rounded-xl bg-amber-50/60 border border-amber-200 text-sm text-slate-800 leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- Slide Navigation Footer -->
+        <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex items-center justify-between gap-2">
+          <button id="sl-prev" onclick="moveSlide(-1)" class="btn-3d btn-slate px-4 py-2 rounded-xl text-xs font-bold">← Önceki</button>
+          <div class="flex items-center gap-2 text-xs text-slate-500">
+            <span class="hidden sm:inline">Klavye: ← / → ok tuşları</span>
+            <select id="sl-jump" onchange="goToSlide(parseInt(this.value,10))" class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold text-slate-700 bg-white"></select>
+          </div>
+          <button id="sl-next" onclick="moveSlide(1)" class="btn-3d btn-indigo px-4 py-2 rounded-xl text-xs font-bold">Sonraki →</button>
+        </div>
+      </div>
+
+      <!-- Mini Slide Dots Grid -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+        <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Hızlı Slayt Atlama (Yeşil = İncelendi)</div>
+        <div id="sl-dots" class="flex flex-wrap gap-1.5"></div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 2: DUOLINGO QUIZ ===================== -->
+    <section id="tab-duo" class="hidden space-y-4">
+      <!-- Unit Picker -->
+      <div id="duo-lobby" class="space-y-4">
+        <div class="bg-gradient-to-br from-lime-500 to-green-600 rounded-2xl p-5 text-white shadow-md flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 rounded-2xl bg-white/20 flex items-center justify-center text-4xl">🦉</div>
+            <div>
+              <h2 class="text-xl font-black">Duolingo Tarzı Pekiştirme</h2>
+              <p class="text-xs sm:text-sm text-lime-50">4 ünite × 10 soru + 20 soruluk Karışık Final Maratonu · Yanlışlar tur sonunda tekrar sorulur!</p>
+            </div>
+          </div>
+          <button onclick="startDuo(0)" class="btn-3d bg-white text-green-700 hover:bg-lime-50 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">
+            🚀 Final Maratonu (20 Soru)
+          </button>
+        </div>
+
+        <div id="duo-units-grid" class="grid sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- Active Quiz Arena -->
+      <div id="duo-arena" class="hidden max-w-2xl mx-auto space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex items-center gap-3">
+          <button onclick="exitDuo()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold" title="Ünitelere Dön">✕</button>
+          <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden p-0.5">
+            <div id="duo-bar" class="h-full bg-lime-500 rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+          <div class="flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-xs font-black">
+            ❤️ <span id="duo-hearts">5</span>
+          </div>
+          <span id="duo-counter" class="text-xs font-bold text-slate-500">1/10</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-start gap-3 mb-4">
+            <div id="duo-owl" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-lime-400 to-green-600 flex items-center justify-center text-2xl shrink-0">🦉</div>
+            <div class="flex-1 bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5">
+              <div id="duo-type-badge" class="text-[10px] font-black uppercase tracking-wider text-indigo-600 mb-1"></div>
+              <h3 id="duo-prompt" class="text-base sm:text-lg font-bold text-slate-900 leading-snug"></h3>
+            </div>
+          </div>
+
+          <div id="duo-content" class="space-y-3"></div>
+
+          <!-- Feedback Drawer -->
+          <div id="duo-feedback" class="hidden mt-5 p-4 rounded-2xl border-2 drawer-up"></div>
+
+          <!-- Bottom Action Bar -->
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+            <button onclick="exitDuo()" class="text-xs font-bold text-slate-400 hover:text-slate-600">Çıkış</button>
+            <button id="duo-action-btn" onclick="duoAction()" class="btn-3d btn-green px-6 py-2.5 rounded-xl text-sm font-black" disabled>Kontrol Et</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz Result Card -->
+      <div id="duo-result" class="hidden max-w-xl mx-auto bg-white rounded-2xl border-2 border-emerald-300 p-6 text-center shadow-md space-y-4">
+        <div class="text-5xl">🎉</div>
+        <h2 id="duo-res-title" class="text-2xl font-black text-slate-900">Tur Tamamlandı!</h2>
+        <div id="duo-res-stats" class="grid grid-cols-3 gap-2 text-xs"></div>
+        <div class="flex flex-wrap justify-center gap-2 pt-2">
+          <button onclick="exitDuo()" class="btn-3d btn-slate px-4 py-2.5 rounded-xl text-xs font-bold">Ünitelere Dön</button>
+          <button onclick="startDuo(currentDuoUnit)" class="btn-3d btn-green px-5 py-2.5 rounded-xl text-xs font-black">↻ Tekrar Oyna</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 3: TYPED EN BLANKS ===================== -->
+    <section id="tab-blanks" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900">✍️ İngilizce Boşluk Doldurma Sınavı (Final Formatı)</h2>
+          <p class="text-xs text-slate-500">Büyük/küçük harf duyarsız · UK/US yazımları birlikte kabul edilir (<code>minimisation</code>/<code>minimization</code>, <code>anonymised</code>/<code>anonymized</code>)</p>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-2 rounded-xl cursor-pointer select-none">
+          <input id="wb-toggle" type="checkbox" onchange="toggleWordBank()" class="accent-indigo-600">
+          Kelime Bankası Göster
+        </label>
+      </div>
+
+      <!-- Category Filter + Score -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div id="blank-cats" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex items-center gap-2 text-xs font-bold">
+          <span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">✓ <span id="bl-ok">0</span></span>
+          <span class="text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">✕ <span id="bl-bad">0</span></span>
+          <span class="text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg"><span id="bl-pos">0</span>/<span id="bl-total">32</span></span>
+        </div>
+      </div>
+
+      <!-- Optional Word Bank -->
+      <div id="blank-wordbank" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+        <div class="text-[11px] font-black uppercase text-indigo-700 mb-2">Kelime Bankası (tıklayarak kutuya yaz)</div>
+        <div id="blank-wb-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Active Question -->
+      <div id="blank-card" class="bg-white rounded-2xl border-2 border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="bl-cat-badge" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold"></span>
+          <span id="bl-slide-ref" class="text-xs font-mono text-slate-400"></span>
+        </div>
+
+        <div id="bl-sentence" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed bg-slate-50 border border-slate-200 rounded-2xl p-5"></div>
+
+        <div id="bl-hint-box" class="hidden p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs sm:text-sm text-amber-950 font-medium"></div>
+        <div id="bl-feedback" class="hidden p-3.5 rounded-xl border-2 text-sm font-semibold"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="showBlankHint()" class="btn-3d btn-slate px-3.5 py-2 rounded-xl text-xs font-bold">💡 İpucu (<span id="bl-hint-lvl">0</span>/2)</button>
+            <button onclick="revealBlankAnswer()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">Cevabı Göster</button>
+          </div>
+          <div class="flex gap-2">
+            <button id="bl-check-btn" onclick="checkBlank()" class="btn-3d btn-green px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">Kontrol Et (Enter)</button>
+            <button id="bl-next-btn" onclick="nextBlank()" class="hidden btn-3d btn-indigo px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">Sonraki →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Blank Summary -->
+      <div id="blank-summary" class="hidden bg-white rounded-2xl border-2 border-indigo-300 p-6 text-center shadow-md space-y-4">
+        <div class="text-5xl">🏆</div>
+        <h3 class="text-2xl font-black text-slate-900">Boşluk Doldurma Turu Bitti!</h3>
+        <p id="bl-sum-text" class="text-sm text-slate-600 font-medium"></p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button id="bl-retry-wrong" onclick="retryWrongBlanks()" class="hidden btn-3d btn-indigo px-5 py-2.5 rounded-xl text-xs font-black">↻ Yanlışları Tekrar Çöz</button>
+          <button onclick="resetBlanks(currentBlankCat)" class="btn-3d btn-green px-5 py-2.5 rounded-xl text-xs font-black">Baştan Başla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== TAB 4: FLASHCARDS ===================== -->
+    <section id="tab-cards" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900">🃏 İngilizce Terim Kartları &amp; Yazım Sözlüğü</h2>
+          <p class="text-xs text-slate-500">Toplam <span id="fc-total">40</span> temel terim · Kartta tıkla ve çevir</p>
+        </div>
+        <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+          <button onclick="setCardView('deck')" id="cv-deck" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white">Kart Görünümü</button>
+          <button onclick="setCardView('list')" id="cv-list" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">Liste / Arama</button>
+        </div>
+      </div>
+
+      <!-- Deck Mode -->
+      <div id="fc-deck-view" class="max-w-xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+          <div class="flex gap-1.5">
+            <button onclick="setCardFilter('all')" id="cf-all" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white">Tümü</button>
+            <button onclick="setCardFilter('review')" id="cf-review" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Tekrar Et</button>
+            <button onclick="setCardFilter('known')" id="cf-known" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Biliyorum</button>
+          </div>
+          <span id="fc-counter">1 / 40</span>
+        </div>
+
+        <div id="fc-card" class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face bg-white border-2 border-indigo-200 shadow-md">
+              <span class="text-[10px] font-black uppercase tracking-wider text-indigo-500 mb-2">English Term (çevirmek için tıkla)</span>
+              <div id="fc-front-en" class="text-2xl sm:text-3xl font-black text-slate-900 text-center"></div>
+              <div id="fc-front-alt" class="text-xs font-mono text-amber-700 bg-amber-50 px-2.5 py-0.5 rounded-full mt-2"></div>
+            </div>
+            <div class="flip-face flip-back bg-indigo-900 text-white shadow-md">
+              <span class="text-[10px] font-black uppercase tracking-wider text-indigo-300 mb-1">Türkçe Anlam</span>
+              <div id="fc-back-tr" class="text-xl sm:text-2xl font-black text-center mb-2"></div>
+              <div id="fc-back-tip" class="text-xs sm:text-sm text-indigo-100 text-center max-w-md leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="moveCard(-1)" class="btn-3d btn-slate px-4 py-2 rounded-xl text-xs font-bold">← Önceki</button>
+          <div class="flex gap-2">
+            <button onclick="markCard('review')" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 px-3.5 py-2 rounded-xl text-xs font-black">↻ Tekrar Et</button>
+            <button onclick="markCard('known')" class="btn-3d btn-green px-3.5 py-2 rounded-xl text-xs font-black">✓ Biliyorum</button>
+          </div>
+          <button onclick="moveCard(1)" class="btn-3d btn-indigo px-4 py-2 rounded-xl text-xs font-bold">Sonraki →</button>
+        </div>
+      </div>
+
+      <!-- List Mode -->
+      <div id="fc-list-view" class="hidden space-y-3">
+        <input id="fc-search" type="text" oninput="renderCardList()" placeholder="İngilizce veya Türkçe terim ara..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none focus:border-indigo-500">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <table class="w-full text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-800 text-white text-xs">
+                <th class="p-2.5 text-left">English Term</th>
+                <th class="p-2.5 text-left">Türkçe</th>
+                <th class="p-2.5 text-left hidden sm:table-cell">Exam Tip</th>
+                <th class="p-2.5 text-center">Durum</th>
+              </tr>
+            </thead>
+            <tbody id="fc-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-[11px] text-slate-400 py-5 border-t border-slate-200 bg-white mt-6">
+    CEN105 · Week 15 (PDF p.1–108, Appendix hariç) · İlerleme tarayıcınızda otomatik kaydedilir.
+  </footer>
+
+  <script>
+    const DATA = {"sections": [{"id": 1, "title": "1. Etik, Hukuk & Sorumluluk", "range": "Slayt 1–8"}, {"id": 2, "title": "2. Gerçek Vakalar", "range": "Slayt 9–16"}, {"id": 3, "title": "3. Kişisel Veriler, GDPR & KVKK", "range": "Slayt 17–21"}, {"id": 4, "title": "4. EU AI Act & Sorumlu YZ", "range": "Slayt 22–23"}, {"id": 5, "title": "5. Lisanslar, Ses Çıkarma & Toplum", "range": "Slayt 24–26"}, {"id": 6, "title": "6. Aktiviteler & Anlama Kontrolü", "range": "Slayt 27–32"}, {"id": 7, "title": "7. Büyük Resim, Final & Özet", "range": "Slayt 33–36"}], "slides": [{"num": 1, "sec": 1, "pages": "p.1", "title": "Introduction to Computer Engineering — Engineering Ethics, Law & Society", "en_html": "\n          <div class=\"text-center py-6 space-y-3\">\n            <span class=\"inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-800 text-xs font-bold uppercase tracking-wider\">Week 15 · Final Lesson</span>\n            <h3 class=\"text-2xl sm:text-3xl font-black text-slate-900\">Engineering Ethics, Law &amp; Society</h3>\n            <p class=\"text-slate-600 font-medium\">Kevser Nur Çoğalmış · Computer Engineering Department</p>\n            <p class=\"text-xs text-slate-400\">December 23, 2026</p>\n            <div class=\"mt-4 inline-flex flex-wrap justify-center gap-2 text-xs\">\n              <span class=\"px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold\">Coverage: PDF p.1–108 (36 slides)</span>\n              <span class=\"px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-semibold\">Appendix (p.109–126) Excluded</span>\n            </div>\n          </div>\n        ", "tr_note": "Bu uygulama Week_15.pdf dosyasının sınavdan sorumlu olduğunuz 1–108. sayfalarındaki 36 benzersiz slaydın tamamını kapsar. Sorumlu olmadığınız Ek (Appendix) slaytlar (p.109–126) bilerek hariç tutulmuştur.", "keywords": ["ethics", "law", "society"]}, {"num": 2, "sec": 1, "pages": "p.2", "title": "Where Are We? — Today", "en_html": "\n          <div class=\"grid sm:grid-cols-2 gap-3\">\n            <div class=\"p-4 rounded-xl bg-slate-50 border border-slate-200\">\n              <div class=\"text-xs font-bold text-slate-500 uppercase mb-1\">Last week — Week 14</div>\n              <p class=\"text-slate-800 font-medium\"><mark class=\"kw\">Cybersecurity</mark>: how systems are attacked, and how we defend them.</p>\n            </div>\n            <div class=\"p-4 rounded-xl bg-indigo-50 border border-indigo-200\">\n              <div class=\"text-xs font-bold text-indigo-600 uppercase mb-1\">This week — Week 15 (last lesson)</div>\n              <p class=\"text-slate-800 font-medium\">Engineering ethics, law and society: what we should build, and what we must respect.</p>\n            </div>\n          </div>\n          <div class=\"mt-4 p-4 rounded-xl bg-amber-50 border-l-4 border-amber-500 text-slate-800 font-semibold\">\n            Security asks: <em>“can it be done safely?”</em><br>\n            Ethics asks: <em>“<mark class=\"kw\">should it be done, and for whom?</mark>”</em>\n          </div>\n        ", "tr_note": "Güvenlik (Security) 'Güvenli bir şekilde yapılabilir mi?' diye sorarken, Etik (Ethics) 'Yapılmalı mı ve kimin için yapılmalı?' diye sorar. Sınavda bu karşılaştırma cümlesi boşluk doldurma olarak gelebilir.", "keywords": ["security", "ethics", "should it be done"]}, {"num": 3, "sec": 1, "pages": "p.3–5", "title": "Three Questions", "en_html": "\n          <ol class=\"space-y-3 list-decimal list-inside text-slate-800\">\n            <li class=\"p-3 rounded-xl bg-slate-50 border border-slate-200\">Your manager wants a release on Friday. You know about a <mark class=\"kw\">safety problem</mark>. Do you ship?</li>\n            <li class=\"p-3 rounded-xl bg-slate-50 border border-slate-200\">Your app could collect users’ <mark class=\"kw\">locations</mark>. It would help the product. Do you collect it?</li>\n            <li class=\"p-3 rounded-xl bg-slate-50 border border-slate-200\">An <mark class=\"kw\">AI tool</mark> wrote code for you, and it harms users. Who is responsible?</li>\n          </ol>\n          <div class=\"mt-4 p-4 rounded-xl bg-indigo-50 border-l-4 border-indigo-500 font-semibold text-indigo-950\">\n            None of these is a technical question — and <strong>all of them are engineering questions</strong>.\n          </div>\n        ", "tr_note": "Bu üç ikilem (Cuma sürümü/güvenlik açığı, gereksiz konum verisi toplama, yapay zekânın yazdığı hatalı kodun sorumluluğu) teknik değil ama her biri doğrudan mühendislik sorusudur.", "keywords": ["safety problem", "locations", "AI tool", "engineering questions"]}, {"num": 4, "sec": 1, "pages": "p.6–7", "title": "Ethics, Law and Professional Codes", "en_html": "\n          <div class=\"overflow-x-auto\">\n            <table class=\"w-full text-sm border-collapse\">\n              <thead>\n                <tr class=\"bg-slate-800 text-white\">\n                  <th class=\"p-2.5 text-left rounded-tl-lg\">Concept</th>\n                  <th class=\"p-2.5 text-left\">What it says</th>\n                  <th class=\"p-2.5 text-left rounded-tr-lg\">Example</th>\n                </tr>\n              </thead>\n              <tbody class=\"divide-y divide-slate-200\">\n                <tr class=\"bg-white\">\n                  <td class=\"p-2.5 font-bold text-indigo-700\"><mark class=\"kw\">Law</mark></td>\n                  <td class=\"p-2.5\">what we <strong>must</strong> do; enforced by courts and authorities</td>\n                  <td class=\"p-2.5 font-mono text-xs\">KVKK, GDPR</td>\n                </tr>\n                <tr class=\"bg-slate-50\">\n                  <td class=\"p-2.5 font-bold text-emerald-700\"><mark class=\"kw\">Ethics</mark></td>\n                  <td class=\"p-2.5\">what we <strong>should</strong> do; judged by conscience and community</td>\n                  <td class=\"p-2.5\">be honest about risks</td>\n                </tr>\n                <tr class=\"bg-white\">\n                  <td class=\"p-2.5 font-bold text-amber-700\"><mark class=\"kw\">Professional code</mark></td>\n                  <td class=\"p-2.5\">what our profession <strong>expects</strong> of us</td>\n                  <td class=\"p-2.5 font-mono text-xs\">IEEE, ACM codes</td>\n                </tr>\n              </tbody>\n            </table>\n          </div>\n          <ul class=\"mt-4 space-y-2 text-sm text-slate-700\">\n            <li class=\"p-2.5 rounded-lg bg-rose-50 border border-rose-200\">• Something can be <strong>legal</strong> and still <strong>wrong</strong>.</li>\n            <li class=\"p-2.5 rounded-lg bg-amber-50 border border-amber-200\">• Technology moves <mark class=\"kw\">faster than law</mark>, so engineers often face questions that no law answers yet.</li>\n          </ul>\n        ", "tr_note": "Çok önemli tablo! Law = 'must do' (zorunlu, mahkemelerce uygulanır), Ethics = 'should do' (vicdan ve toplum), Professional code = 'expects of us' (mesleki beklenti: IEEE, ACM). Bir şey yasal olup yine de yanlış olabilir; teknoloji hukuktan hızlı ilerler.", "keywords": ["Law", "Ethics", "Professional code", "must do", "should do", "faster than law"]}, {"num": 5, "sec": 1, "pages": "p.8–11", "title": "Why Engineers Carry Special Responsibility", "en_html": "\n          <div class=\"grid sm:grid-cols-3 gap-3\">\n            <div class=\"p-4 rounded-xl bg-blue-50 border border-blue-200\">\n              <div class=\"text-lg font-black text-blue-700 mb-1\">1. <mark class=\"kw\">Expertise</mark></div>\n              <p class=\"text-sm text-slate-700\">The public cannot judge our designs — they trust us.</p>\n            </div>\n            <div class=\"p-4 rounded-xl bg-purple-50 border border-purple-200\">\n              <div class=\"text-lg font-black text-purple-700 mb-1\">2. <mark class=\"kw\">Scale</mark></div>\n              <p class=\"text-sm text-slate-700\">One software decision reaches millions of users at once.</p>\n            </div>\n            <div class=\"p-4 rounded-xl bg-rose-50 border border-rose-200\">\n              <div class=\"text-lg font-black text-rose-700 mb-1\">3. <mark class=\"kw\">Irreversibility</mark></div>\n              <p class=\"text-sm text-slate-700\">A crash, a leak or a wrong decision cannot be undone.</p>\n            </div>\n          </div>\n          <div class=\"mt-4 p-4 rounded-xl bg-slate-900 text-white text-sm font-medium\">\n            “It was only my part of the code” is <strong>not an excuse</strong>. Everyone who builds a system <mark class=\"kw\">shares responsibility</mark> for what it does.\n          </div>\n        ", "tr_note": "Mühendislerin neden özel sorumluluk taşıdığının 3 temel sebebi: 1) Expertise (Uzmanlık — halk tasarımı değerlendiremez), 2) Scale (Ölçek — milyonlara ulaşır), 3) Irreversibility (Geri döndürülemezlik — sızıntı/kaza geri alınamaz). 'Sadece benim kod parçamdı' bir mazeret değildir.", "keywords": ["Expertise", "Scale", "Irreversibility", "shares responsibility"]}, {"num": 6, "sec": 1, "pages": "p.12–15", "title": "The IEEE Code of Ethics", "en_html": "\n          <div class=\"space-y-2.5 text-sm text-slate-800\">\n            <div class=\"p-3 rounded-xl bg-slate-50 border border-slate-200\"><strong>I.</strong> Uphold the highest standards of <mark class=\"kw\">integrity</mark>, responsible behaviour and ethical conduct.</div>\n            <div class=\"p-3 rounded-xl bg-slate-50 border border-slate-200\"><strong>II.</strong> Treat all persons fairly and with respect; do not <mark class=\"kw\">discriminate</mark>.</div>\n            <div class=\"p-3 rounded-xl bg-slate-50 border border-slate-200\"><strong>III.</strong> Strive to ensure the code is upheld by colleagues and co-workers.</div>\n          </div>\n          <div class=\"mt-4 p-4 rounded-xl bg-emerald-50 border-2 border-emerald-400\">\n            <div class=\"text-xs font-black uppercase text-emerald-700 mb-1\">First commitment, in short</div>\n            <p class=\"text-slate-900 font-semibold leading-relaxed\">\n              Hold paramount the <mark class=\"kw\">safety, health and welfare of the public</mark>, protect the <mark class=\"kw\">privacy</mark> of others, and <mark class=\"kw\">disclose promptly</mark> anything that might endanger people or the environment.\n            </p>\n          </div>\n        ", "tr_note": "Sınavın kesin sorusu! Check Your Understanding 1. sorusu da budur: IEEE Etik Kuralları en başa neyi koyar? → 'The safety, health and welfare of the public' (kamunun güvenliği, sağlığı ve refahı). Ayrıca başkalarının gizliliğini korumak ve tehlikeleri derhal açıklamak (disclose promptly).", "keywords": ["IEEE Code of Ethics", "integrity", "safety, health and welfare of the public", "privacy", "disclose promptly"]}, {"num": 7, "sec": 1, "pages": "p.16", "title": "The Code in Daily Work", "en_html": "\n          <div class=\"overflow-x-auto\">\n            <table class=\"w-full text-sm border-collapse\">\n              <thead>\n                <tr class=\"bg-slate-800 text-white\">\n                  <th class=\"p-2 text-left rounded-tl-lg\">Commitment</th>\n                  <th class=\"p-2 text-left rounded-tr-lg\">What it looks like</th>\n                </tr>\n              </thead>\n              <tbody class=\"divide-y divide-slate-200\">\n                <tr class=\"bg-white\"><td class=\"p-2 font-bold text-indigo-700\"><mark class=\"kw\">Public safety first</mark></td><td class=\"p-2\">report a danger even if it delays the release</td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2 font-bold text-indigo-700\">Privacy</td><td class=\"p-2\">protect other people’s personal data</td></tr>\n                <tr class=\"bg-white\"><td class=\"p-2 font-bold text-indigo-700\"><mark class=\"kw\">Honesty</mark></td><td class=\"p-2\">realistic estimates, no false claims</td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2 font-bold text-indigo-700\"><mark class=\"kw\">Conflicts of interest</mark></td><td class=\"p-2\">disclose them</td></tr>\n                <tr class=\"bg-white\"><td class=\"p-2 font-bold text-indigo-700\"><mark class=\"kw\">Competence</mark></td><td class=\"p-2\">know your limits; keep learning (AI tools too)</td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2 font-bold text-indigo-700\">Fairness</td><td class=\"p-2\">no discrimination in the systems you build</td></tr>\n                <tr class=\"bg-white\"><td class=\"p-2 font-bold text-indigo-700\"><mark class=\"kw\">Credit</mark></td><td class=\"p-2\">acknowledge others’ work and respect licences</td></tr>\n              </tbody>\n            </table>\n          </div>\n        ", "tr_note": "IEEE ilkelerinin günlük işteki 7 karşılığı: Kamu güvenliği (sürümü geciktirse bile raporla), Gizlilik, Dürüstlük, Çıkar çatışmalarını (conflicts of interest) açıklama, Yetkinlik (competence — sınırlarını bil, sürekli öğren), Adalet ve Kaynak/Atıf gösterme (credit & licences).", "keywords": ["Public safety first", "Honesty", "Conflicts of interest", "Competence", "Fairness", "Credit"]}, {"num": 8, "sec": 1, "pages": "p.17–22", "title": "A Simple Framework for Hard Decisions", "en_html": "\n          <div class=\"space-y-2 text-sm\">\n            <div class=\"flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200\"><span class=\"w-7 h-7 rounded-full bg-indigo-600 text-white font-black flex items-center justify-center shrink-0\">1</span><span><strong><mark class=\"kw\">Facts</mark>:</strong> what exactly is happening? What do I not know?</span></div>\n            <div class=\"flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200\"><span class=\"w-7 h-7 rounded-full bg-indigo-600 text-white font-black flex items-center justify-center shrink-0\">2</span><span><strong><mark class=\"kw\">Stakeholders</mark>:</strong> who is affected — users, colleagues, society?</span></div>\n            <div class=\"flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200\"><span class=\"w-7 h-7 rounded-full bg-indigo-600 text-white font-black flex items-center justify-center shrink-0\">3</span><span><strong><mark class=\"kw\">Options</mark>:</strong> find at least <strong>three</strong>, not just “yes” or “no”.</span></div>\n            <div class=\"flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200\"><span class=\"w-7 h-7 rounded-full bg-indigo-600 text-white font-black flex items-center justify-center shrink-0\">4</span><span><strong><mark class=\"kw\">Tests</mark>:</strong> is it legal? Does it match the code?</span></div>\n            <div class=\"flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200\"><span class=\"w-7 h-7 rounded-full bg-indigo-600 text-white font-black flex items-center justify-center shrink-0\">5</span><span><strong>Decide, document, explain.</strong></span></div>\n          </div>\n          <div class=\"mt-4 p-4 rounded-xl bg-amber-50 border-2 border-amber-400\">\n            <div class=\"text-xs font-black uppercase text-amber-800 mb-1\">The <mark class=\"kw\">front-page test</mark></div>\n            <p class=\"text-slate-800 font-medium\">Would you be comfortable if your decision appeared on the front page of a newspaper?</p>\n          </div>\n        ", "tr_note": "Zor kararlar için 5 adımlı çerçeve: Facts → Stakeholders (paydaşlar) → Options (en az 3 seçenek, sadece evet/hayır değil!) → Tests → Decide, document, explain. 'Front-page test' (Gazete manşeti testi): Kararın gazetenin ilk sayfasında çıksa rahat hisseder miydin?", "keywords": ["Facts", "Stakeholders", "Options", "Tests", "front-page test"]}, {"num": 9, "sec": 2, "pages": "p.23–24", "title": "Case 1: Boeing 737 MAX — What Happened", "en_html": "\n          <div class=\"overflow-x-auto\">\n            <table class=\"w-full text-sm border-collapse\">\n              <thead>\n                <tr class=\"bg-rose-800 text-white\">\n                  <th class=\"p-2 text-left rounded-tl-lg\">Date</th>\n                  <th class=\"p-2 text-left rounded-tr-lg\">Event</th>\n                </tr>\n              </thead>\n              <tbody class=\"divide-y divide-slate-200\">\n                <tr class=\"bg-white\"><td class=\"p-2 font-mono text-xs font-bold\">29 Oct 2018</td><td class=\"p-2\">Lion Air Flight 610 crashes</td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2 font-mono text-xs font-bold\">10 Mar 2019</td><td class=\"p-2\">Ethiopian Airlines Flight 302 crashes (about four months later)</td></tr>\n                <tr class=\"bg-white\"><td class=\"p-2 font-mono text-xs font-bold\">Mar 2019</td><td class=\"p-2\">the 737 MAX is grounded worldwide</td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2 font-mono text-xs font-bold\">Dec 2020</td><td class=\"p-2\">grounding begins to be lifted (later in some countries)</td></tr>\n              </tbody>\n            </table>\n          </div>\n          <ul class=\"mt-4 space-y-2 text-sm text-slate-800\">\n            <li class=\"p-3 rounded-lg bg-rose-50 border border-rose-200\">• <strong><mark class=\"kw\">346 people</mark></strong> died in the two crashes.</li>\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\">• In both, flight-control software called <strong><mark class=\"kw\">MCAS</mark></strong> acted on false data from an <strong><mark class=\"kw\">angle-of-attack sensor</mark></strong>.</li>\n          </ul>\n        ", "tr_note": "Boeing 737 MAX vakası: Ekim 2018 (Lion Air 610) ve Mart 2019 (Ethiopian 302) kazalarında 346 kişi hayatını kaybetti. Her ikisinde de MCAS adlı uçuş kontrol yazılımı hatalı bir hücum açısı (angle-of-attack) sensörü verisine dayanarak hareket etti.", "keywords": ["346", "MCAS", "angle-of-attack sensor"]}, {"num": 10, "sec": 2, "pages": "p.25–29", "title": "Case 1: What Went Wrong", "en_html": "\n          <ul class=\"space-y-2 text-sm text-slate-800\">\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• MCAS could push the nose down repeatedly.</li>\n            <li class=\"p-2.5 rounded-lg bg-rose-50 border border-rose-200\">• It read <strong>one sensor</strong>, although the aircraft has two: a <strong><mark class=\"kw\">single point of failure</mark></strong>.</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• <strong>Pilots had not been told</strong> that MCAS existed before the first crash.</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• A warning for disagreeing sensors was an <strong>optional extra</strong>.</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• Investigations also criticised how the system was documented and certified, and pointed to <strong>schedule and market pressure</strong>.</li>\n          </ul>\n          <div class=\"mt-4 p-4 rounded-xl bg-slate-900 text-white text-sm font-medium\">\n            A hardware fault started it, but <strong>design and organisational decisions</strong> let it become a disaster.\n          </div>\n        ", "tr_note": "Boşluk doldurma favorisi: 'single point of failure' (tek hata noktası)! Uçakta iki sensör olmasına rağmen MCAS sadece tek bir sensörü okuyordu. Ayrıca pilotlara MCAS bildirilmedi ve sensör uyuşmazlık uyarısı ücretli opsiyon (optional extra) olarak satılıyordu.", "keywords": ["single point of failure", "optional extra", "schedule and market pressure"]}, {"num": 11, "sec": 2, "pages": "p.30", "title": "Case 1: Lessons for Engineers", "en_html": "\n          <div class=\"overflow-x-auto\">\n            <table class=\"w-full text-sm border-collapse\">\n              <thead>\n                <tr class=\"bg-slate-800 text-white\">\n                  <th class=\"p-2 text-left rounded-tl-lg\">What happened</th>\n                  <th class=\"p-2 text-left rounded-tr-lg\">Engineering lesson</th>\n                </tr>\n              </thead>\n              <tbody class=\"divide-y divide-slate-200\">\n                <tr class=\"bg-white\"><td class=\"p-2\">one sensor could trigger MCAS</td><td class=\"p-2 font-semibold text-emerald-800\">avoid <mark class=\"kw\">single points of failure</mark>; <mark class=\"kw\">fail safely</mark></td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2\">pilots not informed</td><td class=\"p-2 font-semibold text-emerald-800\">disclose and document how the system behaves</td></tr>\n                <tr class=\"bg-white\"><td class=\"p-2\">safety alert sold as an option</td><td class=\"p-2 font-semibold text-emerald-800\">safety should not be an upgrade</td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2\">pressure to deliver</td><td class=\"p-2 font-semibold text-emerald-800\">raise concerns; pressure does not remove responsibility</td></tr>\n              </tbody>\n            </table>\n          </div>\n          <div class=\"mt-4 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-950\">\n            <strong>Discuss:</strong> You are the engineer who notices that MCAS reads only one sensor. What are your options?\n          </div>\n        ", "tr_note": "Mühendislik dersleri: Tek hata noktasından kaçın ve güvenli başarısızlık (fail safely) tasarla; sistem davranışını belgele ve açıkla; güvenlik bir 'ek paket/upgrade' olmamalıdır; teslim baskısı sorumluluğu ortadan kaldırmaz.", "keywords": ["single points of failure", "fail safely", "upgrade"]}, {"num": 12, "sec": 2, "pages": "p.31–34", "title": "Case 2: Cambridge Analytica — What Happened", "en_html": "\n          <ul class=\"space-y-2.5 text-sm text-slate-800\">\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\">• A personality-quiz app, <em>This Is Your Digital Life</em>, collected data from the people who took the quiz <strong>and from their friends</strong>.</li>\n            <li class=\"p-3 rounded-lg bg-rose-50 border border-rose-200\">• Data of up to <strong><mark class=\"kw\">87 million</mark></strong> Facebook users reached Cambridge Analytica and was used for <strong><mark class=\"kw\">political profiling</mark></strong> before the 2016 US election.</li>\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\">• Facebook discovered the misuse in 2015 but did not correct its public statements for more than <strong>two years</strong>.</li>\n            <li class=\"p-3 rounded-lg bg-amber-50 border border-amber-200\">• Result: in 2019 the US <strong>FTC</strong> fined Facebook about <strong><mark class=\"kw\">$5 billion</mark></strong>, its largest privacy penalty. Cambridge Analytica went bankrupt.</li>\n          </ul>\n        ", "tr_note": "Rakamları aklında tut: 87 million (87 milyon) Facebook kullanıcısı, 2016 ABD seçimleri öncesi political profiling (siyasi profilleme), 2015'te fark edilip 2 yıldan uzun süre açıklanmadı, 2019'da ABD FTC tarafından $5 billion (5 milyar dolar) ceza kesildi.", "keywords": ["87 million", "political profiling", "FTC", "$5 billion"]}, {"num": 13, "sec": 2, "pages": "p.35–36", "title": "Case 2: Questions for Engineers", "en_html": "\n          <div class=\"overflow-x-auto\">\n            <table class=\"w-full text-sm border-collapse\">\n              <thead>\n                <tr class=\"bg-slate-800 text-white\">\n                  <th class=\"p-2 text-left rounded-tl-lg\">Principle</th>\n                  <th class=\"p-2 text-left rounded-tr-lg\">Question</th>\n                </tr>\n              </thead>\n              <tbody class=\"divide-y divide-slate-200\">\n                <tr class=\"bg-white\"><td class=\"p-2 font-bold text-rose-700\"><mark class=\"kw\">Consent</mark></td><td class=\"p-2\">did the friends ever agree?</td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2 font-bold text-rose-700\"><mark class=\"kw\">Purpose limitation</mark></td><td class=\"p-2\">data gathered “for academic use” was used for political targeting</td></tr>\n                <tr class=\"bg-white\"><td class=\"p-2 font-bold text-rose-700\"><mark class=\"kw\">Data minimisation</mark></td><td class=\"p-2\">why could one app see data of people who never installed it?</td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2 font-bold text-rose-700\"><mark class=\"kw\">Transparency</mark></td><td class=\"p-2\">the problem was known; why was it not disclosed?</td></tr>\n              </tbody>\n            </table>\n          </div>\n          <p class=\"mt-3 text-sm text-slate-700 p-3 rounded-lg bg-slate-50 border border-slate-200\">\n            <strong>Who is responsible?</strong> The app developers, the platform engineers who allowed such access, the company, and the users who clicked “accept”.\n          </p>\n        ", "tr_note": "Sınavda kesin sorulan 4 ihlal edilmiş ilke: Consent (rıza), Purpose limitation (amaçla sınırlılık — akademik amaçla toplanıp siyasi hedeflemede kullanıldı), Data minimisation (veri minimizasyonu), Transparency (şeffaflık). Dikkat: UK yazımı 'minimisation', US yazımı 'minimization'!", "keywords": ["Consent", "Purpose limitation", "Data minimisation", "Transparency"]}, {"num": 14, "sec": 2, "pages": "p.37–40", "title": "Case 3: Algorithmic Discrimination — Amazon’s Hiring Tool", "en_html": "\n          <ul class=\"space-y-2 text-sm text-slate-800\">\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• From 2014 Amazon built a tool to score job applicants’ CVs from 1 to 5 stars.</li>\n            <li class=\"p-2.5 rounded-lg bg-amber-50 border border-amber-200\">• It learned from <strong>ten years of past CVs</strong>, which came mostly from <strong>men</strong>.</li>\n            <li class=\"p-2.5 rounded-lg bg-rose-50 border border-rose-200\">• It began to downgrade CVs containing the word “women’s” and graduates of two women’s colleges.</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• Amazon changed the rules but lost confidence in the tool and abandoned it (reported in 2018).</li>\n          </ul>\n          <div class=\"mt-4 p-4 rounded-xl bg-indigo-50 border-l-4 border-indigo-500 text-sm text-slate-800\">\n            <strong>Lesson:</strong> The algorithm was not “told” to discriminate. It copied the pattern in its data (Week 11: <strong><mark class=\"kw\">garbage in, garbage out</mark></strong>).\n          </div>\n        ", "tr_note": "Amazon'un işe alım aracı neden ayrımcılık yaptı? Çünkü çoğunlukla erkeklerden gelen 10 yıllık geçmiş CV'lerden öğrendi! Algoritmaya ayrımcılık yapması söylenmedi; verisindeki örüntüyü kopyaladı (Week 11 bağlantısı: garbage in, garbage out).", "keywords": ["ten years of past CVs", "men", "garbage in, garbage out"]}, {"num": 15, "sec": 2, "pages": "p.41–43", "title": "More Examples, Same Pattern", "en_html": "\n          <div class=\"space-y-2.5 text-sm text-slate-800\">\n            <div class=\"p-3 rounded-xl bg-slate-50 border border-slate-200\">\n              <strong><mark class=\"kw\">COMPAS</mark> (USA):</strong> a tool that estimates the risk of re-offending. A 2016 ProPublica analysis argued that it labelled Black defendants as higher risk more often; the vendor disputed the analysis.\n            </div>\n            <div class=\"p-3 rounded-xl bg-slate-50 border border-slate-200\">\n              <strong>Face analysis (2018):</strong> MIT researchers found that commercial systems were less accurate for women with darker skin, because the training data was <strong>unbalanced</strong>.\n            </div>\n          </div>\n          <div class=\"mt-4 p-4 rounded-xl bg-amber-50 border border-amber-300 text-sm\">\n            <div class=\"font-bold text-amber-900 mb-1\">Common causes of algorithmic bias:</div>\n            <p class=\"text-slate-800\">Historical data that reflects past discrimination, <mark class=\"kw\">unbalanced samples</mark>, <strong><mark class=\"kw\">proxies</mark></strong> (for example a postcode standing in for ethnicity), and <strong><mark class=\"kw\">feedback loops</mark></strong>.</p>\n          </div>\n        ", "tr_note": "Algoritmik önyargının 4 ortak nedeni: Geçmiş ayrımcılığı yansıtan tarihsel veri, dengesiz örneklemler (unbalanced samples), proxy (vekil) değişkenler (örn. etnik köken yerine geçen posta kodu) ve geri besleme döngüleri (feedback loops).", "keywords": ["COMPAS", "unbalanced samples", "proxies", "feedback loops"]}, {"num": 16, "sec": 2, "pages": "p.44–49", "title": "What Engineers Can Do About Bias", "en_html": "\n          <ol class=\"grid sm:grid-cols-2 gap-2 text-sm text-slate-800\">\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\"><strong>1.</strong> Look at the data: who is in it, who is missing?</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\"><strong>2.</strong> Measure errors <strong>per group</strong>, not only overall accuracy.</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\"><strong>3.</strong> Test for <mark class=\"kw\">proxies</mark> that carry sensitive information.</li>\n            <li class=\"p-2.5 rounded-lg bg-emerald-50 border border-emerald-200\"><strong>4.</strong> Keep a <strong><mark class=\"kw\">human in the loop</mark></strong> and a way to appeal a decision.</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\"><strong>5.</strong> Document and monitor the system after release.</li>\n            <li class=\"p-2.5 rounded-lg bg-amber-50 border border-amber-200\"><strong>6.</strong> Sometimes the right answer is <strong>not to build it</strong>.</li>\n          </ol>\n          <div class=\"mt-3 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-950\">\n            GDPR also gives people a right not to be subject to <mark class=\"kw\">purely automated decisions</mark> with serious effects.\n          </div>\n        ", "tr_note": "Önyargıya karşı mühendisin 6 adımı içinde özellikle 'measure errors per group' (sadece genel doğruluğa değil grup bazlı hatalara bakmak), 'proxies' testi ve 'human in the loop' (döngüde insan bulundurmak) çok sık sorulur.", "keywords": ["per group", "proxies", "human in the loop", "purely automated decisions"]}, {"num": 17, "sec": 3, "pages": "p.50–52", "title": "Personal Data — Key Words", "en_html": "\n          <div class=\"space-y-2.5 text-sm text-slate-800\">\n            <div class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong><mark class=\"kw\">Personal data</mark>:</strong> any information about an identified or identifiable person — name, ID number, email, location, photos, an <strong>IP address</strong> or <strong>device ID</strong>.</div>\n            <div class=\"p-3 rounded-lg bg-rose-50 border border-rose-200\"><strong><mark class=\"kw\">Special categories</mark></strong> need extra care: health, religion, ethnic origin, political opinion, <strong>biometric and genetic data</strong>, sexual life, criminal records.</div>\n          </div>\n          <div class=\"overflow-x-auto mt-3\">\n            <table class=\"w-full text-sm border-collapse\">\n              <thead><tr class=\"bg-slate-800 text-white\"><th class=\"p-2 text-left rounded-tl-lg\">Role</th><th class=\"p-2 text-left rounded-tr-lg\">Meaning</th></tr></thead>\n              <tbody class=\"divide-y divide-slate-200\">\n                <tr class=\"bg-white\"><td class=\"p-2 font-bold text-indigo-700\"><mark class=\"kw\">Data subject</mark></td><td class=\"p-2\">the person the data is about</td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2 font-bold text-indigo-700\"><mark class=\"kw\">Controller</mark></td><td class=\"p-2\">decides <strong>why and how</strong> data is processed</td></tr>\n                <tr class=\"bg-white\"><td class=\"p-2 font-bold text-indigo-700\"><mark class=\"kw\">Processor</mark></td><td class=\"p-2\">processes data <strong>on the controller’s behalf</strong></td></tr>\n              </tbody>\n            </table>\n          </div>\n          <p class=\"mt-3 text-xs font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200 p-2.5 rounded-lg\">\n            Properly <strong><mark class=\"kw\">anonymised data</mark></strong> (nobody can be identified) is outside these laws.\n          </p>\n        ", "tr_note": "3 rolü asla karıştırma: Data subject (ilgili kişi / veri sahibi), Controller (veri sorumlusu — neden ve nasıl işleneceğine karar verir), Processor (veri işleyen — sorumlu adına işler). Anonimleştirilmiş (anonymised/anonymized) veri bu yasaların dışındadır.", "keywords": ["Personal data", "Special categories", "Data subject", "Controller", "Processor", "anonymised data"]}, {"num": 18, "sec": 3, "pages": "p.53–56", "title": "GDPR — the EU’s Data Protection Law", "en_html": "\n          <ul class=\"space-y-2 text-sm text-slate-800\">\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• In force since <strong>25 May 2018</strong>. It also reaches organisations outside the EU that offer services to people in the EU.</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• <strong>7 Principles:</strong> lawful &amp; transparent use, <mark class=\"kw\">purpose limitation</mark>, <mark class=\"kw\">data minimisation</mark>, accuracy, limited storage, security, accountability.</li>\n            <li class=\"p-2.5 rounded-lg bg-indigo-50 border border-indigo-200\">• <strong>Rights:</strong> be informed, access, correction, <strong><mark class=\"kw\">erasure (“right to be forgotten”)</mark></strong>, portability, objection, no purely automated decisions.</li>\n            <li class=\"p-3 rounded-lg bg-rose-50 border border-rose-300 font-semibold text-rose-900\">• Fines: up to <strong><mark class=\"kw\">€20 million</mark></strong> or <strong><mark class=\"kw\">4%</mark></strong> of worldwide annual turnover, whichever is higher.</li>\n          </ul>\n        ", "tr_note": "GDPR (AB veri koruma yasası, 25 Mayıs 2018): AB dışındaki kuruluşları da AB vatandaşlarına hizmet veriyorlarsa kapsar. Unutulma hakkı = 'right to be forgotten' (erasure). Maksimum ceza: €20 million VEYA küresel yıllık cironun %4'ü (hangisi yüksekse).", "keywords": ["GDPR", "purpose limitation", "data minimisation", "right to be forgotten", "€20 million", "4%"]}, {"num": 19, "sec": 3, "pages": "p.57–60", "title": "KVKK — Türkiye’s Data Protection Law", "en_html": "\n          <ul class=\"space-y-2.5 text-sm text-slate-800\">\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• <strong>Law No. <mark class=\"kw\">6698</mark></strong> on the Protection of Personal Data (KVKK, 2016). Supervised by the Personal Data Protection Authority (<strong>KVKK Kurumu</strong>).</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• Built on the same ideas as the EU rules: lawful processing, specified purpose, proportionality, security.</li>\n            <li class=\"p-2.5 rounded-lg bg-indigo-50 border border-indigo-200\">• <strong>Your rights:</strong> learn whether your data is processed and for what purpose, request correction or deletion, know who received it, object to results of purely automated analysis, claim compensation.</li>\n            <li class=\"p-2.5 rounded-lg bg-amber-50 border border-amber-200\">• <strong>Updated in 2024:</strong> Law No. <strong><mark class=\"kw\">7499</mark></strong> (published 12 March 2024, in force 1 June 2024) changed the rules on special categories of data and on transfers abroad.</li>\n          </ul>\n        ", "tr_note": "KVKK = 6698 sayılı Kanun (2016), denetim kurumu KVKK Kurumu. 2024 güncellemesi = 7499 sayılı Kanun (1 Haziran 2024'te yürürlüğe girdi; özel nitelikli veriler ve yurt dışına aktarım kurallarını değiştirdi).", "keywords": ["6698", "KVKK Kurumu", "7499"]}, {"num": 20, "sec": 3, "pages": "p.61", "title": "KVKK and GDPR Side by Side", "en_html": "\n          <div class=\"overflow-x-auto\">\n            <table class=\"w-full text-sm border-collapse\">\n              <thead>\n                <tr class=\"bg-slate-800 text-white\">\n                  <th class=\"p-2 text-left rounded-tl-lg\">Feature</th>\n                  <th class=\"p-2 text-left\">KVKK</th>\n                  <th class=\"p-2 text-left rounded-tr-lg\">GDPR</th>\n                </tr>\n              </thead>\n              <tbody class=\"divide-y divide-slate-200\">\n                <tr class=\"bg-white\"><td class=\"p-2 font-bold\">Where</td><td class=\"p-2\">Türkiye</td><td class=\"p-2\">EU, &amp; orgs serving people in the EU</td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2 font-bold\">Law</td><td class=\"p-2 font-mono text-xs\">No. 6698 (2016), amended 2024</td><td class=\"p-2 font-mono text-xs\">Regulation (EU) 2016/679 (2018)</td></tr>\n                <tr class=\"bg-white\"><td class=\"p-2 font-bold\">Authority</td><td class=\"p-2\">KVKK Kurumu</td><td class=\"p-2\">national data protection authorities</td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2 font-bold\">Shared ideas</td><td class=\"p-2\" colspan=\"2\">purpose limitation, minimisation, security, rights of the data subject</td></tr>\n                <tr class=\"bg-white\"><td class=\"p-2 font-bold\">Penalties</td><td class=\"p-2\">administrative fines set by law</td><td class=\"p-2\">up to €20 M or 4% of turnover</td></tr>\n              </tbody>\n            </table>\n          </div>\n          <p class=\"mt-3 text-sm font-semibold text-indigo-900 bg-indigo-50 p-3 rounded-lg border border-indigo-200\">\n            If your product has users in both places, <strong>both may apply</strong>.\n          </p>\n        ", "tr_note": "KVKK ve GDPR karşılaştırması: İki tarafta da kullanıcın varsa iki yasa birden uygulanır! Ortak ilkeler: amaçla sınırlılık, minimizasyon, güvenlik, ilgili kişi hakları.", "keywords": ["6698", "2016/679", "€20 M", "4%"]}, {"num": 21, "sec": 3, "pages": "p.62–67", "title": "Privacy by Design — a Checklist for Engineers", "en_html": "\n          <ol class=\"grid sm:grid-cols-2 gap-2.5 text-sm text-slate-800\">\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong>1.</strong> Collect only what you need (<strong><mark class=\"kw\">minimisation</mark></strong>).</li>\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong>2.</strong> Say why you collect it, and use it only for that purpose.</li>\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong>3.</strong> Keep it only as long as needed (<strong><mark class=\"kw\">retention limits</mark></strong>).</li>\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong>4.</strong> Protect it: encryption, access control, logging (Week 14).</li>\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong>5.</strong> Make deletion and export possible — <strong>including backups</strong>.</li>\n            <li class=\"p-3 rounded-lg bg-emerald-50 border border-emerald-200\"><strong>6.</strong> <strong><mark class=\"kw\">Private by default</mark></strong>. Test with <strong>fake data</strong>, not real people’s data.</li>\n          </ol>\n          <p class=\"mt-3 text-xs text-slate-600 italic\">Can your database really delete one person’s data? Think about Week 13.</p>\n        ", "tr_note": "Privacy by Design (Tasarımdan İtibaren Gizlilik) 6 madde: minimizasyon, amaçla sınırlılık, saklama süresi sınırı (retention limits), şifreleme/erişim kontrolü/kayıt tutma, yedekler dahil silme-dışa aktarma, varsayılan olarak gizli (private by default) ve testte sahte veri (fake data).", "keywords": ["minimisation", "retention limits", "private by default", "fake data"]}, {"num": 22, "sec": 4, "pages": "p.68", "title": "Regulating AI: the EU AI Act", "en_html": "\n          <div class=\"overflow-x-auto\">\n            <table class=\"w-full text-sm border-collapse\">\n              <thead>\n                <tr class=\"bg-slate-800 text-white\">\n                  <th class=\"p-2.5 text-left rounded-tl-lg\">Risk level</th>\n                  <th class=\"p-2.5 text-left rounded-tr-lg\">Rule</th>\n                </tr>\n              </thead>\n              <tbody class=\"divide-y divide-slate-200\">\n                <tr class=\"bg-rose-50\"><td class=\"p-2.5 font-black text-rose-800\"><mark class=\"kw\">Unacceptable</mark><div class=\"text-xs font-normal text-rose-700\">(e.g. social scoring)</div></td><td class=\"p-2.5 font-bold text-rose-800\">banned</td></tr>\n                <tr class=\"bg-amber-50\"><td class=\"p-2.5 font-black text-amber-800\"><mark class=\"kw\">High</mark><div class=\"text-xs font-normal text-amber-700\">(hiring, credit, education, essential services)</div></td><td class=\"p-2.5\">strict duties: data quality, oversight, documentation</td></tr>\n                <tr class=\"bg-blue-50\"><td class=\"p-2.5 font-black text-blue-800\"><mark class=\"kw\">Transparency risk</mark><div class=\"text-xs font-normal text-blue-700\">(chatbots, AI-generated content)</div></td><td class=\"p-2.5\">users must be told</td></tr>\n                <tr class=\"bg-emerald-50\"><td class=\"p-2.5 font-black text-emerald-800\"><mark class=\"kw\">Minimal</mark><div class=\"text-xs font-normal text-emerald-700\">(most apps)</div></td><td class=\"p-2.5\">no special duties</td></tr>\n              </tbody>\n            </table>\n          </div>\n          <p class=\"mt-3 text-xs bg-slate-100 p-3 rounded-lg text-slate-700\">\n            <strong>Status in December 2026:</strong> the bans and the rules for general-purpose AI already apply. The high-risk duties were postponed to <strong>2 December 2027</strong> (stand-alone systems) and <strong>2 August 2028</strong> (AI inside regulated products).\n          </p>\n        ", "tr_note": "EU AI Act 4 risk kademesi kesin sınav sorusu! Unacceptable (sosyal puanlama → yasak/banned), High (işe alım, kredi, eğitim → sıkı yükümlülükler), Transparency risk (sohbet botları/YZ içeriği → kullanıcıya bildirilmeli), Minimal (özel görev yok).", "keywords": ["Unacceptable", "High", "Transparency risk", "Minimal", "banned"]}, {"num": 23, "sec": 4, "pages": "p.69–74", "title": "Using AI Tools Responsibly", "en_html": "\n          <div class=\"grid sm:grid-cols-2 gap-2.5 text-sm text-slate-800\">\n            <div class=\"p-3 rounded-xl bg-slate-50 border border-slate-200\"><strong>1. <mark class=\"kw\">Verify</mark>:</strong> check outputs, code and references — AI can be confidently wrong.</div>\n            <div class=\"p-3 rounded-xl bg-slate-50 border border-slate-200\"><strong>2. <mark class=\"kw\">Protect</mark>:</strong> no passwords, keys or personal data in prompts (Week 14).</div>\n            <div class=\"p-3 rounded-xl bg-slate-50 border border-slate-200\"><strong>3. <mark class=\"kw\">Disclose</mark>:</strong> follow course and workplace rules on declaring AI help.</div>\n            <div class=\"p-3 rounded-xl bg-slate-50 border border-slate-200\"><strong>4. Check licences:</strong> generated code may resemble licensed code.</div>\n            <div class=\"p-3 rounded-xl bg-indigo-50 border border-indigo-200\"><strong>5. <mark class=\"kw\">Own the result</mark>:</strong> you are the author and you are responsible.</div>\n            <div class=\"p-3 rounded-xl bg-emerald-50 border border-emerald-200\"><strong>6. Learn, do not <mark class=\"kw\">outsource</mark>:</strong> use AI as a tutor, not as a replacement for understanding.</div>\n          </div>\n        ", "tr_note": "YZ araçlarını sorumlu kullanmanın 6 kuralı: Verify (doğrula), Protect (promptlara şifre/kişisel veri yazma), Disclose (YZ yardımını belirt), Check licences (lisansı kontrol et), Own the result (sonucun sahibi sensin, sorumlu sensin), Learn, do not outsource.", "keywords": ["Verify", "Protect", "Disclose", "Own the result", "outsource"]}, {"num": 24, "sec": 5, "pages": "p.75–76", "title": "Intellectual Property and Software Licences", "en_html": "\n          <ul class=\"space-y-2 text-sm text-slate-800 mb-3\">\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• Code is protected by <strong><mark class=\"kw\">copyright</mark></strong> automatically. With <strong>no licence</strong>, nobody else may reuse it.</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• An open-source licence grants permissions <strong>with conditions</strong>.</li>\n          </ul>\n          <div class=\"overflow-x-auto\">\n            <table class=\"w-full text-sm border-collapse\">\n              <thead><tr class=\"bg-slate-800 text-white\"><th class=\"p-2 text-left rounded-tl-lg\">Licence type</th><th class=\"p-2 text-left rounded-tr-lg\">Main idea</th></tr></thead>\n              <tbody class=\"divide-y divide-slate-200\">\n                <tr class=\"bg-emerald-50\"><td class=\"p-2 font-bold text-emerald-800\"><mark class=\"kw\">Permissive</mark> (MIT, BSD, Apache)</td><td class=\"p-2\">use freely; keep the notice and credit</td></tr>\n                <tr class=\"bg-amber-50\"><td class=\"p-2 font-bold text-amber-800\"><mark class=\"kw\">Copyleft</mark> (GPL)</td><td class=\"p-2\">a derived work must be released under the <strong>same licence</strong></td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2 font-bold text-slate-800\"><mark class=\"kw\">Proprietary</mark></td><td class=\"p-2\">only as the owner’s licence allows</td></tr>\n              </tbody>\n            </table>\n          </div>\n          <div class=\"mt-3 p-3 rounded-lg bg-rose-50 border border-rose-200 text-sm font-semibold text-rose-900\">\n            Open source does <strong>not</strong> mean “no obligations”. Read the licence before you reuse code.\n          </div>\n        ", "tr_note": "Çok yüksek sınav ihtimali! Kod otomatik olarak telif hakkıyla (copyright) korunur. Permissive (MIT, BSD, Apache): serbest kullan, bildirimi/atıfı koru. Copyleft (GPL): türev çalışma AYNI lisansla yayınlanmalı. Proprietary: sadece sahibinin izniyle. Açık kaynak = 'sıfır yükümlülük' demek değildir!", "keywords": ["copyright", "Permissive", "Copyleft", "GPL", "Proprietary"]}, {"num": 25, "sec": 5, "pages": "p.77–81", "title": "When You Disagree — Speaking Up", "en_html": "\n          <ol class=\"space-y-2 text-sm text-slate-800\">\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\"><strong>1.</strong> Check the facts and write down your concern clearly.</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\"><strong>2.</strong> Raise it <strong>internally</strong>, preferably in writing.</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\"><strong>3.</strong> <strong><mark class=\"kw\">Escalate</mark>:</strong> your manager’s manager, a safety or ethics office.</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\"><strong>4.</strong> Keep a <strong>record</strong> of what you said, to whom, and when.</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\"><strong>5.</strong> If a serious danger to the public remains, consider external routes (a regulator, your professional body) — and learn your legal protections first.</li>\n          </ol>\n          <div class=\"mt-4 p-4 rounded-xl bg-slate-900 text-white text-sm font-medium\">\n            “<mark class=\"kw\">I was following orders</mark>” does <strong>not</strong> remove an engineer’s responsibility for harm.\n          </div>\n        ", "tr_note": "Anlaşamadığında ses çıkarma sırası: 1) Gerçekleri kontrol et ve yaz, 2) İçeride yazılı bildir, 3) Yükselt (Escalate — üst yönetici/etik ofisi), 4) Kayıt tut (kime, ne zaman, ne söyledin), 5) Kamu için ciddi tehlike sürüyorsa dış yollar (düzenleyici kurum). 'Emirleri uyguluyordum' sorumluluğu kaldırmaz!", "keywords": ["internally", "Escalate", "record", "following orders"]}, {"num": 26, "sec": 5, "pages": "p.82", "title": "Technology and Society", "en_html": "\n          <div class=\"overflow-x-auto\">\n            <table class=\"w-full text-sm border-collapse\">\n              <thead><tr class=\"bg-slate-800 text-white\"><th class=\"p-2 text-left rounded-tl-lg\">Area</th><th class=\"p-2 text-left rounded-tr-lg\">Question for engineers</th></tr></thead>\n              <tbody class=\"divide-y divide-slate-200\">\n                <tr class=\"bg-white\"><td class=\"p-2 font-bold text-indigo-700\">Access</td><td class=\"p-2\">who is left out? <strong><mark class=\"kw\">Digital divide</mark></strong>, <strong><mark class=\"kw\">accessibility</mark></strong> for people with disabilities</td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2 font-bold text-indigo-700\">Work</td><td class=\"p-2\">which jobs does <strong>automation</strong> change, and who helps people adapt?</td></tr>\n                <tr class=\"bg-white\"><td class=\"p-2 font-bold text-indigo-700\">Environment</td><td class=\"p-2\">energy use of data centres and AI, <strong><mark class=\"kw\">electronic waste</mark></strong></td></tr>\n                <tr class=\"bg-slate-50\"><td class=\"p-2 font-bold text-indigo-700\">Information</td><td class=\"p-2\">attention-driven design, <strong>misinformation</strong>, children online</td></tr>\n              </tbody>\n            </table>\n          </div>\n          <div class=\"mt-4 p-4 rounded-xl bg-indigo-50 border-2 border-indigo-400 text-center font-bold text-indigo-950\">\n            Three questions for every project:<br>\n            <span class=\"text-base\"><mark class=\"kw\">Who benefits?</mark> &nbsp;·&nbsp; <mark class=\"kw\">Who is left out?</mark> &nbsp;·&nbsp; <mark class=\"kw\">Who pays?</mark></span>\n          </div>\n        ", "tr_note": "Her proje için sorulması gereken 3 temel soru: Kim faydalanıyor? (Who benefits?) Kim dışarıda kalıyor? (Who is left out?) Bedelini kim ödüyor? (Who pays?). Dijital uçurum (digital divide) ve erişilebilirlik (accessibility) kelimelerini unutma.", "keywords": ["Digital divide", "accessibility", "electronic waste", "Who benefits"]}, {"num": 27, "sec": 6, "pages": "p.83", "title": "Activity 1: Ethics Cases (15 minutes)", "en_html": "\n          <div class=\"space-y-3 text-sm text-slate-800\">\n            <div class=\"p-3.5 rounded-xl bg-rose-50 border border-rose-200\">\n              <div class=\"font-black text-rose-800 mb-1\">A — Friday release</div>\n              <p>You find a bug that can, rarely, show one customer’s data to another customer. Your manager: “Ship on Friday, we will fix it next sprint.”</p>\n            </div>\n            <div class=\"p-3.5 rounded-xl bg-amber-50 border border-amber-200\">\n              <div class=\"font-black text-amber-800 mb-1\">B — “Just in case”</div>\n              <p>A student-club app only needs a phone number. The team lead wants location and contacts too: “We might need them later.”</p>\n            </div>\n            <div class=\"p-3.5 rounded-xl bg-indigo-50 border border-indigo-200\">\n              <div class=\"font-black text-indigo-800 mb-1\">C — Copy and paste</div>\n              <p>An AI assistant gives you a function that looks copied from a <strong>GPL</strong> project. Your product is <strong>closed source</strong>. The deadline is tomorrow.</p>\n            </div>\n          </div>\n        ", "tr_note": "Sınıf aktivitesindeki 3 vaka — sınavda senaryo sorusu olarak sorulabilir! Önce kendi cevabını düşün, sonra Slayt 29'daki tartışma rehberiyle karşılaştır.", "keywords": ["Friday release", "Just in case", "GPL", "closed source"]}, {"num": 28, "sec": 6, "pages": "p.84", "title": "Activity 1: Your Tasks", "en_html": "\n          <ol class=\"space-y-2.5 text-sm text-slate-800\">\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong>1. Facts and stakeholders:</strong> what is happening, who is affected? (3 min)</li>\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong>2. Options:</strong> write at least three. (3 min)</li>\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong>3. Tests:</strong> which IEEE commitment applies? Which law (KVKK, GDPR) or licence? (3 min)</li>\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong>4. Decide:</strong> one sentence you would say to your manager. (1 min)</li>\n          </ol>\n          <p class=\"mt-3 text-xs text-slate-500 italic\">Then each group shares in 30 seconds (5 minutes in total).</p>\n        ", "tr_note": "Aktivite 1 görev adımları, Slayt 8'deki 5 adımlı karar çerçevesinin gerçek senaryolara uygulanmasıdır.", "keywords": ["Facts", "stakeholders", "Options", "Tests"]}, {"num": 29, "sec": 6, "pages": "p.85–88", "title": "Activity 1: Discussion Guide", "interactive_reveal": [{"label": "A — Friday release (Çözüm Rehberi)", "body": "Do <strong>not ship silently</strong>. A data leak breaks <strong>confidentiality</strong> and may be a legal breach. Options: fix first, release to fewer users, or add a safeguard; put the concern in writing."}, {"label": "B — “Just in case” (Çözüm Rehberi)", "body": "Collect only the phone number (<strong>minimisation</strong>). Explain the purpose. If a feature later needs location, ask again, with <strong>consent</strong>."}, {"label": "C — Copy and paste (Çözüm Rehberi)", "body": "Do not ship code of unknown origin. Find the source and licence, rewrite it, or use a <strong>permissively licensed</strong> alternative. A <strong>GPL</strong> component could require releasing your source."}], "en_html": "\n          <p class=\"text-sm text-slate-600 mb-3\">Aşağıdaki her senaryo kartına tıklayarak hocanın tartışma rehberindeki cevabı aç:</p>\n          <div class=\"mt-4 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-950 font-medium\">\n            There is rarely one perfect answer — what matters is a <strong>reasoned, documented decision</strong>.\n          </div>\n        ", "tr_note": "Her 3 vakada da tek bir kusursuz cevap olmayabilir; önemli olan gerekçelendirilmiş ve belgelenmiş (reasoned, documented) karar vermektir.", "keywords": ["confidentiality", "minimisation", "consent", "GPL", "permissively"]}, {"num": 30, "sec": 6, "pages": "p.89", "title": "Activity 2: Your Data, Your Rights (10 minutes)", "en_html": "\n          <p class=\"text-sm text-slate-700 mb-3\">Pick an app you use every day.</p>\n          <ol class=\"space-y-2.5 text-sm text-slate-800\">\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong>1.</strong> List five kinds of <strong>personal data</strong> it probably holds.</li>\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong>2.</strong> Which of them are <strong>special categories</strong>?</li>\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong>3.</strong> Write the one-sentence request you would send to get a copy of your data.</li>\n            <li class=\"p-3 rounded-lg bg-slate-50 border border-slate-200\"><strong>4.</strong> Whom do you contact first — and where can you complain if nobody answers?</li>\n          </ol>\n        ", "tr_note": "Aktivite 2'de günlük bir uygulama üzerinden kişisel veri, özel nitelikli veri, erişim talebi ve şikâyet mercii soruluyor. Cevaplar Slayt 31'de.", "keywords": ["personal data", "special categories"]}, {"num": 31, "sec": 6, "pages": "p.90–93", "title": "Activity 2: Answers", "interactive_reveal": [{"label": "1–2. Typical & Special Category Data", "body": "Typical data: name, email, phone, location history, contacts, photos, purchases, device and IP address. <strong>Special categories:</strong> health, biometrics (face, fingerprint), and anything revealing religion or political views."}, {"label": "3. Sample Request", "body": "“Under <strong>KVKK Article 11</strong> (<strong>GDPR Article 15</strong>), please confirm whether you process my personal data, and send me a copy together with the purposes and the recipients.”"}, {"label": "4. Contact, Deadline & Complaint", "body": "Contact the <strong>data controller</strong> first. A KVKK request must be answered within <strong>30 days</strong>; under GDPR within <strong>one month</strong>. If there is no answer: complain to the <strong>KVKK Authority</strong>, or in the EU to the national data protection authority."}], "en_html": "\n          <p class=\"text-sm text-slate-600 mb-3\">Kartlara tıklayarak Aktivite 2 resmi cevaplarını kontrol et:</p>\n        ", "tr_note": "Önemli sayılar ve maddeler: KVKK Madde 11 / GDPR Madde 15. Önce veri sorumlusuna (data controller) başvurulur. Yanıt süresi: KVKK = 30 days (30 gün), GDPR = one month (1 ay).", "keywords": ["KVKK Article 11", "GDPR Article 15", "data controller", "30 days", "one month"]}, {"num": 32, "sec": 6, "pages": "p.94–99", "title": "Check Your Understanding (5 Official Questions)", "interactive_reveal": [{"label": "1. What does the IEEE Code of Ethics put first?", "body": "The <strong>safety, health and welfare of the public</strong>."}, {"label": "2. What was the key design flaw in the 737 MAX case?", "body": "MCAS relied on <strong>one sensor</strong> (a <strong>single point of failure</strong>), and <strong>pilots were not told</strong> about it."}, {"label": "3. Which privacy principles did Cambridge Analytica break?", "body": "<strong>Consent</strong> and <strong>purpose limitation</strong> (and <strong>data minimisation</strong>)."}, {"label": "4. Why did Amazon’s hiring tool discriminate?", "body": "It learned from past CVs that came mostly from <strong>men</strong>."}, {"label": "5. Does using an open-source library mean no obligations?", "body": "<strong>No.</strong> Each licence has conditions."}], "en_html": "\n          <p class=\"text-sm text-slate-600 mb-3\">Sınav öncesi kendini test et! Önce sesli yanıtla, sonra karta tıklayarak cevabı aç:</p>\n        ", "tr_note": "Hocanın slayt sonuna koyduğu 5 resmi anlama kontrolü sorusunun tamamı buradadır — final sınavı için birebir altın sorular!", "keywords": ["safety, health and welfare", "single point of failure", "Consent", "purpose limitation", "conditions"]}, {"num": 33, "sec": 7, "pages": "p.100", "title": "The Whole Course in One Picture", "en_html": "\n          <div class=\"space-y-1.5 text-center text-xs sm:text-sm font-bold\">\n            <div class=\"p-2.5 rounded-lg bg-rose-600 text-white\">Responsibility — Weeks 14–15: security, ethics, law</div>\n            <div class=\"p-2.5 rounded-lg bg-indigo-600 text-white\">Intelligence &amp; engineering — Weeks 11–12: AI/ML, software engineering</div>\n            <div class=\"p-2.5 rounded-lg bg-blue-600 text-white\">Connected world — Weeks 10, 13: networks, databases</div>\n            <div class=\"p-2.5 rounded-lg bg-cyan-600 text-white\">Systems — Week 9: operating systems, virtualization</div>\n            <div class=\"p-2.5 rounded-lg bg-teal-600 text-white\">Thinking and programming — Weeks 6–7: algorithms, data structures</div>\n            <div class=\"p-2.5 rounded-lg bg-emerald-600 text-white\">Working with computers — Weeks 4–5: Linux, Git</div>\n            <div class=\"p-2.5 rounded-lg bg-slate-700 text-white\">Bits and logic — Weeks 2–3: numbers, Boolean logic, architecture</div>\n          </div>\n          <p class=\"mt-4 text-sm text-slate-800 text-center italic font-medium\">\n            Each layer rests on the one below — and the <strong>top layer</strong> decides what all of it is for.\n          </p>\n        ", "tr_note": "Bütün dönemin tek bir şemadaki özeti. Her katman altındakine dayanır; en üst katman (güvenlik, etik, hukuk) ise tüm bunların ne için yapıldığına karar verir.", "keywords": ["Responsibility", "layer"]}, {"num": 34, "sec": 7, "pages": "p.101–106", "title": "Preparing for the Final Exam", "en_html": "\n          <div class=\"p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-sm text-amber-950 font-semibold mb-3\">\n            The final exam is <strong>comprehensive</strong> (all weeks) and counts <strong>60%</strong>; date, time and place are announced by the Department.\n          </div>\n          <ul class=\"space-y-2 text-sm text-slate-800\">\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• Re-read the slides week by week; write one page per week.</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• Redo the quizzes and the activities.</li>\n            <li class=\"p-2.5 rounded-lg bg-indigo-50 border border-indigo-200\">• <strong>Practise by hand:</strong> number conversions and two’s complement, truth tables, tracing an algorithm, Linux and Git commands, <strong>SQL queries</strong>.</li>\n            <li class=\"p-2.5 rounded-lg bg-emerald-50 border border-emerald-200\">• <strong>Be able to explain in your own words:</strong> <mark class=\"kw\">CIA triad</mark>, <mark class=\"kw\">TCP vs UDP</mark>, <mark class=\"kw\">ML workflow</mark>, <mark class=\"kw\">ACID</mark>.</li>\n          </ul>\n        ", "tr_note": "Final sınavı kapsamlı (%60 ağırlık). Hocanın doğrudan verdiği bu ipuçlarını diğer haftalara çalışırken de mutlaka kullan: CIA triad (H14), TCP vs UDP (H10), ML workflow (H11), ACID (H13) + SQL sorguları (H13).", "keywords": ["60%", "CIA triad", "TCP vs UDP", "ML workflow", "ACID"]}, {"num": 35, "sec": 7, "pages": "p.107", "title": "Resources", "en_html": "\n          <ul class=\"space-y-2 text-sm text-slate-800\">\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• <strong>IEEE Code of Ethics</strong> — ieee.org/about/corporate/governance/p7-8.html</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• <strong>ACM Code of Ethics</strong> — acm.org/code-of-ethics</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• <strong>KVKK Authority</strong> — kvkk.gov.tr (guides and the text of Law No. 6698)</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• <strong>GDPR</strong> — Regulation (EU) 2016/679 on EUR-Lex</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• <strong>EU AI Act</strong> — artificialintelligenceact.eu: overview and timeline</li>\n            <li class=\"p-2.5 rounded-lg bg-slate-50 border border-slate-200\">• <strong>Gender Shades</strong> — gendershades.org: how bias in face analysis was measured</li>\n          </ul>\n        ", "tr_note": "Kaynak bağlantıları (sınavda doğrudan sorulmaz ama KVKK Law No. 6698 ve Regulation (EU) 2016/679 bilgilerini teyit eder).", "keywords": ["6698", "2016/679", "Gender Shades"]}, {"num": 36, "sec": 7, "pages": "p.108", "title": "Summary & Closing", "en_html": "\n          <div class=\"p-4 rounded-xl bg-emerald-50 border border-emerald-300 space-y-2 text-sm text-slate-800\">\n            <div class=\"text-xs font-black uppercase text-emerald-800\">This week — Week 15</div>\n            <ul class=\"list-disc list-inside space-y-1.5\">\n              <li>Ethics, law and professional codes; the IEEE code; a framework for hard decisions</li>\n              <li>Cases: Boeing 737 MAX, Cambridge Analytica, algorithmic discrimination</li>\n              <li>Personal data, GDPR and KVKK; privacy by design</li>\n              <li>AI regulation and responsible use of AI tools; licences; speaking up</li>\n              <li>Technology and society: who benefits, who is left out, who pays</li>\n            </ul>\n          </div>\n          <div class=\"mt-4 p-4 rounded-xl bg-indigo-900 text-white text-center font-bold\">\n            Next: Final exam — comprehensive. Good luck, and thank you for the semester!\n          </div>\n        ", "tr_note": "Tebrikler! 36 slaydın tamamını bitirdin. Şimdi 'Duolingo Quiz' sekmesinden 40 soruluk pekiştirmeye ve ardından 'İngilizce Boşluk Doldurma Sınavı'na geçebilirsin.", "keywords": ["Summary"]}], "quizUnits": [{"id": 1, "name": "Ünite 1: Etik, Hukuk & IEEE", "icon": "⚖️", "desc": "Slayt 1–8"}, {"id": 2, "name": "Ünite 2: Mühendislik Vakaları", "icon": "✈️", "desc": "Slayt 9–16"}, {"id": 3, "name": "Ünite 3: KVKK, GDPR & Gizlilik", "icon": "🛡️", "desc": "Slayt 17–21"}, {"id": 4, "name": "Ünite 4: AI, Lisanslar & Aktiviteler", "icon": "🤖", "desc": "Slayt 22–36"}], "quizQuestions": [{"unit": 1, "type": "mcq", "prompt": "While security asks \"can it be done safely?\", what question does ethics ask?", "options": ["How fast can we ship it?", "Should it be done, and for whom?", "Which programming language is cheapest?", "Is it protected by copyright?"], "answer": 1, "explain": "Slide 2: Güvenlik 'güvenli yapılabilir mi?' der; etik ise 'yapılmalı mı ve kimin için yapılmalı?' sorusunu sorar."}, {"unit": 1, "type": "fillbank", "prompt": "Complete the sentence from Slide 4:", "sentence": "Law tells us what we ___ do, while ethics tells us what we should do.", "bank": ["must", "might", "never", "code"], "answer": "must", "explain": "Law = enforced by courts (what we MUST do). Ethics = judged by conscience (what we SHOULD do)."}, {"unit": 1, "type": "mcq", "prompt": "According to the IEEE Code of Ethics, what is put FIRST?", "options": ["Company profit and deadlines", "The safety, health and welfare of the public", "Using the newest AI models", "Making all source code closed source"], "answer": 1, "explain": "Check Your Understanding Q1: IEEE ilk madde 'Hold paramount the safety, health and welfare of the public' ifadesidir."}, {"unit": 1, "type": "tf", "prompt": "True or False: Something that is legal can still be ethically wrong.", "options": ["True", "False"], "answer": 0, "explain": "Slide 4: Teknoloji hukuktan hızlı ilerler; bir şey yasal (legal) olup yine de etik açıdan yanlış olabilir."}, {"unit": 1, "type": "match", "prompt": "Match the 4 concepts about engineering responsibility:", "pairs": [{"term": "Expertise", "def": "The public cannot judge our designs — they trust us"}, {"term": "Scale", "def": "One software decision reaches millions at once"}, {"term": "Irreversibility", "def": "A crash or leak cannot be undone"}, {"term": "Front-page test", "def": "Would you feel OK if your choice were headline news?"}], "explain": "Slide 5 & Slide 8: Expertise, Scale ve Irreversibility mühendislerin özel sorumluluk nedenleridir."}, {"unit": 1, "type": "mcq", "prompt": "In the 5-step framework for hard decisions, what should you do in step 3 (Options)?", "options": ["Only pick yes or no immediately", "Find at least three options", "Ask AI to decide for you", "Hide the problem until next sprint"], "answer": 1, "explain": "Slide 8: 'Options: find at least three, not just yes or no.'"}, {"unit": 1, "type": "fillbank", "prompt": "Complete the IEEE daily-work rule (Slide 7):", "sentence": "When you have conflicts of interest, you should ___ them.", "bank": ["disclose", "ignore", "hide", "sell"], "answer": "disclose", "explain": "Çıkar çatışmalarını (conflicts of interest) gizlemek yerine açıklamak (disclose) gerekir."}, {"unit": 1, "type": "tf", "prompt": "True or False: \"It was only my part of the code\" is an acceptable excuse if a system harms users.", "options": ["True", "False"], "answer": 1, "explain": "Slide 5: Sistemi inşa eden herkes o sistemin yaptıklarından ortak sorumluluk (shares responsibility) taşır."}, {"unit": 1, "type": "mcq", "prompt": "Which of the following is an example of a professional code?", "options": ["KVKK", "GDPR", "IEEE Code of Ethics", "HTTP"], "answer": 2, "explain": "KVKK ve GDPR yasadır (Law). IEEE ve ACM etik ilkeleri ise mesleki kurallardır (Professional code)."}, {"unit": 1, "type": "fillbank", "prompt": "Complete the sentence (Slide 4):", "sentence": "Technology moves ___ than law, so engineers often face unanswered questions.", "bank": ["faster", "slower", "further", "safer"], "answer": "faster", "explain": "Slide 4: Teknoloji hukuktan daha hızlı ilerler (faster than law)."}, {"unit": 2, "type": "mcq", "prompt": "In the Boeing 737 MAX disasters (346 deaths), what was the flight-control software called?", "options": ["COMPAS", "MCAS", "GDPR", "MIT-AI"], "answer": 1, "explain": "Slide 9: Hatalı hücum açısı (angle-of-attack) sensörü verisiyle burnu aşağı iten yazılım MCAS'tır."}, {"unit": 2, "type": "fillbank", "prompt": "Complete the Check Your Understanding answer (Slide 32):", "sentence": "MCAS read only one sensor, creating a ___ point of failure.", "bank": ["single", "double", "hidden", "safe"], "answer": "single", "explain": "Tek hata noktası = 'single point of failure'. Uçakta iki sensör olmasına rağmen tek sensör kullanıldı."}, {"unit": 2, "type": "tf", "prompt": "True or False: In the Boeing 737 MAX case, the disagreeing-sensor warning was enabled by default on all planes.", "options": ["True", "False"], "answer": 1, "explain": "Slide 10: Sensör uyuşmazlık uyarısı ücretli opsiyonel ek paket (optional extra) olarak satılıyordu."}, {"unit": 2, "type": "mcq", "prompt": "Approximately how many Facebook users' data reached Cambridge Analytica?", "options": ["870 thousand", "8.7 million", "87 million", "870 million"], "answer": 2, "explain": "Slide 12: 87 million (87 milyon) kullanıcı verisi 2016 ABD seçimleri öncesi siyasi profilleme için kullanıldı."}, {"unit": 2, "type": "mcq", "prompt": "How much did the US FTC fine Facebook in 2019 after the Cambridge Analytica scandal?", "options": ["$5 million", "$50 million", "$500 million", "$5 billion"], "answer": 3, "explain": "Slide 12: FTC yaklaşık $5 billion (5 milyar dolar) ceza kesti; en büyük gizlilik cezası."}, {"unit": 2, "type": "match", "prompt": "Match the 4 principles broken in Cambridge Analytica:", "pairs": [{"term": "Consent", "def": "Did the users' friends ever agree?"}, {"term": "Purpose limitation", "def": "Academic data used for political targeting"}, {"term": "Data minimisation", "def": "App accessed data of non-users"}, {"term": "Transparency", "def": "Problem known in 2015, hidden for >2 years"}], "explain": "Slide 13: Cambridge Analytica vakasında ihlal edilen 4 temel gizlilik ilkesi."}, {"unit": 2, "type": "mcq", "prompt": "Why did Amazon's 2014–2018 AI hiring tool discriminate against women?", "options": ["Programmers explicitly banned women", "It learned from ten years of past CVs that came mostly from men", "It had no internet connection", "It only read PDF filenames"], "answer": 1, "explain": "Check Your Understanding Q4: Veride çoğunlukla erkek CV'leri vardı (garbage in, garbage out)."}, {"unit": 2, "type": "fillbank", "prompt": "Complete the sentence on bias causes (Slide 15):", "sentence": "A postcode standing in for ethnicity is an example of a ___.", "bank": ["proxy", "firewall", "licence", "backup"], "answer": "proxy", "explain": "Hassas bir özelliği dolaylı yoldan temsil eden değişkene 'proxy' (vekil değişken) denir."}, {"unit": 2, "type": "mcq", "prompt": "To detect algorithmic bias effectively, engineers should measure errors:", "options": ["Only using overall accuracy", "Per group, not only overall accuracy", "Only after ten years", "Using real customers' passwords"], "answer": 1, "explain": "Slide 16: Genel doğruluk yüksek görünse bile belirli gruplarda hata oranı yüksek olabilir (MIT Face Analysis)."}, {"unit": 2, "type": "tf", "prompt": "True or False: Keeping a \"human in the loop\" helps reduce harm from biased automated decisions.", "options": ["True", "False"], "answer": 0, "explain": "Slide 16: Kritik kararlarda döngüde insan (human in the loop) ve itiraz yolu bırakılmalıdır."}, {"unit": 3, "type": "match", "prompt": "Match the personal-data roles and terms (Slide 17):", "pairs": [{"term": "Data subject", "def": "The person the data is about"}, {"term": "Controller", "def": "Decides why and how data is processed"}, {"term": "Processor", "def": "Processes data on the controller's behalf"}, {"term": "Anonymised data", "def": "Nobody can be identified (outside these laws)"}], "explain": "Slide 17: Veri sahibi (subject), veri sorumlusu (controller) ve veri işleyen (processor) ayrımı sınavda çok çıkar."}, {"unit": 3, "type": "mcq", "prompt": "Which of the following is considered a \"special category\" of personal data?", "options": ["City name", "Public username", "Biometric and genetic data", "Favourite colour"], "answer": 2, "explain": "Slide 17: Sağlık, din, etnik köken, siyasi görüş, biyometrik/genetik veri, cinsel yaşam ve adli sicil özel nitelikli veridir."}, {"unit": 3, "type": "fillbank", "prompt": "Complete the GDPR fact (Slide 18):", "sentence": "The right to erasure under GDPR is also known as the \"right to be ___\".", "bank": ["forgotten", "ignored", "paid", "promoted"], "answer": "forgotten", "explain": "Silme hakkı = 'right to be forgotten' (unutulma hakkı)."}, {"unit": 3, "type": "mcq", "prompt": "What is the maximum penalty under GDPR?", "options": ["€2 million or 1% of turnover", "€20 million or 4% of worldwide annual turnover", "$5 million flat fine", "10% of employee salaries"], "answer": 1, "explain": "Slide 18 & 20: Hangisi yüksekse €20 million veya küresel yıllık cironun %4'ü."}, {"unit": 3, "type": "mcq", "prompt": "Which law number is Türkiye's KVKK (Protection of Personal Data Law, 2016)?", "options": ["Law No. 5651", "Law No. 6698", "Law No. 7499", "Regulation 2016/679"], "answer": 1, "explain": "Slide 19: KVKK = Law No. 6698 (2016). (Not: 7499 sayılı kanun 2024 güncellemesidir; 2016/679 GDPR'dır.)"}, {"unit": 3, "type": "fillbank", "prompt": "Complete the KVKK deadline (Slide 31):", "sentence": "A KVKK data-subject request must be answered within ___ days.", "bank": ["30", "7", "90", "365"], "answer": "30", "explain": "Slide 31: KVKK kapsamında yanıt süresi 30 gün (30 days), GDPR'da ise bir ay (one month)."}, {"unit": 3, "type": "tf", "prompt": "True or False: GDPR only applies to companies physically located inside the European Union.", "options": ["True", "False"], "answer": 1, "explain": "Slide 18: AB dışındaki şirketler AB'deki kişilere hizmet sunuyorsa GDPR'a tabidir."}, {"unit": 3, "type": "mcq", "prompt": "What does \"retention limits\" mean in Privacy by Design (Slide 21)?", "options": ["Keeping all user data forever just in case", "Keeping personal data only as long as needed", "Encrypting passwords twice", "Hiring more database admins"], "answer": 1, "explain": "Slide 21: Verileri yalnızca gerektiği süre boyunca saklamak (retention limits)."}, {"unit": 3, "type": "mcq", "prompt": "When testing a new application, what kind of data should engineers use according to Privacy by Design?", "options": ["Real customer backups", "Fake data, not real people's data", "Employees' biometric scans", "Unencrypted production dumps"], "answer": 1, "explain": "Slide 21: 'Private by default. Test with fake data, not real people's data.'"}, {"unit": 3, "type": "tf", "prompt": "True or False: If a product has users in both Türkiye and the EU, both KVKK and GDPR may apply.", "options": ["True", "False"], "answer": 0, "explain": "Slide 20: İki bölgede de kullanıcınız varsa her iki yasa birden geçerli olabilir."}, {"unit": 4, "type": "match", "prompt": "Match the 4 risk levels of the EU AI Act (Slide 22):", "pairs": [{"term": "Unacceptable", "def": "Social scoring — banned"}, {"term": "High", "def": "Hiring, credit, education — strict duties"}, {"term": "Transparency risk", "def": "Chatbots & AI content — users must be told"}, {"term": "Minimal", "def": "Most apps — no special duties"}], "explain": "Slide 22: EU AI Act 4 risk seviyesi tablosu sınavda boşluk doldurma veya eşleştirme olarak çok güçlü aday."}, {"unit": 4, "type": "mcq", "prompt": "Which licence type requires derived works to be released under the SAME licence?", "options": ["Permissive (MIT, BSD)", "Copyleft (GPL)", "Public domain", "Apache 2.0"], "answer": 1, "explain": "Slide 24: Copyleft (GPL) lisanslarında türev çalışma aynı lisans altında yayınlanmalıdır."}, {"unit": 4, "type": "tf", "prompt": "True or False: Using an open-source library means you have NO obligations.", "options": ["True", "False"], "answer": 1, "explain": "Check Your Understanding Q5: Hayır! Her açık kaynak lisansın koşulları vardır (örn. MIT'de atıf/bildirim)."}, {"unit": 4, "type": "mcq", "prompt": "Activity 1C: An AI assistant gives you GPL-like code, and your product is closed source. What is the best action?", "options": ["Ship it immediately because deadline is tomorrow", "Do not ship unknown-origin code; check licence, rewrite, or use a permissive alternative", "Delete the copyright notice so nobody notices", "Blame the AI assistant"], "answer": 1, "explain": "Slide 29: GPL bileşeni kapalı kaynak kodunuzu açmanızı gerektirebilir! Lisansı kontrol edin, yeniden yazın veya MIT/Apache gibi permissive alternatif kullanın."}, {"unit": 4, "type": "mcq", "prompt": "Activity 1B: A student-club app only needs a phone number, but the lead wants location and contacts \"just in case\". Which principle does that violate?", "options": ["Copyleft", "Data minimisation (and purpose limitation)", "Encryption", "High availability"], "answer": 1, "explain": "Slide 29: Sadece telefon numarası toplayın (minimisation). Konum ileride gerekirse yeniden rıza (consent) isteyin."}, {"unit": 4, "type": "fillbank", "prompt": "Complete the responsible AI rule (Slide 23):", "sentence": "You must ___ outputs, code and references because AI can be confidently wrong.", "bank": ["verify", "paste", "trust", "hide"], "answer": "verify", "explain": "Slide 23: 1. Verify (Doğrula) — YZ emin bir tonda yanlış bilgi üretebilir."}, {"unit": 4, "type": "mcq", "prompt": "When using AI tools responsibly, which rule says you must NOT paste passwords or personal data into prompts?", "options": ["Verify", "Protect", "Credit", "Escalate"], "answer": 1, "explain": "Slide 23: 'Protect: no passwords, keys or personal data in prompts (Week 14).'"}, {"unit": 4, "type": "fillbank", "prompt": "Complete the speaking-up principle (Slide 25):", "sentence": "If your manager ignores a risk, you should ___ to a safety or ethics office and keep a record.", "bank": ["escalate", "anonymise", "compile", "delete"], "answer": "escalate", "explain": "Slide 25: Yükseltmek (escalate) ve kime, ne zaman, ne söylediğini kayıt altında tutmak (keep a record)."}, {"unit": 4, "type": "tf", "prompt": "True or False: \"I was following orders\" removes an engineer's responsibility for harm.", "options": ["True", "False"], "answer": 1, "explain": "Slide 25: 'I was following orders does not remove an engineer's responsibility for harm.'"}, {"unit": 4, "type": "mcq", "prompt": "Which three questions does Slide 26 say engineers should ask for every project?", "options": ["Who codes? Who tests? Who deploys?", "Who benefits? Who is left out? Who pays?", "Who pays? Who clicks? Who shares?", "Who owns the GPU? Who writes docs? Who reviews?"], "answer": 1, "explain": "Slide 26: Teknoloji ve toplum için 3 soru: Kim faydalanıyor? Kim dışarıda kalıyor? Bedelini kim ödüyor?"}], "blankQuestions": [{"id": 1, "cat": "Etik & IEEE", "slide": "Slide 4", "before": "___ tells us what we must do and is enforced by courts and authorities (e.g. KVKK, GDPR).", "after": "", "answers": ["law"], "tr": "Yasa / Hukuk (mahkemelerce uygulanır)"}, {"id": 2, "cat": "Etik & IEEE", "slide": "Slide 4", "before": "A ___ code (such as IEEE or ACM) describes what our profession expects of us.", "after": "", "answers": ["professional"], "tr": "Mesleki (kural/etik)"}, {"id": 3, "cat": "Etik & IEEE", "slide": "Slide 5", "before": "Engineers carry special responsibility because of expertise, scale and ___ (a leak or crash cannot be undone).", "after": "", "answers": ["irreversibility"], "tr": "Geri döndürülemezlik"}, {"id": 4, "cat": "Etik & IEEE", "slide": "Slide 5", "before": "Engineers carry special responsibility because of ___ (the public cannot judge our designs — they trust us).", "after": "", "answers": ["expertise"], "tr": "Uzmanlık"}, {"id": 5, "cat": "Etik & IEEE", "slide": "Slide 6", "before": "The IEEE Code of Ethics puts first the safety, health and welfare of the ___.", "after": "", "answers": ["public", "the public"], "tr": "Kamu / Halk"}, {"id": 6, "cat": "Etik & IEEE", "slide": "Slide 6", "before": "Engineers must ___ promptly anything that might endanger people or the environment.", "after": "", "answers": ["disclose"], "tr": "Açıklamak / Bildirmek"}, {"id": 7, "cat": "Etik & IEEE", "slide": "Slide 8", "before": "In the 5-step decision framework, people affected by your decision (users, colleagues, society) are called ___.", "after": "", "answers": ["stakeholders"], "tr": "Paydaşlar"}, {"id": 8, "cat": "Etik & IEEE", "slide": "Slide 8", "before": "Asking \"Would you be comfortable if your decision appeared on a newspaper cover?\" is called the ___ test.", "after": "", "answers": ["front-page", "front page"], "tr": "Gazete manşeti testi"}, {"id": 9, "cat": "Vakalar", "slide": "Slide 9", "before": "In the Boeing 737 MAX crashes (346 deaths), the flight-control software called ___ pushed the nose down repeatedly.", "after": "", "answers": ["MCAS"], "tr": "Boeing uçuş kontrol yazılımının kısaltması"}, {"id": 10, "cat": "Vakalar", "slide": "Slide 10", "before": "Reading only one sensor although the aircraft had two created a ___ of failure.", "after": "", "answers": ["single point"], "tr": "Tek nokta (single point of failure)"}, {"id": 11, "cat": "Vakalar", "slide": "Slide 11", "before": "Engineering lesson from 737 MAX: avoid single points of failure and fail ___.", "after": "", "answers": ["safely"], "tr": "Güvenli şekilde"}, {"id": 12, "cat": "Vakalar", "slide": "Slide 12", "before": "Data of up to ___ million Facebook users reached Cambridge Analytica for political profiling.", "after": "", "answers": ["87"], "tr": "Sayı (87 milyon)"}, {"id": 13, "cat": "Vakalar", "slide": "Slide 12", "before": "In 2019, the US FTC fined Facebook about $___ billion over the Cambridge Analytica scandal.", "after": "", "answers": ["5"], "tr": "Sayı (5 milyar dolar)"}, {"id": 14, "cat": "Vakalar", "slide": "Slide 13", "before": "Using data gathered \"for academic use\" for political targeting breaks the principle of ___ limitation.", "after": "", "answers": ["purpose"], "tr": "Amaç (purpose limitation)"}, {"id": 15, "cat": "Vakalar", "slide": "Slide 13", "before": "Friends of quiz users never agreed to data collection; this broke the principle of ___.", "after": "", "answers": ["consent"], "tr": "Rıza / Onay"}, {"id": 16, "cat": "Vakalar", "slide": "Slide 14", "before": "Amazon's hiring tool copied bias from past male CVs — illustrating Week 11's phrase: \"___ in, garbage out\".", "after": "", "answers": ["garbage"], "tr": "Çöp (garbage in, garbage out)"}, {"id": 17, "cat": "Vakalar", "slide": "Slide 15–16", "before": "Variables like a postcode standing in for ethnicity are called ___, and engineers must test for them.", "after": "", "answers": ["proxies", "proxy"], "tr": "Vekil değişkenler"}, {"id": 18, "cat": "KVKK & GDPR", "slide": "Slide 17", "before": "The person that personal data is about is called the data ___.", "after": "", "answers": ["subject"], "tr": "İlgili kişi / veri sahibi (data subject)"}, {"id": 19, "cat": "KVKK & GDPR", "slide": "Slide 17", "before": "The organisation that decides why and how personal data is processed is called the data ___.", "after": "", "answers": ["controller"], "tr": "Veri sorumlusu (data controller)"}, {"id": 20, "cat": "KVKK & GDPR", "slide": "Slide 17", "before": "Properly ___ data (where nobody can be identified) is outside GDPR and KVKK.", "after": "", "answers": ["anonymised", "anonymized"], "tr": "Anonimleştirilmiş (UK/US ikisi de geçerli)"}, {"id": 21, "cat": "KVKK & GDPR", "slide": "Slide 18", "before": "Under GDPR, the right to erasure is also called the \"right to be ___\".", "after": "", "answers": ["forgotten"], "tr": "Unutulma hakkı"}, {"id": 22, "cat": "KVKK & GDPR", "slide": "Slide 18", "before": "GDPR fines can reach up to €20 million or ___% of worldwide annual turnover, whichever is higher.", "after": "", "answers": ["4"], "tr": "Yüzde oranı (4)"}, {"id": 23, "cat": "KVKK & GDPR", "slide": "Slide 19", "before": "Türkiye's Personal Data Protection Law (KVKK, 2016) is Law No. ___.", "after": "", "answers": ["6698"], "tr": "KVKK kanun numarası"}, {"id": 24, "cat": "KVKK & GDPR", "slide": "Slide 21", "before": "Collecting only the personal data you truly need is called data ___.", "after": "", "answers": ["minimisation", "minimization"], "tr": "Veri minimizasyonu (UK/US ikisi de geçerli)"}, {"id": 25, "cat": "KVKK & GDPR", "slide": "Slide 31", "before": "A KVKK data-subject request must be answered by the controller within ___ days.", "after": "", "answers": ["30"], "tr": "Gün sayısı (30)"}, {"id": 26, "cat": "AI, Lisanslar & Toplum", "slide": "Slide 22", "before": "Under the EU AI Act, social scoring belongs to the ___ risk level and is banned.", "after": "", "answers": ["unacceptable"], "tr": "Kabul edilemez (risk seviyesi)"}, {"id": 27, "cat": "AI, Lisanslar & Toplum", "slide": "Slide 22", "before": "Under the EU AI Act, hiring, credit and education AI systems are classified as ___ risk.", "after": "", "answers": ["high"], "tr": "Yüksek (risk)"}, {"id": 28, "cat": "AI, Lisanslar & Toplum", "slide": "Slide 23", "before": "Responsible AI use: always ___ outputs, code and references because AI can be confidently wrong.", "after": "", "answers": ["verify"], "tr": "Doğrulamak"}, {"id": 29, "cat": "AI, Lisanslar & Toplum", "slide": "Slide 24", "before": "Code is protected by ___ automatically; with no licence, nobody else may reuse it.", "after": "", "answers": ["copyright"], "tr": "Telif hakkı"}, {"id": 30, "cat": "AI, Lisanslar & Toplum", "slide": "Slide 24", "before": "MIT, BSD and Apache are ___ licences: you may use the code freely if you keep the notice and credit.", "after": "", "answers": ["permissive"], "tr": "İzin verici lisans türü"}, {"id": 31, "cat": "AI, Lisanslar & Toplum", "slide": "Slide 24", "before": "GPL is a ___ licence: any derived work must be released under the same licence.", "after": "", "answers": ["copyleft"], "tr": "Aynı lisans şartı koyan lisans türü"}, {"id": 32, "cat": "AI, Lisanslar & Toplum", "slide": "Slide 25", "before": "When an internal warning fails, ___ the issue to a higher manager, safety or ethics office.", "after": "", "answers": ["escalate"], "tr": "Üst mercie taşımak / yükseltmek"}], "flashcards": [{"en": "Law", "alt": "", "tr": "Yasa / Hukuk", "tip": "What we MUST do; enforced by courts (KVKK, GDPR)."}, {"en": "Ethics", "alt": "", "tr": "Etik / Ahlak", "tip": "What we SHOULD do; judged by conscience and community."}, {"en": "Professional code", "alt": "", "tr": "Mesleki etik kuralı", "tip": "What our profession expects of us (IEEE, ACM)."}, {"en": "Expertise", "alt": "", "tr": "Uzmanlık", "tip": "Responsibility reason 1: the public trusts our designs."}, {"en": "Scale", "alt": "", "tr": "Ölçek", "tip": "Responsibility reason 2: reaches millions of users at once."}, {"en": "Irreversibility", "alt": "", "tr": "Geri döndürülemezlik", "tip": "Responsibility reason 3: a crash or leak cannot be undone."}, {"en": "Integrity", "alt": "", "tr": "Dürüstlük / Bütünlük", "tip": "IEEE Code I: uphold highest standards of integrity."}, {"en": "Disclose", "alt": "", "tr": "Açıklamak / Bildirmek", "tip": "Promptly reveal dangers, conflicts of interest, or AI help."}, {"en": "Conflicts of interest", "alt": "", "tr": "Çıkar çatışmaları", "tip": "Must always be disclosed in daily engineering work."}, {"en": "Competence", "alt": "", "tr": "Yetkinlik", "tip": "Know your limits and keep learning (including AI tools)."}, {"en": "Stakeholders", "alt": "", "tr": "Paydaşlar", "tip": "Everyone affected by a decision (users, colleagues, society)."}, {"en": "Front-page test", "alt": "", "tr": "Gazete manşeti testi", "tip": "Would you be OK seeing your choice on a newspaper front page?"}, {"en": "MCAS", "alt": "", "tr": "Manevra Özellikleri Artırma Sistemi", "tip": "Boeing 737 MAX flight-control software (346 deaths)."}, {"en": "Single point of failure", "alt": "", "tr": "Tek hata noktası", "tip": "One failing part breaks the whole system (1 AoA sensor in 737 MAX)."}, {"en": "Fail safely", "alt": "", "tr": "Güvenli başarısızlık", "tip": "Lesson from 737 MAX: system failures shouldn't cause disaster."}, {"en": "Political profiling", "alt": "", "tr": "Siyasi profilleme", "tip": "How Cambridge Analytica used 87M Facebook profiles (2016 US election)."}, {"en": "Consent", "alt": "", "tr": "Açık rıza / Onay", "tip": "Broken in Cambridge Analytica: friends never agreed."}, {"en": "Purpose limitation", "alt": "", "tr": "Amaçla sınırlılık", "tip": "Use data only for the purpose it was collected for."}, {"en": "Data minimisation", "alt": "US: minimization", "tr": "Veri minimizasyonu", "tip": "Collect only the data you truly need."}, {"en": "Transparency", "alt": "", "tr": "Şeffaflık", "tip": "Be open about risks, data collection, and AI usage."}, {"en": "Garbage in, garbage out", "alt": "", "tr": "Çöp girerse çöp çıkar", "tip": "Biased training data produces biased AI (Amazon CV tool)."}, {"en": "Unbalanced samples", "alt": "", "tr": "Dengesiz örneklemler", "tip": "Cause of MIT Face Analysis (Gender Shades) error gap."}, {"en": "Proxies", "alt": "", "tr": "Vekil değişkenler", "tip": "e.g. a postcode standing in for ethnicity."}, {"en": "Feedback loops", "alt": "", "tr": "Geri besleme döngüleri", "tip": "Model outputs reinforce past bias over time."}, {"en": "Human in the loop", "alt": "", "tr": "Döngüde insan", "tip": "Keep human review & appeal rights for serious decisions."}, {"en": "Special categories", "alt": "", "tr": "Özel nitelikli kişisel veriler", "tip": "Health, religion, ethnicity, biometrics, genetics, politics."}, {"en": "Data subject", "alt": "", "tr": "İlgili kişi / Veri sahibi", "tip": "The person that personal data is about."}, {"en": "Controller", "alt": "", "tr": "Veri sorumlusu", "tip": "Decides WHY and HOW personal data is processed."}, {"en": "Processor", "alt": "", "tr": "Veri işleyen", "tip": "Processes data on the controller's behalf."}, {"en": "Anonymised data", "alt": "US: anonymized", "tr": "Anonimleştirilmiş veri", "tip": "Nobody can be identified — outside GDPR/KVKK."}, {"en": "Right to be forgotten", "alt": "", "tr": "Unutulma hakkı (silme)", "tip": "GDPR right to erasure (Art. 17)."}, {"en": "Retention limits", "alt": "", "tr": "Saklama süresi sınırı", "tip": "Keep personal data only as long as needed."}, {"en": "Private by default", "alt": "", "tr": "Varsayılan olarak gizli", "tip": "Privacy by Design item 6; also test with fake data."}, {"en": "Unacceptable risk", "alt": "", "tr": "Kabul edilemez risk (EU AI Act)", "tip": "e.g. social scoring — strictly BANNED."}, {"en": "Copyright", "alt": "", "tr": "Telif hakkı", "tip": "Automatic protection; no licence = nobody else may reuse."}, {"en": "Permissive licence", "alt": "US: license", "tr": "İzin verici lisans", "tip": "MIT, BSD, Apache: free to use; keep notice & credit."}, {"en": "Copyleft licence", "alt": "US: license", "tr": "Copyleft (eş lisans) — GPL", "tip": "Derived works must keep the SAME licence."}, {"en": "Escalate", "alt": "", "tr": "Üst mercie taşımak", "tip": "Speaking-up step 3: manager's manager, safety/ethics office."}, {"en": "Digital divide", "alt": "", "tr": "Dijital uçurum", "tip": "Access inequality — who is left out of technology?"}, {"en": "Accessibility", "alt": "", "tr": "Erişilebilirlik", "tip": "Designing software usable by people with disabilities."}]};
+
+    // ---- Persistent State ----
+    const LS_KEY = 'cen105_w15_state_v1';
+    let state = {
+      xp: 0,
+      streak: 0,
+      readSlides: [],
+      cardStatus: {}, // term -> 'known' | 'review'
+      sound: true
+    };
+    try {
+      const saved = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+      if (saved && typeof saved === 'object') state = { ...state, ...saved };
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+      document.getElementById('hdr-xp').textContent = state.xp;
+      document.getElementById('hdr-streak').textContent = state.streak;
+      document.getElementById('hdr-slides').textContent = state.readSlides.length;
+      document.getElementById('btn-sound').textContent = state.sound ? '🔊' : '🔇';
+    }
+
+    function addXP(pts) {
+      state.xp += pts;
+      state.streak += 1;
+      saveState();
+    }
+    function breakStreak() {
+      state.streak = 0;
+      saveState();
+    }
+
+    // ---- Audio (Web Audio API) ----
+    let audioCtx = null;
+    function beep(freq, dur, type = 'sine', delay = 0) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = type;
+        o.frequency.value = freq;
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + delay);
+        o.stop(audioCtx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+    function sfxOk() { beep(523, 0.12); beep(659, 0.12, 'sine', 0.09); beep(784, 0.18, 'sine', 0.18); }
+    function sfxBad() { beep(220, 0.16, 'sawtooth'); beep(175, 0.22, 'sawtooth', 0.12); }
+    function sfxClick() { beep(500, 0.04, 'triangle'); }
+    function toggleSound() { state.sound = !state.sound; saveState(); }
+
+    // ---- Tabs ----
+    let activeTab = 'slides';
+    function switchTab(name) {
+      sfxClick();
+      activeTab = name;
+      ['slides', 'duo', 'blanks', 'cards'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === name);
+      });
+      if (name === 'blanks' && !blankInited) { initBlanks(); }
+      if (name === 'cards' && !cardsInited) { initCards(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---- TAB 1: SLIDES ----
+    let curSlideIdx = 0;
+
+    function initSlides() {
+      // Section pills
+      const sp = document.getElementById('section-pills');
+      sp.innerHTML = DATA.sections.map(sec =>
+        `<button onclick="jumpToSection(${sec.id})" id="sec-pill-${sec.id}" class="px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 transition">${sec.title}</button>`
+      ).join('');
+
+      // Jump select
+      const sel = document.getElementById('sl-jump');
+      sel.innerHTML = DATA.slides.map((s, i) =>
+        `<option value="${i}">${s.num}. ${s.title.slice(0, 38)}${s.title.length > 38 ? '…' : ''}</option>`
+      ).join('');
+
+      renderSlide();
+    }
+
+    function jumpToSection(secId) {
+      const idx = DATA.slides.findIndex(s => s.sec === secId);
+      if (idx >= 0) goToSlide(idx);
+    }
+
+    function goToSlide(idx) {
+      if (idx < 0 || idx >= DATA.slides.length) return;
+      curSlideIdx = idx;
+      sfxClick();
+      renderSlide();
+    }
+
+    function moveSlide(delta) {
+      // auto-mark current slide as read when moving forward
+      if (delta > 0) {
+        const curNum = DATA.slides[curSlideIdx].num;
+        if (!state.readSlides.includes(curNum)) {
+          state.readSlides.push(curNum);
+          saveState();
+        }
+      }
+      goToSlide(curSlideIdx + delta);
+    }
+
+    function toggleSlideRead() {
+      const num = DATA.slides[curSlideIdx].num;
+      const i = state.readSlides.indexOf(num);
+      if (i >= 0) state.readSlides.splice(i, 1);
+      else { state.readSlides.push(num); sfxOk(); }
+      saveState();
+      renderSlide();
+    }
+
+    function toggleTrNote() {
+      const box = document.getElementById('tr-note-box');
+      const open = box.classList.toggle('hidden') === false;
+      document.getElementById('tr-chev').textContent = open ? '▲' : '▼';
+    }
+
+    function renderSlide() {
+      const s = DATA.slides[curSlideIdx];
+      document.getElementById('sl-badge').textContent = `SLIDE ${s.num} / ${DATA.slides.length}`;
+      document.getElementById('sl-pages').textContent = s.pages;
+      document.getElementById('sl-title').textContent = s.title;
+      document.getElementById('sl-body').innerHTML = s.en_html;
+      document.getElementById('sl-jump').value = curSlideIdx;
+
+      // Interactive reveal cards (Activities & Check Your Understanding)
+      const ra = document.getElementById('sl-reveal-area');
+      if (s.interactive_reveal && s.interactive_reveal.length) {
+        ra.innerHTML = s.interactive_reveal.map((item, idx) => `
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <button onclick="this.nextElementSibling.classList.toggle('hidden')" class="w-full text-left px-4 py-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-950 font-bold text-sm flex items-center justify-between gap-2 transition">
+              <span>${item.label}</span>
+              <span class="text-xs bg-white px-2 py-0.5 rounded border border-indigo-200 text-indigo-700 shrink-0">Cevabı Aç</span>
+            </button>
+            <div class="hidden px-4 py-3 bg-white text-sm text-slate-800 border-t border-slate-100 leading-relaxed">${item.body}</div>
+          </div>
+        `).join('');
+      } else {
+        ra.innerHTML = '';
+      }
+
+      // Keywords
+      document.getElementById('sl-keywords').innerHTML =
+        '<span class="text-slate-400 font-bold uppercase text-[10px]">Anahtar Kelimeler:</span> ' +
+        s.keywords.map(k => `<span class="px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-900 border border-yellow-300 font-semibold">${k}</span>`).join('');
+
+      // TR note reset collapsed
+      const trBox = document.getElementById('tr-note-box');
+      trBox.innerHTML = s.tr_note;
+      trBox.classList.add('hidden');
+      document.getElementById('tr-chev').textContent = '▼';
+
+      // Mark button
+      const isRead = state.readSlides.includes(s.num);
+      const mb = document.getElementById('sl-mark-btn');
+      mb.textContent = isRead ? '✓ İncelendi' : '☐ İncelendi İşaretle';
+      mb.className = isRead
+        ? 'px-3 py-1 rounded-lg text-xs font-bold bg-emerald-500 text-white transition'
+        : 'px-3 py-1 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white transition';
+
+      // Prev/Next disabled
+      document.getElementById('sl-prev').disabled = curSlideIdx === 0;
+      document.getElementById('sl-next').textContent = curSlideIdx === DATA.slides.length - 1 ? '✓ Tamamla' : 'Sonraki →';
+
+      // Section pill highlight
+      DATA.sections.forEach(sec => {
+        const el = document.getElementById('sec-pill-' + sec.id);
+        if (!el) return;
+        el.className = sec.id === s.sec
+          ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold border border-indigo-600 bg-indigo-600 text-white transition'
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 transition';
+      });
+
+      // Progress bar
+      const pct = Math.round((state.readSlides.length / DATA.slides.length) * 100);
+      document.getElementById('slide-prog-text').textContent = `${state.readSlides.length} / ${DATA.slides.length} slayt incelendi (${pct}%)`;
+      document.getElementById('slide-prog-bar').style.width = pct + '%';
+
+      // Dots
+      document.getElementById('sl-dots').innerHTML = DATA.slides.map((sl, i) => {
+        const done = state.readSlides.includes(sl.num);
+        const cur = i === curSlideIdx;
+        const cls = cur
+          ? 'bg-indigo-600 text-white ring-2 ring-indigo-300'
+          : done ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-700 hover:bg-slate-300';
+        return `<button onclick="goToSlide(${i})" class="w-7 h-7 rounded-lg text-[11px] font-bold transition ${cls}" title="${sl.title}">${sl.num}</button>`;
+      }).join('');
+    }
+
+    // Keyboard navigation for slides
+    document.addEventListener('keydown', (e) => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT')) return;
+      if (activeTab === 'slides') {
+        if (e.key === 'ArrowRight') moveSlide(1);
+        if (e.key === 'ArrowLeft') moveSlide(-1);
+      }
+    });
+
+    // ---- TAB 2: DUOLINGO QUIZ ----
+    let currentDuoUnit = 1;
+    let duoQueue = [];
+    let duoTotal = 0;
+    let duoHearts = 5;
+    let duoPracticeMode = false;
+    let duoCorrectFirstTry = 0;
+    let duoWrongCount = 0;
+    let duoState = 'answering'; // 'answering' | 'feedback'
+    let duoSelected = null;
+    let duoMatchState = null;
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function initDuoLobby() {
+      document.getElementById('duo-units-grid').innerHTML = DATA.quizUnits.map(u => `
+        <button onclick="startDuo(${u.id})" class="text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-lime-500 hover:bg-lime-50/40 shadow-sm transition flex items-center gap-4">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl shrink-0">${u.icon}</div>
+          <div>
+            <div class="font-black text-slate-900 text-sm">${u.name}</div>
+            <div class="text-xs text-slate-500">${u.desc} · 10 soru (MCQ, D/Y, Boşluk, Eşleştirme)</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function startDuo(unitId) {
+      sfxClick();
+      currentDuoUnit = unitId;
+      let pool = unitId === 0
+        ? shuffle(DATA.quizQuestions).slice(0, 20)
+        : shuffle(DATA.quizQuestions.filter(q => q.unit === unitId));
+      duoQueue = pool.map((q, idx) => ({ ...q, _retried: false, _id: idx }));
+      duoTotal = duoQueue.length;
+      duoHearts = 5;
+      duoPracticeMode = false;
+      duoCorrectFirstTry = 0;
+      duoWrongCount = 0;
+      document.getElementById('duo-lobby').classList.add('hidden');
+      document.getElementById('duo-result').classList.add('hidden');
+      document.getElementById('duo-arena').classList.remove('hidden');
+      renderDuoQuestion();
+    }
+
+    function exitDuo() {
+      document.getElementById('duo-arena').classList.add('hidden');
+      document.getElementById('duo-result').classList.add('hidden');
+      document.getElementById('duo-lobby').classList.remove('hidden');
+    }
+
+    function renderDuoQuestion() {
+      if (duoQueue.length === 0) { showDuoResult(); return; }
+      const q = duoQueue[0];
+      duoState = 'answering';
+      duoSelected = null;
+
+      const done = duoTotal - duoQueue.length;
+      document.getElementById('duo-bar').style.width = Math.max(4, Math.round((done / duoTotal) * 100)) + '%';
+      document.getElementById('duo-counter').textContent = `${Math.min(done + 1, duoTotal)}/${duoTotal}`;
+      document.getElementById('duo-hearts').textContent = duoPracticeMode ? '∞' : duoHearts;
+
+      const fb = document.getElementById('duo-feedback');
+      fb.classList.add('hidden');
+      const ab = document.getElementById('duo-action-btn');
+      ab.textContent = 'Kontrol Et';
+      ab.className = 'btn-3d btn-green px-6 py-2.5 rounded-xl text-sm font-black';
+      ab.disabled = true;
+
+      const retryTag = q._retried ? ' · 🔁 TEKRAR' : '';
+      const labels = {
+        mcq: 'ÇOKTAN SEÇMELİ',
+        tf: 'DOĞRU / YANLIŞ',
+        fillbank: 'KELİME BANKASIYLA BOŞLUK DOLDURMA',
+        match: 'KAVRAM EŞLEŞTİRME'
+      };
+      document.getElementById('duo-type-badge').textContent = (labels[q.type] || 'SORU') + retryTag;
+      document.getElementById('duo-prompt').textContent = q.prompt;
+
+      const c = document.getElementById('duo-content');
+      if (q.type === 'mcq' || q.type === 'tf') {
+        const cls = q.type === 'tf' ? 'grid grid-cols-2 gap-3' : 'space-y-2.5';
+        c.innerHTML = `<div class="${cls}">` + q.options.map((opt, i) => `
+          <button onclick="selectDuoOpt(${i}, this)" class="duo-choice w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-black flex items-center justify-center shrink-0">${String.fromCharCode(65 + i)}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('') + `</div>`;
+      } else if (q.type === 'fillbank') {
+        const bank = shuffle(q.bank);
+        const parts = q.sentence.split('___');
+        c.innerHTML = `
+          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+            ${parts[0]}<span id="fb-slot" class="inline-block min-w-[90px] text-center border-b-4 border-indigo-500 px-2 mx-1 text-indigo-700">_____</span>${parts[1] || ''}
+          </div>
+          <div class="flex flex-wrap gap-2 justify-center pt-2">
+            ${bank.map(w => `<button onclick="pickFillChip('${w.replace(/'/g, "\\'")}', this)" class="chip px-4 py-2 rounded-xl text-sm font-bold">${w}</button>`).join('')}
+          </div>
+        `;
+      } else if (q.type === 'match') {
+        const terms = shuffle(q.pairs.map((p, idx) => ({ idx, text: p.term })));
+        const defs = shuffle(q.pairs.map((p, idx) => ({ idx, text: p.def })));
+        duoMatchState = { pickedTerm: null, pickedDef: null, matched: new Set(), mistakes: 0, total: q.pairs.length };
+        c.innerHTML = `
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div class="space-y-2">
+              <div class="text-[10px] font-black uppercase text-slate-400">Kavramlar</div>
+              ${terms.map(t => `<button data-midx="${t.idx}" data-side="term" onclick="clickMatch('term', ${t.idx}, this)" class="duo-choice w-full px-3.5 py-2.5 rounded-xl text-sm font-bold text-left">${t.text}</button>`).join('')}
+            </div>
+            <div class="space-y-2">
+              <div class="text-[10px] font-black uppercase text-slate-400">Tanımlar</div>
+              ${defs.map(d => `<button data-midx="${d.idx}" data-side="def" onclick="clickMatch('def', ${d.idx}, this)" class="duo-choice w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-left">${d.text}</button>`).join('')}
+            </div>
+          </div>
+        `;
+        ab.textContent = 'Eşleştirmeleri Tamamla';
+      }
+    }
+
+    function selectDuoOpt(i, btn) {
+      if (duoState !== 'answering') return;
+      sfxClick();
+      duoSelected = i;
+      document.querySelectorAll('#duo-content .duo-choice').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('duo-action-btn').disabled = false;
+    }
+
+    function pickFillChip(word, btn) {
+      if (duoState !== 'answering') return;
+      sfxClick();
+      duoSelected = word;
+      document.getElementById('fb-slot').textContent = word;
+      document.querySelectorAll('#duo-content .chip').forEach(b => b.classList.remove('picked'));
+      btn.classList.add('picked');
+      document.getElementById('duo-action-btn').disabled = false;
+    }
+
+    function clickMatch(side, idx, btn) {
+      if (duoState !== 'answering' || duoMatchState.matched.has(idx)) return;
+      sfxClick();
+      document.querySelectorAll(`#duo-content [data-side="${side}"]`).forEach(b => {
+        if (!b.classList.contains('correct')) b.classList.remove('selected');
+      });
+      btn.classList.add('selected');
+      if (side === 'term') duoMatchState.pickedTerm = { idx, btn };
+      else duoMatchState.pickedDef = { idx, btn };
+
+      if (duoMatchState.pickedTerm && duoMatchState.pickedDef) {
+        const t = duoMatchState.pickedTerm;
+        const d = duoMatchState.pickedDef;
+        if (t.idx === d.idx) {
+          sfxOk();
+          t.btn.classList.remove('selected'); d.btn.classList.remove('selected');
+          t.btn.classList.add('correct', 'locked'); d.btn.classList.add('correct', 'locked');
+          duoMatchState.matched.add(t.idx);
+          duoMatchState.pickedTerm = null; duoMatchState.pickedDef = null;
+          if (duoMatchState.matched.size === duoMatchState.total) {
+            finishDuoItem(duoMatchState.mistakes === 0, duoQueue[0]);
+          }
+        } else {
+          sfxBad();
+          duoMatchState.mistakes += 1;
+          t.btn.classList.add('wrong'); d.btn.classList.add('wrong');
+          setTimeout(() => {
+            t.btn.classList.remove('wrong', 'selected');
+            d.btn.classList.remove('wrong', 'selected');
+          }, 420);
+          duoMatchState.pickedTerm = null; duoMatchState.pickedDef = null;
+        }
+      }
+    }
+
+    function duoAction() {
+      if (duoState === 'feedback') {
+        duoQueue.shift();
+        renderDuoQuestion();
+        return;
+      }
+      const q = duoQueue[0];
+      let ok = false;
+      if (q.type === 'mcq' || q.type === 'tf') {
+        ok = (duoSelected === q.answer);
+        const btns = document.querySelectorAll('#duo-content .duo-choice');
+        btns.forEach((b, i) => {
+          b.classList.add('locked');
+          if (i === q.answer) b.classList.add('correct');
+          else if (i === duoSelected && !ok) b.classList.add('wrong');
+        });
+      } else if (q.type === 'fillbank') {
+        ok = String(duoSelected).toLowerCase() === String(q.answer).toLowerCase();
+        const slot = document.getElementById('fb-slot');
+        if (ok) { slot.classList.add('text-emerald-700', 'border-emerald-500'); }
+        else { slot.textContent = `${duoSelected} → ${q.answer}`; slot.classList.add('text-rose-700', 'border-rose-500'); }
+      }
+      finishDuoItem(ok, q);
+    }
+
+    function finishDuoItem(ok, q) {
+      duoState = 'feedback';
+      const fb = document.getElementById('duo-feedback');
+      fb.classList.remove('hidden');
+
+      if (ok) {
+        sfxOk();
+        addXP(q._retried ? 5 : 10);
+        if (!q._retried) duoCorrectFirstTry += 1;
+        fb.className = 'mt-5 p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-950 drawer-up';
+        fb.innerHTML = `<div class="font-black text-emerald-800 mb-1">✅ Harika! +${q._retried ? 5 : 10} XP</div><div class="text-xs sm:text-sm">${q.explain}</div>`;
+      } else {
+        sfxBad();
+        breakStreak();
+        duoWrongCount += 1;
+        if (!duoPracticeMode) {
+          duoHearts = Math.max(0, duoHearts - 1);
+          document.getElementById('duo-hearts').textContent = duoHearts;
+        }
+        // requeue for retry
+        duoQueue.push({ ...q, _retried: true });
+        let heartNote = '';
+        if (!duoPracticeMode && duoHearts === 0) {
+          duoPracticeMode = true;
+          heartNote = `<div class="mt-2 p-2 rounded-lg bg-white border border-rose-200 text-xs font-bold text-rose-800">❤️ Canların bitti — bloke olmaman için <strong>Alıştırma Modu (∞)</strong> açıldı, devam edebilirsin!</div>`;
+          document.getElementById('duo-hearts').textContent = '∞';
+        }
+        fb.className = 'mt-5 p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-950 drawer-up';
+        fb.innerHTML = `<div class="font-black text-rose-800 mb-1">❌ Tam olmadı — bu soru tur sonunda tekrar sorulacak!</div><div class="text-xs sm:text-sm">${q.explain}</div>${heartNote}`;
+      }
+
+      const ab = document.getElementById('duo-action-btn');
+      ab.disabled = false;
+      ab.textContent = duoQueue.length === 1 ? 'Sonuçları Gör' : 'Devam Et →';
+      ab.className = ok
+        ? 'btn-3d btn-green px-6 py-2.5 rounded-xl text-sm font-black'
+        : 'btn-3d bg-rose-600 hover:bg-rose-700 text-white px-6 py-2.5 rounded-xl text-sm font-black';
+    }
+
+    function showDuoResult() {
+      document.getElementById('duo-arena').classList.add('hidden');
+      document.getElementById('duo-result').classList.remove('hidden');
+      const acc = Math.round((duoCorrectFirstTry / duoTotal) * 100);
+      document.getElementById('duo-res-stats').innerHTML = `
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xl font-black text-emerald-700">%${acc}</div><div class="text-emerald-900 font-bold">İlk Deneme</div></div>
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-xl font-black text-amber-700">${state.xp}</div><div class="text-amber-900 font-bold">Toplam XP</div></div>
+        <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-xl font-black text-indigo-700">${duoWrongCount}</div><div class="text-indigo-900 font-bold">Tekrar Sayısı</div></div>
+      `;
+      sfxOk();
+    }
+
+    // ---- TAB 3: TYPED ENGLISH FILL-IN-THE-BLANK ----
+    let blankInited = false;
+    let currentBlankCat = 'Tümü';
+    let blankList = [];
+    let blankIdx = 0;
+    let blankOk = 0;
+    let blankBad = 0;
+    let blankWrongItems = [];
+    let blankHintLevel = 0;
+    let blankAnswered = false;
+
+    const UK_US_MAP = [
+      ['minimisation', 'minimization'],
+      ['anonymised', 'anonymized'],
+      ['licence', 'license'],
+      ['licences', 'licenses'],
+      ['behaviour', 'behavior'],
+      ['organisation', 'organization'],
+      ['organisations', 'organizations'],
+      ['authorisation', 'authorization'],
+      ['prioritise', 'prioritize'],
+      ['emphasise', 'emphasize'],
+      ['maximisation', 'maximization'],
+      ['labelled', 'labeled'],
+      ['defence', 'defense'],
+      ['analyse', 'analyze'],
+      ['programmes', 'programs'],
+    ];
+
+    function normalizeAns(s) {
+      let x = String(s || '').toLowerCase().trim()
+        .replace(/['"`’“”.,;:!?€$%]/g, '')
+        .replace(/\s+/g, ' ');
+      for (const [uk, us] of UK_US_MAP) {
+        x = x.replace(new RegExp('\\b' + uk + '\\b', 'g'), us);
+      }
+      return x;
+    }
+
+    function initBlanks() {
+      blankInited = true;
+      const cats = ['Tümü', ...Array.from(new Set(DATA.blankQuestions.map(q => q.cat)))];
+      document.getElementById('blank-cats').innerHTML = cats.map(c =>
+        `<button onclick="resetBlanks('${c}')" data-bcat="${c}" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 transition">${c}</button>`
+      ).join('');
+      resetBlanks('Tümü');
+    }
+
+    function resetBlanks(cat, customList = null) {
+      currentBlankCat = cat;
+      blankList = customList ? customList : (cat === 'Tümü' ? DATA.blankQuestions.slice() : DATA.blankQuestions.filter(q => q.cat === cat));
+      blankIdx = 0; blankOk = 0; blankBad = 0; blankWrongItems = [];
+      document.querySelectorAll('#blank-cats button').forEach(b => {
+        const active = b.dataset.bcat === cat;
+        b.className = active
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold border border-indigo-600 bg-indigo-600 text-white transition'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50 transition';
+      });
+      document.getElementById('blank-card').classList.remove('hidden');
+      document.getElementById('blank-summary').classList.add('hidden');
+      renderWordBank();
+      renderBlank();
+    }
+
+    function renderWordBank() {
+      const words = shuffle(Array.from(new Set(blankList.map(q => q.answers[0]))));
+      document.getElementById('blank-wb-chips').innerHTML = words.map(w =>
+        `<button onclick="fillFromBank('${w.replace(/'/g, "\\'")}')" class="chip px-2.5 py-1 rounded-lg text-xs font-bold">${w}</button>`
+      ).join('');
+    }
+
+    function toggleWordBank() {
+      const on = document.getElementById('wb-toggle').checked;
+      document.getElementById('blank-wordbank').classList.toggle('hidden', !on);
+    }
+
+    function fillFromBank(w) {
+      const inp = document.getElementById('bl-input');
+      if (inp && !blankAnswered) { inp.value = w; inp.focus(); sfxClick(); }
+    }
+
+    function renderBlank() {
+      if (blankIdx >= blankList.length) {
+        document.getElementById('blank-card').classList.add('hidden');
+        document.getElementById('blank-summary').classList.remove('hidden');
+        const pct = Math.round((blankOk / blankList.length) * 100);
+        document.getElementById('bl-sum-text').textContent = `${blankList.length} soruda ${blankOk} doğru, ${blankBad} yanlış (%${pct} başarı).`;
+        document.getElementById('bl-retry-wrong').classList.toggle('hidden', blankWrongItems.length === 0);
+        return;
+      }
+      const q = blankList[blankIdx];
+      blankHintLevel = 0;
+      blankAnswered = false;
+      document.getElementById('bl-hint-lvl').textContent = '0';
+      document.getElementById('bl-hint-box').classList.add('hidden');
+      document.getElementById('bl-feedback').classList.add('hidden');
+      document.getElementById('bl-check-btn').classList.remove('hidden');
+      document.getElementById('bl-next-btn').classList.add('hidden');
+      document.getElementById('bl-cat-badge').textContent = q.cat;
+      document.getElementById('bl-slide-ref').textContent = q.slide;
+      document.getElementById('bl-ok').textContent = blankOk;
+      document.getElementById('bl-bad').textContent = blankBad;
+      document.getElementById('bl-pos').textContent = blankIdx + 1;
+      document.getElementById('bl-total').textContent = blankList.length;
+
+      const html = q.before.replace('___', `<input id="bl-input" type="text" autocomplete="off" spellcheck="false" class="blank-input mx-1" placeholder="write here…">`);
+      document.getElementById('bl-sentence').innerHTML = html;
+      const inp = document.getElementById('bl-input');
+      if (inp) {
+        inp.focus();
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (!blankAnswered) checkBlank();
+            else nextBlank();
+          }
+        });
+      }
+    }
+
+    function showBlankHint() {
+      if (blankAnswered) return;
+      const q = blankList[blankIdx];
+      const target = q.answers[0];
+      blankHintLevel = Math.min(2, blankHintLevel + 1);
+      document.getElementById('bl-hint-lvl').textContent = blankHintLevel;
+      const box = document.getElementById('bl-hint-box');
+      box.classList.remove('hidden');
+      let mask = '';
+      const chars = [...target];
+      const revealCount = blankHintLevel === 1 ? 1 : Math.ceil(chars.length / 2);
+      mask = chars.map((ch, i) => (ch === ' ' || ch === '-' || i < revealCount) ? ch : '_').join(' ');
+      box.innerHTML = `<strong>🇹🇷 İpucu:</strong> ${q.tr}<br><span class="font-mono font-bold text-indigo-800 mt-1 inline-block">Şablon (${chars.length} karakter): ${mask}</span>`;
+      sfxClick();
+    }
+
+    function revealBlankAnswer() {
+      if (blankAnswered) return;
+      const q = blankList[blankIdx];
+      const inp = document.getElementById('bl-input');
+      if (inp) { inp.value = q.answers[0]; inp.classList.add('bad'); inp.readOnly = true; }
+      blankBad += 1;
+      blankWrongItems.push(q);
+      blankAnswered = true;
+      breakStreak();
+      const fb = document.getElementById('bl-feedback');
+      fb.className = 'p-3.5 rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-950 text-sm font-semibold';
+      fb.innerHTML = `ℹ️ Doğru cevap: <code class="bg-white px-2 py-0.5 rounded border border-amber-300">${q.answers[0]}</code> (${q.tr})`;
+      fb.classList.remove('hidden');
+      document.getElementById('bl-check-btn').classList.add('hidden');
+      document.getElementById('bl-next-btn').classList.remove('hidden');
+      document.getElementById('bl-bad').textContent = blankBad;
+    }
+
+    function checkBlank() {
+      if (blankAnswered) return;
+      const q = blankList[blankIdx];
+      const inp = document.getElementById('bl-input');
+      const userVal = normalizeAns(inp ? inp.value : '');
+      if (!userVal) { inp && inp.focus(); return; }
+      const accepted = q.answers.map(normalizeAns);
+      const ok = accepted.includes(userVal);
+      blankAnswered = true;
+      inp.readOnly = true;
+
+      const fb = document.getElementById('bl-feedback');
+      fb.classList.remove('hidden');
+      if (ok) {
+        sfxOk();
+        const pts = blankHintLevel === 0 ? 15 : 8;
+        addXP(pts);
+        blankOk += 1;
+        inp.classList.add('ok');
+        fb.className = 'p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-50 text-emerald-950 text-sm font-semibold';
+        fb.innerHTML = `✅ Doğru! (+${pts} XP) — <strong>${q.answers[0]}</strong> (${q.tr})`;
+      } else {
+        sfxBad();
+        breakStreak();
+        blankBad += 1;
+        blankWrongItems.push(q);
+        inp.classList.add('bad');
+        fb.className = 'p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-950 text-sm font-semibold';
+        fb.innerHTML = `❌ Doğru cevap: <code class="bg-white px-2 py-0.5 rounded border border-rose-300">${q.answers[0]}</code> (${q.tr})`;
+      }
+      document.getElementById('bl-ok').textContent = blankOk;
+      document.getElementById('bl-bad').textContent = blankBad;
+      document.getElementById('bl-check-btn').classList.add('hidden');
+      document.getElementById('bl-next-btn').classList.remove('hidden');
+      document.getElementById('bl-next-btn').focus();
+    }
+
+    function nextBlank() {
+      blankIdx += 1;
+      sfxClick();
+      renderBlank();
+    }
+
+    function retryWrongBlanks() {
+      resetBlanks(currentBlankCat, blankWrongItems.slice());
+    }
+
+    // ---- TAB 4: FLASHCARDS ----
+    let cardsInited = false;
+    let cardFilter = 'all';
+    let cardIdx = 0;
+
+    function initCards() {
+      cardsInited = true;
+      document.getElementById('fc-total').textContent = DATA.flashcards.length;
+      renderDeckCard();
+      renderCardList();
+    }
+
+    function getFilteredCards() {
+      if (cardFilter === 'all') return DATA.flashcards;
+      return DATA.flashcards.filter(c => state.cardStatus[c.en] === cardFilter);
+    }
+
+    function setCardView(v) {
+      document.getElementById('fc-deck-view').classList.toggle('hidden', v !== 'deck');
+      document.getElementById('fc-list-view').classList.toggle('hidden', v !== 'list');
+      document.getElementById('cv-deck').className = v === 'deck' ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700';
+      document.getElementById('cv-list').className = v === 'list' ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700';
+      if (v === 'list') renderCardList();
+    }
+
+    function setCardFilter(f) {
+      cardFilter = f;
+      cardIdx = 0;
+      ['all', 'review', 'known'].forEach(k => {
+        document.getElementById('cf-' + k).className = k === f
+          ? 'px-2.5 py-1 rounded-lg bg-slate-800 text-white'
+          : 'px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700';
+      });
+      renderDeckCard();
+    }
+
+    function renderDeckCard() {
+      const list = getFilteredCards();
+      document.getElementById('fc-card').classList.remove('flipped');
+      if (list.length === 0) {
+        document.getElementById('fc-front-en').textContent = 'Bu filtrede kart yok';
+        document.getElementById('fc-front-alt').textContent = '';
+        document.getElementById('fc-back-tr').textContent = '—';
+        document.getElementById('fc-back-tip').textContent = '';
+        document.getElementById('fc-counter').textContent = '0 / 0';
+        return;
+      }
+      if (cardIdx >= list.length) cardIdx = 0;
+      if (cardIdx < 0) cardIdx = list.length - 1;
+      const c = list[cardIdx];
+      document.getElementById('fc-front-en').textContent = c.en;
+      document.getElementById('fc-front-alt').textContent = c.alt || '';
+      document.getElementById('fc-front-alt').classList.toggle('hidden', !c.alt);
+      document.getElementById('fc-back-tr').textContent = c.tr;
+      document.getElementById('fc-back-tip').textContent = c.tip;
+      document.getElementById('fc-counter').textContent = `${cardIdx + 1} / ${list.length}`;
+    }
+
+    function moveCard(d) {
+      cardIdx += d;
+      sfxClick();
+      renderDeckCard();
+    }
+
+    function markCard(status) {
+      const list = getFilteredCards();
+      if (!list.length) return;
+      const c = list[cardIdx];
+      state.cardStatus[c.en] = status;
+      saveState();
+      if (status === 'known') sfxOk(); else sfxClick();
+      cardIdx += 1;
+      renderDeckCard();
+    }
+
+    function renderCardList() {
+      const q = (document.getElementById('fc-search').value || '').toLowerCase().trim();
+      const rows = DATA.flashcards.filter(c =>
+        !q || c.en.toLowerCase().includes(q) || c.tr.toLowerCase().includes(q) || c.tip.toLowerCase().includes(q)
+      );
+      document.getElementById('fc-tbody').innerHTML = rows.map(c => {
+        const st = state.cardStatus[c.en];
+        const badge = st === 'known'
+          ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✓ Biliyorum</span>'
+          : st === 'review'
+            ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">↻ Tekrar</span>'
+            : '<span class="text-slate-300 text-[10px]">—</span>';
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-bold text-slate-900">${c.en}${c.alt ? ` <span class="text-[10px] font-mono text-amber-700">(${c.alt})</span>` : ''}</td>
+          <td class="p-2.5 text-slate-700">${c.tr}</td>
+          <td class="p-2.5 text-xs text-slate-500 hidden sm:table-cell">${c.tip}</td>
+          <td class="p-2.5 text-center">${badge}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // ---- Boot ----
+    window.addEventListener('DOMContentLoaded', () => {
+      saveState();
+      initSlides();
+      initDuoLobby();
+    });
+  </script>
+</body>
+</html>
