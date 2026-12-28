@@ -374,7 +374,25 @@ html[data-theme="dark"] .theme { color: #ffd166; }
 
 .button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 
-#inputFeedback { margin: 0 24px 8px; color: var(--danger); font-weight: 700; }
+#inputFeedback {
+
+  margin: 0 24px 10px;
+
+  padding: 10px 14px;
+
+  border-radius: 10px;
+
+  border: 1.5px solid var(--danger);
+
+  background: var(--danger-bg);
+
+  color: var(--danger);
+
+  font-weight: 700;
+
+  font-size: .95rem;
+
+}
 
 #inputFeedback:empty { display: none; }
 
@@ -689,7 +707,6 @@ em, i, cite, dfn, var, address { font-style: normal !important; }
 </style>
 
 <link rel="stylesheet" href="spotlight-simulation.css?v=20261204-2">
-<link rel="stylesheet" href="mini-keyboard.css?v=20261129-2">
 <link rel="stylesheet" href="show-background.css?v=20261129-1">
 </head>
 
@@ -809,7 +826,7 @@ em, i, cite, dfn, var, address { font-style: normal !important; }
 
             <div class="open-answer-row">
 
-              <input class="answer-input" id="input_q2_times" name="q2_times" type="text" autocomplete="off" placeholder="Noktalı virgülle ayırınız">
+              <input class="answer-input" id="input_q2_times" name="q2_times" type="text" autocomplete="off" placeholder="Noktalı virgül veya virgülle ayırınız">
 
               
 
@@ -926,7 +943,7 @@ em, i, cite, dfn, var, address { font-style: normal !important; }
 
     
 
-    <li>Boş yanıtlar 0 puan alır; Bitir düğmesi yanıtlarınızı ve puanınızı kilitler.</li>
+    <li>Boş yanıtlar 0 puan alır; Bitir butonu yanıtlarınızı ve puanınızı kilitler.</li>
 
     <li><strong>?</strong> simgesine tıklayarak bu yönergeyi istediğiniz zaman tekrar açabilirsiniz.</li>
 
@@ -1237,25 +1254,49 @@ const exam = [
 
   };
 
+  let lastInvalidSignature = '';
 
+  try { sessionStorage.removeItem(storageKey); } catch (_) {}
 
-  try {
+  function save() {}
 
-    const saved = JSON.parse(sessionStorage.getItem(storageKey));
+  function openDialog(dlg) {
 
-    if (saved?.answers && typeof saved.answers === 'object') {
+    if (!dlg) return false;
 
-      state = Object.assign(state, saved);
+    try {
+
+      if (typeof dlg.showModal === 'function') {
+
+        if (!dlg.open) dlg.showModal();
+
+        return true;
+
+      }
+
+      dlg.setAttribute('open', '');
+
+      return true;
+
+    } catch (_) {
+
+      return false;
 
     }
 
-  } catch (_) {}
+  }
 
+  function closeDialog(dlg) {
 
+    if (!dlg) return;
 
-  function save() {
+    try {
 
-    try { sessionStorage.setItem(storageKey, JSON.stringify(state)); } catch (_) {}
+      if (typeof dlg.close === 'function' && dlg.open) dlg.close();
+
+      else dlg.removeAttribute('open');
+
+    } catch (_) {}
 
   }
 
@@ -1263,12 +1304,25 @@ const exam = [
 
   function stripAnswerUnit(raw, unit) {
 
-    const value = String(raw || '').trim();
+    let value = String(raw || '').trim()
 
-    if (unit === 'kez') return value.replace(/\s*(?:kez|defa|kere)$/i, '');
-    if (unit === 'sn') return value.replace(/\s*(?:saniye|sn\.?|s)$/i, '');
+      .replace(/[−–—]/g, '-')
 
-    if (unit === 'm') return value.replace(/\s*(?:metre|m\.?)$/i, '');
+      .replace(/^t\s*=\s*/i, '');
+
+    if (unit === 'kez') return value.replace(/\s*(?:kez|defa|kere)$/i, '').trim();
+
+    if (unit === 'sn') {
+
+      value = value.replace(/(?:\.?\s*(?:'?(?:inci|ıncı|uncu|üncü|nci|ncı|ncu|ncü)))?\s*(?:saniyedir|saniyede|saniye|sn\.?|s\.?)$/i, '').trim();
+
+      value = value.replace(/(\d)\.$/, '$1');
+
+      return value;
+
+    }
+
+    if (unit === 'm') return value.replace(/\s*(?:metre|m\.?)$/i, '').trim();
 
     return value;
 
@@ -1292,23 +1346,48 @@ const exam = [
 
   function parseTimes(raw, unit) {
 
-    const value = raw.trim().replace(/^\{(.*)\}$/, '$1').trim();
+    const value = String(raw || '').trim()
+
+      .replace(/^[\{\[\(](.*)[\}\]\)]$/, '$1')
+
+      .trim()
+
+      .replace(/\s*(?:\b(?:ve|ile)\b|[&/|])\s*/gi, ';')
+
+      .replace(/(\d\s*(?:saniye|sn\.?|s)?\.?)\s*[-–—]\s*(?=(?:t\s*=\s*)?\d)/gi, '$1;');
 
     if (value.includes(';')) {
-      const nums = value.split(';').map(entry => parseNumeric(entry, unit));
+
+      const parts = value.split(';').map(entry => entry.trim()).filter(Boolean);
+
+      if (!parts.length) return null;
+
+      const nums = parts.map(entry => parseNumeric(entry, unit));
+
       return nums.includes(null) ? null : nums;
+
     }
 
     if (value.includes(',')) {
-      const commaParts = value.split(',');
+
+      const commaParts = value.split(',').map(entry => entry.trim()).filter(Boolean);
+
       if (commaParts.length >= 2) {
+
         const commaNums = commaParts.map(entry => parseNumeric(entry, unit));
+
         if (!commaNums.includes(null)) return commaNums;
+
       }
+
     }
 
-    const entries = value.split(/\s+/);
+    const entries = value.split(/\s+/).map(entry => entry.trim()).filter(Boolean);
+
+    if (!entries.length) return null;
+
     const numbers = entries.map(entry => parseNumeric(entry, unit));
+
     return numbers.includes(null) ? null : numbers;
 
   }
@@ -1671,9 +1750,7 @@ const exam = [
 
     const summaryModal = byId('resultSummaryModal');
 
-    if (openModal && summaryModal) {
-
-      summaryModal.showModal();
+    if (openModal && openDialog(summaryModal)) {
 
       byId('summaryModalTitle').focus();
 
@@ -1695,9 +1772,7 @@ const exam = [
 
   function revealDetailedAnswers() {
 
-    const summaryModal = byId('resultSummaryModal');
-
-    if (summaryModal && summaryModal.open) summaryModal.close();
+    closeDialog(byId('resultSummaryModal'));
 
     byId('examGrid').hidden = true;
 
@@ -1777,43 +1852,85 @@ const exam = [
 
     if (notifyCompleted(window, result)) return;
 
+    const payload = {
+
+      type: 'onCompleted',
+
+      event: 'onCompleted',
+
+      result,
+
+      score: result.score,
+
+      completion: result.completion,
+
+      success: result.success,
+
+      duration: result.duration,
+
+      response: result.response
+
+    };
+
     const parentWindow = window.parent;
 
-    if (parentWindow === window) return;
+    if (parentWindow && parentWindow !== window) {
 
-    let frameWindow;
+      let frameWindow;
+
+      try {
+
+        frameWindow = parentWindow.document.getElementById('frmApp-0')?.contentWindow;
+
+      } catch (_) {}
+
+      if (frameWindow && frameWindow !== window && notifyCompleted(frameWindow, result)) return;
+
+      if (notifyCompleted(parentWindow, result)) return;
+
+      try {
+
+        parentWindow.postMessage(payload, '*');
+
+        return;
+
+      } catch (_) {}
+
+    }
 
     try {
 
-      frameWindow = parentWindow.document.getElementById('frmApp-0')?.contentWindow;
+      if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function') {
+
+        window.ReactNativeWebView.postMessage(JSON.stringify(payload));
+
+        return;
+
+      }
 
     } catch (_) {}
 
-    if (frameWindow !== window && notifyCompleted(frameWindow, result)) return;
+    try {
 
-    if (notifyCompleted(parentWindow, result)) return;
+      if (window.webkit?.messageHandlers?.onCompleted && typeof window.webkit.messageHandlers.onCompleted.postMessage === 'function') {
+
+        window.webkit.messageHandlers.onCompleted.postMessage(payload);
+
+        return;
+
+      }
+
+    } catch (_) {}
 
     try {
 
-      parentWindow.postMessage({
+      if (window.Android && typeof window.Android.onCompleted === 'function') {
 
-        type: 'onCompleted',
+        window.Android.onCompleted(JSON.stringify(payload));
 
-        event: 'onCompleted',
+        return;
 
-        result,
-
-        score: result.score,
-
-        completion: result.completion,
-
-        success: result.success,
-
-        duration: result.duration,
-
-        response: result.response
-
-      }, '*');
+      }
 
     } catch (_) {}
 
@@ -1829,7 +1946,23 @@ const exam = [
 
     save();
 
-    const score = showResults();
+    let score = exam.reduce((sum, q) => sum + gradeQuestion(q).earned, 0);
+
+    try {
+
+      score = showResults();
+
+    } catch (_) {
+
+      try {
+
+        byId('examGrid').hidden = true;
+
+        byId('resultScreen').classList.add('show');
+
+      } catch (_) {}
+
+    }
 
     try { sendScoreToLMS(score); } catch (_) {}
 
@@ -1889,6 +2022,8 @@ const exam = [
 
       if (state.finished) return;
 
+      lastInvalidSignature = '';
+
       state.answers[qName] = inp.value;
 
       if (inp.hasAttribute('aria-invalid') && setFieldValidity(inp)) {
@@ -1900,6 +2035,32 @@ const exam = [
       save();
 
       updateProgress();
+
+    });
+
+    inp.addEventListener('blur', () => {
+
+      if (state.finished) return;
+
+      const valid = setFieldValidity(inp);
+
+      if (!valid) {
+
+        byId('inputFeedback').textContent = qName === 'q2_times'
+
+          ? 'Anlara karşılık gelen sayıları noktalı virgül veya virgülle ayırınız.'
+
+          : 'Yanıtınızı sayısal biçimde yazınız ve kullandıysanız birimini kontrol ediniz.';
+
+      } else {
+
+        const panel = inp.closest('.question-panel');
+
+        const panelHasInvalid = panel && [...panel.querySelectorAll('.answer-input')].some(el => el.hasAttribute('aria-invalid'));
+
+        if (!panelHasInvalid) byId('inputFeedback').textContent = '';
+
+      }
 
     });
 
@@ -1927,21 +2088,33 @@ const exam = [
 
     if (invalid.length) {
 
-      const firstInput = invalid[0];
+      const sig = invalid.map(i => i.name + '=' + i.value.trim()).join('|');
 
-      const questionIndex = panels.indexOf(firstInput.closest('.question-panel'));
+      if (sig !== lastInvalidSignature) {
 
-      showQuestion(questionIndex, false);
+        lastInvalidSignature = sig;
 
-      byId('inputFeedback').textContent = firstInput.name === 'q2_times'
+        const firstInput = invalid[0];
 
-        ? 'Anlara karşılık gelen sayıları noktalı virgülle ayırınız.'
+        const questionIndex = panels.indexOf(firstInput.closest('.question-panel'));
 
-        : 'Yanıtınızı sayısal biçimde yazınız ve kullandıysanız birimini kontrol ediniz.';
+        showQuestion(questionIndex, false);
 
-      firstInput.focus();
+        const fb = byId('inputFeedback');
 
-      return;
+        fb.textContent = firstInput.name === 'q2_times'
+
+          ? 'Anlara karşılık gelen sayıları noktalı virgül veya virgülle ayırınız. İsterseniz tekrar Bitir butonuna basarak bu hâliyle tamamlayabilirsiniz.'
+
+          : 'Yanıtınızı sayısal biçimde yazınız. İsterseniz tekrar Bitir butonuna basarak bu hâliyle tamamlayabilirsiniz.';
+
+        if (typeof fb.scrollIntoView === 'function') fb.scrollIntoView({ block: 'nearest' });
+
+        firstInput.focus();
+
+        return;
+
+      }
 
     }
 
@@ -1961,7 +2134,7 @@ const exam = [
 
     byId('start').textContent = state.startedAt ? 'Devam Et' : 'Başlat';
 
-    intro.showModal();
+    openDialog(intro);
 
     byId('introTitle').focus();
 
@@ -1969,7 +2142,7 @@ const exam = [
 
 
 
-  byId('start').addEventListener('click', () => intro.close());
+  byId('start').addEventListener('click', () => closeDialog(intro));
 
 
 
@@ -1997,11 +2170,9 @@ const exam = [
 
   showQuestion(0, false);
 
-  if (state.finished) showResults(false);
+  if (!state.startedAt) {
 
-  else if (!state.startedAt) {
-
-    intro.showModal();
+    openDialog(intro);
 
     byId('introTitle').focus();
 
@@ -2012,8 +2183,6 @@ const exam = [
 </script>
 
 <script src="spring-oscillation-simulation.js?v=20261204-1" defer></script>
-
-<script src="mini-keyboard.js?v=20261129-2" defer></script>
 </body>
 
 </html>
