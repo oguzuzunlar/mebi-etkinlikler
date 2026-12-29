@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CEN109 · Excel Formül &amp; LaTeX Komut Laboratuvarı</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f1f5f9; color: #1e293b; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+    .btn-3d { transition: transform 0.08s; border-bottom: 4px solid rgba(0,0,0,0.2); }
+    .btn-3d:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+    .btn-green { background: #16a34a; color: #fff; border-bottom: 4px solid #15803d; }
+    .btn-indigo { background: #4f46e5; color: #fff; border-bottom: 4px solid #3730a3; }
+    .btn-slate { background: #e2e8f0; color: #334155; border-bottom: 4px solid #94a3b8; }
+    .tab-btn.active { background: #4f46e5; color: #fff; }
+    .tr-btn { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; border: 1px solid #fcd34d; background: #fef9c3; color: #854d0e; cursor: pointer; }
+    .tr-btn.on { background: #f59e0b; color: #fff; border-color: #d97706; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-600 to-indigo-600 text-white font-black flex items-center justify-center shadow text-xs">LAB</a>
+        <div>
+          <h1 class="text-sm sm:text-base font-black text-slate-900">Excel Formül &amp; LaTeX Komut Laboratuvarı</h1>
+          <p class="text-[11px] text-slate-500">15 Excel görevi (<code>,</code> veya <code>;</code> geçerli) · 12 LaTeX komutu</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <a href="index.html" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200">← Menü</a>
+        <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">Excel: <span id="st-ex">0</span>/15</span>
+        <span class="px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-800 border border-indigo-200">LaTeX: <span id="st-lx">0</span>/12</span>
+      </div>
+    </div>
+    <div class="max-w-5xl mx-auto px-4 pb-2.5 flex gap-2">
+      <button class="tab-btn active px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="excel" onclick="switchLab('excel')">📊 Excel Formül Laboratuvarı (15)</button>
+      <button class="tab-btn px-4 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="latex" onclick="switchLab('latex')">📄 LaTeX Komut Laboratuvarı (12)</button>
+    </div>
+  </header>
+
+  <main class="max-w-5xl w-full mx-auto px-4 py-5 flex-1">
+    <!-- EXCEL LAB -->
+    <section id="lab-excel" class="space-y-4">
+      <!-- Live Sample Sheet -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm overflow-x-auto">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-black text-emerald-800 uppercase">📋 Örnek Çalışma Sayfası (Not Tablosu)</span>
+          <span class="text-[11px] text-slate-500">Türkçe Excel (<code>;</code>) ve İngilizce Excel (<code>,</code>) ikisi de kabul edilir!</span>
+        </div>
+        <table class="w-full text-xs mono border-collapse text-center">
+          <thead>
+            <tr class="bg-emerald-700 text-white">
+              <th class="p-1.5 border border-emerald-800 w-10">#</th>
+              <th class="p-1.5 border border-emerald-800">A (Student)</th>
+              <th class="p-1.5 border border-emerald-800">B (Midterm)</th>
+              <th class="p-1.5 border border-emerald-800">C (Final)</th>
+              <th class="p-1.5 border border-emerald-800">D (Overall)</th>
+              <th class="p-1.5 border border-emerald-800">E (Status)</th>
+              <th class="p-1.5 border border-emerald-800 bg-amber-600">F (Bonus)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="bg-slate-100 font-bold border">1</td><td class="border p-1">Student</td><td class="border p-1">Midterm</td><td class="border p-1">Final</td><td class="border p-1">Overall</td><td class="border p-1">Status</td><td class="border p-1 bg-amber-50 font-bold">1.10</td></tr>
+            <tr><td class="bg-slate-100 font-bold border">2</td><td class="border p-1">Ayse</td><td class="border p-1">70</td><td class="border p-1">80</td><td class="border p-1">76</td><td class="border p-1 text-emerald-700 font-bold">Pass</td><td class="border p-1 bg-slate-50"></td></tr>
+            <tr><td class="bg-slate-100 font-bold border">3</td><td class="border p-1">Mehmet</td><td class="border p-1">40</td><td class="border p-1">45</td><td class="border p-1">43</td><td class="border p-1 text-rose-700 font-bold">Fail</td><td class="border p-1 bg-slate-50"></td></tr>
+            <tr><td class="bg-slate-100 font-bold border">4</td><td class="border p-1">Zeynep</td><td class="border p-1">90</td><td class="border p-1">95</td><td class="border p-1">93</td><td class="border p-1 text-emerald-700 font-bold">Pass</td><td class="border p-1 bg-slate-50"></td></tr>
+            <tr><td class="bg-slate-100 font-bold border">5</td><td class="border p-1">Can</td><td class="border p-1">50</td><td class="border p-1">55</td><td class="border p-1">53</td><td class="border p-1 text-emerald-700 font-bold">Pass</td><td class="border p-1 bg-slate-50"></td></tr>
+            <tr><td class="bg-slate-100 font-bold border">6</td><td class="border p-1">Deniz</td><td class="border p-1">30</td><td class="border p-1">60</td><td class="border p-1">48</td><td class="border p-1 text-rose-700 font-bold">Fail</td><td class="border p-1 bg-slate-50"></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div id="ex-tasks" class="space-y-3"></div>
+    </section>
+
+    <!-- LATEX LAB -->
+    <section id="lab-latex" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-indigo-200 p-4 shadow-sm text-xs text-slate-700">
+        <strong class="text-indigo-900">💡 LaTeX Hızlı İpucu:</strong> Tüm komutlar ters bölü (<code class="mono font-bold">\</code>) ile başlar ve argümanları süslü parantez (<code class="mono font-bold">{...}</code>) içinde alır.
+      </div>
+      <div id="lx-tasks" class="space-y-3"></div>
+    </section>
+  </main>
+
+  <script>
+    const DATA = {"excel": [{"id": 1, "title": "Toplam Vize Puanı", "prompt": "Sum all Midterm scores in B2:B6.", "tr": "B2:B6 aralığındaki tüm vize notlarını topla.", "accepted": ["=SUM(B2:B6)"], "hints": ["Use SUM with a range.", "=SUM(B2:B6)"], "explain": "SUM (TOPLA) belirtilen aralıktaki sayıları toplar."}, {"id": 2, "title": "Ortalama Final Puanı", "prompt": "Calculate the average of Final scores in C2:C6.", "tr": "C2:C6 aralığındaki final notlarının ortalamasını bul.", "accepted": ["=AVERAGE(C2:C6)"], "hints": ["Use AVERAGE(range).", "=AVERAGE(C2:C6)"], "explain": "AVERAGE (ORTALAMA) aritmetik ortalamayı hesaplar."}, {"id": 3, "title": "En Yüksek Genel Not", "prompt": "Find the highest Overall mark in D2:D6.", "tr": "D2:D6 aralığındaki en yüksek genel notu bul.", "accepted": ["=MAX(D2:D6)"], "hints": ["Use MAX(range).", "=MAX(D2:D6)"], "explain": "MAX en büyük sayıyı döndürür."}, {"id": 4, "title": "En Düşük Genel Not", "prompt": "Find the lowest Overall mark in D2:D6.", "tr": "D2:D6 aralığındaki en düşük genel notu bul.", "accepted": ["=MIN(D2:D6)"], "hints": ["Use MIN(range).", "=MIN(D2:D6)"], "explain": "MIN en küçük sayıyı döndürür."}, {"id": 5, "title": "Sayısal Hücre Sayısı", "prompt": "Count how many numeric scores exist in B2:B6.", "tr": "B2:B6 aralığında kaç tane sayısal not olduğunu say.", "accepted": ["=COUNT(B2:B6)"], "hints": ["Use COUNT (only numbers).", "=COUNT(B2:B6)"], "explain": "COUNT (BAĞ_DEĞ_SAY) yalnızca sayı içeren hücreleri sayar."}, {"id": 6, "title": "Boş Olmayan İsim Sayısı", "prompt": "Count all non-empty student names in A2:A6.", "tr": "A2:A6 aralığındaki boş olmayan tüm öğrenci adlarını say.", "accepted": ["=COUNTA(A2:A6)"], "hints": ["Use COUNTA (text + numbers).", "=COUNTA(A2:A6)"], "explain": "COUNTA (BAĞ_DEĞ_DOLU_SAY) metin dahil boş olmayan tüm hücreleri sayar."}, {"id": 7, "title": "Ağırlıklı Ortalama (Sabit Hücre Yok)", "prompt": "Calculate Ayse's weighted mark: 40% Midterm (B2) + 60% Final (C2).", "tr": "Ayşe'nin ağırlıklı notunu hesapla: %40 Vize (B2) + %60 Final (C2).", "accepted": ["=B2*0.4+C2*0.6", "=0.4*B2+0.6*C2", "=B2*0.40+C2*0.60", "=0.40*B2+0.60*C2"], "hints": ["Multiply B2 by 0.4 and C2 by 0.6, then add.", "=B2*0.4+C2*0.6"], "explain": "Doğrudan katsayıyla çarpıp toplayabilirsin (Türkçe Excel'de 0,4 yerine burada 0.4 kullan)."}, {"id": 8, "title": "Mutlak Adresleme ($F$1)", "prompt": "Multiply Ayse's Final (C2) by the Bonus factor locked in cell F1 (so copying down works).", "tr": "C2 hücresini, aşağı kopyalandığında kaymaması için F1'deki sabit bonus katsayısıyla çarp.", "accepted": ["=C2*$F$1", "=$F$1*C2"], "hints": ["Lock F1 with dollar signs ($F$1).", "=C2*$F$1"], "explain": "$F$1 mutlak başvurudur; formül aşağı çekildiğinde F2, F3 diye kaymaz!"}, {"id": 9, "title": "Geçti / Kaldı (IF)", "prompt": "If D2 is at least 50, return \"Pass\"; otherwise \"Fail\".", "tr": "D2 en az 50 ise \"Pass\", değilse \"Fail\" yazdır (virgül veya noktalı virgül kabul).", "accepted": ["=IF(D2>=50,\"Pass\",\"Fail\")", "=IF(D2>=50;\"Pass\";\"Fail\")"], "hints": ["Use IF(condition, true_val, false_val).", "=IF(D2>=50,\"Pass\",\"Fail\")"], "explain": "IF (EĞER) koşula göre iki sonuçtan birini seçer. Türkçe Excel'de ';' de geçerlidir!"}, {"id": 10, "title": "Geçen Öğrenci Sayısı (COUNTIF)", "prompt": "Count how many students have \"Pass\" in E2:E6.", "tr": "E2:E6 aralığında kaç öğrencinin \"Pass\" olduğunu say.", "accepted": ["=COUNTIF(E2:E6,\"Pass\")", "=COUNTIF(E2:E6;\"Pass\")"], "hints": ["Use COUNTIF(range, criteria).", "=COUNTIF(E2:E6,\"Pass\")"], "explain": "COUNTIF (EĞERSAY) şarta uyan hücreleri sayar."}, {"id": 11, "title": "Kalan Öğrenci Sayısı (COUNTIF)", "prompt": "Count how many students have \"Fail\" in E2:E6.", "tr": "E2:E6 aralığında kaç öğrencinin \"Fail\" olduğunu say.", "accepted": ["=COUNTIF(E2:E6,\"Fail\")", "=COUNTIF(E2:E6;\"Fail\")"], "hints": ["Same as task 10, with \"Fail\".", "=COUNTIF(E2:E6,\"Fail\")"], "explain": "Metin ölçütü mutlaka tırnak içinde yazılır."}, {"id": 12, "title": "60 Üstü Notların Sayısı", "prompt": "Count how many Overall marks in D2:D6 are greater than 60.", "tr": "D2:D6 aralığında 60'tan büyük kaç not olduğunu say.", "accepted": ["=COUNTIF(D2:D6,\">60\")", "=COUNTIF(D2:D6;\">60\")"], "hints": ["Put comparison in quotes: \">60\".", "=COUNTIF(D2:D6,\">60\")"], "explain": "Karşılaştırma ölçütleri tırnak içinde yazılır: \">60\"."}, {"id": 13, "title": "Geçenlerin Puan Toplamı (SUMIF)", "prompt": "Sum Overall marks (D2:D6) only where Status (E2:E6) is \"Pass\".", "tr": "Durumu (E2:E6) \"Pass\" olanların genel notlarını (D2:D6) topla.", "accepted": ["=SUMIF(E2:E6,\"Pass\",D2:D6)", "=SUMIF(E2:E6;\"Pass\";D2:D6)"], "hints": ["SUMIF(criteria_range, criteria, sum_range).", "=SUMIF(E2:E6,\"Pass\",D2:D6)"], "explain": "SUMIF (ETOPLA): 1. aralık koşul aralığı, 2. koşul, 3. toplanacak aralık."}, {"id": 14, "title": "DÜŞEYARA / VLOOKUP", "prompt": "Look up student \"Mehmet\" in A2:D6 and return his Overall mark (column 4, exact match FALSE).", "tr": "A2:D6 tablosunda \"Mehmet\"i ara ve 4. sütundaki genel notunu tam eşleşme (FALSE) ile getir.", "accepted": ["=VLOOKUP(\"Mehmet\",A2:D6,4,FALSE)", "=VLOOKUP(\"Mehmet\";A2:D6;4;FALSE)", "=VLOOKUP(\"Mehmet\",A2:D6,4,0)", "=VLOOKUP(\"Mehmet\";A2:D6;4;0)"], "hints": ["VLOOKUP(value, table, col_index, FALSE).", "=VLOOKUP(\"Mehmet\",A2:D6,4,FALSE)"], "explain": "VLOOKUP (DÜŞEYARA): FALSE (veya 0) tam eşleşme anlamına gelir."}, {"id": 15, "title": "Yuvarlama (ROUND)", "prompt": "Round D2 to 1 decimal place.", "tr": "D2 hücresindeki sayıyı virgülden sonra 1 basamağa yuvarla.", "accepted": ["=ROUND(D2,1)", "=ROUND(D2;1)"], "hints": ["ROUND(number, digits).", "=ROUND(D2,1)"], "explain": "ROUND (YUVARLA) ondalık basamak sayısını sınırlar."}], "latex": [{"id": 1, "title": "Belge Sınıfı", "prompt": "Declare an academic article document class.", "tr": "Makale (article) türünde bir LaTeX belge sınıfı tanımla.", "accepted": ["\\documentclass{article}"], "hints": ["Starts with \\documentclass{...}", "\\documentclass{article}"], "explain": "Her LaTeX belgesi \\documentclass{article} (veya report/book) ile başlar."}, {"id": 2, "title": "Paket Ekleme", "prompt": "Load the graphicx package to insert images.", "tr": "Görsel eklemek için graphicx paketini yükle.", "accepted": ["\\usepackage{graphicx}"], "hints": ["Use \\usepackage{...}", "\\usepackage{graphicx}"], "explain": "\\usepackage{graphicx} \\includegraphics komutunu aktif eder."}, {"id": 3, "title": "Bölüm Başlığı", "prompt": "Create a main section titled Introduction.", "tr": "Introduction başlıklı bir ana bölüm oluştur.", "accepted": ["\\section{Introduction}"], "hints": ["Use \\section{...}", "\\section{Introduction}"], "explain": "Otomatik numaralandırılan ana bölüm başlığıdır."}, {"id": 4, "title": "Kalın Yazı", "prompt": "Make the word Security bold in LaTeX.", "tr": "LaTeX'te Security kelimesini kalın (bold) yap.", "accepted": ["\\textbf{Security}"], "hints": ["Use \\textbf{...}", "\\textbf{Security}"], "explain": "\\textbf{} kalın, \\textit{} eğik yazı yapar."}, {"id": 5, "title": "Eğik Yazı", "prompt": "Make the word ethics italic in LaTeX.", "tr": "LaTeX'te ethics kelimesini eğik (italic) yap.", "accepted": ["\\textit{ethics}"], "hints": ["Use \\textit{...}", "\\textit{ethics}"], "explain": "\\textit{...} metni italik yazar."}, {"id": 6, "title": "Kesir (Fraction)", "prompt": "Write the fraction a over b in LaTeX math.", "tr": "LaTeX matematiğinde a bölü b kesrini yaz.", "accepted": ["\\frac{a}{b}", "$\\frac{a}{b}$"], "hints": ["Use \\frac{top}{bottom}", "\\frac{a}{b}"], "explain": "İlk süslü parantez pay, ikincisi paydadır."}, {"id": 7, "title": "Toplam Sembolü (Sum)", "prompt": "Write a summation from i=1 to n.", "tr": "i=1'den n'e kadar toplam (sigma) sembolünü yaz.", "accepted": ["\\sum_{i=1}^{n}", "\\sum_{i=1}^n", "$\\sum_{i=1}^{n}$"], "hints": ["Use \\sum_{lower}^{upper}", "\\sum_{i=1}^{n}"], "explain": "_ alt sınırı, ^ üst sınırı belirtir."}, {"id": 8, "title": "Madde İşaretli Liste", "prompt": "Start a bulleted (unnumbered) list environment.", "tr": "Numarasız (madde işaretli) bir liste ortamını başlat.", "accepted": ["\\begin{itemize}"], "hints": ["Use \\begin{itemize} (numbered is enumerate).", "\\begin{itemize}"], "explain": "Madde işaretli liste = itemize, numaralı liste = enumerate."}, {"id": 9, "title": "Görsel Ekleme", "prompt": "Include an image file named fig1.png.", "tr": "fig1.png adlı bir görsel dosyasını belgeye ekle.", "accepted": ["\\includegraphics{fig1.png}", "\\includegraphics[width=\\linewidth]{fig1.png}"], "hints": ["Use \\includegraphics{filename}", "\\includegraphics{fig1.png}"], "explain": "graphicx paketi gerektirir."}, {"id": 10, "title": "Etiketleme (Label)", "prompt": "Give an equation or figure the label eq:avg.", "tr": "Bir denklem veya şekle eq:avg etiketini ver.", "accepted": ["\\label{eq:avg}"], "hints": ["Use \\label{...}", "\\label{eq:avg}"], "explain": "Daha sonra \\ref{eq:avg} ile otomatik numara verilir."}, {"id": 11, "title": "Çapraz Başvuru (Ref)", "prompt": "Reference the item labelled eq:avg.", "tr": "eq:avg etiketli öğeye çapraz başvuru (referans) ver.", "accepted": ["\\ref{eq:avg}"], "hints": ["Use \\ref{...}", "\\ref{eq:avg}"], "explain": "\\label ve \\ref birlikte çalışır; bölüm/şekil kayarsa numara otomatik güncellenir."}, {"id": 12, "title": "Kaynak Atfı (Cite)", "prompt": "Cite the BibTeX entry with key knuth1984.", "tr": "Anahtarı knuth1984 olan BibTeX kaynağına atıf yap.", "accepted": ["\\cite{knuth1984}"], "hints": ["Use \\cite{key}", "\\cite{knuth1984}"], "explain": "BibTeX kaynakçasından otomatik atıf ve referans listesi üretir."}]};
+    const LS_KEY = 'cen109_lab_v1';
+    let done = { excel: {}, latex: {} };
+    try { const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (s && s.excel && s.latex) done = s; } catch (e) {}
+    function saveDone() {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(done)); } catch (e) {}
+      document.getElementById('st-ex').textContent = Object.values(done.excel).filter(Boolean).length;
+      document.getElementById('st-lx').textContent = Object.values(done.latex).filter(Boolean).length;
+    }
+
+    function switchLab(name) {
+      document.getElementById('lab-excel').classList.toggle('hidden', name !== 'excel');
+      document.getElementById('lab-latex').classList.toggle('hidden', name !== 'latex');
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+    }
+
+    function normExcel(s) {
+      return String(s || '').trim().toUpperCase().replace(/\s+/g, '').replace(/;/g, ',').replace(/'/g, '"');
+    }
+    function normLatex(s) {
+      return String(s || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function renderList(kind) {
+      const items = DATA[kind];
+      const box = document.getElementById(kind === 'excel' ? 'ex-tasks' : 'lx-tasks');
+      box.innerHTML = items.map(t => {
+        const isOk = !!done[kind][t.id];
+        const ph = kind === 'excel' ? 'örn: =SUM(B2:B6)' : 'örn: \\section{Introduction}';
+        return `
+          <div id="card-${kind}-${t.id}" class="bg-white rounded-2xl border-2 ${isOk ? 'border-emerald-400' : 'border-slate-200'} p-4 shadow-sm space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="w-6 h-6 rounded-lg ${isOk ? 'bg-emerald-500 text-white' : 'bg-slate-800 text-white'} text-xs font-black flex items-center justify-center">${isOk ? '✓' : t.id}</span>
+                <h3 class="font-black text-slate-900 text-sm">${t.title}</h3>
+              </div>
+              <button class="tr-btn" onclick="document.getElementById('tr-${kind}-${t.id}').classList.toggle('hidden'); this.classList.toggle('on');">🇹🇷 TR</button>
+            </div>
+            <p class="text-sm font-semibold text-slate-800">${t.prompt}</p>
+            <div id="tr-${kind}-${t.id}" class="hidden p-2 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-950 font-medium">${t.tr}</div>
+            <div class="flex flex-wrap gap-2">
+              <input id="inp-${kind}-${t.id}" type="text" autocomplete="off" spellcheck="false" placeholder="${ph}" class="flex-1 min-w-[200px] mono text-xs sm:text-sm px-3 py-2 rounded-xl border-2 border-slate-300 focus:border-indigo-500 outline-none" onkeydown="if(event.key==='Enter') checkTask('${kind}', ${t.id})">
+              <button onclick="checkTask('${kind}', ${t.id})" class="btn-3d btn-green px-4 py-2 rounded-xl text-xs font-black">Kontrol Et</button>
+              <button onclick="hintTask('${kind}', ${t.id})" class="btn-3d btn-slate px-3 py-2 rounded-xl text-xs font-bold">💡 İpucu</button>
+            </div>
+            <div id="hint-${kind}-${t.id}" class="hidden p-2.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs text-indigo-950 mono"></div>
+            <div id="fb-${kind}-${t.id}" class="hidden p-2.5 rounded-xl text-xs font-semibold"></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    const hintLevels = {};
+    function hintTask(kind, id) {
+      const t = DATA[kind].find(x => x.id === id);
+      const key = kind + '-' + id;
+      hintLevels[key] = Math.min(2, (hintLevels[key] || 0) + 1);
+      const box = document.getElementById(`hint-${kind}-${id}`);
+      box.classList.remove('hidden');
+      box.textContent = hintLevels[key] === 1 ? `İpucu 1: ${t.hints[0]}` : `Çözüm şablonu: ${t.hints[1]}`;
+    }
+
+    function checkTask(kind, id) {
+      const t = DATA[kind].find(x => x.id === id);
+      const inp = document.getElementById(`inp-${kind}-${id}`);
+      const fb = document.getElementById(`fb-${kind}-${id}`);
+      const card = document.getElementById(`card-${kind}-${id}`);
+      const norm = kind === 'excel' ? normExcel : normLatex;
+      const userVal = norm(inp.value);
+      const ok = t.accepted.map(norm).includes(userVal);
+      fb.classList.remove('hidden');
+      if (ok) {
+        done[kind][id] = true; saveDone();
+        card.className = 'bg-white rounded-2xl border-2 border-emerald-400 p-4 shadow-sm space-y-2.5';
+        fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-emerald-50 border border-emerald-300 text-emerald-900';
+        fb.innerHTML = `✅ Doğru! ${t.explain}`;
+      } else {
+        fb.className = 'p-2.5 rounded-xl text-xs font-semibold bg-rose-50 border border-rose-300 text-rose-900';
+        fb.innerHTML = `❌ Tekrar dene (ipucu butonunu kullanabilirsin). ${kind === 'excel' ? 'Formülün <code>=</code> ile başladığından emin ol.' : 'Ters bölü (<code>\\</code>) ve süslü parantezleri (<code>{}</code>) kontrol et.'}`;
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { renderList('excel'); renderList('latex'); saveDone(); });
+  </script>
+</body>
+</html>

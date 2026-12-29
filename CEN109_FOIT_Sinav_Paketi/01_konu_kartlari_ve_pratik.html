@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CEN109 (FOIT) · 10 Kısa Kart, Duolingo Quiz &amp; EN Boşluk Doldurma</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; background: #f1f5f9; color: #1e293b; }
+    .btn-3d { transition: transform 0.08s, background-color 0.15s; border-bottom: 4px solid rgba(0,0,0,0.2); }
+    .btn-3d:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+    .btn-green { background: #58cc02; color: #fff; border-bottom: 4px solid #46a302; }
+    .btn-green:hover:not(:disabled) { background: #61e002; }
+    .btn-indigo { background: #4f46e5; color: #fff; border-bottom: 4px solid #3730a3; }
+    .btn-indigo:hover:not(:disabled) { background: #6366f1; }
+    .btn-slate { background: #e2e8f0; color: #334155; border-bottom: 4px solid #94a3b8; }
+    .btn-slate:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-green:disabled, .btn-slate:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tab-btn { white-space: nowrap; transition: all 0.15s; }
+    .tab-btn.active { background: #4f46e5; color: #fff; box-shadow: 0 2px 8px rgba(79,70,229,0.25); }
+    .duo-choice { border: 2px solid #e2e8f0; border-bottom: 4px solid #cbd5e1; background: #fff; transition: all 0.12s; }
+    .duo-choice:hover:not(.locked) { border-color: #6366f1; background: #eef2ff; }
+    .duo-choice.selected { border-color: #4f46e5; background: #e0e7ff; color: #312e81; }
+    .duo-choice.correct { border-color: #22c55e !important; background: #dcfce7 !important; color: #14532d !important; }
+    .duo-choice.wrong { border-color: #ef4444 !important; background: #fee2e2 !important; color: #7f1d1d !important; }
+    .chip { border: 2px solid #cbd5e1; border-bottom: 3px solid #94a3b8; background: #fff; transition: all 0.12s; }
+    .chip:hover:not(:disabled) { border-color: #4f46e5; background: #eef2ff; }
+    .chip.picked { background: #4f46e5; color: #fff; border-color: #3730a3; }
+    .tr-btn { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 8px; border: 1px solid #fcd34d; background: #fef9c3; color: #854d0e; cursor: pointer; white-space: nowrap; flex-shrink: 0; }
+    .tr-btn:hover { background: #fef08a; }
+    .tr-btn.on { background: #f59e0b; color: #fff; border-color: #d97706; }
+    .blank-input { border: 2px solid #94a3b8; border-radius: 8px; padding: 4px 10px; font-weight: 700; color: #1e1b4b; background: #fff; min-width: 130px; max-width: 220px; outline: none; }
+    .blank-input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.15); }
+    .blank-input.ok { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+    .blank-input.bad { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+    .flip-card { perspective: 1000px; cursor: pointer; }
+    .flip-inner { position: relative; width: 100%; min-height: 210px; transition: transform 0.5s; transform-style: preserve-3d; }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1.5rem; border-radius: 1.25rem; }
+    .flip-back { transform: rotateY(180deg); }
+    .drawer-up { animation: slideUp 0.2s ease-out; }
+    @keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <a href="index.html" class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-teal-500 text-white font-black flex items-center justify-center shadow text-xs" title="Ana Menü">FOIT</a>
+        <div>
+          <h1 class="text-sm sm:text-base font-black text-slate-900 leading-tight">CEN109 — Konu Kartları, Quiz &amp; EN Boşluk</h1>
+          <p class="text-[11px] text-slate-500 font-medium">Dr. Betül Gökkaya · FOİT 1–5 + OS, Ofis, LaTeX &amp; Güvenlik</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 text-xs font-bold">
+        <a href="index.html" class="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200">← Menü</a>
+        <span class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">⭐ <span id="hdr-xp">0</span></span>
+        <span class="px-2.5 py-1 rounded-xl bg-orange-50 text-orange-800 border border-orange-200">🔥 <span id="hdr-streak">0</span></span>
+        <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">📖 <span id="hdr-cards">0</span>/10</span>
+        <button id="btn-sound" onclick="toggleSound()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200">🔊</button>
+      </div>
+    </div>
+    <div class="max-w-4xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto">
+      <button class="tab-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="cards10" onclick="switchTab('cards10')">📖 10 Kısa Kart</button>
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="duo" onclick="switchTab('duo')">🦉 Duolingo Quiz (40)</button>
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="blanks" onclick="switchTab('blanks')">✍️ EN Boşluk (36)</button>
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="terms" onclick="switchTab('terms')">🃏 Terim Kartları (50)</button>
+    </div>
+  </header>
+
+  <main class="max-w-4xl w-full mx-auto px-4 py-5 flex-1">
+
+    <!-- TAB 1: 10 CARDS -->
+    <section id="tab-cards10" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold text-slate-600">Tüm CEN109 Müfredatı — 10 Kısa Kart</span>
+          <span id="c10-prog-txt" class="text-xs font-black text-emerald-700">0 / 10</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-3">
+          <div id="c10-prog-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+        </div>
+        <div id="c10-dots" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl border-2 border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div id="c10-badge" class="text-[11px] font-bold text-emerald-400"></div>
+            <h2 id="c10-title" class="text-lg sm:text-xl font-black leading-tight"></h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="c10-all-tr" onclick="toggleAllTr()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-amber-950">🇹🇷 Tüm Türkçeleri Aç</button>
+            <button id="c10-done-btn" onclick="toggleCardRead()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white">☐ Tamam</button>
+          </div>
+        </div>
+        <div class="p-5 space-y-4">
+          <p id="c10-sub" class="text-xs font-semibold text-slate-500 uppercase tracking-wider"></p>
+          <div id="c10-sentences" class="space-y-2.5"></div>
+          <div class="pt-3 border-t border-slate-200">
+            <div class="text-xs font-black text-indigo-800 uppercase tracking-wider mb-2">📌 Önemli Kavramlar (Sınav Kelimesi · Basit İngilizce · Türkçe)</div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-xs sm:text-sm border-collapse">
+                <thead><tr class="bg-indigo-50 text-indigo-900"><th class="p-2 text-left">Exam Term (EN)</th><th class="p-2 text-left">Simple English</th><th class="p-2 text-left">Türkçe</th></tr></thead>
+                <tbody id="c10-terms" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex items-center justify-between">
+          <button id="c10-prev" onclick="moveC10(-1)" class="btn-3d btn-slate px-4 py-2 rounded-xl text-xs font-bold">← Önceki</button>
+          <span id="c10-num" class="text-xs font-bold text-slate-500">1 / 10</span>
+          <button id="c10-next" onclick="moveC10(1)" class="btn-3d btn-indigo px-4 py-2 rounded-xl text-xs font-bold">Sonraki →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: DUOLINGO QUIZ -->
+    <section id="tab-duo" class="hidden space-y-4">
+      <div id="duo-lobby" class="space-y-4">
+        <div class="bg-gradient-to-br from-lime-500 to-green-600 rounded-2xl p-5 text-white shadow flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl">🦉</div>
+            <div>
+              <h2 class="text-lg sm:text-xl font-black">Duolingo Quiz (5 Ünite × 8 = 40 Soru)</h2>
+              <p class="text-xs sm:text-sm text-lime-50">Her soruda <strong>🇹🇷 Soruyu Çevir</strong> butonu · Yanlışlar tur sonunda tekrar sorulur!</p>
+            </div>
+          </div>
+          <button onclick="startDuo(0)" class="btn-3d bg-white text-green-700 hover:bg-lime-50 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">🚀 Karışık Maraton (20)</button>
+        </div>
+        <div id="duo-units-grid" class="grid sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div id="duo-arena" class="hidden max-w-2xl mx-auto space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center gap-3">
+          <button onclick="exitDuo()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+          <div class="flex-1 h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5"><div id="duo-bar" class="h-full bg-lime-500 rounded-full transition-all duration-300" style="width:0%"></div></div>
+          <span class="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-xs font-black">❤️ <span id="duo-hearts">5</span></span>
+          <span id="duo-counter" class="text-xs font-bold text-slate-500">1/8</span>
+        </div>
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm">
+          <div class="flex items-start gap-3 mb-4">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-lime-400 to-green-600 flex items-center justify-center text-2xl shrink-0">🦉</div>
+            <div class="flex-1 bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span id="duo-type-badge" class="text-[10px] font-black uppercase tracking-wider text-indigo-600"></span>
+                <button id="duo-tr-btn" onclick="toggleDuoTr()" class="tr-btn">🇹🇷 Soruyu Türkçeye Çevir</button>
+              </div>
+              <h3 id="duo-prompt" class="text-base sm:text-lg font-bold text-slate-900 leading-snug"></h3>
+              <div id="duo-tr-box" class="hidden mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 font-medium"></div>
+            </div>
+          </div>
+          <div id="duo-content" class="space-y-3"></div>
+          <div id="duo-feedback" class="hidden mt-4 p-4 rounded-2xl border-2 drawer-up"></div>
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+            <button onclick="exitDuo()" class="text-xs font-bold text-slate-400 hover:text-slate-600">Çıkış</button>
+            <button id="duo-action-btn" onclick="duoAction()" class="btn-3d btn-green px-6 py-2.5 rounded-xl text-sm font-black" disabled>Kontrol Et</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="duo-result" class="hidden max-w-lg mx-auto bg-white rounded-2xl border-2 border-emerald-300 p-6 text-center shadow-md space-y-4">
+        <div class="text-5xl">🎉</div>
+        <h2 class="text-2xl font-black text-slate-900">Tur Tamamlandı!</h2>
+        <div id="duo-res-stats" class="grid grid-cols-3 gap-2 text-xs"></div>
+        <div class="flex justify-center gap-2">
+          <button onclick="exitDuo()" class="btn-3d btn-slate px-4 py-2 rounded-xl text-xs font-bold">Ünitelere Dön</button>
+          <button onclick="startDuo(currentDuoUnit)" class="btn-3d btn-green px-5 py-2 rounded-xl text-xs font-black">↻ Tekrar Oyna</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: TYPED EN BLANKS -->
+    <section id="tab-blanks" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900">✍️ İngilizce Boşluk Doldurma (36 Temel Kelime)</h2>
+          <p class="text-xs text-slate-500">UK/US yazımları geçerli (<code>authorisation</code>/<code>authorization</code>, <code>parameterised</code>/<code>parameterized</code>).</p>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-2 rounded-xl cursor-pointer">
+          <input id="wb-toggle" type="checkbox" onchange="toggleWordBank()" class="accent-indigo-600"> Kelime Bankası
+        </label>
+      </div>
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div id="blank-cats" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex gap-2 text-xs font-bold">
+          <span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">✓ <span id="bl-ok">0</span></span>
+          <span class="text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">✕ <span id="bl-bad">0</span></span>
+          <span class="text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg"><span id="bl-pos">0</span>/<span id="bl-total">36</span></span>
+        </div>
+      </div>
+      <div id="blank-wordbank" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+        <div class="text-[11px] font-black uppercase text-indigo-700 mb-2">Kelime Bankası</div>
+        <div id="blank-wb-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+      <div id="blank-card" class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="bl-cat-badge" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold"></span>
+          <button id="bl-tr-btn" onclick="toggleBlankTr()" class="tr-btn">🇹🇷 Cümleyi Türkçeye Çevir</button>
+        </div>
+        <div id="bl-sentence" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed bg-slate-50 border border-slate-200 rounded-2xl p-5"></div>
+        <div id="bl-tr-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950 font-medium"></div>
+        <div id="bl-hint-box" class="hidden p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm text-indigo-950 font-medium space-y-1"></div>
+        <div id="bl-feedback" class="hidden p-3.5 rounded-xl border-2 text-sm font-semibold"></div>
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex gap-2">
+            <button onclick="showBlankHint()" class="btn-3d btn-slate px-3.5 py-2 rounded-xl text-xs font-bold">💡 İpucu (<span id="bl-hint-lvl">0</span>/2)</button>
+            <button onclick="revealBlankAnswer()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">Cevabı Göster</button>
+          </div>
+          <div class="flex gap-2">
+            <button id="bl-check-btn" onclick="checkBlank()" class="btn-3d btn-green px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">Kontrol Et</button>
+            <button id="bl-next-btn" onclick="nextBlank()" class="hidden btn-3d btn-indigo px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">Sonraki →</button>
+          </div>
+        </div>
+      </div>
+      <div id="blank-summary" class="hidden bg-white rounded-2xl border-2 border-indigo-300 p-6 text-center shadow-md space-y-4">
+        <div class="text-5xl">🏆</div>
+        <h3 class="text-2xl font-black text-slate-900">Tur Bitti!</h3>
+        <p id="bl-sum-text" class="text-sm text-slate-600 font-medium"></p>
+        <div class="flex justify-center gap-2">
+          <button id="bl-retry-wrong" onclick="retryWrongBlanks()" class="hidden btn-3d btn-indigo px-5 py-2.5 rounded-xl text-xs font-black">↻ Yanlışları Tekrar Çöz</button>
+          <button onclick="resetBlanks(currentBlankCat)" class="btn-3d btn-green px-5 py-2.5 rounded-xl text-xs font-black">Baştan Başla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 50 3-LAYER FLASHCARDS -->
+    <section id="tab-terms" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900">🃏 3 Katmanlı Terim Kartları (50 Kavram)</h2>
+          <p class="text-xs text-slate-500">Ön: <strong>Exam Term (EN)</strong> · Arka: <strong>Basit İngilizce</strong> + <strong>🇹🇷 Türkçe</strong></p>
+        </div>
+        <div class="flex gap-1.5 text-xs font-bold">
+          <button onclick="setTermView('deck')" id="tv-deck" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white">Kartlar</button>
+          <button onclick="setTermView('list')" id="tv-list" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">Liste / Arama</button>
+        </div>
+      </div>
+      <div id="tm-deck-view" class="max-w-xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+          <div class="flex gap-1.5">
+            <button onclick="setTermFilter('all')" id="tf-all" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white">Tümü</button>
+            <button onclick="setTermFilter('review')" id="tf-review" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Tekrar</button>
+            <button onclick="setTermFilter('known')" id="tf-known" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Biliyorum</button>
+          </div>
+          <span id="tm-counter">1 / 50</span>
+        </div>
+        <div id="tm-card" class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face bg-white border-2 border-indigo-200 shadow-md">
+              <span class="text-[10px] font-black uppercase text-indigo-500 mb-2">Exam Term (çevirmek için tıkla)</span>
+              <div id="tm-en" class="text-2xl sm:text-3xl font-black text-slate-900 text-center"></div>
+              <div id="tm-alt" class="hidden text-xs font-mono text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full mt-2"></div>
+            </div>
+            <div class="flip-face flip-back bg-indigo-900 text-white shadow-md">
+              <span class="text-[10px] font-black uppercase text-indigo-300 mb-1">Basit İngilizce (Simple English)</span>
+              <div id="tm-simple" class="text-base sm:text-lg font-bold text-indigo-100 text-center mb-3"></div>
+              <span class="text-[10px] font-black uppercase text-emerald-300 mb-0.5">🇹🇷 Türkçe</span>
+              <div id="tm-tr" class="text-xl sm:text-2xl font-black text-white text-center"></div>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="moveTerm(-1)" class="btn-3d btn-slate px-4 py-2 rounded-xl text-xs font-bold">← Önceki</button>
+          <div class="flex gap-2">
+            <button onclick="markTerm('review')" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 px-3.5 py-2 rounded-xl text-xs font-black">↻ Tekrar</button>
+            <button onclick="markTerm('known')" class="btn-3d btn-green px-3.5 py-2 rounded-xl text-xs font-black">✓ Biliyorum</button>
+          </div>
+          <button onclick="moveTerm(1)" class="btn-3d btn-indigo px-4 py-2 rounded-xl text-xs font-bold">Sonraki →</button>
+        </div>
+      </div>
+      <div id="tm-list-view" class="hidden space-y-3">
+        <input id="tm-search" type="text" oninput="renderTermList()" placeholder="Kelime ara (EN / basit EN / TR)..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-indigo-500">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead><tr class="bg-slate-800 text-white"><th class="p-2.5 text-left">Exam Term (EN)</th><th class="p-2.5 text-left">Simple English</th><th class="p-2.5 text-left">Türkçe</th><th class="p-2.5 text-center">Durum</th></tr></thead>
+            <tbody id="tm-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    const DATA = {"cards": [{"num": 1, "badge": "Card 1 · FOİT 1", "title": "IT Fundamentals, Hardware, Software & Roles", "subtitle": "Data vs information, inside a computer, software types", "sentences": [{"en": "Data are raw facts (like 18, 21, 19). Information is organized data with meaning (like average: 19.3°C).", "tr": "Veri (data) ham olgulardır (18, 21, 19 gibi). Bilgi (information) anlam kazanmış, işlenmiş veridir (ortalama: 19.3°C gibi)."}, {"en": "A computer takes input, processes it, stores it, and produces output.", "tr": "Bir bilgisayar girdi alır, işler, depolar ve çıktı üretir."}, {"en": "CPU is the brain (executes instructions). RAM is fast, temporary memory. Storage (SSD/HDD) keeps files permanently.", "tr": "CPU beyindir (komutları yürütür). RAM hızlı ama geçici bellektir. Depolama (SSD/HDD) dosyaları kalıcı tutar."}, {"en": "I/O peripherals connect to the computer: keyboard/mouse (input), monitor/printer (output).", "tr": "Giriş/çıkış çevre birimleri: klavye/fare (giriş), monitör/yazıcı (çıkış)."}, {"en": "Three software types: System (OS, drivers), Application (Word, Chrome), and Programming (compilers, IDEs).", "tr": "Üç yazılım türü: Sistem (işletim sistemi, sürücüler), Uygulama (Word, Chrome) ve Programlama (derleyici, IDE)."}, {"en": "IT roles: System admin manages computers/accounts; Network admin manages routers, switches, and connections.", "tr": "BT rolleri: Sistem yöneticisi bilgisayar ve hesapları yönetir; Ağ yöneticisi yönlendirici, anahtar ve bağlantıları yönetir."}], "terms": [{"en": "Data vs Information", "simple": "Raw facts vs useful meaning", "tr": "Veri vs Bilgi"}, {"en": "CPU", "simple": "Brain of the computer", "tr": "Merkezi işlem birimi"}, {"en": "RAM", "simple": "Fast, temporary memory", "tr": "Geçici bellek"}, {"en": "Storage (SSD/HDD)", "simple": "Long-term permanent memory", "tr": "Kalıcı depolama"}, {"en": "System software", "simple": "OS and device drivers", "tr": "Sistem yazılımı"}, {"en": "Application software", "simple": "Apps for users (Word, Chrome)", "tr": "Uygulama yazılımı"}]}, {"num": 2, "badge": "Card 2 · FOİT 2", "title": "Programming IDEs & AI Workflows", "subtitle": "Compilers, interpreters, LLM assistants vs coding agents", "sentences": [{"en": "A compiler translates the whole program before running (example: C). An interpreter runs code line by line (example: Python).", "tr": "Derleyici (compiler) çalıştırmadan önce tüm programı çevirir (C gibi). Yorumlayıcı (interpreter) kodu satır satır çalıştırır (Python gibi)."}, {"en": "A traditional IDE (like VS Code) helps you edit code, highlight syntax, run tests, and debug step by step.", "tr": "Geleneksel bir IDE (VS Code gibi) kod yazma, renklendirme, test çalıştırma ve adım adım hata ayıklama sağlar."}, {"en": "Three ways to work: Traditional workflow, LLM-assisted workflow, and Agent-based workflow (plus vibe coding).", "tr": "Üç çalışma şekli: Geleneksel, LLM destekli (asistan) ve Ajan tabanlı iş akışı (artı vibe coding)."}, {"en": "An AI coding assistant suggests code or answers questions; the human applies and checks the edits.", "tr": "YZ kodlama asistanı kod önerir veya soruları yanıtlar; değişiklikleri insan uygular ve kontrol eder."}, {"en": "A coding agent works in a loop: it can plan, edit multiple files, run commands, and read errors autonomously.", "tr": "Kodlama ajanı (agent) bir döngüde çalışır: planlar, birden çok dosyayı düzenler, komut çalıştırır ve hataları okur."}, {"en": "More autonomy needs stricter limits: never share secrets in prompts, always inspect diffs and run tests before accepting.", "tr": "Daha fazla özerklik daha sıkı sınırlar ister: promptlara şifre yazma, kabul etmeden önce diff ve testleri kontrol et."}], "terms": [{"en": "Compiler", "simple": "Translates all code before run", "tr": "Derleyici"}, {"en": "Interpreter", "simple": "Runs code line by line", "tr": "Yorumlayıcı"}, {"en": "Debugger", "simple": "Tool to pause & find bugs", "tr": "Hata ayıklayıcı"}, {"en": "LLM coding assistant", "simple": "Suggests code; human applies", "tr": "YZ kodlama asistanı"}, {"en": "Coding agent", "simple": "Plans, edits & runs in a loop", "tr": "Kodlama ajanı"}, {"en": "Vibe coding", "simple": "Building apps via plain text prompts", "tr": "Doğal dille hızlı kodlama"}]}, {"num": 3, "badge": "Card 3 · FOİT 3 (v2)", "title": "Git, Testing, Patches & Supply Chain", "subtitle": "Version control, pytest, 4 patch types, GitHub Actions risks", "sentences": [{"en": "Git is a local version-control tool that tracks history. GitHub is an online platform to host repos and collaborate.", "tr": "Git, geçmişi takip eden yerel sürüm kontrol aracıdır. GitHub, depoları barındıran ve ekip çalışması sağlayan çevrimiçi platformdur."}, {"en": "Local workflow: Working directory → git add → Staging area → git commit → Local repo → git push → Remote.", "tr": "Yerel akış: Çalışma klasörü → git add → Sahneleme alanı (staging) → git commit → Yerel depo → git push → Uzak depo."}, {"en": "A branch lets you work safely. A Pull Request (PR) asks teammates to review code before merging.", "tr": "Dal (branch) güvenle çalışmanı sağlar. Pull Request (PR), birleştirmeden önce ekip arkadaşlarınızdan kod incelemesi ister."}, {"en": "A merge conflict happens when two people change the same lines. Git adds <<<<<<<, =======, >>>>>>> markers.", "tr": "İki kişi aynı satırları değiştirirse çakışma (merge conflict) olur. Git <<<<<<<, =======, >>>>>>> işaretlerini ekler."}, {"en": "A test compares actual output with expected output (unittest / pytest). Always test normal, boundary, and invalid inputs.", "tr": "Test, gerçek çıktıyı beklenen çıktıyla karşılaştırır (unittest / pytest). Normal, sınır ve geçersiz girdileri test et."}, {"en": "4 patch types: Bug fix (wrong output), Security fix (weakness), Performance fix (speed), Compatibility fix (environment).", "tr": "4 yama (patch) türü: Hata düzeltme (Bug), Güvenlik (Security), Performans (Performance), Uyumluluk (Compatibility)."}, {"en": "Supply chain risk: a bad dependency or compromised GitHub Action (like March 2025 tj-actions/changed-files) can steal secrets.", "tr": "Tedarik zinciri riski: kötü bir kütüphane veya ele geçirilmiş GitHub Action (Mart 2025 tj-actions saldırısı gibi) şifreleri çalabilir."}], "terms": [{"en": "Staging area", "simple": "Waiting box before commit", "tr": "Sahneleme alanı"}, {"en": "Code diff", "simple": "Shows added/removed lines", "tr": "Kod farkı"}, {"en": "Merge conflict", "simple": "Same line edited two ways", "tr": "Birleştirme çakışması"}, {"en": "Patch", "simple": "Small fix or update to code", "tr": "Yama / Düzeltme"}, {"en": "Supply chain attack", "simple": "Malicious library or Action", "tr": "Tedarik zinciri saldırısı"}, {"en": "pytest / unittest", "simple": "Python auto-testing tools", "tr": "Otomatik test araçları"}]}, {"num": 4, "badge": "Card 4 · FOİT 4 (Part 1)", "title": "Internet, Web, HTTP & 3-Tier Architecture", "subtitle": "How a website works from URL to database", "sentences": [{"en": "The Internet is the global network of computers. The Web (WWW) is a service that runs on the Internet.", "tr": "İnternet, bilgisayarların küresel ağıdır. Web (WWW), İnternet üzerinde çalışan bir hizmettir."}, {"en": "Large messages are split into packets. DNS turns a domain name (like google.com) into an IP address.", "tr": "Büyük mesajlar paketlere bölünür. DNS, alan adını (google.com gibi) IP adresine çevirir."}, {"en": "Common ports: HTTP uses 80, HTTPS uses 443, SSH uses 22.", "tr": "Yaygın portlar: HTTP = 80, HTTPS = 443, SSH = 22."}, {"en": "Browsers build pages using HTML (structure), CSS (style), and JavaScript (interactivity).", "tr": "Tarayıcılar sayfayı HTML (yapı), CSS (stil) ve JavaScript (etkileşim) ile oluşturur."}, {"en": "HTTP methods: GET (read), POST (create), PUT (replace), PATCH (update part), DELETE (remove).", "tr": "HTTP metotları: GET (oku), POST (oluştur), PUT (tam değiştir), PATCH (kısmen güncelle), DELETE (sil)."}, {"en": "Status codes: 200 OK, 201 Created, 301 Redirect, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 500 Server Error.", "tr": "Durum kodları: 200 OK, 201 Oluşturuldu, 301 Yönlendirme, 400 Hatalı İstek, 401 Giriş Gerekli, 403 Yasak, 404 Bulunamadı, 500 Sunucu Hatası."}, {"en": "Three-tier architecture separates: (1) Presentation (browser/UI), (2) Application (backend/API), (3) Data (database).", "tr": "3 katmanlı mimari: (1) Sunum (tarayıcı/arayüz), (2) Uygulama (backend/API), (3) Veri (veritabanı)."}], "terms": [{"en": "DNS", "simple": "Turns domain name into IP", "tr": "Alan adı sistemi"}, {"en": "API", "simple": "Software talking to software", "tr": "Uygulama programlama arayüzü"}, {"en": "401 vs 403", "simple": "Not logged in vs no permission", "tr": "Kimlik yok vs Yetki yok"}, {"en": "Three-tier", "simple": "UI + Backend + Database layers", "tr": "Üç katmanlı mimari"}, {"en": "Static vs Dynamic", "simple": "Fixed file vs computed response", "tr": "Statik vs Dinamik sayfa"}, {"en": "HTTPS / TLS", "simple": "Encrypted web connection (443)", "tr": "Şifreli web bağlantısı"}]}, {"num": 5, "badge": "Card 5 · FOİT 4 (Part 2)", "title": "Web Security: Auth & 5 Attacks", "subtitle": "How to recognize and defend web attacks", "sentences": [{"en": "Authentication proves WHO you are (login). Authorization checks WHAT you can do (permissions).", "tr": "Authentication (kimlik doğrulama) KİM olduğunu kanıtlar. Authorization (yetkilendirme) NE yapabileceğini kontrol eder."}, {"en": "Session management keeps a user logged in across requests using a session token or cookie.", "tr": "Oturum yönetimi (session management), istekler arasında oturum belirteci/çerez ile girişi açık tutar."}, {"en": "1. SQL Injection: user text runs as SQL code. Defense: use parameterised queries (prepared statements).", "tr": "1. SQL Injection: kullanıcı girdisi SQL komutu gibi çalışır. Savunma: parametreli sorgular (parameterised queries)."}, {"en": "2. XSS (Cross-Site Scripting): evil script runs in another user's browser. Defense: encode/escape output and validate input.", "tr": "2. XSS: zararlı script başka kullanıcının tarayıcısında çalışır. Savunma: çıktıyı kodlama (output encoding) ve girdi doğrulama."}, {"en": "3. CSRF: victim's logged-in browser is tricked into sending a fake request. Defense: CSRF tokens and SameSite cookies.", "tr": "3. CSRF: giriş yapmış tarayıcı sahte istek göndermeye kandırılır. Savunma: CSRF token ve SameSite çerezleri."}, {"en": "4. Broken Access Control: changing an ID shows someone else's data. Defense: check ownership/role on the SERVER every time.", "tr": "4. Broken Access Control: ID değiştirip başkasının verisini görme. Savunma: her istekte sunucuda sahiplik/rol kontrolü."}, {"en": "5. Session Hijacking: attacker steals a valid session token. Defense: HTTPS, HttpOnly + Secure cookies, short timeouts.", "tr": "5. Session Hijacking: saldırgan geçerli oturum anahtarını çalar. Savunma: HTTPS, HttpOnly + Secure çerezler, kısa süre aşımı."}], "terms": [{"en": "Authentication", "simple": "Proves who you are", "tr": "Kimlik doğrulama"}, {"en": "Authorization", "simple": "Checks what you can access", "tr": "Yetkilendirme"}, {"en": "SQL Injection", "simple": "Input runs as database SQL", "tr": "SQL enjeksiyonu"}, {"en": "XSS", "simple": "Evil JS runs in victim browser", "tr": "Siteler arası betik çalıştırma"}, {"en": "CSRF", "simple": "Tricks browser to send request", "tr": "Siteler arası istek sahteciliği"}, {"en": "Broken Access Control", "simple": "Missing server permission check", "tr": "Hatalı erişim kontrolü"}]}, {"num": 6, "badge": "Card 6 · FOİT 5", "title": "Software Execution Environments", "subtitle": "VM vs Python venv vs Sandbox vs Docker Container", "sentences": [{"en": "A Virtual Machine (VM) uses a hypervisor on the host PC to run a full guest OS with its own kernel.", "tr": "Sanal makine (VM), ana bilgisayardaki (host) hypervisor ile kendi çekirdeğine sahip tam bir misafir işletim sistemi (guest OS) çalıştırır."}, {"en": "Two VM types: System VM (full OS like Ubuntu on Windows) and Process VM (one app, like Java JVM).", "tr": "İki VM türü: Sistem VM (Windows üzerinde tam Ubuntu gibi) ve Süreç VM (tek uygulama, Java JVM gibi)."}, {"en": "A Python virtual environment (venv) isolates project packages so two projects do not clash. It still uses the host OS.", "tr": "Python sanal ortamı (venv) projelerin paketlerini ayırır (çakışmayı önler). Yine ana işletim sistemini kullanır."}, {"en": "Venv commands: python -m venv .venv (create), .venv\\Scripts\\activate (Windows) or source .venv/bin/activate (Linux), pip install, deactivate.", "tr": "Venv komutları: python -m venv .venv (oluştur), activate (etkinleştir), pip install (paket kur), deactivate (kapat)."}, {"en": "A sandbox restricts what a program can touch (files, network, OS actions) to run untrusted code safely.", "tr": "Sandbox (kum havuzu), güvenilmeyen kodu güvenli çalıştırmak için dosya, ağ ve sistem erişimini kısıtlar."}, {"en": "Docker: a Dockerfile is the text recipe; an Image is the template; a Container is a running instance sharing the host kernel.", "tr": "Docker: Dockerfile tariftir; Image şablondur; Container ise ana çekirdeği paylaşan çalışan örnektir."}, {"en": "Seeing an NGINX welcome page only proves the web server container runs — NOT that your Python API works!", "tr": "NGINX hoş geldiniz sayfasını görmek sadece web sunucu konteynerinin çalıştığını gösterir — Python API'nin çalıştığını KANITLAMAZ!"}], "terms": [{"en": "Hypervisor", "simple": "Software that creates/runs VMs", "tr": "Hipervizör (VM yöneticisi)"}, {"en": "Process VM", "simple": "Runs one app (e.g. JVM)", "tr": "Süreç sanal makinesi"}, {"en": "Python venv", "simple": "Separate packages per project", "tr": "Python sanal ortamı"}, {"en": "Sandbox", "simple": "Limits file & network access", "tr": "Yalıtılmış kum havuzu"}, {"en": "Docker Image", "simple": "Read-only template for app", "tr": "Docker imajı (şablon)"}, {"en": "Container", "simple": "Running copy sharing host kernel", "tr": "Konteyner"}]}, {"num": 7, "badge": "Card 7 · Çıktı 2 & 6", "title": "Operating Systems & Troubleshooting", "subtitle": "Windows, Linux, macOS and systematic problem-solving", "sentences": [{"en": "An Operating System (OS) manages hardware (CPU, RAM, files), runs programs, and protects users from each other.", "tr": "İşletim sistemi (OS) donanımı (CPU, RAM, dosyalar) yönetir, programları çalıştırır ve kullanıcıları birbirinden korur."}, {"en": "Common OS families: Windows (desktop/office), Linux (servers/open-source/CLI), and macOS (Apple, UNIX-based).", "tr": "Yaygın işletim sistemleri: Windows (masaüstü/ofis), Linux (sunucu/açık kaynak/terminal), macOS (Apple, UNIX tabanlı)."}, {"en": "GUI uses windows, icons, and mouse. CLI (terminal) uses typed commands (cd, ls, cp, mv, rm, mkdir, grep).", "tr": "GUI pencere, simge ve fare kullanır. CLI (terminal) yazılı komutlar kullanır (cd, ls, cp, mv, rm, mkdir, grep)."}, {"en": "Good file management: use clear folder trees, meaningful names, no spaces/weird symbols, and regular updates.", "tr": "İyi dosya yönetimi: düzenli klasör ağacı, anlamlı adlar, boşluksuz/temiz karakterler ve düzenli güncellemeler."}, {"en": "Systematic troubleshooting (6 steps): (1) Identify/reproduce, (2) Check basics, (3) Read error logs, (4) Isolate the cause, (5) Test one fix at a time, (6) Verify & document.", "tr": "Sistematik sorun giderme (6 adım): (1) Sorunu tanımla/tekrarla, (2) Temelleri kontrol et, (3) Hata günlüklerini oku, (4) Sebebi izole et, (5) Tek seferde bir çözüm dene, (6) Doğrula ve belgele."}], "terms": [{"en": "OS (Operating System)", "simple": "Bridge between user & hardware", "tr": "İşletim sistemi"}, {"en": "GUI vs CLI", "simple": "Icons/mouse vs text terminal", "tr": "Grafik arayüz vs Komut satırı"}, {"en": "Troubleshooting", "simple": "Step-by-step problem fixing", "tr": "Sorun giderme"}, {"en": "Logs", "simple": "Recorded events & errors", "tr": "Sistem/hata kayıtları"}, {"en": "Reproduce", "simple": "Make the bug happen again", "tr": "Sorunu yeniden oluşturmak"}, {"en": "Isolate", "simple": "Narrow down the exact part", "tr": "Sebebi yalıtmak / ayırmak"}]}, {"num": 8, "badge": "Card 8 · Çıktı 4", "title": "Office Suite: Word, Excel & PowerPoint", "subtitle": "Key tools, formulas, cell references & presentation rules", "sentences": [{"en": "Word / LibreOffice Writer: use Heading Styles (Heading 1, 2) so you can build an automatic Table of Contents (ToC).", "tr": "Word / Writer: Otomatik İçindekiler Tablosu (ToC) oluşturmak için Başlık Stilleri (Başlık 1, 2) kullanın."}, {"en": "Other Word features: Header/Footer, Page Breaks, Track Changes, References/Bibliography, and Mail Merge (many custom letters).", "tr": "Diğer Word özellikleri: Üstbilgi/Altbilgi, Sayfa Sonu, Değişiklikleri İzle, Kaynakça ve Adres-Mektup Birleştirme (Mail Merge)."}, {"en": "Excel / Calc cell references: A1 is relative (changes when copied). $A$1 is absolute (stays locked when copied). $A1 or A$1 is mixed.", "tr": "Excel hücre adresleri: A1 görelidir (kopyalayınca değişir). $A$1 mutlaktır (sabit kalır). $A1 veya A$1 karmadır."}, {"en": "Must-know Excel functions: SUM, AVERAGE, MIN, MAX, COUNT (numbers), COUNTA (non-empty), COUNTIF, SUMIF, IF, and VLOOKUP.", "tr": "Bilinmesi gereken Excel fonksiyonları: SUM (TOPLA), AVERAGE (ORTALAMA), MIN, MAX, COUNT, COUNTA, COUNTIF, SUMIF, IF (EĞER) ve VLOOKUP (DÜŞEYARA)."}, {"en": "Pivot Tables quickly summarize large tables. Charts turn numbers into visual trends (bar = compare, line = over time, pie = parts).", "tr": "Pivot Tablolar büyük verileri hızla özetler. Grafikler: sütun (karşılaştırma), çizgi (zaman), pasta (parça-bütün)."}, {"en": "PowerPoint / Impress: use Slide Master for consistent design, keep slides short (6x6 rule), use high contrast, and avoid reading walls of text.", "tr": "PowerPoint: Tutarlı tasarım için Asıl Slayt (Slide Master), kısa metin (6x6 kuralı), yüksek kontrast ve az yazı kullanın."}], "terms": [{"en": "Absolute reference ($A$1)", "simple": "Cell locked when copied", "tr": "Mutlak hücre başvurusu"}, {"en": "Relative reference (A1)", "simple": "Cell shifts when copied", "tr": "Göreli hücre başvurusu"}, {"en": "Mail Merge", "simple": "Create many custom letters", "tr": "Adres-mektup birleştirme"}, {"en": "Pivot Table", "simple": "Fast summary of big data", "tr": "Özet (Pivot) tablo"}, {"en": "VLOOKUP", "simple": "Search a value in a table", "tr": "DÜŞEYARA"}, {"en": "Slide Master", "simple": "Shared layout for all slides", "tr": "Asıl slayt"}]}, {"num": 9, "badge": "Card 9 · Çıktı 7", "title": "Academic Reports, LaTeX & Collaboration", "subtitle": "LaTeX commands, online research & academic integrity", "sentences": [{"en": "LaTeX is a markup system for academic papers — you write content & commands, and it handles professional layout and math.", "tr": "LaTeX, akademik makaleler için bir işaretleme sistemidir — içerik ve komutları yazarsın, profesyonel düzen ve matematiği o yapar."}, {"en": "Basic structure: \\documentclass{article}, \\usepackage{...}, \\begin{document}, content, and \\end{document}.", "tr": "Temel yapı: \\documentclass{article}, \\usepackage{...}, \\begin{document}, içerik ve \\end{document}."}, {"en": "Sections & style: \\section{Title}, \\subsection{...}, \\textbf{bold}, \\textit{italic}. Inline math uses $x^2$; display math uses \\[...\\].", "tr": "Bölüm ve stil: \\section{Başlık}, \\textbf{kalın}, \\textit{eğik}. Satır içi matematik $x^2$; blok matematik \\[...\\]."}, {"en": "Math & tables: \\frac{a}{b} for fractions, \\sum_{i=1}^{n} for sums, \\begin{itemize} for bullets, \\begin{tabular} for tables.", "tr": "Matematik ve tablo: kesir \\frac{a}{b}, toplam \\sum_{i=1}^{n}, madde listesi \\begin{itemize}, tablo \\begin{tabular}."}, {"en": "References: \\label{eq:1} + \\ref{eq:1} cross-references items; \\cite{key} + BibTeX creates automatic bibliographies.", "tr": "Atıflar: \\label{eq:1} ve \\ref{eq:1} çapraz başvuru; \\cite{anahtar} ve BibTeX otomatik kaynakça oluşturur."}, {"en": "Collaboration & research: use Overleaf/Google Docs/Git for teamwork; check source author, date, and evidence; always cite to avoid plagiarism.", "tr": "İşbirliği ve araştırma: ekip için Overleaf/Google Docs/Git kullan; kaynak yazar, tarih ve kanıtını kontrol et; intihalden kaçınmak için kaynak göster."}], "terms": [{"en": "LaTeX", "simple": "Code-based paper typesetting", "tr": "Akademik dizgi sistemi"}, {"en": "BibTeX / \\cite{}", "simple": "Auto bibliography & citation", "tr": "Otomatik kaynakça / atıf"}, {"en": "Overleaf", "simple": "Online collaborative LaTeX", "tr": "Çevrimiçi LaTeX editörü"}, {"en": "Plagiarism", "simple": "Using others' work without credit", "tr": "İntihal (aşırma)"}, {"en": "\\frac{a}{b}", "simple": "Writes a fraction a over b", "tr": "Kesir komutu"}, {"en": "Cross-reference", "simple": "Auto link via \\label & \\ref", "tr": "Çapraz başvuru"}]}, {"num": 10, "badge": "Card 10 · Çıktı 5", "title": "Information Security, Encryption & Backups", "subtitle": "CIA Triad, firewall, antivirus, threats & 3-2-1 backup rule", "sentences": [{"en": "CIA Triad: Confidentiality (only allowed people read), Integrity (data is not changed secretly), Availability (system works when needed).", "tr": "CIA Üçlüsü: Gizlilik (Confidentiality), Bütünlük (Integrity — gizlice değişmeme), Erişilebilirlik (Availability — gerektiğinde çalışma)."}, {"en": "Symmetric encryption uses ONE shared key (fast, e.g. AES). Asymmetric uses a PUBLIC + PRIVATE key pair (e.g. RSA, HTTPS handshake).", "tr": "Simetrik şifreleme TEK ortak anahtar kullanır (hızlı, AES). Asimetrik şifreleme AÇIK + GİZLİ anahtar çifti kullanır (RSA, HTTPS)."}, {"en": "A firewall filters network traffic (allows or blocks ports/IPs). Antivirus detects and removes malware.", "tr": "Güvenlik duvarı (firewall) ağ trafiğini filtreler. Antivirüs zararlı yazılımları (malware) tespit edip temizler."}, {"en": "Common threats: Malware, Ransomware (locks files for money), Phishing (fake email/site), DDoS (overloads server), MitM (eavesdropping).", "tr": "Yaygın tehditler: Zararlı yazılım, Fidye yazılımı (ransomware), Oltalama (phishing), DDoS (sistemi çökertme), Araya girme (MitM)."}, {"en": "Backup types: Full (everything), Incremental (changes since LAST backup), Differential (changes since last FULL backup).", "tr": "Yedek türleri: Tam (Full), Artımlı (Incremental — SON yedekten beri değişenler), Fark (Differential — son TAM yedekten beri değişenler)."}, {"en": "3-2-1 Backup Rule: keep 3 copies of data, on 2 different media types, with 1 copy off-site or offline (protects against ransomware!).", "tr": "3-2-1 Yedekleme Kuralı: 3 kopya, 2 farklı ortam türünde, 1 kopya kurum dışı veya çevrimdışı (ransomware'e karşı korur!)."}], "terms": [{"en": "CIA Triad", "simple": "Confidentiality, Integrity, Availability", "tr": "Gizlilik, Bütünlük, Erişilebilirlik"}, {"en": "Firewall", "simple": "Blocks bad network traffic", "tr": "Güvenlik duvarı"}, {"en": "Ransomware", "simple": "Encrypts files, demands money", "tr": "Fidye yazılımı"}, {"en": "Phishing", "simple": "Fake message to steal info", "tr": "Oltalama saldırısı"}, {"en": "Symmetric vs Asymmetric", "simple": "1 key vs public+private pair", "tr": "Simetrik vs Asimetrik"}, {"en": "3-2-1 Backup Rule", "simple": "3 copies, 2 media, 1 off-site", "tr": "3-2-1 yedekleme kuralı"}]}], "quizUnits": [{"id": 1, "name": "Ünite 1: IT, IDE & AI Workflows", "icon": "💻", "desc": "FOİT 1–2 · 8 soru"}, {"id": 2, "name": "Ünite 2: Git, Patch & Supply Chain", "icon": "🔀", "desc": "FOİT 3 (v2) · 8 soru"}, {"id": 3, "name": "Ünite 3: Web, HTTP & 5 Saldırı", "icon": "🌐", "desc": "FOİT 4 · 8 soru"}, {"id": 4, "name": "Ünite 4: VM, venv, Docker & OS", "icon": "🐳", "desc": "FOİT 5 + OS · 8 soru"}, {"id": 5, "name": "Ünite 5: Office, LaTeX & Güvenlik", "icon": "📊", "desc": "Çıktı 4, 5, 7 · 8 soru"}], "quizQuestions": [{"unit": 1, "type": "mcq", "prompt": "What is the difference between data and information?", "tr": "Veri (data) ile bilgi (information) arasındaki fark nedir?", "options": ["Data is organized; information is raw", "Data is raw facts; information is processed and has meaning", "They mean the exact same thing", "Information is only numbers"], "answer": 1, "explain": "Veri ham olgudur (18, 21, 19); bilgi işlenmiş ve anlam kazanmış halidir (ortalama: 19.5)."}, {"unit": 1, "type": "tf", "prompt": "True or False: RAM keeps all your files permanently after you turn off the computer.", "tr": "Doğru mu Yanlış mı: Bilgisayarı kapattıktan sonra RAM dosyaları kalıcı olarak saklar.", "options": ["True", "False"], "answer": 1, "explain": "Yanlış! RAM geçicidir (volatile). Kalıcı depolama SSD/HDD üzerindedir."}, {"unit": 1, "type": "mcq", "prompt": "Which software type includes Windows, Linux, and device drivers?", "tr": "Windows, Linux ve sürücüler hangi yazılım türüne girer?", "options": ["Application software", "System software", "Web browser", "Spreadsheet software"], "answer": 1, "explain": "İşletim sistemleri ve sürücüler Sistem Yazılımı (System software) grubundadır."}, {"unit": 1, "type": "fillbank", "prompt": "Complete the sentence:", "sentence": "A ___ translates the whole source code before running (like C).", "tr": "Bir ___ çalıştırmadan önce tüm kaynak kodu çevirir (C gibi).", "bank": ["compiler", "browser", "router", "backup"], "answer": "compiler", "explain": "Compiler (derleyici) tüm kodu önceden çevirir; interpreter satır satır çalıştırır."}, {"unit": 1, "type": "mcq", "prompt": "How is a coding agent different from a simple AI coding assistant?", "tr": "Kodlama ajanı (agent), basit bir YZ kodlama asistanından nasıl ayrılır?", "options": ["Agents cannot read code", "Agents plan, edit multiple files, and run commands in a loop", "Assistants automatically delete GitHub repos", "There is no difference"], "answer": 1, "explain": "Ajanlar bir döngü içinde planlar, birden fazla dosyayı düzenler ve araç/komut çalıştırabilir."}, {"unit": 1, "type": "match", "prompt": "Match the IT & IDE concepts:", "tr": "BT ve IDE kavramlarını eşleştir:", "pairs": [{"term": "CPU", "def": "Executes instructions (brain)"}, {"term": "Debugger", "def": "Pauses code to find bugs"}, {"term": "System admin", "def": "Manages PCs, OS & accounts"}, {"term": "Network admin", "def": "Configures routers & switches"}], "explain": "FOİT 1 ve FOİT 2 temel donanım, araç ve rol tanımları."}, {"unit": 1, "type": "tf", "prompt": "True or False: You should paste passwords and API keys into an unapproved AI coding prompt.", "tr": "Doğru mu Yanlış mı: Şifre ve API anahtarlarını onaysız YZ promptlarına yapıştırmalısın.", "options": ["True", "False"], "answer": 1, "explain": "Yanlış! Gizli bilgiler ve kişisel veriler asla promptlara yazılmamalıdır."}, {"unit": 1, "type": "mcq", "prompt": "What is \"vibe coding\"?", "tr": "\"Vibe coding\" nedir?", "options": ["Writing assembly by hand", "Creating apps from natural-language prompts", "Configuring Wi-Fi routers", "Formatting a Word table"], "answer": 1, "explain": "Doğal dil talimatlarıyla hızlı uygulama üreten yapay zekâ platformlarıdır."}, {"unit": 2, "type": "fillbank", "prompt": "Complete the Git workflow:", "sentence": "You run git add to move changes into the ___ area.", "tr": "Değişiklikleri ___ alanına taşımak için git add çalıştırırsın.", "bank": ["staging", "network", "browser", "backup"], "answer": "staging", "explain": "git add değişiklikleri bir sonraki commit için Staging Area'ya (sahneleme alanı) alır."}, {"unit": 2, "type": "mcq", "prompt": "Which markers does Git insert when a merge conflict happens?", "tr": "Birleştirme çakışması (merge conflict) olunca Git hangi işaretleri ekler?", "options": ["<!-- and -->", "<<<<<<<, =======, >>>>>>>", "SELECT and FROM", "### and ***"], "answer": 1, "explain": "Git iki sürüm arasındaki çakışmayı göstermek için <<<<<<<, =======, >>>>>>> işaretlerini ekler."}, {"unit": 2, "type": "match", "prompt": "Match the 4 software patch types (Lecture #3_v2):", "tr": "4 yazılım yama (patch) türünü eşleştir:", "pairs": [{"term": "Bug fix", "def": "Fixes wrong behaviour (e.g. >=50 rule)"}, {"term": "Security fix", "def": "Fixes an exploitable weakness"}, {"term": "Performance fix", "def": "Improves speed or memory use"}, {"term": "Compatibility fix", "def": "Works again on a new OS/env"}], "explain": "Lecture #3_v2 s. 13: Dört temel patch (yama) türü."}, {"unit": 2, "type": "mcq", "prompt": "What happened in the March 2025 tj-actions/changed-files GitHub attack?", "tr": "Mart 2025 tj-actions/changed-files GitHub saldırısında ne oldu?", "options": ["A printer ran out of ink", "Attackers changed version tags to malicious code and exposed secrets in logs", "Excel lost formulas", "DNS stopped forever"], "answer": 1, "explain": "Lecture #3_v2 s. 18: Üçüncü parti GitHub Action ele geçirilip build loglarında gizli anahtarlar sızdırıldı."}, {"unit": 2, "type": "tf", "prompt": "True or False: Git and GitHub are the exact same tool.", "tr": "Doğru mu Yanlış mı: Git ve GitHub tamamen aynı araçtır.", "options": ["True", "False"], "answer": 1, "explain": "Yanlış! Git yerel sürüm kontrol aracıdır; GitHub uzak barındırma ve işbirliği platformudur."}, {"unit": 2, "type": "mcq", "prompt": "What is the main purpose of a Pull Request (PR)?", "tr": "Pull Request (PR) ne amaçla kullanılır?", "options": ["To delete all files", "To propose merging changes after team code review", "To format an Excel chart", "To install Windows"], "answer": 1, "explain": "PR, bir daldaki değişikliklerin ana dala birleştirilmeden önce ekipçe incelenmesini sağlar."}, {"unit": 2, "type": "fillbank", "prompt": "Complete the testing rule:", "sentence": "In Python, ___ and unittest are used to run automated tests.", "tr": "Python'da otomatik testleri çalıştırmak için ___ ve unittest kullanılır.", "bank": ["pytest", "notepad", "powerpoint", "firewall"], "answer": "pytest", "explain": "FOİT 3'te otomatik testler için pytest ve python -m unittest kullanılır."}, {"unit": 2, "type": "mcq", "prompt": "Which Git command shows line-by-line code changes before you commit?", "tr": "Hangi Git komutu commit öncesi satır satır kod farklarını gösterir?", "options": ["git init", "git diff", "git push", "git clone"], "answer": 1, "explain": "git diff eklenen (+) ve silinen (-) satırları gösterir."}, {"unit": 3, "type": "mcq", "prompt": "What is the job of DNS?", "tr": "DNS'in görevi nedir?", "options": ["Encrypt passwords", "Convert a domain name into an IP address", "Build HTML buttons", "Create virtual machines"], "answer": 1, "explain": "DNS, alan adını (domain name) bilgisayarın ulaşabileceği IP adresine çevirir."}, {"unit": 3, "type": "fillbank", "prompt": "Complete the port rule:", "sentence": "HTTPS uses encrypted TLS and runs on port ___ by default.", "tr": "HTTPS şifreli TLS kullanır ve varsayılan olarak ___ portunda çalışır.", "bank": ["443", "80", "22", "21"], "answer": "443", "explain": "HTTP = 80, HTTPS = 443, SSH = 22."}, {"unit": 3, "type": "mcq", "prompt": "What does HTTP status code 404 mean?", "tr": "HTTP 404 durum kodu ne anlama gelir?", "options": ["OK: Success", "Created", "Not Found", "Internal Server Error"], "answer": 2, "explain": "200 OK, 201 Created, 401 Auth required, 403 Forbidden, 404 Not Found, 500 Server Error."}, {"unit": 3, "type": "mcq", "prompt": "What is the difference between 401 and 403?", "tr": "401 ile 403 arasındaki fark nedir?", "options": ["401 means authentication required; 403 means forbidden (no permission)", "401 means success; 403 means not found", "No difference", "403 means Wi-Fi is off"], "answer": 0, "explain": "401 = giriş yapmadın (authentication). 403 = kimliğin belli ama yetkin yok (authorization)."}, {"unit": 3, "type": "match", "prompt": "Match the web attacks with their best defense (FOİT 4):", "tr": "Web saldırılarını en iyi savunmayla eşleştir:", "pairs": [{"term": "SQL Injection", "def": "Parameterised queries"}, {"term": "XSS", "def": "Output encoding / escaping"}, {"term": "CSRF", "def": "CSRF tokens & SameSite cookies"}, {"term": "Broken Access Control", "def": "Server-side role/owner check"}], "explain": "FOİT 4 s. 26–29: Sınavın en yüksek puanlı tablosu!"}, {"unit": 3, "type": "mcq", "prompt": "Which layer in 3-tier web architecture stores data permanently?", "tr": "3 katmanlı web mimarisinde veriyi kalıcı saklayan katman hangisidir?", "options": ["Presentation tier", "Application tier", "Data tier (Database)", "CSS tier"], "answer": 2, "explain": "Sunum (UI), Uygulama (Backend/API) ve Veri (Database) katmanları."}, {"unit": 3, "type": "tf", "prompt": "True or False: Authentication checks what a user is allowed to do; Authorization proves who the user is.", "tr": "Doğru mu Yanlış mı: Authentication ne yapabileceğini kontrol eder; Authorization kim olduğunu kanıtlar.", "options": ["True", "False"], "answer": 1, "explain": "Tam tersi! Authentication = KİM olduğunu kanıtlar. Authorization = NE yapabileceğini kontrol eder."}, {"unit": 3, "type": "mcq", "prompt": "Which HTTP method is used to create a new record?", "tr": "Yeni bir kayıt oluşturmak için hangi HTTP metodu kullanılır?", "options": ["GET", "POST", "DELETE", "HEAD"], "answer": 1, "explain": "GET=oku, POST=oluştur, PUT/PATCH=güncelle, DELETE=sil."}, {"unit": 4, "type": "mcq", "prompt": "Which environment runs a FULL guest operating system with its own kernel?", "tr": "Hangi ortam kendi çekirdeğine (kernel) sahip TAM bir misafir işletim sistemi çalıştırır?", "options": ["Python venv", "Docker container", "System Virtual Machine (VM)", "HTML file"], "answer": 2, "explain": "VM kendi misafir çekirdeğini çalıştırır; Docker konteyneri ana (host) çekirdeği paylaşır."}, {"unit": 4, "type": "fillbank", "prompt": "Complete the Docker concept:", "sentence": "A ___ is a text recipe that builds a Docker image.", "tr": "Bir ___ Docker imajını oluşturmak için kullanılan metin tarifidir.", "bank": ["Dockerfile", "Firewall", "Pivot Table", "URL"], "answer": "Dockerfile", "explain": "Dockerfile (tarif) → Image (şablon) → Container (çalışan örnek)."}, {"unit": 4, "type": "mcq", "prompt": "Two Python projects on the same laptop need different versions of 'requests'. Best lightweight fix?", "tr": "Aynı bilgisayardaki iki Python projesi farklı 'requests' sürümleri istiyor. En hafif çözüm?", "options": ["Buy a new laptop", "Create separate Python virtual environments (venv)", "Delete Windows", "Use PowerPoint"], "answer": 1, "explain": "FOİT 5 / Senaryo 5: Python venv proje paketlerini hafifçe birbirinden ayırır."}, {"unit": 4, "type": "tf", "prompt": "True or False: Seeing the NGINX welcome page proves that your Python backend API works.", "tr": "Doğru mu Yanlış mı: NGINX hoş geldiniz sayfasını görmek Python backend API'nin çalıştığını kanıtlar.", "options": ["True", "False"], "answer": 1, "explain": "Yanlış! Bu sadece NGINX konteynerinin çalıştığını gösterir; API uç noktası ayrıca test edilmelidir."}, {"unit": 4, "type": "match", "prompt": "Match the execution environments (FOİT 5):", "tr": "Çalıştırma ortamlarını eşleştir:", "pairs": [{"term": "System VM", "def": "Full guest OS & own kernel"}, {"term": "Process VM", "def": "Single app (e.g. Java JVM)"}, {"term": "Python venv", "def": "Isolates Python packages only"}, {"term": "Sandbox", "def": "Restricts file/network access"}], "explain": "FOİT 5 s. 5, 17, 25: Dört ortamın temel farkları."}, {"unit": 4, "type": "mcq", "prompt": "What is the FIRST smart step in systematic troubleshooting?", "tr": "Sistematik sorun gidermede ilk mantıklı adım nedir?", "options": ["Format the disk immediately", "Identify and reproduce the problem, then check basics/logs", "Change 10 settings at once", "Ignore the error"], "answer": 1, "explain": "Önce sorunu tanımla/tekrarla ve temel kontrolleri/logları incele."}, {"unit": 4, "type": "mcq", "prompt": "Which Linux command changes the current directory in CLI?", "tr": "Linux terminalinde klasör değiştirmek için hangi komut kullanılır?", "options": ["cd", "rm", "cp", "cat"], "answer": 0, "explain": "cd = change directory."}, {"unit": 4, "type": "tf", "prompt": "True or False: A Docker container shares the execution host's kernel.", "tr": "Doğru mu Yanlış mı: Docker konteyneri ana sistemin (host) çekirdeğini paylaşır.", "options": ["True", "False"], "answer": 0, "explain": "Doğru! Bu yüzden VM'lere göre çok daha hafif ve hızlı başlar."}, {"unit": 5, "type": "mcq", "prompt": "In Excel, which cell reference stays FIXED when you copy the formula down?", "tr": "Excel'de formülü aşağı kopyaladığında hangi hücre başvurusu SABİT kalır?", "options": ["A1", "$A$1", "A", "1A"], "answer": 1, "explain": "$A$1 mutlak (absolute) başvurudur; satır ve sütunu kilitler."}, {"unit": 5, "type": "fillbank", "prompt": "Complete the Word concept:", "sentence": "In Word, ___ Merge creates many personalized letters from one template and a list.", "tr": "Word'de ___ Birleştirme tek şablon ve listeden çok sayıda kişiselleştirilmiş mektup üretir.", "bank": ["Mail", "Chart", "Pivot", "Kernel"], "answer": "Mail", "explain": "Mail Merge (Adres-Mektup Birleştirme)."}, {"unit": 5, "type": "mcq", "prompt": "Which Excel function counts ONLY cells that meet a condition (e.g. \"Pass\")?", "tr": "Excel'de sadece belirli bir şartı (ör. \"Pass\") sağlayan hücreleri hangi fonksiyon sayar?", "options": ["SUM", "AVERAGE", "COUNTIF", "MAX"], "answer": 2, "explain": "COUNTIF (EĞERSAY) şarta uyan hücre sayısını verir."}, {"unit": 5, "type": "mcq", "prompt": "Which LaTeX command builds a fraction a over b?", "tr": "Hangi LaTeX komutu a/b kesri oluşturur?", "options": ["\\bold{a}{b}", "\\frac{a}{b}", "\\section{a/b}", "\\cite{a,b}"], "answer": 1, "explain": "\\frac{a}{b} matematik modunda kesir yazar."}, {"unit": 5, "type": "match", "prompt": "Match the LaTeX & Office terms:", "tr": "LaTeX ve Ofis terimlerini eşleştir:", "pairs": [{"term": "\\cite{key}", "def": "Adds a bibliography citation"}, {"term": "\\textbf{...}", "def": "Makes text bold in LaTeX"}, {"term": "Slide Master", "def": "Shared layout in PowerPoint"}, {"term": "Pivot Table", "def": "Quick summary of Excel data"}], "explain": "Çıktı 4 ve Çıktı 7'nin temel araçları."}, {"unit": 5, "type": "mcq", "prompt": "Which part of the CIA Triad is broken by a DDoS attack?", "tr": "Bir DDoS saldırısı CIA Üçlüsünün hangi ayağını bozar?", "options": ["Confidentiality", "Integrity", "Availability", "Authentication"], "answer": 2, "explain": "DDoS sunucuyu aşırı yükleyip erişilemez kılar → Availability (Erişilebilirlik)."}, {"unit": 5, "type": "fillbank", "prompt": "Complete the backup rule:", "sentence": "The 3-2-1 rule: 3 copies, 2 media types, and ___ copy off-site or offline.", "tr": "3-2-1 kuralı: 3 kopya, 2 farklı ortam ve ___ kopya kurum dışı/çevrimdışı.", "bank": ["1", "0", "5", "10"], "answer": "1", "explain": "3-2-1 kuralındaki '1' çevrimdışı/kurum dışı kopya demektir (ransomware koruması!)."}, {"unit": 5, "type": "tf", "prompt": "True or False: Symmetric encryption uses one shared key, while asymmetric uses a public/private key pair.", "tr": "Doğru mu Yanlış mı: Simetrik şifreleme tek ortak anahtar; asimetrik şifreleme açık/gizli anahtar çifti kullanır.", "options": ["True", "False"], "answer": 0, "explain": "Doğru! Simetrik = AES (tek anahtar), Asimetrik = RSA (açık + gizli çift)."}], "blankQuestions": [{"id": 1, "cat": "FOİT 1–2", "before": "___ are raw facts, while information is processed data with meaning.", "tr_sentence": "___ ham olgulardır; bilgi ise anlamlı işlenmiş veridir.", "answers": ["data"], "simple_en": "Raw numbers or facts", "tr_term": "Veri"}, {"id": 2, "cat": "FOİT 1–2", "before": "___ is fast, temporary memory that clears when power turns off.", "tr_sentence": "___ güç kesilince silinen hızlı, geçici bellektir.", "answers": ["RAM"], "simple_en": "3-letter temporary memory", "tr_term": "RAM (Geçici bellek)"}, {"id": 3, "cat": "FOİT 1–2", "before": "A ___ translates the entire source program before execution (e.g. C).", "tr_sentence": "Bir ___ tüm programı çalıştırmadan önce çevirir (C gibi).", "answers": ["compiler"], "simple_en": "Full-program translator", "tr_term": "Derleyici"}, {"id": 4, "cat": "FOİT 1–2", "before": "An ___ executes code line by line (e.g. Python).", "tr_sentence": "Bir ___ kodu satır satır çalıştırır (Python gibi).", "answers": ["interpreter"], "simple_en": "Line-by-line runner", "tr_term": "Yorumlayıcı"}, {"id": 5, "cat": "FOİT 1–2", "before": "A coding ___ can plan, edit multiple files, and run commands in a loop.", "tr_sentence": "Bir kodlama ___ plan yapabilir, çok dosya düzenleyip komut çalıştırabilir.", "answers": ["agent", "coding agent"], "simple_en": "Autonomous AI worker", "tr_term": "Kodlama ajanı"}, {"id": 6, "cat": "FOİT 1–2", "before": "A ___ lets you pause a program and inspect variables to find errors.", "tr_sentence": "Bir ___ programı durdurup hata bulmak için değişkenleri incelemeyi sağlar.", "answers": ["debugger"], "simple_en": "Bug-finding IDE tool", "tr_term": "Hata ayıklayıcı"}, {"id": 7, "cat": "FOİT 1–2", "before": "Operating systems and device drivers are types of ___ software.", "tr_sentence": "İşletim sistemleri ve sürücüler ___ yazılımı türleridir.", "answers": ["system"], "simple_en": "Opposite of application software", "tr_term": "Sistem"}, {"id": 8, "cat": "FOİT 3 (Git/Test)", "before": "The ___ area holds changes selected by git add for the next commit.", "tr_sentence": "___ alanı git add ile seçilen değişiklikleri bir sonraki commit için tutar.", "answers": ["staging"], "simple_en": "Waiting area before commit", "tr_term": "Sahneleme (alanı)"}, {"id": 9, "cat": "FOİT 3 (Git/Test)", "before": "A ___ names a separate line of development in a Git repository.", "tr_sentence": "Bir ___ Git deposunda ayrı bir geliştirme hattını adlandırır.", "answers": ["branch"], "simple_en": "Side line of code (like tree branch)", "tr_term": "Dal"}, {"id": 10, "cat": "FOİT 3 (Git/Test)", "before": "A ___ request proposes merging changes into a target branch after review.", "tr_sentence": "Bir ___ isteği, inceleme sonrası değişiklikleri hedef dala birleştirmeyi önerir.", "answers": ["pull", "pull request"], "simple_en": "PR (first word)", "tr_term": "Pull (PR)"}, {"id": 11, "cat": "FOİT 3 (Git/Test)", "before": "When two people edit the same line differently, Git reports a merge ___.", "tr_sentence": "İki kişi aynı satırı farklı değiştirirse Git bir birleştirme ___ bildirir.", "answers": ["conflict"], "simple_en": "Clash between two edits", "tr_term": "Çakışma"}, {"id": 12, "cat": "FOİT 3 (Git/Test)", "before": "A software ___ is a small change that fixes a bug or weakness.", "tr_sentence": "Yazılım ___ bir hatayı veya açığı onaran küçük değişikliktir.", "answers": ["patch"], "simple_en": "Fix/update to software", "tr_term": "Yama"}, {"id": 13, "cat": "FOİT 3 (Git/Test)", "before": "A malicious library or compromised GitHub Action is a software ___ chain risk.", "tr_sentence": "Zararlı bir kütüphane veya GitHub Action bir yazılım ___ zinciri riskidir.", "answers": ["supply", "supply chain"], "simple_en": "First word of '___ chain'", "tr_term": "Tedarik (zinciri)"}, {"id": 14, "cat": "FOİT 3 (Git/Test)", "before": "We use ___ or unittest to run automated tests in Python.", "tr_sentence": "Python'da otomatik testleri çalıştırmak için ___ veya unittest kullanırız.", "answers": ["pytest"], "simple_en": "Popular Python test tool", "tr_term": "pytest"}, {"id": 15, "cat": "FOİT 4 (Web/Sec)", "before": "___ translates a domain name (like example.com) into an IP address.", "tr_sentence": "___ bir alan adını IP adresine çevirir.", "answers": ["DNS"], "simple_en": "3-letter internet phone book", "tr_term": "DNS"}, {"id": 16, "cat": "FOİT 4 (Web/Sec)", "before": "HTTPS uses TLS encryption and runs on port ___ by default.", "tr_sentence": "HTTPS, TLS şifrelemesi kullanır ve varsayılan olarak ___ portunda çalışır.", "answers": ["443"], "simple_en": "3-digit HTTPS port", "tr_term": "443"}, {"id": 17, "cat": "FOİT 4 (Web/Sec)", "before": "HTTP status code ___ means the requested resource was not found.", "tr_sentence": "HTTP ___ durum kodu istenen kaynağın bulunamadığı anlamına gelir.", "answers": ["404"], "simple_en": "Famous 'not found' code", "tr_term": "404"}, {"id": 18, "cat": "FOİT 4 (Web/Sec)", "before": "___ proves who the user is (for example with a password).", "tr_sentence": "___ kullanıcının kim olduğunu kanıtlar (ör. şifreyle).", "answers": ["authentication"], "simple_en": "Login identity check", "tr_term": "Kimlik doğrulama"}, {"id": 19, "cat": "FOİT 4 (Web/Sec)", "before": "___ checks what the signed-in user is allowed to do.", "tr_sentence": "___ giriş yapmış kullanıcının ne yapmaya izni olduğunu kontrol eder.", "answers": ["authorization", "authorisation"], "simple_en": "Permission check (US/UK OK)", "tr_term": "Yetkilendirme"}, {"id": 20, "cat": "FOİT 4 (Web/Sec)", "before": "The best defense against SQL injection is using ___ queries.", "tr_sentence": "SQL enjeksiyonuna karşı en iyi savunma ___ sorgular kullanmaktır.", "answers": ["parameterised", "parameterized", "prepared"], "simple_en": "Input treated as data, not SQL (UK/US OK)", "tr_term": "Parametreli"}, {"id": 21, "cat": "FOİT 4 (Web/Sec)", "before": "In ___, malicious script executes inside another user's browser.", "tr_sentence": "___ saldırısında zararlı betik başka bir kullanıcının tarayıcısında çalışır.", "answers": ["XSS", "cross-site scripting"], "simple_en": "3-letter browser script attack", "tr_term": "XSS"}, {"id": 22, "cat": "FOİT 4 (Web/Sec)", "before": "In ___, a logged-in browser is tricked into sending an unwanted request.", "tr_sentence": "___ saldırısında giriş yapmış tarayıcı istenmeyen istek göndermeye kandırılır.", "answers": ["CSRF", "cross-site request forgery"], "simple_en": "4-letter forged request attack", "tr_term": "CSRF"}, {"id": 23, "cat": "FOİT 4 (Web/Sec)", "before": "Three-tier web architecture has Presentation, Application, and ___ tiers.", "tr_sentence": "Üç katmanlı web mimarisi Sunum, Uygulama ve ___ katmanlarından oluşur.", "answers": ["data", "database"], "simple_en": "Where information is stored", "tr_term": "Veri"}, {"id": 24, "cat": "FOİT 5 & OS", "before": "A ___ manages and runs virtual machines on the physical host computer.", "tr_sentence": "Bir ___ fiziksel ana bilgisayarda sanal makineleri yönetir ve çalıştırır.", "answers": ["hypervisor"], "simple_en": "VM manager software", "tr_term": "Hipervizör"}, {"id": 25, "cat": "FOİT 5 & OS", "before": "Python's built-in module ___ creates isolated package environments.", "tr_sentence": "Python'un yerleşik ___ modülü yalıtılmış paket ortamları oluşturur.", "answers": ["venv"], "simple_en": "4-letter Python tool", "tr_term": "venv"}, {"id": 26, "cat": "FOİT 5 & OS", "before": "A ___ limits what files and network connections an untrusted program can access.", "tr_sentence": "Bir ___ güvenilmeyen programın dosya ve ağ erişimini sınırlar.", "answers": ["sandbox"], "simple_en": "Safe restricted box", "tr_term": "Kum havuzu (sandbox)"}, {"id": 27, "cat": "FOİT 5 & OS", "before": "A Docker ___ is a running instance created from an image.", "tr_sentence": "Docker ___ bir imajdan oluşturulan çalışan örnektir.", "answers": ["container"], "simple_en": "Running app package", "tr_term": "Konteyner"}, {"id": 28, "cat": "FOİT 5 & OS", "before": "A Docker container shares the host computer's ___ (unlike a VM).", "tr_sentence": "Docker konteyneri (VM'den farklı olarak) ana bilgisayarın ___ paylaşır.", "answers": ["kernel"], "simple_en": "Core part of the OS", "tr_term": "Çekirdek"}, {"id": 29, "cat": "FOİT 5 & OS", "before": "A ___ is a text recipe describing how to build a Docker image.", "tr_sentence": "___ bir Docker imajının nasıl inşa edileceğini anlatan metin tarifidir.", "answers": ["Dockerfile"], "simple_en": "Recipe file name", "tr_term": "Dockerfile"}, {"id": 30, "cat": "Office, LaTeX & Güvenlik", "before": "In Excel, $A$1 is an ___ cell reference that stays locked when copied.", "tr_sentence": "Excel'de $A$1 kopyalandığında sabit kalan ___ hücre başvurusudur.", "answers": ["absolute"], "simple_en": "Fixed/locked (not relative)", "tr_term": "Mutlak"}, {"id": 31, "cat": "Office, LaTeX & Güvenlik", "before": "In Excel, ___ counts only the cells that match a condition.", "tr_sentence": "Excel'de ___ sadece bir şartı sağlayan hücreleri sayar.", "answers": ["COUNTIF"], "simple_en": "COUNT + IF combined", "tr_term": "EĞERSAY / COUNTIF"}, {"id": 32, "cat": "Office, LaTeX & Güvenlik", "before": "Using someone's text or code without credit is called ___.", "tr_sentence": "Başkasının metnini veya kodunu kaynak göstermeden kullanmaya ___ denir.", "answers": ["plagiarism"], "simple_en": "Copying without credit", "tr_term": "İntihal"}, {"id": 33, "cat": "Office, LaTeX & Güvenlik", "before": "In the CIA triad, ___ means data is not modified secretly or wrongly.", "tr_sentence": "CIA üçlüsünde ___ verinin gizlice veya yanlışça değiştirilmemesi demektir.", "answers": ["integrity"], "simple_en": "Middle letter 'I'", "tr_term": "Bütünlük"}, {"id": 34, "cat": "Office, LaTeX & Güvenlik", "before": "A ___ filters network traffic to block unwanted connections.", "tr_sentence": "Bir ___ istenmeyen bağlantıları engellemek için ağ trafiğini filtreler.", "answers": ["firewall"], "simple_en": "Network wall against threats", "tr_term": "Güvenlik duvarı"}, {"id": 35, "cat": "Office, LaTeX & Güvenlik", "before": "___ encrypts a victim's files and demands money for the key.", "tr_sentence": "___ kurbanın dosyalarını şifreler ve anahtar için para ister.", "answers": ["ransomware"], "simple_en": "Malware asking for ransom", "tr_term": "Fidye yazılımı"}, {"id": 36, "cat": "Office, LaTeX & Güvenlik", "before": "___ encryption uses a public key and a private key pair.", "tr_sentence": "___ şifreleme bir açık anahtar ve bir gizli anahtar çifti kullanır.", "answers": ["asymmetric"], "simple_en": "Two-key encryption (not symmetric)", "tr_term": "Asimetrik"}], "flashcards": [{"en": "Data", "alt": "", "simple": "Raw facts without context.", "tr": "Veri"}, {"en": "Information", "alt": "", "simple": "Processed data with meaning.", "tr": "Bilgi"}, {"en": "CPU", "alt": "", "simple": "Brain that runs instructions.", "tr": "İşlemci"}, {"en": "RAM", "alt": "", "simple": "Fast, temporary memory.", "tr": "Geçici bellek"}, {"en": "Storage (SSD/HDD)", "alt": "", "simple": "Permanent file storage.", "tr": "Kalıcı depolama"}, {"en": "Peripheral", "alt": "", "simple": "External I/O device (mouse, printer).", "tr": "Çevre birimi"}, {"en": "Compiler", "alt": "", "simple": "Translates full code before running.", "tr": "Derleyici"}, {"en": "Interpreter", "alt": "", "simple": "Runs code line by line.", "tr": "Yorumlayıcı"}, {"en": "IDE", "alt": "", "simple": "Editor + run + debug workspace.", "tr": "Tümleşik geliştirme ortamı"}, {"en": "Debugger", "alt": "", "simple": "Pauses code to inspect bugs.", "tr": "Hata ayıklayıcı"}, {"en": "AI coding assistant", "alt": "", "simple": "Suggests code; human applies.", "tr": "YZ kodlama asistanı"}, {"en": "Coding agent", "alt": "", "simple": "Plans, edits & runs in a loop.", "tr": "Kodlama ajanı"}, {"en": "Vibe coding", "alt": "", "simple": "Apps generated from plain text.", "tr": "Doğal dille kodlama"}, {"en": "Staging area", "alt": "", "simple": "Waiting box before git commit.", "tr": "Sahneleme alanı"}, {"en": "Code diff", "alt": "", "simple": "Shows added & removed lines.", "tr": "Kod farkı"}, {"en": "Branch", "alt": "", "simple": "Parallel line of development.", "tr": "Dal"}, {"en": "Pull Request (PR)", "alt": "", "simple": "Ask team to review before merge.", "tr": "Birleştirme isteği"}, {"en": "Merge conflict", "alt": "", "simple": "Same line edited two ways.", "tr": "Birleştirme çakışması"}, {"en": "Patch", "alt": "", "simple": "Small fix (bug/security/perf/compat).", "tr": "Yama"}, {"en": "Supply chain risk", "alt": "", "simple": "Bad library or GitHub Action.", "tr": "Tedarik zinciri riski"}, {"en": "pytest / unittest", "alt": "", "simple": "Python automated test tools.", "tr": "Otomatik test araçları"}, {"en": "DNS", "alt": "", "simple": "Turns domain name into IP.", "tr": "Alan adı sistemi"}, {"en": "HTTP / HTTPS", "alt": "", "simple": "Web protocol (port 80 / 443).", "tr": "Web protokolü"}, {"en": "Three-tier architecture", "alt": "", "simple": "UI + Backend + Database.", "tr": "Üç katmanlı mimari"}, {"en": "API", "alt": "", "simple": "Interface for software-to-software.", "tr": "Uygulama programlama arayüzü"}, {"en": "Authentication", "alt": "", "simple": "Proves who you are.", "tr": "Kimlik doğrulama"}, {"en": "Authorization", "alt": "UK: Authorisation", "simple": "Checks what you can do.", "tr": "Yetkilendirme"}, {"en": "SQL Injection", "alt": "", "simple": "Input runs as SQL command.", "tr": "SQL enjeksiyonu"}, {"en": "Parameterised query", "alt": "US: Parameterized", "simple": "Stops SQL injection safely.", "tr": "Parametreli sorgu"}, {"en": "XSS", "alt": "", "simple": "Evil JS runs in victim browser.", "tr": "Siteler arası betik"}, {"en": "CSRF", "alt": "", "simple": "Tricks logged-in browser to send req.", "tr": "İstek sahteciliği"}, {"en": "Broken Access Control", "alt": "", "simple": "No server-side owner/role check.", "tr": "Hatalı erişim kontrolü"}, {"en": "Session hijacking", "alt": "", "simple": "Stealing a valid login token.", "tr": "Oturum ele geçirme"}, {"en": "Hypervisor", "alt": "", "simple": "Runs and manages VMs.", "tr": "Hipervizör"}, {"en": "Process VM (JVM)", "alt": "", "simple": "Runs one app on any OS.", "tr": "Süreç sanal makinesi"}, {"en": "Python venv", "alt": "", "simple": "Isolates packages per project.", "tr": "Python sanal ortamı"}, {"en": "Sandbox", "alt": "", "simple": "Restricts file & net access.", "tr": "Kum havuzu"}, {"en": "Dockerfile", "alt": "", "simple": "Text recipe to build an image.", "tr": "Docker tarif dosyası"}, {"en": "Container", "alt": "", "simple": "Running instance sharing host kernel.", "tr": "Konteyner"}, {"en": "Troubleshooting", "alt": "", "simple": "Systematic bug fixing steps.", "tr": "Sorun giderme"}, {"en": "Absolute reference ($A$1)", "alt": "", "simple": "Locked cell in Excel formula.", "tr": "Mutlak hücre başvurusu"}, {"en": "COUNTIF", "alt": "", "simple": "Counts cells matching a rule.", "tr": "EĞERSAY"}, {"en": "VLOOKUP", "alt": "", "simple": "Searches a value in a table.", "tr": "DÜŞEYARA"}, {"en": "Pivot Table", "alt": "", "simple": "Summarizes large Excel data.", "tr": "Özet tablo"}, {"en": "Mail Merge", "alt": "", "simple": "Bulk personalized letters in Word.", "tr": "Adres-mektup birleştirme"}, {"en": "Slide Master", "alt": "", "simple": "Shared slide layout template.", "tr": "Asıl slayt"}, {"en": "LaTeX", "alt": "", "simple": "Code-based academic typesetting.", "tr": "LaTeX dizgi sistemi"}, {"en": "CIA Triad", "alt": "", "simple": "Confidentiality, Integrity, Availability.", "tr": "Güvenlik üçlüsü"}, {"en": "Ransomware", "alt": "", "simple": "Locks files and demands money.", "tr": "Fidye yazılımı"}, {"en": "3-2-1 Backup Rule", "alt": "", "simple": "3 copies, 2 media, 1 off-site.", "tr": "3-2-1 yedekleme kuralı"}]};
+    const LS_KEY = 'cen109_foit_study_v1';
+    let state = { xp: 0, streak: 0, readCards: [], termStatus: {}, sound: true };
+    try { const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null'); if (s && typeof s === 'object') state = { ...state, ...s }; } catch (e) {}
+    function saveState() {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+      document.getElementById('hdr-xp').textContent = state.xp;
+      document.getElementById('hdr-streak').textContent = state.streak;
+      document.getElementById('hdr-cards').textContent = state.readCards.length;
+      document.getElementById('btn-sound').textContent = state.sound ? '🔊' : '🔇';
+    }
+    const addXP = n => { state.xp += n; state.streak += 1; saveState(); };
+    const breakStreak = () => { state.streak = 0; saveState(); };
+
+    let audioCtx = null;
+    function beep(f, d, type = 'sine', delay = 0) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + d);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + delay); o.stop(audioCtx.currentTime + delay + d);
+      } catch (e) {}
+    }
+    const sfxOk = () => { beep(523, 0.12); beep(659, 0.12, 'sine', 0.09); beep(784, 0.18, 'sine', 0.18); };
+    const sfxBad = () => { beep(220, 0.16, 'sawtooth'); beep(175, 0.22, 'sawtooth', 0.12); };
+    const sfxClick = () => beep(500, 0.04, 'triangle');
+    function toggleSound() { state.sound = !state.sound; saveState(); }
+    function shuffle(a) { const r = a.slice(); for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
+
+    function switchTab(name) {
+      sfxClick();
+      ['cards10', 'duo', 'blanks', 'terms'].forEach(t => document.getElementById('tab-' + t).classList.toggle('hidden', t !== name));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      if (name === 'blanks' && !blankInited) initBlanks();
+      if (name === 'terms' && !termsInited) initTerms();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---- TAB 1 ----
+    let c10Idx = 0, allTrOpen = false;
+    function renderC10() {
+      const c = DATA.cards[c10Idx];
+      allTrOpen = false;
+      document.getElementById('c10-all-tr').textContent = '🇹🇷 Tüm Türkçeleri Aç';
+      document.getElementById('c10-badge').textContent = c.badge;
+      document.getElementById('c10-title').textContent = c.title;
+      document.getElementById('c10-sub').textContent = c.subtitle;
+      document.getElementById('c10-num').textContent = `${c.num} / ${DATA.cards.length}`;
+      document.getElementById('c10-sentences').innerHTML = c.sentences.map((s, i) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+          <div class="flex items-start justify-between gap-2.5">
+            <p class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">${s.en}</p>
+            <button class="tr-btn" onclick="toggleLineTr(${i}, this)">🇹🇷 TR</button>
+          </div>
+          <div id="c10-tr-${i}" class="hidden mt-2 pt-2 border-t border-amber-200 text-xs sm:text-sm text-amber-950 bg-amber-50/90 -mx-3 -mb-3 px-3 py-2 rounded-b-xl font-medium">${s.tr}</div>
+        </div>
+      `).join('');
+      document.getElementById('c10-terms').innerHTML = c.terms.map(t => `
+        <tr class="bg-white"><td class="p-2 font-bold text-indigo-900">${t.en}</td><td class="p-2 text-slate-700">${t.simple}</td><td class="p-2 font-semibold text-emerald-800">${t.tr}</td></tr>
+      `).join('');
+      const done = state.readCards.includes(c.num);
+      const db = document.getElementById('c10-done-btn');
+      db.textContent = done ? '✓ Tamamlandı' : '☐ Tamam';
+      db.className = done ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-white' : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white';
+      document.getElementById('c10-prev').disabled = c10Idx === 0;
+      document.getElementById('c10-next').textContent = c10Idx === DATA.cards.length - 1 ? '🦉 Quize Geç' : 'Sonraki →';
+      const pct = Math.round((state.readCards.length / DATA.cards.length) * 100);
+      document.getElementById('c10-prog-txt').textContent = `${state.readCards.length} / ${DATA.cards.length} kart (${pct}%)`;
+      document.getElementById('c10-prog-bar').style.width = pct + '%';
+      document.getElementById('c10-dots').innerHTML = DATA.cards.map((cd, i) => {
+        const cls = i === c10Idx ? 'bg-indigo-600 text-white ring-2 ring-indigo-300' : state.readCards.includes(cd.num) ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-700 hover:bg-slate-300';
+        return `<button onclick="goC10(${i})" class="px-2.5 h-8 rounded-lg text-xs font-bold transition ${cls}">${cd.num}</button>`;
+      }).join('');
+    }
+    function toggleLineTr(i, btn) { const open = !document.getElementById('c10-tr-' + i).classList.toggle('hidden'); btn.classList.toggle('on', open); sfxClick(); }
+    function toggleAllTr() {
+      allTrOpen = !allTrOpen; sfxClick();
+      DATA.cards[c10Idx].sentences.forEach((_, i) => document.getElementById('c10-tr-' + i).classList.toggle('hidden', !allTrOpen));
+      document.querySelectorAll('#c10-sentences .tr-btn').forEach(b => b.classList.toggle('on', allTrOpen));
+      document.getElementById('c10-all-tr').textContent = allTrOpen ? '🇹🇷 Tüm Türkçeleri Kapat' : '🇹🇷 Tüm Türkçeleri Aç';
+    }
+    function toggleCardRead() { const n = DATA.cards[c10Idx].num, idx = state.readCards.indexOf(n); if (idx >= 0) state.readCards.splice(idx, 1); else { state.readCards.push(n); sfxOk(); } saveState(); renderC10(); }
+    function goC10(i) { c10Idx = i; sfxClick(); renderC10(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function moveC10(d) {
+      if (d > 0 && !state.readCards.includes(DATA.cards[c10Idx].num)) { state.readCards.push(DATA.cards[c10Idx].num); saveState(); }
+      if (c10Idx + d >= DATA.cards.length) { switchTab('duo'); return; }
+      if (c10Idx + d < 0) return;
+      goC10(c10Idx + d);
+    }
+
+    // ---- TAB 2: DUOLINGO QUIZ ----
+    let currentDuoUnit = 1, duoQueue = [], duoTotal = 0, duoHearts = 5, duoPractice = false, duoFirstOk = 0, duoWrong = 0, duoState = 'answering', duoSelected = null, duoMatch = null;
+    function initDuoLobby() {
+      document.getElementById('duo-units-grid').innerHTML = DATA.quizUnits.map(u => `
+        <button onclick="startDuo(${u.id})" class="text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-lime-500 hover:bg-lime-50/40 shadow-sm transition flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl shrink-0">${u.icon}</div>
+          <div><div class="font-black text-slate-900 text-sm">${u.name}</div><div class="text-xs text-slate-500">${u.desc}</div></div>
+        </button>`).join('');
+    }
+    function startDuo(unitId) {
+      sfxClick(); currentDuoUnit = unitId;
+      const pool = unitId === 0 ? shuffle(DATA.quizQuestions).slice(0, 20) : shuffle(DATA.quizQuestions.filter(q => q.unit === unitId));
+      duoQueue = pool.map(q => ({ ...q, _retried: false }));
+      duoTotal = duoQueue.length; duoHearts = 5; duoPractice = false; duoFirstOk = 0; duoWrong = 0;
+      document.getElementById('duo-lobby').classList.add('hidden');
+      document.getElementById('duo-result').classList.add('hidden');
+      document.getElementById('duo-arena').classList.remove('hidden');
+      renderDuoQ();
+    }
+    function exitDuo() { document.getElementById('duo-arena').classList.add('hidden'); document.getElementById('duo-result').classList.add('hidden'); document.getElementById('duo-lobby').classList.remove('hidden'); }
+    function toggleDuoTr() { const open = !document.getElementById('duo-tr-box').classList.toggle('hidden'); document.getElementById('duo-tr-btn').classList.toggle('on', open); sfxClick(); }
+    function renderDuoQ() {
+      if (!duoQueue.length) {
+        document.getElementById('duo-arena').classList.add('hidden');
+        document.getElementById('duo-result').classList.remove('hidden');
+        const acc = Math.round((duoFirstOk / duoTotal) * 100);
+        document.getElementById('duo-res-stats').innerHTML = `
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xl font-black text-emerald-700">%${acc}</div><div class="font-bold">İlk Deneme</div></div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-xl font-black text-amber-700">${state.xp}</div><div class="font-bold">Toplam XP</div></div>
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-xl font-black text-indigo-700">${duoWrong}</div><div class="font-bold">Tekrar</div></div>`;
+        sfxOk(); return;
+      }
+      const q = duoQueue[0]; duoState = 'answering'; duoSelected = null;
+      const done = duoTotal - duoQueue.length;
+      document.getElementById('duo-bar').style.width = Math.max(5, Math.round((done / duoTotal) * 100)) + '%';
+      document.getElementById('duo-counter').textContent = `${Math.min(done + 1, duoTotal)}/${duoTotal}`;
+      document.getElementById('duo-hearts').textContent = duoPractice ? '∞' : duoHearts;
+      document.getElementById('duo-feedback').classList.add('hidden');
+      document.getElementById('duo-tr-box').classList.add('hidden');
+      document.getElementById('duo-tr-box').textContent = q.tr || '';
+      document.getElementById('duo-tr-btn').classList.remove('on');
+      const ab = document.getElementById('duo-action-btn'); ab.textContent = 'Kontrol Et'; ab.className = 'btn-3d btn-green px-6 py-2.5 rounded-xl text-sm font-black'; ab.disabled = true;
+      const labels = { mcq: 'ÇOKTAN SEÇMELİ', tf: 'DOĞRU / YANLIŞ', fillbank: 'BOŞLUK DOLDURMA', match: 'EŞLEŞTİRME' };
+      document.getElementById('duo-type-badge').textContent = labels[q.type] + (q._retried ? ' · 🔁 TEKRAR' : '');
+      document.getElementById('duo-prompt').textContent = q.prompt;
+      const c = document.getElementById('duo-content');
+      if (q.type === 'mcq' || q.type === 'tf') {
+        c.innerHTML = `<div class="${q.type === 'tf' ? 'grid grid-cols-2 gap-3' : 'space-y-2.5'}">` + q.options.map((opt, i) => `
+          <button onclick="selectDuoOpt(${i}, this)" class="duo-choice w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-black flex items-center justify-center shrink-0">${String.fromCharCode(65 + i)}</span><span>${opt}</span>
+          </button>`).join('') + `</div>`;
+      } else if (q.type === 'fillbank') {
+        const parts = q.sentence.split('___');
+        c.innerHTML = `<div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-base sm:text-lg font-bold text-slate-900">${parts[0]}<span id="fb-slot" class="inline-block min-w-[85px] text-center border-b-4 border-indigo-500 px-2 mx-1 text-indigo-700">_____</span>${parts[1] || ''}</div>
+          <div class="flex flex-wrap gap-2 justify-center pt-1">${shuffle(q.bank).map(w => `<button onclick="pickChip('${w.replace(/'/g, "\\'")}', this)" class="chip px-4 py-2 rounded-xl text-sm font-bold">${w}</button>`).join('')}</div>`;
+      } else if (q.type === 'match') {
+        duoMatch = { t: null, d: null, matched: new Set(), mistakes: 0, total: q.pairs.length };
+        c.innerHTML = `<div class="grid sm:grid-cols-2 gap-3">
+          <div class="space-y-2">${shuffle(q.pairs.map((p, i) => ({ i, text: p.term }))).map(x => `<button data-side="t" onclick="clickMatch('t', ${x.i}, this)" class="duo-choice w-full px-3.5 py-2.5 rounded-xl text-sm font-bold text-left">${x.text}</button>`).join('')}</div>
+          <div class="space-y-2">${shuffle(q.pairs.map((p, i) => ({ i, text: p.def }))).map(x => `<button data-side="d" onclick="clickMatch('d', ${x.i}, this)" class="duo-choice w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-left">${x.text}</button>`).join('')}</div>
+        </div>`;
+        ab.textContent = 'Eşleştirmeleri Tamamla';
+      }
+    }
+    function selectDuoOpt(i, btn) { if (duoState !== 'answering') return; sfxClick(); duoSelected = i; document.querySelectorAll('#duo-content .duo-choice').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); document.getElementById('duo-action-btn').disabled = false; }
+    function pickChip(w, btn) { if (duoState !== 'answering') return; sfxClick(); duoSelected = w; document.getElementById('fb-slot').textContent = w; document.querySelectorAll('#duo-content .chip').forEach(b => b.classList.remove('picked')); btn.classList.add('picked'); document.getElementById('duo-action-btn').disabled = false; }
+    function clickMatch(side, i, btn) {
+      if (duoState !== 'answering' || duoMatch.matched.has(i)) return;
+      sfxClick();
+      document.querySelectorAll(`#duo-content [data-side="${side}"]`).forEach(b => { if (!b.classList.contains('correct')) b.classList.remove('selected'); });
+      btn.classList.add('selected'); duoMatch[side] = { i, btn };
+      if (duoMatch.t && duoMatch.d) {
+        const a = duoMatch.t, b = duoMatch.d;
+        if (a.i === b.i) { sfxOk(); a.btn.classList.remove('selected'); b.btn.classList.remove('selected'); a.btn.classList.add('correct', 'locked'); b.btn.classList.add('correct', 'locked'); duoMatch.matched.add(a.i); duoMatch.t = null; duoMatch.d = null; if (duoMatch.matched.size === duoMatch.total) finishDuo(duoMatch.mistakes === 0, duoQueue[0]); }
+        else { sfxBad(); duoMatch.mistakes += 1; a.btn.classList.add('wrong'); b.btn.classList.add('wrong'); setTimeout(() => { a.btn.classList.remove('wrong', 'selected'); b.btn.classList.remove('wrong', 'selected'); }, 400); duoMatch.t = null; duoMatch.d = null; }
+      }
+    }
+    function duoAction() {
+      if (duoState === 'feedback') { duoQueue.shift(); renderDuoQ(); return; }
+      const q = duoQueue[0]; let ok = false;
+      if (q.type === 'mcq' || q.type === 'tf') { ok = duoSelected === q.answer; document.querySelectorAll('#duo-content .duo-choice').forEach((b, i) => { b.classList.add('locked'); if (i === q.answer) b.classList.add('correct'); else if (i === duoSelected && !ok) b.classList.add('wrong'); }); }
+      else if (q.type === 'fillbank') { ok = String(duoSelected).toLowerCase() === String(q.answer).toLowerCase(); const sl = document.getElementById('fb-slot'); if (ok) sl.classList.add('text-emerald-700', 'border-emerald-500'); else { sl.textContent = `${duoSelected} → ${q.answer}`; sl.classList.add('text-rose-700', 'border-rose-500'); } }
+      finishDuo(ok, q);
+    }
+    function finishDuo(ok, q) {
+      duoState = 'feedback'; const fb = document.getElementById('duo-feedback'); fb.classList.remove('hidden');
+      if (ok) { sfxOk(); addXP(q._retried ? 5 : 10); if (!q._retried) duoFirstOk += 1; fb.className = 'mt-4 p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-950 drawer-up'; fb.innerHTML = `<div class="font-black text-emerald-800 mb-1">✅ Doğru! +${q._retried ? 5 : 10} XP</div><div class="text-xs sm:text-sm">${q.explain}</div>`; }
+      else {
+        sfxBad(); breakStreak(); duoWrong += 1;
+        if (!duoPractice) { duoHearts = Math.max(0, duoHearts - 1); document.getElementById('duo-hearts').textContent = duoHearts; }
+        duoQueue.push({ ...q, _retried: true });
+        let note = '';
+        if (!duoPractice && duoHearts === 0) { duoPractice = true; document.getElementById('duo-hearts').textContent = '∞'; note = `<div class="mt-2 p-2 rounded-lg bg-white border border-rose-200 text-xs font-bold">❤️ Canlar bitti — <strong>Alıştırma Modu (∞)</strong> açıldı!</div>`; }
+        fb.className = 'mt-4 p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-950 drawer-up'; fb.innerHTML = `<div class="font-black text-rose-800 mb-1">❌ Tur sonunda tekrar sorulacak!</div><div class="text-xs sm:text-sm">${q.explain}</div>${note}`;
+      }
+      const ab = document.getElementById('duo-action-btn'); ab.disabled = false; ab.textContent = duoQueue.length === 1 ? 'Sonuçları Gör' : 'Devam Et →';
+      ab.className = ok ? 'btn-3d btn-green px-6 py-2.5 rounded-xl text-sm font-black' : 'btn-3d bg-rose-600 text-white px-6 py-2.5 rounded-xl text-sm font-black';
+    }
+
+    // ---- TAB 3: TYPED EN BLANKS ----
+    let blankInited = false, currentBlankCat = 'Tümü', blankList = [], blankIdx = 0, blankOk = 0, blankBad = 0, blankWrong = [], blankHintLvl = 0, blankDone = false;
+    const UK_US = [['authorisation', 'authorization'], ['virtualisation', 'virtualization'], ['parameterised', 'parameterized'], ['behaviour', 'behavior'], ['licence', 'license'], ['minimisation', 'minimization'], ['anonymised', 'anonymized'], ['organisation', 'organization']];
+    function normAns(s) {
+      let x = String(s || '').toLowerCase().trim().replace(/['"`’“”.,;:!?€$%]/g, '').replace(/\s+/g, ' ');
+      for (const [uk, us] of UK_US) x = x.replace(new RegExp('\\b' + uk + '\\b', 'g'), us);
+      return x;
+    }
+    function initBlanks() {
+      blankInited = true;
+      const cats = ['Tümü', ...Array.from(new Set(DATA.blankQuestions.map(q => q.cat)))];
+      document.getElementById('blank-cats').innerHTML = cats.map(c => `<button onclick="resetBlanks('${c}')" data-bcat="${c}" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50">${c}</button>`).join('');
+      resetBlanks('Tümü');
+    }
+    function resetBlanks(cat, custom = null) {
+      currentBlankCat = cat; blankList = custom || (cat === 'Tümü' ? DATA.blankQuestions.slice() : DATA.blankQuestions.filter(q => q.cat === cat));
+      blankIdx = 0; blankOk = 0; blankBad = 0; blankWrong = [];
+      document.querySelectorAll('#blank-cats button').forEach(b => b.className = b.dataset.bcat === cat ? 'px-2.5 py-1 rounded-lg text-xs font-bold border border-indigo-600 bg-indigo-600 text-white' : 'px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50');
+      document.getElementById('blank-card').classList.remove('hidden'); document.getElementById('blank-summary').classList.add('hidden');
+      const words = shuffle(Array.from(new Set(blankList.map(q => q.answers[0]))));
+      document.getElementById('blank-wb-chips').innerHTML = words.map(w => `<button onclick="fillBlank('${w.replace(/'/g, "\\'")}')" class="chip px-2.5 py-1 rounded-lg text-xs font-bold">${w}</button>`).join('');
+      renderBlank();
+    }
+    function toggleWordBank() { document.getElementById('blank-wordbank').classList.toggle('hidden', !document.getElementById('wb-toggle').checked); }
+    function fillBlank(w) { const inp = document.getElementById('bl-input'); if (inp && !blankDone) { inp.value = w; inp.focus(); sfxClick(); } }
+    function toggleBlankTr() { const open = !document.getElementById('bl-tr-box').classList.toggle('hidden'); document.getElementById('bl-tr-btn').classList.toggle('on', open); sfxClick(); }
+    function renderBlank() {
+      if (blankIdx >= blankList.length) {
+        document.getElementById('blank-card').classList.add('hidden'); document.getElementById('blank-summary').classList.remove('hidden');
+        document.getElementById('bl-sum-text').textContent = `${blankList.length} soruda ${blankOk} doğru, ${blankBad} yanlış.`;
+        document.getElementById('bl-retry-wrong').classList.toggle('hidden', blankWrong.length === 0);
+        return;
+      }
+      const q = blankList[blankIdx]; blankHintLvl = 0; blankDone = false;
+      document.getElementById('bl-hint-lvl').textContent = '0'; document.getElementById('bl-hint-box').classList.add('hidden');
+      document.getElementById('bl-feedback').classList.add('hidden'); document.getElementById('bl-tr-box').classList.add('hidden');
+      document.getElementById('bl-tr-box').textContent = q.tr_sentence; document.getElementById('bl-tr-btn').classList.remove('on');
+      document.getElementById('bl-check-btn').classList.remove('hidden'); document.getElementById('bl-next-btn').classList.add('hidden');
+      document.getElementById('bl-cat-badge').textContent = q.cat;
+      document.getElementById('bl-ok').textContent = blankOk; document.getElementById('bl-bad').textContent = blankBad;
+      document.getElementById('bl-pos').textContent = blankIdx + 1; document.getElementById('bl-total').textContent = blankList.length;
+      document.getElementById('bl-sentence').innerHTML = q.before.replace('___', `<input id="bl-input" type="text" autocomplete="off" spellcheck="false" class="blank-input mx-1" placeholder="write here…">`);
+      const inp = document.getElementById('bl-input'); inp.focus();
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); blankDone ? nextBlank() : checkBlank(); } });
+    }
+    function showBlankHint() {
+      if (blankDone) return;
+      const q = blankList[blankIdx], target = q.answers[0];
+      blankHintLvl = Math.min(2, blankHintLvl + 1); document.getElementById('bl-hint-lvl').textContent = blankHintLvl;
+      const chars = [...target], rev = blankHintLvl === 1 ? 1 : Math.ceil(chars.length / 2);
+      const mask = chars.map((ch, i) => (ch === ' ' || ch === '-' || i < rev) ? ch : '_').join(' ');
+      const box = document.getElementById('bl-hint-box'); box.classList.remove('hidden');
+      box.innerHTML = `<div><strong>Simple EN:</strong> ${q.simple_en}</div><div><strong>🇹🇷 Türkçe:</strong> ${q.tr_term}</div><div class="font-mono font-bold text-indigo-800">Harfler (${chars.length}): ${mask}</div>`;
+      sfxClick();
+    }
+    function revealBlankAnswer() {
+      if (blankDone) return;
+      const q = blankList[blankIdx], inp = document.getElementById('bl-input');
+      inp.value = q.answers[0]; inp.classList.add('bad'); inp.readOnly = true; blankBad += 1; blankWrong.push(q); blankDone = true; breakStreak();
+      const fb = document.getElementById('bl-feedback'); fb.className = 'p-3.5 rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-950 text-sm font-semibold';
+      fb.innerHTML = `ℹ️ Cevap: <code class="bg-white px-2 py-0.5 rounded border border-amber-300">${q.answers[0]}</code> — ${q.tr_term}`;
+      fb.classList.remove('hidden'); document.getElementById('bl-check-btn').classList.add('hidden'); document.getElementById('bl-next-btn').classList.remove('hidden'); document.getElementById('bl-bad').textContent = blankBad;
+    }
+    function checkBlank() {
+      if (blankDone) return;
+      const q = blankList[blankIdx], inp = document.getElementById('bl-input'), val = normAns(inp.value);
+      if (!val) { inp.focus(); return; }
+      const ok = q.answers.map(normAns).includes(val); blankDone = true; inp.readOnly = true;
+      const fb = document.getElementById('bl-feedback'); fb.classList.remove('hidden');
+      if (ok) { sfxOk(); const pts = blankHintLvl === 0 ? 15 : 8; addXP(pts); blankOk += 1; inp.classList.add('ok'); fb.className = 'p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-50 text-emerald-950 text-sm font-semibold'; fb.innerHTML = `✅ Doğru! (+${pts} XP) — <strong>${q.answers[0]}</strong> (${q.tr_term})`; }
+      else { sfxBad(); breakStreak(); blankBad += 1; blankWrong.push(q); inp.classList.add('bad'); fb.className = 'p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-950 text-sm font-semibold'; fb.innerHTML = `❌ Doğru cevap: <code class="bg-white px-2 py-0.5 rounded border border-rose-300">${q.answers[0]}</code> — ${q.tr_term} (${q.simple_en})`; }
+      document.getElementById('bl-ok').textContent = blankOk; document.getElementById('bl-bad').textContent = blankBad;
+      document.getElementById('bl-check-btn').classList.add('hidden'); document.getElementById('bl-next-btn').classList.remove('hidden'); document.getElementById('bl-next-btn').focus();
+    }
+    function nextBlank() { blankIdx += 1; sfxClick(); renderBlank(); }
+    function retryWrongBlanks() { resetBlanks(currentBlankCat, blankWrong.slice()); }
+
+    // ---- TAB 4: FLASHCARDS ----
+    let termsInited = false, termFilter = 'all', termIdx = 0;
+    function initTerms() { termsInited = true; renderTermCard(); renderTermList(); }
+    const getTerms = () => termFilter === 'all' ? DATA.flashcards : DATA.flashcards.filter(t => state.termStatus[t.en] === termFilter);
+    function setTermView(v) {
+      document.getElementById('tm-deck-view').classList.toggle('hidden', v !== 'deck');
+      document.getElementById('tm-list-view').classList.toggle('hidden', v !== 'list');
+      document.getElementById('tv-deck').className = v === 'deck' ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700';
+      document.getElementById('tv-list').className = v === 'list' ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700';
+      if (v === 'list') renderTermList();
+    }
+    function setTermFilter(f) {
+      termFilter = f; termIdx = 0;
+      ['all', 'review', 'known'].forEach(k => document.getElementById('tf-' + k).className = k === f ? 'px-2.5 py-1 rounded-lg bg-slate-800 text-white' : 'px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700');
+      renderTermCard();
+    }
+    function renderTermCard() {
+      const list = getTerms(); document.getElementById('tm-card').classList.remove('flipped');
+      if (!list.length) { document.getElementById('tm-en').textContent = 'Bu filtrede kart yok'; document.getElementById('tm-alt').classList.add('hidden'); document.getElementById('tm-simple').textContent = '—'; document.getElementById('tm-tr').textContent = '—'; document.getElementById('tm-counter').textContent = '0 / 0'; return; }
+      if (termIdx >= list.length) termIdx = 0; if (termIdx < 0) termIdx = list.length - 1;
+      const t = list[termIdx];
+      document.getElementById('tm-en').textContent = t.en;
+      document.getElementById('tm-alt').textContent = t.alt || ''; document.getElementById('tm-alt').classList.toggle('hidden', !t.alt);
+      document.getElementById('tm-simple').textContent = t.simple; document.getElementById('tm-tr').textContent = t.tr;
+      document.getElementById('tm-counter').textContent = `${termIdx + 1} / ${list.length}`;
+    }
+    function moveTerm(d) { termIdx += d; sfxClick(); renderTermCard(); }
+    function markTerm(st) { const list = getTerms(); if (!list.length) return; state.termStatus[list[termIdx].en] = st; saveState(); st === 'known' ? sfxOk() : sfxClick(); termIdx += 1; renderTermCard(); }
+    function renderTermList() {
+      const q = (document.getElementById('tm-search').value || '').toLowerCase().trim();
+      const rows = DATA.flashcards.filter(t => !q || t.en.toLowerCase().includes(q) || t.simple.toLowerCase().includes(q) || t.tr.toLowerCase().includes(q));
+      document.getElementById('tm-tbody').innerHTML = rows.map(t => {
+        const st = state.termStatus[t.en];
+        const b = st === 'known' ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✓</span>' : st === 'review' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">↻</span>' : '—';
+        return `<tr class="hover:bg-slate-50"><td class="p-2.5 font-bold text-indigo-900">${t.en}${t.alt ? ` <span class="text-[10px] font-mono text-amber-700">(${t.alt})</span>` : ''}</td><td class="p-2.5 text-slate-700">${t.simple}</td><td class="p-2.5 font-semibold text-emerald-800">${t.tr}</td><td class="p-2.5 text-center">${b}</td></tr>`;
+      }).join('');
+    }
+
+    window.addEventListener('DOMContentLoaded', () => { saveState(); renderC10(); initDuoLobby(); });
+  </script>
+</body>
+</html>
