@@ -1,0 +1,1851 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dinamik Programlama ile En Az Parça Sayısı P(Z, n)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-body: #1e293b;
+      --muted: #475569;
+      --blue: #1d4ed8;
+      --blue-hover: #1e40af;
+      --blue-soft: #eff6ff;
+      --blue-border: #bfdbfe;
+      --emerald: #047857;
+      --emerald-bg: #ecfdf5;
+      --emerald-border: #6ee7b7;
+      --emerald-strong: #059669;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --amber-border: #fcd34d;
+      --amber-soft: #fef3c7;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --red-border: #fecaca;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --font-ui: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-math: "Cambria Math", "STIX Two Math", Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text-body);
+      font-family: var(--font-ui);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Header */
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: clamp(1.28rem, 2.2vw, 1.7rem);
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.015em;
+    }
+
+    .hero-badge {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--blue);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+      max-width: 82ch;
+    }
+
+    .math {
+      font-family: var(--font-math);
+      font-style: normal;
+      white-space: nowrap;
+    }
+
+    .num {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+
+    .card-title {
+      margin: 0 0 12px;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-subtitle {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    /* Input section */
+    .input-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(0, 0.8fr) auto;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .input-grid .btn-primary {
+      margin-top: 28px;
+      padding: 10px 18px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .field input[type="text"],
+    .field input[type="number"],
+    .speed-select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 0.96rem;
+      font-family: var(--font-mono);
+      color: var(--text);
+      background: var(--surface);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .field input:focus,
+    .speed-select:focus {
+      outline: none;
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    /* Buttons */
+    button {
+      font-family: var(--font-ui);
+      font-size: 0.88rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      padding: 9px 13px;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, opacity 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--surface-soft);
+      border-color: #94a3b8;
+    }
+
+    button:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.25);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: #ffffff;
+      padding: 10px 18px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--blue-hover);
+      border-color: var(--blue-hover);
+    }
+
+    .btn-emerald {
+      background: var(--emerald-strong);
+      border-color: var(--emerald-strong);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+
+    .btn-active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .presets-row {
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .presets-label {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      font-size: 0.82rem;
+      font-family: var(--font-mono);
+      padding: 6px 11px;
+      background: var(--surface-soft);
+      border-color: var(--border);
+      color: var(--text-body);
+    }
+
+    .preset-btn.active {
+      background: var(--blue-soft);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .error-box {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--red-border);
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .error-box.show {
+      display: block;
+    }
+
+    .normalized-note {
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      padding: 7px 11px;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+
+    .normalized-note.show {
+      display: block;
+    }
+
+    /* Controls bar */
+    .controls-bar {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speed-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .speed-select {
+      width: auto;
+      padding: 7px 10px;
+      font-family: var(--font-ui);
+      font-size: 0.84rem;
+    }
+
+    .progress-badge {
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--blue-soft);
+      border: 1px solid var(--blue-border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background: var(--surface-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 100%;
+      background: var(--blue);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    /* Summary cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .stat-card.accent-blue {
+      border-top: 3px solid var(--blue);
+    }
+
+    .stat-card.accent-emerald {
+      border-top: 3px solid var(--emerald-strong);
+    }
+
+    .stat-card.accent-amber {
+      border-top: 3px solid var(--amber);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .stat-label .math {
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 0.92rem;
+    }
+
+    .stat-value {
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.emerald {
+      color: var(--emerald);
+    }
+
+    .stat-value.red {
+      color: var(--red);
+      font-size: 1.25rem;
+      font-family: var(--font-ui);
+    }
+
+    .stat-value.pending {
+      color: var(--amber);
+      font-size: 1.15rem;
+      font-family: var(--font-ui);
+    }
+
+    .stat-expr {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      color: var(--text);
+      word-break: break-word;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-detail {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .recurrence-box {
+      font-family: var(--font-math);
+      font-size: 0.98rem;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      color: var(--text);
+      overflow-x: auto;
+    }
+
+    /* Backtrack strip */
+    .bt-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bt-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 74px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--emerald-bg);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .bt-node.goal {
+      background: var(--blue-soft);
+      border-color: var(--blue-border);
+    }
+
+    .bt-node.zero {
+      background: var(--surface-soft);
+      border-color: var(--border-strong);
+    }
+
+    .bt-amount {
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bt-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      font-family: var(--font-mono);
+    }
+
+    .bt-arrow {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--emerald);
+      font-weight: 700;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.1;
+    }
+
+    .bt-message {
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    /* Inspector */
+    .inspector-header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .inspector-pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: var(--font-mono);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber);
+    }
+
+    .inspector-pill.done {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .cand-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+    }
+
+    .cand-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .cand-card.winner {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-strong);
+      box-shadow: 0 0 0 1px var(--emerald-strong);
+    }
+
+    .cand-card.tied-min {
+      background: #f0fdf4;
+      border-color: var(--emerald-border);
+    }
+
+    .cand-card.disabled {
+      background: var(--surface-soft);
+      color: var(--muted);
+      border-style: dashed;
+    }
+
+    .cand-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .cand-piece {
+      font-family: var(--font-mono);
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .cand-tag {
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--emerald-strong);
+      color: #ffffff;
+    }
+
+    .cand-tag.tie {
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid var(--emerald-border);
+    }
+
+    .cand-eq {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cand-result {
+      font-family: var(--font-mono);
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .inspector-conclusion {
+      margin: 12px 0 0;
+      font-size: 0.92rem;
+      color: var(--text-body);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 13px;
+    }
+
+    /* Table section */
+    .table-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .swatch.active {
+      background: #dbeafe;
+      border-color: var(--blue);
+    }
+
+    .swatch.source {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+    }
+
+    .swatch.winner {
+      background: var(--emerald-bg);
+      border-color: var(--emerald-strong);
+    }
+
+    .swatch.bt {
+      background: #f0fdf4;
+      border-color: var(--emerald-strong);
+      border-left-width: 4px;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 520px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.87rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #1e293b;
+      color: #ffffff;
+      font-weight: 600;
+      text-align: center;
+      padding: 10px 10px;
+      border-bottom: 1px solid #0f172a;
+      white-space: nowrap;
+      font-size: 0.83rem;
+    }
+
+    tbody td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid #f1f5f9;
+      text-align: center;
+      font-family: var(--font-mono);
+      color: var(--text-body);
+      white-space: nowrap;
+    }
+
+    tbody td:last-child {
+      border-right: none;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr.computed {
+      cursor: pointer;
+    }
+
+    tbody tr.computed:hover td {
+      background: #f8fafc;
+    }
+
+    tbody tr.pending td {
+      color: #94a3b8;
+      background: #fcfdff;
+    }
+
+    tbody tr.source-row td {
+      background: var(--amber-bg);
+    }
+
+    tbody tr.source-row:hover td {
+      background: var(--amber-soft);
+    }
+
+    tbody tr.backtrack-row td:first-child {
+      box-shadow: inset 4px 0 0 var(--emerald-strong);
+      font-weight: 700;
+      color: var(--emerald);
+    }
+
+    tbody tr.backtrack-row td {
+      background: #f0fdf4;
+    }
+
+    tbody tr.active-row td {
+      background: #dbeafe;
+      color: var(--text);
+      font-weight: 700;
+      border-top: 1px solid var(--blue-border);
+      border-bottom: 1px solid var(--blue-border);
+    }
+
+    tbody tr.active-row td:first-child {
+      box-shadow: inset 4px 0 0 var(--blue);
+    }
+
+    td.cand-win {
+      background: var(--emerald-bg) !important;
+      color: var(--emerald) !important;
+      font-weight: 700;
+      box-shadow: inset 0 0 0 1px var(--emerald-strong);
+    }
+
+    td.dp-col {
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    td.unreachable {
+      color: var(--red);
+      font-family: var(--font-ui);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .table-hint {
+      margin: 10px 0 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Concept summary */
+    .summary-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .summary-list li {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+      font-size: 0.89rem;
+    }
+
+    .summary-list strong {
+      display: block;
+      color: var(--text);
+      margin-bottom: 5px;
+      font-size: 0.92rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 920px) {
+      .summary-grid,
+      .summary-list {
+        grid-template-columns: 1fr;
+      }
+
+      .input-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .input-grid .btn-primary {
+        width: 100%;
+        margin-top: 0;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .app {
+        padding: 12px 10px 28px;
+        gap: 14px;
+      }
+
+      .hero,
+      .card,
+      .stat-card {
+        padding: 14px;
+      }
+
+      .controls-bar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .controls-group {
+        width: 100%;
+      }
+
+      .controls-group button {
+        flex: 1 1 auto;
+        font-size: 0.82rem;
+        padding: 8px 10px;
+      }
+
+      .progress-badge {
+        align-self: flex-start;
+      }
+
+      .cand-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .cand-eq {
+        font-size: 0.73rem;
+        white-space: nowrap;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <!-- Header -->
+    <header class="hero">
+      <div class="hero-top">
+        <h1>Dinamik Programlama ile En Az Parça Sayısı <span class="math">P(Z, n)</span></h1>
+        <span class="hero-badge">Aşağıdan Yukarıya Tablo Uygulaması</span>
+      </div>
+      <p>
+        Bu uygulama, pozitif tam sayılardan oluşan bir <span class="math">Z</span> parça kümesi ve bir <span class="math">n</span> hedef sayısı için en az parça sayısı
+        <span class="math">P(Z, n)</span> değerini sıfırdan dinamik programlama tablosu kurarak hesaplar ve geri izleme yöntemiyle seçilen parçaları adım adım listeler.
+      </p>
+    </header>
+
+    <!-- Inputs & Step Controls -->
+    <section class="card" aria-labelledby="input-heading">
+      <h2 class="card-title" id="input-heading">
+        <span>Girdi ve Hazır Örnekler</span>
+        <span class="card-subtitle">En fazla 12 farklı parça ve <span class="math">0 ≤ n ≤ 200</span> hedefi desteklenir.</span>
+      </h2>
+
+      <div class="input-grid">
+        <div class="field">
+          <label for="input-z">Parça kümesi <span class="math">Z</span></label>
+          <input id="input-z" type="text" value="1, 2, 4, 8, 16" placeholder="Örnek: 1, 3, 4" aria-describedby="hint-z" />
+          <span class="field-hint" id="hint-z">Pozitif tam sayıları virgül veya boşluk ile ayırarak giriniz (değer aralığı: 1–200).</span>
+        </div>
+
+        <div class="field">
+          <label for="input-n">Hedef sayı <span class="math">n</span></label>
+          <input id="input-n" type="number" min="0" max="200" step="1" value="55" aria-describedby="hint-n" />
+          <span class="field-hint" id="hint-n">Doğal sayı giriniz (0–200).</span>
+        </div>
+
+        <button id="btn-apply" class="btn-primary" type="button">Hesapla ve Göster</button>
+      </div>
+
+      <div class="presets-row" role="group" aria-label="Hazır örnek butonları">
+        <span class="presets-label">Hazır örnekler:</span>
+        <button class="preset-btn" type="button" data-z="1, 2, 4, 8, 16" data-n="55">Z = {1, 2, 4, 8, 16}, n = 55</button>
+        <button class="preset-btn" type="button" data-z="1, 2, 3, 6, 12" data-n="35">Z = {1, 2, 3, 6, 12}, n = 35</button>
+        <button class="preset-btn" type="button" data-z="1, 3, 4" data-n="6">Z = {1, 3, 4}, n = 6</button>
+        <button class="preset-btn" type="button" data-z="1, 2, 5, 10" data-n="27">Z = {1, 2, 5, 10}, n = 27</button>
+      </div>
+
+      <div id="error-box" class="error-box" role="alert" aria-live="polite"></div>
+      <div id="normalized-note" class="normalized-note" aria-live="polite"></div>
+
+      <div class="controls-bar" role="region" aria-label="Adım adım ilerleme denetimleri">
+        <div class="controls-group">
+          <button id="btn-reset" type="button">Sıfırdan Başlat</button>
+          <button id="btn-prev" type="button">Önceki Adım</button>
+          <button id="btn-next" type="button">Sonraki Adım</button>
+          <button id="btn-play" class="btn-emerald" type="button">Otomatik Oynat</button>
+          <button id="btn-complete" type="button">Tümünü Tamamla</button>
+          <label class="speed-wrap" for="speed-select">
+            <span>Hız:</span>
+            <select id="speed-select" class="speed-select" aria-label="Otomatik oynatma hızı">
+              <option value="850">Yavaş</option>
+              <option value="350" selected>Orta</option>
+              <option value="110">Hızlı</option>
+            </select>
+          </label>
+        </div>
+        <span id="progress-badge" class="progress-badge" aria-live="polite">Adım 0 / 0</span>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+    </section>
+
+    <!-- Summary Cards -->
+    <section class="summary-grid" aria-label="Hesaplama özeti">
+      <article class="stat-card accent-blue">
+        <span class="stat-label">En Az Parça Sayısı <span class="math">P(Z, n)</span></span>
+        <div id="stat-p" class="stat-value">6</div>
+        <div id="stat-p-detail" class="stat-detail">Hedef tutar başarıyla hesaplandı.</div>
+      </article>
+
+      <article class="stat-card accent-emerald">
+        <span class="stat-label">Seçilen Parçalar</span>
+        <div id="stat-pieces-expr" class="stat-expr">16 + 16 + 16 + 4 + 2 + 1 = 55</div>
+        <div id="stat-pieces-chips" class="chips"></div>
+        <div id="stat-pieces-detail" class="stat-detail"></div>
+      </article>
+
+      <article class="stat-card accent-amber">
+        <span class="stat-label">Özyineleme Eşitliği</span>
+        <div class="recurrence-box">
+          <span class="math">P(Z, t) = min { P(Z, t − z) + 1 : z ∈ Z, z ≤ t }</span>
+        </div>
+        <div class="stat-detail">
+          Taban koşulu <span class="math">P(Z, 0) = 0</span> olarak tanımlanır ve her <span class="math">t</span> değeri <span class="math">0</span>'dan <span class="math">n</span>'ye sırayla bulunur.
+        </div>
+      </article>
+    </section>
+
+    <!-- Backtracking Strip -->
+    <section class="card" aria-labelledby="bt-heading">
+      <h2 class="card-title" id="bt-heading">
+        <span>Geri İzleme Yolu</span>
+        <span class="card-subtitle">Hedef tutar <span class="math">n</span>'den <span class="math">0</span>'a kadar seçilen her son parçanın çıkarılması</span>
+      </h2>
+      <div id="bt-container"></div>
+    </section>
+
+    <!-- Active Amount Inspector -->
+    <section class="card" aria-labelledby="inspector-heading">
+      <h2 class="card-title" id="inspector-heading">
+        <span id="inspector-title">Aktif Tutar İncelemesi</span>
+        <span class="inspector-header-meta">
+          <span id="inspector-pill" class="inspector-pill">t = 55</span>
+        </span>
+      </h2>
+      <div id="cand-grid" class="cand-grid"></div>
+      <p id="inspector-conclusion" class="inspector-conclusion"></p>
+    </section>
+
+    <!-- DP Table -->
+    <section class="card" aria-labelledby="table-heading">
+      <h2 class="card-title" id="table-heading">
+        <span>Dinamik Programlama Tablosu</span>
+        <span class="card-subtitle">Herhangi bir hesaplanmış satıra tıklayarak o tutarın aday karşılaştırmasını inceleyebilirsiniz.</span>
+      </h2>
+
+      <div class="table-toolbar">
+        <div class="controls-group" role="group" aria-label="Tablo görünüm filtre butonları">
+          <button id="btn-view-all" class="btn-active" type="button">Tüm Satırlar</button>
+          <button id="btn-view-bt" type="button">Yalnızca Geri İzleme Yolu</button>
+        </div>
+        <div id="table-legend" class="legend" aria-label="Tablo renk açıklamaları"></div>
+      </div>
+
+      <div class="table-scroll" id="table-scroll">
+        <table>
+          <thead id="dp-thead"></thead>
+          <tbody id="dp-tbody"></tbody>
+        </table>
+      </div>
+      <p id="table-hint" class="table-hint"></p>
+    </section>
+
+    <!-- Concept Summary -->
+    <section class="card" aria-labelledby="concept-heading">
+      <h2 class="card-title" id="concept-heading">Kavram Özeti</h2>
+      <ul class="summary-list">
+        <li>
+          <strong>1. Taban Koşulu</strong>
+          Pozitif tam sayılardan oluşan bir <span class="math">Z</span> kümesi ve <span class="math">n ∈ ℕ</span> için <span class="math">0</span> tutarını oluşturmak adına parça gerekmez; bu nedenle <span class="math">P(Z, 0) = 0</span> kabul edilir.
+        </li>
+        <li>
+          <strong>2. Özyineleme Eşitliği</strong>
+          Her <span class="math">t ≥ 1</span> tutarı için <span class="math">z ∈ Z</span> ve <span class="math">z ≤ t</span> koşulunu sağlayan tüm parçalar denenir; önceden hesaplanmış <span class="math">P(Z, t − z) + 1</span> adayları arasından en küçüğü seçilerek <span class="math">P(Z, t)</span> belirlenir.
+        </li>
+        <li>
+          <strong>3. Geri İzleme ile Parça Seçimi</strong>
+          Her <span class="math">t</span> için en küçük değeri veren son parça <span class="math">z*</span> tabloda saklanır. Hedef <span class="math">n</span>'e ulaşıldığında <span class="math">t ← t − z*</span> adımı <span class="math">t = 0</span> olana dek tekrarlanarak en az parçalı ayrışım elde edilir.
+        </li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const MAX_PIECES = 12;
+      const MAX_VALUE = 200;
+      const MAX_TARGET = 200;
+
+      const state = {
+        pieces: [1, 2, 4, 8, 16],
+        target: 55,
+        dp: [],
+        lastPiece: [],
+        candidates: [],
+        currentStep: 55,
+        inspectedT: 55,
+        showOnlyBacktrack: false,
+        backtrack: null,
+        timerId: null
+      };
+
+      const el = {
+        inputZ: document.getElementById("input-z"),
+        inputN: document.getElementById("input-n"),
+        btnApply: document.getElementById("btn-apply"),
+        errorBox: document.getElementById("error-box"),
+        normalizedNote: document.getElementById("normalized-note"),
+        presetBtns: Array.from(document.querySelectorAll(".preset-btn")),
+        btnReset: document.getElementById("btn-reset"),
+        btnPrev: document.getElementById("btn-prev"),
+        btnNext: document.getElementById("btn-next"),
+        btnPlay: document.getElementById("btn-play"),
+        btnComplete: document.getElementById("btn-complete"),
+        speedSelect: document.getElementById("speed-select"),
+        progressBadge: document.getElementById("progress-badge"),
+        progressFill: document.getElementById("progress-fill"),
+        statP: document.getElementById("stat-p"),
+        statPDetail: document.getElementById("stat-p-detail"),
+        statPiecesExpr: document.getElementById("stat-pieces-expr"),
+        statPiecesChips: document.getElementById("stat-pieces-chips"),
+        statPiecesDetail: document.getElementById("stat-pieces-detail"),
+        btContainer: document.getElementById("bt-container"),
+        inspectorTitle: document.getElementById("inspector-title"),
+        inspectorPill: document.getElementById("inspector-pill"),
+        candGrid: document.getElementById("cand-grid"),
+        inspectorConclusion: document.getElementById("inspector-conclusion"),
+        btnViewAll: document.getElementById("btn-view-all"),
+        btnViewBt: document.getElementById("btn-view-bt"),
+        tableLegend: document.getElementById("table-legend"),
+        tableScroll: document.getElementById("table-scroll"),
+        dpThead: document.getElementById("dp-thead"),
+        dpTbody: document.getElementById("dp-tbody"),
+        tableHint: document.getElementById("table-hint")
+      };
+
+      // Pure DP solver (exported to window for unit testing if desired)
+      function parsePiecesInput(rawText) {
+        const cleaned = rawText.trim();
+        if (!cleaned) {
+          return { error: "Parça kümesi Z boş bırakılamaz. Lütfen pozitif tam sayılar giriniz." };
+        }
+        const tokens = cleaned.split(/[\s,;]+/).filter(Boolean);
+        const parsed = [];
+        for (const tok of tokens) {
+          if (!/^\d+$/.test(tok)) {
+            return { error: "Parça kümesinde yalnızca pozitif tam sayılar kullanılabilir. Geçersiz giriş: \"" + tok + "\"." };
+          }
+          const num = Number(tok);
+          if (!Number.isSafeInteger(num) || num < 1 || num > MAX_VALUE) {
+            return { error: "Her parça değeri 1 ile " + MAX_VALUE + " arasında bir tam sayı olmalıdır. Geçersiz değer: " + tok + "." };
+          }
+          parsed.push(num);
+        }
+        const uniqueSorted = Array.from(new Set(parsed)).sort((a, b) => a - b);
+        if (uniqueSorted.length > MAX_PIECES) {
+          return { error: "En fazla " + MAX_PIECES + " farklı parça değeri girilebilir. Şu anda " + uniqueSorted.length + " farklı değer algılandı." };
+        }
+        const hadDuplicates = uniqueSorted.length !== parsed.length;
+        const wasUnsorted = parsed.some((v, idx) => idx > 0 && v < parsed[idx - 1]);
+        return { pieces: uniqueSorted, hadDuplicates, wasUnsorted };
+      }
+
+      function parseTargetInput(rawValue) {
+        const str = String(rawValue).trim();
+        if (!str || !/^\d+$/.test(str)) {
+          return { error: "Hedef sayı n için 0 ile " + MAX_TARGET + " arasında bir doğal sayı giriniz." };
+        }
+        const n = Number(str);
+        if (!Number.isSafeInteger(n) || n < 0 || n > MAX_TARGET) {
+          return { error: "Hedef sayı n değeri 0 ile " + MAX_TARGET + " aralığında olmalıdır." };
+        }
+        return { target: n };
+      }
+
+      function computeDP(pieces, target) {
+        const dp = new Array(target + 1).fill(Infinity);
+        const lastPiece = new Array(target + 1).fill(null);
+        const candidates = new Array(target + 1);
+
+        dp[0] = 0;
+        lastPiece[0] = null;
+        candidates[0] = [];
+
+        for (let t = 1; t <= target; t++) {
+          let bestVal = Infinity;
+          let bestPiece = null;
+          const rowCands = [];
+
+          for (const z of pieces) {
+            if (z > t) {
+              rowCands.push({ piece: z, rem: t - z, prev: null, total: Infinity, usable: false, reason: "too-large" });
+            } else {
+              const prev = dp[t - z];
+              if (!Number.isFinite(prev)) {
+                rowCands.push({ piece: z, rem: t - z, prev: Infinity, total: Infinity, usable: false, reason: "unreachable" });
+              } else {
+                const total = prev + 1;
+                rowCands.push({ piece: z, rem: t - z, prev, total, usable: true, reason: "ok" });
+                // Tie-break: <= chooses the larger piece z because pieces are sorted ascending
+                if (total <= bestVal) {
+                  bestVal = total;
+                  bestPiece = z;
+                }
+              }
+            }
+          }
+
+          dp[t] = bestVal;
+          lastPiece[t] = bestPiece;
+          candidates[t] = rowCands;
+        }
+
+        return { dp, lastPiece, candidates };
+      }
+
+      function buildBacktrack(target, dp, lastPiece) {
+        if (!Number.isFinite(dp[target])) {
+          return { reachable: false, piecesUsed: [], steps: [], rowSet: new Set() };
+        }
+        const piecesUsed = [];
+        const steps = [];
+        const rowSet = new Set();
+        let rem = target;
+        while (rem > 0) {
+          rowSet.add(rem);
+          const z = lastPiece[rem];
+          const next = rem - z;
+          steps.push({ from: rem, piece: z, to: next, dpFrom: dp[rem], dpTo: dp[next] });
+          piecesUsed.push(z);
+          rem = next;
+        }
+        rowSet.add(0);
+        return { reachable: true, piecesUsed, steps, rowSet };
+      }
+
+      function groupCounts(list) {
+        const counts = new Map();
+        for (const v of list) {
+          counts.set(v, (counts.get(v) || 0) + 1);
+        }
+        return Array.from(counts.entries()).sort((a, b) => b[0] - a[0]);
+      }
+
+      function stopAutoPlay() {
+        if (state.timerId !== null) {
+          window.clearInterval(state.timerId);
+          state.timerId = null;
+        }
+        el.btnPlay.textContent = "Otomatik Oynat";
+      }
+
+      function toggleAutoPlay() {
+        if (state.timerId !== null) {
+          stopAutoPlay();
+          return;
+        }
+        if (state.currentStep >= state.target) {
+          state.currentStep = 0;
+          state.inspectedT = 0;
+          state.showOnlyBacktrack = false;
+          renderAll(true);
+        }
+        el.btnPlay.textContent = "Duraklat";
+        const delay = Number(el.speedSelect.value) || 350;
+        state.timerId = window.setInterval(() => {
+          if (state.currentStep < state.target) {
+            state.currentStep += 1;
+            state.inspectedT = state.currentStep;
+            renderAll(true);
+          } else {
+            stopAutoPlay();
+            renderAll(false);
+          }
+        }, delay);
+      }
+
+      function showError(msg) {
+        el.errorBox.textContent = msg;
+        el.errorBox.classList.add("show");
+      }
+
+      function clearError() {
+        el.errorBox.textContent = "";
+        el.errorBox.classList.remove("show");
+      }
+
+      function updatePresetActiveState() {
+        const currentKey = state.pieces.join(",") + "|" + state.target;
+        el.presetBtns.forEach((btn) => {
+          const p = parsePiecesInput(btn.dataset.z || "");
+          const key = (p.pieces ? p.pieces.join(",") : "") + "|" + btn.dataset.n;
+          btn.classList.toggle("active", key === currentKey);
+        });
+      }
+
+      function applyInputs(autoComplete) {
+        stopAutoPlay();
+        const parsedZ = parsePiecesInput(el.inputZ.value);
+        if (parsedZ.error) {
+          showError(parsedZ.error);
+          return;
+        }
+        const parsedN = parseTargetInput(el.inputN.value);
+        if (parsedN.error) {
+          showError(parsedN.error);
+          return;
+        }
+        clearError();
+
+        state.pieces = parsedZ.pieces;
+        state.target = parsedN.target;
+        el.inputZ.value = state.pieces.join(", ");
+        el.inputN.value = String(state.target);
+
+        if (parsedZ.hadDuplicates || parsedZ.wasUnsorted) {
+          el.normalizedNote.textContent =
+            "Parça kümesi yinelenen değerler temizlenip küçükten büyüğe sıralanarak Z = {" +
+            state.pieces.join(", ") + "} biçiminde düzenlendi.";
+          el.normalizedNote.classList.add("show");
+        } else {
+          el.normalizedNote.textContent = "";
+          el.normalizedNote.classList.remove("show");
+        }
+
+        const result = computeDP(state.pieces, state.target);
+        state.dp = result.dp;
+        state.lastPiece = result.lastPiece;
+        state.candidates = result.candidates;
+        state.backtrack = buildBacktrack(state.target, state.dp, state.lastPiece);
+        state.currentStep = autoComplete ? state.target : 0;
+        state.inspectedT = state.currentStep;
+        state.showOnlyBacktrack = false;
+
+        updatePresetActiveState();
+        renderAll(false);
+      }
+
+      function renderControls() {
+        const done = state.currentStep >= state.target;
+        const atStart = state.currentStep <= 0;
+        el.progressBadge.textContent = "Adım " + state.currentStep + " / " + state.target;
+        const pct = state.target === 0 ? 100 : Math.round((state.currentStep / state.target) * 100);
+        el.progressFill.style.width = pct + "%";
+
+        el.btnReset.disabled = atStart && state.timerId === null;
+        el.btnPrev.disabled = atStart;
+        el.btnNext.disabled = done;
+        el.btnComplete.disabled = done;
+
+        const btReady = done && state.backtrack && state.backtrack.reachable;
+        el.btnViewBt.disabled = !btReady;
+        if (!btReady && state.showOnlyBacktrack) {
+          state.showOnlyBacktrack = false;
+        }
+        el.btnViewAll.classList.toggle("btn-active", !state.showOnlyBacktrack);
+        el.btnViewBt.classList.toggle("btn-active", state.showOnlyBacktrack);
+      }
+
+      function renderSummary() {
+        const done = state.currentStep >= state.target;
+        el.statPiecesChips.innerHTML = "";
+
+        if (!done) {
+          el.statP.className = "stat-value pending";
+          el.statP.textContent = "Adım " + state.currentStep + " / " + state.target;
+          el.statPDetail.textContent =
+            "Hesaplama " + state.target + " değerine ulaştığında en az parça sayısı bu alanda gösterilecektir.";
+          el.statPiecesExpr.textContent = "Bekleniyor…";
+          el.statPiecesDetail.textContent =
+            "Geri izleme ile parça seçimi, tablo tamamlandığında hesaplanacaktır.";
+          return;
+        }
+
+        const pVal = state.dp[state.target];
+        if (!Number.isFinite(pVal)) {
+          el.statP.className = "stat-value red";
+          el.statP.textContent = "Oluşturulamaz (∞)";
+          el.statPDetail.textContent =
+            "Verilen Z = {" + state.pieces.join(", ") + "} kümesindeki parçalarla " + state.target + " hedefi elde edilemez.";
+          el.statPiecesExpr.textContent = "Geçerli ayrışım yoktur.";
+          el.statPiecesDetail.textContent =
+            "Hedef oluşturulamazsa geri izleme yolu üretilemez.";
+          return;
+        }
+
+        el.statP.className = "stat-value emerald";
+        el.statP.textContent = String(pVal);
+        el.statPDetail.textContent =
+          "Z = {" + state.pieces.join(", ") + "} kümesi için " + state.target + " hedefinin kesin en az parça sayısı bulundu.";
+
+        if (state.target === 0) {
+          el.statPiecesExpr.textContent = "Boş toplam = 0";
+          el.statPiecesDetail.textContent = "Taban koşulu gereği hiçbir parça kullanılmadı.";
+          return;
+        }
+
+        const used = state.backtrack.piecesUsed;
+        const sortedDesc = used.slice().sort((a, b) => b - a);
+        el.statPiecesExpr.textContent = sortedDesc.join(" + ") + " = " + state.target;
+
+        for (const [val, cnt] of groupCounts(used)) {
+          const chip = document.createElement("span");
+          chip.className = "chip";
+          chip.textContent = cnt + " × " + val;
+          el.statPiecesChips.appendChild(chip);
+        }
+        el.statPiecesDetail.textContent =
+          "Toplam " + used.length + " parça kullanıldı ve seçilen parçaların toplamı " + state.target + " değerine eşittir.";
+      }
+
+      function renderBacktrackStrip() {
+        el.btContainer.innerHTML = "";
+        const done = state.currentStep >= state.target;
+
+        if (!done) {
+          const p = document.createElement("p");
+          p.className = "bt-message";
+          p.textContent =
+            "Geri izleme yolu, dinamik programlama tablosu hedef tutar " + state.target + " değerine ulaştığında görüntülenecektir.";
+          el.btContainer.appendChild(p);
+          return;
+        }
+
+        if (!state.backtrack.reachable) {
+          const p = document.createElement("p");
+          p.className = "bt-message";
+          p.textContent =
+            "Hedef tutar " + state.target + " verilen parça kümesiyle oluşturulamadığı için geri izleme yolu bulunmamaktadır.";
+          el.btContainer.appendChild(p);
+          return;
+        }
+
+        if (state.target === 0) {
+          const p = document.createElement("p");
+          p.className = "bt-message";
+          p.textContent =
+            "Hedef tutar 0 olduğu için başlangıç noktası zaten 0 değerindedir ve çıkarılacak parça yoktur.";
+          el.btContainer.appendChild(p);
+          return;
+        }
+
+        const strip = document.createElement("div");
+        strip.className = "bt-strip";
+
+        const steps = state.backtrack.steps;
+        steps.forEach((step, idx) => {
+          const node = document.createElement("div");
+          node.className = "bt-node" + (idx === 0 ? " goal" : "");
+          const amt = document.createElement("span");
+          amt.className = "bt-amount";
+          amt.textContent = String(step.from);
+          const sub = document.createElement("span");
+          sub.className = "bt-sub";
+          sub.textContent = "P = " + step.dpFrom;
+          node.appendChild(amt);
+          node.appendChild(sub);
+          strip.appendChild(node);
+
+          const arrow = document.createElement("div");
+          arrow.className = "bt-arrow";
+          const lbl = document.createElement("span");
+          lbl.textContent = "−" + step.piece;
+          const sym = document.createElement("span");
+          sym.textContent = "→";
+          arrow.appendChild(lbl);
+          arrow.appendChild(sym);
+          strip.appendChild(arrow);
+        });
+
+        const zeroNode = document.createElement("div");
+        zeroNode.className = "bt-node zero";
+        const zAmt = document.createElement("span");
+        zAmt.className = "bt-amount";
+        zAmt.textContent = "0";
+        const zSub = document.createElement("span");
+        zSub.className = "bt-sub";
+        zSub.textContent = "P = 0";
+        zeroNode.appendChild(zAmt);
+        zeroNode.appendChild(zSub);
+        strip.appendChild(zeroNode);
+
+        el.btContainer.appendChild(strip);
+      }
+
+      function renderInspector() {
+        const t = state.inspectedT;
+        const pVal = state.dp[t];
+        const winPiece = state.lastPiece[t];
+
+        el.inspectorTitle.textContent = "Aktif Tutar İncelemesi (t = " + t + ")";
+        el.inspectorPill.textContent = "t = " + t + " · P(Z, " + t + ") = " + (Number.isFinite(pVal) ? pVal : "∞");
+        el.inspectorPill.classList.toggle("done", Number.isFinite(pVal));
+        el.candGrid.innerHTML = "";
+
+        if (t === 0) {
+          const card = document.createElement("div");
+          card.className = "cand-card winner";
+          card.innerHTML =
+            '<div class="cand-top"><span class="cand-piece">Taban Durumu</span><span class="cand-tag">Başlangıç</span></div>' +
+            '<div class="cand-eq">t = 0 için parça seçilmez.</div>' +
+            '<div class="cand-result">P(Z, 0) = 0</div>';
+          el.candGrid.appendChild(card);
+          el.inspectorConclusion.textContent =
+            "Taban koşulu gereğince 0 tutarı 0 parça ile oluşturulur; üst satırlardaki tüm hesaplamalar bu değerden başlar.";
+          return;
+        }
+
+        const rowCands = state.candidates[t];
+        const tiedMinPieces = [];
+        if (Number.isFinite(pVal)) {
+          for (const c of rowCands) {
+            if (c.usable && c.total === pVal) {
+              tiedMinPieces.push(c.piece);
+            }
+          }
+        }
+
+        for (const c of rowCands) {
+          const card = document.createElement("div");
+          const isChosen = c.usable && c.piece === winPiece;
+          const isTied = c.usable && !isChosen && c.total === pVal;
+          card.className = "cand-card" + (isChosen ? " winner" : isTied ? " tied-min" : !c.usable ? " disabled" : "");
+
+          const top = document.createElement("div");
+          top.className = "cand-top";
+          const pieceSpan = document.createElement("span");
+          pieceSpan.className = "cand-piece";
+          pieceSpan.textContent = "z = " + c.piece;
+          top.appendChild(pieceSpan);
+
+          if (isChosen) {
+            const tag = document.createElement("span");
+            tag.className = "cand-tag";
+            tag.textContent = "Seçilen";
+            top.appendChild(tag);
+          } else if (isTied) {
+            const tag = document.createElement("span");
+            tag.className = "cand-tag tie";
+            tag.textContent = "Eşit en az";
+            top.appendChild(tag);
+          }
+
+          const eq = document.createElement("div");
+          eq.className = "cand-eq";
+          const res = document.createElement("div");
+          res.className = "cand-result";
+
+          if (c.reason === "too-large") {
+            eq.textContent = "z = " + c.piece + " > t = " + t;
+            res.textContent = "Kullanılamaz";
+          } else if (c.reason === "unreachable") {
+            eq.textContent = "kalan = " + c.rem + ", P(Z, " + c.rem + ") = ∞";
+            res.textContent = "Oluşturulamaz";
+          } else {
+            eq.textContent = "P(Z, " + c.rem + ") + 1 = " + c.prev + " + 1";
+            res.textContent = c.total + " parça";
+          }
+
+          card.appendChild(top);
+          card.appendChild(eq);
+          card.appendChild(res);
+          el.candGrid.appendChild(card);
+        }
+
+        if (!Number.isFinite(pVal)) {
+          el.inspectorConclusion.textContent =
+            "t = " + t + " tutarı için uygun bir alt tutar bulunamadığından bu hedef verilen Z kümesiyle oluşturulamaz.";
+        } else if (tiedMinPieces.length > 1) {
+          el.inspectorConclusion.textContent =
+            "t = " + t + " tutarında en küçük aday değeri " + pVal + " olup bu değeri veren parçalar {" +
+            tiedMinPieces.join(", ") + "} kümesidir. Eşitlik durumunda en büyük parça seçildiğinden z* = " + winPiece + " kaydedildi.";
+        } else {
+          el.inspectorConclusion.textContent =
+            "t = " + t + " tutarında en küçük aday değeri P(Z, " + (t - winPiece) + ") + 1 = " + pVal +
+            " olduğundan P(Z, " + t + ") = " + pVal + " ve seçilen son parça z* = " + winPiece + " olarak belirlendi.";
+        }
+      }
+
+      function renderLegend() {
+        const done = state.currentStep >= state.target;
+        const btReady = done && state.backtrack && state.backtrack.reachable && state.target > 0;
+        const hasSource = state.inspectedT > 0 && state.candidates[state.inspectedT].some((c) => c.usable);
+
+        const items = [
+          { cls: "active", label: "Aktif satır (t = " + state.inspectedT + ")" }
+        ];
+        if (hasSource) {
+          items.push({ cls: "source", label: "Kaynak alt tutar (t − z)" });
+        }
+        if (state.inspectedT > 0 && Number.isFinite(state.dp[state.inspectedT])) {
+          items.push({ cls: "winner", label: "Seçilen en küçük aday" });
+        }
+        if (btReady) {
+          items.push({ cls: "bt", label: "Geri izleme yolu" });
+        }
+
+        el.tableLegend.innerHTML = items
+          .map((it) => '<span class="legend-item"><span class="swatch ' + it.cls + '"></span><span>' + it.label + "</span></span>")
+          .join("");
+      }
+
+      function renderTable(scrollToActive) {
+        // Header
+        const headFrag = document.createDocumentFragment();
+        const htr = document.createElement("tr");
+        const cols = ["Tutar (t)"].concat(
+          state.pieces.map((z) => "z = " + z),
+          ["En Az Parça P(Z, t)", "Son Parça (z*)"]
+        );
+        for (const text of cols) {
+          const th = document.createElement("th");
+          th.textContent = text;
+          htr.appendChild(th);
+        }
+        headFrag.appendChild(htr);
+        el.dpThead.innerHTML = "";
+        el.dpThead.appendChild(headFrag);
+
+        // Determine source rows for currently inspected t
+        const sourceRows = new Set();
+        if (state.inspectedT > 0 && state.inspectedT <= state.currentStep) {
+          for (const c of state.candidates[state.inspectedT]) {
+            if (c.usable) {
+              sourceRows.add(c.rem);
+            }
+          }
+        }
+
+        const done = state.currentStep >= state.target;
+        const btSet = done && state.backtrack && state.backtrack.reachable ? state.backtrack.rowSet : null;
+
+        const bodyFrag = document.createDocumentFragment();
+        let activeRowEl = null;
+
+        for (let t = 0; t <= state.target; t++) {
+          if (state.showOnlyBacktrack && btSet && !btSet.has(t)) {
+            continue;
+          }
+
+          const tr = document.createElement("tr");
+          const isComputed = t <= state.currentStep;
+          const isActive = t === state.inspectedT && isComputed;
+          const isSource = isComputed && !isActive && sourceRows.has(t);
+          const isBt = btSet !== null && btSet.has(t) && state.target > 0;
+
+          if (isComputed) tr.classList.add("computed");
+          else tr.classList.add("pending");
+          if (isBt) tr.classList.add("backtrack-row");
+          if (isSource) tr.classList.add("source-row");
+          if (isActive) {
+            tr.classList.add("active-row");
+            activeRowEl = tr;
+          }
+
+          if (isComputed) {
+            tr.dataset.t = String(t);
+            tr.setAttribute("tabindex", "0");
+            tr.setAttribute("aria-label", "Tutar " + t + " satırını incele");
+          }
+
+          const tdT = document.createElement("td");
+          tdT.textContent = String(t);
+          tr.appendChild(tdT);
+
+          if (!isComputed) {
+            for (let i = 0; i < state.pieces.length; i++) {
+              const td = document.createElement("td");
+              td.textContent = "…";
+              tr.appendChild(td);
+            }
+            const tdP = document.createElement("td");
+            tdP.textContent = "…";
+            tr.appendChild(tdP);
+            const tdZ = document.createElement("td");
+            tdZ.textContent = "…";
+            tr.appendChild(tdZ);
+          } else if (t === 0) {
+            for (let i = 0; i < state.pieces.length; i++) {
+              const td = document.createElement("td");
+              td.textContent = "—";
+              tr.appendChild(td);
+            }
+            const tdP = document.createElement("td");
+            tdP.className = "dp-col";
+            tdP.textContent = "0";
+            tr.appendChild(tdP);
+            const tdZ = document.createElement("td");
+            tdZ.textContent = "—";
+            tr.appendChild(tdZ);
+          } else {
+            const winPiece = state.lastPiece[t];
+            const rowCands = state.candidates[t];
+            for (const c of rowCands) {
+              const td = document.createElement("td");
+              if (!c.usable) {
+                td.textContent = c.reason === "too-large" ? "—" : "∞";
+              } else {
+                td.textContent = String(c.total);
+                if (c.piece === winPiece) {
+                  td.classList.add("cand-win");
+                }
+              }
+              tr.appendChild(td);
+            }
+            const tdP = document.createElement("td");
+            if (Number.isFinite(state.dp[t])) {
+              tdP.className = "dp-col";
+              tdP.textContent = String(state.dp[t]);
+            } else {
+              tdP.className = "unreachable";
+              tdP.textContent = "∞";
+            }
+            tr.appendChild(tdP);
+
+            const tdZ = document.createElement("td");
+            tdZ.textContent = winPiece !== null ? String(winPiece) : "—";
+            tr.appendChild(tdZ);
+          }
+
+          bodyFrag.appendChild(tr);
+        }
+
+        el.dpTbody.innerHTML = "";
+        el.dpTbody.appendChild(bodyFrag);
+
+        renderLegend();
+
+        if (state.showOnlyBacktrack && btSet) {
+          el.tableHint.textContent =
+            "Tabloda yalnızca hedef " + state.target + " değerinden 0'a ulaşan " + btSet.size + " geri izleme satırı gösterilmektedir.";
+        } else {
+          el.tableHint.textContent =
+            "Tabloda 0 ile " + state.target + " arasındaki " + (state.target + 1) +
+            " satır listelenir; şu anda 0 ile " + state.currentStep + " arasındaki satırlar hesaplanmıştır.";
+        }
+
+        if (scrollToActive && activeRowEl) {
+          const containerRect = el.tableScroll.getBoundingClientRect();
+          const rowRect = activeRowEl.getBoundingClientRect();
+          if (rowRect.top < containerRect.top + 42 || rowRect.bottom > containerRect.bottom - 10) {
+            el.tableScroll.scrollTop += rowRect.top - containerRect.top - el.tableScroll.clientHeight / 2 + rowRect.height / 2;
+          }
+        }
+      }
+
+      function renderAll(scrollToActive) {
+        renderControls();
+        renderSummary();
+        renderBacktrackStrip();
+        renderInspector();
+        renderTable(scrollToActive);
+      }
+
+      // Event listeners
+      el.btnApply.addEventListener("click", () => applyInputs(true));
+      el.inputZ.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") applyInputs(true);
+      });
+      el.inputN.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") applyInputs(true);
+      });
+
+      el.presetBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          el.inputZ.value = btn.dataset.z || "";
+          el.inputN.value = btn.dataset.n || "0";
+          applyInputs(true);
+        });
+      });
+
+      el.btnReset.addEventListener("click", () => {
+        stopAutoPlay();
+        state.currentStep = 0;
+        state.inspectedT = 0;
+        state.showOnlyBacktrack = false;
+        renderAll(true);
+      });
+
+      el.btnPrev.addEventListener("click", () => {
+        stopAutoPlay();
+        if (state.currentStep > 0) {
+          state.currentStep -= 1;
+          state.inspectedT = state.currentStep;
+          renderAll(true);
+        }
+      });
+
+      el.btnNext.addEventListener("click", () => {
+        stopAutoPlay();
+        if (state.currentStep < state.target) {
+          state.currentStep += 1;
+          state.inspectedT = state.currentStep;
+          renderAll(true);
+        }
+      });
+
+      el.btnPlay.addEventListener("click", toggleAutoPlay);
+
+      el.speedSelect.addEventListener("change", () => {
+        if (state.timerId !== null) {
+          stopAutoPlay();
+          toggleAutoPlay();
+        }
+      });
+
+      el.btnComplete.addEventListener("click", () => {
+        stopAutoPlay();
+        state.currentStep = state.target;
+        state.inspectedT = state.target;
+        renderAll(true);
+      });
+
+      el.btnViewAll.addEventListener("click", () => {
+        state.showOnlyBacktrack = false;
+        renderAll(false);
+      });
+
+      el.btnViewBt.addEventListener("click", () => {
+        if (state.currentStep >= state.target && state.backtrack && state.backtrack.reachable) {
+          state.showOnlyBacktrack = true;
+          renderAll(false);
+        }
+      });
+
+      function handleRowSelect(e) {
+        const tr = e.target.closest("tr.computed");
+        if (!tr || tr.dataset.t === undefined) return;
+        const t = Number(tr.dataset.t);
+        if (!Number.isInteger(t) || t > state.currentStep) return;
+        state.inspectedT = t;
+        renderInspector();
+        renderTable(false);
+      }
+
+      el.dpTbody.addEventListener("click", handleRowSelect);
+      el.dpTbody.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleRowSelect(e);
+        }
+      });
+
+      // Initialize default preset on load
+      applyInputs(true);
+    })();
+  </script>
+</body>
+</html>
