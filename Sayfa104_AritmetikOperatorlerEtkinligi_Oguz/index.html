@@ -1,0 +1,2433 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Aritmetik operatörleri (+, −, *, /, ^, %) ve işlevlerini dokunmatik işlem makinesiyle pekiştiren, klavyesiz ve sesli akıllı tahta etkinliği.">
+  <meta name="theme-color" content="#f4f1ea">
+  <title>Aritmetik Operatörler Etkinliği</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --surface: #fffdf9;
+      --surface-soft: #f0ece3;
+      --surface-tint: #e6f2ef;
+      --navy: #132a42;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #d7eeea;
+      --accent: #b45309;
+      --accent-soft: #fdf0db;
+      --accent-border: #c26d1f;
+      --ok: #046c4e;
+      --ok-soft: #ddf5ea;
+      --ok-border: #0e9f6e;
+      --err: #a61b1b;
+      --err-soft: #fce8e8;
+      --err-border: #dc2626;
+      --text: #16293d;
+      --muted: #526273;
+      --border: #d6cfc2;
+      --border-strong: #a79e8d;
+      --shadow: 0 3px 14px rgba(19, 42, 66, 0.06);
+      --focus: #0f766e;
+      --machine-bg: #ebe6da;
+      --code-bg: #132a42;
+      --code-text: #eef4f9;
+      --code-active: #1d4ed8;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0e1722;
+      --surface: #152333;
+      --surface-soft: #1b2c40;
+      --surface-tint: #15353a;
+      --navy: #edf3f8;
+      --primary: #2dd4bf;
+      --primary-hover: #5eead4;
+      --primary-soft: #134045;
+      --accent: #fbbf24;
+      --accent-soft: #382a13;
+      --accent-border: #d97706;
+      --ok: #6ee7b7;
+      --ok-soft: #10362a;
+      --ok-border: #10b981;
+      --err: #fca5a5;
+      --err-soft: #3b1c20;
+      --err-border: #ef4444;
+      --text: #edf3f8;
+      --muted: #a6b7c9;
+      --border: #2a3e54;
+      --border-strong: #46607c;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+      --focus: #5eead4;
+      --machine-bg: #111d2b;
+      --code-bg: #0b131d;
+      --code-text: #e2ecf6;
+      --code-active: #1d4a4f;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-style: normal !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 16px;
+      line-height: 1.36;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font-family: inherit; font-size: inherit; }
+    button { touch-action: manipulation; }
+
+    button:focus-visible, input:focus-visible, dialog:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .num {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Araç çubuğu */
+    .utility-bar {
+      position: fixed;
+      top: 10px;
+      right: 16px;
+      z-index: 40;
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      width: 46px;
+      height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s ease;
+    }
+
+    .icon-btn:hover { background: var(--surface-tint); border-color: var(--primary); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn svg { width: 21px; height: 21px; display: block; }
+    .icon-btn .theme-icon-sun, .icon-btn .sound-icon-off { display: none; }
+    html[data-theme="dark"] .icon-btn .theme-icon-moon { display: none; }
+    html[data-theme="dark"] .icon-btn .theme-icon-sun { display: block; }
+    .icon-btn[aria-pressed="false"] .sound-icon-on { display: none; }
+    .icon-btn[aria-pressed="false"] .sound-icon-off { display: block; }
+    .icon-btn[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
+
+    /* Çatı */
+    .app-shell {
+      width: 100%;
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 8px 16px 10px;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 9px;
+      min-height: 100dvh;
+    }
+
+    .title-card {
+      justify-self: center;
+      width: min(100%, 740px);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 7px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .title-card h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.18;
+    }
+
+    .title-card p {
+      margin: 2px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.48fr) minmax(320px, 0.82fr);
+      gap: 12px;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--navy);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge.is-primary { background: var(--primary-soft); border-color: var(--primary); color: var(--navy); }
+    .badge.is-ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .badge.is-warn { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+    /* İşlem makinesi sahnesi */
+    .machine-stage {
+      background: var(--machine-bg);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .machine-svg-wrap {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #machineSvg {
+      width: 100%;
+      max-width: 720px;
+      height: auto;
+      max-height: 122px;
+      display: block;
+    }
+
+    .svg-box {
+      fill: var(--surface);
+      stroke: var(--border-strong);
+      stroke-width: 2.2;
+    }
+
+    .svg-box.is-op {
+      fill: var(--primary-soft);
+      stroke: var(--primary);
+      stroke-width: 2.6;
+    }
+
+    .svg-box.is-op.is-ok {
+      fill: var(--ok-soft);
+      stroke: var(--ok-border);
+    }
+
+    .svg-box.is-op.is-err {
+      fill: var(--err-soft);
+      stroke: var(--err-border);
+    }
+
+    .svg-box.is-op.is-warn {
+      fill: var(--accent-soft);
+      stroke: var(--accent-border);
+    }
+
+    .svg-box.is-out {
+      fill: var(--surface);
+      stroke: var(--navy);
+      stroke-width: 2.5;
+    }
+
+    .svg-pipe {
+      stroke: var(--primary);
+      stroke-width: 4;
+      stroke-linecap: round;
+      fill: none;
+    }
+
+    .svg-pipe.is-dim {
+      stroke: var(--border-strong);
+      stroke-dasharray: 7 6;
+    }
+
+    .svg-label {
+      fill: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      text-anchor: middle;
+    }
+
+    .svg-val {
+      fill: var(--navy);
+      font-size: 30px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .svg-val.is-op-val {
+      fill: var(--primary);
+      font-size: 36px;
+    }
+
+    .svg-val.is-sm {
+      font-size: 21px;
+    }
+
+    .svg-val.is-err {
+      fill: var(--err);
+      font-size: 19px;
+    }
+
+    /* Görsel açılım şeridi */
+    .expansion-strip {
+      min-height: 44px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .exp-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 7px;
+      border-radius: 7px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary);
+      font-size: 12.5px;
+      color: var(--navy);
+    }
+
+    .exp-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--primary);
+      display: inline-block;
+    }
+
+    .exp-dot.is-rem {
+      background: var(--accent);
+      width: 11px;
+      height: 11px;
+    }
+
+    .exp-rem-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 12.5px;
+    }
+
+    .exp-chip {
+      padding: 3px 9px;
+      border-radius: 7px;
+      background: var(--surface-tint);
+      border: 1px solid var(--primary);
+      color: var(--navy);
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .exp-sep {
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .exp-muted {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13.5px;
+    }
+
+    /* Dinamik çalışma alanı */
+    .activity-body {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .task-prompt {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 15px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .task-prompt strong {
+      color: var(--navy);
+    }
+
+    /* Eşleştirme düzeni */
+    .match-grid {
+      display: grid;
+      grid-template-columns: 118px minmax(0, 1fr);
+      gap: 9px;
+      align-items: stretch;
+      flex: 1 1 auto;
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .op-card, .def-card {
+      border: 1.5px solid var(--border-strong);
+      border-radius: 10px;
+      background: var(--surface);
+      color: var(--navy);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      transition: transform 0.1s ease;
+      text-align: left;
+    }
+
+    .op-card {
+      justify-content: center;
+      gap: 6px;
+      min-height: 45px;
+      padding: 6px 10px;
+      font-size: 24px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      flex: 1 1 0;
+    }
+
+    .def-card {
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 45px;
+      padding: 6px 11px;
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.25;
+      flex: 1 1 0;
+    }
+
+    .op-card:hover:not(:disabled), .def-card:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--surface-tint);
+    }
+
+    .op-card:active:not(:disabled), .def-card:active:not(:disabled) { transform: scale(0.98); }
+
+    .op-card.is-selected, .def-card.is-selected {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+
+    .op-card.is-matched, .def-card.is-matched {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+      cursor: default;
+    }
+
+    .op-card.is-wrong, .def-card.is-wrong {
+      background: var(--err-soft);
+      border-color: var(--err-border);
+      color: var(--err);
+    }
+
+    .def-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 30px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--ok);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      flex: 0 0 auto;
+    }
+
+    html[data-theme="dark"] .def-tag { color: #0e1722; }
+
+    /* Operatör tuş takımı */
+    .op-pad {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .op-key {
+      min-height: 54px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 26px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      transition: transform 0.1s ease;
+    }
+
+    .op-key span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .op-key:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-tint); }
+    .op-key:active:not(:disabled) { transform: scale(0.96); }
+    .op-key.is-selected { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .op-key.is-selected span { color: rgba(255, 255, 255, 0.9); }
+    html[data-theme="dark"] .op-key.is-selected { color: #0e1722; }
+    html[data-theme="dark"] .op-key.is-selected span { color: rgba(14, 23, 34, 0.85); }
+    .op-key.is-correct { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .op-key.is-wrong { background: var(--err-soft); border-color: var(--err-border); color: var(--err); }
+
+    /* Seçenek kartları */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .choice-grid.is-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .choice-btn {
+      min-height: 52px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      transition: transform 0.1s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .choice-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-tint); }
+    .choice-btn:active:not(:disabled) { transform: scale(0.98); }
+    .choice-btn.is-correct { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .choice-btn.is-wrong { background: var(--err-soft); border-color: var(--err-border); color: var(--err); }
+    .choice-btn:disabled { cursor: default; opacity: 0.9; }
+
+    /* Sözde kod izleme */
+    .trace-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 9px;
+      align-items: stretch;
+    }
+
+    .code-box {
+      background: var(--code-bg);
+      color: var(--code-text);
+      border-radius: 11px;
+      padding: 8px 10px;
+      font-family: Consolas, 'Courier New', monospace;
+      font-size: 14.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .code-head {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      color: #93c5fd;
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .code-line {
+      padding: 3px 7px;
+      border-radius: 6px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      white-space: nowrap;
+      overflow-x: auto;
+    }
+
+    .code-ln {
+      color: #8ba3bf;
+      font-size: 12px;
+      min-width: 16px;
+      text-align: right;
+    }
+
+    .code-line.is-active {
+      background: rgba(45, 212, 191, 0.24);
+      border-left: 3px solid #2dd4bf;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .code-line.is-done {
+      color: #a7f3d0;
+    }
+
+    .var-box {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .var-box h3 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .var-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .var-table th, .var-table td {
+      padding: 4px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .var-table th {
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+
+    .var-table td.val {
+      font-weight: 800;
+      color: var(--primary);
+      text-align: right;
+    }
+
+    /* Serbest makine kontrolleri */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .stepper-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .stepper-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      width: 38px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .step-btn:hover { background: var(--surface-tint); border-color: var(--primary); }
+
+    .range-slider {
+      flex: 1 1 auto;
+      min-width: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 28px;
+    }
+
+    /* Soru navigasyon satırı */
+    .item-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .dot-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .q-dot {
+      min-width: 34px;
+      height: 34px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .q-dot.is-current { border-color: var(--primary); background: var(--primary-soft); }
+    .q-dot.is-done { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+
+    /* Eylem butonları */
+    .btn {
+      min-height: 44px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-tint); border-color: var(--primary); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: default; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    html[data-theme="dark"] .btn-primary { color: #0e1722; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-accent {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    /* Geri bildirim çubuğu */
+    .feedback {
+      min-height: 42px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex: 0 0 auto;
+    }
+
+    .feedback.is-ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .feedback.is-err { background: var(--err-soft); border-color: var(--err-border); color: var(--err); }
+    .feedback.is-warn { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+    /* Yan panel sekmeleri */
+    .tab-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tab-btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: transform 0.1s ease;
+    }
+
+    .tab-btn:hover { border-color: var(--primary); background: var(--surface-tint); }
+    .tab-btn:active { transform: scale(0.985); }
+
+    .tab-btn[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    html[data-theme="dark"] .tab-btn[aria-selected="true"] { color: #0e1722; }
+
+    .tab-meta {
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(19, 42, 66, 0.1);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tab-btn[aria-selected="true"] .tab-meta {
+      background: rgba(255, 255, 255, 0.24);
+      color: inherit;
+    }
+    html[data-theme="dark"] .tab-btn[aria-selected="true"] .tab-meta {
+      background: rgba(14, 23, 34, 0.2);
+    }
+
+    .tab-btn.is-done:not([aria-selected="true"]) {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+
+    /* Yan panel alt bilgi / işlem günlüğü */
+    .side-box {
+      flex: 1 1 auto;
+      min-height: 0;
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      overflow-y: auto;
+    }
+
+    .side-box h3 {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+      padding-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .log-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 13.5px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 4px 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .log-item .log-res {
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .log-item.is-err .log-res { color: var(--err); }
+
+    .unlocked-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .mini-op {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 4px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .mini-op strong {
+      display: block;
+      font-size: 18px;
+      color: var(--navy);
+      line-height: 1.1;
+    }
+
+    .mini-op.is-unlocked {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+    .mini-op.is-unlocked strong { color: var(--ok); }
+
+    /* Diyaloglar */
+    dialog {
+      width: min(94vw, 600px);
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
+    }
+
+    dialog::backdrop { background: rgba(14, 23, 34, 0.56); }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .modal-head h2 { margin: 0; font-size: 19px; color: var(--navy); }
+
+    .modal-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 14.5px;
+    }
+
+    .summary-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 4px;
+    }
+
+    .summary-table th, .summary-table td {
+      border: 1px solid var(--border);
+      padding: 6px 9px;
+      text-align: left;
+    }
+
+    .summary-table th {
+      background: var(--surface-soft);
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    .summary-table td.sym {
+      text-align: center;
+      font-weight: 800;
+      font-size: 19px;
+      color: var(--primary);
+      width: 62px;
+    }
+
+    @media (min-width: 1040px) and (min-height: 670px) {
+      .app-shell {
+        height: 100dvh;
+        overflow: hidden;
+      }
+      .workspace {
+        height: 100%;
+        overflow: hidden;
+      }
+      .panel {
+        height: 100%;
+        overflow: hidden;
+      }
+    }
+
+    @media (max-width: 1039px) {
+      .utility-bar {
+        position: static;
+        justify-content: flex-end;
+        padding: 8px 10px 0;
+      }
+      .app-shell { padding-top: 6px; }
+      .workspace { grid-template-columns: 1fr; }
+      .match-grid { grid-template-columns: 92px minmax(0, 1fr); }
+      .trace-layout { grid-template-columns: 1fr; }
+      .sandbox-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell { padding: 6px 8px 12px; }
+      .title-card { padding: 7px 12px; }
+      .title-card h1 { font-size: 19px; }
+      .panel { padding: 10px; }
+      .op-pad { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .choice-grid, .choice-grid.is-4 { grid-template-columns: 1fr; }
+      .match-grid { grid-template-columns: 68px minmax(0, 1fr); gap: 6px; }
+      .op-card { font-size: 20px; padding: 6px 4px; }
+      .def-card { font-size: 13px; padding: 6px 8px; }
+      .icon-btn { width: 42px; height: 42px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="utility-bar" aria-label="Araç çubuğu">
+    <button id="btnSound" class="icon-btn" type="button" aria-label="Ses efektlerini aç veya kapat" aria-pressed="true" title="Ses efektleri">
+      <svg class="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg class="sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+    <button id="btnHelp" class="icon-btn" type="button" aria-label="Kullanım kılavuzunu aç" title="Yardım">?</button>
+    <button id="btnTheme" class="icon-btn" type="button" aria-label="Karanlık veya aydınlık temayı değiştir" title="Tema">
+      <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+      <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+      </svg>
+    </button>
+    <button id="btnReset" class="icon-btn" type="button" aria-label="Etkinliği sıfırla" title="Sıfırla">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+    </button>
+  </div>
+
+  <main class="app-shell">
+    <header class="title-card">
+      <h1>Aritmetik Operatörler Etkinliği</h1>
+      <p>Operatörleri ve işlevlerini dokunmatik işlem makinesiyle keşfediniz.</p>
+    </header>
+
+    <div class="workspace">
+      <section class="panel" aria-label="İşlem makinesi ve çalışma alanı">
+        <div class="panel-head">
+          <h2 id="modeHeading" class="panel-title">İşlev Eşleştir</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span id="progressBadge" class="badge is-primary num">Eşleşen: 0 / 6</span>
+            <span id="totalBadge" class="badge num">Bölüm: 0 / 4</span>
+          </div>
+        </div>
+
+        <div class="machine-stage" aria-label="Operatör İşlem Makinesi">
+          <div class="machine-svg-wrap">
+            <svg id="machineSvg" viewBox="0 0 720 118" role="img" aria-label="İki giriş, operatör yuvası ve sonuç ekranından oluşan işlem makinesi">
+              <line id="pipeLeft" class="svg-pipe is-dim" x1="142" y1="64" x2="210" y2="64"></line>
+              <line id="pipeMid" class="svg-pipe is-dim" x1="322" y1="64" x2="366" y2="64"></line>
+              <line id="pipeRight" class="svg-pipe is-dim" x1="478" y1="64" x2="486" y2="64" opacity="0"></line>
+
+              <text class="svg-label" x="86" y="18">1. Girdi (a)</text>
+              <rect class="svg-box" x="30" y="30" width="112" height="68" rx="14"></rect>
+              <text id="mValA" class="svg-val" x="86" y="64">a</text>
+
+              <text class="svg-label" x="266" y="18">Operatör</text>
+              <rect id="mOpBox" class="svg-box is-op" x="210" y="24" width="112" height="80" rx="18"></rect>
+              <text id="mValOp" class="svg-val is-op-val" x="266" y="64">?</text>
+
+              <text class="svg-label" x="422" y="18">2. Girdi (b)</text>
+              <rect class="svg-box" x="366" y="30" width="112" height="68" rx="14"></rect>
+              <text id="mValB" class="svg-val" x="422" y="64">b</text>
+
+              <text class="svg-val" x="505" y="64" style="font-size:26px;">=</text>
+
+              <text class="svg-label" x="612" y="18">Sonuç Ekranı</text>
+              <rect id="mOutBox" class="svg-box is-out" x="532" y="26" width="160" height="76" rx="14"></rect>
+              <text id="mValOut" class="svg-val" x="612" y="64">?</text>
+            </svg>
+          </div>
+          <div id="expansionStrip" class="expansion-strip" aria-live="polite">
+            <span class="exp-muted">İşlem görselini görmek için bir operatör veya değer seçiniz.</span>
+          </div>
+        </div>
+
+        <div id="activityBody" class="activity-body"></div>
+
+        <div id="feedbackBar" class="feedback" role="status" aria-live="polite">
+          <span>Başlamak için bir operatör sembolü ve uygun işlev tanımını seçiniz.</span>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Etkinlik bölümleri ve özet">
+        <div class="panel-head">
+          <h2 class="panel-title">Bölümler</h2>
+          <span class="badge">Klavyesiz</span>
+        </div>
+
+        <nav class="tab-list" role="tablist" aria-label="Etkinlik sekmeleri">
+          <button id="tabMatch" class="tab-btn" type="button" role="tab" aria-selected="true" data-mode="match">
+            <span>1. İşlev Eşleştir</span>
+            <span id="metaMatch" class="tab-meta num">0 / 6</span>
+          </button>
+          <button id="tabFind" class="tab-btn" type="button" role="tab" aria-selected="false" data-mode="find">
+            <span>2. Operatörü Bul</span>
+            <span id="metaFind" class="tab-meta num">0 / 6</span>
+          </button>
+          <button id="tabPowMod" class="tab-btn" type="button" role="tab" aria-selected="false" data-mode="powmod">
+            <span>3. Kalan ve Kuvvet</span>
+            <span id="metaPowMod" class="tab-meta num">0 / 5</span>
+          </button>
+          <button id="tabTrace" class="tab-btn" type="button" role="tab" aria-selected="false" data-mode="trace">
+            <span>4. Sözde Kod İzle</span>
+            <span id="metaTrace" class="tab-meta num">0 / 4</span>
+          </button>
+          <button id="tabSandbox" class="tab-btn" type="button" role="tab" aria-selected="false" data-mode="sandbox">
+            <span>5. Serbest Makine</span>
+            <span id="metaSandbox" class="tab-meta">Keşif</span>
+          </button>
+        </nav>
+
+        <div id="sideBox" class="side-box"></div>
+
+        <button id="btnSummary" class="btn" type="button" style="width:100%;">Kavram Özeti</button>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="guideModal" aria-labelledby="guideTitle">
+    <div class="modal-head">
+      <h2 id="guideTitle">Kullanım Kılavuzu</h2>
+      <button id="btnCloseGuide" class="btn" type="button">Kapat</button>
+    </div>
+    <ul class="modal-list">
+      <li>Etkinlik beş bölümden oluşur ve tamamen dokunmatik olarak, klavye kullanmadan tamamlanır.</li>
+      <li><strong>İşlev Eşleştir</strong> bölümünde bir operatör sembolü ve uygun tanımı herhangi bir sırayla seçiniz.</li>
+      <li><strong>Operatörü Bul</strong> bölümünde eşitliği sağlayan operatör butonuna dokununuz; makine seçiminizin gerçek sonucunu hesaplar.</li>
+      <li><strong>Kalan ve Kuvvet</strong> bölümünde kalan (<code>%</code>) ve kuvvet (<code>^</code>) işlemlerinin sonuçlarını görsel açılımla doğrulayınız.</li>
+      <li><strong>Sözde Kod İzle</strong> bölümünde satırları adım adım ilerletip değişkenlerin son değerini tahmin ediniz.</li>
+      <li><strong>Serbest Makine</strong> bölümünde sürgüleri hareket ettiriniz ve <code>b = 0</code> iken bölme ile kalan alma durumunu gözlemleyiniz.</li>
+    </ul>
+  </dialog>
+
+  <dialog id="summaryModal" aria-labelledby="summaryTitle">
+    <div class="modal-head">
+      <h2 id="summaryTitle">Kavram Özeti</h2>
+      <button id="btnCloseSummary" class="btn" type="button">Kapat</button>
+    </div>
+    <p style="margin:0 0 8px; font-size:14.5px; color:var(--muted);">
+      Değişkenler veya sabitler üzerinde matematiksel işlem gerçekleştirmek için kullanılan aritmetik operatörler ve işlevleri tabloda özetlenmiştir.
+    </p>
+    <table class="summary-table" aria-label="Aritmetik operatörler tablosu">
+      <thead>
+        <tr>
+          <th style="text-align:center;">Operatör</th>
+          <th>İşlevi</th>
+          <th>Örnek</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class="sym">+</td><td>İki sayının toplamını hesaplar.</td><td class="num">8 + 5 = 13</td></tr>
+        <tr><td class="sym">−</td><td>İki sayının farkını hesaplar.</td><td class="num">12 − 7 = 5</td></tr>
+        <tr><td class="sym">*</td><td>İki sayının çarpımını hesaplar.</td><td class="num">6 * 4 = 24</td></tr>
+        <tr><td class="sym">/</td><td>Bir sayının diğerine bölünmesini sağlar. (b ≠ 0)</td><td class="num">20 / 4 = 5</td></tr>
+        <tr><td class="sym">^</td><td>Bir sayının başka bir sayıya göre kuvvetini hesaplar.</td><td class="num">2 ^ 3 = 8</td></tr>
+        <tr><td class="sym">%</td><td>Bir sayının diğerine bölümünden kalanı verir. (b ≠ 0)</td><td class="num">11 % 3 = 2</td></tr>
+      </tbody>
+    </table>
+    <p style="margin:10px 0 0; font-size:14px; color:var(--navy);">
+      <strong>Önemli koşul:</strong> Bölme (<code>/</code>) ve kalan bulma (<code>%</code>) işlemlerinde bölen sıfır olamaz; <code>b = 0</code> olduğunda işlem tanımsızdır.
+    </p>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ---------- Veri ---------- */
+      const OPERATORS = [
+        { key: '+', sym: '+', name: 'Toplama', def: 'İki sayının toplamını hesaplar.', exA: 8, exB: 5 },
+        { key: '-', sym: '−', name: 'Çıkarma', def: 'İki sayının farkını hesaplar.', exA: 12, exB: 7 },
+        { key: '*', sym: '*', name: 'Çarpma', def: 'İki sayının çarpımını hesaplar.', exA: 6, exB: 4 },
+        { key: '/', sym: '/', name: 'Bölme', def: 'Bir sayının diğerine bölünmesini sağlar.', exA: 20, exB: 4 },
+        { key: '^', sym: '^', name: 'Kuvvet', def: 'Bir sayının başka bir sayıya göre kuvvetini hesaplar.', exA: 2, exB: 3 },
+        { key: '%', sym: '%', name: 'Kalan', def: 'Bir sayının diğerine bölümünden kalanı verir.', exA: 11, exB: 3 }
+      ];
+
+      const DEF_ORDER = ['%', '+', '^', '/', '-', '*'];
+
+      const FIND_ITEMS = [
+        { a: 17, b: 5, target: '2', ans: '%', note: '17 sayısı 5 ile bölündüğünde bölüm 3 ve kalan 2 olur.' },
+        { a: 3, b: 4, target: '81', ans: '^', note: '3 sayısının 4. kuvveti 3 × 3 × 3 × 3 = 81 değerine eşittir.' },
+        { a: 48, b: 6, target: '8', ans: '/', note: '48 sayısının 6 ile bölümü 8 değerine eşittir.' },
+        { a: 19, b: 7, target: '12', ans: '-', note: '19 ile 7 sayılarının farkı 12 değerine eşittir.' },
+        { a: 6, b: 9, target: '54', ans: '*', note: '6 ile 9 sayılarının çarpımı 54 değerine eşittir.' },
+        { a: 14, b: 8, target: '22', ans: '+', note: '14 ile 8 sayılarının toplamı 22 değerine eşittir.' }
+      ];
+
+      const POWMOD_ITEMS = [
+        {
+          a: 25, op: '%', b: 5, expr: '25 % 5',
+          prompt: 'Verilen kalan alma işleminin sonucu hangi değerdir?',
+          options: ['0', '1', '5', '20'],
+          ans: '0',
+          explain: '25 sayısı 5 ile kalansız bölünür; kalan 0 değerine eşittir.'
+        },
+        {
+          a: 13, op: '%', b: 4, expr: '13 % 4',
+          prompt: 'Verilen işlemin sonucunu belirleyiniz.',
+          options: ['1', '3', '4', '9'],
+          ans: '1',
+          explain: '13 = 3 × 4 + 1 olduğundan bölüm 3, kalan ise 1 olur.'
+        },
+        {
+          a: 2, op: '^', b: 5, expr: '2 ^ 5',
+          prompt: 'Verilen kuvvet işleminin sonucunu seçiniz.',
+          options: ['10', '16', '25', '32'],
+          ans: '32',
+          explain: '2 ^ 5 işlemi beş tane 2 sayısının çarpımına eşittir: 32.'
+        },
+        {
+          a: 4, op: '^', b: 3, expr: '4 ^ 3 ile 4 * 3 farkı',
+          prompt: '4 ^ 3 sonucunun 4 * 3 sonucundan farkı kaçtır?',
+          options: ['1', '12', '52', '64'],
+          ans: '52',
+          explain: '4 ^ 3 = 64 ve 4 * 3 = 12 olduğu için fark 64 − 12 = 52 olur.'
+        },
+        {
+          a: 5, op: '^', b: 0, expr: '5 ^ 0',
+          prompt: 'Sıfırıncı kuvvet işleminin sonucunu seçiniz.',
+          options: ['0', '1', '5', 'Tanımsız'],
+          ans: '1',
+          explain: 'Sıfırdan farklı her sayının sıfırıncı kuvveti 1 değerine eşittir.'
+        }
+      ];
+
+      const TRACE_ITEMS = [
+        {
+          title: 'Blok 1: Kalan ve Kuvvet',
+          lines: [
+            'a ← 10',
+            'b ← 4',
+            'kalan ← a % b',
+            'sonuc ← kalan ^ 3'
+          ],
+          steps: [
+            { vars: { a: 10 }, m: { a: 10, op: '+', b: 0, out: '10', text: 'a değişkenine 10 değeri atandı.' } },
+            { vars: { a: 10, b: 4 }, m: { a: 10, op: '%', b: 4, out: '?', text: 'b değişkenine 4 değeri atandı.' } },
+            { vars: { a: 10, b: 4, kalan: 2 }, m: { a: 10, op: '%', b: 4, out: '2', text: '10 % 4 işlemi ile kalan 2 bulundu.' } },
+            { vars: { a: 10, b: 4, kalan: 2, sonuc: 8 }, m: { a: 2, op: '^', b: 3, out: '8', text: '2 ^ 3 işlemi ile sonuc 8 bulundu.' } }
+          ],
+          targetVar: 'sonuc',
+          options: ['6', '8', '12', '27'],
+          ans: '8',
+          explain: '10 % 4 = 2 elde edilir; ardından 2 ^ 3 = 8 sonucu sonuc değişkenine atanır.'
+        },
+        {
+          title: 'Blok 2: Kuvvet ve Güncelleme',
+          lines: [
+            'x ← 3',
+            'y ← 2 ^ x',
+            'z ← y + 5',
+            'x ← z − 4'
+          ],
+          steps: [
+            { vars: { x: 3 }, m: { a: 2, op: '^', b: 3, out: '?', text: 'x değişkenine 3 değeri atandı.' } },
+            { vars: { x: 3, y: 8 }, m: { a: 2, op: '^', b: 3, out: '8', text: '2 ^ 3 işlemi ile y = 8 oldu.' } },
+            { vars: { x: 3, y: 8, z: 13 }, m: { a: 8, op: '+', b: 5, out: '13', text: '8 + 5 işlemi ile z = 13 oldu.' } },
+            { vars: { x: 9, y: 8, z: 13 }, m: { a: 13, op: '-', b: 4, out: '9', text: '13 − 4 işlemi ile x değişkeni 9 olarak güncellendi.' } }
+          ],
+          targetVar: 'x',
+          options: ['3', '7', '9', '13'],
+          ans: '9',
+          explain: 'y = 8 ve z = 13 bulunduktan sonra x değişkeni 13 − 4 = 9 ile güncellenir.'
+        },
+        {
+          title: 'Blok 3: Eşit Paylaşım ve Artan',
+          lines: [
+            'toplam ← 24',
+            'kisi ← 5',
+            'artan ← toplam % kisi',
+            'pay ← (toplam − artan) / kisi'
+          ],
+          steps: [
+            { vars: { toplam: 24 }, m: { a: 24, op: '%', b: 5, out: '?', text: 'toplam değişkenine 24 değeri atandı.' } },
+            { vars: { toplam: 24, kisi: 5 }, m: { a: 24, op: '%', b: 5, out: '?', text: 'kisi değişkenine 5 değeri atandı.' } },
+            { vars: { toplam: 24, kisi: 5, artan: 4 }, m: { a: 24, op: '%', b: 5, out: '4', text: '24 % 5 işlemi ile artan = 4 bulundu.' } },
+            { vars: { toplam: 24, kisi: 5, artan: 4, pay: 4 }, m: { a: 20, op: '/', b: 5, out: '4', text: '(24 − 4) / 5 işlemi ile pay = 4 bulundu.' } }
+          ],
+          targetVar: 'pay',
+          options: ['4', '5', '6', '20'],
+          ans: '4',
+          explain: 'artan = 24 % 5 = 4 olur. Ardından (24 − 4) / 5 = 20 / 5 = 4 bulunur.'
+        },
+        {
+          title: 'Blok 4: Kare Alanı ve Çevresi',
+          lines: [
+            'kenar ← 5',
+            'alan ← kenar ^ 2',
+            'cevre ← kenar * 4',
+            'fark ← alan − cevre'
+          ],
+          steps: [
+            { vars: { kenar: 5 }, m: { a: 5, op: '^', b: 2, out: '?', text: 'kenar değişkenine 5 değeri atandı.' } },
+            { vars: { kenar: 5, alan: 25 }, m: { a: 5, op: '^', b: 2, out: '25', text: '5 ^ 2 işlemi ile alan = 25 oldu.' } },
+            { vars: { kenar: 5, alan: 25, cevre: 20 }, m: { a: 5, op: '*', b: 4, out: '20', text: '5 * 4 işlemi ile cevre = 20 oldu.' } },
+            { vars: { kenar: 5, alan: 25, cevre: 20, fark: 5 }, m: { a: 25, op: '-', b: 20, out: '5', text: '25 − 20 işlemi ile fark = 5 bulundu.' } }
+          ],
+          targetVar: 'fark',
+          options: ['0', '5', '10', '20'],
+          ans: '5',
+          explain: 'alan = 25 ve cevre = 20 değerlerinin farkı 25 − 20 = 5 olur.'
+        }
+      ];
+
+      /* ---------- Ses ---------- */
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function unlockAudio() {
+        if (!soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch { return null; }
+      }
+
+      function playTone(freq, dur, type = 'sine', gain = 0.08, delay = 0) {
+        if (!soundEnabled) return;
+        const ctx = unlockAudio();
+        if (!ctx) return;
+        try {
+          const t0 = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(gain, t0 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.02);
+        } catch {}
+      }
+
+      const sfx = {
+        click() { playTone(520, 0.06, 'triangle', 0.06); },
+        step() { playTone(440, 0.07, 'sine', 0.06); },
+        good() { playTone(523.25, 0.11, 'triangle', 0.08, 0); playTone(659.25, 0.16, 'triangle', 0.08, 0.09); },
+        bad() { playTone(220, 0.14, 'sawtooth', 0.055, 0); playTone(185, 0.18, 'sawtooth', 0.05, 0.11); },
+        done() {
+          playTone(523.25, 0.12, 'triangle', 0.08, 0);
+          playTone(659.25, 0.12, 'triangle', 0.08, 0.09);
+          playTone(783.99, 0.22, 'triangle', 0.09, 0.18);
+        }
+      };
+
+      /* ---------- Matematik ---------- */
+      function opSym(key) {
+        const found = OPERATORS.find(o => o.key === key);
+        return found ? found.sym : '?';
+      }
+
+      function formatTr(n) {
+        if (typeof n !== 'number' || !Number.isFinite(n)) return 'Tanımsız';
+        if (Object.is(n, -0)) n = 0;
+        const abs = Math.abs(n);
+        if (abs >= 1e9) {
+          return n.toExponential(2).replace('.', ',');
+        }
+        if (Number.isInteger(n)) {
+          return n.toLocaleString('tr-TR');
+        }
+        const rounded = Math.round(n * 100) / 100;
+        return rounded.toLocaleString('tr-TR', { maximumFractionDigits: 2 });
+      }
+
+      function evalOp(a, key, b) {
+        if ((key === '/' || key === '%') && b === 0) {
+          return { ok: false, error: 'Sıfıra bölünemez', detail: 'Bir sayı sıfıra bölünemez; sonuç tanımsızdır.' };
+        }
+        let val = 0;
+        if (key === '+') val = a + b;
+        else if (key === '-') val = a - b;
+        else if (key === '*') val = a * b;
+        else if (key === '/') val = a / b;
+        else if (key === '^') val = Math.pow(a, b);
+        else if (key === '%') val = a % b;
+        return { ok: true, value: val, text: formatTr(val) };
+      }
+
+      /* ---------- Durum ---------- */
+      function initialState() {
+        return {
+          mode: 'match',
+          match: {
+            selectedOp: null,
+            selectedDef: null,
+            matched: {}, // opKey -> true
+            wrongPair: null
+          },
+          find: {
+            idx: 0,
+            solved: {}, // idx -> true
+            lastPick: null
+          },
+          powmod: {
+            idx: 0,
+            solved: {},
+            lastWrong: null
+          },
+          trace: {
+            idx: 0,
+            step: 0,
+            solved: {},
+            lastWrong: null
+          },
+          sandbox: {
+            a: 14,
+            b: 4,
+            op: '%',
+            log: []
+          },
+          feedback: { kind: 'info', text: 'Başlamak için bir operatör sembolü ve uygun işlev tanımını seçiniz.' }
+        };
+      }
+
+      let state = initialState();
+
+      /* ---------- DOM ---------- */
+      const el = {
+        modeHeading: document.getElementById('modeHeading'),
+        progressBadge: document.getElementById('progressBadge'),
+        totalBadge: document.getElementById('totalBadge'),
+        mValA: document.getElementById('mValA'),
+        mValB: document.getElementById('mValB'),
+        mValOp: document.getElementById('mValOp'),
+        mValOut: document.getElementById('mValOut'),
+        mOpBox: document.getElementById('mOpBox'),
+        pipeLeft: document.getElementById('pipeLeft'),
+        pipeMid: document.getElementById('pipeMid'),
+        pipeRight: document.getElementById('pipeRight'),
+        expansionStrip: document.getElementById('expansionStrip'),
+        activityBody: document.getElementById('activityBody'),
+        feedbackBar: document.getElementById('feedbackBar'),
+        sideBox: document.getElementById('sideBox'),
+        metaMatch: document.getElementById('metaMatch'),
+        metaFind: document.getElementById('metaFind'),
+        metaPowMod: document.getElementById('metaPowMod'),
+        metaTrace: document.getElementById('metaTrace'),
+        btnSound: document.getElementById('btnSound'),
+        btnHelp: document.getElementById('btnHelp'),
+        btnTheme: document.getElementById('btnTheme'),
+        btnReset: document.getElementById('btnReset'),
+        btnSummary: document.getElementById('btnSummary'),
+        guideModal: document.getElementById('guideModal'),
+        summaryModal: document.getElementById('summaryModal'),
+        btnCloseGuide: document.getElementById('btnCloseGuide'),
+        btnCloseSummary: document.getElementById('btnCloseSummary')
+      };
+
+      const tabButtons = Array.from(document.querySelectorAll('.tab-btn'));
+
+      /* ---------- Yardımcı Çizim ---------- */
+      function setFeedback(kind, text) {
+        state.feedback = { kind, text };
+        el.feedbackBar.className = 'feedback' + (kind === 'ok' ? ' is-ok' : kind === 'err' ? ' is-err' : kind === 'warn' ? ' is-warn' : '');
+        el.feedbackBar.textContent = text;
+      }
+
+      function setMachine(aText, opText, bText, outText, status = 'idle') {
+        el.mValA.textContent = String(aText).replace('-', '−');
+        el.mValB.textContent = String(bText).replace('-', '−');
+        el.mValOp.textContent = opText;
+        el.mValOut.textContent = String(outText).replace('-', '−');
+
+        el.mValOut.setAttribute('class', 'svg-val' + (status === 'err' ? ' is-err' : String(outText).length > 6 ? ' is-sm' : ''));
+        el.mOpBox.setAttribute('class', 'svg-box is-op' + (status === 'ok' ? ' is-ok' : status === 'err' ? ' is-err' : status === 'warn' ? ' is-warn' : ''));
+
+        const active = status === 'ok' || status === 'warn' || status === 'err';
+        el.pipeLeft.setAttribute('class', 'svg-pipe' + (active ? '' : ' is-dim'));
+        el.pipeMid.setAttribute('class', 'svg-pipe' + (active ? '' : ' is-dim'));
+        el.pipeRight.setAttribute('class', 'svg-pipe' + (active ? '' : ' is-dim'));
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function makeEl(tag, cls, text) {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function renderExpansion(a, opKey, b, customNote) {
+        const host = el.expansionStrip;
+        clearNode(host);
+
+        if (customNote) {
+          host.appendChild(makeEl('span', 'exp-muted', customNote));
+          return;
+        }
+        if (typeof a !== 'number' || typeof b !== 'number' || !opKey) {
+          host.appendChild(makeEl('span', 'exp-muted', 'İşlem görselini görmek için bir operatör veya değer seçiniz.'));
+          return;
+        }
+
+        const res = evalOp(a, opKey, b);
+        if (!res.ok) {
+          host.appendChild(makeEl('span', 'exp-rem-box', res.detail));
+          return;
+        }
+
+        if (opKey === '%') {
+          const q = Math.trunc(a / b);
+          const r = a % b;
+          const summary = makeEl('span', 'exp-chip num', `${a} = ${q} × ${b} + ${r}`);
+          host.appendChild(summary);
+          if (b <= 12 && q <= 6 && a >= 0) {
+            for (let g = 0; g < q; g++) {
+              const grp = makeEl('span', 'exp-group');
+              grp.setAttribute('aria-label', `${b} birimlik tam grup`);
+              for (let d = 0; d < b; d++) grp.appendChild(makeEl('span', 'exp-dot'));
+              host.appendChild(grp);
+            }
+            if (r > 0) {
+              const remBox = makeEl('span', 'exp-rem-box num');
+              for (let d = 0; d < r; d++) remBox.appendChild(makeEl('span', 'exp-dot is-rem'));
+              remBox.appendChild(document.createTextNode(` Kalan: ${r}`));
+              host.appendChild(remBox);
+            } else {
+              host.appendChild(makeEl('span', 'exp-rem-box num', 'Kalan: 0'));
+            }
+          } else {
+            host.appendChild(makeEl('span', 'exp-rem-box num', `Bölüm: ${formatTr(q)} · Kalan: ${formatTr(r)}`));
+          }
+          return;
+        }
+
+        if (opKey === '^') {
+          if (b === 0) {
+            host.appendChild(makeEl('span', 'exp-chip num', `${a} ^ 0 = 1 (sıfırıncı kuvvet)`));
+            return;
+          }
+          if (Number.isInteger(b) && b >= 1 && b <= 7) {
+            for (let i = 0; i < b; i++) {
+              if (i > 0) host.appendChild(makeEl('span', 'exp-sep', '×'));
+              host.appendChild(makeEl('span', 'exp-chip num', formatTr(a)));
+            }
+            host.appendChild(makeEl('span', 'exp-sep', '='));
+            host.appendChild(makeEl('span', 'exp-rem-box num', res.text));
+          } else {
+            host.appendChild(makeEl('span', 'exp-chip num', `${formatTr(a)} ^ ${formatTr(b)} = ${res.text}`));
+          }
+          return;
+        }
+
+        const sym = opSym(opKey);
+        const text = `${formatTr(a)} ${sym} ${formatTr(b)} = ${res.text}`;
+        host.appendChild(makeEl('span', 'exp-chip num', text));
+        if (opKey === '/') {
+          host.appendChild(makeEl('span', 'exp-muted num', `Kontrol: ${res.text} × ${formatTr(b)} = ${formatTr(res.value * b)}`));
+        }
+      }
+
+      /* ---------- İlerleme Rozetleri ---------- */
+      function updateBadges() {
+        const mCount = Object.keys(state.match.matched).length;
+        const fCount = Object.keys(state.find.solved).length;
+        const pCount = Object.keys(state.powmod.solved).length;
+        const tCount = Object.keys(state.trace.solved).length;
+
+        el.metaMatch.textContent = `${mCount} / 6`;
+        el.metaFind.textContent = `${fCount} / 6`;
+        el.metaPowMod.textContent = `${pCount} / 5`;
+        el.metaTrace.textContent = `${tCount} / 4`;
+
+        let doneSections = 0;
+        const flags = {
+          match: mCount === 6,
+          find: fCount === 6,
+          powmod: pCount === 5,
+          trace: tCount === 4
+        };
+        Object.values(flags).forEach(v => { if (v) doneSections++; });
+
+        tabButtons.forEach(btn => {
+          const m = btn.dataset.mode;
+          btn.setAttribute('aria-selected', m === state.mode ? 'true' : 'false');
+          btn.classList.toggle('is-done', Boolean(flags[m]));
+        });
+
+        el.totalBadge.textContent = `Bölüm: ${doneSections} / 4`;
+        el.totalBadge.className = 'badge num' + (doneSections === 4 ? ' is-ok' : '');
+
+        if (state.mode === 'match') {
+          el.modeHeading.textContent = '1. İşlev Eşleştir';
+          el.progressBadge.textContent = `Eşleşen: ${mCount} / 6`;
+          el.progressBadge.className = 'badge num ' + (mCount === 6 ? 'is-ok' : 'is-primary');
+        } else if (state.mode === 'find') {
+          el.modeHeading.textContent = '2. Operatörü Bul';
+          el.progressBadge.textContent = `Doğrulanan: ${fCount} / 6`;
+          el.progressBadge.className = 'badge num ' + (fCount === 6 ? 'is-ok' : 'is-primary');
+        } else if (state.mode === 'powmod') {
+          el.modeHeading.textContent = '3. Kalan ve Kuvvet';
+          el.progressBadge.textContent = `Doğrulanan: ${pCount} / 5`;
+          el.progressBadge.className = 'badge num ' + (pCount === 5 ? 'is-ok' : 'is-primary');
+        } else if (state.mode === 'trace') {
+          el.modeHeading.textContent = '4. Sözde Kod İzle';
+          el.progressBadge.textContent = `Tamamlanan: ${tCount} / 4`;
+          el.progressBadge.className = 'badge num ' + (tCount === 4 ? 'is-ok' : 'is-primary');
+        } else {
+          el.modeHeading.textContent = '5. Serbest Makine';
+          el.progressBadge.textContent = `Kayıt: ${state.sandbox.log.length}`;
+          el.progressBadge.className = 'badge is-primary num';
+        }
+      }
+
+      /* ---------- Yan Panel ---------- */
+      function renderSideBox() {
+        const box = el.sideBox;
+        clearNode(box);
+
+        if (state.mode === 'sandbox') {
+          box.appendChild(makeEl('h3', '', 'İşlem Günlüğü'));
+          if (state.sandbox.log.length === 0) {
+            box.appendChild(makeEl('p', 'exp-muted', 'Değerleri ayarlayıp Hesapla ve Kaydet butonuna dokununuz.'));
+            return;
+          }
+          const ul = makeEl('ul', 'log-list');
+          state.sandbox.log.forEach(entry => {
+            const li = makeEl('li', 'log-item' + (entry.ok ? '' : ' is-err'));
+            li.appendChild(makeEl('span', 'num', `${entry.a} ${entry.sym} ${entry.b}`));
+            li.appendChild(makeEl('span', 'log-res num', entry.res));
+            ul.appendChild(li);
+          });
+          box.appendChild(ul);
+          return;
+        }
+
+        box.appendChild(makeEl('h3', '', 'Doğrulanan Operatörler'));
+        const grid = makeEl('div', 'unlocked-grid');
+        OPERATORS.forEach(op => {
+          const unlocked = Boolean(state.match.matched[op.key]) || Boolean(FIND_ITEMS.find((it, i) => it.ans === op.key && state.find.solved[i]));
+          const card = makeEl('div', 'mini-op' + (unlocked ? ' is-unlocked' : ''));
+          card.appendChild(makeEl('strong', '', op.sym));
+          card.appendChild(makeEl('span', '', unlocked ? op.name : 'Bekliyor'));
+          grid.appendChild(card);
+        });
+        box.appendChild(grid);
+
+        const tip = makeEl('p', 'exp-muted',
+          state.mode === 'match'
+            ? 'Bir sembol ve bir tanım seçerek eşleştirme yapınız; her doğrulamada örnek işlem makinede görünür.'
+            : state.mode === 'find'
+              ? 'Dilediğiniz operatöre dokunarak makinenin hesapladığı sonucu doğrudan test ediniz.'
+              : state.mode === 'powmod'
+                ? 'Kalan alma (%) ile kuvvet (^) işlemlerinin görsel açılımını inceleyiniz.'
+                : 'Her satırı sırayla ilerleterek değişken tablosundaki değişimi gözlemleyiniz.'
+        );
+        tip.style.margin = '4px 0 0';
+        tip.style.fontSize = '13px';
+        box.appendChild(tip);
+      }
+
+      /* ---------- Sekme 1: İşlev Eşleştir ---------- */
+      function tryMatchPair() {
+        const { selectedOp, selectedDef } = state.match;
+        if (!selectedOp || !selectedDef) return;
+
+        if (selectedOp === selectedDef) {
+          const op = OPERATORS.find(o => o.key === selectedOp);
+          state.match.matched[selectedOp] = true;
+          state.match.selectedOp = null;
+          state.match.selectedDef = null;
+          state.match.wrongPair = null;
+          const res = evalOp(op.exA, op.key, op.exB);
+          setMachine(op.exA, op.sym, op.exB, res.text, 'ok');
+          renderExpansion(op.exA, op.key, op.exB);
+          const count = Object.keys(state.match.matched).length;
+          if (count === 6) {
+            sfx.done();
+            setFeedback('ok', 'Tüm operatörler ve işlevleri doğrulandı. İsterseniz Operatörü Bul bölümüne geçiniz.');
+          } else {
+            sfx.good();
+            setFeedback('ok', `Doğru. ${op.sym} (${op.name}) operatörü işleviyle eşleştirildi.`);
+          }
+        } else {
+          state.match.wrongPair = { op: selectedOp, def: selectedDef };
+          state.match.selectedOp = null;
+          state.match.selectedDef = null;
+          sfx.bad();
+          setFeedback('err', 'Bu sembol ve tanım birbirine ait değildir. İşlev açıklamasını tekrar okuyup yeniden deneyiniz.');
+        }
+        renderCurrent();
+      }
+
+      function renderMatch() {
+        const body = el.activityBody;
+        const m = state.match;
+
+        const grid = makeEl('div', 'match-grid');
+        const opCol = makeEl('div', 'match-col');
+        opCol.setAttribute('aria-label', 'Operatör sembolleri');
+        const defCol = makeEl('div', 'match-col');
+        defCol.setAttribute('aria-label', 'Operatör işlev tanımları');
+
+        OPERATORS.forEach(op => {
+          const isMatched = Boolean(m.matched[op.key]);
+          const isSel = m.selectedOp === op.key;
+          const isWrong = m.wrongPair && m.wrongPair.op === op.key;
+          const btn = makeEl('button', 'op-card' + (isMatched ? ' is-matched' : isSel ? ' is-selected' : isWrong ? ' is-wrong' : ''), op.sym);
+          btn.type = 'button';
+          btn.disabled = isMatched;
+          btn.setAttribute('aria-label', `${op.name} operatörü ${op.sym}`);
+          btn.addEventListener('click', () => {
+            if (isMatched) return;
+            unlockAudio();
+            sfx.click();
+            m.wrongPair = null;
+            m.selectedOp = (m.selectedOp === op.key) ? null : op.key;
+            if (m.selectedOp) {
+              setMachine(op.exA, op.sym, op.exB, '?', 'warn');
+              renderExpansion(null, null, null, `${op.sym} operatörü seçildi. Uygun işlev tanımına dokununuz.`);
+            }
+            if (m.selectedOp && m.selectedDef) tryMatchPair();
+            else renderCurrent();
+          });
+          opCol.appendChild(btn);
+        });
+
+        DEF_ORDER.forEach(key => {
+          const op = OPERATORS.find(o => o.key === key);
+          const isMatched = Boolean(m.matched[key]);
+          const isSel = m.selectedDef === key;
+          const isWrong = m.wrongPair && m.wrongPair.def === key;
+          const btn = makeEl('button', 'def-card' + (isMatched ? ' is-matched' : isSel ? ' is-selected' : isWrong ? ' is-wrong' : ''));
+          btn.type = 'button';
+          btn.disabled = isMatched;
+          btn.appendChild(makeEl('span', '', op.def));
+          if (isMatched) btn.appendChild(makeEl('span', 'def-tag', op.sym));
+          btn.addEventListener('click', () => {
+            if (isMatched) return;
+            unlockAudio();
+            sfx.click();
+            m.wrongPair = null;
+            m.selectedDef = (m.selectedDef === key) ? null : key;
+            if (m.selectedOp && m.selectedDef) tryMatchPair();
+            else renderCurrent();
+          });
+          defCol.appendChild(btn);
+        });
+
+        grid.appendChild(opCol);
+        grid.appendChild(defCol);
+        body.appendChild(grid);
+      }
+
+      /* ---------- Sekme 2: Operatörü Bul ---------- */
+      function renderFind() {
+        const body = el.activityBody;
+        const f = state.find;
+        const item = FIND_ITEMS[f.idx];
+        const solved = Boolean(f.solved[f.idx]);
+
+        const nav = makeEl('div', 'item-nav');
+        const dots = makeEl('div', 'dot-row');
+        FIND_ITEMS.forEach((_, i) => {
+          const d = makeEl('button', 'q-dot num' + (i === f.idx ? ' is-current' : '') + (f.solved[i] ? ' is-done' : ''), String(i + 1));
+          d.type = 'button';
+          d.setAttribute('aria-label', `${i + 1}. soru`);
+          d.addEventListener('click', () => {
+            sfx.click();
+            f.idx = i;
+            f.lastPick = null;
+            const cur = FIND_ITEMS[i];
+            if (f.solved[i]) {
+              setMachine(cur.a, opSym(cur.ans), cur.b, cur.target, 'ok');
+              renderExpansion(cur.a, cur.ans, cur.b);
+              setFeedback('ok', `Doğrulandı. ${cur.note}`);
+            } else {
+              setMachine(cur.a, '?', cur.b, cur.target, 'idle');
+              renderExpansion(null, null, null, 'Eşitliği sağlayan operatörü seçiniz.');
+              setFeedback('info', `${cur.a} [ ? ] ${cur.b} = ${cur.target} eşitliğini sağlayan operatöre dokununuz.`);
+            }
+            renderCurrent();
+          });
+          dots.appendChild(d);
+        });
+        nav.appendChild(dots);
+
+        const nextBtn = makeEl('button', 'btn btn-primary', f.idx < FIND_ITEMS.length - 1 ? 'Sonraki Soru' : 'İlk Soru');
+        nextBtn.type = 'button';
+        nextBtn.addEventListener('click', () => {
+          sfx.click();
+          const ni = (f.idx + 1) % FIND_ITEMS.length;
+          f.idx = ni;
+          f.lastPick = null;
+          const cur = FIND_ITEMS[ni];
+          if (f.solved[ni]) {
+            setMachine(cur.a, opSym(cur.ans), cur.b, cur.target, 'ok');
+            renderExpansion(cur.a, cur.ans, cur.b);
+            setFeedback('ok', `Doğrulandı. ${cur.note}`);
+          } else {
+            setMachine(cur.a, '?', cur.b, cur.target, 'idle');
+            renderExpansion(null, null, null, 'Eşitliği sağlayan operatörü seçiniz.');
+            setFeedback('info', `${cur.a} [ ? ] ${cur.b} = ${cur.target} eşitliğini sağlayan operatöre dokununuz.`);
+          }
+          renderCurrent();
+        });
+        nav.appendChild(nextBtn);
+        body.appendChild(nav);
+
+        const prompt = makeEl('div', 'task-prompt');
+        const pText = makeEl('span');
+        pText.appendChild(makeEl('strong', '', `Soru ${f.idx + 1}: `));
+        pText.appendChild(document.createTextNode(`${item.a} [ ? ] ${item.b} = ${item.target} eşitliğinde hedef sonucu üreten operatörü seçiniz.`));
+        prompt.appendChild(pText);
+        prompt.appendChild(makeEl('span', 'badge num', `Hedef: ${item.target}`));
+        body.appendChild(prompt);
+
+        const pad = makeEl('div', 'op-pad');
+        OPERATORS.forEach(op => {
+          const isCorrect = solved && op.key === item.ans;
+          const isWrong = !solved && f.lastPick === op.key;
+          const btn = makeEl('button', 'op-key' + (isCorrect ? ' is-correct' : isWrong ? ' is-wrong' : ''));
+          btn.type = 'button';
+          btn.appendChild(document.createTextNode(op.sym));
+          btn.appendChild(makeEl('span', '', op.name));
+          btn.setAttribute('aria-label', `${op.name} (${op.sym})`);
+          btn.addEventListener('click', () => {
+            unlockAudio();
+            const res = evalOp(item.a, op.key, item.b);
+            if (op.key === item.ans) {
+              f.solved[f.idx] = true;
+              f.lastPick = op.key;
+              setMachine(item.a, op.sym, item.b, res.text, 'ok');
+              renderExpansion(item.a, op.key, item.b);
+              const done = Object.keys(f.solved).length;
+              if (done === FIND_ITEMS.length) {
+                sfx.done();
+                setFeedback('ok', `Tüm sorular doğrulandı. ${item.note}`);
+              } else {
+                sfx.good();
+                setFeedback('ok', `Doğru. ${item.note}`);
+              }
+            } else {
+              f.lastPick = op.key;
+              setMachine(item.a, op.sym, item.b, res.text, 'err');
+              renderExpansion(item.a, op.key, item.b);
+              sfx.bad();
+              setFeedback('err', `${item.a} ${op.sym} ${item.b} işlemi ${res.text} verir; hedef sonuç ${item.target} olmalıdır.`);
+            }
+            renderCurrent();
+          });
+          pad.appendChild(btn);
+        });
+        body.appendChild(pad);
+      }
+
+      /* ---------- Sekme 3: Kalan ve Kuvvet ---------- */
+      function renderPowMod() {
+        const body = el.activityBody;
+        const p = state.powmod;
+        const item = POWMOD_ITEMS[p.idx];
+        const solved = Boolean(p.solved[p.idx]);
+
+        const nav = makeEl('div', 'item-nav');
+        const dots = makeEl('div', 'dot-row');
+        POWMOD_ITEMS.forEach((_, i) => {
+          const d = makeEl('button', 'q-dot num' + (i === p.idx ? ' is-current' : '') + (p.solved[i] ? ' is-done' : ''), String(i + 1));
+          d.type = 'button';
+          d.addEventListener('click', () => {
+            sfx.click();
+            p.idx = i;
+            p.lastWrong = null;
+            const cur = POWMOD_ITEMS[i];
+            if (p.solved[i]) {
+              const r = evalOp(cur.a, cur.op, cur.b);
+              setMachine(cur.a, opSym(cur.op), cur.b, r.text, 'ok');
+              renderExpansion(cur.a, cur.op, cur.b);
+              setFeedback('ok', `Doğrulandı. ${cur.explain}`);
+            } else {
+              setMachine(cur.a, opSym(cur.op), cur.b, '?', 'warn');
+              renderExpansion(null, null, null, `${cur.expr} işleminin sonucunu seçeneklerden belirleyiniz.`);
+              setFeedback('info', cur.prompt);
+            }
+            renderCurrent();
+          });
+          dots.appendChild(d);
+        });
+        nav.appendChild(dots);
+
+        const nextBtn = makeEl('button', 'btn btn-primary', p.idx < POWMOD_ITEMS.length - 1 ? 'Sonraki Soru' : 'İlk Soru');
+        nextBtn.type = 'button';
+        nextBtn.addEventListener('click', () => {
+          sfx.click();
+          const ni = (p.idx + 1) % POWMOD_ITEMS.length;
+          p.idx = ni;
+          p.lastWrong = null;
+          const cur = POWMOD_ITEMS[ni];
+          if (p.solved[ni]) {
+            const r = evalOp(cur.a, cur.op, cur.b);
+            setMachine(cur.a, opSym(cur.op), cur.b, r.text, 'ok');
+            renderExpansion(cur.a, cur.op, cur.b);
+            setFeedback('ok', `Doğrulandı. ${cur.explain}`);
+          } else {
+            setMachine(cur.a, opSym(cur.op), cur.b, '?', 'warn');
+            renderExpansion(null, null, null, `${cur.expr} işleminin sonucunu seçeneklerden belirleyiniz.`);
+            setFeedback('info', cur.prompt);
+          }
+          renderCurrent();
+        });
+        nav.appendChild(nextBtn);
+        body.appendChild(nav);
+
+        const prompt = makeEl('div', 'task-prompt');
+        const txt = makeEl('span');
+        txt.appendChild(makeEl('strong', '', `Soru ${p.idx + 1}: `));
+        txt.appendChild(document.createTextNode(item.prompt));
+        prompt.appendChild(txt);
+        prompt.appendChild(makeEl('span', 'badge is-warn num', item.expr));
+        body.appendChild(prompt);
+
+        const grid = makeEl('div', 'choice-grid');
+        item.options.forEach(opt => {
+          const isOk = solved && opt === item.ans;
+          const isBad = !solved && p.lastWrong === opt;
+          const btn = makeEl('button', 'choice-btn num' + (isOk ? ' is-correct' : isBad ? ' is-wrong' : ''), opt);
+          btn.type = 'button';
+          btn.disabled = solved;
+          btn.addEventListener('click', () => {
+            unlockAudio();
+            if (opt === item.ans) {
+              p.solved[p.idx] = true;
+              p.lastWrong = null;
+              const r = evalOp(item.a, item.op, item.b);
+              setMachine(item.a, opSym(item.op), item.b, r.text, 'ok');
+              renderExpansion(item.a, item.op, item.b);
+              if (Object.keys(p.solved).length === POWMOD_ITEMS.length) {
+                sfx.done();
+                setFeedback('ok', `Tüm kalan ve kuvvet soruları doğrulandı. ${item.explain}`);
+              } else {
+                sfx.good();
+                setFeedback('ok', `Doğru. ${item.explain}`);
+              }
+            } else {
+              p.lastWrong = opt;
+              sfx.bad();
+              setFeedback('err', `${opt} değeri bu işlemin sonucu değildir. İşlem anlamını kontrol edip yeniden deneyiniz.`);
+            }
+            renderCurrent();
+          });
+          grid.appendChild(btn);
+        });
+        body.appendChild(grid);
+      }
+
+      /* ---------- Sekme 4: Sözde Kod İzle ---------- */
+      function syncTraceMachine(item, stepIdx) {
+        if (stepIdx <= 0) {
+          setMachine('?', '←', '?', '?', 'idle');
+          renderExpansion(null, null, null, `${item.title}: Adımları ilerletiniz veya son değeri tahmin ediniz.`);
+          return;
+        }
+        const st = item.steps[stepIdx - 1];
+        setMachine(st.m.a, opSym(st.m.op), st.m.b, st.m.out, st.m.out === '?' ? 'warn' : 'ok');
+        if (st.m.out !== '?') renderExpansion(st.m.a, st.m.op, st.m.b);
+        else renderExpansion(null, null, null, st.m.text);
+      }
+
+      function renderTrace() {
+        const body = el.activityBody;
+        const t = state.trace;
+        const item = TRACE_ITEMS[t.idx];
+        const solved = Boolean(t.solved[t.idx]);
+
+        const nav = makeEl('div', 'item-nav');
+        const dots = makeEl('div', 'dot-row');
+        TRACE_ITEMS.forEach((_, i) => {
+          const d = makeEl('button', 'q-dot num' + (i === t.idx ? ' is-current' : '') + (t.solved[i] ? ' is-done' : ''), String(i + 1));
+          d.type = 'button';
+          d.addEventListener('click', () => {
+            sfx.click();
+            t.idx = i;
+            t.step = t.solved[i] ? TRACE_ITEMS[i].steps.length : 0;
+            t.lastWrong = null;
+            syncTraceMachine(TRACE_ITEMS[i], t.step);
+            setFeedback(t.solved[i] ? 'ok' : 'info',
+              t.solved[i] ? `Doğrulandı. ${TRACE_ITEMS[i].explain}` : `Satırları izleyiniz ve ${TRACE_ITEMS[i].targetVar} değişkeninin son değerini seçiniz.`
+            );
+            renderCurrent();
+          });
+          dots.appendChild(d);
+        });
+        nav.appendChild(dots);
+
+        const stepBtns = makeEl('div', 'dot-row');
+        const btnStep = makeEl('button', 'btn btn-accent', t.step < item.lines.length ? `Adımı İlerlet (${t.step}/${item.lines.length})` : 'Başa Al');
+        btnStep.type = 'button';
+        btnStep.addEventListener('click', () => {
+          unlockAudio();
+          sfx.step();
+          if (t.step < item.lines.length) {
+            t.step++;
+            syncTraceMachine(item, t.step);
+            setFeedback('info', item.steps[t.step - 1].m.text);
+          } else {
+            t.step = 0;
+            syncTraceMachine(item, 0);
+            setFeedback('info', 'İzleme başa alındı.');
+          }
+          renderCurrent();
+        });
+        stepBtns.appendChild(btnStep);
+        nav.appendChild(stepBtns);
+        body.appendChild(nav);
+
+        const layout = makeEl('div', 'trace-layout');
+
+        const codeBox = makeEl('div', 'code-box');
+        codeBox.appendChild(makeEl('div', 'code-head', item.title));
+        item.lines.forEach((line, i) => {
+          const cls = 'code-line' + (i === t.step - 1 ? ' is-active' : i < t.step - 1 ? ' is-done' : '');
+          const row = makeEl('div', cls);
+          row.appendChild(makeEl('span', 'code-ln num', String(i + 1)));
+          row.appendChild(makeEl('span', '', line));
+          codeBox.appendChild(row);
+        });
+        layout.appendChild(codeBox);
+
+        const varBox = makeEl('div', 'var-box');
+        varBox.appendChild(makeEl('h3', '', 'Değişken Değerleri'));
+        const curVars = t.step > 0 ? item.steps[t.step - 1].vars : {};
+        const entries = Object.entries(curVars);
+        if (entries.length === 0) {
+          varBox.appendChild(makeEl('p', 'exp-muted', 'Henüz satır çalıştırılmadı.'));
+        } else {
+          const table = makeEl('table', 'var-table');
+          const thead = document.createElement('thead');
+          const htr = document.createElement('tr');
+          htr.appendChild(makeEl('th', '', 'Değişken'));
+          const thV = makeEl('th', '', 'Değer');
+          thV.style.textAlign = 'right';
+          htr.appendChild(thV);
+          thead.appendChild(htr);
+          table.appendChild(thead);
+          const tbody = document.createElement('tbody');
+          entries.forEach(([k, v]) => {
+            const tr = document.createElement('tr');
+            tr.appendChild(makeEl('td', '', k));
+            tr.appendChild(makeEl('td', 'val num', formatTr(v)));
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody);
+          varBox.appendChild(table);
+        }
+        layout.appendChild(varBox);
+        body.appendChild(layout);
+
+        const prompt = makeEl('div', 'task-prompt');
+        const pt = makeEl('span');
+        pt.appendChild(makeEl('strong', '', 'Son değer: '));
+        pt.appendChild(document.createTextNode(`Algoritma bittiğinde ${item.targetVar} değişkeninin değeri kaç olur?`));
+        prompt.appendChild(pt);
+        body.appendChild(prompt);
+
+        const grid = makeEl('div', 'choice-grid is-4');
+        item.options.forEach(opt => {
+          const isOk = solved && opt === item.ans;
+          const isBad = !solved && t.lastWrong === opt;
+          const btn = makeEl('button', 'choice-btn num' + (isOk ? ' is-correct' : isBad ? ' is-wrong' : ''), opt);
+          btn.type = 'button';
+          btn.disabled = solved;
+          btn.addEventListener('click', () => {
+            unlockAudio();
+            if (opt === item.ans) {
+              t.solved[t.idx] = true;
+              t.step = item.lines.length;
+              t.lastWrong = null;
+              syncTraceMachine(item, t.step);
+              if (Object.keys(t.solved).length === TRACE_ITEMS.length) {
+                sfx.done();
+                setFeedback('ok', `Tüm sözde kod blokları doğrulandı. ${item.explain}`);
+              } else {
+                sfx.good();
+                setFeedback('ok', `Doğru. ${item.explain}`);
+              }
+            } else {
+              t.lastWrong = opt;
+              sfx.bad();
+              setFeedback('err', `${opt} değeri doğru değildir. Adımı İlerlet butonuyla satırları kontrol ediniz.`);
+            }
+            renderCurrent();
+          });
+          grid.appendChild(btn);
+        });
+        body.appendChild(grid);
+      }
+
+      /* ---------- Sekme 5: Serbest Makine ---------- */
+      function syncSandboxMachine() {
+        const s = state.sandbox;
+        const res = evalOp(s.a, s.op, s.b);
+        if (!res.ok) {
+          setMachine(s.a, opSym(s.op), s.b, 'Tanımsız', 'err');
+          renderExpansion(s.a, s.op, s.b);
+          setFeedback('err', res.detail);
+        } else {
+          setMachine(s.a, opSym(s.op), s.b, res.text, 'ok');
+          renderExpansion(s.a, s.op, s.b);
+          setFeedback('ok', `${s.a} ${opSym(s.op)} ${s.b} = ${res.text} olarak hesaplandı.`);
+        }
+      }
+
+      function renderSandbox() {
+        const body = el.activityBody;
+        const s = state.sandbox;
+
+        const grid = makeEl('div', 'sandbox-grid');
+
+        function makeStepper(label, val, min, max, onChange) {
+          const card = makeEl('div', 'stepper-card');
+          const head = makeEl('div', 'stepper-head');
+          head.appendChild(makeEl('span', '', label));
+          head.appendChild(makeEl('span', 'badge is-primary num', String(val)));
+          card.appendChild(head);
+
+          const row = makeEl('div', 'stepper-row');
+          const minus = makeEl('button', 'step-btn', '−');
+          minus.type = 'button';
+          minus.setAttribute('aria-label', `${label} değerini 1 azalt`);
+          minus.addEventListener('click', () => {
+            unlockAudio();
+            if (val > min) { sfx.click(); onChange(val - 1); }
+          });
+
+          const slider = document.createElement('input');
+          slider.type = 'range';
+          slider.className = 'range-slider';
+          slider.min = String(min);
+          slider.max = String(max);
+          slider.step = '1';
+          slider.value = String(val);
+          slider.setAttribute('aria-label', `${label} sürgüsü`);
+          slider.addEventListener('input', () => {
+            onChange(Number(slider.value));
+          });
+
+          const plus = makeEl('button', 'step-btn', '+');
+          plus.type = 'button';
+          plus.setAttribute('aria-label', `${label} değerini 1 artır`);
+          plus.addEventListener('click', () => {
+            unlockAudio();
+            if (val < max) { sfx.click(); onChange(val + 1); }
+          });
+
+          row.appendChild(minus);
+          row.appendChild(slider);
+          row.appendChild(plus);
+          card.appendChild(row);
+          return card;
+        }
+
+        grid.appendChild(makeStepper('1. Girdi (a)', s.a, 0, 30, v => { s.a = v; syncSandboxMachine(); renderCurrent(); }));
+        grid.appendChild(makeStepper('2. Girdi (b)', s.b, 0, 8, v => { s.b = v; syncSandboxMachine(); renderCurrent(); }));
+        body.appendChild(grid);
+
+        const pad = makeEl('div', 'op-pad');
+        OPERATORS.forEach(op => {
+          const btn = makeEl('button', 'op-key' + (s.op === op.key ? ' is-selected' : ''));
+          btn.type = 'button';
+          btn.appendChild(document.createTextNode(op.sym));
+          btn.appendChild(makeEl('span', '', op.name));
+          btn.setAttribute('aria-pressed', s.op === op.key ? 'true' : 'false');
+          btn.addEventListener('click', () => {
+            unlockAudio();
+            sfx.click();
+            s.op = op.key;
+            syncSandboxMachine();
+            renderCurrent();
+          });
+          pad.appendChild(btn);
+        });
+        body.appendChild(pad);
+
+        const actRow = makeEl('div', 'item-nav');
+        const logBtn = makeEl('button', 'btn btn-primary', 'Hesapla ve Günlüğe Ekle');
+        logBtn.type = 'button';
+        logBtn.addEventListener('click', () => {
+          unlockAudio();
+          const res = evalOp(s.a, s.op, s.b);
+          if (res.ok) sfx.good(); else sfx.bad();
+          s.log.unshift({ a: s.a, sym: opSym(s.op), b: s.b, res: res.ok ? res.text : 'Tanımsız', ok: res.ok });
+          if (s.log.length > 6) s.log.pop();
+          syncSandboxMachine();
+          renderCurrent();
+        });
+
+        const zeroBtn = makeEl('button', 'btn btn-accent', 'b = 0 Durumunu Dene');
+        zeroBtn.type = 'button';
+        zeroBtn.addEventListener('click', () => {
+          unlockAudio();
+          sfx.step();
+          s.b = 0;
+          if (s.op !== '/' && s.op !== '%') s.op = '/';
+          syncSandboxMachine();
+          renderCurrent();
+        });
+
+        actRow.appendChild(zeroBtn);
+        actRow.appendChild(logBtn);
+        body.appendChild(actRow);
+      }
+
+      /* ---------- Ana Çizim ---------- */
+      function renderCurrent() {
+        updateBadges();
+        clearNode(el.activityBody);
+
+        if (state.mode === 'match') renderMatch();
+        else if (state.mode === 'find') renderFind();
+        else if (state.mode === 'powmod') renderPowMod();
+        else if (state.mode === 'trace') renderTrace();
+        else renderSandbox();
+
+        renderSideBox();
+      }
+
+      function switchMode(mode) {
+        if (state.mode === mode) return;
+        unlockAudio();
+        sfx.click();
+        state.mode = mode;
+
+        if (mode === 'match') {
+          setMachine('a', '?', 'b', '?', 'idle');
+          renderExpansion(null, null, null, 'Bir operatör sembolü ve uygun işlev tanımını seçiniz.');
+          setFeedback('info', 'Başlamak için bir operatör sembolü ve uygun işlev tanımını seçiniz.');
+        } else if (mode === 'find') {
+          const cur = FIND_ITEMS[state.find.idx];
+          if (state.find.solved[state.find.idx]) {
+            setMachine(cur.a, opSym(cur.ans), cur.b, cur.target, 'ok');
+            renderExpansion(cur.a, cur.ans, cur.b);
+            setFeedback('ok', `Doğrulandı. ${cur.note}`);
+          } else {
+            setMachine(cur.a, '?', cur.b, cur.target, 'idle');
+            renderExpansion(null, null, null, 'Eşitliği sağlayan operatörü seçiniz.');
+            setFeedback('info', `${cur.a} [ ? ] ${cur.b} = ${cur.target} eşitliğini sağlayan operatöre dokununuz.`);
+          }
+        } else if (mode === 'powmod') {
+          const cur = POWMOD_ITEMS[state.powmod.idx];
+          if (state.powmod.solved[state.powmod.idx]) {
+            const r = evalOp(cur.a, cur.op, cur.b);
+            setMachine(cur.a, opSym(cur.op), cur.b, r.text, 'ok');
+            renderExpansion(cur.a, cur.op, cur.b);
+            setFeedback('ok', `Doğrulandı. ${cur.explain}`);
+          } else {
+            setMachine(cur.a, opSym(cur.op), cur.b, '?', 'warn');
+            renderExpansion(null, null, null, `${cur.expr} işleminin sonucunu seçeneklerden belirleyiniz.`);
+            setFeedback('info', cur.prompt);
+          }
+        } else if (mode === 'trace') {
+          const cur = TRACE_ITEMS[state.trace.idx];
+          syncTraceMachine(cur, state.trace.step);
+          setFeedback(state.trace.solved[state.trace.idx] ? 'ok' : 'info',
+            state.trace.solved[state.trace.idx] ? `Doğrulandı. ${cur.explain}` : `Satırları izleyiniz ve ${cur.targetVar} değişkeninin son değerini seçiniz.`
+          );
+        } else {
+          syncSandboxMachine();
+        }
+        renderCurrent();
+      }
+
+      /* ---------- Diyalog ve Yardımcılar ---------- */
+      let lastTrigger = null;
+      function openModal(dlg, trigger) {
+        lastTrigger = trigger || document.activeElement;
+        if (typeof dlg.showModal === 'function') dlg.showModal();
+        else dlg.setAttribute('open', '');
+      }
+      function closeModal(dlg) {
+        if (typeof dlg.close === 'function') dlg.close();
+        else dlg.removeAttribute('open');
+        if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+      }
+
+      tabButtons.forEach(btn => {
+        btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        el.btnSound.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+        if (soundEnabled) { unlockAudio(); sfx.click(); }
+      });
+
+      el.btnTheme.addEventListener('click', () => {
+        unlockAudio();
+        sfx.click();
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', next === 'dark' ? '#0e1722' : '#f4f1ea');
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        unlockAudio();
+        sfx.click();
+        state = initialState();
+        setMachine('a', '?', 'b', '?', 'idle');
+        renderExpansion(null, null, null, 'İşlem görselini görmek için bir operatör veya değer seçiniz.');
+        setFeedback('info', 'Etkinlik sıfırlandı. Bir operatör sembolü ve uygun işlev tanımını seçiniz.');
+        renderCurrent();
+      });
+
+      el.btnHelp.addEventListener('click', () => { unlockAudio(); sfx.click(); openModal(el.guideModal, el.btnHelp); });
+      el.btnSummary.addEventListener('click', () => { unlockAudio(); sfx.click(); openModal(el.summaryModal, el.btnSummary); });
+      el.btnCloseGuide.addEventListener('click', () => closeModal(el.guideModal));
+      el.btnCloseSummary.addEventListener('click', () => closeModal(el.summaryModal));
+
+      [el.guideModal, el.summaryModal].forEach(dlg => {
+        dlg.addEventListener('click', e => {
+          if (e.target === dlg) closeModal(dlg);
+        });
+      });
+
+      /* İlk çizim */
+      setMachine('a', '?', 'b', '?', 'idle');
+      renderCurrent();
+    })();
+  </script>
+</body>
+</html>

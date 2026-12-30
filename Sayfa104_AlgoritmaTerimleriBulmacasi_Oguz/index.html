@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Algoritma ve Bilişim temel terimlerini dokunmatik harf havuzuyla pekiştiren, klavyesiz ve sesli çapraz bulmaca uygulaması.">
+  <meta name="theme-color" content="#f4f1ea">
+  <title>Algoritma Terimleri Bulmacası</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --surface: #fffdf9;
+      --surface-soft: #f0ece3;
+      --surface-tint: #e6f2ef;
+      --navy: #132a42;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #d7eeea;
+      --accent: #b45309;
+      --accent-soft: #fdf0db;
+      --accent-border: #c26d1f;
+      --ok: #046c4e;
+      --ok-soft: #ddf5ea;
+      --ok-border: #0e9f6e;
+      --err: #a61b1b;
+      --err-soft: #fce8e8;
+      --err-border: #dc2626;
+      --text: #16293d;
+      --muted: #526273;
+      --border: #d6cfc2;
+      --border-strong: #a79e8d;
+      --shadow: 0 3px 14px rgba(19, 42, 66, 0.06);
+      --focus: #0f766e;
+      --cell-void: #e7e1d5;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0e1722;
+      --surface: #152333;
+      --surface-soft: #1b2c40;
+      --surface-tint: #15353a;
+      --navy: #edf3f8;
+      --primary: #2dd4bf;
+      --primary-hover: #5eead4;
+      --primary-soft: #134045;
+      --accent: #fbbf24;
+      --accent-soft: #382a13;
+      --accent-border: #d97706;
+      --ok: #6ee7b7;
+      --ok-soft: #10362a;
+      --ok-border: #10b981;
+      --err: #fca5a5;
+      --err-soft: #3b1c20;
+      --err-border: #ef4444;
+      --text: #edf3f8;
+      --muted: #a6b7c9;
+      --border: #2a3e54;
+      --border-strong: #46607c;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+      --focus: #5eead4;
+      --cell-void: #111c29;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-style: normal !important;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 16px;
+      line-height: 1.35;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button { font-family: inherit; font-size: inherit; touch-action: manipulation; }
+    button:focus-visible, dialog:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+    .utility-bar {
+      position: fixed;
+      top: 10px;
+      right: 16px;
+      z-index: 40;
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      width: 48px; height: 48px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 10px; border: 1.5px solid var(--border-strong);
+      background: var(--surface); color: var(--navy);
+      font-size: 18px; font-weight: 800; cursor: pointer;
+      box-shadow: var(--shadow); transition: transform 0.1s ease;
+    }
+    .icon-btn:hover { background: var(--surface-tint); border-color: var(--primary); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn svg { width: 22px; height: 22px; display: block; }
+    .icon-btn .theme-icon-sun, .icon-btn .sound-icon-off { display: none; }
+    html[data-theme="dark"] .icon-btn .theme-icon-moon { display: none; }
+    html[data-theme="dark"] .icon-btn .theme-icon-sun { display: block; }
+    .icon-btn[aria-pressed="false"] .sound-icon-on { display: none; }
+    .icon-btn[aria-pressed="false"] .sound-icon-off { display: block; }
+    .icon-btn[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
+
+    .app-shell {
+      width: 100%; max-width: 1760px; margin: 0 auto;
+      padding: 8px 16px 10px;
+      display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 8px;
+      min-height: 100dvh;
+    }
+
+    .title-card {
+      justify-self: center; width: min(100%, 740px);
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-top: 4px solid var(--primary); border-radius: 12px;
+      padding: 6px 20px; text-align: center; box-shadow: var(--shadow);
+    }
+    .title-card h1 { margin: 0; font-size: 22px; font-weight: 800; color: var(--navy); }
+    .title-card p { margin: 2px 0 0; font-size: 13.5px; color: var(--muted); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.18fr) minmax(350px, 0.92fr);
+      gap: 12px; min-height: 0; align-items: stretch;
+    }
+
+    .panel {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 7px;
+      min-width: 0; min-height: 0; box-shadow: var(--shadow);
+    }
+
+    .info-strip {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; padding-bottom: 6px; border-bottom: 1.5px solid var(--border);
+    }
+
+    .info-strip h2 { margin: 0; font-size: 16.5px; font-weight: 800; color: var(--navy); }
+
+    .badge {
+      display: inline-flex; align-items: center; padding: 3px 10px;
+      border-radius: 999px; font-size: 13.5px; font-weight: 700;
+      border: 1px solid var(--border-strong); background: var(--surface-soft);
+      color: var(--navy); white-space: nowrap; font-variant-numeric: tabular-nums;
+    }
+    .badge.is-ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .badge.is-warn { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+    /* Izgara */
+    .board-wrap {
+      flex: 1 1 auto; min-height: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: var(--cell-void);
+      border: 1.5px solid var(--border-strong); border-radius: 12px;
+      padding: 8px; overflow: hidden;
+    }
+
+    .cw-grid {
+      display: grid;
+      grid-template-columns: repeat(13, 1fr);
+      grid-template-rows: repeat(12, 1fr);
+      gap: 2px;
+      width: min(100%, 465px);
+      max-height: 100%;
+      aspect-ratio: 13 / 12;
+    }
+
+    .cw-cell {
+      position: relative;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 5px;
+      font-size: clamp(12px, 1.4vw, 17px);
+      font-weight: 800;
+      user-select: none;
+    }
+
+    .cw-cell.is-void { background: transparent; }
+
+    .cw-cell.is-letter {
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      color: var(--navy);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.08s ease;
+    }
+
+    .cw-cell.is-letter:active { transform: scale(0.95); }
+
+    .cw-cell.is-word {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--navy);
+    }
+
+    .cw-cell.is-cursor {
+      border: 2.5px solid var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    .cw-cell.is-solved {
+      background: var(--ok-soft);
+      border-color: var(--ok-border);
+      color: var(--ok);
+    }
+
+    .cw-cell.is-word-sep-r { border-right: 3px solid var(--navy); }
+    .cw-cell.is-word-sep-b { border-bottom: 3px solid var(--navy); }
+
+    .cw-num {
+      position: absolute;
+      top: 1px; left: 2px;
+      font-size: 9px; font-weight: 800; line-height: 1;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* Dokunmatik harf havuzu */
+    .control-area {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+
+    .active-clue-line {
+      margin: 0; font-size: 14.5px; font-weight: 700; color: var(--navy); line-height: 1.28;
+    }
+
+    .letter-pool {
+      display: flex; flex-wrap: wrap; gap: 5px; justify-content: center;
+    }
+
+    .key-btn {
+      min-width: 38px; height: 38px; padding: 0 7px;
+      border-radius: 8px; border: 1.5px solid var(--border-strong);
+      background: var(--surface); color: var(--navy);
+      font-size: 15px; font-weight: 800; cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+    .key-btn:hover:not(:disabled) { background: var(--surface-tint); border-color: var(--primary); }
+    .key-btn:active:not(:disabled) { transform: scale(0.93); }
+    .key-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .key-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .btn {
+      min-height: 40px; padding: 5px 10px;
+      border-radius: 9px; border: 1.5px solid var(--primary);
+      background: var(--primary); color: #ffffff;
+      font-size: 13.5px; font-weight: 700; cursor: pointer;
+      transition: transform 0.1s ease;
+      white-space: nowrap;
+    }
+    html[data-theme="dark"] .btn { background: #0f766e; border-color: #2dd4bf; color: #ffffff; }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn.secondary { background: var(--surface); color: var(--navy); border-color: var(--border-strong); }
+    html[data-theme="dark"] .btn.secondary { background: var(--surface-soft); color: var(--navy); }
+    .btn.warn-outline { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+
+    .feedback {
+      border-radius: 8px; border: 1.5px solid var(--border);
+      background: var(--surface-soft); padding: 5px 9px; font-size: 13.5px; line-height: 1.28;
+    }
+    .feedback:empty { display: none; }
+    .feedback.is-ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .feedback.is-err { background: var(--err-soft); border-color: var(--err-border); color: var(--err); }
+
+    /* Sağ panel ipuçları */
+    .clue-groups {
+      flex: 1 1 auto; min-height: 0; overflow-y: auto;
+      display: flex; flex-direction: column; gap: 8px;
+      padding-right: 2px;
+    }
+
+    .clue-group h3 {
+      margin: 0 0 4px; font-size: 14px; font-weight: 800; color: var(--primary);
+    }
+
+    .clue-item {
+      width: 100%; text-align: left;
+      background: var(--surface-soft); border: 1.5px solid var(--border);
+      border-radius: 9px; padding: 6px 9px; margin-bottom: 4px;
+      color: var(--text); font-size: 13.5px; line-height: 1.28;
+      cursor: pointer; display: flex; gap: 7px; align-items: flex-start;
+      transition: transform 0.08s ease;
+    }
+    .clue-item:active { transform: scale(0.99); }
+    .clue-item.is-active { background: var(--accent-soft); border-color: var(--accent-border); }
+    .clue-item.is-solved { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+
+    .clue-num {
+      min-width: 22px; height: 22px; border-radius: 6px;
+      background: var(--navy); color: #ffffff;
+      font-size: 12px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    html[data-theme="dark"] .clue-num { background: #2dd4bf; color: #0e1722; }
+    .clue-item.is-solved .clue-num { background: var(--ok); color: #ffffff; }
+
+    .clue-meta { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 2px; }
+    .clue-item.is-solved .clue-meta { color: var(--ok); }
+
+    .summary-btn-wrap { margin-top: auto; }
+
+    /* Modal */
+    dialog.app-modal {
+      width: min(640px, calc(100vw - 24px));
+      max-height: calc(100dvh - 24px);
+      margin: auto; padding: 0;
+      border: 1.5px solid var(--border-strong); border-top: 5px solid var(--primary);
+      border-radius: 14px; background: var(--surface); color: var(--text);
+      box-shadow: 0 22px 54px rgba(10, 24, 40, 0.34); overflow: hidden auto;
+    }
+    dialog.app-modal::backdrop { background: rgba(14, 23, 34, 0.56); }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; border-bottom: 1.5px solid var(--border);
+      position: sticky; top: 0; background: var(--surface);
+    }
+    .modal-head h2 { margin: 0; font-size: 19px; font-weight: 800; color: var(--navy); }
+    .modal-close {
+      width: 44px; height: 44px; border-radius: 10px;
+      border: 1.5px solid var(--border-strong); background: var(--surface);
+      color: var(--navy); font-size: 18px; font-weight: 800; cursor: pointer;
+    }
+    .modal-body { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 10px; }
+    .modal-body p, .modal-body li { margin: 0; font-size: 15px; line-height: 1.4; }
+    .modal-body ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+    .modal-body h3 { margin: 0 0 3px; font-size: 15px; color: var(--primary); }
+
+    @media (min-width: 961px) {
+      html, body { height: 100dvh; overflow: hidden; }
+      .app-shell { height: 100dvh; }
+    }
+
+    @media (min-width: 961px) and (max-height: 760px) {
+      .app-shell { padding: 6px 12px 8px; gap: 6px; }
+      .utility-bar { top: 6px; right: 12px; gap: 5px; }
+      .icon-btn { width: 44px; height: 44px; }
+      .title-card { padding: 4px 16px; }
+      .title-card h1 { font-size: 20px; }
+      .panel { padding: 8px 10px; gap: 5px; }
+      .cw-grid { width: min(100%, 405px); }
+      .control-area { padding: 6px 8px; gap: 5px; }
+      .key-btn { min-width: 34px; height: 34px; font-size: 14px; }
+      .clue-item { padding: 4px 8px; font-size: 13px; margin-bottom: 3px; }
+      .btn { min-height: 36px; font-size: 13px; }
+    }
+
+    @media (max-width: 960px) {
+      .utility-bar { position: static; justify-content: flex-end; padding: 8px 12px 0; }
+      .app-shell { padding: 4px 10px 18px; min-height: auto; }
+      .title-card { width: 100%; }
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+      .clue-groups { overflow-y: visible; }
+      .cw-grid { width: min(100%, 420px); }
+      .key-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 440px) {
+      .app-shell { padding: 4px 6px 14px; }
+      .panel { padding: 8px; }
+      .board-wrap { padding: 4px; }
+      .cw-grid { gap: 1px; }
+      .cw-cell { border-radius: 3px; font-size: 11px; }
+      .cw-num { font-size: 7px; top: 0; left: 1px; }
+    }
+
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <script type="application/json" id="educational-metadata">
+  {
+    "grade": "9",
+    "targetSkill": "Sözde kod, söz dizimi, algoritma, akış şeması, döngü, atama, karşılaştırma ve doğal dil terimlerini tanımlarıyla eşleştirir.",
+    "teacherNote": "Klavyesiz dokunmatik çapraz bulmaca: 13×12 gerçek kesişimli Türkçe ızgara, harf havuzu, kesişen kilitli harf koruması ve Web Audio API ses efektleri."
+  }
+  </script>
+
+  <div class="utility-bar" aria-label="Yardımcı araçlar">
+    <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" aria-label="Ses efektlerini kapatınız" title="Ses">
+      <svg class="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>
+      </svg>
+      <svg class="sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M22 9l-6 6M16 9l6 6"/>
+      </svg>
+    </button>
+    <button type="button" class="icon-btn" id="btnHelp" aria-label="Etkinlik yönergesini açınız" title="Yönerge">?</button>
+    <button type="button" class="icon-btn" id="btnTheme" aria-label="Koyu temaya geçiniz" title="Tema">
+      <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+      </svg>
+      <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>
+      </svg>
+    </button>
+    <button type="button" class="icon-btn" id="btnReset" aria-label="Bulmacayı baştan başlatınız" title="Sıfırla">↺</button>
+  </div>
+
+  <div class="app-shell">
+    <header class="title-card">
+      <h1>Algoritma Terimleri Bulmacası</h1>
+      <p>İpuçlarını okuyunuz ve terimleri dokunmatik harf havuzuyla yerleştiriniz.</p>
+    </header>
+
+    <main class="workspace">
+      <section class="panel" aria-label="Bulmaca ızgarası ve dokunmatik harf havuzu">
+        <div class="info-strip">
+          <h2>Çapraz Bulmaca</h2>
+          <span class="badge is-ok" id="progressBadge">0 / 9 terim</span>
+        </div>
+
+        <div class="board-wrap">
+          <div class="cw-grid" id="cwGrid" role="grid" aria-label="Algoritma terimleri çapraz bulmaca tablosu"></div>
+        </div>
+
+        <div class="control-area">
+          <p class="active-clue-line" id="activeClueLine"></p>
+          <div class="letter-pool" id="letterPool" role="group" aria-label="Harf havuzu"></div>
+          <div class="key-actions">
+            <button type="button" class="btn secondary" id="btnBackspace">Geri Sil</button>
+            <button type="button" class="btn secondary" id="btnClearWord">Temizle</button>
+            <button type="button" class="btn warn-outline" id="btnHintLetter">Harf İpucu</button>
+            <button type="button" class="btn" id="btnCheckWord">Kontrol Ediniz</button>
+          </div>
+          <div class="feedback" id="feedbackBox" role="status" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-labelledby="cluesHeading">
+        <div class="info-strip">
+          <h2 id="cluesHeading">Tanım İpuçları</h2>
+          <span class="badge is-warn">9 Terim</span>
+        </div>
+
+        <div class="clue-groups" id="clueGroups"></div>
+
+        <div class="summary-btn-wrap">
+          <button type="button" class="btn secondary" id="btnOpenSummary" style="width:100%;">Kavram Özeti</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <dialog id="guideModal" class="app-modal" aria-labelledby="guideTitle">
+    <div class="modal-head">
+      <h2 id="guideTitle">Etkinlik Yönergesi</h2>
+      <button type="button" class="modal-close" id="btnCloseGuide" aria-label="Yönerge penceresini kapatınız">✕</button>
+    </div>
+    <div class="modal-body">
+      <div>
+        <h3>Amaç</h3>
+        <p>Algoritma ve Bilişim temel kavramlarını tanımlarıyla eşleştirerek çapraz bulmacayı tamamlamaktır.</p>
+      </div>
+      <div>
+        <h3>Nasıl Uygulanır?</h3>
+        <ol>
+          <li>Bir ipucuna veya bulmacadaki herhangi bir kelimeye dokununuz.</li>
+          <li>Harf havuzundaki harflere dokunarak kelimeyi klavyesiz oluşturunuz.</li>
+          <li>Koyu çizgi iki kelimelik kavramların arasındaki sınırı gösterir.</li>
+          <li>Kelimeyi tamamlayınca Kontrol Ediniz butonuna basınız.</li>
+        </ol>
+      </div>
+      <button type="button" class="btn" id="btnStartGuide">Başlayınız</button>
+    </div>
+  </dialog>
+
+  <dialog id="summaryModal" class="app-modal" aria-labelledby="summaryTitle">
+    <div class="modal-head">
+      <h2 id="summaryTitle">Kavram Özeti</h2>
+      <button type="button" class="modal-close" id="btnCloseSummary" aria-label="Kavram özetini kapatınız">✕</button>
+    </div>
+    <div class="modal-body" id="summaryBody"></div>
+  </dialog>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ROWS = 12;
+      const COLS = 13;
+
+      const WORDS = [
+        {
+          id: 'algoritma', num: 1, dir: 'H', r: 0, c: 1,
+          word: 'ALGORİTMA', display: 'Algoritma', parts: [9],
+          extras: ['E', 'N', 'K'],
+          clue: 'Bir problemi çözmek için izlenen açık, sıralı ve adım adım kurallar dizisi.'
+        },
+        {
+          id: 'atama', num: 2, dir: 'V', r: 0, c: 1,
+          word: 'ATAMA', display: 'Atama', parts: [5],
+          extras: ['E', 'R', 'K'],
+          clue: 'Bir değişkene değer aktarmak veya güncellemek için yapılan işlem.'
+        },
+        {
+          id: 'akissemasi', num: 3, dir: 'V', r: 0, c: 9,
+          word: 'AKIŞŞEMASI', display: 'Akış şeması', parts: [4, 6],
+          extras: ['T', 'O', 'L'],
+          clue: 'Çözüm adımlarını geometrik şekiller ve oklarla görsel olarak gösteren temsil (2 kelime).'
+        },
+        {
+          id: 'harizmi', num: 4, dir: 'V', r: 1, c: 12,
+          word: 'HARİZMİ', display: 'Harizmi', parts: [7],
+          extras: ['E', 'T', 'K'],
+          clue: 'Algoritma teriminin adını aldığı ünlü matematikçi.'
+        },
+        {
+          id: 'karsilastirma', num: 5, dir: 'H', r: 2, c: 0,
+          word: 'KARŞILAŞTIRMA', display: 'Karşılaştırma', parts: [13],
+          extras: ['E', 'O', 'N'],
+          clue: 'Sayısal veya cebirsel ifadelerin büyüklük, küçüklük ve eşitliğini denetleyen operatör türü.'
+        },
+        {
+          id: 'sozdekod', num: 6, dir: 'V', r: 4, c: 7,
+          word: 'SÖZDEKOD', display: 'Sözde kod', parts: [5, 3],
+          extras: ['İ', 'A', 'M'],
+          clue: 'İnsanların okuyup anlayabileceği, sade ve açıklayıcı dille yazılmış talimat dizisi (2 kelime).'
+        },
+        {
+          id: 'dongu', num: 7, dir: 'V', r: 5, c: 3,
+          word: 'DÖNGÜ', display: 'Döngü', parts: [5],
+          extras: ['A', 'R', 'T'],
+          clue: 'Belirli koşullar sağlandığı sürece yinelenen işlemleri yürüten yapı.'
+        },
+        {
+          id: 'sozdizimi', num: 8, dir: 'H', r: 6, c: 2,
+          word: 'SÖZDİZİMİ', display: 'Söz dizimi', parts: [3, 6],
+          extras: ['A', 'K', 'R'],
+          clue: 'Programlama dilinde komutların ve ifadelerin düzenleniş kuralları bütünü (2 kelime).'
+        },
+        {
+          id: 'dogaldil', num: 9, dir: 'H', r: 11, c: 2,
+          word: 'DOĞALDİL', display: 'Doğal dil', parts: [5, 3],
+          extras: ['E', 'K', 'S'],
+          clue: 'Algoritma adımlarını günlük konuşma diliyle açık biçimde anlatan yöntem (2 kelime).'
+        }
+      ];
+
+      function seededShuffle(arr, seedStr) {
+        let seed = 0;
+        for (let i = 0; i < seedStr.length; i++) seed = (seed * 31 + seedStr.charCodeAt(i)) >>> 0;
+        const out = arr.slice();
+        for (let i = out.length - 1; i > 0; i--) {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          const j = seed % (i + 1);
+          const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+        }
+        return out;
+      }
+
+      const cellMap = new Map();
+      const wordCells = new Map();
+      const startNums = new Map();
+
+      WORDS.forEach((w) => {
+        const list = [];
+        const dr = w.dir === 'V' ? 1 : 0;
+        const dc = w.dir === 'H' ? 1 : 0;
+        const sk = `${w.r},${w.c}`;
+        if (!startNums.has(sk)) startNums.set(sk, []);
+        startNums.get(sk).push(w.num);
+        for (let i = 0; i < w.word.length; i++) {
+          const r = w.r + i * dr;
+          const c = w.c + i * dc;
+          const k = `${r},${c}`;
+          if (!cellMap.has(k)) cellMap.set(k, { r, c, ch: w.word[i], words: [], sepR: false, sepB: false });
+          cellMap.get(k).words.push(w.id);
+          if (w.parts.length === 2 && i === w.parts[0] - 1) {
+            if (w.dir === 'H') cellMap.get(k).sepR = true;
+            else cellMap.get(k).sepB = true;
+          }
+          list.push(k);
+        }
+        wordCells.set(w.id, list);
+      });
+
+      const state = {
+        activeId: 'sozdekod',
+        cursorIdx: 0,
+        entries: new Map(), // cellKey -> char
+        solvedIds: new Set(),
+        lockedCells: new Set(),
+        soundOn: true,
+        lastTrigger: null,
+        lastSumTrigger: null
+      };
+
+      const el = {
+        cwGrid: document.getElementById('cwGrid'),
+        progressBadge: document.getElementById('progressBadge'),
+        activeClueLine: document.getElementById('activeClueLine'),
+        letterPool: document.getElementById('letterPool'),
+        btnBackspace: document.getElementById('btnBackspace'),
+        btnClearWord: document.getElementById('btnClearWord'),
+        btnHintLetter: document.getElementById('btnHintLetter'),
+        btnCheckWord: document.getElementById('btnCheckWord'),
+        feedbackBox: document.getElementById('feedbackBox'),
+        clueGroups: document.getElementById('clueGroups'),
+        btnOpenSummary: document.getElementById('btnOpenSummary'),
+        summaryModal: document.getElementById('summaryModal'),
+        summaryBody: document.getElementById('summaryBody'),
+        btnCloseSummary: document.getElementById('btnCloseSummary'),
+        guideModal: document.getElementById('guideModal'),
+        btnHelp: document.getElementById('btnHelp'),
+        btnCloseGuide: document.getElementById('btnCloseGuide'),
+        btnStartGuide: document.getElementById('btnStartGuide'),
+        btnSound: document.getElementById('btnSound'),
+        btnTheme: document.getElementById('btnTheme'),
+        btnReset: document.getElementById('btnReset')
+      };
+
+      const SFX = {
+        ctx: null,
+        ensure() {
+          if (!state.soundOn) return null;
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return null;
+              this.ctx = new AC();
+            }
+            if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+            return this.ctx;
+          } catch (e) { return null; }
+        },
+        tone(f, d, v, t, delay) {
+          const ctx = this.ensure(); if (!ctx) return;
+          try {
+            const t0 = ctx.currentTime + (delay || 0);
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = t || 'sine'; o.frequency.setValueAtTime(f, t0);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(v || 0.055, t0 + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+            o.connect(g); g.connect(ctx.destination);
+            o.start(t0); o.stop(t0 + d + 0.02);
+          } catch (e) {}
+        },
+        click() { this.tone(560, 0.035, 0.028, 'triangle', 0); },
+        ok() { this.tone(660, 0.09, 0.05, 'triangle', 0); this.tone(990, 0.2, 0.055, 'sine', 0.05); },
+        err() { this.tone(210, 0.09, 0.05, 'triangle', 0); this.tone(160, 0.14, 0.045, 'triangle', 0.08); },
+        done() { this.tone(523, 0.14, 0.055, 'sine', 0); this.tone(659, 0.16, 0.055, 'sine', 0.08); this.tone(784, 0.3, 0.06, 'sine', 0.17); }
+      };
+
+      function getWord(id) { return WORDS.find((w) => w.id === id); }
+
+      function setFeedback(kind, lead, body) {
+        el.feedbackBox.className = 'feedback';
+        if (!kind) { el.feedbackBox.textContent = ''; return; }
+        el.feedbackBox.classList.add(kind === 'ok' ? 'is-ok' : 'is-err');
+        el.feedbackBox.textContent = '';
+        const st = document.createElement('strong'); st.textContent = lead;
+        el.feedbackBox.appendChild(st);
+        if (body) el.feedbackBox.appendChild(document.createTextNode(' ' + body));
+      }
+
+      function firstEmptyIndex(wordId) {
+        const cells = wordCells.get(wordId);
+        for (let i = 0; i < cells.length; i++) {
+          if (!state.entries.get(cells[i])) return i;
+        }
+        return 0;
+      }
+
+      function selectWord(id, focusIdx) {
+        state.activeId = id;
+        state.cursorIdx = focusIdx !== undefined ? focusIdx : firstEmptyIndex(id);
+        setFeedback(null, '', '');
+        renderAll();
+      }
+
+      function renderGrid() {
+        el.cwGrid.innerHTML = '';
+        const activeCells = wordCells.get(state.activeId) || [];
+        const activeSet = new Set(activeCells);
+        const cursorKey = activeCells[state.cursorIdx] || null;
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const k = `${r},${c}`;
+            const info = cellMap.get(k);
+            if (!info) {
+              const v = document.createElement('div');
+              v.className = 'cw-cell is-void';
+              v.setAttribute('aria-hidden', 'true');
+              el.cwGrid.appendChild(v);
+              continue;
+            }
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'cw-cell is-letter';
+            if (activeSet.has(k)) btn.classList.add('is-word');
+            if (state.lockedCells.has(k)) btn.classList.add('is-solved');
+            if (k === cursorKey && !state.solvedIds.has(state.activeId)) btn.classList.add('is-cursor');
+            if (info.sepR) btn.classList.add('is-word-sep-r');
+            if (info.sepB) btn.classList.add('is-word-sep-b');
+
+            const nums = startNums.get(k);
+            if (nums) {
+              const nSpan = document.createElement('span');
+              nSpan.className = 'cw-num';
+              nSpan.textContent = nums.join('/');
+              btn.appendChild(nSpan);
+            }
+
+            const ch = state.entries.get(k) || '';
+            btn.appendChild(document.createTextNode(ch));
+            btn.setAttribute('aria-label', `Satır ${r + 1}, sütun ${c + 1}${ch ? ', harf ' + ch : ', boş'}`);
+
+            btn.addEventListener('click', () => {
+              SFX.click();
+              const ids = info.words;
+              let nextId = ids[0];
+              if (ids.length > 1 && ids.includes(state.activeId)) {
+                nextId = ids[(ids.indexOf(state.activeId) + 1) % ids.length];
+              }
+              const idx = wordCells.get(nextId).indexOf(k);
+              selectWord(nextId, idx);
+            });
+            el.cwGrid.appendChild(btn);
+          }
+        }
+      }
+
+      function renderControls() {
+        const w = getWord(state.activeId);
+        const solved = state.solvedIds.has(w.id);
+        el.progressBadge.textContent = `${state.solvedIds.size} / ${WORDS.length} terim`;
+        el.activeClueLine.textContent = `${w.num} (${w.dir === 'H' ? 'Yatay' : 'Dikey'}, ${w.word.length} harf): ${w.clue}`;
+
+        el.letterPool.innerHTML = '';
+        const letters = seededShuffle([...w.word.split(''), ...w.extras], w.id);
+        letters.forEach((ch) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'key-btn';
+          b.disabled = solved;
+          b.textContent = ch;
+          b.addEventListener('click', () => {
+            if (solved) return;
+            SFX.click();
+            const cells = wordCells.get(w.id);
+            let idx = state.cursorIdx;
+            if (state.lockedCells.has(cells[idx])) {
+              idx = firstEmptyIndex(w.id);
+            }
+            if (!state.lockedCells.has(cells[idx])) {
+              state.entries.set(cells[idx], ch);
+            }
+            // bir sonraki kilitsiz boş hücreye ilerle
+            let nextIdx = idx;
+            for (let step = 1; step <= cells.length; step++) {
+              const cand = (idx + step) % cells.length;
+              if (!state.lockedCells.has(cells[cand]) && !state.entries.get(cells[cand])) {
+                nextIdx = cand;
+                break;
+              }
+            }
+            state.cursorIdx = nextIdx;
+            renderGrid();
+          });
+          el.letterPool.appendChild(b);
+        });
+
+        el.btnBackspace.disabled = solved;
+        el.btnClearWord.disabled = solved;
+        el.btnHintLetter.disabled = solved;
+        el.btnCheckWord.disabled = solved;
+      }
+
+      function renderClues() {
+        el.clueGroups.innerHTML = '';
+        [['H', 'Yatay Terimler'], ['V', 'Dikey Terimler']].forEach(([dir, title]) => {
+          const grp = document.createElement('div');
+          grp.className = 'clue-group';
+          const h3 = document.createElement('h3');
+          h3.textContent = title;
+          grp.appendChild(h3);
+
+          WORDS.filter((w) => w.dir === dir).forEach((w) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'clue-item';
+            if (state.activeId === w.id) btn.classList.add('is-active');
+            if (state.solvedIds.has(w.id)) btn.classList.add('is-solved');
+
+            const num = document.createElement('span');
+            num.className = 'clue-num';
+            num.textContent = String(w.num);
+
+            const body = document.createElement('span');
+            body.textContent = w.clue;
+            const meta = document.createElement('span');
+            meta.className = 'clue-meta';
+            meta.textContent = state.solvedIds.has(w.id)
+              ? `✓ ${w.display}`
+              : `${w.word.length} harf${w.parts.length === 2 ? ' · 2 kelime' : ''}`;
+            body.appendChild(meta);
+
+            btn.append(num, body);
+            btn.addEventListener('click', () => { SFX.click(); selectWord(w.id); });
+            grp.appendChild(btn);
+          });
+          el.clueGroups.appendChild(grp);
+        });
+      }
+
+      function renderAll() {
+        renderGrid();
+        renderControls();
+        renderClues();
+      }
+
+      function renderSummaryModal() {
+        el.summaryBody.innerHTML = '';
+        const p = document.createElement('p');
+        p.textContent = state.solvedIds.size === WORDS.length
+          ? 'Tüm kavramlar tamamlandı. Tanımlar aşağıdaki gibidir:'
+          : `Şu ana kadar ${state.solvedIds.size} / ${WORDS.length} terim doğrulandı. Çözülen kavramlar listelenir.`;
+        el.summaryBody.appendChild(p);
+
+        WORDS.forEach((w) => {
+          if (!state.solvedIds.has(w.id) && state.solvedIds.size < WORDS.length) return;
+          const card = document.createElement('div');
+          card.style.padding = '7px 10px';
+          card.style.borderRadius = '9px';
+          card.style.border = '1px solid var(--border)';
+          card.style.background = 'var(--surface-soft)';
+          const st = document.createElement('strong');
+          st.textContent = `${w.display}: `;
+          card.append(st, document.createTextNode(w.clue));
+          el.summaryBody.appendChild(card);
+        });
+      }
+
+      el.btnBackspace.addEventListener('click', () => {
+        const w = getWord(state.activeId);
+        if (state.solvedIds.has(w.id)) return;
+        const cells = wordCells.get(w.id);
+        SFX.click();
+        let idx = state.cursorIdx;
+        if (!state.entries.get(cells[idx]) || state.lockedCells.has(cells[idx])) {
+          for (let i = idx - 1; i >= 0; i--) {
+            if (!state.lockedCells.has(cells[i]) && state.entries.get(cells[i])) {
+              idx = i; break;
+            }
+          }
+        }
+        if (!state.lockedCells.has(cells[idx])) state.entries.delete(cells[idx]);
+        state.cursorIdx = idx;
+        renderGrid();
+      });
+
+      el.btnClearWord.addEventListener('click', () => {
+        const w = getWord(state.activeId);
+        if (state.solvedIds.has(w.id)) return;
+        SFX.click();
+        wordCells.get(w.id).forEach((k) => {
+          if (!state.lockedCells.has(k)) state.entries.delete(k);
+        });
+        state.cursorIdx = firstEmptyIndex(w.id);
+        setFeedback(null, '', '');
+        renderGrid();
+      });
+
+      el.btnHintLetter.addEventListener('click', () => {
+        const w = getWord(state.activeId);
+        if (state.solvedIds.has(w.id)) return;
+        const cells = wordCells.get(w.id);
+        let idx = cells.findIndex((k, i) => state.entries.get(k) !== w.word[i]);
+        if (idx < 0) { setFeedback('ok', 'Hazır.', 'Tüm harfler doğru görünüyor; Kontrol Ediniz.'); return; }
+        state.entries.set(cells[idx], w.word[idx]);
+        state.lockedCells.add(cells[idx]);
+        state.cursorIdx = firstEmptyIndex(w.id);
+        SFX.click();
+        setFeedback('ok', 'İpucu eklendi.', `${idx + 1}. harf yerleştirildi.`);
+        renderGrid();
+      });
+
+      el.btnCheckWord.addEventListener('click', () => {
+        const w = getWord(state.activeId);
+        if (state.solvedIds.has(w.id)) return;
+        const cells = wordCells.get(w.id);
+        const attempt = cells.map((k) => state.entries.get(k) || '').join('');
+        if (attempt.length < w.word.length) {
+          SFX.err();
+          setFeedback('err', 'Harf eksik.', `Bu terim ${w.word.length} harflidir.`);
+          return;
+        }
+        if (attempt !== w.word) {
+          SFX.err();
+          const wrongPos = [];
+          for (let i = 0; i < w.word.length; i++) if (attempt[i] !== w.word[i]) wrongPos.push(i + 1);
+          setFeedback('err', 'Tekrar deneyiniz.', `${wrongPos.length} harf hatalıdır; yeniden düzenleyiniz.`);
+          return;
+        }
+        state.solvedIds.add(w.id);
+        cells.forEach((k) => state.lockedCells.add(k));
+        if (state.solvedIds.size === WORDS.length) {
+          SFX.done();
+          setFeedback('ok', 'Tamamlandı.', 'Tüm algoritma terimleri doğrulandı.');
+        } else {
+          SFX.ok();
+          setFeedback('ok', 'Doğru.', `${w.display} terimi bulmacaya yerleşti.`);
+          const next = WORDS.find((x) => !state.solvedIds.has(x.id));
+          if (next) state.activeId = next.id;
+          state.cursorIdx = firstEmptyIndex(state.activeId);
+        }
+        renderAll();
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        SFX.click();
+        state.entries.clear();
+        state.solvedIds.clear();
+        state.lockedCells.clear();
+        state.activeId = 'sozdekod';
+        state.cursorIdx = 0;
+        setFeedback(null, '', '');
+        renderAll();
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        el.btnSound.setAttribute('aria-pressed', String(state.soundOn));
+        el.btnSound.setAttribute('aria-label', state.soundOn ? 'Ses efektlerini kapatınız' : 'Ses efektlerini açınız');
+        if (state.soundOn) SFX.click();
+      });
+
+      el.btnTheme.addEventListener('click', () => {
+        SFX.click();
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+        el.btnTheme.setAttribute('aria-label', dark ? 'Koyu temaya geçiniz' : 'Açık temaya geçiniz');
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#f4f1ea' : '#0e1722');
+      });
+
+      el.btnOpenSummary.addEventListener('click', () => {
+        SFX.click();
+        state.lastSumTrigger = el.btnOpenSummary;
+        renderSummaryModal();
+        if (!el.summaryModal.open) el.summaryModal.showModal();
+        el.btnCloseSummary.focus();
+      });
+      el.btnCloseSummary.addEventListener('click', () => {
+        SFX.click(); el.summaryModal.close();
+        if (state.lastSumTrigger) state.lastSumTrigger.focus();
+      });
+      el.summaryModal.addEventListener('cancel', (e) => { e.preventDefault(); el.summaryModal.close(); if (state.lastSumTrigger) state.lastSumTrigger.focus(); });
+      el.summaryModal.addEventListener('click', (e) => { if (e.target === el.summaryModal) { el.summaryModal.close(); if (state.lastSumTrigger) state.lastSumTrigger.focus(); } });
+
+      el.btnHelp.addEventListener('click', () => {
+        SFX.click(); state.lastTrigger = el.btnHelp;
+        if (!el.guideModal.open) el.guideModal.showModal();
+        el.btnStartGuide.focus();
+      });
+      el.btnCloseGuide.addEventListener('click', () => { SFX.click(); el.guideModal.close(); if (state.lastTrigger) state.lastTrigger.focus(); });
+      el.btnStartGuide.addEventListener('click', () => { SFX.ok(); el.guideModal.close(); });
+      el.guideModal.addEventListener('cancel', (e) => { e.preventDefault(); el.guideModal.close(); if (state.lastTrigger) state.lastTrigger.focus(); });
+      el.guideModal.addEventListener('click', (e) => { if (e.target === el.guideModal) { el.guideModal.close(); if (state.lastTrigger) state.lastTrigger.focus(); } });
+
+      renderAll();
+      el.guideModal.showModal();
+      el.btnStartGuide.focus();
+    })();
+  </script>
+</body>
+</html>

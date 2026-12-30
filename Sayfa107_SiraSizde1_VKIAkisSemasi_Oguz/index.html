@@ -1,0 +1,1670 @@
+<!doctype html>
+<html lang="tr" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Vücut kitle indeksi (VKİ) akış şemasını boşlukları doldurarak tamamlayan ve farklı değerlerle akışı adım adım izleten klavyesiz akıllı tahta uygulaması.">
+  <meta name="theme-color" content="#f4f1ea">
+  <title>VKİ Akış Şeması ve İzleme Etkinliği</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --surface: #fffdf9;
+      --surface-soft: #f0ece3;
+      --surface-tint: #e6f2ef;
+      --navy: #132a42;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #d7eeea;
+      --accent: #b45309;
+      --accent-soft: #fdf0db;
+      --accent-border: #c26d1f;
+      --ok: #046c4e;
+      --ok-soft: #ddf5ea;
+      --ok-border: #0e9f6e;
+      --err: #a61b1b;
+      --err-soft: #fce8e8;
+      --err-border: #dc2626;
+      --text: #16293d;
+      --muted: #526273;
+      --border: #d6cfc2;
+      --border-strong: #a79e8d;
+      --shadow: 0 3px 14px rgba(19, 42, 66, 0.06);
+      --focus: #0f766e;
+      --stage-bg: #ebe6da;
+      --sh-oval: #dbeafe;
+      --sh-oval-stroke: #2563eb;
+      --sh-io: #d1fae5;
+      --sh-io-stroke: #059669;
+      --sh-proc: #fef3c7;
+      --sh-proc-stroke: #d97706;
+      --sh-dec: #ffedd5;
+      --sh-dec-stroke: #ea580c;
+      --sh-doc: #fde68a;
+      --sh-doc-stroke: #b45309;
+      --sh-blank-fill: #fffdf9;
+      --sh-arrow: #334155;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0e1722;
+      --surface: #152333;
+      --surface-soft: #1b2c40;
+      --surface-tint: #15353a;
+      --navy: #edf3f8;
+      --primary: #2dd4bf;
+      --primary-hover: #5eead4;
+      --primary-soft: #134045;
+      --accent: #fbbf24;
+      --accent-soft: #382a13;
+      --accent-border: #d97706;
+      --ok: #6ee7b7;
+      --ok-soft: #10362a;
+      --ok-border: #10b981;
+      --err: #fca5a5;
+      --err-soft: #3b1c20;
+      --err-border: #ef4444;
+      --text: #edf3f8;
+      --muted: #a6b7c9;
+      --border: #2a3e54;
+      --border-strong: #46607c;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+      --focus: #5eead4;
+      --stage-bg: #111d2b;
+      --sh-oval: #1e3a5f;
+      --sh-oval-stroke: #60a5fa;
+      --sh-io: #123c33;
+      --sh-io-stroke: #34d399;
+      --sh-proc: #3b2f13;
+      --sh-proc-stroke: #fbbf24;
+      --sh-dec: #432419;
+      --sh-dec-stroke: #fb923c;
+      --sh-doc: #3f2b14;
+      --sh-doc-stroke: #f59e0b;
+      --sh-blank-fill: #1b2c40;
+      --sh-arrow: #94a3b8;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-style: normal !important;
+    }
+
+    [hidden] { display: none !important; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 16px;
+      line-height: 1.36;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font-family: inherit; font-size: inherit; }
+    button { touch-action: manipulation; }
+
+    button:focus-visible, input:focus-visible, dialog:focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .num {
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Araç çubuğu */
+    .utility-bar {
+      position: fixed;
+      top: 10px;
+      right: 16px;
+      z-index: 40;
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .icon-btn {
+      width: 46px;
+      height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.1s ease;
+    }
+
+    .icon-btn:hover { background: var(--surface-tint); border-color: var(--primary); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn svg { width: 21px; height: 21px; display: block; }
+    .icon-btn .theme-icon-sun, .icon-btn .sound-icon-off { display: none; }
+    html[data-theme="dark"] .icon-btn .theme-icon-moon { display: none; }
+    html[data-theme="dark"] .icon-btn .theme-icon-sun { display: block; }
+    .icon-btn[aria-pressed="false"] .sound-icon-on { display: none; }
+    .icon-btn[aria-pressed="false"] .sound-icon-off { display: block; }
+    .icon-btn[aria-pressed="false"] { color: var(--muted); border-style: dashed; }
+
+    /* Çatı */
+    .app-shell {
+      width: 100%;
+      max-width: 1760px;
+      margin: 0 auto;
+      padding: 8px 16px 10px;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 9px;
+      min-height: 100dvh;
+    }
+
+    .title-card {
+      justify-self: center;
+      width: min(100%, 760px);
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-top: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 7px 20px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .title-card h1 {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.18;
+    }
+
+    .title-card p {
+      margin: 2px 0 0;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 0.78fr);
+      gap: 12px;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+      min-height: 0;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 6px;
+      border-bottom: 1.5px solid var(--border);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--navy);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .badge.is-primary { background: var(--primary-soft); border-color: var(--primary); color: var(--navy); }
+    .badge.is-ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .badge.is-warn { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+    /* Akış Şeması SVG sahnesi */
+    .chart-stage {
+      flex: 1 1 auto;
+      min-height: 260px;
+      background: var(--stage-bg);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      overflow: hidden;
+    }
+
+    #flowSvg {
+      width: 100%;
+      height: 100%;
+      max-height: 495px;
+      display: block;
+    }
+
+    .fc-edge {
+      fill: none;
+      stroke: var(--sh-arrow);
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .fc-edge.is-active {
+      stroke: var(--ok-border);
+      stroke-width: 4;
+    }
+
+    .fc-edge-label {
+      fill: var(--navy);
+      font-size: 13.5px;
+      font-weight: 800;
+      text-anchor: middle;
+    }
+
+    .fc-edge-label.is-yes { fill: var(--ok); }
+    .fc-edge-label.is-no { fill: var(--accent); }
+
+    .fc-node { cursor: default; }
+    .fc-node.is-slot { cursor: pointer; }
+
+    .fc-shape { stroke-width: 2.2; }
+    .fc-shape.oval { fill: var(--sh-oval); stroke: var(--sh-oval-stroke); }
+    .fc-shape.io { fill: var(--sh-io); stroke: var(--sh-io-stroke); }
+    .fc-shape.proc { fill: var(--sh-proc); stroke: var(--sh-proc-stroke); }
+    .fc-shape.dec { fill: var(--sh-dec); stroke: var(--sh-dec-stroke); }
+    .fc-shape.doc { fill: var(--sh-doc); stroke: var(--sh-doc-stroke); }
+
+    .fc-node.is-slot .fc-shape {
+      fill: var(--sh-blank-fill);
+      stroke-dasharray: 6 4;
+      stroke-width: 2.4;
+    }
+
+    .fc-node.is-slot.has-card .fc-shape {
+      stroke-dasharray: none;
+    }
+
+    .fc-node.is-selected .fc-shape {
+      stroke: var(--accent-border) !important;
+      stroke-width: 3.6 !important;
+      fill: var(--accent-soft) !important;
+      stroke-dasharray: none !important;
+    }
+
+    .fc-node.is-correct .fc-shape {
+      stroke: var(--ok-border) !important;
+      stroke-width: 3 !important;
+      stroke-dasharray: none !important;
+    }
+
+    .fc-node.is-wrong .fc-shape {
+      stroke: var(--err-border) !important;
+      stroke-width: 3.2 !important;
+      fill: var(--err-soft) !important;
+      stroke-dasharray: none !important;
+    }
+
+    .fc-node.is-trace .fc-shape {
+      stroke: var(--ok-border) !important;
+      stroke-width: 4 !important;
+      fill: var(--ok-soft) !important;
+    }
+
+    .fc-node:focus-visible .fc-shape {
+      stroke: var(--focus) !important;
+      stroke-width: 3.8 !important;
+    }
+
+    .fc-text {
+      fill: var(--navy);
+      font-size: 13.5px;
+      font-weight: 800;
+      text-anchor: middle;
+      dominant-baseline: central;
+      pointer-events: none;
+    }
+
+    .fc-text.is-sm { font-size: 12.2px; }
+    .fc-text.is-placeholder { fill: var(--muted); font-size: 13px; font-weight: 700; }
+    .fc-text.is-err { fill: var(--err); }
+
+    .fc-slot-num {
+      fill: var(--primary);
+      font-size: 11px;
+      font-weight: 800;
+      text-anchor: middle;
+      pointer-events: none;
+    }
+
+    /* Alt eylem satırı */
+    .stage-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .action-group {
+      display: flex;
+      gap: 7px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn {
+      min-height: 44px;
+      padding: 7px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease;
+    }
+
+    .btn:hover:not(:disabled) { background: var(--surface-tint); border-color: var(--primary); }
+    .btn:active:not(:disabled) { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    html[data-theme="dark"] .btn-primary { color: #0e1722; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-accent {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .feedback {
+      min-height: 42px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--navy);
+      font-size: 13.8px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .feedback.is-ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .feedback.is-err { background: var(--err-soft); border-color: var(--err-border); color: var(--err); }
+    .feedback.is-warn { background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent); }
+
+    /* Yan Panel */
+    .stage-tabs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .mode-tab {
+      min-height: 40px;
+      padding: 5px 8px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--navy);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .mode-tab[aria-selected="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    html[data-theme="dark"] .mode-tab[aria-selected="true"] { color: #0e1722; }
+    .mode-tab:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    /* VKİ Tablosu */
+    .vki-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vki-table th, .vki-table td {
+      border: 1px solid var(--border);
+      padding: 4px 8px;
+      text-align: left;
+    }
+
+    .vki-table th {
+      background: var(--surface-soft);
+      color: var(--navy);
+      font-weight: 800;
+    }
+
+    .vki-table tr.is-active td {
+      background: var(--ok-soft);
+      color: var(--ok);
+      font-weight: 800;
+      border-color: var(--ok-border);
+    }
+
+    /* Kart havuzu */
+    .side-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-right: 2px;
+    }
+
+    .sub-head {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .card-pool {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .pool-card {
+      min-height: 52px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      text-align: center;
+      transition: transform 0.1s ease;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+
+    .pool-card:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-tint); }
+    .pool-card:active:not(:disabled) { transform: scale(0.97); }
+    .pool-card.is-selected {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent-border);
+    }
+    .pool-card.is-used {
+      opacity: 0.42;
+      border-style: dashed;
+      cursor: default;
+    }
+
+    .card-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    /* Aşama 2 kontrolleri */
+    .stepper-card {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .stepper-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .stepper-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .step-btn {
+      width: 36px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+
+    .step-btn:hover { border-color: var(--primary); background: var(--surface-tint); }
+
+    .range-slider {
+      flex: 1 1 auto;
+      min-width: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+      height: 26px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .preset-btn {
+      min-height: 36px;
+      padding: 4px 7px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .preset-btn:hover { border-color: var(--primary); background: var(--surface-tint); }
+
+    .vki-readout {
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--navy);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .trace-log {
+      margin: 0;
+      padding-left: 17px;
+      font-size: 12.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      color: var(--text);
+    }
+
+    .side-footer {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    /* Diyaloglar */
+    dialog {
+      width: min(94vw, 580px);
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
+    }
+
+    dialog::backdrop { background: rgba(14, 23, 34, 0.56); }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 10px;
+    }
+
+    .modal-head h2 { margin: 0; font-size: 19px; color: var(--navy); }
+
+    .modal-list {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 14.5px;
+    }
+
+    .legend-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.8px;
+    }
+    .legend-table th, .legend-table td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: left;
+      vertical-align: middle;
+    }
+    .legend-table th { background: var(--surface-soft); color: var(--navy); font-weight: 800; }
+    .legend-table td.icon-cell { width: 84px; text-align: center; }
+
+    @media (min-width: 1040px) and (min-height: 670px) {
+      .app-shell { height: 100dvh; overflow: hidden; }
+      .workspace { height: 100%; overflow: hidden; }
+      .panel { height: 100%; overflow: hidden; }
+    }
+
+    @media (max-width: 1039px) {
+      .utility-bar {
+        position: static;
+        justify-content: flex-end;
+        padding: 8px 10px 0;
+      }
+      .app-shell { padding-top: 6px; }
+      .workspace { grid-template-columns: 1fr; }
+      .chart-stage { overflow-x: auto; justify-content: flex-start; }
+      #flowSvg { min-width: 680px; }
+    }
+
+    @media (max-width: 560px) {
+      .app-shell { padding: 6px 8px 12px; }
+      .title-card { padding: 7px 12px; }
+      .title-card h1 { font-size: 19px; }
+      .panel { padding: 9px; }
+      .icon-btn { width: 42px; height: 42px; }
+      .card-pool { grid-template-columns: 1fr; }
+      .side-footer { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="utility-bar" aria-label="Araç çubuğu">
+    <button id="btnSound" class="icon-btn" type="button" aria-label="Ses efektlerini aç veya kapat" aria-pressed="true" title="Ses efektleri">
+      <svg class="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg class="sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+    <button id="btnHelp" class="icon-btn" type="button" aria-label="Kullanım kılavuzunu aç" title="Yardım">?</button>
+    <button id="btnTheme" class="icon-btn" type="button" aria-label="Karanlık veya aydınlık temayı değiştir" title="Tema">
+      <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+      <svg class="theme-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+      </svg>
+    </button>
+    <button id="btnReset" class="icon-btn" type="button" aria-label="Etkinliği sıfırla" title="Sıfırla">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+        <path d="M3 3v5h5"></path>
+      </svg>
+    </button>
+  </div>
+
+  <main class="app-shell">
+    <header class="title-card">
+      <h1>VKİ Akış Şeması</h1>
+      <p>Boş alanları uygun ifadelerle tamamlayınız, ardından farklı değerlerle akışı izleyiniz.</p>
+    </header>
+
+    <div class="workspace">
+      <section class="panel" aria-label="Etkileşimli VKİ akış şeması">
+        <div class="panel-head">
+          <h2 id="stageHeading" class="panel-title">Akış Şeması — 1. Aşama</h2>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <span id="slotBadge" class="badge is-primary num">Yerleşen: 0 / 6</span>
+            <span id="statusBadge" class="badge">Tamamlama Bekliyor</span>
+          </div>
+        </div>
+
+        <div class="chart-stage">
+          <svg id="flowSvg" viewBox="0 0 920 512" role="img" aria-label="Vücut kitle indeksi hesaplama ve kategori belirleme akış şeması">
+            <defs>
+              <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--sh-arrow)"></path>
+              </marker>
+              <marker id="arrOk" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok-border)"></path>
+              </marker>
+            </defs>
+
+            <!-- Bağlantı Okları -->
+            <path id="edge-start-input" class="fc-edge" d="M 125 60 L 125 81" marker-end="url(#arr)"></path>
+            <path id="edge-input-calc" class="fc-edge" d="M 125 133 L 125 157" marker-end="url(#arr)"></path>
+            <path id="edge-calc-d1" class="fc-edge" d="M 125 208 L 125 229" marker-end="url(#arr)"></path>
+
+            <path id="edge-d1-out1" class="fc-edge" d="M 125 335 L 125 372" marker-end="url(#arr)"></path>
+            <text class="fc-edge-label is-yes" x="150" y="357">Evet</text>
+            <path id="edge-out1-end1" class="fc-edge" d="M 125 430 L 125 452" marker-end="url(#arr)"></path>
+
+            <path id="edge-d1-d2" class="fc-edge" d="M 213 282 L 265 282" marker-end="url(#arr)"></path>
+            <text class="fc-edge-label is-no" x="239" y="269">Hayır</text>
+
+            <path id="edge-d2-out2" class="fc-edge" d="M 355 335 L 355 372" marker-end="url(#arr)"></path>
+            <text class="fc-edge-label is-yes" x="380" y="357">Evet</text>
+            <path id="edge-out2-end2" class="fc-edge" d="M 355 430 L 355 452" marker-end="url(#arr)"></path>
+
+            <path id="edge-d2-d3" class="fc-edge" d="M 443 282 L 495 282" marker-end="url(#arr)"></path>
+            <text class="fc-edge-label is-no" x="469" y="269">Hayır</text>
+
+            <path id="edge-d3-out3" class="fc-edge" d="M 585 335 L 585 372" marker-end="url(#arr)"></path>
+            <text class="fc-edge-label is-yes" x="610" y="357">Evet</text>
+            <path id="edge-out3-end3" class="fc-edge" d="M 585 430 L 585 452" marker-end="url(#arr)"></path>
+
+            <path id="edge-d3-out4" class="fc-edge" d="M 673 282 L 805 282 L 805 372" marker-end="url(#arr)"></path>
+            <text class="fc-edge-label is-no" x="739" y="269">Hayır</text>
+            <path id="edge-out4-end4" class="fc-edge" d="M 805 430 L 805 452" marker-end="url(#arr)"></path>
+
+            <!-- Sabit Düğümler -->
+            <g id="node-calc" class="fc-node">
+              <rect class="fc-shape proc" x="30" y="159" width="190" height="49" rx="6"></rect>
+              <text class="fc-text" x="125" y="183.5">VKİ = kilo / (boy^2)</text>
+            </g>
+
+            <g id="node-out1" class="fc-node">
+              <path class="fc-shape doc" d="M 52 374 H 198 V 422 Q 162 436 125 422 Q 88 408 52 422 Z"></path>
+              <text class="fc-text" x="125" y="399">Düşük kilolu</text>
+            </g>
+            <g id="node-end1" class="fc-node">
+              <ellipse class="fc-shape oval" cx="125" cy="476" rx="56" ry="22"></ellipse>
+              <text class="fc-text" x="125" y="476">Bitir</text>
+            </g>
+
+            <g id="node-d2" class="fc-node">
+              <polygon class="fc-shape dec" points="355,230 443,282 355,334 267,282"></polygon>
+              <text class="fc-text is-sm" x="355" y="273">18,5 &lt; VKİ ve</text>
+              <text class="fc-text is-sm" x="355" y="292">VKİ &lt;= 25</text>
+            </g>
+            <g id="node-end2" class="fc-node">
+              <ellipse class="fc-shape oval" cx="355" cy="476" rx="56" ry="22"></ellipse>
+              <text class="fc-text" x="355" y="476">Bitir</text>
+            </g>
+
+            <g id="node-out3" class="fc-node">
+              <path class="fc-shape doc" d="M 512 374 H 658 V 422 Q 622 436 585 422 Q 548 408 512 422 Z"></path>
+              <text class="fc-text" x="585" y="399">Fazla kilolu</text>
+            </g>
+            <g id="node-end3" class="fc-node">
+              <ellipse class="fc-shape oval" cx="585" cy="476" rx="56" ry="22"></ellipse>
+              <text class="fc-text" x="585" y="476">Bitir</text>
+            </g>
+
+            <g id="node-end4" class="fc-node">
+              <ellipse class="fc-shape oval" cx="805" cy="476" rx="56" ry="22"></ellipse>
+              <text class="fc-text" x="805" y="476">Bitir</text>
+            </g>
+
+            <!-- Boş Slot Düğümleri (6 adet) -->
+            <g id="slot-start" class="fc-node is-slot" data-slot="start" role="button" tabindex="0" aria-label="1. boş alan: başlangıç sembolü">
+              <ellipse class="fc-shape oval" cx="125" cy="36" rx="68" ry="24"></ellipse>
+              <text id="lbl-start" class="fc-text is-placeholder" x="125" y="36">1. Alan</text>
+            </g>
+
+            <g id="slot-input" class="fc-node is-slot" data-slot="input" role="button" tabindex="0" aria-label="2. boş alan: veri girişi sembolü">
+              <polygon class="fc-shape io" points="48,83 224,83 202,133 26,133"></polygon>
+              <text id="lbl-input" class="fc-text is-placeholder" x="125" y="108">2. Alan</text>
+            </g>
+
+            <g id="slot-d1" class="fc-node is-slot" data-slot="d1" role="button" tabindex="0" aria-label="3. boş alan: birinci karar sembolü">
+              <polygon class="fc-shape dec" points="125,230 213,282 125,334 37,282"></polygon>
+              <text id="lbl-d1-1" class="fc-text is-placeholder" x="125" y="282">3. Alan</text>
+              <text id="lbl-d1-2" class="fc-text is-sm" x="125" y="293"></text>
+            </g>
+
+            <g id="slot-out2" class="fc-node is-slot" data-slot="out2" role="button" tabindex="0" aria-label="4. boş alan: ikinci çıktı sembolü">
+              <path class="fc-shape doc" d="M 282 374 H 428 V 422 Q 392 436 355 422 Q 318 408 282 422 Z"></path>
+              <text id="lbl-out2" class="fc-text is-placeholder" x="355" y="399">4. Alan</text>
+            </g>
+
+            <g id="slot-d3" class="fc-node is-slot" data-slot="d3" role="button" tabindex="0" aria-label="5. boş alan: üçüncü karar sembolü">
+              <polygon class="fc-shape dec" points="585,230 673,282 585,334 497,282"></polygon>
+              <text id="lbl-d3-1" class="fc-text is-placeholder" x="585" y="282">5. Alan</text>
+              <text id="lbl-d3-2" class="fc-text is-sm" x="585" y="293"></text>
+            </g>
+
+            <g id="slot-out4" class="fc-node is-slot" data-slot="out4" role="button" tabindex="0" aria-label="6. boş alan: dördüncü çıktı sembolü">
+              <path class="fc-shape doc" d="M 732 374 H 878 V 422 Q 842 436 805 422 Q 768 408 732 422 Z"></path>
+              <text id="lbl-out4" class="fc-text is-placeholder" x="805" y="399">6. Alan</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="stage-actions">
+          <div id="stageBtnsLeft" class="action-group">
+            <button id="btnClearSlots" class="btn" type="button">Yerleşimi Temizle</button>
+          </div>
+          <div id="stageBtnsRight" class="action-group">
+            <button id="btnCheckFlow" class="btn btn-primary" type="button">Şemayı Kontrol Ediniz</button>
+            <button id="btnTraceRun" class="btn btn-primary" type="button" hidden>Akışı İzleyiniz</button>
+          </div>
+        </div>
+
+        <div id="feedbackBar" class="feedback" role="status" aria-live="polite">
+          <span>Bir kart ve bir boş alan seçerek akış şemasını tamamlayınız.</span>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="VKİ tablosu ve kontroller">
+        <div class="stage-tabs" role="tablist" aria-label="Etkinlik aşamaları">
+          <button id="tabBuild" class="mode-tab" type="button" role="tab" aria-selected="true">1. Şemayı Kur</button>
+          <button id="tabTrace" class="mode-tab" type="button" role="tab" aria-selected="false" disabled>2. Akışı İzle</button>
+        </div>
+
+        <table class="vki-table" aria-label="VKİ aralıkları ve sağlık durumu kategorileri">
+          <thead>
+            <tr>
+              <th>VKİ Aralığı</th>
+              <th>Kategori</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr id="row-low"><td class="num">VKİ ≤ 18,5</td><td>Düşük kilolu</td></tr>
+            <tr id="row-norm"><td class="num">18,5 &lt; VKİ ≤ 25</td><td>Normal kilolu</td></tr>
+            <tr id="row-over"><td class="num">25 &lt; VKİ ≤ 30</td><td>Fazla kilolu</td></tr>
+            <tr id="row-obese"><td class="num">VKİ &gt; 30</td><td>Obezite</td></tr>
+          </tbody>
+        </table>
+
+        <div id="sideDynamic" class="side-scroll"></div>
+
+        <div class="side-footer">
+          <button id="btnLegend" class="btn" type="button">Sembol Anahtarı</button>
+          <button id="btnSummary" class="btn" type="button">Kavram Özeti</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <dialog id="guideModal" aria-labelledby="guideTitle">
+    <div class="modal-head">
+      <h2 id="guideTitle">Kullanım Kılavuzu</h2>
+      <button id="btnCloseGuide" class="btn" type="button">Kapat</button>
+    </div>
+    <ul class="modal-list">
+      <li>Etkinlik klavye kullanmadan, tamamen dokunmatik seçimlerle iki aşamada tamamlanır.</li>
+      <li><strong>1. Aşama (Şemayı Kur):</strong> Bir ifade kartı ve boş bir şema alanına herhangi bir sırayla dokununuz. Yerleştirilen kartı geri almak için alana tekrar dokununuz.</li>
+      <li>Kart havuzunda iki adet sınır koşulu çeldiricisi yer alır; <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code> ve <code>&gt;=</code> işaretlerini VKİ tablosuyla karşılaştırınız.</li>
+      <li>Altı alanın tamamı doğrulandığında <strong>2. Aşama (Akışı İzle)</strong> açılır.</li>
+      <li><strong>2. Aşama:</strong> Boy ve kilo sürgülerini hareket ettiriniz ya da hazır senaryolardan birini seçip <strong>Akışı İzleyiniz</strong> butonuna dokununuz.</li>
+    </ul>
+  </dialog>
+
+  <dialog id="legendModal" aria-labelledby="legendTitle">
+    <div class="modal-head">
+      <h2 id="legendTitle">Akış Şeması Sembol Anahtarı</h2>
+      <button id="btnCloseLegend" class="btn" type="button">Kapat</button>
+    </div>
+    <table class="legend-table" aria-label="Akış şeması sembolleri">
+      <thead>
+        <tr><th style="text-align:center;">Sembol</th><th>Anlamı</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="icon-cell"><svg viewBox="0 0 70 30" width="66" height="28"><ellipse cx="35" cy="15" rx="28" ry="11" fill="var(--sh-oval)" stroke="var(--sh-oval-stroke)" stroke-width="2"></ellipse></svg></td>
+          <td><strong>Başlangıç / Bitiş:</strong> Algoritmanın başladığı ve bittiği adımları gösterir.</td>
+        </tr>
+        <tr>
+          <td class="icon-cell"><svg viewBox="0 0 70 30" width="66" height="28"><polygon points="14,5 64,5 56,25 6,25" fill="var(--sh-io)" stroke="var(--sh-io-stroke)" stroke-width="2"></polygon></svg></td>
+          <td><strong>Veri Girişi:</strong> Kullanıcıdan alınan girdi değerlerini temsil eder.</td>
+        </tr>
+        <tr>
+          <td class="icon-cell"><svg viewBox="0 0 70 30" width="66" height="28"><rect x="8" y="5" width="54" height="20" rx="3" fill="var(--sh-proc)" stroke="var(--sh-proc-stroke)" stroke-width="2"></rect></svg></td>
+          <td><strong>İşlem:</strong> Matematiksel hesaplama veya atama adımlarını gösterir.</td>
+        </tr>
+        <tr>
+          <td class="icon-cell"><svg viewBox="0 0 70 34" width="66" height="32"><polygon points="35,3 62,17 35,31 8,17" fill="var(--sh-dec)" stroke="var(--sh-dec-stroke)" stroke-width="2"></polygon></svg></td>
+          <td><strong>Karar:</strong> Koşulun doğruluğuna göre <em>Evet</em> veya <em>Hayır</em> koluna yönlendirir.</td>
+        </tr>
+        <tr>
+          <td class="icon-cell"><svg viewBox="0 0 70 32" width="66" height="30"><path d="M 10 5 H 60 V 23 Q 48 29 35 23 Q 22 17 10 23 Z" fill="var(--sh-doc)" stroke="var(--sh-doc-stroke)" stroke-width="2"></path></svg></td>
+          <td><strong>Çıktı (Yazdırma):</strong> İşlem sonucunun veya belirlenen kategorinin ekrana yazdırıldığını gösterir.</td>
+        </tr>
+      </tbody>
+    </table>
+  </dialog>
+
+  <dialog id="summaryModal" aria-labelledby="summaryTitle">
+    <div class="modal-head">
+      <h2 id="summaryTitle">Kavram Özeti</h2>
+      <button id="btnCloseSummary" class="btn" type="button">Kapat</button>
+    </div>
+    <ul class="modal-list">
+      <li><strong>Akış Şeması:</strong> Çözüm adımlarını standart geometrik şekiller ve yönlendirici oklarla görsel olarak temsil eder.</li>
+      <li><strong>Sınır Koşulları:</strong> Ardışık aralıkları tanımlarken eşitlik (<code>&lt;=</code>) işareti tam sınır değerlerinin (<code>18,5</code>, <code>25</code>, <code>30</code>) boşta kalmasını önler.</li>
+      <li><strong>Karar Yapısı:</strong> Birden fazla kategori olduğunda ilk koşul yanlış (<em>Hayır</em>) ise bir sonraki koşul test edilir.</li>
+      <li><strong>VKİ Hesabı:</strong> Boy metre (m), kilo kilogram (kg) biriminde alınarak <code>VKİ = kilo / (boy^2)</code> eşitliği uygulanır (<code>boy &gt; 0</code>).</li>
+    </ul>
+  </dialog>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ---------- Veri ---------- */
+      const SLOTS = [
+        { id: 'start', num: '1. Alan', expected: 'c_start', shape: 'Başlangıç', explain: 'Algoritmanın başlangıç adımı Başla ifadesidir.' },
+        { id: 'input', num: '2. Alan', expected: 'c_input', shape: 'Girdi', explain: 'VKİ hesabı için öncelikle kilo ve boy verileri alınır.' },
+        { id: 'd1', num: '3. Alan', expected: 'c_d1', shape: 'Karar', explain: 'Düşük kilolu aralığı VKİ ≤ 18,5 olduğundan koşul VKİ <= 18,5 olmalıdır.' },
+        { id: 'out2', num: '4. Alan', expected: 'c_out2', shape: 'Çıktı', explain: '18,5 < VKİ ve VKİ <= 25 koşulu sağlandığında Normal kilolu yazdırılır.' },
+        { id: 'd3', num: '5. Alan', expected: 'c_d3', shape: 'Karar', explain: 'Fazla kilolu aralığı 25 < VKİ ≤ 30 olduğundan koşul 25 < VKİ ve VKİ <= 30 olmalıdır.' },
+        { id: 'out4', num: '6. Alan', expected: 'c_out4', shape: 'Çıktı', explain: 'Önceki üç koşulun tümü yanlış olduğunda VKİ > 30 olur ve Obezite yazdırılır.' }
+      ];
+
+      const CARDS = [
+        { id: 'c_out2', label: 'Normal kilolu', lines: ['Normal kilolu'], tag: 'Çıktı' },
+        { id: 'c_bad1', label: 'VKİ < 18,5', lines: ['VKİ < 18,5'], tag: 'Karar' },
+        { id: 'c_start', label: 'Başla', lines: ['Başla'], tag: 'Başlangıç' },
+        { id: 'c_d3', label: '25 < VKİ ve VKİ <= 30', lines: ['25 < VKİ ve', 'VKİ <= 30'], tag: 'Karar' },
+        { id: 'c_out4', label: 'Obezite', lines: ['Obezite'], tag: 'Çıktı' },
+        { id: 'c_bad2', label: 'VKİ >= 30', lines: ['VKİ >= 30'], tag: 'Karar' },
+        { id: 'c_input', label: 'Kilo ve boy gir', lines: ['Kilo ve boy gir'], tag: 'Girdi' },
+        { id: 'c_d1', label: 'VKİ <= 18,5', lines: ['VKİ <= 18,5'], tag: 'Karar' }
+      ];
+
+      const PRESETS = [
+        { label: '1,70 m · 50 kg', h: 170, w: 50 },
+        { label: '1,60 m · 64 kg (Sınır)', h: 160, w: 64 },
+        { label: '1,70 m · 80 kg', h: 170, w: 80 },
+        { label: '1,70 m · 95 kg', h: 170, w: 95 }
+      ];
+
+      /* ---------- Ses ---------- */
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function unlockAudio() {
+        if (!soundEnabled) return null;
+        try {
+          if (!audioCtx) {
+            const Ctx = window.AudioContext || window.webkitAudioContext;
+            if (!Ctx) return null;
+            audioCtx = new Ctx();
+          }
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        } catch { return null; }
+      }
+
+      function playTone(freq, dur, type = 'sine', gain = 0.08, delay = 0) {
+        if (!soundEnabled) return;
+        const ctx = unlockAudio();
+        if (!ctx) return;
+        try {
+          const t0 = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(gain, t0 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.02);
+        } catch {}
+      }
+
+      const sfx = {
+        click() { playTone(520, 0.06, 'triangle', 0.06); },
+        step() { playTone(460, 0.08, 'sine', 0.065); },
+        good() { playTone(523.25, 0.11, 'triangle', 0.08, 0); playTone(659.25, 0.16, 'triangle', 0.08, 0.09); },
+        bad() { playTone(220, 0.14, 'sawtooth', 0.055, 0); playTone(185, 0.18, 'sawtooth', 0.05, 0.11); },
+        done() {
+          playTone(523.25, 0.12, 'triangle', 0.08, 0);
+          playTone(659.25, 0.12, 'triangle', 0.08, 0.09);
+          playTone(783.99, 0.22, 'triangle', 0.09, 0.18);
+        }
+      };
+
+      /* ---------- Durum ---------- */
+      let traceTimer = null;
+
+      function initialState() {
+        return {
+          stage: 'build', // 'build' | 'trace'
+          verified: false,
+          placements: {}, // slotId -> cardId
+          selectedCard: null,
+          selectedSlot: null,
+          wrongSlots: {}, // slotId -> true
+          heightCm: 175,
+          weightKg: 68,
+          activeNodes: [],
+          activeEdges: [],
+          traceLog: [],
+          traceCat: null
+        };
+      }
+
+      let state = initialState();
+
+      /* ---------- DOM ---------- */
+      const el = {
+        stageHeading: document.getElementById('stageHeading'),
+        slotBadge: document.getElementById('slotBadge'),
+        statusBadge: document.getElementById('statusBadge'),
+        feedbackBar: document.getElementById('feedbackBar'),
+        sideDynamic: document.getElementById('sideDynamic'),
+        tabBuild: document.getElementById('tabBuild'),
+        tabTrace: document.getElementById('tabTrace'),
+        btnClearSlots: document.getElementById('btnClearSlots'),
+        btnCheckFlow: document.getElementById('btnCheckFlow'),
+        btnTraceRun: document.getElementById('btnTraceRun'),
+        btnSound: document.getElementById('btnSound'),
+        btnHelp: document.getElementById('btnHelp'),
+        btnTheme: document.getElementById('btnTheme'),
+        btnReset: document.getElementById('btnReset'),
+        btnLegend: document.getElementById('btnLegend'),
+        btnSummary: document.getElementById('btnSummary'),
+        guideModal: document.getElementById('guideModal'),
+        legendModal: document.getElementById('legendModal'),
+        summaryModal: document.getElementById('summaryModal'),
+        btnCloseGuide: document.getElementById('btnCloseGuide'),
+        btnCloseLegend: document.getElementById('btnCloseLegend'),
+        btnCloseSummary: document.getElementById('btnCloseSummary'),
+        rows: {
+          low: document.getElementById('row-low'),
+          norm: document.getElementById('row-norm'),
+          over: document.getElementById('row-over'),
+          obese: document.getElementById('row-obese')
+        }
+      };
+
+      const slotEls = {};
+      SLOTS.forEach(s => { slotEls[s.id] = document.getElementById('slot-' + s.id); });
+
+      /* ---------- Yardımcılar ---------- */
+      function clearTraceTimer() {
+        if (traceTimer) { clearInterval(traceTimer); traceTimer = null; }
+      }
+
+      function clearNode(node) {
+        while (node.firstChild) node.removeChild(node.firstChild);
+      }
+
+      function makeEl(tag, cls, text) {
+        const node = document.createElement(tag);
+        if (cls) node.className = cls;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function setFeedback(kind, text) {
+        el.feedbackBar.className = 'feedback' + (kind === 'ok' ? ' is-ok' : kind === 'err' ? ' is-err' : kind === 'warn' ? ' is-warn' : '');
+        el.feedbackBar.textContent = text;
+      }
+
+      function fmtTr(num, decimals = 1) {
+        return num.toLocaleString('tr-TR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      }
+
+      function calcVki(hCm, wKg) {
+        const h = hCm / 100;
+        return wKg / (h * h);
+      }
+
+      function getCard(cardId) {
+        return CARDS.find(c => c.id === cardId) || null;
+      }
+
+      function isCardUsed(cardId) {
+        return Object.values(state.placements).includes(cardId);
+      }
+
+      /* ---------- SVG Güncelleme ---------- */
+      function updateFlowSvg() {
+        const allNodes = document.querySelectorAll('#flowSvg .fc-node');
+        allNodes.forEach(n => n.classList.remove('is-trace'));
+        const allEdges = document.querySelectorAll('#flowSvg .fc-edge');
+        allEdges.forEach(e => {
+          e.classList.remove('is-active');
+          e.setAttribute('marker-end', 'url(#arr)');
+        });
+
+        state.activeNodes.forEach(id => {
+          const n = document.getElementById(id);
+          if (n) n.classList.add('is-trace');
+        });
+        state.activeEdges.forEach(id => {
+          const e = document.getElementById(id);
+          if (e) {
+            e.classList.add('is-active');
+            e.setAttribute('marker-end', 'url(#arrOk)');
+          }
+        });
+
+        SLOTS.forEach(s => {
+          const g = slotEls[s.id];
+          const cardId = state.placements[s.id];
+          const card = cardId ? getCard(cardId) : null;
+          const isSel = state.selectedSlot === s.id;
+          const isWrong = Boolean(state.wrongSlots[s.id]);
+
+          g.classList.toggle('has-card', Boolean(card));
+          g.classList.toggle('is-selected', isSel);
+          g.classList.toggle('is-wrong', isWrong);
+          g.classList.toggle('is-correct', state.verified && !state.activeNodes.includes('slot-' + s.id));
+
+          if (s.id === 'd1' || s.id === 'd3') {
+            const t1 = document.getElementById(`lbl-${s.id}-1`);
+            const t2 = document.getElementById(`lbl-${s.id}-2`);
+            if (!card) {
+              t1.textContent = s.num;
+              t1.setAttribute('y', '282');
+              t1.className.baseVal = 'fc-text is-placeholder';
+              t2.textContent = '';
+            } else if (card.lines.length === 2) {
+              t1.textContent = card.lines[0];
+              t1.setAttribute('y', '273');
+              t1.className.baseVal = 'fc-text is-sm' + (isWrong ? ' is-err' : '');
+              t2.textContent = card.lines[1];
+              t2.className.baseVal = 'fc-text is-sm' + (isWrong ? ' is-err' : '');
+            } else {
+              t1.textContent = card.lines[0];
+              t1.setAttribute('y', '282');
+              t1.className.baseVal = 'fc-text' + (isWrong ? ' is-err' : '');
+              t2.textContent = '';
+            }
+          } else {
+            const lbl = document.getElementById(`lbl-${s.id}`);
+            if (!card) {
+              lbl.textContent = s.num;
+              lbl.className.baseVal = 'fc-text is-placeholder';
+            } else {
+              lbl.textContent = card.label;
+              const cls = card.label.length > 15 ? 'fc-text is-sm' : 'fc-text';
+              lbl.className.baseVal = cls + (isWrong ? ' is-err' : '');
+            }
+          }
+        });
+
+        Object.entries(el.rows).forEach(([k, tr]) => {
+          tr.classList.toggle('is-active', state.traceCat === k);
+        });
+      }
+
+      /* ---------- Yerleştirme Mantığı ---------- */
+      function placeCard(slotId, cardId) {
+        if (state.verified) return;
+        // Eğer kart başka slottaysa çıkar
+        Object.keys(state.placements).forEach(k => {
+          if (state.placements[k] === cardId) delete state.placements[k];
+        });
+        state.placements[slotId] = cardId;
+        delete state.wrongSlots[slotId];
+        state.selectedCard = null;
+        state.selectedSlot = null;
+        const slot = SLOTS.find(s => s.id === slotId);
+        const card = getCard(cardId);
+        sfx.step();
+        setFeedback('info', `${card.label} ifadesi ${slot.num} içine yerleştirildi.`);
+        renderAll();
+      }
+
+      function onSlotClick(slotId) {
+        if (state.stage !== 'build' || state.verified) return;
+        unlockAudio();
+        if (state.selectedCard) {
+          placeCard(slotId, state.selectedCard);
+          return;
+        }
+        if (state.placements[slotId]) {
+          sfx.click();
+          const card = getCard(state.placements[slotId]);
+          delete state.placements[slotId];
+          delete state.wrongSlots[slotId];
+          setFeedback('info', `${card.label} kartı havuza geri alındı.`);
+          renderAll();
+          return;
+        }
+        sfx.click();
+        state.selectedSlot = state.selectedSlot === slotId ? null : slotId;
+        if (state.selectedSlot) {
+          const slot = SLOTS.find(s => s.id === slotId);
+          setFeedback('info', `${slot.num} seçildi. Yerleştirmek istediğiniz kartı seçiniz.`);
+        }
+        renderAll();
+      }
+
+      function onCardClick(cardId) {
+        if (state.stage !== 'build' || state.verified) return;
+        unlockAudio();
+        if (isCardUsed(cardId)) return;
+        if (state.selectedSlot) {
+          placeCard(state.selectedSlot, cardId);
+          return;
+        }
+        sfx.click();
+        state.selectedCard = state.selectedCard === cardId ? null : cardId;
+        if (state.selectedCard) {
+          const card = getCard(cardId);
+          setFeedback('info', `${card.label} kartı seçildi. Yerleştirmek istediğiniz boş alana dokununuz.`);
+        }
+        renderAll();
+      }
+
+      function checkFlow() {
+        unlockAudio();
+        const placedCount = Object.keys(state.placements).length;
+        if (placedCount < SLOTS.length) {
+          sfx.bad();
+          setFeedback('warn', `Şemada henüz ${SLOTS.length - placedCount} boş alan var. Tüm boş alanları doldurduktan sonra kontrol ediniz.`);
+          return;
+        }
+
+        const wrongs = {};
+        let firstExplain = '';
+        SLOTS.forEach(s => {
+          if (state.placements[s.id] !== s.expected) {
+            wrongs[s.id] = true;
+            if (!firstExplain) firstExplain = `${s.num}: ${s.explain}`;
+          }
+        });
+
+        state.wrongSlots = wrongs;
+        const wrongCount = Object.keys(wrongs).length;
+
+        if (wrongCount === 0) {
+          state.verified = true;
+          state.selectedCard = null;
+          state.selectedSlot = null;
+          el.tabTrace.disabled = false;
+          sfx.done();
+          setFeedback('ok', 'Tüm akış şeması alanları doğrulandı. 2. Aşama (Akışı İzle) açıldı.');
+        } else {
+          sfx.bad();
+          setFeedback('err', `${wrongCount} alanda düzeltme gerekiyor. ${firstExplain}`);
+        }
+        renderAll();
+      }
+
+      /* ---------- Aşama 2: Akış İzleme ---------- */
+      function runTrace() {
+        if (!state.verified) return;
+        unlockAudio();
+        clearTraceTimer();
+        state.activeNodes = [];
+        state.activeEdges = [];
+        state.traceLog = [];
+        state.traceCat = null;
+
+        const hCm = state.heightCm;
+        const hM = hCm / 100;
+        const wKg = state.weightKg;
+        const vki = calcVki(hCm, wKg);
+        const vkiStr = fmtTr(vki, 1);
+
+        const steps = [
+          { node: 'slot-start', edge: null, log: 'Başla adımı çalıştırıldı.' },
+          { node: 'slot-input', edge: 'edge-start-input', log: `Boy = ${fmtTr(hM, 2)} m, kilo = ${wKg} kg alındı.` },
+          { node: 'node-calc', edge: 'edge-input-calc', log: `VKİ = ${wKg} / (${fmtTr(hM, 2)}^2) = ${vkiStr} hesaplandı.` },
+          { node: 'slot-d1', edge: 'edge-calc-d1', log: `1. Karar: ${vkiStr} <= 18,5 kontrol ediliyor.` }
+        ];
+
+        let catKey = 'obese';
+        let catLabel = 'Obezite';
+        if (vki <= 18.5) {
+          catKey = 'low';
+          catLabel = 'Düşük kilolu';
+          steps.push({ node: 'node-out1', edge: 'edge-d1-out1', log: 'Evet kolu izlendi: Düşük kilolu yazdırıldı.' });
+          steps.push({ node: 'node-end1', edge: 'edge-out1-end1', log: 'Bitir adımıyla algoritma sonlandı.' });
+        } else {
+          steps.push({ node: 'node-d2', edge: 'edge-d1-d2', log: `Hayır. 2. Karar: 18,5 < ${vkiStr} <= 25 kontrol ediliyor.` });
+          if (vki <= 25) {
+            catKey = 'norm';
+            catLabel = 'Normal kilolu';
+            steps.push({ node: 'slot-out2', edge: 'edge-d2-out2', log: 'Evet kolu izlendi: Normal kilolu yazdırıldı.' });
+            steps.push({ node: 'node-end2', edge: 'edge-out2-end2', log: 'Bitir adımıyla algoritma sonlandı.' });
+          } else {
+            steps.push({ node: 'slot-d3', edge: 'edge-d2-d3', log: `Hayır. 3. Karar: 25 < ${vkiStr} <= 30 kontrol ediliyor.` });
+            if (vki <= 30) {
+              catKey = 'over';
+              catLabel = 'Fazla kilolu';
+              steps.push({ node: 'node-out3', edge: 'edge-d3-out3', log: 'Evet kolu izlendi: Fazla kilolu yazdırıldı.' });
+              steps.push({ node: 'node-end3', edge: 'edge-out3-end3', log: 'Bitir adımıyla algoritma sonlandı.' });
+            } else {
+              catKey = 'obese';
+              catLabel = 'Obezite';
+              steps.push({ node: 'slot-out4', edge: 'edge-d3-out4', log: 'Hayır kolu izlendi: Obezite yazdırıldı.' });
+              steps.push({ node: 'node-end4', edge: 'edge-out4-end4', log: 'Bitir adımıyla algoritma sonlandı.' });
+            }
+          }
+        }
+
+        let i = 0;
+        const advance = () => {
+          const st = steps[i];
+          state.activeNodes.push(st.node);
+          if (st.edge) state.activeEdges.push(st.edge);
+          state.traceLog.push(st.log);
+          if (i === steps.length - 1) {
+            state.traceCat = catKey;
+            sfx.done();
+            setFeedback('ok', `VKİ = ${vkiStr} → ${catLabel} kategorisine ulaşıldı.`);
+            clearTraceTimer();
+          } else {
+            sfx.step();
+            setFeedback('info', st.log);
+          }
+          i++;
+          updateFlowSvg();
+          renderSide();
+        };
+
+        advance();
+        traceTimer = setInterval(advance, 560);
+      }
+
+      /* ---------- Yan Panel Çizimi ---------- */
+      function renderSide() {
+        const box = el.sideDynamic;
+        clearNode(box);
+
+        if (state.stage === 'build') {
+          box.appendChild(makeEl('h3', 'sub-head', 'İfade Kartları (6 doğru, 2 çeldirici)'));
+          const pool = makeEl('div', 'card-pool');
+          CARDS.forEach(c => {
+            const used = isCardUsed(c.id);
+            const sel = state.selectedCard === c.id;
+            const btn = makeEl('button', 'pool-card' + (sel ? ' is-selected' : '') + (used ? ' is-used' : ''));
+            btn.type = 'button';
+            btn.disabled = used || state.verified;
+            btn.appendChild(makeEl('span', 'num', c.label));
+            btn.appendChild(makeEl('span', 'card-tag', used ? 'Yerleştirildi' : c.tag));
+            btn.addEventListener('click', () => onCardClick(c.id));
+            pool.appendChild(btn);
+          });
+          box.appendChild(pool);
+
+          if (state.verified) {
+            const goBtn = makeEl('button', 'btn btn-primary', '2. Aşamaya Geç: Akışı İzle');
+            goBtn.type = 'button';
+            goBtn.addEventListener('click', () => {
+              sfx.click();
+              state.stage = 'trace';
+              renderAll();
+              runTrace();
+            });
+            box.appendChild(goBtn);
+          }
+          return;
+        }
+
+        // Aşama 2 kontrolleri
+        const vki = calcVki(state.heightCm, state.weightKg);
+        const readout = makeEl('div', 'vki-readout');
+        readout.appendChild(makeEl('span', '', 'Hesaplanan VKİ'));
+        readout.appendChild(makeEl('span', 'badge is-ok num', fmtTr(vki, 1)));
+        box.appendChild(readout);
+
+        function makeStepper(label, val, min, max, unit, fmt, onChange) {
+          const card = makeEl('div', 'stepper-card');
+          const head = makeEl('div', 'stepper-head');
+          head.appendChild(makeEl('span', '', label));
+          head.appendChild(makeEl('span', 'badge is-primary num', `${fmt(val)} ${unit}`));
+          card.appendChild(head);
+
+          const row = makeEl('div', 'stepper-row');
+          const minus = makeEl('button', 'step-btn', '−');
+          minus.type = 'button';
+          minus.addEventListener('click', () => {
+            unlockAudio();
+            if (val > min) { sfx.click(); onChange(val - 1); }
+          });
+
+          const slider = document.createElement('input');
+          slider.type = 'range';
+          slider.className = 'range-slider';
+          slider.min = String(min);
+          slider.max = String(max);
+          slider.step = '1';
+          slider.value = String(val);
+          slider.setAttribute('aria-label', label);
+          slider.addEventListener('input', () => onChange(Number(slider.value)));
+
+          const plus = makeEl('button', 'step-btn', '+');
+          plus.type = 'button';
+          plus.addEventListener('click', () => {
+            unlockAudio();
+            if (val < max) { sfx.click(); onChange(val + 1); }
+          });
+
+          row.appendChild(minus);
+          row.appendChild(slider);
+          row.appendChild(plus);
+          card.appendChild(row);
+          return card;
+        }
+
+        box.appendChild(makeStepper('Boy', state.heightCm, 140, 210, 'm', v => fmtTr(v / 100, 2), v => {
+          clearTraceTimer();
+          state.heightCm = v;
+          state.activeNodes = [];
+          state.activeEdges = [];
+          state.traceCat = null;
+          renderAll();
+        }));
+
+        box.appendChild(makeStepper('Kilo', state.weightKg, 35, 130, 'kg', v => String(v), v => {
+          clearTraceTimer();
+          state.weightKg = v;
+          state.activeNodes = [];
+          state.activeEdges = [];
+          state.traceCat = null;
+          renderAll();
+        }));
+
+        box.appendChild(makeEl('h3', 'sub-head', 'Örnek Senaryolar'));
+        const presets = makeEl('div', 'preset-grid');
+        PRESETS.forEach(pr => {
+          const btn = makeEl('button', 'preset-btn', pr.label);
+          btn.type = 'button';
+          btn.addEventListener('click', () => {
+            unlockAudio();
+            sfx.click();
+            state.heightCm = pr.h;
+            state.weightKg = pr.w;
+            runTrace();
+          });
+          presets.appendChild(btn);
+        });
+        box.appendChild(presets);
+
+        if (state.traceLog.length > 0) {
+          box.appendChild(makeEl('h3', 'sub-head', 'İzleme Günlüğü'));
+          const ol = makeEl('ol', 'trace-log');
+          state.traceLog.forEach(line => ol.appendChild(makeEl('li', 'num', line)));
+          box.appendChild(ol);
+        }
+      }
+
+      /* ---------- Ana Çizim ---------- */
+      function renderAll() {
+        const placed = Object.keys(state.placements).length;
+        el.slotBadge.textContent = `Yerleşen: ${placed} / 6`;
+        el.slotBadge.className = 'badge num ' + (state.verified ? 'is-ok' : 'is-primary');
+
+        el.statusBadge.textContent = state.verified ? 'Doğrulandı' : 'Tamamlama Bekliyor';
+        el.statusBadge.className = 'badge ' + (state.verified ? 'is-ok' : '');
+
+        el.stageHeading.textContent = state.stage === 'build' ? 'Akış Şeması — 1. Aşama' : 'Akış Şeması — 2. Aşama (İzleme)';
+        el.tabBuild.setAttribute('aria-selected', state.stage === 'build' ? 'true' : 'false');
+        el.tabTrace.setAttribute('aria-selected', state.stage === 'trace' ? 'true' : 'false');
+        el.tabTrace.disabled = !state.verified;
+
+        el.btnClearSlots.hidden = state.stage !== 'build' || state.verified;
+        el.btnCheckFlow.hidden = state.stage !== 'build' || state.verified;
+        el.btnTraceRun.hidden = state.stage !== 'trace';
+
+        updateFlowSvg();
+        renderSide();
+      }
+
+      /* ---------- Olaylar ---------- */
+      SLOTS.forEach(s => {
+        const g = slotEls[s.id];
+        g.addEventListener('click', () => onSlotClick(s.id));
+        g.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSlotClick(s.id);
+          }
+        });
+      });
+
+      el.btnCheckFlow.addEventListener('click', checkFlow);
+
+      el.btnClearSlots.addEventListener('click', () => {
+        if (state.verified) return;
+        unlockAudio();
+        sfx.click();
+        state.placements = {};
+        state.wrongSlots = {};
+        state.selectedCard = null;
+        state.selectedSlot = null;
+        setFeedback('info', 'Tüm yerleşimler temizlendi. Yeniden seçim yapabilirsiniz.');
+        renderAll();
+      });
+
+      el.btnTraceRun.addEventListener('click', runTrace);
+
+      el.tabBuild.addEventListener('click', () => {
+        if (state.stage === 'build') return;
+        clearTraceTimer();
+        sfx.click();
+        state.stage = 'build';
+        state.activeNodes = [];
+        state.activeEdges = [];
+        state.traceCat = null;
+        renderAll();
+      });
+
+      el.tabTrace.addEventListener('click', () => {
+        if (!state.verified || state.stage === 'trace') return;
+        sfx.click();
+        state.stage = 'trace';
+        renderAll();
+        runTrace();
+      });
+
+      el.btnSound.addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        el.btnSound.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+        if (soundEnabled) { unlockAudio(); sfx.click(); }
+      });
+
+      el.btnTheme.addEventListener('click', () => {
+        unlockAudio();
+        sfx.click();
+        const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', next === 'dark' ? '#0e1722' : '#f4f1ea');
+      });
+
+      el.btnReset.addEventListener('click', () => {
+        clearTraceTimer();
+        unlockAudio();
+        sfx.click();
+        state = initialState();
+        setFeedback('info', 'Etkinlik sıfırlandı. Bir kart ve bir boş alan seçerek akış şemasını tamamlayınız.');
+        renderAll();
+      });
+
+      let lastTrigger = null;
+      function openModal(dlg, trigger) {
+        lastTrigger = trigger || document.activeElement;
+        if (typeof dlg.showModal === 'function') dlg.showModal();
+        else dlg.setAttribute('open', '');
+      }
+      function closeModal(dlg) {
+        if (typeof dlg.close === 'function') dlg.close();
+        else dlg.removeAttribute('open');
+        if (lastTrigger && typeof lastTrigger.focus === 'function') lastTrigger.focus();
+      }
+
+      el.btnHelp.addEventListener('click', () => { unlockAudio(); sfx.click(); openModal(el.guideModal, el.btnHelp); });
+      el.btnLegend.addEventListener('click', () => { unlockAudio(); sfx.click(); openModal(el.legendModal, el.btnLegend); });
+      el.btnSummary.addEventListener('click', () => { unlockAudio(); sfx.click(); openModal(el.summaryModal, el.btnSummary); });
+      el.btnCloseGuide.addEventListener('click', () => closeModal(el.guideModal));
+      el.btnCloseLegend.addEventListener('click', () => closeModal(el.legendModal));
+      el.btnCloseSummary.addEventListener('click', () => closeModal(el.summaryModal));
+
+      [el.guideModal, el.legendModal, el.summaryModal].forEach(dlg => {
+        dlg.addEventListener('click', e => {
+          if (e.target === dlg) closeModal(dlg);
+        });
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
