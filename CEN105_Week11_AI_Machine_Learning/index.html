@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CEN105 Hafta 11 (Sade &amp; TR Destekli) · Yapay Zekâ ve Makine Öğrenmesi</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+    .btn-3d {
+      transition: transform 0.08s ease, background-color 0.15s ease;
+      border-bottom: 4px solid rgba(0,0,0,0.2);
+    }
+    .btn-3d:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+    .btn-green { background: #58cc02; color: #fff; border-bottom: 4px solid #46a302; }
+    .btn-green:hover:not(:disabled) { background: #61e002; }
+    .btn-indigo { background: #4f46e5; color: #fff; border-bottom: 4px solid #3730a3; }
+    .btn-indigo:hover:not(:disabled) { background: #6366f1; }
+    .btn-slate { background: #e2e8f0; color: #334155; border-bottom: 4px solid #94a3b8; }
+    .btn-slate:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-green:disabled, .btn-slate:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tab-btn { white-space: nowrap; transition: all 0.15s; }
+    .tab-btn.active { background: #4f46e5; color: #fff; box-shadow: 0 2px 8px rgba(79,70,229,0.25); }
+    .duo-choice {
+      border: 2px solid #e2e8f0;
+      border-bottom: 4px solid #cbd5e1;
+      background: #fff;
+      transition: all 0.12s;
+    }
+    .duo-choice:hover:not(.locked) { border-color: #6366f1; background: #eef2ff; }
+    .duo-choice.selected { border-color: #4f46e5; background: #e0e7ff; color: #312e81; }
+    .duo-choice.correct { border-color: #22c55e !important; background: #dcfce7 !important; color: #14532d !important; }
+    .duo-choice.wrong { border-color: #ef4444 !important; background: #fee2e2 !important; color: #7f1d1d !important; }
+    .chip { border: 2px solid #cbd5e1; border-bottom: 3px solid #94a3b8; background: #fff; transition: all 0.12s; }
+    .chip:hover:not(:disabled) { border-color: #4f46e5; background: #eef2ff; }
+    .chip.picked { background: #4f46e5; color: #fff; border-color: #3730a3; }
+    .tr-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid #fcd34d;
+      background: #fef9c3;
+      color: #854d0e;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s;
+      flex-shrink: 0;
+    }
+    .tr-btn:hover { background: #fef08a; }
+    .tr-btn.on { background: #f59e0b; color: #fff; border-color: #d97706; }
+    .blank-input {
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-weight: 700;
+      color: #1e1b4b;
+      background: #fff;
+      min-width: 130px;
+      max-width: 220px;
+      outline: none;
+    }
+    .blank-input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.15); }
+    .blank-input.ok { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+    .blank-input.bad { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+    .flip-card { perspective: 1000px; cursor: pointer; }
+    .flip-inner { position: relative; width: 100%; min-height: 210px; transition: transform 0.5s; transform-style: preserve-3d; }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 1.5rem; border-radius: 1.25rem;
+    }
+    .flip-back { transform: rotateY(180deg); }
+    .drawer-up { animation: slideUp 0.2s ease-out; }
+    @keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 text-white font-black flex items-center justify-center shadow">W11</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-black text-slate-900 leading-tight">Hafta 11 — Sade Çalışma Modu (B1 English)</h1>
+          <p class="text-[11px] text-slate-500 font-medium">10 Kısa Kart · Her cümlede 🇹🇷 TR butonu · Basit İngilizce + Türkçe</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 text-xs font-bold">
+        <span class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">⭐ <span id="hdr-xp">0</span></span>
+        <span class="px-2.5 py-1 rounded-xl bg-orange-50 text-orange-800 border border-orange-200">🔥 <span id="hdr-streak">0</span></span>
+        <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">📖 <span id="hdr-cards">0</span>/10</span>
+        <button id="btn-sound" onclick="toggleSound()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200" title="Ses Aç/Kapat">🔊</button>
+      </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto">
+      <button class="tab-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="cards10" onclick="switchTab('cards10')">📖 10 Kısa Kart</button>
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="duo" onclick="switchTab('duo')">🦉 Duolingo Quiz (32)</button>
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="blanks" onclick="switchTab('blanks')">✍️ EN Boşluk Doldurma (28)</button>
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="terms" onclick="switchTab('terms')">🃏 Terim Kartları (35)</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="max-w-4xl w-full mx-auto px-4 py-5 flex-1">
+
+    <!-- ============ TAB 1: 10 SHORT TOPIC CARDS ============ -->
+    <section id="tab-cards10" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold text-slate-600">İlerleme (28 slayt yerine sadece 10 kısa kart!)</span>
+          <span id="c10-prog-txt" class="text-xs font-black text-emerald-700">0 / 10</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-3">
+          <div id="c10-prog-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+        </div>
+        <div id="c10-dots" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Card Box -->
+      <div class="bg-white rounded-2xl border-2 border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div id="c10-badge" class="text-[11px] font-bold text-emerald-400"></div>
+            <h2 id="c10-title" class="text-lg sm:text-xl font-black leading-tight"></h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="c10-all-tr" onclick="toggleAllTr()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-amber-950 transition">
+              🇹🇷 Tüm Türkçeleri Aç
+            </button>
+            <button id="c10-done-btn" onclick="toggleCardRead()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white transition">
+              ☐ Tamam
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <p id="c10-sub" class="text-xs font-semibold text-slate-500 uppercase tracking-wider"></p>
+
+          <!-- Sentence-by-sentence list with per-line TR button -->
+          <div id="c10-sentences" class="space-y-2.5"></div>
+
+          <!-- Optional reveal Q&As (Card 10) -->
+          <div id="c10-reveals" class="space-y-2"></div>
+
+          <!-- 3-Column Key Terms Table -->
+          <div class="pt-3 border-t border-slate-200">
+            <div class="text-xs font-black text-indigo-800 uppercase tracking-wider mb-2">📌 Önemli Kavramlar (Sınav Kelimesi · Basit İngilizce · Türkçe)</div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="bg-indigo-50 text-indigo-900">
+                    <th class="p-2 text-left">Exam Term (EN)</th>
+                    <th class="p-2 text-left">Simple English</th>
+                    <th class="p-2 text-left">Türkçe</th>
+                  </tr>
+                </thead>
+                <tbody id="c10-terms" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex items-center justify-between">
+          <button id="c10-prev" onclick="moveC10(-1)" class="btn-3d btn-slate px-4 py-2 rounded-xl text-xs font-bold">← Önceki</button>
+          <span id="c10-num" class="text-xs font-bold text-slate-500">1 / 10</span>
+          <button id="c10-next" onclick="moveC10(1)" class="btn-3d btn-indigo px-4 py-2 rounded-xl text-xs font-bold">Sonraki →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 2: DUOLINGO QUIZ ============ -->
+    <section id="tab-duo" class="hidden space-y-4">
+      <div id="duo-lobby" class="space-y-4">
+        <div class="bg-gradient-to-br from-lime-500 to-green-600 rounded-2xl p-5 text-white shadow flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl">🦉</div>
+            <div>
+              <h2 class="text-lg sm:text-xl font-black">Basit İngilizceli Duolingo Quiz</h2>
+              <p class="text-xs sm:text-sm text-lime-50">Her soruda <strong>🇹🇷 Soruyu Çevir</strong> butonu var! Yanlışlar tur sonunda tekrar gelir.</p>
+            </div>
+          </div>
+          <button onclick="startDuo(0)" class="btn-3d bg-white text-green-700 hover:bg-lime-50 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">
+            🚀 Karışık Maraton (15)
+          </button>
+        </div>
+        <div id="duo-units-grid" class="grid sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div id="duo-arena" class="hidden max-w-2xl mx-auto space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center gap-3">
+          <button onclick="exitDuo()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+          <div class="flex-1 h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5">
+            <div id="duo-bar" class="h-full bg-lime-500 rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-xs font-black">❤️ <span id="duo-hearts">5</span></span>
+          <span id="duo-counter" class="text-xs font-bold text-slate-500">1/8</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm">
+          <div class="flex items-start gap-3 mb-4">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-lime-400 to-green-600 flex items-center justify-center text-2xl shrink-0">🦉</div>
+            <div class="flex-1 bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span id="duo-type-badge" class="text-[10px] font-black uppercase tracking-wider text-indigo-600"></span>
+                <button id="duo-tr-btn" onclick="toggleDuoTr()" class="tr-btn">🇹🇷 Soruyu Türkçeye Çevir</button>
+              </div>
+              <h3 id="duo-prompt" class="text-base sm:text-lg font-bold text-slate-900 leading-snug"></h3>
+              <div id="duo-tr-box" class="hidden mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 font-medium"></div>
+            </div>
+          </div>
+
+          <div id="duo-content" class="space-y-3"></div>
+          <div id="duo-feedback" class="hidden mt-4 p-4 rounded-2xl border-2 drawer-up"></div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+            <button onclick="exitDuo()" class="text-xs font-bold text-slate-400 hover:text-slate-600">Çıkış</button>
+            <button id="duo-action-btn" onclick="duoAction()" class="btn-3d btn-green px-6 py-2.5 rounded-xl text-sm font-black" disabled>Kontrol Et</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="duo-result" class="hidden max-w-lg mx-auto bg-white rounded-2xl border-2 border-emerald-300 p-6 text-center shadow-md space-y-4">
+        <div class="text-5xl">🎉</div>
+        <h2 class="text-2xl font-black text-slate-900">Tebrikler, Tur Bitti!</h2>
+        <div id="duo-res-stats" class="grid grid-cols-3 gap-2 text-xs"></div>
+        <div class="flex justify-center gap-2">
+          <button onclick="exitDuo()" class="btn-3d btn-slate px-4 py-2 rounded-xl text-xs font-bold">Ünitelere Dön</button>
+          <button onclick="startDuo(currentDuoUnit)" class="btn-3d btn-green px-5 py-2 rounded-xl text-xs font-black">↻ Tekrar Oyna</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 3: TYPED EN BLANKS ============ -->
+    <section id="tab-blanks" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900">✍️ İngilizce Boşluk Doldurma (28 Temel Kelime)</h2>
+          <p class="text-xs text-slate-500">UK/US yazımları geçerlidir (<code>labelled</code>/<code>labeled</code>, <code>behaviour</code>/<code>behavior</code>).</p>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-2 rounded-xl cursor-pointer">
+          <input id="wb-toggle" type="checkbox" onchange="toggleWordBank()" class="accent-indigo-600">
+          Kelime Bankası
+        </label>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div id="blank-cats" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex gap-2 text-xs font-bold">
+          <span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">✓ <span id="bl-ok">0</span></span>
+          <span class="text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">✕ <span id="bl-bad">0</span></span>
+          <span class="text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg"><span id="bl-pos">0</span>/<span id="bl-total">28</span></span>
+        </div>
+      </div>
+
+      <div id="blank-wordbank" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+        <div class="text-[11px] font-black uppercase text-indigo-700 mb-2">Kelime Bankası (tıkla, kutuya yaz)</div>
+        <div id="blank-wb-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="blank-card" class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="bl-cat-badge" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold"></span>
+          <button id="bl-tr-btn" onclick="toggleBlankTr()" class="tr-btn">🇹🇷 Cümleyi Türkçeye Çevir</button>
+        </div>
+
+        <div id="bl-sentence" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed bg-slate-50 border border-slate-200 rounded-2xl p-5"></div>
+        <div id="bl-tr-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950 font-medium"></div>
+
+        <div id="bl-hint-box" class="hidden p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm text-indigo-950 font-medium space-y-1"></div>
+        <div id="bl-feedback" class="hidden p-3.5 rounded-xl border-2 text-sm font-semibold"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex gap-2">
+            <button onclick="showBlankHint()" class="btn-3d btn-slate px-3.5 py-2 rounded-xl text-xs font-bold">💡 İpucu (<span id="bl-hint-lvl">0</span>/2)</button>
+            <button onclick="revealBlankAnswer()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">Cevabı Göster</button>
+          </div>
+          <div class="flex gap-2">
+            <button id="bl-check-btn" onclick="checkBlank()" class="btn-3d btn-green px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">Kontrol Et</button>
+            <button id="bl-next-btn" onclick="nextBlank()" class="hidden btn-3d btn-indigo px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">Sonraki →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="blank-summary" class="hidden bg-white rounded-2xl border-2 border-indigo-300 p-6 text-center shadow-md space-y-4">
+        <div class="text-5xl">🏆</div>
+        <h3 class="text-2xl font-black text-slate-900">Tur Tamamlandı!</h3>
+        <p id="bl-sum-text" class="text-sm text-slate-600 font-medium"></p>
+        <div class="flex justify-center gap-2">
+          <button id="bl-retry-wrong" onclick="retryWrongBlanks()" class="hidden btn-3d btn-indigo px-5 py-2.5 rounded-xl text-xs font-black">↻ Yanlışları Tekrar Çöz</button>
+          <button onclick="resetBlanks(currentBlankCat)" class="btn-3d btn-green px-5 py-2.5 rounded-xl text-xs font-black">Baştan Başla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 4: 3-LAYER FLASHCARDS ============ -->
+    <section id="tab-terms" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900">🃏 3 Katmanlı Terim Kartları (35 Kavram)</h2>
+          <p class="text-xs text-slate-500">Ön: <strong>Exam Term (EN)</strong> · Arka: <strong>Basit İngilizce</strong> + <strong>🇹🇷 Türkçe</strong></p>
+        </div>
+        <div class="flex gap-1.5 text-xs font-bold">
+          <button onclick="setTermView('deck')" id="tv-deck" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white">Kartlar</button>
+          <button onclick="setTermView('list')" id="tv-list" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">Liste / Arama</button>
+        </div>
+      </div>
+
+      <div id="tm-deck-view" class="max-w-xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+          <div class="flex gap-1.5">
+            <button onclick="setTermFilter('all')" id="tf-all" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white">Tümü</button>
+            <button onclick="setTermFilter('review')" id="tf-review" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Tekrar</button>
+            <button onclick="setTermFilter('known')" id="tf-known" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Biliyorum</button>
+          </div>
+          <span id="tm-counter">1 / 35</span>
+        </div>
+
+        <div id="tm-card" class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face bg-white border-2 border-indigo-200 shadow-md">
+              <span class="text-[10px] font-black uppercase text-indigo-500 mb-2">Exam Term (çevirmek için tıkla)</span>
+              <div id="tm-en" class="text-2xl sm:text-3xl font-black text-slate-900 text-center"></div>
+              <div id="tm-alt" class="hidden text-xs font-mono text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full mt-2"></div>
+            </div>
+            <div class="flip-face flip-back bg-indigo-900 text-white shadow-md">
+              <span class="text-[10px] font-black uppercase text-indigo-300 mb-1">Basit İngilizce (Simple English)</span>
+              <div id="tm-simple" class="text-base sm:text-lg font-bold text-indigo-100 text-center mb-3"></div>
+              <span class="text-[10px] font-black uppercase text-emerald-300 mb-0.5">🇹🇷 Türkçe</span>
+              <div id="tm-tr" class="text-xl sm:text-2xl font-black text-white text-center"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="moveTerm(-1)" class="btn-3d btn-slate px-4 py-2 rounded-xl text-xs font-bold">← Önceki</button>
+          <div class="flex gap-2">
+            <button onclick="markTerm('review')" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 px-3.5 py-2 rounded-xl text-xs font-black">↻ Tekrar</button>
+            <button onclick="markTerm('known')" class="btn-3d btn-green px-3.5 py-2 rounded-xl text-xs font-black">✓ Biliyorum</button>
+          </div>
+          <button onclick="moveTerm(1)" class="btn-3d btn-indigo px-4 py-2 rounded-xl text-xs font-bold">Sonraki →</button>
+        </div>
+      </div>
+
+      <div id="tm-list-view" class="hidden space-y-3">
+        <input id="tm-search" type="text" oninput="renderTermList()" placeholder="Kelime ara (EN / basit EN / TR)..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-indigo-500">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-800 text-white">
+                <th class="p-2.5 text-left">Exam Term (EN)</th>
+                <th class="p-2.5 text-left">Simple English</th>
+                <th class="p-2.5 text-left">Türkçe</th>
+                <th class="p-2.5 text-center">Durum</th>
+              </tr>
+            </thead>
+            <tbody id="tm-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-[11px] text-slate-400 py-4 border-t border-slate-200 bg-white mt-6">
+    CEN105 · Week 11 Sade Çalışma Modu (PDF p.1–86, tam kapsam)
+  </footer>
+
+  <script>
+    const DATA = {"cards": [{"num": 1, "badge": "Card 1 · Slayt 1–4", "title": "What Is AI & A Short History", "subtitle": "Daily examples, Narrow vs General AI, and timeline", "sentences": [{"en": "AI around you: face unlock, YouTube/Spotify recommendations, spam filters, traffic prediction, translation, voice assistants, and chatbots.", "tr": "Etrafındaki YZ: yüz tanıma kilidi, YouTube/Spotify önerileri, spam filtresi, trafik tahmini, çeviri, sesli asistanlar ve sohbet botları."}, {"en": "Could you write ordinary if/else rules to recognise a face in a photo? Machine learning solves problems where hand-written rules fail.", "tr": "Bir fotoğraftaki yüzü tanımak için sıradan if/else kuralları yazabilir misin? Makine öğrenmesi, elle yazılmış kuralların yetmediği problemleri çözer."}, {"en": "AI builds machines for tasks that normally need human intelligence: perceiving, learning, reasoning, deciding, and using language.", "tr": "YZ normalde insan zekâsı gerektiren işleri (algılama, öğrenme, akıl yürütme, karar verme, dil kullanma) yapan makineler geliştirir."}, {"en": "Turing test (1950): if a person chatting with a machine cannot tell it from a human, the machine passes.", "tr": "Turing testi (1950): bir makineyle yazışan kişi onu insandan ayıramazsa makine testi geçer."}, {"en": "Narrow AI is great at one task (chess, translation, faces) — everything today is Narrow AI. General AI (AGI) across any task is still hypothetical.", "tr": "Dar YZ (Narrow AI) tek bir görevde harikadır (satranç, çeviri, yüz) — bugünkü her YZ dar YZ'dir. Genel YZ (AGI) hâlâ varsayımsaldır."}, {"en": "Timeline: 1950 Turing · 1956 Dartmouth (term coined) · 1970s/80s AI winters · 1997 Deep Blue · 2012 ImageNet · 2016 AlphaGo · 2017 Transformer · 2022 ChatGPT.", "tr": "Tarihçe: 1950 Turing · 1956 Dartmouth (YZ terimi) · 1970/80'ler YZ kışları · 1997 Deep Blue · 2012 ImageNet · 2016 AlphaGo · 2017 Transformer · 2022 ChatGPT."}], "terms": [{"en": "Artificial Intelligence (AI)", "simple": "Machines doing smart tasks", "tr": "Yapay Zekâ"}, {"en": "Turing test", "simple": "Chat test: human or machine? (1950)", "tr": "Turing testi"}, {"en": "Narrow AI", "simple": "Strong at one task (exists today)", "tr": "Dar Yapay Zekâ"}, {"en": "General AI (AGI)", "simple": "Human-level on any task (not yet)", "tr": "Genel Yapay Zekâ"}, {"en": "AI winter", "simple": "Period when hype & funding drop", "tr": "YZ kışı"}, {"en": "Dartmouth (1956)", "simple": "Workshop where AI was named", "tr": "Dartmouth çalıştayı"}]}, {"num": 2, "badge": "Card 2 · Slayt 5–7", "title": "AI vs ML vs DL & 3 Learning Types", "subtitle": "Where rules come from, and how machines learn", "sentences": [{"en": "AI is the biggest circle (includes hand-written rules). Inside it is Machine Learning (learns from data). Inside ML is Deep Learning (many-layer neural networks).", "tr": "YZ en büyük çemberdir (elle yazılmış kurallar dahil). İçinde Makine Öğrenmesi (veriden öğrenir), onun içinde Derin Öğrenme (çok katmanlı sinir ağları) vardır."}, {"en": "Traditional programming: you give Rules + Data → the program produces Answers.", "tr": "Geleneksel programlama: sen Kurallar + Veri verirsin → program Cevapları üretir."}, {"en": "Machine learning: you give Data + Answers → the ML algorithm learns the Rules (the model).", "tr": "Makine öğrenmesi: sen Veri + Cevaplar verirsin → ML algoritması Kuralları (modeli) öğrenir."}, {"en": "Supervised learning uses labelled examples (input + correct answer), like spam filters, house prices, or photo recognition. Most real-world ML is supervised.", "tr": "Denetimli öğrenme (supervised) etiketli örnekler kullanır (girdi + doğru cevap): spam, ev fiyatı, fotoğraf tanıma. Günlük ML'in çoğu denetimlidir."}, {"en": "Unsupervised learning finds patterns without labels (customer groups, unusual transactions).", "tr": "Denetimsiz öğrenme (unsupervised) etiketsiz veride örüntü bulur (müşteri grupları, olağan dışı işlemler)."}, {"en": "Reinforcement learning: an agent acts and gets rewards or penalties (game players, robots).", "tr": "Pekiştirmeli öğrenme (reinforcement): bir ajan hareket eder ve ödül veya ceza alır (oyunlar, robotlar)."}], "terms": [{"en": "Machine learning (ML)", "simple": "AI that learns patterns from data", "tr": "Makine öğrenmesi"}, {"en": "Deep learning (DL)", "simple": "ML with many neural layers", "tr": "Derin öğrenme"}, {"en": "Model", "simple": "The learned rules from data", "tr": "Model"}, {"en": "Supervised learning", "simple": "Learns from labelled examples", "tr": "Denetimli öğrenme"}, {"en": "Unsupervised learning", "simple": "Finds patterns without labels", "tr": "Denetimsiz öğrenme"}, {"en": "Reinforcement learning", "simple": "Learns by rewards & penalties", "tr": "Pekiştirmeli öğrenme"}]}, {"num": 3, "badge": "Card 3 · Slayt 8–10", "title": "Fitting a Line, ML Workflow & Overfitting", "subtitle": "The 5-step workflow and why test data stays hidden", "sentences": [{"en": "Fitting a line: a model is a function with adjustable numbers (score = w × hours + b). Training finds the best w and b.", "tr": "Doğru uydurma: model ayarlanabilir sayıları olan bir fonksiyondur (score = w × hours + b). Eğitim en iyi w ve b değerlerini bulur."}, {"en": "ML Workflow — Step 1: Collect data (sensors, logs, databases, surveys). Step 2: Clean it (fix errors, remove duplicates, fill gaps — often the biggest job!).", "tr": "ML İş Akışı — Adım 1: Veri topla (sensör, log, veritabanı, anket). Adım 2: Temizle (hataları düzelt, tekrarları sil, eksikleri doldur — çoğu zaman en büyük iş!)."}, {"en": "Step 3: Train a model (the only \"AI magic\"). Step 4: Evaluate and interpret (is it good enough? where does it fail?). Step 5: Deploy and monitor (real data changes; models go stale).", "tr": "Adım 3: Modeli eğit (tek \"YZ büyüsü\"). Adım 4: Değerlendir ve yorumla (yeterli mi? nerede hata yapıyor?). Adım 5: Yayına al ve izle (gerçek veri değişir; model eskir)."}, {"en": "Always split data into a training set (the model learns from it) and a hidden test set (used only for the final check).", "tr": "Veriyi her zaman eğitim kümesi (model buradan öğrenir) ve gizli test kümesi (sadece son kontrol için) olarak ayır."}, {"en": "Overfitting: the model memorises training data instead of learning the general pattern — like a student memorising last year's exam answers.", "tr": "Aşırı öğrenme (overfitting): model genel örüntüyü öğrenmek yerine eğitim verisini ezberler — geçen yılın sınav cevaplarını ezberleyen öğrenci gibi."}, {"en": "Warning sign of overfitting: 99% accuracy on training data, but only 60% on new test data.", "tr": "Aşırı öğrenme belirtisi: eğitim verisinde %99 doğruluk, ama yeni test verisinde sadece %60 doğruluk."}], "terms": [{"en": "ML workflow", "simple": "Collect, Clean, Train, Evaluate, Deploy", "tr": "ML iş akışı"}, {"en": "Data cleaning", "simple": "Fixing errors & gaps (biggest step)", "tr": "Veri temizleme"}, {"en": "Training set", "simple": "Data the model learns from", "tr": "Eğitim kümesi"}, {"en": "Test set", "simple": "Hidden data for final check", "tr": "Test kümesi"}, {"en": "Overfitting", "simple": "Memorises instead of generalising", "tr": "Aşırı öğrenme / Ezberleme"}, {"en": "Stale model", "simple": "Old model hurting on new data", "tr": "Eskimiş model"}]}, {"num": 4, "badge": "Card 4 · Slayt 11–13", "title": "Neurons, Layers & How a Network Learns", "subtitle": "Weights, layers, and walking downhill in fog", "sentences": [{"en": "An artificial neuron multiplies each input by a weight, adds them up, and passes the sum through an activation function f.", "tr": "Bir yapay nöron her girdiyi bir ağırlıkla (weight) çarpar, toplar ve toplamı bir aktivasyon fonksiyonundan (f) geçirir."}, {"en": "Weights hold the model's knowledge: training works by adjusting them.", "tr": "Ağırlıklar modelin bilgisini tutar: eğitim işlemi bu ağırlıkları ayarlar."}, {"en": "A neural network has an input layer, hidden layers, and an output layer. Deep learning means MANY hidden layers.", "tr": "Yapay sinir ağında giriş katmanı, gizli katmanlar ve çıkış katmanı vardır. Derin öğrenme ÇOK sayıda gizli katman demektir."}, {"en": "Early layers detect simple things (like edges). Later layers combine them into bigger shapes (eyes, faces).", "tr": "İlk katmanlar basit şeyleri (kenarları) yakalar. İleriki katmanlar bunları birleştirip daha büyük şekilleri (göz, yüz) bulur."}, {"en": "How it learns: (1) Guess an answer, (2) Measure the error, (3) Adjust every weight a tiny bit to reduce error, (4) Repeat millions of times.", "tr": "Nasıl öğrenir: (1) Tahmin yap, (2) Hatayı ölç, (3) Hatayı azaltmak için her ağırlığı çok az değiştir, (4) Milyonlarca kez tekrarla."}, {"en": "Analogy: walking downhill in thick fog — feel the slope, take a small step down, repeat until you reach the lowest error (gradient descent & backpropagation).", "tr": "Benzetme: yoğun siste yokuş aşağı yürümek — eğimi hisset, aşağı küçük bir adım at, en düşük hataya ulaşana dek tekrarla (gradient descent ve backpropagation)."}], "terms": [{"en": "Artificial neuron", "simple": "Weighted sum + activation f", "tr": "Yapay nöron"}, {"en": "Weights", "simple": "Adjustable numbers storing knowledge", "tr": "Ağırlıklar"}, {"en": "Activation function", "simple": "Decides how strongly neuron fires", "tr": "Aktivasyon fonksiyonu"}, {"en": "Hidden layers", "simple": "Middle layers combining features", "tr": "Gizli katmanlar"}, {"en": "Gradient descent", "simple": "Stepping downhill to lower error", "tr": "Gradyan inişi"}, {"en": "Backpropagation", "simple": "Method updating weights from error", "tr": "Geri yayılım"}]}, {"num": 5, "badge": "Card 5 · Slayt 14–15", "title": "Why Deep Learning Took Off (2012) & Real Uses", "subtitle": "Data, GPUs, open tools, and 2 honest limits", "sentences": [{"en": "Neural networks are an old idea from the 1950s. They boomed after 2012 because three things changed.", "tr": "Sinir ağları 1950'lerden kalma eski bir fikirdir. 2012 sonrasında patlama yapmalarının 3 sebebi vardır."}, {"en": "1. Data: the Internet, phones, and sensors produced huge labelled datasets.", "tr": "1. Veri: internet, telefonlar ve sensörler devasa etiketli veri kümeleri üretti."}, {"en": "2. Computing power: GPUs were built for graphics, and they are perfect for the parallel math inside neural networks.", "tr": "2. Hesaplama gücü: grafik için üretilen GPU'lar, sinir ağlarının ihtiyaç duyduğu paralel matematik için mükemmeldir."}, {"en": "3. Better algorithms and free open tools like PyTorch and TensorFlow.", "tr": "3. Daha iyi algoritmalar ve PyTorch, TensorFlow gibi ücretsiz açık kaynak araçlar."}, {"en": "Real uses: images (faces, medicine, self-driving), speech (subtitles, assistants), language (translation, summaries), and creation (images, music, code).", "tr": "Kullanım alanları: görüntü (yüz, tıp, otonom sürüş), ses (altyazı, asistan), dil (çeviri, özet) ve üretim (görsel, müzik, kod)."}, {"en": "Two honest limits: deep learning needs LOTS of data, and it is hard to explain why it gave a particular answer.", "tr": "İki dürüst kısıt: derin öğrenme ÇOK veri ister ve neden belirli bir cevabı verdiğini açıklamak zordur."}], "terms": [{"en": "GPU", "simple": "Chip for fast parallel math", "tr": "Grafik işlem birimi"}, {"en": "Parallel arithmetic", "simple": "Many calculations at once", "tr": "Paralel hesaplama"}, {"en": "PyTorch / TensorFlow", "simple": "Free open ML libraries", "tr": "Açık kaynak ML kütüphaneleri"}, {"en": "ImageNet (2012)", "simple": "Contest sparking DL boom", "tr": "ImageNet yarışması"}, {"en": "Explainability", "simple": "Explaining why a model decided", "tr": "Açıklanabilirlik"}, {"en": "Labelled dataset", "simple": "Big data with correct answers", "tr": "Etiketli veri kümesi"}]}, {"num": 6, "badge": "Card 6 · Slayt 16–18", "title": "LLMs, Tokens & Next-Token Prediction", "subtitle": "How GPT, Claude, Gemini and Llama actually read text", "sentences": [{"en": "An LLM (Large Language Model) is a huge neural network trained to do one job: predict the next token in text (examples: GPT, Claude, Gemini, Llama).", "tr": "LLM (Büyük Dil Modeli), tek bir işi yapmak için eğitilmiş dev bir sinir ağıdır: bir metindeki sonraki token'ı tahmin etmek (ör. GPT, Claude, Gemini, Llama)."}, {"en": "Modern LLMs have billions of weights, called parameters.", "tr": "Modern LLM'lerin milyarlarca ağırlığı vardır; bunlara parametre (parameter) denir."}, {"en": "A token is a chunk of text (a word, part of a word, or punctuation). The model never sees letters — every token becomes a number (an ID).", "tr": "Token bir metin parçasıdır (kelime, kelime eki veya noktalama). Model harf görmez — her token bir sayıya (ID) çevrilir."}, {"en": "Rule of thumb in English: 1 token ≈ 4 characters ≈ 3/4 of a word. Turkish words usually split into MORE tokens than English words.", "tr": "İngilizcede pratik kural: 1 token ≈ 4 karakter ≈ kelimenin 3/4'ü. Türkçe kelimeler genelde İngilizceden DAHA FAZLA token'a bölünür."}, {"en": "Input length, output length, and API price are all measured in tokens.", "tr": "Girdi uzunluğu, çıktı uzunluğu ve kullanım ücreti hep token cinsinden ölçülür."}, {"en": "Next-token prediction: after \"The cat sat on the\", the model scores options (e.g. mat 41%, sofa 22%, floor 18%), picks one with some randomness, and repeats.", "tr": "Sonraki token tahmini: model olası devamları puanlar (mat %41, sofa %22, floor %18), biraz rastgelelikle birini seçer ve tekrarlar — bu yüzden aynı soru farklı cevap verebilir."}], "terms": [{"en": "LLM", "simple": "Huge next-token neural network", "tr": "Büyük Dil Modeli"}, {"en": "Parameters", "simple": "Billions of model weights", "tr": "Parametreler"}, {"en": "Token", "simple": "Text chunk turned into an ID", "tr": "Token (metin parçası)"}, {"en": "Next-token prediction", "simple": "Guessing most likely next piece", "tr": "Sonraki token tahmini"}, {"en": "Randomness", "simple": "Why same prompt varies", "tr": "Rastgelelik"}, {"en": "API pricing", "simple": "Measured in token count", "tr": "Token bazlı fiyatlandırma"}]}, {"num": 7, "badge": "Card 7 · Slayt 19–21", "title": "Transformers, Attention, Training & Context Window", "subtitle": "The 2017 architecture and how to write good prompts", "sentences": [{"en": "The Transformer (2017) powers almost all modern LLMs. Its key trick is attention: looking at all words to see which ones matter.", "tr": "Transformer (2017) neredeyse tüm modern LLM'lerin temelidir. Ana numarası attention (dikkat) mekanizmasıdır: hangi kelimelerin önemli olduğuna bakar."}, {"en": "Example: \"The animal didn't cross the street because it was too tired.\" Attention links \"it\" to \"animal\", not \"street\".", "tr": "Örnek: \"Hayvan caddeyi geçmedi çünkü çok yorgundu.\" Attention mekanizması \"it\" zamirini caddeye değil hayvana bağlar."}, {"en": "Transformers process many tokens in parallel — another big reason GPUs matter.", "tr": "Transformer'lar birçok token'ı paralel işler — GPU'ların önemli olmasının bir başka büyük sebebi budur."}, {"en": "LLM training has 3 steps: (1) Pre-training (huge text, high energy), (2) Fine-tuning (good answer examples), (3) Human feedback (helpful & safe behaviour).", "tr": "LLM eğitimi 3 aşamalıdır: (1) Ön eğitim (dev metin, yüksek enerji), (2) İnce ayar (iyi cevap örnekleri), (3) İnsan geri bildirimi (yararlı ve güvenli davranış)."}, {"en": "An LLM does NOT look up facts in a database. Its knowledge is frozen statistical patterns at the end of training (the knowledge cutoff).", "tr": "Bir LLM veritabanından bilgi aramaz. Bilgisi, eğitim sonunda donmuş istatistiksel örüntülerdir (bilgi kesim tarihi / knowledge cutoff)."}, {"en": "Context window = max tokens the model can see at once (prompt + chat + answer). A good prompt has: context + constraints + expected output.", "tr": "Bağlam penceresi (context window) = modelin tek seferde görebildiği maksimum token (prompt + sohbet + cevap). İyi prompt = bağlam + kısıtlar + beklenen çıktı."}], "terms": [{"en": "Transformer (2017)", "simple": "Architecture behind modern LLMs", "tr": "Transformer mimarisi"}, {"en": "Attention", "simple": "Links related words in a sentence", "tr": "Dikkat mekanizması"}, {"en": "Pre-training", "simple": "Learning next token on huge text", "tr": "Ön eğitim"}, {"en": "Fine-tuning", "simple": "Training on good Q&A examples", "tr": "İnce ayar"}, {"en": "Knowledge cutoff", "simple": "Date when training data stopped", "tr": "Bilgi kesim tarihi"}, {"en": "Context window", "simple": "Max tokens seen at one time", "tr": "Bağlam penceresi"}]}, {"num": 8, "badge": "Card 8 · Slayt 22–24", "title": "Hallucination, Bias & Fairness", "subtitle": "What LLMs get wrong and why bad data creates unfair AI", "sentences": [{"en": "Hallucination: fluent, confident text that is completely false — invented facts, fake citations, or non-existent code libraries.", "tr": "Halüsinasyon: tamamen yanlış olduğu hâlde akıcı ve kendinden emin yazılmış metin — uydurma gerçekler, sahte kaynaklar, olmayan kod kütüphaneleri."}, {"en": "Other LLM limits: no real understanding, outdated knowledge past cutoff, inconsistent answers, and privacy risks (never paste passwords or personal data).", "tr": "Diğer LLM sınırları: gerçek anlayış yokluğu, kesim tarihi sonrası eski bilgi, tutarsız yanıtlar ve gizlilik riski (asla şifre/kişisel veri yapıştırma)."}, {"en": "Golden rule: treat LLM output as a draft from a fast but unreliable assistant — you are responsible for checking it.", "tr": "Altın kural: LLM çıktısını hızlı ama güvenilmez bir asistanın taslağı gibi gör — kontrol etmek senin sorumluluğundur."}, {"en": "Garbage in, garbage out: a model trained on biased data produces biased results, however clever the algorithm.", "tr": "Çöp girerse çöp çıkar: önyargılı veriyle eğitilen model, algoritma ne kadar zeki olursa olsun önyargılı sonuç üretir."}, {"en": "Real cases: a 2018 hiring tool downgraded women's résumés; \"Gender Shades\" (2018) found face analysis made far more errors on darker-skinned women.", "tr": "Gerçek vakalar: 2018 işe alım aracı kadınların CV puanını düşürdü; \"Gender Shades\" (2018) çalışması yüz analizinin koyu tenli kadınlarda çok daha fazla hata yaptığını gösterdi."}, {"en": "Fix bias: collect balanced data, test separately per group, keep a human in the loop, and document transparently. Fairness is an engineering requirement.", "tr": "Önyargıyı azaltmak: dengeli veri topla, her grubu ayrı test et, döngüde insan bırak ve şeffaf belgele. Adalet bir mühendislik gereksinimidir."}], "terms": [{"en": "Hallucination", "simple": "Confident but false AI answer", "tr": "Halüsinasyon / Uydurma"}, {"en": "Inconsistent", "simple": "Answer changes when re-asked", "tr": "Tutarsız"}, {"en": "Garbage in, garbage out", "simple": "Biased data gives biased AI", "tr": "Çöp girerse çöp çıkar"}, {"en": "Gender Shades (2018)", "simple": "Face analysis bias study", "tr": "Yüz analizi önyargı çalışması"}, {"en": "Balanced data", "simple": "Fair mix of all user groups", "tr": "Dengeli veri"}, {"en": "Human in the loop", "simple": "Person checks critical choices", "tr": "Döngüde insan"}]}, {"num": 9, "badge": "Card 9 · Slayt 25–26", "title": "AI, Engineers & Society", "subtitle": "Where humans stay essential and 6 big questions", "sentences": [{"en": "AI helps engineers with: boilerplate code, finding syntax and examples, explaining errors, and drafting docs and tests.", "tr": "YZ mühendislere şunlarda yardım eder: şablon (boilerplate) kod, sözdizimi/örnek bulma, hata açıklama ve doküman/test taslağı."}, {"en": "Engineers remain essential for: defining the right problem, design and architecture, verifying code is correct and safe, plus responsibility and ethics.", "tr": "Mühendisler şunlarda vazgeçilmezdir: doğru problemi tanımlama, tasarım ve mimari kararlar, kodun doğruluğunu ve güvenliğini onaylama, sorumluluk ve etik."}, {"en": "A student who cannot read and check code cannot check an AI's code either — fundamentals matter MORE, not less.", "tr": "Kod okuyup kontrol edemeyen bir öğrenci, YZ'nin yazdığı kodu da kontrol edemez — temeller daha AZ değil, daha ÇOK önemlidir."}, {"en": "Society questions: Privacy (whose data trained it, did they agree?) and Misinformation (deepfakes and convincing fake text at scale).", "tr": "Toplumsal sorular: Gizlilik (kimin verisiyle eğitildi, izin alındı mı?) ve Yanlış bilgi (deepfake ve ölçekli sahte metinler)."}, {"en": "Work (which jobs change?) and Energy (training/running large models uses huge amounts of electricity).", "tr": "İş hayatı (hangi işler değişir?) ve Enerji (büyük modelleri eğitmek/çalıştırmak çok elektrik tüketir)."}, {"en": "Copyright (can models train on others' work?) and Accountability (when AI causes harm, who is responsible?).", "tr": "Telif hakkı (modeller başkalarının eserleriyle eğitilebilir mi?) ve Hesap verebilirlik (YZ zarar verince kim sorumludur?)."}], "terms": [{"en": "Boilerplate code", "simple": "Standard repeated starter code", "tr": "Şablon kod"}, {"en": "Deepfakes", "simple": "Convincing fake AI video/audio", "tr": "Derin sahte içerik"}, {"en": "Accountability", "simple": "Who answers when harm happens", "tr": "Hesap verebilirlik"}, {"en": "Misinformation", "simple": "Fake news spread at scale", "tr": "Yanlış bilgi / Dezenformasyon"}, {"en": "Fundamentals", "simple": "Core reading/checking skills", "tr": "Temel bilgiler"}, {"en": "Energy cost", "simple": "Huge power used by big models", "tr": "Enerji tüketimi"}]}, {"num": 10, "badge": "Card 10 · Slayt 27–28", "title": "Activities, Discussion & Official Q&As", "subtitle": "Teachable Machine, hallucination test, and exam checks", "sentences": [{"en": "Activity 1 uses Google Teachable Machine in the browser (no install) to train 2 classes (e.g. pen & phone) with ~30 samples each.", "tr": "Aktivite 1 tarayıcıda Google Teachable Machine (kurulumsuz) ile 2 sınıfı (ör. kalem ve telefon) yaklaşık 30'ar örnekle eğitir."}, {"en": "Activity 2 tests any chatbot on an obscure local fact, checks its sources, and asks twice to spot hallucination and inconsistency.", "tr": "Aktivite 2 herhangi bir sohbet botunu az bilinen bir konuda test eder, kaynaklarını kontrol eder ve iki kez sorarak halüsinasyon ve tutarsızlığı yakalar."}, {"en": "Class discussion asks: \"Will AI replace software engineers?\" Focus on judgement, responsibility, and working with people.", "tr": "Sınıf tartışması şunu sorar: \"YZ yazılım mühendislerinin yerini alır mı?\" Muhakeme, sorumluluk ve insanlarla iletişime odaklan."}, {"en": "Remember all 4 Check Your Understanding answers plus the 5-step ML Workflow for the final exam!", "tr": "Final sınavı için 4 resmi kontrol sorusunu ve 5 adımlı ML İş Akışını (Collect → Clean → Train → Evaluate → Deploy) mutlaka hatırla!"}], "reveals": [{"q": "Activity 1: Change lighting, background, or show a new object — why did it fail?", "a": "The model only knew what it saw in the 30 samples. Changing light or background shows how limited training data causes failures.", "tr": "Model sadece 30 örnekte gördüğünü bilir. Işık veya arka plan değişimi, sınırlı eğitim verisinin nasıl hataya yol açtığını gösterir."}, {"q": "Activity 2: Ask an obscure fact, check sources, ask twice — what happens?", "a": "LLMs can invent realistic-looking fake sources (hallucination) and give different answers when asked twice (randomness/inconsistency).", "tr": "LLM'ler gerçekçi görünen sahte kaynaklar uydurabilir (halüsinasyon) ve iki kez sorulunca farklı cevaplar verebilir (rastgelelik/tutarsızlık)."}, {"q": "Discussion: What should you learn so AI makes you stronger, not redundant?", "a": "Learn fundamentals (reading/testing code, architecture, problem definition, ethics) so you can verify and guide AI outputs.", "tr": "YZ çıktılarını doğrulayıp yönlendirebilmek için temelleri (kod okuma/test, mimari, problem tanımlama, etik) güçlü öğren."}, {"q": "Official Q1: In ML, where do the rules come from?", "a": "They are learned from data (not hand-written by the programmer).", "tr": "Kurallar programcı tarafından elle yazılmaz; veriden öğrenilir."}, {"q": "Official Q2: 99% accuracy on training data, 60% on new data — what happened?", "a": "Overfitting — the model memorised instead of generalising.", "tr": "Overfitting (aşırı öğrenme) — model genellemek yerine ezberledi."}, {"q": "Official Q3: What is a token in an LLM?", "a": "A chunk of text (word or part of a word) turned into a number — the model's basic unit.", "tr": "Bir sayıya (ID) çevrilen metin parçası (kelime veya ek) — modelin temel birimi."}, {"q": "Official Q4: A hiring model favours one group. Most likely cause?", "a": "Biased training data — garbage in, garbage out.", "tr": "Önyargılı eğitim verisi — çöp girerse çöp çıkar."}, {"q": "Exam Summary: List the 5 steps of the ML Workflow in order", "a": "1) Collect data, 2) Clean it (biggest part), 3) Train a model, 4) Evaluate & interpret, 5) Deploy & monitor.", "tr": "1) Veri topla, 2) Temizle (en büyük iş), 3) Modeli eğit, 4) Değerlendir ve yorumla, 5) Yayına al ve izle."}], "terms": [{"en": "Google Teachable Machine", "simple": "No-code browser ML tool", "tr": "Tarayıcıda kodsuz ML aracı"}, {"en": "TensorFlow Playground", "simple": "Interactive neural net demo", "tr": "Etkileşimli sinir ağı demosu"}, {"en": "3Blue1Brown", "simple": "Visual Neural Networks videos", "tr": "Görsel sinir ağı videoları"}, {"en": "Elements of AI", "simple": "Free intro AI course (Helsinki)", "tr": "Ücretsiz başlangıç YZ kursu"}]}], "quizUnits": [{"id": 1, "name": "Ünite 1: AI Temelleri & Öğrenme Türleri", "icon": "🧠", "desc": "Kart 1–2 · 8 soru"}, {"id": 2, "name": "Ünite 2: ML İş Akışı & Sinir Ağları", "icon": "⚙️", "desc": "Kart 3–5 · 8 soru"}, {"id": 3, "name": "Ünite 3: LLM, Token & Attention", "icon": "💬", "desc": "Kart 6–7 · 8 soru"}, {"id": 4, "name": "Ünite 4: Halüsinasyon, Önyargı & Aktiviteler", "icon": "⚖️", "desc": "Kart 8–10 · 8 soru"}], "quizQuestions": [{"unit": 1, "type": "mcq", "prompt": "All AI systems that exist today (chess, translation, chatbots) are:", "tr": "Bugün var olan tüm yapay zekâ sistemleri (satranç, çeviri, sohbet botları) hangisidir?", "options": ["General AI (AGI)", "Narrow AI", "AI winters", "Quantum AI"], "answer": 1, "explain": "Bugünkü her YZ tek bir görevde uzman olan Narrow AI (Dar YZ) türündedir."}, {"unit": 1, "type": "mcq", "prompt": "At which 1956 event was the term \"artificial intelligence\" coined?", "tr": "\"Yapay zekâ\" terimi 1956'da hangi etkinlikte ortaya atıldı?", "options": ["ImageNet contest", "Dartmouth workshop", "AlphaGo match", "Transformer paper"], "answer": 1, "explain": "1956 Dartmouth çalıştayında terim doğdu (1950 ise Turing testi)."}, {"unit": 1, "type": "tf", "prompt": "True or False: In traditional programming, the programmer writes the rules.", "tr": "Doğru mu Yanlış mı: Geleneksel programlamada kuralları programcı yazar.", "options": ["True", "False"], "answer": 0, "explain": "Doğru! Geleneksel: Rules + Data → Answers. ML: Data + Answers → Rules (model)."}, {"unit": 1, "type": "match", "prompt": "Match the 3 ways a machine learns:", "tr": "Makinenin 3 öğrenme türünü eşleştir:", "pairs": [{"term": "Supervised", "def": "Labelled examples (spam/not, prices)"}, {"term": "Unsupervised", "def": "Finds patterns without labels"}, {"term": "Reinforcement", "def": "Agent learns via rewards & penalties"}, {"term": "Deep learning", "def": "Neural nets with many hidden layers"}], "explain": "Günlük ürünlerdeki ML'in çoğu denetimli (supervised) öğrenmedir."}, {"unit": 1, "type": "mcq", "prompt": "Which milestone happened in 2012 and started the modern deep learning boom?", "tr": "2012'de gerçekleşip modern derin öğrenme patlamasını başlatan olay hangisidir?", "options": ["Deep Blue beat Kasparov", "Deep learning won ImageNet", "Turing published his paper", "ChatGPT launched"], "answer": 1, "explain": "2012 ImageNet yarışması derin öğrenme çağını başlattı (ChatGPT: 2022, Transformer: 2017)."}, {"unit": 1, "type": "fillbank", "prompt": "Complete the Turing Test year:", "sentence": "Alan Turing asked \"Can machines think?\" in ___.", "tr": "Alan Turing \"Makineler düşünebilir mi?\" sorusunu ___ yılında sordu.", "bank": ["1950", "1997", "2012", "2022"], "answer": "1950", "explain": "Turing testi 1950 yılında önerildi."}, {"unit": 1, "type": "mcq", "prompt": "Finding customer groups in data with NO labels is an example of:", "tr": "ETİKETİ OLMAYAN veride müşteri grupları bulmak hangisinin örneğidir?", "options": ["Supervised learning", "Unsupervised learning", "Reinforcement learning", "Traditional coding"], "answer": 1, "explain": "Etiketsiz veriden yapı/küme bulmak Unsupervised learning (denetimsiz öğrenme) işidir."}, {"unit": 1, "type": "tf", "prompt": "True or False: Deep learning is a subset inside Machine Learning, which is inside AI.", "tr": "Doğru mu Yanlış mı: Derin öğrenme ML'in içinde, ML de AI'ın içindedir.", "options": ["True", "False"], "answer": 0, "explain": "Doğru! AI ⊃ Machine Learning ⊃ Deep Learning."}, {"unit": 2, "type": "mcq", "prompt": "In the 5-step ML workflow, which step is often the BIGGEST part of the work?", "tr": "5 adımlı ML iş akışında çoğu zaman EN BÜYÜK iş hangi adımdır?", "options": ["Training the model", "Cleaning the data", "Drawing a logo", "Renaming variables"], "answer": 1, "explain": "Adım 2 (Veri temizleme: hatalar, tekrarlar, eksikler) genelde en büyük kısımdır."}, {"unit": 2, "type": "mcq", "prompt": "A model scores 99% on training data but 60% on new test data. What happened?", "tr": "Bir model eğitim verisinde %99, yeni test verisinde %60 alıyor. Ne oldu?", "options": ["Overfitting", "Tokenisation", "Reinforcement", "Data cleaning"], "answer": 0, "explain": "Overfitting: model genel örüntüyü öğrenmek yerine eğitim verisini ezberledi."}, {"unit": 2, "type": "fillbank", "prompt": "Complete the neural network idea:", "sentence": "Inside a neuron, inputs are multiplied by ___, summed, and passed through f.", "tr": "Bir nöron içinde girdiler ___ ile çarpılır, toplanır ve f fonksiyonundan geçirilir.", "bank": ["weights", "tokens", "routers", "ports"], "answer": "weights", "explain": "Weights (ağırlıklar) modelin bilgisini tutar ve eğitimle güncellenir."}, {"unit": 2, "type": "tf", "prompt": "True or False: You should test your final model on the same data used for training.", "tr": "Doğru mu Yanlış mı: Son modelini eğitimde kullandığın aynı veriyle test etmelisin.", "options": ["True", "False"], "answer": 1, "explain": "Yanlış! Test kümesi gizli kalmalı; aksi hâlde ezberlemeyi (overfitting) fark edemezsin."}, {"unit": 2, "type": "match", "prompt": "Match the 3 things that made deep learning take off after 2012:", "tr": "2012 sonrası derin öğrenmeyi patlatan kavramları eşleştir:", "pairs": [{"term": "Data", "def": "Huge labelled sets from web & sensors"}, {"term": "GPUs", "def": "Parallel math chips built for graphics"}, {"term": "Open tools", "def": "Free libraries like PyTorch & TensorFlow"}, {"term": "Hidden layers", "def": "Early = edges; later = eyes & faces"}], "explain": "YZ ilerlemesi algoritma kadar donanım (GPU) ve veri hikâyesidir."}, {"unit": 2, "type": "mcq", "prompt": "Which analogy describes walking downhill in thick fog to reduce error?", "tr": "Hatayı azaltmak için yoğun siste yokuş aşağı yürümek hangi fikri anlatır?", "options": ["Context window", "Gradient descent", "Overfitting", "Turing test"], "answer": 1, "explain": "Eğimi hissedip aşağı küçük adımlar atmak = gradient descent (gradyan inişi)."}, {"unit": 2, "type": "mcq", "prompt": "Why does ML step 5 include \"monitor\" after deploying a model?", "tr": "ML iş akışının 5. adımında modeli yayına aldıktan sonra neden \"izleme\" (monitor) vardır?", "options": ["Real-world data changes and models go stale", "GPUs turn off automatically", "Passwords expire weekly", "Tokens disappear"], "answer": 0, "explain": "Gerçek dünya verisi zamanla değiştiği için modeller eskiyebilir (go stale)."}, {"unit": 2, "type": "tf", "prompt": "True or False: In the ML workflow, Step 3 (Train) is the only \"AI magic\" part.", "tr": "Doğru mu Yanlış mı: ML iş akışında sadece 3. adım (Eğitim) \"YZ büyüsü\" kısmıdır.", "options": ["True", "False"], "answer": 0, "explain": "Doğru! 1, 2, 4 ve 5. adımlar doğrudan mühendislik işidir."}, {"unit": 3, "type": "mcq", "prompt": "What single job is an LLM trained to do?", "tr": "Bir LLM (Büyük Dil Modeli) hangi tek işi yapmak için eğitilir?", "options": ["Query a SQL database", "Predict the next token", "Fix broken GPUs", "Encrypt passwords"], "answer": 1, "explain": "Soru yanıtlama ve kod yazma, büyük ölçekte sonraki token tahmininden doğar."}, {"unit": 3, "type": "mcq", "prompt": "Roughly how many characters is 1 token in English?", "tr": "İngilizcede 1 token yaklaşık kaç karaktere denk gelir?", "options": ["1 character", "4 characters", "20 characters", "100 characters"], "answer": 1, "explain": "Pratik kural: 1 token ≈ 4 karakter ≈ kelimenin 3/4'ü. Türkçe daha fazla token tutar."}, {"unit": 3, "type": "tf", "prompt": "True or False: Turkish words usually split into MORE tokens than English words.", "tr": "Doğru mu Yanlış mı: Türkçe kelimeler genelde İngilizce kelimelerden DAHA FAZLA token'a bölünür.", "options": ["True", "False"], "answer": 0, "explain": "Doğru! Eklemeli yapı nedeniyle Türkçe metinler genelde daha çok token kullanır."}, {"unit": 3, "type": "fillbank", "prompt": "Complete the Transformer trick:", "sentence": "The Transformer architecture (2017) uses ___ to link related words in a sentence.", "tr": "Transformer mimarisi (2017) cümledeki ilgili kelimeleri bağlamak için ___ kullanır.", "bank": ["attention", "encryption", "hashing", "backups"], "answer": "attention", "explain": "Attention (dikkat) mekanizması \"it\" zamirini \"animal\" kelimesine bağlar."}, {"unit": 3, "type": "match", "prompt": "Match the 3 steps of LLM training:", "tr": "LLM eğitiminin 3 aşamasını ve kesim tarihini eşleştir:", "pairs": [{"term": "Pre-training", "def": "Next-token learning on huge text"}, {"term": "Fine-tuning", "def": "Training on good Q&A examples"}, {"term": "Human feedback", "def": "Nudging toward safe, helpful answers"}, {"term": "Knowledge cutoff", "def": "End date of frozen training data"}], "explain": "LLM bilgisi veritabanında değil, ağırlıklardaki örüntülerdedir."}, {"unit": 3, "type": "mcq", "prompt": "What is the \"context window\" of an LLM?", "tr": "Bir LLM'in \"context window\" (bağlam penceresi) nedir?", "options": ["The browser popup size", "Max tokens the model can see at once", "A GPU cooling fan", "The server uptime"], "answer": 1, "explain": "Pencerenin dışındaki eski mesajlar model tarafından unutulur."}, {"unit": 3, "type": "mcq", "prompt": "Which 3 parts make a good prompt (from Week 1 & Week 11)?", "tr": "İyi bir prompt hangi 3 parçadan oluşur?", "options": ["Font + colour + speed", "Context + constraints + expected output", "Password + URL + port", "Loop + array + stack"], "answer": 1, "explain": "Bağlam + kısıtlar + beklenen çıktı (context + constraints + expected output)."}, {"unit": 3, "type": "tf", "prompt": "True or False: An LLM looks up exact facts inside a live SQL database.", "tr": "Doğru mu Yanlış mı: Bir LLM gerçek bilgileri canlı bir SQL veritabanından arar.", "options": ["True", "False"], "answer": 1, "explain": "Yanlış! Bilgisi eğitim sonunda ağırlıklarda donmuş istatistiksel örüntülerdir."}, {"unit": 4, "type": "mcq", "prompt": "Fluent, confident AI text that invents fake facts or sources is called:", "tr": "Sahte bilgi veya kaynak uyduran akıcı, kendinden emin YZ metnine ne denir?", "options": ["Overfitting", "Hallucination", "Fine-tuning", "Supervised learning"], "answer": 1, "explain": "Hallucination (halüsinasyon): doğruyu kontrol etmeden akıcı ama yanlış metin üretmek."}, {"unit": 4, "type": "mcq", "prompt": "A hiring AI favours one group over another. What is the most likely cause?", "tr": "Bir işe alım YZ modeli bir grubu diğerine tercih ediyor. En olası sebep nedir?", "options": ["Fast GPU speed", "Biased training data (garbage in, garbage out)", "Too many tokens", "Wrong CSS theme"], "answer": 1, "explain": "Önyargılı eğitim verisi (2018 işe alım aracı & Gender Shades çalışması)."}, {"unit": 4, "type": "fillbank", "prompt": "Complete the fairness defence:", "sentence": "To catch unfair errors, keep a ___ in the loop for important decisions.", "tr": "Adaletsiz hataları yakalamak için önemli kararlarda döngüde bir ___ bulundur.", "bank": ["human", "token", "worm", "hash"], "answer": "human", "explain": "Human in the loop (döngüde insan): kritik YZ kararlarını bir insan kontrol eder."}, {"unit": 4, "type": "match", "prompt": "Match what AI helps with vs what engineers remain essential for:", "tr": "YZ'nin yardımcı olduğu işleri ve mühendisin vazgeçilmez rollerini eşleştir:", "pairs": [{"term": "AI helps", "def": "Boilerplate code & explaining errors"}, {"term": "Engineer owns", "def": "Defining problem & verifying safety"}, {"term": "Privacy limit", "def": "Never paste passwords or personal data"}, {"term": "Energy issue", "def": "Large models use lots of electricity"}], "explain": "Temelleri bilmeyen biri YZ kodunu da kontrol edemez."}, {"unit": 4, "type": "tf", "prompt": "True or False: Asking an LLM the same question twice ALWAYS gives the exact same answer.", "tr": "Doğru mu Yanlış mı: Bir LLM'e aynı soruyu iki kez sormak HER ZAMAN aynı cevabı verir.", "options": ["True", "False"], "answer": 1, "explain": "Yanlış! Token seçimindeki rastgelelik yüzünden yanıtlar değişebilir (Aktivite 2)."}, {"unit": 4, "type": "mcq", "prompt": "What did the \"Gender Shades\" study (2018) discover about face analysis?", "tr": "\"Gender Shades\" (2018) çalışması yüz analizi hakkında ne keşfetti?", "options": ["It needed zero data", "Far more errors on darker-skinned women", "It worked only in Turkish", "It replaced all GPUs"], "answer": 1, "explain": "Dengesiz eğitim verisi yüzünden koyu tenli kadınlarda hata oranı çok daha yüksekti."}, {"unit": 4, "type": "mcq", "prompt": "In Activity 1 (Teachable Machine), why did changing lighting break the model?", "tr": "Aktivite 1'de (Teachable Machine) ışığı değiştirmek modeli neden bozdu?", "options": ["Limited training samples lacked variety", "It had no password", "It used a Caesar cipher", "It ran out of SQL rows"], "answer": 0, "explain": "Sadece 30 benzer örnekten öğrendiği için yeni ışık/arka plan koşullarında genelleme yapamadı."}, {"unit": 4, "type": "tf", "prompt": "True or False: You should treat AI output as a draft and verify it yourself.", "tr": "Doğru mu Yanlış mı: YZ çıktısını bir taslak olarak görüp kendin doğrulamalısın.", "options": ["True", "False"], "answer": 0, "explain": "Doğru! Hızlı ama güvenilmez bir asistanın taslağı gibi düşünülmelidir."}], "blankQuestions": [{"id": 1, "cat": "AI & Öğrenme", "before": "All AI systems today excel at one task. They are ___ AI.", "tr_sentence": "Bugünkü tüm YZ sistemleri tek görevde iyidir. Bunlara ___ YZ denir.", "answers": ["narrow"], "simple_en": "Opposite of wide/general", "tr_term": "Dar"}, {"id": 2, "cat": "AI & Öğrenme", "before": "Human-level ability across any task is called ___ AI (AGI).", "tr_sentence": "Her görevde insan düzeyi yeteneğe ___ YZ (AGI) denir.", "answers": ["general"], "simple_en": "Covers all tasks (hypothetical)", "tr_term": "Genel"}, {"id": 3, "cat": "AI & Öğrenme", "before": "The ___ test (1950) checks if a machine chats like a human.", "tr_sentence": "___ testi (1950) bir makinenin insan gibi yazışıp yazışamadığını ölçer.", "answers": ["turing"], "simple_en": "Named after Alan ___", "tr_term": "Turing"}, {"id": 4, "cat": "AI & Öğrenme", "before": "In 1956, the ___ workshop coined the term artificial intelligence.", "tr_sentence": "1956'daki ___ çalıştayı yapay zekâ terimini ortaya attı.", "answers": ["dartmouth"], "simple_en": "Famous 1956 AI workshop", "tr_term": "Dartmouth"}, {"id": 5, "cat": "AI & Öğrenme", "before": "Learning from labelled examples (input + answer) is ___ learning.", "tr_sentence": "Etiketli örneklerden (girdi + cevap) öğrenmeye ___ öğrenme denir.", "answers": ["supervised"], "simple_en": "Has a teacher / correct labels", "tr_term": "Denetimli"}, {"id": 6, "cat": "AI & Öğrenme", "before": "Finding structure in data without labels is ___ learning.", "tr_sentence": "Etiketsiz veride yapı bulmaya ___ öğrenme denir.", "answers": ["unsupervised"], "simple_en": "No labels given", "tr_term": "Denetimsiz"}, {"id": 7, "cat": "AI & Öğrenme", "before": "An agent learning from rewards and penalties uses ___ learning.", "tr_sentence": "Ödül ve ceza ile öğrenen ajan ___ öğrenme kullanır.", "answers": ["reinforcement"], "simple_en": "Reward-based training", "tr_term": "Pekiştirmeli"}, {"id": 8, "cat": "ML & Sinir Ağları", "before": "In the ML workflow, step 2 is to ___ the data (often the biggest job).", "tr_sentence": "ML iş akışında 2. adım veriyi ___ (çoğu zaman en büyük iş).", "answers": ["clean"], "simple_en": "Fix errors, duplicates & gaps", "tr_term": "Temizlemek"}, {"id": 9, "cat": "ML & Sinir Ağları", "before": "99% on training data and 60% on new data means ___.", "tr_sentence": "Eğitimde %99, yeni veride %60 başarı ___ anlamına gelir.", "answers": ["overfitting"], "simple_en": "Memorising instead of generalising", "tr_term": "Aşırı öğrenme"}, {"id": 10, "cat": "ML & Sinir Ağları", "before": "In a neural network, ___ hold the knowledge and change during training.", "tr_sentence": "Sinir ağında bilgiyi ___ tutar ve eğitim sırasında güncellenir.", "answers": ["weights", "weight"], "simple_en": "Numbers multiplying inputs", "tr_term": "Ağırlıklar"}, {"id": 11, "cat": "ML & Sinir Ağları", "before": "Deep learning means neural networks with many ___ layers.", "tr_sentence": "Derin öğrenme çok sayıda ___ katmanı olan sinir ağlarıdır.", "answers": ["hidden"], "simple_en": "Layers between input & output", "tr_term": "Gizli"}, {"id": 12, "cat": "ML & Sinir Ağları", "before": "Walking downhill in fog to lower error illustrates ___ descent.", "tr_sentence": "Hatayı düşürmek için siste yokuş aşağı yürümek ___ inişini anlatır.", "answers": ["gradient"], "simple_en": "Slope-following algorithm", "tr_term": "Gradyan"}, {"id": 13, "cat": "ML & Sinir Ağları", "before": "Chips built for graphics that power fast parallel AI math are ___.", "tr_sentence": "Hızlı paralel YZ matematiğini çalıştıran grafik çiplerine ___ denir.", "answers": ["GPUs", "GPU"], "simple_en": "3-letter graphics chip", "tr_term": "GPU'lar"}, {"id": 14, "cat": "ML & Sinir Ağları", "before": "PyTorch and ___ are two popular free open ML libraries.", "tr_sentence": "PyTorch ve ___ iki popüler ücretsiz açık kaynak ML kütüphanesidir.", "answers": ["tensorflow"], "simple_en": "Google's ML library", "tr_term": "TensorFlow"}, {"id": 15, "cat": "LLM & Transformer", "before": "A chunk of text turned into a number ID is a ___.", "tr_sentence": "Sayısal kimliğe çevrilen metin parçasına ___ denir.", "answers": ["token"], "simple_en": "Basic unit an LLM reads", "tr_term": "Token"}, {"id": 16, "cat": "LLM & Transformer", "before": "Billions of weights inside an LLM are called ___.", "tr_sentence": "Bir LLM içindeki milyarlarca ağırlığa ___ denir.", "answers": ["parameters", "parameter"], "simple_en": "Adjustable numbers in model", "tr_term": "Parametreler"}, {"id": 17, "cat": "LLM & Transformer", "before": "The 2017 architecture behind modern LLMs is the ___.", "tr_sentence": "Modern LLM'lerin arkasındaki 2017 mimarisi ___ mimarisidir.", "answers": ["transformer"], "simple_en": "2017 parallel LLM design", "tr_term": "Transformer"}, {"id": 18, "cat": "LLM & Transformer", "before": "The mechanism that links \"it\" to \"animal\" is called ___.", "tr_sentence": "\"it\" kelimesini \"animal\" kelimesine bağlayan mekanizma ___ olarak adlandırılır.", "answers": ["attention"], "simple_en": "Focuses on related words", "tr_term": "Dikkat"}, {"id": 19, "cat": "LLM & Transformer", "before": "The first LLM training stage on huge amounts of text is ___-training.", "tr_sentence": "Devasa metinler üzerinde yapılan ilk LLM eğitim aşaması ___ eğitimdir.", "answers": ["pre"], "simple_en": "Prefix before -training", "tr_term": "Ön (pre)"}, {"id": 20, "cat": "LLM & Transformer", "before": "The date when an LLM's frozen training data ends is its knowledge ___.", "tr_sentence": "LLM'in donmuş eğitim verisinin bittiği tarihe bilgi ___ tarihi denir.", "answers": ["cutoff"], "simple_en": "End boundary date", "tr_term": "Kesim (cutoff)"}, {"id": 21, "cat": "LLM & Transformer", "before": "The maximum tokens a model can consider at once is the ___ window.", "tr_sentence": "Modelin tek seferde görebildiği en fazla token sayısına ___ penceresi denir.", "answers": ["context"], "simple_en": "Working memory span", "tr_term": "Bağlam"}, {"id": 22, "cat": "LLM & Transformer", "before": "A good prompt has context, ___, and expected output.", "tr_sentence": "İyi bir prompt bağlam, ___ ve beklenen çıktıyı içerir.", "answers": ["constraints", "constraint"], "simple_en": "Rules or limits in a prompt", "tr_term": "Kısıtlar"}, {"id": 23, "cat": "Riskler & Mühendislik", "before": "Fluent, confident AI text that is completely false is a ___.", "tr_sentence": "Tamamen yanlış olduğu hâlde akıcı ve emin yazılmış YZ metnine ___ denir.", "answers": ["hallucination"], "simple_en": "Invented fake facts/sources", "tr_term": "Halüsinasyon"}, {"id": 24, "cat": "Riskler & Mühendislik", "before": "Biased training data produces biased AI: \"___ in, garbage out.\"", "tr_sentence": "Önyargılı eğitim verisi önyargılı YZ üretir: \"___ girerse, çöp çıkar.\"", "answers": ["garbage"], "simple_en": "Trash / poor data", "tr_term": "Çöp"}, {"id": 25, "cat": "Riskler & Mühendislik", "before": "For critical AI decisions, keep a ___ in the loop.", "tr_sentence": "Kritik YZ kararları için döngüde bir ___ bulundur.", "answers": ["human"], "simple_en": "A person checks outputs", "tr_term": "İnsan"}, {"id": 26, "cat": "Riskler & Mühendislik", "before": "AI helps write standard repeated starter code called ___.", "tr_sentence": "YZ'nin yazmaya yardım ettiği standart tekrarlı başlangıç koduna ___ denir.", "answers": ["boilerplate"], "simple_en": "Routine template code", "tr_term": "Şablon kod"}, {"id": 27, "cat": "Riskler & Mühendislik", "before": "Convincing fake AI videos and audio are called ___.", "tr_sentence": "İnandırıcı sahte YZ video ve seslerine ___ denir.", "answers": ["deepfakes", "deepfake"], "simple_en": "AI-faked media", "tr_term": "Derin sahte içerik"}, {"id": 28, "cat": "Riskler & Mühendislik", "before": "In the English rule of thumb, 1 token is about ___ characters.", "tr_sentence": "İngilizce pratik kuralda 1 token yaklaşık ___ karakterdir.", "answers": ["4"], "simple_en": "Number between 1 and 10", "tr_term": "4 (sayı)"}], "flashcards": [{"en": "Artificial Intelligence (AI)", "alt": "", "simple": "Machines doing smart tasks.", "tr": "Yapay Zekâ"}, {"en": "Turing test", "alt": "", "simple": "Chat test: human or machine? (1950).", "tr": "Turing testi"}, {"en": "Narrow AI", "alt": "", "simple": "Strong at one task (exists today).", "tr": "Dar Yapay Zekâ"}, {"en": "General AI (AGI)", "alt": "", "simple": "Human-level on any task (not yet).", "tr": "Genel Yapay Zekâ"}, {"en": "AI winter", "alt": "", "simple": "Time when hype & funding faded.", "tr": "YZ kışı"}, {"en": "Machine learning (ML)", "alt": "", "simple": "Learns patterns/rules from data.", "tr": "Makine öğrenmesi"}, {"en": "Deep learning (DL)", "alt": "", "simple": "ML with many neural layers.", "tr": "Derin öğrenme"}, {"en": "Supervised learning", "alt": "", "simple": "Learns from labelled examples.", "tr": "Denetimli öğrenme"}, {"en": "Unsupervised learning", "alt": "", "simple": "Finds structure without labels.", "tr": "Denetimsiz öğrenme"}, {"en": "Reinforcement learning", "alt": "", "simple": "Learns from rewards & penalties.", "tr": "Pekiştirmeli öğrenme"}, {"en": "ML workflow", "alt": "", "simple": "Collect, Clean, Train, Evaluate, Deploy.", "tr": "ML iş akışı"}, {"en": "Training set", "alt": "", "simple": "Data the model learns from.", "tr": "Eğitim kümesi"}, {"en": "Test set", "alt": "", "simple": "Hidden data for final check.", "tr": "Test kümesi"}, {"en": "Overfitting", "alt": "", "simple": "Memorises instead of generalising.", "tr": "Aşırı öğrenme"}, {"en": "Artificial neuron", "alt": "", "simple": "Weighted sum + activation f.", "tr": "Yapay nöron"}, {"en": "Weights", "alt": "", "simple": "Adjustable numbers holding knowledge.", "tr": "Ağırlıklar"}, {"en": "Activation function", "alt": "", "simple": "Controls how strongly neuron fires.", "tr": "Aktivasyon fonksiyonu"}, {"en": "Hidden layers", "alt": "", "simple": "Middle layers combining features.", "tr": "Gizli katmanlar"}, {"en": "Gradient descent", "alt": "", "simple": "Stepping downhill to lower error.", "tr": "Gradyan inişi"}, {"en": "Backpropagation", "alt": "", "simple": "Updates weights using the error.", "tr": "Geri yayılım"}, {"en": "GPU", "alt": "", "simple": "Fast chip for parallel AI math.", "tr": "Grafik işlem birimi"}, {"en": "Labelled dataset", "alt": "US: labeled dataset", "simple": "Large data with correct answers.", "tr": "Etiketli veri kümesi"}, {"en": "LLM", "alt": "", "simple": "Huge next-token neural network.", "tr": "Büyük Dil Modeli"}, {"en": "Parameters", "alt": "", "simple": "Billions of LLM weights.", "tr": "Parametreler"}, {"en": "Token", "alt": "", "simple": "Text chunk turned into an ID.", "tr": "Token (metin parçası)"}, {"en": "Next-token prediction", "alt": "", "simple": "Guessing most likely next chunk.", "tr": "Sonraki token tahmini"}, {"en": "Transformer", "alt": "", "simple": "2017 architecture behind LLMs.", "tr": "Transformer mimarisi"}, {"en": "Attention", "alt": "", "simple": "Links related words in context.", "tr": "Dikkat mekanizması"}, {"en": "Pre-training", "alt": "", "simple": "Stage 1: huge text prediction.", "tr": "Ön eğitim"}, {"en": "Fine-tuning", "alt": "", "simple": "Stage 2: good Q&A examples.", "tr": "İnce ayar"}, {"en": "Knowledge cutoff", "alt": "", "simple": "End date of training data.", "tr": "Bilgi kesim tarihi"}, {"en": "Context window", "alt": "", "simple": "Max tokens seen at one time.", "tr": "Bağlam penceresi"}, {"en": "Hallucination", "alt": "", "simple": "Confident but false AI output.", "tr": "Halüsinasyon"}, {"en": "Garbage in, garbage out", "alt": "", "simple": "Biased data gives biased AI.", "tr": "Çöp girerse çöp çıkar"}, {"en": "Human in the loop", "alt": "", "simple": "Person checks critical choices.", "tr": "Döngüde insan"}]};
+
+    const LS_KEY = 'cen105_w11_simple_v1';
+    let state = { xp: 0, streak: 0, readCards: [], termStatus: {}, sound: true };
+    try {
+      const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+      if (s && typeof s === 'object') state = { ...state, ...s };
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+      document.getElementById('hdr-xp').textContent = state.xp;
+      document.getElementById('hdr-streak').textContent = state.streak;
+      document.getElementById('hdr-cards').textContent = state.readCards.length;
+      document.getElementById('btn-sound').textContent = state.sound ? '🔊' : '🔇';
+    }
+    function addXP(n) { state.xp += n; state.streak += 1; saveState(); }
+    function breakStreak() { state.streak = 0; saveState(); }
+
+    let audioCtx = null;
+    function beep(f, d, type = 'sine', delay = 0) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + d);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + delay); o.stop(audioCtx.currentTime + delay + d);
+      } catch (e) {}
+    }
+    const sfxOk = () => { beep(523, 0.12); beep(659, 0.12, 'sine', 0.09); beep(784, 0.18, 'sine', 0.18); };
+    const sfxBad = () => { beep(220, 0.16, 'sawtooth'); beep(175, 0.22, 'sawtooth', 0.12); };
+    const sfxClick = () => beep(500, 0.04, 'triangle');
+    function toggleSound() { state.sound = !state.sound; saveState(); }
+
+    function shuffle(a) {
+      const r = a.slice();
+      for (let i = r.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [r[i], r[j]] = [r[j], r[i]];
+      }
+      return r;
+    }
+
+    // ---- TABS ----
+    let activeTab = 'cards10';
+    function switchTab(name) {
+      sfxClick();
+      activeTab = name;
+      ['cards10', 'duo', 'blanks', 'terms'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      if (name === 'blanks' && !blankInited) initBlanks();
+      if (name === 'terms' && !termsInited) initTerms();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---- TAB 1: 10 SHORT CARDS ----
+    let c10Idx = 0;
+    let allTrOpen = false;
+
+    function renderC10() {
+      const c = DATA.cards[c10Idx];
+      allTrOpen = false;
+      document.getElementById('c10-all-tr').textContent = '🇹🇷 Tüm Türkçeleri Aç';
+      document.getElementById('c10-badge').textContent = c.badge;
+      document.getElementById('c10-title').textContent = c.title;
+      document.getElementById('c10-sub').textContent = c.subtitle;
+      document.getElementById('c10-num').textContent = `${c.num} / ${DATA.cards.length}`;
+
+      document.getElementById('c10-sentences').innerHTML = c.sentences.map((s, i) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+          <div class="flex items-start justify-between gap-2.5">
+            <p class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">${s.en}</p>
+            <button class="tr-btn" data-sidx="${i}" onclick="toggleLineTr(${i}, this)">🇹🇷 TR</button>
+          </div>
+          <div id="c10-tr-${i}" class="hidden mt-2 pt-2 border-t border-amber-200 text-xs sm:text-sm text-amber-950 bg-amber-50/90 -mx-3 -mb-3 px-3 py-2 rounded-b-xl font-medium">
+            ${s.tr}
+          </div>
+        </div>
+      `).join('');
+
+      const rev = document.getElementById('c10-reveals');
+      if (c.reveals && c.reveals.length) {
+        rev.innerHTML = `<div class="text-xs font-black text-emerald-800 uppercase tracking-wider pt-2">🎯 Aktivite &amp; Resmi Soru-Cevaplar</div>` +
+          c.reveals.map((item, i) => `
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <button onclick="document.getElementById('rev-a-${i}').classList.toggle('hidden')" class="w-full text-left px-3.5 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-950 font-bold text-xs sm:text-sm flex justify-between items-center gap-2">
+                <span>${item.q}</span>
+                <span class="text-[11px] bg-white px-2 py-0.5 rounded border border-emerald-200 text-emerald-700 shrink-0">Cevap</span>
+              </button>
+              <div id="rev-a-${i}" class="hidden px-3.5 py-2.5 bg-white text-xs sm:text-sm space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="font-semibold text-slate-900">${item.a}</span>
+                  <button class="tr-btn" onclick="this.parentElement.nextElementSibling.classList.toggle('hidden'); this.classList.toggle('on');">🇹🇷 TR</button>
+                </div>
+                <div class="hidden text-amber-950 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 font-medium">${item.tr}</div>
+              </div>
+            </div>
+          `).join('');
+      } else {
+        rev.innerHTML = '';
+      }
+
+      document.getElementById('c10-terms').innerHTML = c.terms.map(t => `
+        <tr class="bg-white">
+          <td class="p-2 font-bold text-indigo-900">${t.en}</td>
+          <td class="p-2 text-slate-700">${t.simple}</td>
+          <td class="p-2 font-semibold text-emerald-800">${t.tr}</td>
+        </tr>
+      `).join('');
+
+      const done = state.readCards.includes(c.num);
+      const db = document.getElementById('c10-done-btn');
+      db.textContent = done ? '✓ Tamamlandı' : '☐ Tamam';
+      db.className = done
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white transition';
+
+      document.getElementById('c10-prev').disabled = c10Idx === 0;
+      document.getElementById('c10-next').textContent = c10Idx === DATA.cards.length - 1 ? '🦉 Quize Geç' : 'Sonraki →';
+
+      const pct = Math.round((state.readCards.length / DATA.cards.length) * 100);
+      document.getElementById('c10-prog-txt').textContent = `${state.readCards.length} / ${DATA.cards.length} kart (${pct}%)`;
+      document.getElementById('c10-prog-bar').style.width = pct + '%';
+
+      document.getElementById('c10-dots').innerHTML = DATA.cards.map((cd, i) => {
+        const isDone = state.readCards.includes(cd.num);
+        const isCur = i === c10Idx;
+        const cls = isCur
+          ? 'bg-indigo-600 text-white ring-2 ring-indigo-300'
+          : isDone ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-700 hover:bg-slate-300';
+        return `<button onclick="goC10(${i})" class="px-2.5 h-8 rounded-lg text-xs font-bold transition ${cls}">${cd.num}</button>`;
+      }).join('');
+    }
+
+    function toggleLineTr(i, btn) {
+      const box = document.getElementById('c10-tr-' + i);
+      const open = !box.classList.toggle('hidden');
+      btn.classList.toggle('on', open);
+      sfxClick();
+    }
+
+    function toggleAllTr() {
+      allTrOpen = !allTrOpen;
+      sfxClick();
+      const c = DATA.cards[c10Idx];
+      c.sentences.forEach((_, i) => {
+        const box = document.getElementById('c10-tr-' + i);
+        if (box) box.classList.toggle('hidden', !allTrOpen);
+      });
+      document.querySelectorAll('#c10-sentences .tr-btn').forEach(b => b.classList.toggle('on', allTrOpen));
+      document.getElementById('c10-all-tr').textContent = allTrOpen ? '🇹🇷 Tüm Türkçeleri Kapat' : '🇹🇷 Tüm Türkçeleri Aç';
+    }
+
+    function toggleCardRead() {
+      const num = DATA.cards[c10Idx].num;
+      const idx = state.readCards.indexOf(num);
+      if (idx >= 0) state.readCards.splice(idx, 1);
+      else { state.readCards.push(num); sfxOk(); }
+      saveState();
+      renderC10();
+    }
+
+    function goC10(i) { c10Idx = i; sfxClick(); renderC10(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    function moveC10(d) {
+      if (d > 0) {
+        const num = DATA.cards[c10Idx].num;
+        if (!state.readCards.includes(num)) { state.readCards.push(num); saveState(); }
+      }
+      if (c10Idx + d >= DATA.cards.length) { switchTab('duo'); return; }
+      if (c10Idx + d < 0) return;
+      goC10(c10Idx + d);
+    }
+
+    // ---- TAB 2: DUOLINGO QUIZ ----
+    let currentDuoUnit = 1, duoQueue = [], duoTotal = 0, duoHearts = 5, duoPractice = false;
+    let duoFirstOk = 0, duoWrong = 0, duoState = 'answering', duoSelected = null, duoMatch = null;
+
+    function initDuoLobby() {
+      document.getElementById('duo-units-grid').innerHTML = DATA.quizUnits.map(u => `
+        <button onclick="startDuo(${u.id})" class="text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-lime-500 hover:bg-lime-50/40 shadow-sm transition flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl shrink-0">${u.icon}</div>
+          <div>
+            <div class="font-black text-slate-900 text-sm">${u.name}</div>
+            <div class="text-xs text-slate-500">${u.desc}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function startDuo(unitId) {
+      sfxClick();
+      currentDuoUnit = unitId;
+      const pool = unitId === 0
+        ? shuffle(DATA.quizQuestions).slice(0, 15)
+        : shuffle(DATA.quizQuestions.filter(q => q.unit === unitId));
+      duoQueue = pool.map(q => ({ ...q, _retried: false }));
+      duoTotal = duoQueue.length; duoHearts = 5; duoPractice = false;
+      duoFirstOk = 0; duoWrong = 0;
+      document.getElementById('duo-lobby').classList.add('hidden');
+      document.getElementById('duo-result').classList.add('hidden');
+      document.getElementById('duo-arena').classList.remove('hidden');
+      renderDuoQ();
+    }
+
+    function exitDuo() {
+      document.getElementById('duo-arena').classList.add('hidden');
+      document.getElementById('duo-result').classList.add('hidden');
+      document.getElementById('duo-lobby').classList.remove('hidden');
+    }
+
+    function toggleDuoTr() {
+      const box = document.getElementById('duo-tr-box');
+      const open = !box.classList.toggle('hidden');
+      document.getElementById('duo-tr-btn').classList.toggle('on', open);
+      sfxClick();
+    }
+
+    function renderDuoQ() {
+      if (!duoQueue.length) {
+        document.getElementById('duo-arena').classList.add('hidden');
+        document.getElementById('duo-result').classList.remove('hidden');
+        const acc = Math.round((duoFirstOk / duoTotal) * 100);
+        document.getElementById('duo-res-stats').innerHTML = `
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xl font-black text-emerald-700">%${acc}</div><div class="font-bold">İlk Deneme</div></div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-xl font-black text-amber-700">${state.xp}</div><div class="font-bold">Toplam XP</div></div>
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-xl font-black text-indigo-700">${duoWrong}</div><div class="font-bold">Tekrar</div></div>
+        `;
+        sfxOk();
+        return;
+      }
+      const q = duoQueue[0];
+      duoState = 'answering'; duoSelected = null;
+      const done = duoTotal - duoQueue.length;
+      document.getElementById('duo-bar').style.width = Math.max(5, Math.round((done / duoTotal) * 100)) + '%';
+      document.getElementById('duo-counter').textContent = `${Math.min(done + 1, duoTotal)}/${duoTotal}`;
+      document.getElementById('duo-hearts').textContent = duoPractice ? '∞' : duoHearts;
+      document.getElementById('duo-feedback').classList.add('hidden');
+      document.getElementById('duo-tr-box').classList.add('hidden');
+      document.getElementById('duo-tr-box').textContent = q.tr || '';
+      document.getElementById('duo-tr-btn').classList.remove('on');
+
+      const ab = document.getElementById('duo-action-btn');
+      ab.textContent = 'Kontrol Et';
+      ab.className = 'btn-3d btn-green px-6 py-2.5 rounded-xl text-sm font-black';
+      ab.disabled = true;
+
+      const labels = { mcq: 'ÇOKTAN SEÇMELİ', tf: 'DOĞRU / YANLIŞ', fillbank: 'BOŞLUK DOLDURMA', match: 'EŞLEŞTİRME' };
+      document.getElementById('duo-type-badge').textContent = labels[q.type] + (q._retried ? ' · 🔁 TEKRAR' : '');
+      document.getElementById('duo-prompt').textContent = q.prompt;
+
+      const c = document.getElementById('duo-content');
+      if (q.type === 'mcq' || q.type === 'tf') {
+        c.innerHTML = `<div class="${q.type === 'tf' ? 'grid grid-cols-2 gap-3' : 'space-y-2.5'}">` + q.options.map((opt, i) => `
+          <button onclick="selectDuoOpt(${i}, this)" class="duo-choice w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-black flex items-center justify-center shrink-0">${String.fromCharCode(65 + i)}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('') + `</div>`;
+      } else if (q.type === 'fillbank') {
+        const parts = q.sentence.split('___');
+        c.innerHTML = `
+          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-base sm:text-lg font-bold text-slate-900">
+            ${parts[0]}<span id="fb-slot" class="inline-block min-w-[85px] text-center border-b-4 border-indigo-500 px-2 mx-1 text-indigo-700">_____</span>${parts[1] || ''}
+          </div>
+          <div class="flex flex-wrap gap-2 justify-center pt-1">
+            ${shuffle(q.bank).map(w => `<button onclick="pickChip('${w.replace(/'/g, "\\'")}', this)" class="chip px-4 py-2 rounded-xl text-sm font-bold">${w}</button>`).join('')}
+          </div>
+        `;
+      } else if (q.type === 'match') {
+        duoMatch = { t: null, d: null, matched: new Set(), mistakes: 0, total: q.pairs.length };
+        c.innerHTML = `
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div class="space-y-2">${shuffle(q.pairs.map((p, i) => ({ i, text: p.term }))).map(x =>
+              `<button data-side="t" onclick="clickMatch('t', ${x.i}, this)" class="duo-choice w-full px-3.5 py-2.5 rounded-xl text-sm font-bold text-left">${x.text}</button>`
+            ).join('')}</div>
+            <div class="space-y-2">${shuffle(q.pairs.map((p, i) => ({ i, text: p.def }))).map(x =>
+              `<button data-side="d" onclick="clickMatch('d', ${x.i}, this)" class="duo-choice w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-left">${x.text}</button>`
+            ).join('')}</div>
+          </div>
+        `;
+        ab.textContent = 'Eşleştirmeleri Tamamla';
+      }
+    }
+
+    function selectDuoOpt(i, btn) {
+      if (duoState !== 'answering') return;
+      sfxClick(); duoSelected = i;
+      document.querySelectorAll('#duo-content .duo-choice').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('duo-action-btn').disabled = false;
+    }
+
+    function pickChip(w, btn) {
+      if (duoState !== 'answering') return;
+      sfxClick(); duoSelected = w;
+      document.getElementById('fb-slot').textContent = w;
+      document.querySelectorAll('#duo-content .chip').forEach(b => b.classList.remove('picked'));
+      btn.classList.add('picked');
+      document.getElementById('duo-action-btn').disabled = false;
+    }
+
+    function clickMatch(side, i, btn) {
+      if (duoState !== 'answering' || duoMatch.matched.has(i)) return;
+      sfxClick();
+      document.querySelectorAll(`#duo-content [data-side="${side}"]`).forEach(b => { if (!b.classList.contains('correct')) b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      duoMatch[side] = { i, btn };
+      if (duoMatch.t && duoMatch.d) {
+        const a = duoMatch.t, b = duoMatch.d;
+        if (a.i === b.i) {
+          sfxOk();
+          a.btn.classList.remove('selected'); b.btn.classList.remove('selected');
+          a.btn.classList.add('correct', 'locked'); b.btn.classList.add('correct', 'locked');
+          duoMatch.matched.add(a.i);
+          duoMatch.t = null; duoMatch.d = null;
+          if (duoMatch.matched.size === duoMatch.total) finishDuo(duoMatch.mistakes === 0, duoQueue[0]);
+        } else {
+          sfxBad(); duoMatch.mistakes += 1;
+          a.btn.classList.add('wrong'); b.btn.classList.add('wrong');
+          setTimeout(() => { a.btn.classList.remove('wrong', 'selected'); b.btn.classList.remove('wrong', 'selected'); }, 400);
+          duoMatch.t = null; duoMatch.d = null;
+        }
+      }
+    }
+
+    function duoAction() {
+      if (duoState === 'feedback') { duoQueue.shift(); renderDuoQ(); return; }
+      const q = duoQueue[0];
+      let ok = false;
+      if (q.type === 'mcq' || q.type === 'tf') {
+        ok = duoSelected === q.answer;
+        document.querySelectorAll('#duo-content .duo-choice').forEach((b, i) => {
+          b.classList.add('locked');
+          if (i === q.answer) b.classList.add('correct');
+          else if (i === duoSelected && !ok) b.classList.add('wrong');
+        });
+      } else if (q.type === 'fillbank') {
+        ok = String(duoSelected).toLowerCase() === String(q.answer).toLowerCase();
+        const sl = document.getElementById('fb-slot');
+        if (ok) sl.classList.add('text-emerald-700', 'border-emerald-500');
+        else { sl.textContent = `${duoSelected} → ${q.answer}`; sl.classList.add('text-rose-700', 'border-rose-500'); }
+      }
+      finishDuo(ok, q);
+    }
+
+    function finishDuo(ok, q) {
+      duoState = 'feedback';
+      const fb = document.getElementById('duo-feedback');
+      fb.classList.remove('hidden');
+      if (ok) {
+        sfxOk(); addXP(q._retried ? 5 : 10);
+        if (!q._retried) duoFirstOk += 1;
+        fb.className = 'mt-4 p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-950 drawer-up';
+        fb.innerHTML = `<div class="font-black text-emerald-800 mb-1">✅ Doğru! +${q._retried ? 5 : 10} XP</div><div class="text-xs sm:text-sm">${q.explain}</div>`;
+      } else {
+        sfxBad(); breakStreak(); duoWrong += 1;
+        if (!duoPractice) { duoHearts = Math.max(0, duoHearts - 1); document.getElementById('duo-hearts').textContent = duoHearts; }
+        duoQueue.push({ ...q, _retried: true });
+        let note = '';
+        if (!duoPractice && duoHearts === 0) {
+          duoPractice = true;
+          document.getElementById('duo-hearts').textContent = '∞';
+          note = `<div class="mt-2 p-2 rounded-lg bg-white border border-rose-200 text-xs font-bold">❤️ Canlar bitti — <strong>Alıştırma Modu (∞)</strong> açıldı, devam edebilirsin!</div>`;
+        }
+        fb.className = 'mt-4 p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-950 drawer-up';
+        fb.innerHTML = `<div class="font-black text-rose-800 mb-1">❌ Tur sonunda tekrar sorulacak!</div><div class="text-xs sm:text-sm">${q.explain}</div>${note}`;
+      }
+      const ab = document.getElementById('duo-action-btn');
+      ab.disabled = false;
+      ab.textContent = duoQueue.length === 1 ? 'Sonuçları Gör' : 'Devam Et →';
+      ab.className = ok ? 'btn-3d btn-green px-6 py-2.5 rounded-xl text-sm font-black' : 'btn-3d bg-rose-600 text-white px-6 py-2.5 rounded-xl text-sm font-black';
+    }
+
+    // ---- TAB 3: TYPED EN BLANKS ----
+    let blankInited = false, currentBlankCat = 'Tümü', blankList = [], blankIdx = 0;
+    let blankOk = 0, blankBad = 0, blankWrong = [], blankHintLvl = 0, blankDone = false;
+
+    const UK_US = [
+      ['minimisation', 'minimization'], ['anonymised', 'anonymized'],
+      ['licence', 'license'], ['licences', 'licenses'],
+      ['behaviour', 'behavior'], ['organisation', 'organization'],
+      ['organisations', 'organizations'], ['authorisation', 'authorization'],
+      ['prioritise', 'prioritize'], ['emphasise', 'emphasize'],
+      ['labelled', 'labeled'], ['defence', 'defense'], ['analyse', 'analyze'],
+      ['recognise', 'recognize'], ['memorise', 'memorize'], ['memorises', 'memorizes'],
+      ['memorised', 'memorized'], ['generalising', 'generalizing'], ['summarisation', 'summarization'],
+      ['penalise', 'penalize'], ['optimise', 'optimize'], ['judgement', 'judgment'],
+    ];
+
+    function normAns(s) {
+      let x = String(s || '').toLowerCase().trim().replace(/['"`’“”.,;:!?€$%]/g, '').replace(/\s+/g, ' ');
+      for (const [uk, us] of UK_US) x = x.replace(new RegExp('\\b' + uk + '\\b', 'g'), us);
+      return x;
+    }
+
+    function initBlanks() {
+      blankInited = true;
+      const cats = ['Tümü', ...Array.from(new Set(DATA.blankQuestions.map(q => q.cat)))];
+      document.getElementById('blank-cats').innerHTML = cats.map(c =>
+        `<button onclick="resetBlanks('${c}')" data-bcat="${c}" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50">${c}</button>`
+      ).join('');
+      resetBlanks('Tümü');
+    }
+
+    function resetBlanks(cat, custom = null) {
+      currentBlankCat = cat;
+      blankList = custom || (cat === 'Tümü' ? DATA.blankQuestions.slice() : DATA.blankQuestions.filter(q => q.cat === cat));
+      blankIdx = 0; blankOk = 0; blankBad = 0; blankWrong = [];
+      document.querySelectorAll('#blank-cats button').forEach(b => {
+        b.className = b.dataset.bcat === cat
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold border border-indigo-600 bg-indigo-600 text-white'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50';
+      });
+      document.getElementById('blank-card').classList.remove('hidden');
+      document.getElementById('blank-summary').classList.add('hidden');
+      const words = shuffle(Array.from(new Set(blankList.map(q => q.answers[0]))));
+      document.getElementById('blank-wb-chips').innerHTML = words.map(w =>
+        `<button onclick="fillBlank('${w.replace(/'/g, "\\'")}')" class="chip px-2.5 py-1 rounded-lg text-xs font-bold">${w}</button>`
+      ).join('');
+      renderBlank();
+    }
+
+    function toggleWordBank() {
+      document.getElementById('blank-wordbank').classList.toggle('hidden', !document.getElementById('wb-toggle').checked);
+    }
+    function fillBlank(w) {
+      const inp = document.getElementById('bl-input');
+      if (inp && !blankDone) { inp.value = w; inp.focus(); sfxClick(); }
+    }
+    function toggleBlankTr() {
+      const box = document.getElementById('bl-tr-box');
+      const open = !box.classList.toggle('hidden');
+      document.getElementById('bl-tr-btn').classList.toggle('on', open);
+      sfxClick();
+    }
+
+    function renderBlank() {
+      if (blankIdx >= blankList.length) {
+        document.getElementById('blank-card').classList.add('hidden');
+        document.getElementById('blank-summary').classList.remove('hidden');
+        document.getElementById('bl-sum-text').textContent = `${blankList.length} soruda ${blankOk} doğru, ${blankBad} yanlış.`;
+        document.getElementById('bl-retry-wrong').classList.toggle('hidden', blankWrong.length === 0);
+        return;
+      }
+      const q = blankList[blankIdx];
+      blankHintLvl = 0; blankDone = false;
+      document.getElementById('bl-hint-lvl').textContent = '0';
+      document.getElementById('bl-hint-box').classList.add('hidden');
+      document.getElementById('bl-feedback').classList.add('hidden');
+      document.getElementById('bl-tr-box').classList.add('hidden');
+      document.getElementById('bl-tr-box').textContent = q.tr_sentence;
+      document.getElementById('bl-tr-btn').classList.remove('on');
+      document.getElementById('bl-check-btn').classList.remove('hidden');
+      document.getElementById('bl-next-btn').classList.add('hidden');
+      document.getElementById('bl-cat-badge').textContent = q.cat;
+      document.getElementById('bl-ok').textContent = blankOk;
+      document.getElementById('bl-bad').textContent = blankBad;
+      document.getElementById('bl-pos').textContent = blankIdx + 1;
+      document.getElementById('bl-total').textContent = blankList.length;
+
+      document.getElementById('bl-sentence').innerHTML = q.before.replace('___',
+        `<input id="bl-input" type="text" autocomplete="off" spellcheck="false" class="blank-input mx-1" placeholder="write here…">`
+      );
+      const inp = document.getElementById('bl-input');
+      inp.focus();
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); blankDone ? nextBlank() : checkBlank(); }
+      });
+    }
+
+    function showBlankHint() {
+      if (blankDone) return;
+      const q = blankList[blankIdx];
+      const target = q.answers[0];
+      blankHintLvl = Math.min(2, blankHintLvl + 1);
+      document.getElementById('bl-hint-lvl').textContent = blankHintLvl;
+      const chars = [...target];
+      const rev = blankHintLvl === 1 ? 1 : Math.ceil(chars.length / 2);
+      const mask = chars.map((ch, i) => (ch === ' ' || ch === '-' || i < rev) ? ch : '_').join(' ');
+      const box = document.getElementById('bl-hint-box');
+      box.classList.remove('hidden');
+      box.innerHTML = `<div><strong>Simple EN:</strong> ${q.simple_en}</div><div><strong>🇹🇷 Türkçe:</strong> ${q.tr_term}</div><div class="font-mono font-bold text-indigo-800">Harfler (${chars.length}): ${mask}</div>`;
+      sfxClick();
+    }
+
+    function revealBlankAnswer() {
+      if (blankDone) return;
+      const q = blankList[blankIdx], inp = document.getElementById('bl-input');
+      inp.value = q.answers[0]; inp.classList.add('bad'); inp.readOnly = true;
+      blankBad += 1; blankWrong.push(q); blankDone = true; breakStreak();
+      const fb = document.getElementById('bl-feedback');
+      fb.className = 'p-3.5 rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-950 text-sm font-semibold';
+      fb.innerHTML = `ℹ️ Cevap: <code class="bg-white px-2 py-0.5 rounded border border-amber-300">${q.answers[0]}</code> — ${q.tr_term}`;
+      fb.classList.remove('hidden');
+      document.getElementById('bl-check-btn').classList.add('hidden');
+      document.getElementById('bl-next-btn').classList.remove('hidden');
+      document.getElementById('bl-bad').textContent = blankBad;
+    }
+
+    function checkBlank() {
+      if (blankDone) return;
+      const q = blankList[blankIdx], inp = document.getElementById('bl-input');
+      const val = normAns(inp.value);
+      if (!val) { inp.focus(); return; }
+      const ok = q.answers.map(normAns).includes(val);
+      blankDone = true; inp.readOnly = true;
+      const fb = document.getElementById('bl-feedback');
+      fb.classList.remove('hidden');
+      if (ok) {
+        sfxOk(); const pts = blankHintLvl === 0 ? 15 : 8; addXP(pts); blankOk += 1;
+        inp.classList.add('ok');
+        fb.className = 'p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-50 text-emerald-950 text-sm font-semibold';
+        fb.innerHTML = `✅ Doğru! (+${pts} XP) — <strong>${q.answers[0]}</strong> (${q.tr_term})`;
+      } else {
+        sfxBad(); breakStreak(); blankBad += 1; blankWrong.push(q);
+        inp.classList.add('bad');
+        fb.className = 'p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-950 text-sm font-semibold';
+        fb.innerHTML = `❌ Doğru cevap: <code class="bg-white px-2 py-0.5 rounded border border-rose-300">${q.answers[0]}</code> — ${q.tr_term} (${q.simple_en})`;
+      }
+      document.getElementById('bl-ok').textContent = blankOk;
+      document.getElementById('bl-bad').textContent = blankBad;
+      document.getElementById('bl-check-btn').classList.add('hidden');
+      document.getElementById('bl-next-btn').classList.remove('hidden');
+      document.getElementById('bl-next-btn').focus();
+    }
+
+    function nextBlank() { blankIdx += 1; sfxClick(); renderBlank(); }
+    function retryWrongBlanks() { resetBlanks(currentBlankCat, blankWrong.slice()); }
+
+    // ---- TAB 4: 3-LAYER FLASHCARDS ----
+    let termsInited = false, termFilter = 'all', termIdx = 0;
+
+    function initTerms() { termsInited = true; renderTermCard(); renderTermList(); }
+    function getTerms() {
+      return termFilter === 'all' ? DATA.flashcards : DATA.flashcards.filter(t => state.termStatus[t.en] === termFilter);
+    }
+    function setTermView(v) {
+      document.getElementById('tm-deck-view').classList.toggle('hidden', v !== 'deck');
+      document.getElementById('tm-list-view').classList.toggle('hidden', v !== 'list');
+      document.getElementById('tv-deck').className = v === 'deck' ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700';
+      document.getElementById('tv-list').className = v === 'list' ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700';
+      if (v === 'list') renderTermList();
+    }
+    function setTermFilter(f) {
+      termFilter = f; termIdx = 0;
+      ['all', 'review', 'known'].forEach(k => {
+        document.getElementById('tf-' + k).className = k === f ? 'px-2.5 py-1 rounded-lg bg-slate-800 text-white' : 'px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700';
+      });
+      renderTermCard();
+    }
+    function renderTermCard() {
+      const list = getTerms();
+      document.getElementById('tm-card').classList.remove('flipped');
+      if (!list.length) {
+        document.getElementById('tm-en').textContent = 'Bu filtrede kart yok';
+        document.getElementById('tm-alt').classList.add('hidden');
+        document.getElementById('tm-simple').textContent = '—';
+        document.getElementById('tm-tr').textContent = '—';
+        document.getElementById('tm-counter').textContent = '0 / 0';
+        return;
+      }
+      if (termIdx >= list.length) termIdx = 0;
+      if (termIdx < 0) termIdx = list.length - 1;
+      const t = list[termIdx];
+      document.getElementById('tm-en').textContent = t.en;
+      document.getElementById('tm-alt').textContent = t.alt || '';
+      document.getElementById('tm-alt').classList.toggle('hidden', !t.alt);
+      document.getElementById('tm-simple').textContent = t.simple;
+      document.getElementById('tm-tr').textContent = t.tr;
+      document.getElementById('tm-counter').textContent = `${termIdx + 1} / ${list.length}`;
+    }
+    function moveTerm(d) { termIdx += d; sfxClick(); renderTermCard(); }
+    function markTerm(st) {
+      const list = getTerms();
+      if (!list.length) return;
+      state.termStatus[list[termIdx].en] = st;
+      saveState(); st === 'known' ? sfxOk() : sfxClick();
+      termIdx += 1; renderTermCard();
+    }
+    function renderTermList() {
+      const q = (document.getElementById('tm-search').value || '').toLowerCase().trim();
+      const rows = DATA.flashcards.filter(t => !q || t.en.toLowerCase().includes(q) || t.simple.toLowerCase().includes(q) || t.tr.toLowerCase().includes(q));
+      document.getElementById('tm-tbody').innerHTML = rows.map(t => {
+        const st = state.termStatus[t.en];
+        const b = st === 'known' ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✓</span>'
+          : st === 'review' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">↻</span>' : '—';
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-bold text-indigo-900">${t.en}${t.alt ? ` <span class="text-[10px] font-mono text-amber-700">(${t.alt})</span>` : ''}</td>
+          <td class="p-2.5 text-slate-700">${t.simple}</td>
+          <td class="p-2.5 font-semibold text-emerald-800">${t.tr}</td>
+          <td class="p-2.5 text-center">${b}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      saveState();
+      renderC10();
+      initDuoLobby();
+    });
+  </script>
+</body>
+</html>
