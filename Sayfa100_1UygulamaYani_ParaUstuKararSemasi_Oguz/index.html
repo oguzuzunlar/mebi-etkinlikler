@@ -3,64 +3,66 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Kasadaki mevcut paraları gözeterek para üstü karar şemasını üç boyutlu kasada kuran, sesli ve dokunmatik etkileşimli matematik etkinliği.">
+  <meta name="theme-color" content="#f4f1ea">
   <title>Para Üstü Karar Şeması</title>
   <style>
     :root {
-      --bg: #eef3f9;
-      --surface: #ffffff;
-      --surface-soft: #f2f6fb;
-      --surface-tint: #e8f0fe;
-      --navy: #142f4d;
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --primary-soft: #dbeafe;
+      --bg: #f4f1ea;
+      --surface: #fffdf9;
+      --surface-soft: #f0ece3;
+      --surface-tint: #e6f2ef;
+      --navy: #132a42;
+      --primary: #0f766e;
+      --primary-hover: #0d5e58;
+      --primary-soft: #d7eeea;
       --accent: #b45309;
-      --accent-soft: #fef3c7;
-      --accent-border: #d97706;
-      --ok: #047857;
-      --ok-soft: #dcfce7;
-      --ok-border: #10b981;
-      --err: #b91c1c;
-      --err-soft: #fee2e2;
-      --err-border: #ef4444;
-      --text: #10243a;
-      --muted: #475b70;
-      --border: #c9d5e3;
-      --border-strong: #92a6bd;
-      --shadow: 0 2px 10px rgba(16, 36, 58, 0.07);
-      --focus: #2563eb;
-      --stage-bg: #dce5ef;
-      --disabled-bg: #eef2f6;
-      --disabled-text: #5b6e82;
+      --accent-soft: #fdf0db;
+      --accent-border: #c26d1f;
+      --ok: #046c4e;
+      --ok-soft: #ddf5ea;
+      --ok-border: #0e9f6e;
+      --err: #a61b1b;
+      --err-soft: #fce8e8;
+      --err-border: #dc2626;
+      --text: #16293d;
+      --muted: #526273;
+      --border: #d6cfc2;
+      --border-strong: #a79e8d;
+      --shadow: 0 3px 14px rgba(19, 42, 66, 0.06);
+      --focus: #0f766e;
+      --stage-bg: #dfd7c9;
+      --disabled-bg: #ece8df;
+      --disabled-text: #6d6a62;
     }
 
     html[data-theme="dark"] {
-      --bg: #0b1623;
-      --surface: #132234;
-      --surface-soft: #1a2d43;
-      --surface-tint: #1b3150;
-      --navy: #e7f0fa;
-      --primary: #60a5fa;
-      --primary-hover: #93c5fd;
-      --primary-soft: #1e3a5f;
+      --bg: #0e1722;
+      --surface: #152333;
+      --surface-soft: #1b2c40;
+      --surface-tint: #15353a;
+      --navy: #edf3f8;
+      --primary: #2dd4bf;
+      --primary-hover: #5eead4;
+      --primary-soft: #134045;
       --accent: #fbbf24;
-      --accent-soft: #3a2a12;
-      --accent-border: #f59e0b;
+      --accent-soft: #382a13;
+      --accent-border: #d97706;
       --ok: #6ee7b7;
-      --ok-soft: #113429;
-      --ok-border: #34d399;
+      --ok-soft: #10362a;
+      --ok-border: #10b981;
       --err: #fca5a5;
-      --err-soft: #3d1a20;
-      --err-border: #f87171;
-      --text: #eef5fc;
-      --muted: #aec0d4;
-      --border: #2c435d;
-      --border-strong: #4e6c8c;
-      --shadow: 0 2px 12px rgba(0, 0, 0, 0.36);
-      --focus: #93c5fd;
-      --stage-bg: #152436;
-      --disabled-bg: #162535;
-      --disabled-text: #8599ad;
+      --err-soft: #3b1c20;
+      --err-border: #ef4444;
+      --text: #edf3f8;
+      --muted: #a6b7c9;
+      --border: #2a3e54;
+      --border-strong: #46607c;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
+      --focus: #5eead4;
+      --stage-bg: #1c242e;
+      --disabled-bg: #182534;
+      --disabled-text: #7e92a6;
     }
 
     *, *::before, *::after {
@@ -102,14 +104,14 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Başlık kartından tamamen bağımsız yardımcı araç çubuğu */
+    /* Bağımsız yardımcı araç çubuğu */
     .utility-bar {
       position: fixed;
       top: 10px;
       right: 16px;
       z-index: 40;
       display: flex;
-      gap: 8px;
+      gap: 7px;
       align-items: center;
     }
 
@@ -123,16 +125,20 @@
       border: 1.5px solid var(--border-strong);
       background: var(--surface);
       color: var(--navy);
-      font-size: 19px;
+      font-size: 18px;
       font-weight: 800;
       cursor: pointer;
       box-shadow: var(--shadow);
-      transition: background-color 0.15s ease, border-color 0.15s ease;
+      transition: transform 0.1s ease;
     }
 
     .icon-btn:hover {
       background: var(--surface-tint);
       border-color: var(--primary);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
     }
 
     .icon-btn svg {
@@ -141,9 +147,16 @@
       display: block;
     }
 
-    .icon-btn .theme-icon-sun { display: none; }
+    .icon-btn .theme-icon-sun,
+    .icon-btn .sound-icon-off { display: none; }
     html[data-theme="dark"] .icon-btn .theme-icon-moon { display: none; }
     html[data-theme="dark"] .icon-btn .theme-icon-sun { display: block; }
+    .icon-btn[aria-pressed="false"] .sound-icon-on { display: none; }
+    .icon-btn[aria-pressed="false"] .sound-icon-off { display: block; }
+    .icon-btn[aria-pressed="false"] {
+      color: var(--muted);
+      border-style: dashed;
+    }
 
     /* Ana uygulama çatısı */
     .app-shell {
@@ -153,18 +166,18 @@
       padding: 8px 16px 10px;
       display: grid;
       grid-template-rows: auto minmax(0, 1fr);
-      gap: 8px;
+      gap: 9px;
       min-height: 100dvh;
     }
 
     .title-card {
       justify-self: center;
-      width: min(100%, 740px);
+      width: min(100%, 720px);
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-top: 4px solid var(--primary);
       border-radius: 12px;
-      padding: 7px 20px;
+      padding: 7px 22px;
       text-align: center;
       box-shadow: var(--shadow);
     }
@@ -175,7 +188,7 @@
       font-weight: 800;
       line-height: 1.18;
       color: var(--navy);
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
     }
 
     .title-card p {
@@ -185,10 +198,10 @@
       line-height: 1.25;
     }
 
-    /* İki sütunlu ana alan */
+    /* Bento çalışma alanı */
     .workspace {
       display: grid;
-      grid-template-columns: minmax(0, 1.44fr) minmax(330px, 0.86fr);
+      grid-template-columns: minmax(0, 1.46fr) minmax(330px, 0.84fr);
       gap: 12px;
       min-height: 0;
       align-items: stretch;
@@ -197,7 +210,7 @@
     .panel {
       background: var(--surface);
       border: 1.5px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 12px 14px;
       display: flex;
       flex-direction: column;
@@ -207,14 +220,14 @@
       box-shadow: var(--shadow);
     }
 
-    /* Bilgi şeridi */
+    /* Kısa bilgi şeridi */
     .info-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      padding-bottom: 8px;
+      padding-bottom: 7px;
       border-bottom: 1.5px solid var(--border);
     }
 
@@ -222,9 +235,9 @@
       margin: 0;
       font-size: 16px;
       color: var(--text);
-      font-weight: 600;
+      font-weight: 700;
       flex: 1;
-      min-width: 210px;
+      min-width: 190px;
     }
 
     .info-pills {
@@ -271,8 +284,8 @@
     .stage-wrap {
       position: relative;
       flex: 1 1 auto;
-      min-height: 240px;
-      border-radius: 10px;
+      min-height: 245px;
+      border-radius: 12px;
       border: 1.5px solid var(--border-strong);
       background: var(--stage-bg);
       overflow: hidden;
@@ -299,39 +312,28 @@
     }
 
     .hud-chip {
-      background: rgba(255, 255, 255, 0.93);
-      color: #10243a;
-      border: 1.5px solid #92a6bd;
+      background: rgba(255, 253, 249, 0.94);
+      color: #132a42;
+      border: 1.5px solid #a79e8d;
       border-radius: 9px;
-      padding: 5px 11px;
-      font-size: 15px;
+      padding: 4px 11px;
+      font-size: 14px;
       font-weight: 800;
-      box-shadow: 0 2px 8px rgba(16, 36, 58, 0.14);
+      box-shadow: 0 2px 8px rgba(19, 42, 66, 0.12);
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
 
     html[data-theme="dark"] .hud-chip {
-      background: rgba(19, 34, 52, 0.93);
-      color: #eef5fc;
-      border-color: #4e6c8c;
+      background: rgba(21, 35, 51, 0.92);
+      color: #edf3f8;
+      border-color: #46607c;
     }
 
     .hud-chip.is-rem {
       border-color: var(--primary);
       color: var(--primary);
-      font-size: 16px;
-    }
-
-    html[data-theme="dark"] .hud-chip.is-rem {
-      color: #93c5fd;
-      border-color: #60a5fa;
-    }
-
-    .hud-chip.is-mode {
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--muted);
+      font-size: 15.5px;
     }
 
     .webgl-fallback {
@@ -348,11 +350,11 @@
       background: var(--stage-bg);
     }
 
-    /* Aktif aşama kontrol kutusu */
+    /* Kontrol alanı */
     .control-area {
       background: var(--surface-soft);
       border: 1.5px solid var(--border);
-      border-radius: 10px;
+      border-radius: 12px;
       padding: 10px 12px;
       display: flex;
       flex-direction: column;
@@ -364,7 +366,7 @@
       font-size: 17px;
       font-weight: 800;
       color: var(--navy);
-      line-height: 1.32;
+      line-height: 1.3;
     }
 
     .question-text .math-inline {
@@ -373,52 +375,42 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .inline-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    /* Dokunmatik seçenek kartları (Aşama 1) */
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
     }
 
-    .field-inline {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex: 1 1 200px;
-      min-width: 0;
-    }
-
-    .field-label {
-      font-size: 14.5px;
-      font-weight: 700;
-      color: var(--text);
-      white-space: nowrap;
-    }
-
-    .num-input {
+    .choice-btn {
       min-height: 48px;
-      width: 110px;
-      flex: 1 1 90px;
-      min-width: 0;
-      padding: 6px 11px;
-      border-radius: 9px;
+      padding: 8px 10px;
+      border-radius: 10px;
       border: 2px solid var(--border-strong);
       background: var(--surface);
-      color: var(--text);
-      font-size: 18px;
-      font-weight: 800;
+      color: var(--navy);
+      font-size: 17px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
       font-variant-numeric: tabular-nums;
+      transition: transform 0.1s ease, background-color 0.14s ease, border-color 0.14s ease;
     }
 
-    .num-input:focus {
+    .choice-btn:hover {
+      background: var(--surface-tint);
       border-color: var(--primary);
     }
 
-    .unit-tag {
-      font-size: 15.5px;
-      font-weight: 800;
+    .choice-btn:active {
+      transform: scale(0.97);
+    }
+
+    .choice-btn[aria-pressed="true"] {
+      background: var(--primary-soft);
+      border-color: var(--primary);
       color: var(--navy);
-      white-space: nowrap;
+      box-shadow: inset 0 0 0 1px var(--primary);
     }
 
     /* Para seçim butonları */
@@ -431,7 +423,7 @@
     .denom-btn {
       min-height: 48px;
       padding: 4px 4px;
-      border-radius: 9px;
+      border-radius: 10px;
       border: 2px solid var(--border-strong);
       background: var(--surface);
       color: var(--navy);
@@ -441,12 +433,16 @@
       align-items: center;
       justify-content: center;
       gap: 1px;
-      transition: background-color 0.14s ease, border-color 0.14s ease;
+      transition: transform 0.1s ease, background-color 0.14s ease, border-color 0.14s ease;
     }
 
     .denom-btn:hover:not(:disabled) {
       background: var(--surface-tint);
       border-color: var(--primary);
+    }
+
+    .denom-btn:active:not(:disabled) {
+      transform: scale(0.96);
     }
 
     .denom-btn .d-val {
@@ -494,11 +490,117 @@
       font-weight: 700;
     }
 
-    /* Standart butonlar */
+    /* Serbest Kasa dokunmatik ayarları */
+    .setup-controls {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .paid-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .field-label {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .paid-chip {
+      min-height: 44px;
+      padding: 4px 10px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .paid-chip:hover {
+      background: var(--surface-tint);
+      border-color: var(--primary);
+    }
+
+    .paid-chip[aria-pressed="true"] {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    html[data-theme="dark"] .paid-chip[aria-pressed="true"] {
+      background: #0f766e;
+      border-color: #2dd4bf;
+      color: #ffffff;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .price-slider {
+      flex: 1 1 100px;
+      min-width: 80px;
+      accent-color: var(--primary);
+      height: 32px;
+      cursor: pointer;
+    }
+
+    .step-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 7px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--navy);
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+      transition: transform 0.1s ease, background-color 0.14s ease;
+    }
+
+    .step-btn:hover {
+      background: var(--surface-tint);
+      border-color: var(--primary);
+    }
+
+    .step-btn:active {
+      transform: scale(0.95);
+    }
+
+    .price-readout {
+      min-width: 72px;
+      text-align: center;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--surface);
+      border: 1.5px solid var(--primary);
+      border-radius: 9px;
+      padding: 6px 8px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Butonlar */
     .btn {
       min-height: 48px;
       padding: 8px 16px;
-      border-radius: 9px;
+      border-radius: 10px;
       border: 1.5px solid var(--primary);
       background: var(--primary);
       color: #ffffff;
@@ -510,12 +612,12 @@
       justify-content: center;
       gap: 6px;
       text-align: center;
-      transition: background-color 0.14s ease, border-color 0.14s ease;
+      transition: transform 0.1s ease;
     }
 
     html[data-theme="dark"] .btn {
-      background: #2563eb;
-      border-color: #60a5fa;
+      background: #0f766e;
+      border-color: #2dd4bf;
       color: #ffffff;
     }
 
@@ -525,7 +627,11 @@
     }
 
     html[data-theme="dark"] .btn:hover:not(:disabled) {
-      background: #1d4ed8;
+      background: #115e59;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
     }
 
     .btn.secondary {
@@ -557,7 +663,7 @@
     }
 
     .btn.warn-outline:hover:not(:disabled) {
-      filter: brightness(0.97);
+      filter: brightness(0.96);
     }
 
     html[data-theme="dark"] .btn.warn-outline {
@@ -567,7 +673,7 @@
     }
 
     .btn:disabled {
-      opacity: 0.55;
+      opacity: 0.52;
       cursor: not-allowed;
     }
 
@@ -587,7 +693,7 @@
     .rule-opt {
       min-height: 48px;
       padding: 7px 10px;
-      border-radius: 9px;
+      border-radius: 10px;
       border: 2px solid var(--border-strong);
       background: var(--surface);
       color: var(--text);
@@ -595,7 +701,7 @@
       font-weight: 600;
       text-align: left;
       cursor: pointer;
-      line-height: 1.28;
+      line-height: 1.26;
     }
 
     .rule-opt:hover {
@@ -610,33 +716,6 @@
       font-weight: 700;
     }
 
-    /* Serbest kasa hazır tutar butonları */
-    .preset-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      align-items: center;
-    }
-
-    .preset-btn {
-      min-height: 44px;
-      padding: 5px 11px;
-      border-radius: 9px;
-      border: 1.5px solid var(--border-strong);
-      background: var(--surface);
-      color: var(--navy);
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .preset-btn:hover {
-      background: var(--surface-tint);
-      border-color: var(--primary);
-    }
-
-    /* Tamamlanma özeti */
     .summary-strip {
       display: flex;
       flex-direction: column;
@@ -646,8 +725,9 @@
     .summary-strip p {
       margin: 0;
       font-size: 15.5px;
+      font-weight: 600;
       color: var(--text);
-      line-height: 1.38;
+      line-height: 1.35;
     }
 
     .summary-actions {
@@ -656,14 +736,13 @@
       gap: 8px;
     }
 
-    /* Geri bildirim */
     .feedback {
       border-radius: 9px;
       border: 1.5px solid var(--border);
       background: var(--surface-soft);
-      padding: 8px 12px;
+      padding: 7px 11px;
       font-size: 15px;
-      line-height: 1.36;
+      line-height: 1.34;
       color: var(--text);
     }
 
@@ -687,14 +766,14 @@
       font-weight: 800;
     }
 
-    /* Sağ sütun: Görev seçici ve karar şeması */
+    /* Karar şeması sütunu */
     .task-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
-      padding-bottom: 8px;
+      padding-bottom: 7px;
       border-bottom: 1.5px solid var(--border);
     }
 
@@ -713,24 +792,27 @@
 
     .task-tab {
       min-height: 44px;
-      padding: 4px 4px;
+      padding: 4px 2px;
       border-radius: 9px;
       border: 1.5px solid var(--border-strong);
       background: var(--surface-soft);
       color: var(--navy);
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      line-height: 1.1;
+      transition: transform 0.1s ease;
     }
 
     .task-tab:hover {
       background: var(--surface-tint);
       border-color: var(--primary);
+    }
+
+    .task-tab:active {
+      transform: scale(0.96);
     }
 
     .task-tab[aria-selected="true"] {
@@ -740,8 +822,8 @@
     }
 
     html[data-theme="dark"] .task-tab[aria-selected="true"] {
-      background: #2563eb;
-      border-color: #60a5fa;
+      background: #0f766e;
+      border-color: #2dd4bf;
       color: #ffffff;
     }
 
@@ -753,7 +835,7 @@
       font-size: 14px;
       font-weight: 700;
       color: var(--navy);
-      line-height: 1.3;
+      line-height: 1.28;
     }
 
     .schema-scroll {
@@ -774,7 +856,7 @@
       padding: 12px;
       font-size: 15px;
       color: var(--muted);
-      line-height: 1.4;
+      line-height: 1.38;
     }
 
     #schemaNodes {
@@ -832,7 +914,6 @@
 
     .schema-node.is-skip .node-title {
       color: var(--accent);
-      font-size: 14px;
       font-weight: 700;
     }
 
@@ -870,7 +951,6 @@
       font-size: 12px;
       font-weight: 800;
       line-height: 0.9;
-      text-align: center;
       user-select: none;
     }
 
@@ -882,7 +962,7 @@
       padding: 8px 11px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
     .verify-box h3 {
@@ -917,12 +997,12 @@
       font-size: 14px;
       font-weight: 700;
       color: var(--navy);
-      line-height: 1.3;
+      line-height: 1.28;
     }
 
     /* Açılış yönerge modalı */
     dialog.guide-modal {
-      width: min(620px, calc(100vw - 24px));
+      width: min(580px, calc(100vw - 24px));
       max-height: calc(100dvh - 24px);
       margin: auto;
       padding: 0;
@@ -931,12 +1011,12 @@
       border-radius: 14px;
       background: var(--surface);
       color: var(--text);
-      box-shadow: 0 20px 52px rgba(10, 24, 40, 0.36);
+      box-shadow: 0 22px 54px rgba(10, 24, 40, 0.34);
       overflow: hidden auto;
     }
 
     dialog.guide-modal::backdrop {
-      background: rgba(10, 24, 40, 0.56);
+      background: rgba(14, 23, 34, 0.56);
     }
 
     .modal-head {
@@ -944,7 +1024,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 14px 18px;
+      padding: 13px 18px;
       border-bottom: 1.5px solid var(--border);
       position: sticky;
       top: 0;
@@ -982,18 +1062,18 @@
       padding: 14px 18px 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .modal-section {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 4px;
     }
 
     .modal-section h3 {
       margin: 0;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 800;
       color: var(--primary);
     }
@@ -1002,18 +1082,18 @@
       margin: 0;
       font-size: 15.5px;
       color: var(--text);
-      line-height: 1.44;
+      line-height: 1.42;
     }
 
     .modal-section ol,
     .modal-section ul {
       margin: 0;
       padding-left: 20px;
-      font-size: 15.5px;
+      font-size: 15px;
       color: var(--text);
-      line-height: 1.46;
+      line-height: 1.44;
       display: grid;
-      gap: 4px;
+      gap: 3px;
     }
 
     /* Geniş masaüstü ve 1080p akıllı tahta */
@@ -1043,8 +1123,8 @@
       }
 
       .panel {
-        padding: 15px 17px;
-        gap: 11px;
+        padding: 14px 16px;
+        gap: 10px;
       }
 
       .schema-node {
@@ -1060,7 +1140,7 @@
       }
     }
 
-    /* 720p kısa ekran sıkılaştırması */
+    /* 720p kısa ekran */
     @media (min-width: 961px) and (max-height: 760px) {
       .app-shell {
         padding: 6px 12px 8px;
@@ -1070,7 +1150,7 @@
       .utility-bar {
         top: 6px;
         right: 12px;
-        gap: 6px;
+        gap: 5px;
       }
 
       .icon-btn {
@@ -1084,10 +1164,6 @@
 
       .title-card h1 {
         font-size: 22px;
-      }
-
-      .title-card p {
-        font-size: 14px;
       }
 
       .panel {
@@ -1104,11 +1180,11 @@
       }
 
       .stage-wrap {
-        min-height: 220px;
+        min-height: 215px;
       }
 
       .control-area {
-        padding: 8px 10px;
+        padding: 7px 10px;
         gap: 6px;
       }
 
@@ -1116,7 +1192,7 @@
         font-size: 15.5px;
       }
 
-      .btn, .num-input, .denom-btn, .rule-opt {
+      .btn, .choice-btn, .denom-btn, .rule-opt {
         min-height: 44px;
       }
 
@@ -1159,7 +1235,14 @@
       }
     }
 
-    /* Tablet ve mobil düzen */
+    /* Tablet ve mobil */
+    @media (max-width: 1180px) {
+      .setup-controls {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 7px;
+      }
+    }
+
     @media (max-width: 960px) {
       .utility-bar {
         position: static;
@@ -1188,13 +1271,17 @@
       }
 
       .stage-wrap {
-        min-height: 270px;
+        min-height: 265px;
         height: 290px;
         flex: none;
       }
 
       .denoms-grid {
         grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .choice-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
       .rule-options,
@@ -1211,7 +1298,12 @@
     @media (max-width: 440px) {
       .utility-bar {
         padding: 8px 8px 0;
-        gap: 6px;
+        gap: 5px;
+      }
+
+      .icon-btn {
+        width: 44px;
+        height: 44px;
       }
 
       .app-shell {
@@ -1223,7 +1315,7 @@
       }
 
       .stage-wrap {
-        height: 230px;
+        height: 235px;
         min-height: 210px;
       }
 
@@ -1231,28 +1323,13 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
 
-      .task-tabs {
-        grid-template-columns: repeat(5, minmax(0, 1fr));
-        gap: 4px;
-      }
-
-      .task-tab {
-        font-size: 14px;
-        padding: 4px 2px;
+      .slider-row {
+        flex-wrap: wrap;
       }
 
       .hud-chip {
         padding: 4px 8px;
         font-size: 14px;
-      }
-
-      .inline-row {
-        flex-direction: column;
-        align-items: stretch;
-      }
-
-      .field-inline {
-        flex: 1 1 auto;
       }
     }
 
@@ -1273,11 +1350,22 @@
   {
     "grade": "9",
     "targetSkill": "Öğrenci, kasadaki mevcut kâğıt ve madenî para kısıtlarını gözeterek kalan tutarı aşmayan en büyük uygun parayı seçer, atlanan ve kırılan durumlardan para üstü verme karar şemasının genel koşulunu doğrular.",
-    "teacherNote": "Five-task smart-board activity using local Three.js (r128): (1) full register, (2) 100 TL missing with live full-register comparison and skip-condition trace, (3) 100 TL and 20 TL missing, (4) break test without 1 TL plus general-condition question, (5) free register toggle sandbox for classroom exploration."
+    "teacherNote": "Klavye gerektirmeyen dokunmatik akıllı tahta uygulaması: yerel Three.js (r128) yazar kasa, canlı 3B LED ekran, Web Audio API ses efektleri ve 5 görevli algoritmik karar şeması."
   }
   </script>
 
   <div class="utility-bar" aria-label="Yardımcı araçlar">
+    <button type="button" class="icon-btn" id="btnSound" aria-pressed="true" aria-label="Ses efektlerini kapatınız" title="Ses efektleri açık">
+      <svg class="sound-icon-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+        <path d="M19 5a10 10 0 0 1 0 14"/>
+      </svg>
+      <svg class="sound-icon-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+        <path d="M22 9l-6 6M16 9l6 6"/>
+      </svg>
+    </button>
     <button type="button" class="icon-btn" id="btnHelp" aria-label="Etkinlik yönergesini açınız" title="Etkinlik yönergesi">?</button>
     <button type="button" class="icon-btn" id="btnTheme" aria-label="Koyu temaya geçiniz" title="Koyu tema">
       <svg class="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1294,7 +1382,7 @@
   <div class="app-shell">
     <header class="title-card">
       <h1>Para Üstü Karar Şeması</h1>
-      <p>Üç boyutlu kasada mevcut paraları gözeterek karar adımlarını oluşturunuz.</p>
+      <p>Kasadaki paralarla para üstü adımlarını dokunarak oluşturunuz.</p>
     </header>
 
     <main class="workspace">
@@ -1311,73 +1399,69 @@
         <div class="stage-wrap" id="stageWrap">
           <canvas id="cashierCanvas" aria-label="Üç boyutlu yazar kasa ve para üstü tepsisi"></canvas>
           <div class="stage-hud">
-            <span class="hud-chip is-mode" id="hudMode">3B Kasa Hazır</span>
+            <span class="hud-chip" id="hudMode">1. Görev: Tam Kasa</span>
             <span class="hud-chip is-rem" id="hudRemaining" hidden></span>
           </div>
           <div class="webgl-fallback" id="webglFallback" hidden>
-            Üç boyutlu görünüm bu cihazda başlatılamadı. Para seçim butonları ile etkinliği eksiksiz sürdürebilirsiniz.
+            Üç boyutlu görünüm açılamadı. Dokunmatik para butonlarıyla etkinliği sürdürebilirsiniz.
           </div>
         </div>
 
         <div class="control-area">
-          <!-- Görev 5 serbest kasa ayarı -->
+          <!-- Görev 5 serbest kasa ayarı (%100 klavyesiz) -->
           <div id="setupBox" hidden>
-            <p class="question-text">Hangi paralar kasada kalsın ve hangi alışveriş tutarını denemek istersiniz?</p>
-            <div class="denoms-grid" id="setupToggleGrid" role="group" aria-label="Kasadaki paraları açıp kapatınız"></div>
-            <div class="inline-row" style="margin-top:8px;">
-              <div class="field-inline">
-                <label class="field-label" for="customPrice">Ürün</label>
-                <input id="customPrice" class="num-input" type="text" inputmode="numeric" value="74" aria-label="Ürün tutarı TL">
-                <span class="unit-tag">TL</span>
+            <p class="question-text">Kasa gözlerini ve tutarları dokunarak ayarlayınız.</p>
+            <div class="denoms-grid" id="setupToggleGrid" role="group" aria-label="Kasadaki paraları açıp kapatınız" style="margin-top:6px;"></div>
+            <div class="setup-controls" style="margin-top:8px;">
+              <div class="paid-row" role="group" aria-label="Ödenen tutar seçimi">
+                <span class="field-label">Ödenen:</span>
+                <button type="button" class="paid-chip" data-paid="50" aria-pressed="false">50 TL</button>
+                <button type="button" class="paid-chip" data-paid="100" aria-pressed="false">100 TL</button>
+                <button type="button" class="paid-chip" data-paid="200" aria-pressed="true">200 TL</button>
+                <button type="button" class="paid-chip" data-paid="500" aria-pressed="false">500 TL</button>
               </div>
-              <div class="field-inline">
-                <label class="field-label" for="customPaid">Ödenen</label>
-                <input id="customPaid" class="num-input" type="text" inputmode="numeric" value="200" aria-label="Ödenen tutar TL">
-                <span class="unit-tag">TL</span>
+              <div class="slider-row">
+                <span class="field-label">Ürün:</span>
+                <button type="button" class="step-btn" data-delta="-10" aria-label="Ürün tutarını 10 TL azaltınız">−10</button>
+                <button type="button" class="step-btn" data-delta="-1" aria-label="Ürün tutarını 1 TL azaltınız">−1</button>
+                <input id="priceSlider" class="price-slider" type="range" min="1" max="199" value="74" aria-label="Ürün tutarı sürgüsü">
+                <button type="button" class="step-btn" data-delta="1" aria-label="Ürün tutarını 1 TL artırınız">+1</button>
+                <button type="button" class="step-btn" data-delta="10" aria-label="Ürün tutarını 10 TL artırınız">+10</button>
+                <span class="price-readout" id="priceReadout">74 TL</span>
               </div>
               <button type="button" class="btn" id="btnStartCustom">Deneyi Başlatınız</button>
             </div>
-            <div class="preset-row" style="margin-top:6px;">
-              <span class="field-label">Hazır tutarlar:</span>
-              <button type="button" class="preset-btn" data-price="74" data-paid="200">74 / 200 TL</button>
-              <button type="button" class="preset-btn" data-price="64" data-paid="100">64 / 100 TL</button>
-              <button type="button" class="preset-btn" data-price="75" data-paid="200">75 / 200 TL</button>
-            </div>
           </div>
 
-          <!-- Aşama 1: Toplam para üstü -->
+          <!-- Aşama 1: Klavyesiz toplam para üstü seçimi -->
           <div id="stage1Box" hidden>
-            <p class="question-text">Müşteriye verilecek toplam para üstü kaç TL'dir?</p>
-            <div class="inline-row" style="margin-top:8px;">
-              <div class="field-inline">
-                <label class="field-label" for="changeInput">Toplam para üstü</label>
-                <input id="changeInput" class="num-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Toplam para üstü TL değeri">
-                <span class="unit-tag">TL</span>
-              </div>
-              <button type="button" class="btn" id="btnCheckChange">Cevabınızı Kontrol Ediniz</button>
+            <p class="question-text">Müşteriye verilecek toplam para üstü kaç TL’dir?</p>
+            <div class="choice-grid" id="changeChoices" role="group" aria-label="Toplam para üstü seçenekleri" style="margin-top:7px;"></div>
+            <div style="margin-top:7px;">
+              <button type="button" class="btn" id="btnCheckChange" style="width:100%;">Cevabınızı Kontrol Ediniz</button>
             </div>
           </div>
 
-          <!-- Aşama 2: 3B kasadan veya butonlardan para seç -->
+          <!-- Aşama 2: 3B kasadan veya dokunmatik butonlardan para seçimi -->
           <div id="stage2Box" hidden>
             <p class="question-text" id="stepQuestion"></p>
-            <div class="denoms-grid" id="denomsGrid" role="group" aria-label="Kasadaki paralar"></div>
+            <div class="denoms-grid" id="denomsGrid" role="group" aria-label="Kasadaki paralar" style="margin-top:6px;"></div>
             <div class="action-pair" style="margin-top:7px;">
               <button type="button" class="btn" id="btnCheckStep">Seçimi Kontrol Ediniz</button>
               <button type="button" class="btn warn-outline" id="btnNoValidBill">Uygun Para Yok</button>
             </div>
           </div>
 
-          <!-- Aşama 3: Kırılma sonrası Genel Kural Sorusu (Görev 4) -->
+          <!-- Aşama 3: Genel kural sorusu (Görev 4) -->
           <div id="ruleBox" hidden>
-            <p class="question-text">Her adımda bir parayı seçebilmek için hangi iki koşulun birlikte sağlanması gerekir?</p>
+            <p class="question-text">Bir parayı seçebilmek için hangi iki koşul birlikte sağlanmalıdır?</p>
             <div class="rule-options" id="ruleOptions" role="group" aria-label="Genel koşul seçenekleri" style="margin-top:7px;"></div>
             <div style="margin-top:7px;">
-              <button type="button" class="btn" id="btnCheckRule">Cevabınızı Kontrol Ediniz</button>
+              <button type="button" class="btn" id="btnCheckRule" style="width:100%;">Cevabınızı Kontrol Ediniz</button>
             </div>
           </div>
 
-          <!-- Aşama 4: Tamamlanma özeti -->
+          <!-- Tamamlanma özeti -->
           <div id="summaryBox" class="summary-strip" hidden>
             <p id="summaryText"></p>
             <div class="summary-actions">
@@ -1401,12 +1485,12 @@
         <div class="compare-banner" id="compareBanner" hidden></div>
 
         <div class="schema-scroll" id="schemaScroll">
-          <p class="schema-placeholder" id="schemaPlaceholder">Doğrulanan karar adımları ve atlanan para koşulları burada sırayla oluşacaktır.</p>
+          <p class="schema-placeholder" id="schemaPlaceholder">Doğrulanan adımlar ve atlanan koşullar burada görünür.</p>
           <div id="schemaNodes"></div>
         </div>
 
         <div class="verify-box" id="verifyBox" hidden>
-          <h3 id="verifyTitle">Verilen Paralar ve Toplam Doğrulaması</h3>
+          <h3 id="verifyTitle">Verilen Paralar</h3>
           <div class="counts-row" id="countsRow"></div>
           <p class="chain-line" id="chainLine"></p>
           <p class="chain-line" id="totalCheckLine"></p>
@@ -1423,23 +1507,23 @@
     <div class="modal-body">
       <div class="modal-section">
         <h3>Amaç</h3>
-        <p>Kasadaki mevcut paraları gözeterek para üstü verme adımlarını üç boyutlu kasada kurmak, kısıtlı durumlarda atlanan ve tıkanan adımları gözlemleyerek karar koşulunu doğrulamaktır.</p>
+        <p>Kasadaki paraları gözeterek para üstü adımlarını oluşturmak ve karar koşulunu doğrulamaktır.</p>
       </div>
       <div class="modal-section">
         <h3>Nasıl Uygulanır?</h3>
         <ol>
-          <li>Verilen alışveriş tutarını ve kasa durumunu inceleyip toplam para üstünü hesaplayınız.</li>
-          <li>Her adımda kalan tutarı aşmayan en büyük mevcut parayı üç boyutlu kasadan veya butonlardan seçip kontrol ediniz.</li>
-          <li>Kalan tutar için uygun bir para kalmadığında Uygun Para Yok butonunu kullanınız.</li>
-          <li>Serbest Kasa görevinde para gözlerini açıp kapatarak farklı kısıtları kendiniz sınayınız.</li>
+          <li>Toplam para üstünü seçeneklerden belirleyiniz.</li>
+          <li>Her adımda kalan tutarı aşmayan en büyük parayı seçip kontrol ediniz.</li>
+          <li>Uygun para kalmazsa Uygun Para Yok butonunu kullanınız.</li>
+          <li>Son görevde kasa gözlerini açıp kapatarak kendi deneyinizi kurunuz.</li>
         </ol>
       </div>
       <div class="modal-section">
-        <h3>Kurallar ve Notlar</h3>
+        <h3>Notlar</h3>
         <ul>
-          <li>Kasada bulunmayan paralar seçilemez ve şemada atlama koşulu olarak gösterilir.</li>
+          <li>Klavye gerekmez; tüm adımlar dokunmatik çalışır.</li>
           <li>Puan, yıldız ve süre baskısı yoktur.</li>
-          <li>Yanıtınızı kontrol etmeden önce seçiminizi dilediğiniz gibi değiştirebilirsiniz.</li>
+          <li>Ses efektlerini araç çubuğundan kapatıp açabilirsiniz.</li>
         </ul>
       </div>
       <button type="button" class="btn" id="btnStartGuide">Başlayınız</button>
@@ -1456,79 +1540,84 @@
       const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       const BILL_COLORS = {
-        200: { base: '#754787', stripe: '#9f75b0', ink: '#ffffff', edge: '#4a2957' },
-        100: { base: '#2463a6', stripe: '#5693d1', ink: '#ffffff', edge: '#163f6b' },
-        50:  { base: '#c46c25', stripe: '#e59a58', ink: '#ffffff', edge: '#7d4111' },
-        20:  { base: '#2d7a53', stripe: '#5eb085', ink: '#ffffff', edge: '#1b4f34' },
-        10:  { base: '#ad3e59', stripe: '#d46e87', ink: '#ffffff', edge: '#6d2234' },
-        5:   { base: '#806a4a', stripe: '#b09872', ink: '#ffffff', edge: '#52422b' },
-        1:   { base: '#d9b44a', stripe: '#cbd5e1', ink: '#1e293b', edge: '#92701c' }
+        200: { base: '#6f467f', dark: '#4a2c57', stripe: '#9e74b0', ink: '#ffffff' },
+        100: { base: '#1e5d96', dark: '#133d63', stripe: '#5693cc', ink: '#ffffff' },
+        50:  { base: '#bd6522', dark: '#7c3f12', stripe: '#e69b5c', ink: '#ffffff' },
+        20:  { base: '#276e50', dark: '#184833', stripe: '#5ba883', ink: '#ffffff' },
+        10:  { base: '#a13855', dark: '#662034', stripe: '#d16d88', ink: '#ffffff' },
+        5:   { base: '#7a6345', dark: '#4d3d29', stripe: '#ad9470', ink: '#ffffff' },
+        1:   { base: '#d9b44a', dark: '#8f6e1c', stripe: '#cbd5e1', ink: '#1e293b' }
       };
 
       const TASKS = [
         {
           id: 1,
-          shortLabel: '1',
           name: 'Tam Kasa',
-          text: 'Kırtasiyede ürün tutarı 74 TL, ödenen tutar 200 TL’dir.',
+          text: 'Kırtasiyede ürün 74 TL, ödenen 200 TL.',
           price: 74,
           paid: 200,
           missing: [],
+          changeOptions: [116, 126, 136, 274],
+          skipStage1: false,
           isFree: false,
           askRule: false
         },
         {
           id: 2,
-          shortLabel: '2',
           name: '100 Yok',
-          text: 'Aynı kırtasiye alışverişinde bu kez kasada 100 TL yoktur.',
+          text: 'Aynı alışverişte kasada 100 TL yok.',
           price: 74,
           paid: 200,
           missing: [100],
+          changeOptions: [],
+          skipStage1: true,
           isFree: false,
           askRule: false,
-          compareBanner: 'Tam Kasa karşılaştırması: 100 + 20 + 5 + 1 = 126 TL (4 adet para).'
+          compareBanner: 'Tam Kasa: 100 + 20 + 5 + 1 = 126 TL (4 adet).'
         },
         {
           id: 3,
-          shortLabel: '3',
           name: 'Çift Kısıt',
-          text: 'Spor mağazasında ürün tutarı 75 TL, ödenen tutar 200 TL’dir.',
+          text: 'Spor mağazasında ürün 75 TL, ödenen 200 TL.',
           price: 75,
           paid: 200,
           missing: [100, 20],
+          changeOptions: [135, 115, 125, 275],
+          skipStage1: false,
           isFree: false,
           askRule: false
         },
         {
           id: 4,
-          shortLabel: '4',
           name: 'Kırılma',
-          text: 'Müze gişesinde ürün tutarı 64 TL, ödenen tutar 100 TL’dir.',
+          text: 'Müze gişesinde ürün 64 TL, ödenen 100 TL.',
           price: 64,
           paid: 100,
           missing: [20, 1],
+          changeOptions: [36, 46, 44, 164],
+          skipStage1: false,
           isFree: false,
           askRule: true
         },
         {
           id: 5,
-          shortLabel: '5',
           name: 'Serbest',
-          text: 'Serbest deneyde kasadaki paraları ve tutarları belirleyiniz.',
+          text: 'Kendi kasa deneyinizi oluşturunuz.',
           price: 74,
           paid: 200,
           missing: [1],
+          changeOptions: [],
+          skipStage1: true,
           isFree: true,
           askRule: false
         }
       ];
 
       const RULE_OPTIONS = [
-        'Paranın kalan tutardan büyük olması ve kasada mevcut olması',
-        'Paranın kalan tutarı aşmaması ve kasada mevcut olması',
-        'Yalnız paranın kasada mevcut olması',
-        'Yalnız paranın kalan tutara eşit olması'
+        'Kalan tutardan büyük olması ve kasada mevcut olması',
+        'Kalan tutarı aşmaması ve kasada mevcut olması',
+        'Yalnız kasada mevcut olması',
+        'Yalnız kalan tutara eşit olması'
       ];
       const RULE_CORRECT_IDX = 1;
 
@@ -1543,19 +1632,23 @@
         phase: 'stage1', // 'setup' | 'stage1' | 'stage2' | 'rule' | 'done'
         totalChange: 0,
         remaining: 0,
+        selectedChangeOpt: null,
         selectedDenom: null,
+        hoveredDenom: null,
         selectedRule: null,
         ruleSolved: false,
         broken: false,
-        events: [], // { type: 'skip' | 'step' | 'break', denom, before, after, reason }
+        events: [],
         givenDenoms: [],
         loggedSkips: new Set(),
         task1Result: null,
+        soundOn: true,
         lastModalTrigger: null
       };
 
       const el = {
         guideModal: document.getElementById('guideModal'),
+        btnSound: document.getElementById('btnSound'),
         btnHelp: document.getElementById('btnHelp'),
         btnCloseGuide: document.getElementById('btnCloseGuide'),
         btnStartGuide: document.getElementById('btnStartGuide'),
@@ -1572,11 +1665,11 @@
         webglFallback: document.getElementById('webglFallback'),
         setupBox: document.getElementById('setupBox'),
         setupToggleGrid: document.getElementById('setupToggleGrid'),
-        customPrice: document.getElementById('customPrice'),
-        customPaid: document.getElementById('customPaid'),
+        priceSlider: document.getElementById('priceSlider'),
+        priceReadout: document.getElementById('priceReadout'),
         btnStartCustom: document.getElementById('btnStartCustom'),
         stage1Box: document.getElementById('stage1Box'),
-        changeInput: document.getElementById('changeInput'),
+        changeChoices: document.getElementById('changeChoices'),
         btnCheckChange: document.getElementById('btnCheckChange'),
         stage2Box: document.getElementById('stage2Box'),
         stepQuestion: document.getElementById('stepQuestion'),
@@ -1604,14 +1697,106 @@
         totalCheckLine: document.getElementById('totalCheckLine')
       };
 
+      /* ---------------- WEB AUDIO API SES MOTORU ---------------- */
+      const SFX = {
+        ctx: null,
+        ensure() {
+          if (!state.soundOn) return null;
+          try {
+            if (!this.ctx) {
+              const AC = window.AudioContext || window.webkitAudioContext;
+              if (!AC) return null;
+              this.ctx = new AC();
+            }
+            if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+            return this.ctx;
+          } catch (e) {
+            return null;
+          }
+        },
+        tone(freq, dur, vol, type, delay) {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          try {
+            const t0 = ctx.currentTime + (delay || 0);
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = type || 'sine';
+            osc.frequency.setValueAtTime(freq, t0);
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.exponentialRampToValueAtTime(vol || 0.08, t0 + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.02);
+          } catch (e) {}
+        },
+        paperFlick() {
+          const ctx = this.ensure();
+          if (!ctx) return;
+          try {
+            const len = Math.floor(ctx.sampleRate * 0.075);
+            const buf = ctx.createBuffer(1, len, ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) {
+              data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+            }
+            const src = ctx.createBufferSource();
+            src.buffer = buf;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1800;
+            filter.Q.value = 1.6;
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.11, ctx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.075);
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+            src.start();
+          } catch (e) {}
+        },
+        coinClink() {
+          this.tone(2450, 0.16, 0.045, 'sine', 0);
+          this.tone(3890, 0.14, 0.03, 'triangle', 0.012);
+          this.tone(5120, 0.1, 0.018, 'sine', 0.025);
+        },
+        uiClick() {
+          this.tone(520, 0.045, 0.032, 'triangle', 0);
+        },
+        cashConfirm(isCoin) {
+          this.tone(740, 0.09, 0.055, 'triangle', 0);
+          this.tone(1108, 0.22, 0.06, 'sine', 0.055);
+          if (isCoin) {
+            setTimeout(() => this.coinClink(), 90);
+          } else {
+            setTimeout(() => this.paperFlick(), 30);
+          }
+        },
+        softError() {
+          this.tone(195, 0.09, 0.06, 'triangle', 0);
+          this.tone(148, 0.14, 0.055, 'triangle', 0.085);
+        },
+        breakLock() {
+          this.tone(330, 0.13, 0.055, 'triangle', 0);
+          this.tone(262, 0.24, 0.06, 'sine', 0.11);
+        },
+        taskComplete() {
+          this.tone(523.25, 0.16, 0.06, 'sine', 0);
+          this.tone(659.25, 0.18, 0.06, 'sine', 0.09);
+          this.tone(783.99, 0.32, 0.065, 'sine', 0.18);
+        }
+      };
+
       function curTask() {
         return TASKS[state.taskIndex];
       }
 
       function formatMissingLabel(missing) {
-        if (missing.length === 0) return '✓ Tüm paralar mevcut';
+        if (missing.length === 0) return '✓ Tüm paralar var';
         if (missing.length <= 2) return `! ${missing.join(' ve ')} TL yok`;
-        return `! ${missing.length} tür para yok`;
+        return `! ${missing.length} tür yok`;
       }
 
       function largestAvailable(rem, missing) {
@@ -1619,14 +1804,6 @@
           if (!missing.includes(d) && d <= rem) return d;
         }
         return null;
-      }
-
-      function parseWhole(raw) {
-        const cleaned = raw.trim().replace(/\s+/g, '');
-        if (cleaned === '') return { ok: false, reason: 'empty' };
-        if (/[.,]/.test(cleaned)) return { ok: false, reason: 'decimal' };
-        if (!/^\d+$/.test(cleaned)) return { ok: false, reason: 'invalid' };
-        return { ok: true, value: Number(cleaned) };
       }
 
       function setFeedback(kind, lead, body) {
@@ -1652,14 +1829,42 @@
         deskMat: null,
         drawerBodyMat: null,
         trayBaseMat: null,
+        ledCanvas: null,
+        ledCtx: null,
+        ledTex: null,
         hemiLight: null,
         dirLight: null,
-        slotGroups: new Map(), // denom -> { root, stackGroup, topMesh, emptySign, highlightMesh, hitMeshes, shakeT, baseX }
+        slotGroups: new Map(),
         trayGroup: null,
-        flying: [], // { mesh, start, end, t, dur }
+        flying: [],
+        rings: [],
         raycaster: null,
         pointer: null
       };
+
+      function makeWoodTexture(isDark) {
+        const c = document.createElement('canvas');
+        c.width = 512;
+        c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = isDark ? '#212b36' : '#cbbca6';
+        ctx.fillRect(0, 0, 512, 512);
+        for (let y = 0; y < 512; y += 3) {
+          const wave = Math.sin(y * 0.09) * 8;
+          ctx.fillStyle = isDark
+            ? (y % 6 === 0 ? 'rgba(255,255,255,0.025)' : 'rgba(0,0,0,0.08)')
+            : (y % 6 === 0 ? 'rgba(255,255,255,0.08)' : 'rgba(92,68,42,0.06)');
+          ctx.fillRect(0, y, 512, 2);
+          if (y % 18 === 0) {
+            ctx.fillRect(wave + 40, y, 360, 1);
+          }
+        }
+        const tex = new THREE.CanvasTexture(c);
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(3, 2);
+        return tex;
+      }
 
       function makeBillTexture(denom) {
         const cfg = BILL_COLORS[denom];
@@ -1671,31 +1876,45 @@
         ctx.fillStyle = cfg.base;
         ctx.fillRect(0, 0, c.width, c.height);
 
-        ctx.fillStyle = cfg.stripe;
-        ctx.fillRect(0, 62, c.width, 52);
-        ctx.fillRect(0, 366, c.width, 52);
+        // İnce guilloché dalga deseni
+        ctx.strokeStyle = 'rgba(255,255,255,0.11)';
+        ctx.lineWidth = 2;
+        for (let k = -40; k < 520; k += 22) {
+          ctx.beginPath();
+          for (let x = 0; x <= 256; x += 16) {
+            const yy = k + Math.sin(x * 0.06) * 8;
+            if (x === 0) ctx.moveTo(x, yy);
+            else ctx.lineTo(x, yy);
+          }
+          ctx.stroke();
+        }
 
-        ctx.strokeStyle = 'rgba(255,255,255,0.78)';
-        ctx.lineWidth = 10;
-        ctx.strokeRect(16, 16, c.width - 32, c.height - 32);
+        // Güvenlik şeridi ve bantlar
+        ctx.fillStyle = cfg.stripe;
+        ctx.fillRect(0, 56, c.width, 50);
+        ctx.fillRect(0, 374, c.width, 50);
+        ctx.fillStyle = 'rgba(255,255,255,0.38)';
+        ctx.fillRect(28, 12, 9, 456);
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.82)';
+        ctx.lineWidth = 9;
+        ctx.strokeRect(14, 14, c.width - 28, c.height - 28);
 
         ctx.fillStyle = 'rgba(255,255,255,0.22)';
         ctx.beginPath();
-        ctx.arc(128, 240, 86, 0, Math.PI * 2);
+        ctx.arc(128, 240, 84, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = cfg.ink;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
+        ctx.font = '800 36px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(`${denom}`, 64, 82);
+        ctx.fillText(`${denom}`, 194, 400);
 
-        ctx.font = '800 38px "Segoe UI", Arial, sans-serif';
-        ctx.fillText(`${denom}`, 58, 88);
-        ctx.fillText(`${denom}`, 198, 392);
-
-        ctx.font = '900 96px "Segoe UI", Arial, sans-serif';
+        ctx.font = '900 94px "Segoe UI", Arial, sans-serif';
         ctx.fillText(`${denom}`, 128, 224);
-
-        ctx.font = '800 42px "Segoe UI", Arial, sans-serif';
+        ctx.font = '800 40px "Segoe UI", Arial, sans-serif';
         ctx.fillText('TL', 128, 294);
 
         const tex = new THREE.CanvasTexture(c);
@@ -1708,11 +1927,10 @@
         c.width = 256;
         c.height = 256;
         const ctx = c.getContext('2d');
-
-        ctx.fillStyle = '#d4dde6';
+        ctx.fillStyle = '#cbd5e1';
         ctx.fillRect(0, 0, 256, 256);
 
-        ctx.fillStyle = '#cbd5e1';
+        ctx.fillStyle = '#d7e0ea';
         ctx.beginPath();
         ctx.arc(128, 128, 126, 0, Math.PI * 2);
         ctx.fill();
@@ -1722,7 +1940,7 @@
         ctx.arc(128, 128, 86, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = '#92701c';
+        ctx.strokeStyle = '#8f6e1c';
         ctx.lineWidth = 6;
         ctx.beginPath();
         ctx.arc(128, 128, 82, 0, Math.PI * 2);
@@ -1746,20 +1964,16 @@
         c.width = 256;
         c.height = 96;
         const ctx = c.getContext('2d');
-
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, 256, 96);
-
         ctx.strokeStyle = border;
         ctx.lineWidth = 8;
         ctx.strokeRect(4, 4, 248, 88);
-
         ctx.fillStyle = fg;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.font = '800 44px "Segoe UI", Arial, sans-serif';
         ctx.fillText(text, 128, 49);
-
         const tex = new THREE.CanvasTexture(c);
         tex.anisotropy = 4;
         return tex;
@@ -1770,35 +1984,87 @@
         c.width = 512;
         c.height = 80;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = '#142f4d';
+        ctx.fillStyle = '#132a42';
         ctx.fillRect(0, 0, 512, 80);
-        ctx.strokeStyle = '#60a5fa';
+        ctx.strokeStyle = '#2dd4bf';
         ctx.lineWidth = 4;
         ctx.strokeRect(4, 4, 504, 72);
         ctx.fillStyle = '#ffffff';
-        ctx.font = '800 32px "Segoe UI", Arial, sans-serif';
+        ctx.font = '800 31px "Segoe UI", Arial, sans-serif';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText('PARA ÜSTÜ TEPSİSİ', 256, 41);
         return new THREE.CanvasTexture(c);
       }
 
+      function updateLedDisplay() {
+        if (!scene3D.ready || !scene3D.ledCtx) return;
+        const ctx = scene3D.ledCtx;
+        const w = scene3D.ledCanvas.width;
+        const h = scene3D.ledCanvas.height;
+
+        ctx.fillStyle = '#09181c';
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#1e4a4f';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(4, 4, w - 8, h - 8);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        let line1 = '';
+        let line2 = '';
+        let color2 = '#5eead4';
+
+        if (state.phase === 'setup') {
+          line1 = `ÜRÜN: ${state.freePrice} TL  ·  ÖDENEN: ${state.freePaid} TL`;
+          line2 = `FARK: ${state.freePaid - state.freePrice} TL`;
+          color2 = '#fbbf24';
+        } else if (state.phase === 'stage1') {
+          line1 = `ÜRÜN: ${state.price} TL  ·  ÖDENEN: ${state.paid} TL`;
+          line2 = 'PARA ÜSTÜ: ?';
+          color2 = '#fbbf24';
+        } else if (state.phase === 'stage2') {
+          line1 = `TOPLAM: ${state.totalChange} TL  ·  ADIM: ${state.givenDenoms.length + 1}`;
+          line2 = `KALAN: ${state.remaining} TL`;
+          color2 = '#5eead4';
+        } else if (state.broken) {
+          line1 = `TOPLAM: ${state.totalChange} TL  ·  VERİLEN: ${state.givenDenoms.reduce((a, b) => a + b, 0)} TL`;
+          line2 = `DURDU: ${state.remaining} TL UYGUN PARA YOK`;
+          color2 = '#fca5a5';
+        } else {
+          line1 = `ÜRÜN: ${state.price} TL  ·  ÖDENEN: ${state.paid} TL`;
+          line2 = `TAMAMLANDI · ${state.givenDenoms.length} ADET PARA`;
+          color2 = '#6ee7b7';
+        }
+
+        ctx.fillStyle = '#a8d1d4';
+        ctx.font = '700 30px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(line1, w / 2, 48, w - 44);
+
+        ctx.fillStyle = color2;
+        ctx.font = '900 46px "Segoe UI", Arial, sans-serif';
+        ctx.fillText(line2, w / 2, 112, w - 44);
+
+        scene3D.ledTex.needsUpdate = true;
+      }
+
       function createBillMesh(denom, withTexture) {
         const cfg = BILL_COLORS[denom];
-        const geo = new THREE.BoxGeometry(1.16, 0.055, 2.08);
-        const sideMat = new THREE.MeshStandardMaterial({ color: cfg.edge, roughness: 0.72 });
+        const geo = new THREE.BoxGeometry(1.16, 0.055, 2.04);
+        const sideMat = new THREE.MeshStandardMaterial({ color: cfg.dark, roughness: 0.72 });
         const topMat = withTexture
-          ? new THREE.MeshStandardMaterial({ map: makeBillTexture(denom), roughness: 0.62 })
-          : new THREE.MeshStandardMaterial({ color: cfg.base, roughness: 0.7 });
+          ? new THREE.MeshStandardMaterial({ map: makeBillTexture(denom), roughness: 0.58 })
+          : new THREE.MeshStandardMaterial({ color: cfg.base, roughness: 0.68 });
         return new THREE.Mesh(geo, [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]);
       }
 
       function createCoinMesh(withTexture) {
-        const geo = new THREE.CylinderGeometry(0.46, 0.46, 0.075, 28);
-        const edgeMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.45, roughness: 0.35 });
+        const geo = new THREE.CylinderGeometry(0.45, 0.45, 0.075, 28);
+        const edgeMat = new THREE.MeshStandardMaterial({ color: '#94a3b8', metalness: 0.5, roughness: 0.34 });
         const faceMat = withTexture
-          ? new THREE.MeshStandardMaterial({ map: makeCoinTexture(), metalness: 0.35, roughness: 0.32 })
-          : new THREE.MeshStandardMaterial({ color: '#d9b44a', metalness: 0.4, roughness: 0.35 });
+          ? new THREE.MeshStandardMaterial({ map: makeCoinTexture(), metalness: 0.35, roughness: 0.3 })
+          : new THREE.MeshStandardMaterial({ color: '#d9b44a', metalness: 0.4, roughness: 0.34 });
         return new THREE.Mesh(geo, [edgeMat, faceMat, edgeMat]);
       }
 
@@ -1821,49 +2087,84 @@
         renderer.shadowMap.enabled = false;
 
         const scene = new THREE.Scene();
-        scene.background = new THREE.Color('#dce5ef');
+        scene.background = new THREE.Color('#dfd7c9');
 
         const camera = new THREE.PerspectiveCamera(34, 2, 0.1, 100);
-        camera.position.set(0, 9.6, 10.7);
-        camera.lookAt(0, 0.05, 0.55);
+        camera.position.set(0, 9.2, 11.2);
+        camera.lookAt(0, 0.25, 0.2);
 
-        const hemi = new THREE.HemisphereLight('#ffffff', '#64748b', 0.68);
+        const hemi = new THREE.HemisphereLight('#fffaf0', '#6b5e4d', 0.72);
         scene.add(hemi);
-        const dir = new THREE.DirectionalLight('#ffffff', 0.58);
-        dir.position.set(5, 13, 9);
+        const dir = new THREE.DirectionalLight('#ffffff', 0.66);
+        dir.position.set(6, 14, 10);
         scene.add(dir);
 
-        // Tezgâh yüzeyi
-        const deskMat = new THREE.MeshStandardMaterial({ color: '#c8d4e3', roughness: 0.92 });
-        const desk = new THREE.Mesh(new THREE.BoxGeometry(28, 0.4, 20), deskMat);
-        desk.position.set(0, -0.45, 0.5);
+        // Doğal ahşap tezgâh (kesintisiz kadraj)
+        const deskMat = new THREE.MeshStandardMaterial({ map: makeWoodTexture(false), roughness: 0.85 });
+        const desk = new THREE.Mesh(new THREE.BoxGeometry(40, 0.4, 40), deskMat);
+        desk.position.set(0, -0.45, -4);
         scene.add(desk);
 
-        // Kasa gövdesi
-        const drawerBodyMat = new THREE.MeshStandardMaterial({ color: '#1b3654', roughness: 0.58, metalness: 0.12 });
-        const drawerBase = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.52, 3.25), drawerBodyMat);
-        drawerBase.position.set(0, -0.02, -0.92);
+        // Yumuşak temas gölgesi (kasa ve tepsi altında)
+        const shadowMat = new THREE.MeshBasicMaterial({ color: '#1b140d', transparent: true, opacity: 0.18 });
+        const drawerShadow = new THREE.Mesh(new THREE.PlaneGeometry(12.2, 3.85), shadowMat);
+        drawerShadow.rotation.x = -Math.PI / 2;
+        drawerShadow.position.set(0, -0.242, -0.82);
+        scene.add(drawerShadow);
+
+        const trayShadow = new THREE.Mesh(new THREE.PlaneGeometry(10.1, 2.8), shadowMat);
+        trayShadow.rotation.x = -Math.PI / 2;
+        trayShadow.position.set(0, -0.242, 2.48);
+        scene.add(trayShadow);
+
+        // Kasa gövdesi (derin kurumsal lacivert / çelik)
+        const drawerBodyMat = new THREE.MeshStandardMaterial({ color: '#17314a', roughness: 0.54, metalness: 0.18 });
+        const drawerBase = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.54, 3.25), drawerBodyMat);
+        drawerBase.position.set(0, -0.01, -0.92);
         scene.add(drawerBase);
 
-        const backRail = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.62, 0.24), drawerBodyMat);
-        backRail.position.set(0, 0.42, -2.42);
+        const backRail = new THREE.Mesh(new THREE.BoxGeometry(11.6, 0.68, 0.28), drawerBodyMat);
+        backRail.position.set(0, 0.45, -2.42);
         scene.add(backRail);
+
+        // 3B Arka Yazar Kasa Başlığı ve Canlı LED Ekran (ön yüzeyde kesintisiz)
+        const tower = new THREE.Mesh(new THREE.BoxGeometry(7.2, 1.44, 0.72), drawerBodyMat);
+        tower.position.set(0, 1.44, -2.68);
+        scene.add(tower);
+
+        const brassMat = new THREE.MeshStandardMaterial({ color: '#c29243', metalness: 0.6, roughness: 0.34 });
+        const towerTrim = new THREE.Mesh(new THREE.BoxGeometry(7.32, 0.08, 0.78), brassMat);
+        towerTrim.position.set(0, 2.18, -2.68);
+        scene.add(towerTrim);
+
+        const ledCanvas = document.createElement('canvas');
+        ledCanvas.width = 768;
+        ledCanvas.height = 160;
+        const ledCtx = ledCanvas.getContext('2d');
+        const ledTex = new THREE.CanvasTexture(ledCanvas);
+        const ledMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(6.72, 1.24),
+          new THREE.MeshBasicMaterial({ map: ledTex })
+        );
+        ledMesh.position.set(0, 1.46, -2.29);
+        scene.add(ledMesh);
 
         // 7 Bölme
         const slotSpacing = 1.56;
         const startX = -3 * slotSpacing;
 
-        const wallMat = new THREE.MeshStandardMaterial({ color: '#2b4a6f', roughness: 0.65 });
+        const wallMat = new THREE.MeshStandardMaterial({ color: '#244566', roughness: 0.62, metalness: 0.14 });
         for (let i = 0; i <= 7; i++) {
           const wall = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.36, 2.86), wallMat);
           wall.position.set(startX - slotSpacing / 2 + i * slotSpacing, 0.38, -0.92);
           scene.add(wall);
         }
 
-        const floorMat = new THREE.MeshStandardMaterial({ color: '#0f2238', roughness: 0.9 });
-        const missingMatTex = makeLabelPlateTexture('✕ YOK', '#fee2e2', '#b91c1c', '#ef4444');
+        const floorMat = new THREE.MeshStandardMaterial({ color: '#0d1f30', roughness: 0.9 });
+        const missingMatTex = makeLabelPlateTexture('✕ YOK', '#fce8e8', '#a61b1b', '#dc2626');
         const missingMat = new THREE.MeshBasicMaterial({ map: missingMatTex });
-        const hlMat = new THREE.MeshBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.92 });
+        const hlMat = new THREE.MeshBasicMaterial({ color: '#2dd4bf', transparent: true, opacity: 0.9 });
+        const clipMat = new THREE.MeshStandardMaterial({ color: '#cbd5e1', metalness: 0.72, roughness: 0.25 });
 
         DENOMS.forEach((denom, idx) => {
           const cx = startX + idx * slotSpacing;
@@ -1871,22 +2172,21 @@
           root.position.set(cx, 0, -0.92);
           scene.add(root);
 
-          // Bölme tabanı
           const floor = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.04, 2.75), floorMat);
           floor.position.set(0, 0.24, 0);
           root.add(floor);
 
-          // Ön isim plakası (her zaman görünür, bölme duvarından tamamen önde)
-          const plateTex = makeLabelPlateTexture(`${denom} TL`, '#ffffff', '#10243a', '#1d4ed8');
+          // Ön isim plakası (kasa duvarının tamamen önünde, net okunaklı)
+          const plateTex = makeLabelPlateTexture(`${denom} TL`, '#fffdf9', '#132a42', '#0f766e');
           const plate = new THREE.Mesh(
             new THREE.PlaneGeometry(1.26, 0.44),
             new THREE.MeshBasicMaterial({ map: plateTex })
           );
           plate.rotation.x = -0.58;
-          plate.position.set(0, 0.28, 1.72);
+          plate.position.set(0, 0.29, 1.72);
           root.add(plate);
 
-          // Boş bölme ✕ YOK levhası
+          // Boş bölme levhası
           const emptySign = new THREE.Mesh(new THREE.PlaneGeometry(1.18, 0.44), missingMat);
           emptySign.rotation.x = -Math.PI / 2;
           emptySign.position.set(0, 0.275, 0);
@@ -1899,7 +2199,15 @@
           highlightMesh.visible = false;
           root.add(highlightMesh);
 
-          // Para destesi veya madeni para yığını
+          // Metal yaylı banknot klipsi (1 TL hariç)
+          let clipMesh = null;
+          if (denom !== 1) {
+            clipMesh = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.05, 0.14), clipMat);
+            clipMesh.position.set(0, 0.65, -0.98);
+            root.add(clipMesh);
+          }
+
+          // Para destesi veya 1 TL madenî para yığını
           const stackGroup = new THREE.Group();
           stackGroup.position.set(0, 0.27, -0.06);
           root.add(stackGroup);
@@ -1927,12 +2235,11 @@
             }
           }
 
-          // Görünmez geniş dokunma alanı
           const hitPad = new THREE.Mesh(
-            new THREE.BoxGeometry(1.42, 0.9, 2.9),
+            new THREE.BoxGeometry(1.42, 0.92, 2.9),
             new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
           );
-          hitPad.position.set(0, 0.55, 0.15);
+          hitPad.position.set(0, 0.56, 0.14);
           hitPad.userData = { denom };
           root.add(hitPad);
           hitMeshes.push(hitPad);
@@ -1942,6 +2249,7 @@
             stackGroup,
             topMesh,
             baseTopY: topMesh.position.y,
+            clipMesh,
             emptySign,
             highlightMesh,
             hitMeshes,
@@ -1950,23 +2258,23 @@
           });
         });
 
-        // Ön kısımda Para Üstü Tepsisi
-        const trayBaseMat = new THREE.MeshStandardMaterial({ color: '#e2eaf3', roughness: 0.76 });
+        // Keçe tabanlı 3B Para Üstü Tepsisi
+        const trayBaseMat = new THREE.MeshStandardMaterial({ color: '#e3ece9', roughness: 0.92 });
         const trayBase = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.14, 2.45), trayBaseMat);
         trayBase.position.set(0, -0.18, 2.38);
         scene.add(trayBase);
 
-        const trayBorderMat = new THREE.MeshStandardMaterial({ color: '#1d4ed8', roughness: 0.45 });
-        const frontRim = new THREE.Mesh(new THREE.BoxGeometry(9.72, 0.24, 0.12), trayBorderMat);
+        const trayRimMat = new THREE.MeshStandardMaterial({ color: '#0f766e', roughness: 0.48, metalness: 0.18 });
+        const frontRim = new THREE.Mesh(new THREE.BoxGeometry(9.72, 0.24, 0.13), trayRimMat);
         frontRim.position.set(0, -0.12, 3.6);
         scene.add(frontRim);
-        const backRim = new THREE.Mesh(new THREE.BoxGeometry(9.72, 0.24, 0.12), trayBorderMat);
+        const backRim = new THREE.Mesh(new THREE.BoxGeometry(9.72, 0.24, 0.13), trayRimMat);
         backRim.position.set(0, -0.12, 1.16);
         scene.add(backRim);
-        const leftRim = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 2.54), trayBorderMat);
+        const leftRim = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.24, 2.54), trayRimMat);
         leftRim.position.set(-4.8, -0.12, 2.38);
         scene.add(leftRim);
-        const rightRim = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.24, 2.54), trayBorderMat);
+        const rightRim = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.24, 2.54), trayRimMat);
         rightRim.position.set(4.8, -0.12, 2.38);
         scene.add(rightRim);
 
@@ -1975,7 +2283,7 @@
           new THREE.MeshBasicMaterial({ map: makeTrayLabelTexture() })
         );
         trayLabel.rotation.x = -Math.PI / 2;
-        trayLabel.position.set(0, -0.105, 3.16);
+        trayLabel.position.set(0, -0.102, 3.16);
         scene.add(trayLabel);
 
         const trayGroup = new THREE.Group();
@@ -1989,6 +2297,9 @@
         scene3D.deskMat = deskMat;
         scene3D.drawerBodyMat = drawerBodyMat;
         scene3D.trayBaseMat = trayBaseMat;
+        scene3D.ledCanvas = ledCanvas;
+        scene3D.ledCtx = ledCtx;
+        scene3D.ledTex = ledTex;
         scene3D.hemiLight = hemi;
         scene3D.dirLight = dir;
         scene3D.trayGroup = trayGroup;
@@ -2004,6 +2315,10 @@
         }
 
         el.canvas.addEventListener('pointerdown', onCanvasPointerDown);
+        el.canvas.addEventListener('pointermove', onCanvasPointerMove);
+        el.canvas.addEventListener('pointerleave', () => { state.hoveredDenom = null; });
+
+        updateLedDisplay();
 
         let prevTime = performance.now();
         function animate(now) {
@@ -2011,40 +2326,74 @@
           const dt = Math.min((now - prevTime) / 1000, 0.05);
           prevTime = now;
 
-          // Seçim yükselmesi ve hatalı sarsıntı
+          // Hover + Seçim yükselmesi ve hatalı sarsıntı
           scene3D.slotGroups.forEach((sg, denom) => {
-            const isSelected = state.phase === 'stage2' && state.selectedDenom === denom && !state.missing.includes(denom);
-            const targetY = sg.baseTopY + (isSelected ? 0.5 : 0);
-            sg.topMesh.position.y += (targetY - sg.topMesh.position.y) * Math.min(1, dt * 14);
+            const isMiss = (state.phase === 'setup' ? state.freeMissing : state.missing).includes(denom);
+            const isSelected = state.phase === 'stage2' && state.selectedDenom === denom && !isMiss;
+            const isHovered = (state.phase === 'stage2' || state.phase === 'setup') && state.hoveredDenom === denom && !isMiss;
+            const lift = isSelected ? 0.5 : (isHovered ? 0.14 : 0);
+            const targetY = sg.baseTopY + lift;
+            sg.topMesh.position.y += (targetY - sg.topMesh.position.y) * Math.min(1, dt * 15);
             sg.highlightMesh.visible = isSelected;
+
+            if (sg.clipMesh) {
+              sg.clipMesh.position.y = isMiss ? 0.3 : 0.65;
+            }
 
             if (sg.shakeT > 0) {
               sg.shakeT = Math.max(0, sg.shakeT - dt);
-              const offset = Math.sin(sg.shakeT * 42) * 0.14 * (sg.shakeT / 0.34);
-              sg.root.position.x = sg.baseX + offset;
+              sg.root.position.x = sg.baseX + Math.sin(sg.shakeT * 42) * 0.14 * (sg.shakeT / 0.34);
             } else {
               sg.root.position.x = sg.baseX;
             }
           });
 
-          // Uçan paralar
+          // Parabolik uçan paralar + iniş halka parıltısı
           for (let i = scene3D.flying.length - 1; i >= 0; i--) {
             const f = scene3D.flying[i];
             f.t += dt / f.dur;
             const p = Math.min(1, f.t);
             const ease = 1 - Math.pow(1 - p, 3);
             f.mesh.position.lerpVectors(f.start, f.end, ease);
-            f.mesh.position.y += Math.sin(p * Math.PI) * 1.9;
+            f.mesh.position.y += Math.sin(p * Math.PI) * 2.05;
+            f.mesh.rotation.x = Math.sin(p * Math.PI) * 0.25;
             if (p >= 1) {
               scene3D.scene.remove(f.mesh);
               scene3D.flying.splice(i, 1);
               placeStaticTrayItem(f.denom, f.traySlot);
+              spawnLandingRing(f.end);
+            }
+          }
+
+          for (let i = scene3D.rings.length - 1; i >= 0; i--) {
+            const r = scene3D.rings[i];
+            r.t += dt / 0.36;
+            const p = Math.min(1, r.t);
+            const sc = 0.6 + p * 1.15;
+            r.mesh.scale.set(sc, sc, 1);
+            r.mesh.material.opacity = (1 - p) * 0.65;
+            if (p >= 1) {
+              scene3D.scene.remove(r.mesh);
+              r.mesh.geometry.dispose();
+              r.mesh.material.dispose();
+              scene3D.rings.splice(i, 1);
             }
           }
 
           renderer.render(scene, camera);
         }
         requestAnimationFrame(animate);
+      }
+
+      function spawnLandingRing(pos) {
+        if (!scene3D.ready || REDUCED_MOTION) return;
+        const geo = new THREE.RingGeometry(0.32, 0.44, 24);
+        const mat = new THREE.MeshBasicMaterial({ color: '#0f766e', transparent: true, opacity: 0.65, side: THREE.DoubleSide });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.rotation.x = -Math.PI / 2;
+        mesh.position.set(pos.x, -0.095, pos.z);
+        scene3D.scene.add(mesh);
+        scene3D.rings.push({ mesh, t: 0 });
       }
 
       function resizeThree() {
@@ -2054,28 +2403,29 @@
         scene3D.renderer.setSize(w, h, false);
         scene3D.camera.aspect = w / h;
         const aspect = w / h;
-        // Dar mobilde tüm 7 bölmeyi kadrajda tutmak için kamera uzaklaşır
         if (aspect < 1.25) {
-          const zoom = Math.min(1.85, 1.38 / aspect);
-          scene3D.camera.position.set(0, 9.6 * zoom * 0.85, 10.7 * zoom * 0.92);
+          const zoom = Math.min(1.88, 1.44 / aspect);
+          scene3D.camera.position.set(0, 9.2 * zoom * 0.85, 11.4 * zoom * 0.92);
         } else if (aspect < 1.6) {
-          scene3D.camera.position.set(0, 9.9, 11.4);
+          scene3D.camera.position.set(0, 9.5, 12.1);
         } else {
-          scene3D.camera.position.set(0, 9.1, 10.2);
+          scene3D.camera.position.set(0, 8.9, 11.1);
         }
-        scene3D.camera.lookAt(0, 0.05, 0.45);
+        scene3D.camera.lookAt(0, 0.28, 0.12);
         scene3D.camera.updateProjectionMatrix();
       }
 
       function syncThreeTheme() {
         if (!scene3D.ready) return;
         const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
-        scene3D.scene.background.set(isDark ? '#152436' : '#dce5ef');
-        scene3D.deskMat.color.set(isDark ? '#1c2f45' : '#c8d4e3');
-        scene3D.drawerBodyMat.color.set(isDark ? '#0e1d30' : '#1b3654');
-        scene3D.trayBaseMat.color.set(isDark ? '#203752' : '#e2eaf3');
-        scene3D.hemiLight.intensity = isDark ? 0.66 : 0.68;
-        scene3D.dirLight.intensity = isDark ? 0.56 : 0.58;
+        scene3D.scene.background.set(isDark ? '#1c242e' : '#dfd7c9');
+        if (scene3D.deskMat.map) scene3D.deskMat.map.dispose();
+        scene3D.deskMat.map = makeWoodTexture(isDark);
+        scene3D.deskMat.needsUpdate = true;
+        scene3D.drawerBodyMat.color.set(isDark ? '#0f1f30' : '#17314a');
+        scene3D.trayBaseMat.color.set(isDark ? '#1d3238' : '#e3ece9');
+        scene3D.hemiLight.intensity = isDark ? 0.64 : 0.72;
+        scene3D.dirLight.intensity = isDark ? 0.56 : 0.66;
       }
 
       function syncThreeSlots() {
@@ -2094,27 +2444,21 @@
         while (scene3D.trayGroup.children.length) {
           scene3D.trayGroup.remove(scene3D.trayGroup.children[0]);
         }
-        for (const f of scene3D.flying) {
-          scene3D.scene.remove(f.mesh);
-        }
+        for (const f of scene3D.flying) scene3D.scene.remove(f.mesh);
         scene3D.flying = [];
       }
 
       function getTrayLocalPos(idx) {
         const col = idx % 6;
         const row = Math.floor(idx / 6);
-        const x = -3.65 + col * 1.46;
-        const y = 0.04 + row * 0.095;
-        const z = row > 0 ? -0.14 : 0.0;
-        return new THREE.Vector3(x, y, z);
+        return new THREE.Vector3(-3.65 + col * 1.46, 0.04 + row * 0.095, row > 0 ? -0.14 : 0.0);
       }
 
       function placeStaticTrayItem(denom, idx) {
         if (!scene3D.ready) return;
         const mesh = denom === 1 ? createCoinMesh(true) : createBillMesh(denom, true);
         if (denom !== 1) mesh.scale.set(0.84, 0.9, 0.78);
-        const lp = getTrayLocalPos(idx);
-        mesh.position.copy(lp);
+        mesh.position.copy(getTrayLocalPos(idx));
         scene3D.trayGroup.add(mesh);
       }
 
@@ -2128,11 +2472,10 @@
         const mesh = denom === 1 ? createCoinMesh(true) : createBillMesh(denom, true);
         if (denom !== 1) mesh.scale.set(0.84, 0.9, 0.78);
         const start = new THREE.Vector3(sg.baseX, 0.72, -0.92);
-        const localEnd = getTrayLocalPos(trayIdx);
-        const end = localEnd.clone().add(scene3D.trayGroup.position);
+        const end = getTrayLocalPos(trayIdx).add(scene3D.trayGroup.position);
         mesh.position.copy(start);
         scene3D.scene.add(mesh);
-        scene3D.flying.push({ mesh, denom, traySlot: trayIdx, start, end, t: 0, dur: 0.48 });
+        scene3D.flying.push({ mesh, denom, traySlot: trayIdx, start, end, t: 0, dur: 0.46 });
       }
 
       function shakeSlot3D(denom) {
@@ -2141,26 +2484,39 @@
         if (sg) sg.shakeT = 0.34;
       }
 
-      function onCanvasPointerDown(ev) {
-        if (!scene3D.ready) return;
-        if (state.phase !== 'stage2' && state.phase !== 'setup') return;
-
+      function pickDenomAt(ev) {
+        if (!scene3D.ready) return null;
         const rect = el.canvas.getBoundingClientRect();
         scene3D.pointer.x = ((ev.clientX - rect.left) / rect.width) * 2 - 1;
         scene3D.pointer.y = -((ev.clientY - rect.top) / rect.height) * 2 + 1;
         scene3D.raycaster.setFromCamera(scene3D.pointer, scene3D.camera);
-
         const targets = [];
         scene3D.slotGroups.forEach((sg) => targets.push(...sg.hitMeshes));
         const hits = scene3D.raycaster.intersectObjects(targets, false);
-        if (!hits.length) return;
+        return hits.length ? hits[0].object.userData.denom : null;
+      }
 
-        const denom = hits[0].object.userData.denom;
+      function onCanvasPointerMove(ev) {
+        if (state.phase !== 'stage2' && state.phase !== 'setup') {
+          state.hoveredDenom = null;
+          el.canvas.style.cursor = 'default';
+          return;
+        }
+        const d = pickDenomAt(ev);
+        state.hoveredDenom = d;
+        el.canvas.style.cursor = d ? 'pointer' : 'default';
+      }
+
+      function onCanvasPointerDown(ev) {
+        if (state.phase !== 'stage2' && state.phase !== 'setup') return;
+        const denom = pickDenomAt(ev);
+        if (!denom) return;
         if (state.phase === 'setup') {
           toggleFreeDenom(denom);
         } else if (state.phase === 'stage2') {
           if (state.missing.includes(denom)) {
-            setFeedback('err', 'Seçilemez.', `Kasada ${denom} TL bulunmamaktadır.`);
+            SFX.softError();
+            setFeedback('err', 'Seçilemez.', `Kasada ${denom} TL yoktur.`);
             return;
           }
           selectDenom(denom);
@@ -2173,16 +2529,30 @@
         if (idx >= 0) state.freeMissing.splice(idx, 1);
         else state.freeMissing.push(denom);
         state.freeMissing.sort((a, b) => b - a);
+        SFX.uiClick();
         renderSetupGrid();
         syncThreeSlots();
         renderHeaderStrip();
+        updateLedDisplay();
+      }
+
+      function updateFreePrice(newPrice) {
+        const maxP = Math.max(1, state.freePaid - 1);
+        state.freePrice = Math.min(maxP, Math.max(1, newPrice));
+        el.priceSlider.max = String(maxP);
+        el.priceSlider.value = String(state.freePrice);
+        el.priceReadout.textContent = `${state.freePrice} TL`;
+        renderHeaderStrip();
+        updateLedDisplay();
       }
 
       function selectDenom(denom) {
         if (state.missing.includes(denom)) return;
         state.selectedDenom = state.selectedDenom === denom ? null : denom;
-        const buttons = el.denomsGrid.querySelectorAll('.denom-btn');
-        buttons.forEach((b, i) => {
+        if (state.selectedDenom === 1) SFX.coinClink();
+        else if (state.selectedDenom !== null) SFX.paperFlick();
+        else SFX.uiClick();
+        el.denomsGrid.querySelectorAll('.denom-btn').forEach((b, i) => {
           b.setAttribute('aria-pressed', String(state.selectedDenom === DENOMS[i]));
         });
       }
@@ -2196,9 +2566,12 @@
           btn.setAttribute('role', 'tab');
           btn.setAttribute('aria-selected', String(state.taskIndex === idx));
           btn.setAttribute('aria-label', `${t.id}. Görev: ${t.name}`);
-          btn.innerHTML = `<span>${t.shortLabel}</span>`;
+          btn.textContent = String(t.id);
           btn.title = `${t.id}. Görev: ${t.name}`;
-          btn.addEventListener('click', () => loadTask(idx));
+          btn.addEventListener('click', () => {
+            SFX.uiClick();
+            loadTask(idx);
+          });
           el.taskTabs.appendChild(btn);
         });
       }
@@ -2210,16 +2583,14 @@
         const price = isSetup ? state.freePrice : state.price;
         const paid = isSetup ? state.freePaid : state.paid;
 
-        el.scenarioText.textContent = isSetup
-          ? 'Serbest deney: Kasadaki paraları 3B gözlerden veya butonlardan açıp kapatınız.'
-          : t.text;
+        el.scenarioText.textContent = isSetup ? 'Serbest kasa deneyi.' : t.text;
         el.pricePill.textContent = `Ürün: ${price} TL`;
         el.paidPill.textContent = `Ödenen: ${paid} TL`;
         el.registerBadge.className = missing.length ? 'badge is-warn' : 'badge is-ok';
         el.registerBadge.textContent = formatMissingLabel(missing);
 
         if (state.phase === 'setup') {
-          el.hudMode.textContent = 'Serbest Kasa Ayarı';
+          el.hudMode.textContent = '5. Görev: Serbest';
           el.hudRemaining.hidden = true;
         } else if (state.phase === 'stage1') {
           el.hudMode.textContent = `${t.id}. Görev: ${t.name}`;
@@ -2229,11 +2600,11 @@
           el.hudRemaining.hidden = false;
           el.hudRemaining.textContent = `Kalan: ${state.remaining} TL`;
         } else if (state.phase === 'rule') {
-          el.hudMode.textContent = 'Genel Koşul Çıkarımı';
+          el.hudMode.textContent = 'Genel Koşul';
           el.hudRemaining.hidden = false;
           el.hudRemaining.textContent = `Kalan: ${state.remaining} TL`;
         } else {
-          el.hudMode.textContent = state.broken ? 'İşlem Durduruldu' : 'Tamamlandı';
+          el.hudMode.textContent = state.broken ? 'İşlem Durdu' : 'Tamamlandı';
           el.hudRemaining.hidden = false;
           el.hudRemaining.textContent = `Kalan: ${state.remaining} TL`;
         }
@@ -2241,7 +2612,7 @@
         if (t.compareBanner) {
           el.compareBanner.hidden = false;
           el.compareBanner.textContent = state.task1Result
-            ? `Tam Kasa: ${state.task1Result.chain} = ${state.task1Result.total} TL (${state.task1Result.count} adet para).`
+            ? `Tam Kasa: ${state.task1Result.chain} = ${state.task1Result.total} TL (${state.task1Result.count} adet).`
             : t.compareBanner;
         } else {
           el.compareBanner.hidden = true;
@@ -2256,8 +2627,7 @@
           btn.type = 'button';
           btn.className = isMiss ? 'denom-btn is-toggle-off' : 'denom-btn';
           btn.setAttribute('aria-pressed', String(!isMiss));
-          btn.setAttribute('aria-label', `${d} TL, ${isMiss ? 'kasada yok, eklemek için tıklayınız' : 'kasada mevcut, çıkarmak için tıklayınız'}`);
-
+          btn.setAttribute('aria-label', `${d} TL, ${isMiss ? 'yok, eklemek için dokununuz' : 'var, çıkarmak için dokununuz'}`);
           const v = document.createElement('span');
           v.className = 'd-val';
           v.textContent = `${d} TL`;
@@ -2269,6 +2639,30 @@
           btn.addEventListener('click', () => toggleFreeDenom(d));
           el.setupToggleGrid.appendChild(btn);
         }
+        document.querySelectorAll('.paid-chip').forEach((chip) => {
+          chip.setAttribute('aria-pressed', String(Number(chip.dataset.paid) === state.freePaid));
+        });
+        updateFreePrice(state.freePrice);
+      }
+
+      function renderChangeChoices() {
+        const opts = curTask().changeOptions;
+        el.changeChoices.innerHTML = '';
+        opts.forEach((val) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          btn.setAttribute('aria-pressed', String(state.selectedChangeOpt === val));
+          btn.textContent = `${val} TL`;
+          btn.addEventListener('click', () => {
+            state.selectedChangeOpt = val;
+            SFX.uiClick();
+            el.changeChoices.querySelectorAll('.choice-btn').forEach((b, i) => {
+              b.setAttribute('aria-pressed', String(opts[i] === val));
+            });
+          });
+          el.changeChoices.appendChild(btn);
+        });
       }
 
       function renderStage2Buttons() {
@@ -2281,19 +2675,15 @@
           btn.disabled = isMiss;
           btn.setAttribute('aria-pressed', String(state.selectedDenom === d));
           btn.setAttribute('aria-label', isMiss ? `${d} TL, kasada yok` : `${d} TL seçiniz`);
-
           const v = document.createElement('span');
           v.className = 'd-val';
           v.textContent = `${d} TL`;
           const s = document.createElement('span');
           s.className = 'd-sub';
-          s.textContent = isMiss ? 'Kasada yok' : (d === 1 ? 'Madenî' : 'Kâğıt');
+          s.textContent = isMiss ? 'Yok' : (d === 1 ? 'Madenî' : 'Kâğıt');
           btn.appendChild(v);
           btn.appendChild(s);
-
-          if (!isMiss) {
-            btn.addEventListener('click', () => selectDenom(d));
-          }
+          if (!isMiss) btn.addEventListener('click', () => selectDenom(d));
           el.denomsGrid.appendChild(btn);
         }
       }
@@ -2308,6 +2698,7 @@
           btn.textContent = label;
           btn.addEventListener('click', () => {
             state.selectedRule = idx;
+            SFX.uiClick();
             el.ruleOptions.querySelectorAll('.rule-opt').forEach((x, i) => {
               x.setAttribute('aria-pressed', String(i === idx));
             });
@@ -2326,23 +2717,23 @@
 
         if (p === 'setup') {
           renderSetupGrid();
+        } else if (p === 'stage1') {
+          renderChangeChoices();
         } else if (p === 'stage2') {
-          el.stepQuestion.innerHTML = `Kalan <span class="math-inline">${state.remaining} TL</span> için kasadaki en büyük uygun para hangisidir?`;
+          el.stepQuestion.innerHTML = `Kalan <span class="math-inline">${state.remaining} TL</span> için en büyük uygun para hangisidir?`;
           renderStage2Buttons();
         } else if (p === 'rule') {
           renderRuleOptions();
         } else if (p === 'done') {
           const t = curTask();
           if (state.broken) {
-            const extra = state.ruleSolved
-              ? ' Bir parayı seçebilmek için tutarı aşmaması ve kasada mevcut olması gerekir.'
-              : '';
-            el.summaryText.textContent = `Kasada ${state.remaining} TL için uygun para bulunmadığından ${state.totalChange} TL para üstü tam verilemedi.${extra}`;
+            el.summaryText.textContent = state.ruleSolved
+              ? `Kalan ${state.remaining} TL için uygun para yok. Bir paranın seçilebilmesi için tutarı aşmaması ve kasada olması gerekir.`
+              : `Kalan ${state.remaining} TL için uygun para kalmadığından işlem durdu.`;
           } else {
-            const extra = t.id === 2
-              ? ' Kasada 100 TL olmadığında aynı tutar 4 yerine 5 adet para ile verildi.'
-              : '';
-            el.summaryText.textContent = `${state.price} TL tutarındaki alışveriş için ${state.paid} TL ödendiğinde ${state.totalChange} TL para üstü, ${state.givenDenoms.length} adet para ile eksiksiz verildi.${extra}`;
+            el.summaryText.textContent = t.id === 2
+              ? `${state.totalChange} TL para üstü, 100 TL yokken ${state.givenDenoms.length} adet para ile verildi.`
+              : `${state.totalChange} TL para üstü ${state.givenDenoms.length} adet para ile verildi.`;
           }
           el.btnNextTask.hidden = state.taskIndex >= TASKS.length - 1;
         }
@@ -2360,7 +2751,6 @@
 
         el.schemaPlaceholder.hidden = true;
 
-        // Başlangıç düğümü
         const start = document.createElement('div');
         start.className = 'schema-node is-start';
         const sm = document.createElement('div');
@@ -2395,7 +2785,7 @@
             m.className = 'node-main';
             const ti = document.createElement('span');
             ti.className = 'node-title';
-            ti.textContent = `${ev.denom} TL? ${ev.before} ≥ ${ev.denom} fakat kasada yok`;
+            ti.textContent = `${ev.denom} TL? ${ev.before} ≥ ${ev.denom}, yok`;
             m.appendChild(ti);
             const r = document.createElement('span');
             r.className = 'node-rem';
@@ -2409,7 +2799,7 @@
             m.className = 'node-main';
             const ti = document.createElement('span');
             ti.className = 'node-title';
-            ti.textContent = `Kırılma: ${ev.before} TL için uygun para yok`;
+            ti.textContent = `Kırılma: ${ev.before} TL için para yok`;
             m.appendChild(ti);
             const r = document.createElement('span');
             r.className = 'node-rem';
@@ -2447,19 +2837,19 @@
             if (!counts.has(d)) continue;
             const pill = document.createElement('span');
             pill.className = 'count-pill';
-            pill.textContent = `${counts.get(d)} adet ${d} TL`;
+            pill.textContent = `${counts.get(d)}×${d} TL`;
             el.countsRow.appendChild(pill);
           }
           const sumGiven = state.givenDenoms.reduce((a, b) => a + b, 0);
           const chain = state.givenDenoms.length ? state.givenDenoms.join(' + ') : '0';
           if (state.broken) {
-            el.verifyTitle.textContent = 'Verilen Paralar ve Eksik Kalan Tutarı';
-            el.chainLine.textContent = `Verilebilen: ${chain} = ${sumGiven} TL (${state.givenDenoms.length} adet para).`;
-            el.totalCheckLine.textContent = `Kalan: ${state.totalChange} ${MINUS} ${sumGiven} = ${state.remaining} TL verilemedi.`;
+            el.verifyTitle.textContent = 'Verilebilen ve Kalan';
+            el.chainLine.textContent = `Verilen: ${chain} = ${sumGiven} TL`;
+            el.totalCheckLine.textContent = `Kalan: ${state.totalChange} ${MINUS} ${sumGiven} = ${state.remaining} TL`;
           } else {
-            el.verifyTitle.textContent = 'Verilen Paralar ve Toplam Doğrulaması';
-            el.chainLine.textContent = `Para üstü: ${chain} = ${state.totalChange} TL (${state.givenDenoms.length} adet).`;
-            el.totalCheckLine.textContent = `Sağlama: ${state.price} + ${state.totalChange} = ${state.paid} TL.`;
+            el.verifyTitle.textContent = 'Verilen Paralar ve Sağlama';
+            el.chainLine.textContent = `${chain} = ${state.totalChange} TL (${state.givenDenoms.length} adet)`;
+            el.totalCheckLine.textContent = `Sağlama: ${state.price} + ${state.totalChange} = ${state.paid} TL`;
           }
         } else {
           el.verifyBox.hidden = true;
@@ -2474,11 +2864,13 @@
         renderControls();
         renderSchema();
         syncThreeSlots();
+        updateLedDisplay();
       }
 
       function loadTask(idx) {
         state.taskIndex = idx;
         const t = curTask();
+        state.selectedChangeOpt = null;
         state.selectedDenom = null;
         state.selectedRule = null;
         state.ruleSolved = false;
@@ -2486,7 +2878,6 @@
         state.events = [];
         state.givenDenoms = [];
         state.loggedSkips = new Set();
-        el.changeInput.value = '';
         clearTray3D();
         setFeedback(null, '', '');
 
@@ -2497,37 +2888,28 @@
           state.totalChange = 0;
           state.remaining = 0;
           state.phase = 'setup';
-          el.customPrice.value = String(state.freePrice);
-          el.customPaid.value = String(state.freePaid);
         } else {
           state.price = t.price;
           state.paid = t.paid;
           state.missing = [...t.missing];
-          state.totalChange = 0;
-          state.remaining = 0;
-          state.phase = 'stage1';
+          if (t.skipStage1) {
+            state.totalChange = t.paid - t.price;
+            state.remaining = state.totalChange;
+            state.phase = 'stage2';
+          } else {
+            state.totalChange = 0;
+            state.remaining = 0;
+            state.phase = 'stage1';
+          }
         }
         renderAll();
-        if (state.phase === 'stage1') el.changeInput.focus();
       }
 
       function handleStartCustom() {
-        const p = parseWhole(el.customPrice.value);
-        const pd = parseWhole(el.customPaid.value);
-        if (!p.ok || !pd.ok) {
-          setFeedback('err', 'Geçersiz giriş.', 'Ürün ve ödenen tutarlarını tam sayı olarak yazınız.');
-          return;
-        }
-        if (p.value <= 0 || pd.value <= p.value) {
-          setFeedback('err', 'Geçersiz tutar.', 'Ödenen tutar, ürün tutarından büyük olmalıdır.');
-          return;
-        }
-        state.freePrice = p.value;
-        state.freePaid = pd.value;
-        state.price = p.value;
-        state.paid = pd.value;
+        state.price = state.freePrice;
+        state.paid = state.freePaid;
         state.missing = [...state.freeMissing];
-        state.totalChange = pd.value - p.value;
+        state.totalChange = state.paid - state.price;
         state.remaining = state.totalChange;
         state.events = [];
         state.givenDenoms = [];
@@ -2536,35 +2918,33 @@
         state.broken = false;
         clearTray3D();
         state.phase = 'stage2';
+        SFX.cashConfirm(false);
         renderAll();
-        setFeedback('ok', 'Hazır.', `${state.paid} ${MINUS} ${state.price} = ${state.totalChange} TL için karar adımlarını deneyiniz.`);
+        setFeedback('ok', 'Hazır.', `${state.paid} ${MINUS} ${state.price} = ${state.totalChange} TL için başlayınız.`);
       }
 
       function handleCheckChange() {
-        const parsed = parseWhole(el.changeInput.value);
-        if (!parsed.ok) {
-          const msg = parsed.reason === 'empty'
-            ? 'Lütfen toplam para üstü tutarını yazınız.'
-            : 'Yalnız tam sayı rakamları giriniz.';
-          setFeedback('err', 'Yanıt eksik.', msg);
-          el.changeInput.focus();
+        if (state.selectedChangeOpt === null) {
+          SFX.softError();
+          setFeedback('err', 'Seçim eksik.', 'Bir tutar seçiniz.');
           return;
         }
         const expected = state.paid - state.price;
-        if (parsed.value !== expected) {
-          const hint = parsed.value === state.paid + state.price
-            ? 'Ödenen tutardan ürün tutarını toplayarak değil, çıkararak hesaplayınız.'
-            : 'Ödenen tutar ile ürün tutarı arasındaki farkı yeniden kontrol ediniz.';
+        if (state.selectedChangeOpt !== expected) {
+          SFX.softError();
+          const hint = state.selectedChangeOpt === state.paid + state.price
+            ? 'Toplama değil, çıkarma yapınız.'
+            : 'Ödenen tutar ile ürün tutarının farkını kontrol ediniz.';
           setFeedback('err', 'Tekrar deneyiniz.', hint);
-          el.changeInput.focus();
           return;
         }
         state.totalChange = expected;
         state.remaining = expected;
         state.selectedDenom = null;
         state.phase = 'stage2';
+        SFX.cashConfirm(false);
         renderAll();
-        setFeedback('ok', 'Doğru.', `${state.paid} ${MINUS} ${state.price} = ${expected} TL bulunur. İlk parayı seçiniz.`);
+        setFeedback('ok', 'Doğru.', `${state.paid} ${MINUS} ${state.price} = ${expected} TL.`);
       }
 
       function recordSkipsBefore(chosen, rem) {
@@ -2582,7 +2962,8 @@
 
       function handleCheckStep() {
         if (state.selectedDenom === null) {
-          setFeedback('err', 'Yanıt eksik.', `Önce kalan ${state.remaining} TL için bir para seçiniz.`);
+          SFX.softError();
+          setFeedback('err', 'Seçim eksik.', `Kalan ${state.remaining} TL için bir para seçiniz.`);
           return;
         }
         const chosen = state.selectedDenom;
@@ -2590,17 +2971,20 @@
 
         if (best === null) {
           shakeSlot3D(chosen);
-          setFeedback('err', 'Tekrar deneyiniz.', `Seçtiğiniz ${chosen} TL, kalan ${state.remaining} TL tutarından büyüktür. Uygun para yoksa Uygun Para Yok butonunu kullanınız.`);
+          SFX.softError();
+          setFeedback('err', 'Tekrar deneyiniz.', `Kalan ${state.remaining} TL için uygun para yok.`);
           return;
         }
         if (chosen > state.remaining) {
           shakeSlot3D(chosen);
-          setFeedback('err', 'Tekrar deneyiniz.', `Seçtiğiniz ${chosen} TL, kalan ${state.remaining} TL tutarından büyüktür. Daha küçük bir para seçiniz.`);
+          SFX.softError();
+          setFeedback('err', 'Tekrar deneyiniz.', `${chosen} TL, kalan ${state.remaining} TL’den büyüktür.`);
           return;
         }
         if (chosen < best) {
           shakeSlot3D(chosen);
-          setFeedback('err', 'Tekrar deneyiniz.', `Kasada kalan ${state.remaining} TL tutarını aşmayan ve ${chosen} TL değerinden daha büyük bir para bulunmaktadır.`);
+          SFX.softError();
+          setFeedback('err', 'Tekrar deneyiniz.', `Daha büyük uygun bir para vardır.`);
           return;
         }
 
@@ -2616,6 +3000,7 @@
 
         if (after === 0) {
           state.phase = 'done';
+          SFX.taskComplete();
           if (curTask().id === 1) {
             state.task1Result = {
               total: state.totalChange,
@@ -2624,53 +3009,52 @@
             };
           }
           renderAll();
-          setFeedback('ok', 'Doğru.', `${before} ${MINUS} ${chosen} = 0 TL olduğundan işlem tamamlandı.`);
+          setFeedback('ok', 'Doğru.', `${before} ${MINUS} ${chosen} = 0 TL.`);
         } else {
+          SFX.cashConfirm(chosen === 1);
           renderAll();
-          setFeedback('ok', 'Doğru.', `${before} ${MINUS} ${chosen} = ${after} TL kaldı. Sıradaki kararı veriniz.`);
+          setFeedback('ok', 'Doğru.', `${before} ${MINUS} ${chosen} = ${after} TL kaldı.`);
         }
       }
 
       function handleNoValidBill() {
         const best = largestAvailable(state.remaining, state.missing);
         if (best !== null) {
-          setFeedback('err', 'Tekrar deneyiniz.', `Kasada kalan ${state.remaining} TL tutarını aşmayan uygun bir para bulunmaktadır.`);
+          SFX.softError();
+          setFeedback('err', 'Tekrar deneyiniz.', `Kalan ${state.remaining} TL için uygun para vardır.`);
           return;
         }
         state.broken = true;
         state.selectedDenom = null;
         state.events.push({ type: 'break', before: state.remaining });
+        SFX.breakLock();
         if (curTask().askRule) {
           state.phase = 'rule';
           renderAll();
-          setFeedback('ok', 'Doğru.', `Kasada kalan ${state.remaining} TL için uygun para kalmadığından işlem durdu. Şimdi genel koşulu seçiniz.`);
+          setFeedback('ok', 'Doğru.', `Kalan ${state.remaining} TL için uygun para yok.`);
         } else {
           state.phase = 'done';
           renderAll();
-          setFeedback('ok', 'Doğru.', `Kasada kalan ${state.remaining} TL için uygun para kalmadığından işlem durdu.`);
+          setFeedback('ok', 'Doğru.', `Kalan ${state.remaining} TL için uygun para yok.`);
         }
       }
 
       function handleCheckRule() {
         if (state.selectedRule === null) {
-          setFeedback('err', 'Yanıt eksik.', 'Lütfen bir koşul ifadesi seçiniz.');
+          SFX.softError();
+          setFeedback('err', 'Seçim eksik.', 'Bir koşul seçiniz.');
           return;
         }
         if (state.selectedRule !== RULE_CORRECT_IDX) {
-          setFeedback('err', 'Tekrar deneyiniz.', 'Hem kalan tutarla büyüklük karşılaştırmasını hem de kasa kısıtını birlikte düşününüz.');
+          SFX.softError();
+          setFeedback('err', 'Tekrar deneyiniz.', 'Büyüklük ve kasa koşulunu birlikte düşününüz.');
           return;
         }
         state.ruleSolved = true;
         state.phase = 'done';
+        SFX.taskComplete();
         renderAll();
-        setFeedback('ok', 'Doğru.', 'Bir paranın seçilebilmesi için kalan tutarı aşmaması ve kasada mevcut olması birlikte gereklidir.');
-      }
-
-      function sanitizeInput(inp) {
-        inp.addEventListener('input', () => {
-          const clean = inp.value.replace(/[^\d.,]/g, '');
-          if (clean !== inp.value) inp.value = clean;
-        });
+        setFeedback('ok', 'Doğru.', 'Kalan tutarı aşmaması ve kasada olması gerekir.');
       }
 
       function openGuide(trigger) {
@@ -2691,7 +3075,8 @@
           el.guideModal.removeAttribute('open');
         }
         if (focusPrimary) {
-          if (state.phase === 'stage1') el.changeInput.focus();
+          const first = el.changeChoices.querySelector('.choice-btn');
+          if (state.phase === 'stage1' && first) first.focus();
           else if (state.phase === 'stage2') el.btnCheckStep.focus();
           else if (state.phase === 'setup') el.btnStartCustom.focus();
         } else if (state.lastModalTrigger) {
@@ -2704,54 +3089,65 @@
         const isDark = theme === 'dark';
         el.btnTheme.setAttribute('aria-label', isDark ? 'Açık temaya geçiniz' : 'Koyu temaya geçiniz');
         el.btnTheme.setAttribute('title', isDark ? 'Açık tema' : 'Koyu tema');
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', isDark ? '#0e1722' : '#f4f1ea');
         syncThreeTheme();
       }
 
-      // Bağlantılar
-      sanitizeInput(el.changeInput);
-      sanitizeInput(el.customPrice);
-      sanitizeInput(el.customPaid);
-
-      el.btnCheckChange.addEventListener('click', handleCheckChange);
-      el.changeInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') { e.preventDefault(); handleCheckChange(); }
+      // Olaylar
+      el.btnSound.addEventListener('click', () => {
+        state.soundOn = !state.soundOn;
+        el.btnSound.setAttribute('aria-pressed', String(state.soundOn));
+        el.btnSound.setAttribute('aria-label', state.soundOn ? 'Ses efektlerini kapatınız' : 'Ses efektlerini açınız');
+        el.btnSound.setAttribute('title', state.soundOn ? 'Ses efektleri açık' : 'Ses efektleri kapalı');
+        if (state.soundOn) SFX.uiClick();
       });
 
+      el.btnCheckChange.addEventListener('click', handleCheckChange);
       el.btnCheckStep.addEventListener('click', handleCheckStep);
       el.btnNoValidBill.addEventListener('click', handleNoValidBill);
       el.btnCheckRule.addEventListener('click', handleCheckRule);
       el.btnStartCustom.addEventListener('click', handleStartCustom);
 
-      document.querySelectorAll('.preset-btn').forEach((b) => {
-        b.addEventListener('click', () => {
-          el.customPrice.value = b.dataset.price;
-          el.customPaid.value = b.dataset.paid;
+      document.querySelectorAll('.paid-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          state.freePaid = Number(chip.dataset.paid);
+          SFX.uiClick();
+          renderSetupGrid();
         });
       });
 
-      el.btnReset.addEventListener('click', () => loadTask(state.taskIndex));
-      el.btnReplayTask.addEventListener('click', () => loadTask(state.taskIndex));
+      el.priceSlider.addEventListener('input', () => {
+        updateFreePrice(Number(el.priceSlider.value));
+      });
+
+      document.querySelectorAll('.step-btn').forEach((b) => {
+        b.addEventListener('click', () => {
+          SFX.uiClick();
+          updateFreePrice(state.freePrice + Number(b.dataset.delta));
+        });
+      });
+
+      el.btnReset.addEventListener('click', () => { SFX.uiClick(); loadTask(state.taskIndex); });
+      el.btnReplayTask.addEventListener('click', () => { SFX.uiClick(); loadTask(state.taskIndex); });
       el.btnNextTask.addEventListener('click', () => {
+        SFX.uiClick();
         if (state.taskIndex < TASKS.length - 1) loadTask(state.taskIndex + 1);
       });
 
       el.btnTheme.addEventListener('click', () => {
+        SFX.uiClick();
         const cur = document.documentElement.getAttribute('data-theme');
         setTheme(cur === 'dark' ? 'light' : 'dark');
       });
 
-      el.btnHelp.addEventListener('click', () => openGuide(el.btnHelp));
-      el.btnCloseGuide.addEventListener('click', () => closeGuide(false));
-      el.btnStartGuide.addEventListener('click', () => closeGuide(true));
-      el.guideModal.addEventListener('cancel', (e) => {
-        e.preventDefault();
-        closeGuide(true);
-      });
-      el.guideModal.addEventListener('click', (e) => {
-        if (e.target === el.guideModal) closeGuide(true);
-      });
+      el.btnHelp.addEventListener('click', () => { SFX.uiClick(); openGuide(el.btnHelp); });
+      el.btnCloseGuide.addEventListener('click', () => { SFX.uiClick(); closeGuide(false); });
+      el.btnStartGuide.addEventListener('click', () => { SFX.cashConfirm(false); closeGuide(true); });
+      el.guideModal.addEventListener('cancel', (e) => { e.preventDefault(); closeGuide(true); });
+      el.guideModal.addEventListener('click', (e) => { if (e.target === el.guideModal) closeGuide(true); });
 
-      // Başlangıç: daima aydınlık tema, yerel 3B sahne ve açılış yönergesi
+      // Başlangıç
       initThree();
       setTheme('light');
       loadTask(0);
