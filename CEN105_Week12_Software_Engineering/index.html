@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CEN105 Hafta 12 (Sade &amp; TR Destekli) · Yazılım Mühendisliği &amp; Modern Geliştirme</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+    .btn-3d {
+      transition: transform 0.08s ease, background-color 0.15s ease;
+      border-bottom: 4px solid rgba(0,0,0,0.2);
+    }
+    .btn-3d:active:not(:disabled) { transform: translateY(2px); border-bottom-width: 2px; }
+    .btn-green { background: #58cc02; color: #fff; border-bottom: 4px solid #46a302; }
+    .btn-green:hover:not(:disabled) { background: #61e002; }
+    .btn-indigo { background: #4f46e5; color: #fff; border-bottom: 4px solid #3730a3; }
+    .btn-indigo:hover:not(:disabled) { background: #6366f1; }
+    .btn-slate { background: #e2e8f0; color: #334155; border-bottom: 4px solid #94a3b8; }
+    .btn-slate:hover:not(:disabled) { background: #cbd5e1; }
+    .btn-green:disabled, .btn-slate:disabled { opacity: 0.5; cursor: not-allowed; }
+    .tab-btn { white-space: nowrap; transition: all 0.15s; }
+    .tab-btn.active { background: #4f46e5; color: #fff; box-shadow: 0 2px 8px rgba(79,70,229,0.25); }
+    .duo-choice {
+      border: 2px solid #e2e8f0;
+      border-bottom: 4px solid #cbd5e1;
+      background: #fff;
+      transition: all 0.12s;
+    }
+    .duo-choice:hover:not(.locked) { border-color: #6366f1; background: #eef2ff; }
+    .duo-choice.selected { border-color: #4f46e5; background: #e0e7ff; color: #312e81; }
+    .duo-choice.correct { border-color: #22c55e !important; background: #dcfce7 !important; color: #14532d !important; }
+    .duo-choice.wrong { border-color: #ef4444 !important; background: #fee2e2 !important; color: #7f1d1d !important; }
+    .chip { border: 2px solid #cbd5e1; border-bottom: 3px solid #94a3b8; background: #fff; transition: all 0.12s; }
+    .chip:hover:not(:disabled) { border-color: #4f46e5; background: #eef2ff; }
+    .chip.picked { background: #4f46e5; color: #fff; border-color: #3730a3; }
+    .tr-btn {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 8px;
+      border: 1px solid #fcd34d;
+      background: #fef9c3;
+      color: #854d0e;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.12s;
+      flex-shrink: 0;
+    }
+    .tr-btn:hover { background: #fef08a; }
+    .tr-btn.on { background: #f59e0b; color: #fff; border-color: #d97706; }
+    .blank-input {
+      border: 2px solid #94a3b8;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-weight: 700;
+      color: #1e1b4b;
+      background: #fff;
+      min-width: 130px;
+      max-width: 220px;
+      outline: none;
+    }
+    .blank-input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79,70,229,0.15); }
+    .blank-input.ok { border-color: #16a34a; background: #dcfce7; color: #14532d; }
+    .blank-input.bad { border-color: #dc2626; background: #fee2e2; color: #7f1d1d; }
+    .flip-card { perspective: 1000px; cursor: pointer; }
+    .flip-inner { position: relative; width: 100%; min-height: 210px; transition: transform 0.5s; transform-style: preserve-3d; }
+    .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute; inset: 0;
+      backface-visibility: hidden; -webkit-backface-visibility: hidden;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 1.5rem; border-radius: 1.25rem;
+    }
+    .flip-back { transform: rotateY(180deg); }
+    .drawer-up { animation: slideUp 0.2s ease-out; }
+    @keyframes slideUp { from { transform: translateY(12px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- HEADER -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 text-white font-black flex items-center justify-center shadow">W12</div>
+        <div>
+          <h1 class="text-sm sm:text-base font-black text-slate-900 leading-tight">Hafta 12 — Sade Çalışma Modu (B1 English)</h1>
+          <p class="text-[11px] text-slate-500 font-medium">10 Kısa Kart · Her cümlede 🇹🇷 TR butonu · Basit İngilizce + Türkçe</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 text-xs font-bold">
+        <span class="px-2.5 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200">⭐ <span id="hdr-xp">0</span></span>
+        <span class="px-2.5 py-1 rounded-xl bg-orange-50 text-orange-800 border border-orange-200">🔥 <span id="hdr-streak">0</span></span>
+        <span class="px-2.5 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200">📖 <span id="hdr-cards">0</span>/10</span>
+        <button id="btn-sound" onclick="toggleSound()" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200" title="Ses Aç/Kapat">🔊</button>
+      </div>
+    </div>
+
+    <div class="max-w-4xl mx-auto px-4 pb-2.5 flex gap-1.5 overflow-x-auto">
+      <button class="tab-btn active px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="cards10" onclick="switchTab('cards10')">📖 10 Kısa Kart</button>
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="duo" onclick="switchTab('duo')">🦉 Duolingo Quiz (32)</button>
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="blanks" onclick="switchTab('blanks')">✍️ EN Boşluk Doldurma (28)</button>
+      <button class="tab-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" data-tab="terms" onclick="switchTab('terms')">🃏 Terim Kartları (35)</button>
+    </div>
+  </header>
+
+  <!-- MAIN -->
+  <main class="max-w-4xl w-full mx-auto px-4 py-5 flex-1">
+
+    <!-- ============ TAB 1: 10 SHORT TOPIC CARDS ============ -->
+    <section id="tab-cards10" class="space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-bold text-slate-600">İlerleme (33 slayt yerine sadece 10 kısa kart!)</span>
+          <span id="c10-prog-txt" class="text-xs font-black text-emerald-700">0 / 10</span>
+        </div>
+        <div class="w-full h-2.5 bg-slate-200 rounded-full overflow-hidden mb-3">
+          <div id="c10-prog-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width:0%"></div>
+        </div>
+        <div id="c10-dots" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <!-- Card Box -->
+      <div class="bg-white rounded-2xl border-2 border-slate-200 shadow-sm overflow-hidden">
+        <div class="bg-slate-900 text-white px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div id="c10-badge" class="text-[11px] font-bold text-emerald-400"></div>
+            <h2 id="c10-title" class="text-lg sm:text-xl font-black leading-tight"></h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="c10-all-tr" onclick="toggleAllTr()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-amber-400 hover:bg-amber-300 text-amber-950 transition">
+              🇹🇷 Tüm Türkçeleri Aç
+            </button>
+            <button id="c10-done-btn" onclick="toggleCardRead()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white transition">
+              ☐ Tamam
+            </button>
+          </div>
+        </div>
+
+        <div class="p-5 space-y-4">
+          <p id="c10-sub" class="text-xs font-semibold text-slate-500 uppercase tracking-wider"></p>
+
+          <!-- Sentence-by-sentence list with per-line TR button -->
+          <div id="c10-sentences" class="space-y-2.5"></div>
+
+          <!-- Optional reveal Q&As (Card 10) -->
+          <div id="c10-reveals" class="space-y-2"></div>
+
+          <!-- 3-Column Key Terms Table -->
+          <div class="pt-3 border-t border-slate-200">
+            <div class="text-xs font-black text-indigo-800 uppercase tracking-wider mb-2">📌 Önemli Kavramlar (Sınav Kelimesi · Basit İngilizce · Türkçe)</div>
+            <div class="overflow-x-auto rounded-xl border border-slate-200">
+              <table class="w-full text-xs sm:text-sm border-collapse">
+                <thead>
+                  <tr class="bg-indigo-50 text-indigo-900">
+                    <th class="p-2 text-left">Exam Term (EN)</th>
+                    <th class="p-2 text-left">Simple English</th>
+                    <th class="p-2 text-left">Türkçe</th>
+                  </tr>
+                </thead>
+                <tbody id="c10-terms" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex items-center justify-between">
+          <button id="c10-prev" onclick="moveC10(-1)" class="btn-3d btn-slate px-4 py-2 rounded-xl text-xs font-bold">← Önceki</button>
+          <span id="c10-num" class="text-xs font-bold text-slate-500">1 / 10</span>
+          <button id="c10-next" onclick="moveC10(1)" class="btn-3d btn-indigo px-4 py-2 rounded-xl text-xs font-bold">Sonraki →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 2: DUOLINGO QUIZ ============ -->
+    <section id="tab-duo" class="hidden space-y-4">
+      <div id="duo-lobby" class="space-y-4">
+        <div class="bg-gradient-to-br from-lime-500 to-green-600 rounded-2xl p-5 text-white shadow flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-white/20 flex items-center justify-center text-3xl">🦉</div>
+            <div>
+              <h2 class="text-lg sm:text-xl font-black">Basit İngilizceli Duolingo Quiz</h2>
+              <p class="text-xs sm:text-sm text-lime-50">Her soruda <strong>🇹🇷 Soruyu Çevir</strong> butonu var! Yanlışlar tur sonunda tekrar gelir.</p>
+            </div>
+          </div>
+          <button onclick="startDuo(0)" class="btn-3d bg-white text-green-700 hover:bg-lime-50 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">
+            🚀 Karışık Maraton (15)
+          </button>
+        </div>
+        <div id="duo-units-grid" class="grid sm:grid-cols-2 gap-3"></div>
+      </div>
+
+      <div id="duo-arena" class="hidden max-w-2xl mx-auto space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-3.5 shadow-sm flex items-center gap-3">
+          <button onclick="exitDuo()" class="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500 font-bold">✕</button>
+          <div class="flex-1 h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5">
+            <div id="duo-bar" class="h-full bg-lime-500 rounded-full transition-all duration-300" style="width:0%"></div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-xs font-black">❤️ <span id="duo-hearts">5</span></span>
+          <span id="duo-counter" class="text-xs font-bold text-slate-500">1/8</span>
+        </div>
+
+        <div class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm">
+          <div class="flex items-start gap-3 mb-4">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-lime-400 to-green-600 flex items-center justify-center text-2xl shrink-0">🦉</div>
+            <div class="flex-1 bg-slate-50 border-2 border-slate-200 rounded-2xl p-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <span id="duo-type-badge" class="text-[10px] font-black uppercase tracking-wider text-indigo-600"></span>
+                <button id="duo-tr-btn" onclick="toggleDuoTr()" class="tr-btn">🇹🇷 Soruyu Türkçeye Çevir</button>
+              </div>
+              <h3 id="duo-prompt" class="text-base sm:text-lg font-bold text-slate-900 leading-snug"></h3>
+              <div id="duo-tr-box" class="hidden mt-2 p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950 font-medium"></div>
+            </div>
+          </div>
+
+          <div id="duo-content" class="space-y-3"></div>
+          <div id="duo-feedback" class="hidden mt-4 p-4 rounded-2xl border-2 drawer-up"></div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+            <button onclick="exitDuo()" class="text-xs font-bold text-slate-400 hover:text-slate-600">Çıkış</button>
+            <button id="duo-action-btn" onclick="duoAction()" class="btn-3d btn-green px-6 py-2.5 rounded-xl text-sm font-black" disabled>Kontrol Et</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="duo-result" class="hidden max-w-lg mx-auto bg-white rounded-2xl border-2 border-emerald-300 p-6 text-center shadow-md space-y-4">
+        <div class="text-5xl">🎉</div>
+        <h2 class="text-2xl font-black text-slate-900">Tebrikler, Tur Bitti!</h2>
+        <div id="duo-res-stats" class="grid grid-cols-3 gap-2 text-xs"></div>
+        <div class="flex justify-center gap-2">
+          <button onclick="exitDuo()" class="btn-3d btn-slate px-4 py-2 rounded-xl text-xs font-bold">Ünitelere Dön</button>
+          <button onclick="startDuo(currentDuoUnit)" class="btn-3d btn-green px-5 py-2 rounded-xl text-xs font-black">↻ Tekrar Oyna</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 3: TYPED EN BLANKS ============ -->
+    <section id="tab-blanks" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900">✍️ İngilizce Boşluk Doldurma (28 Temel Kelime)</h2>
+          <p class="text-xs text-slate-500">UK/US yazımları geçerlidir (<code>prioritised</code>/<code>prioritized</code>, <code>visualise</code>/<code>visualize</code>).</p>
+        </div>
+        <label class="flex items-center gap-2 text-xs font-bold text-slate-700 bg-slate-100 px-3 py-2 rounded-xl cursor-pointer">
+          <input id="wb-toggle" type="checkbox" onchange="toggleWordBank()" class="accent-indigo-600">
+          Kelime Bankası
+        </label>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div id="blank-cats" class="flex flex-wrap gap-1.5"></div>
+        <div class="flex gap-2 text-xs font-bold">
+          <span class="text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-lg">✓ <span id="bl-ok">0</span></span>
+          <span class="text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-1 rounded-lg">✕ <span id="bl-bad">0</span></span>
+          <span class="text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg"><span id="bl-pos">0</span>/<span id="bl-total">28</span></span>
+        </div>
+      </div>
+
+      <div id="blank-wordbank" class="hidden bg-indigo-50 border border-indigo-200 rounded-2xl p-4">
+        <div class="text-[11px] font-black uppercase text-indigo-700 mb-2">Kelime Bankası (tıkla, kutuya yaz)</div>
+        <div id="blank-wb-chips" class="flex flex-wrap gap-1.5"></div>
+      </div>
+
+      <div id="blank-card" class="bg-white rounded-2xl border-2 border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="bl-cat-badge" class="px-2.5 py-1 rounded-lg bg-indigo-100 text-indigo-800 text-xs font-bold"></span>
+          <button id="bl-tr-btn" onclick="toggleBlankTr()" class="tr-btn">🇹🇷 Cümleyi Türkçeye Çevir</button>
+        </div>
+
+        <div id="bl-sentence" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed bg-slate-50 border border-slate-200 rounded-2xl p-5"></div>
+        <div id="bl-tr-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-950 font-medium"></div>
+
+        <div id="bl-hint-box" class="hidden p-3.5 rounded-xl bg-indigo-50 border border-indigo-200 text-xs sm:text-sm text-indigo-950 font-medium space-y-1"></div>
+        <div id="bl-feedback" class="hidden p-3.5 rounded-xl border-2 text-sm font-semibold"></div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <div class="flex gap-2">
+            <button onclick="showBlankHint()" class="btn-3d btn-slate px-3.5 py-2 rounded-xl text-xs font-bold">💡 İpucu (<span id="bl-hint-lvl">0</span>/2)</button>
+            <button onclick="revealBlankAnswer()" class="px-3 py-2 rounded-xl text-xs font-bold text-slate-500 hover:bg-slate-100">Cevabı Göster</button>
+          </div>
+          <div class="flex gap-2">
+            <button id="bl-check-btn" onclick="checkBlank()" class="btn-3d btn-green px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">Kontrol Et</button>
+            <button id="bl-next-btn" onclick="nextBlank()" class="hidden btn-3d btn-indigo px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black">Sonraki →</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="blank-summary" class="hidden bg-white rounded-2xl border-2 border-indigo-300 p-6 text-center shadow-md space-y-4">
+        <div class="text-5xl">🏆</div>
+        <h3 class="text-2xl font-black text-slate-900">Tur Tamamlandı!</h3>
+        <p id="bl-sum-text" class="text-sm text-slate-600 font-medium"></p>
+        <div class="flex justify-center gap-2">
+          <button id="bl-retry-wrong" onclick="retryWrongBlanks()" class="hidden btn-3d btn-indigo px-5 py-2.5 rounded-xl text-xs font-black">↻ Yanlışları Tekrar Çöz</button>
+          <button onclick="resetBlanks(currentBlankCat)" class="btn-3d btn-green px-5 py-2.5 rounded-xl text-xs font-black">Baştan Başla</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 4: 3-LAYER FLASHCARDS ============ -->
+    <section id="tab-terms" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base sm:text-lg font-black text-slate-900">🃏 3 Katmanlı Terim Kartları (35 Kavram)</h2>
+          <p class="text-xs text-slate-500">Ön: <strong>Exam Term (EN)</strong> · Arka: <strong>Basit İngilizce</strong> + <strong>🇹🇷 Türkçe</strong></p>
+        </div>
+        <div class="flex gap-1.5 text-xs font-bold">
+          <button onclick="setTermView('deck')" id="tv-deck" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white">Kartlar</button>
+          <button onclick="setTermView('list')" id="tv-list" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700">Liste / Arama</button>
+        </div>
+      </div>
+
+      <div id="tm-deck-view" class="max-w-xl mx-auto space-y-4">
+        <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+          <div class="flex gap-1.5">
+            <button onclick="setTermFilter('all')" id="tf-all" class="px-2.5 py-1 rounded-lg bg-slate-800 text-white">Tümü</button>
+            <button onclick="setTermFilter('review')" id="tf-review" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Tekrar</button>
+            <button onclick="setTermFilter('known')" id="tf-known" class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700">Biliyorum</button>
+          </div>
+          <span id="tm-counter">1 / 35</span>
+        </div>
+
+        <div id="tm-card" class="flip-card" onclick="this.classList.toggle('flipped')">
+          <div class="flip-inner">
+            <div class="flip-face bg-white border-2 border-indigo-200 shadow-md">
+              <span class="text-[10px] font-black uppercase text-indigo-500 mb-2">Exam Term (çevirmek için tıkla)</span>
+              <div id="tm-en" class="text-2xl sm:text-3xl font-black text-slate-900 text-center"></div>
+              <div id="tm-alt" class="hidden text-xs font-mono text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded-full mt-2"></div>
+            </div>
+            <div class="flip-face flip-back bg-indigo-900 text-white shadow-md">
+              <span class="text-[10px] font-black uppercase text-indigo-300 mb-1">Basit İngilizce (Simple English)</span>
+              <div id="tm-simple" class="text-base sm:text-lg font-bold text-indigo-100 text-center mb-3"></div>
+              <span class="text-[10px] font-black uppercase text-emerald-300 mb-0.5">🇹🇷 Türkçe</span>
+              <div id="tm-tr" class="text-xl sm:text-2xl font-black text-white text-center"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <button onclick="moveTerm(-1)" class="btn-3d btn-slate px-4 py-2 rounded-xl text-xs font-bold">← Önceki</button>
+          <div class="flex gap-2">
+            <button onclick="markTerm('review')" class="btn-3d bg-amber-400 hover:bg-amber-500 text-amber-950 px-3.5 py-2 rounded-xl text-xs font-black">↻ Tekrar</button>
+            <button onclick="markTerm('known')" class="btn-3d btn-green px-3.5 py-2 rounded-xl text-xs font-black">✓ Biliyorum</button>
+          </div>
+          <button onclick="moveTerm(1)" class="btn-3d btn-indigo px-4 py-2 rounded-xl text-xs font-bold">Sonraki →</button>
+        </div>
+      </div>
+
+      <div id="tm-list-view" class="hidden space-y-3">
+        <input id="tm-search" type="text" oninput="renderTermList()" placeholder="Kelime ara (EN / basit EN / TR)..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white text-sm outline-none focus:border-indigo-500">
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-x-auto shadow-sm">
+          <table class="w-full text-xs sm:text-sm border-collapse">
+            <thead>
+              <tr class="bg-slate-800 text-white">
+                <th class="p-2.5 text-left">Exam Term (EN)</th>
+                <th class="p-2.5 text-left">Simple English</th>
+                <th class="p-2.5 text-left">Türkçe</th>
+                <th class="p-2.5 text-center">Durum</th>
+              </tr>
+            </thead>
+            <tbody id="tm-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-[11px] text-slate-400 py-4 border-t border-slate-200 bg-white mt-6">
+    CEN105 · Week 12 Sade Çalışma Modu (PDF p.1–92, tam kapsam)
+  </footer>
+
+  <script>
+    const DATA = {"cards": [{"num": 1, "badge": "Card 1 · Slayt 1–4", "title": "Disasters, Software & Software Engineering", "subtitle": "Why engineering processes matter beyond coding", "sentences": [{"en": "Ariane 5 (1996): a number too big for a 16-bit integer (overflow) crashed guidance software; the rocket self-destructed in ~37 seconds because old Ariane 4 code was reused untested.", "tr": "Ariane 5 (1996): 16-bit tamsayıya sığmayan bir sayı (taşma) güdüm yazılımını çökertti; eski Ariane 4 kodu test edilmeden kullanıldığı için roket ~37 sn'de kendini imha etti."}, {"en": "Mars Climate Orbiter (1999): one team used metric units, another imperial — the spacecraft was lost. Knight Capital (2012): faulty release lost ~$440M in under an hour.", "tr": "Mars Climate Orbiter (1999): bir ekip metrik, diğeri emperyal birim kullandı — uzay aracı kayboldu. Knight Capital (2012): hatalı sürüm 1 saatten kısa sürede ~$440M kaybettirdi."}, {"en": "Software = programs + data + documentation. Its job is to transform data into information, and maintenance continues after release.", "tr": "Yazılım = programlar + veri + dokümantasyon. Görevi veriyi bilgiye dönüştürmektir ve sürüm sonrasında bakım sürer."}, {"en": "IEEE defines Software Engineering as a systematic, disciplined, quantifiable approach to developing, operating, and maintaining software.", "tr": "IEEE, Yazılım Mühendisliğini yazılım geliştirme, işletme ve bakımına sistematik, disiplinli ve ölçülebilir yaklaşım olarak tanımlar."}, {"en": "Programming = 1 person, hours/days, small code. Software Engineering = a team, years/decades, large code — maintenance is usually the largest lifetime cost.", "tr": "Programlama = 1 kişi, saat/gün, küçük kod. Yazılım Mühendisliği = ekip, yıl/on yıl, büyük kod — bakım genelde yaşam boyu en büyük maliyettir."}, {"en": "5 quality goals: Correctness, Reliability, Maintainability, Security, Performance/Usability. Quality is built in throughout — NOT tested in at the end.", "tr": "5 kalite hedefi: Doğruluk, Güvenilirlik, Sürdürülebilirlik, Güvenlik, Performans/Kullanılabilirlik. Kalite en sonda test edilerek değil, süreç boyunca inşa edilir."}], "terms": [{"en": "Software", "simple": "Programs + data + documentation", "tr": "Yazılım"}, {"en": "Ariane 5 (1996)", "simple": "16-bit overflow, untested reuse", "tr": "Ariane 5 kazası"}, {"en": "Maintainability", "simple": "Easy for others to read & change", "tr": "Sürdürülebilirlik"}, {"en": "Reliability", "simple": "Keeps working when errors happen", "tr": "Güvenilirlik"}, {"en": "Correctness", "simple": "Matches what requirements say", "tr": "Doğruluk"}, {"en": "Maintenance cost", "simple": "Largest share of lifetime cost", "tr": "Bakım maliyeti"}]}, {"num": 2, "badge": "Card 2 · Slayt 5–9", "title": "SDLC, Waterfall, V-Model & Spiral", "subtitle": "The 7 life-cycle phases and 3 classic models", "sentences": [{"en": "SDLC has 7 phases in a cycle: (1) Planning, (2) Analysis, (3) Design, (4) Implementation, (5) Testing, (6) Deployment, (7) Maintenance.", "tr": "SDLC (Yazılım Geliştirme Yaşam Döngüsü) 7 döngüsel aşamadan oluşur: (1) Planlama, (2) Analiz, (3) Tasarım, (4) Kodlama, (5) Test, (6) Dağıtım, (7) Bakım."}, {"en": "It is a cycle, not a straight line: user needs keep changing, so the loop repeats.", "tr": "Düz bir çizgi değil, bir döngüdür: ihtiyaçlar değiştikçe süreç yenilenir."}, {"en": "Waterfall Model is linear and sequential: each phase finishes before the next starts. Good for clear, stable, regulated projects.", "tr": "Şelale (Waterfall) modeli doğrusal ve sıralıdır: biri bitmeden diğeri başlamaz. Gereksinimi net, sabit ve kurallı projelere uygundur."}, {"en": "Waterfall risk: users see the product ONLY at the end, so wrong requirements and late changes are very expensive.", "tr": "Şelale riski: kullanıcı ürünü SADECE en sonda görür; bu yüzden yanlış gereksinimler ve geç değişiklikler çok pahalıdır."}, {"en": "V-Model pairs every production phase (left) with a matching test phase (right), e.g. requirements ↔ acceptance test.", "tr": "V-Modeli sol taraftaki her üretim aşamasını sağdaki bir test aşamasıyla eşler (ör. gereksinimler ↔ kabul testi)."}, {"en": "Spiral Model puts risk analysis at the centre. Each loop runs: planning → risk analysis → production → user evaluation (prototype-based).", "tr": "Spiral Model merkezine risk analizini koyar. Her tur: planlama → risk analizi → üretim → kullanıcı değerlendirmesi (prototip tabanlı)."}], "terms": [{"en": "SDLC", "simple": "7-phase software life cycle", "tr": "Yazılım yaşam döngüsü"}, {"en": "Waterfall model", "simple": "Linear; product seen at the end", "tr": "Şelale modeli"}, {"en": "V-Model", "simple": "Pairs design with test phases", "tr": "V-Modeli"}, {"en": "Acceptance test", "simple": "Checks if customer needs are met", "tr": "Kabul testi"}, {"en": "Spiral model", "simple": "Risk analysis at the centre", "tr": "Spiral model"}, {"en": "Prototype", "simple": "Early running sample version", "tr": "Prototip"}]}, {"num": 3, "badge": "Card 3 · Slayt 10–12", "title": "Agile, Manifesto & Short Cycles", "subtitle": "Delivering small working pieces and adapting fast", "sentences": [{"en": "Customers rarely know exactly what they want until they see something running. Long, fixed plans go stale as needs change.", "tr": "Müşteriler çalışan bir şey görene kadar ne istediklerini nadiren tam bilir. Uzun ve sabit planlar zamanla eskir."}, {"en": "Agile = short cycles, frequent feedback, and responding to change. Two popular frameworks: Scrum and Kanban.", "tr": "Agile (Çevik) = kısa döngüler, sık geri bildirim ve değişime uyum. İki popüler çerçeve: Scrum ve Kanban."}, {"en": "Agile Manifesto (2001) values: Individuals & interactions > processes & tools; Working software > comprehensive documentation.", "tr": "Agile Manifestosu (2001): Bireyler ve etkileşim > süreç ve araçlar; Çalışan yazılım > kapsamlı dokümantasyon."}, {"en": "And: Customer collaboration > contract negotiation; Responding to change > following a plan.", "tr": "Ve: Müşteri iş birliği > sözleşme pazarlığı; Değişime yanıt > plana bağlı kalma."}, {"en": "The items on the right still matter — the items on the left matter MORE. Agile does NOT mean \"no planning\" or \"no docs\".", "tr": "Sağdaki maddeler hâlâ önemlidir — ama soldakiler DAHA çok önemlidir. Agile \"plansız/dokümansız çalışmak\" demek DEĞİLDİR."}, {"en": "Iterative = repeat and refine what already exists. Incremental = grow piece by piece by adding new working parts.", "tr": "Yinelemeli (iterative) = var olanı tekrarlayıp iyileştirmek. Artımlı (incremental) = parça parça yeni çalışan bölümler eklemek."}], "terms": [{"en": "Agile", "simple": "Short cycles & frequent feedback", "tr": "Çevik yaklaşım"}, {"en": "Agile Manifesto (2001)", "simple": "4 value pairs for software teams", "tr": "Çevik Manifesto"}, {"en": "Iterative", "simple": "Refine what already exists", "tr": "Yinelemeli"}, {"en": "Incremental", "simple": "Add new working pieces each round", "tr": "Artımlı"}, {"en": "Feedback loop", "simple": "Learn early from real users", "tr": "Geri bildirim döngüsü"}, {"en": "Working software", "simple": "Running product over thick docs", "tr": "Çalışan yazılım"}]}, {"num": 4, "badge": "Card 4 · Slayt 13–17", "title": "Scrum, Kanban, Lean & User Stories", "subtitle": "Time-boxed sprints vs continuous flow", "sentences": [{"en": "Scrum uses fixed-length Sprints (typically 1–4 weeks) to build and deliver a working increment from a prioritised product backlog.", "tr": "Scrum, önceliklendirilmiş ürün iş listesinden çalışan bir parça üretmek için sabit süreli Sprint'ler (genelde 1–4 hafta) kullanır."}, {"en": "3 Scrum roles: Product Owner (decides WHAT and order), Scrum Master (guides process & removes blockers), Developers (design, build, test).", "tr": "3 Scrum rolü: Ürün Sahibi (NE ve hangi sıra), Scrum Master (süreci yönetir, engelleri kaldırır), Geliştiriciler (tasarlar, kodlar, test eder)."}, {"en": "4 Scrum events: Sprint planning, Daily scrum (15-min sync), Sprint review (demo to stakeholders), and Retrospective (improve teamwork).", "tr": "4 Scrum etkinliği: Sprint planlama, Günlük scrum (15 dk), Sprint değerlendirme (paydaşlara demo) ve Retrospektif (ekip sürecini iyileştirme)."}, {"en": "Kanban visualises work (To do / Doing / Done) using continuous flow and WIP (work-in-progress) limits. Scrum = time-boxed; Kanban = continuous flow.", "tr": "Kanban işi görselleştirir (Yapılacak / Yapılıyor / Bitti), sürekli akış ve WIP limiti kullanır. Scrum = süreli sprint; Kanban = sürekli akış."}, {"en": "Lean thinking (from Toyota): eliminate waste (unused features, waiting, rework), build quality in, get fast feedback, and ask \"does this create user value?\"", "tr": "Yalın düşünce (Toyota): israfı yok et (gereksiz özellik, bekleme, tekrar iş), kaliteyi içine kur, hızlı geri bildirim al ve \"kullanıcıya değer katıyor mu?\" diye sor."}, {"en": "User story format: \"As a [user], I want [goal], so that [benefit].\" Each story includes acceptance criteria to define when it is done.", "tr": "Kullanıcı hikâyesi kalıbı: \"Bir [kullanıcı] olarak, [hedef] istiyorum, böylece [fayda].\" Her hikâyede bitişi gösteren kabul kriterleri bulunur."}], "terms": [{"en": "Sprint", "simple": "Fixed 1–4 week Scrum cycle", "tr": "Sprint (döngü)"}, {"en": "Product backlog", "simple": "Prioritised list of features", "tr": "Ürün iş listesi"}, {"en": "Scrum Master", "simple": "Removes blockers, guides process", "tr": "Scrum Master"}, {"en": "Kanban", "simple": "Continuous flow + WIP limits", "tr": "Kanban panosu"}, {"en": "Lean thinking", "simple": "Eliminate waste (Toyota roots)", "tr": "Yalın düşünce"}, {"en": "User story", "simple": "As a..., I want..., so that...", "tr": "Kullanıcı hikâyesi"}]}, {"num": 5, "badge": "Card 5 · Slayt 18–21", "title": "Testing, Test Pyramid & Metrics", "subtitle": "Finding bugs early and measuring software health", "sentences": [{"en": "Testing can show that bugs exist; it can NEVER prove none exist. Late bugs cost far more — so test early, often, and automatically.", "tr": "Test hataların VARLIĞINI gösterebilir; HİÇ hata olmadığını kanıtlayamaz. Geç bulunan hata çok pahalıdır — erken, sık ve otomatik test et."}, {"en": "A test is just a program that runs your program and checks whether the result matches what you expected.", "tr": "Test, senin programını çalıştırıp sonucun beklediğinle uyuşup uyuşmadığını kontrol eden başka bir programdır."}, {"en": "Test pyramid: MANY fast Unit tests (one function alone) → Integration tests (parts working together) → FEW slow System/E2E tests (whole product).", "tr": "Test piramidi: ÇOK hızlı Birim (Unit) testi (tek fonksiyon) → Entegrasyon testi (parçalar birlikte) → AZ yavaş Sistem/E2E testi (tüm ürün)."}, {"en": "Acceptance tests check if the product meets customer requirements.", "tr": "Kabul testleri ürünün müşterinin istediklerini karşılayıp karşılamadığını kontrol eder."}, {"en": "Example in Python (pytest): assert average([2, 4, 6]) == 4. Testing the edge case average([]) catches division by zero before users see it!", "tr": "Python örneği (pytest): assert average([2, 4, 6]) == 4. average([]) uç durumunu test etmek, kullanıcı görmeden sıfıra bölme hatasını yakalar!"}, {"en": "Metrics: Cyclomatic complexity (independent paths), Code coverage (% executed by tests), Response time/throughput, MTTF (time to failure), MTTR (time to repair).", "tr": "Metrikler: Siklomatik karmaşıklık (bağımsız yol sayısı), Kod kapsamı (test edilen oran), Yanıt süresi/verim, MTTF (arızaya kadar süre), MTTR (onarım süresi)."}], "terms": [{"en": "Unit test", "simple": "Checks one function in isolation", "tr": "Birim testi"}, {"en": "Integration test", "simple": "Checks if parts work together", "tr": "Entegrasyon testi"}, {"en": "End-to-end test", "simple": "Tests whole app like a user", "tr": "Uçtan uca test"}, {"en": "Edge case", "simple": "Extreme/empty input (e.g. [])", "tr": "Uç / sınır durum"}, {"en": "Code coverage", "simple": "% of code run by tests", "tr": "Kod kapsamı"}, {"en": "MTTF / MTTR", "simple": "Time to failure / to repair", "tr": "Arıza / onarım süresi"}]}, {"num": 6, "badge": "Card 6 · Slayt 22–25", "title": "Code Review, DevOps, CI/CD & GitHub Actions", "subtitle": "Automating build, test and delivery", "sentences": [{"en": "Work happens on Git branches. A pull request asks teammates for a code review before merging into main.", "tr": "Çalışmalar Git dallarında (branch) yapılır. Pull request, main dalına birleştirmeden önce takım arkadaşlarından kod incelemesi ister."}, {"en": "Code review asks 4 things: Is it correct? Readable? Tested? Secure? Result: fewer bugs, shared knowledge, consistent quality.", "tr": "Kod incelemesi 4 soru sorar: Doğru mu? Okunabilir mi? Testli mi? Güvenli mi? Sonuç: daha az hata, ortak bilgi, tutarlı kalite."}, {"en": "DevOps removes the wall between developers and operations: one culture from code to production, automating repetitive work.", "tr": "DevOps geliştirici ile operasyon arasındaki duvarı kaldırır: koddan canlı sisteme tek kültür kurar, tekrarlı işleri otomatikleştirir."}, {"en": "CI/CD pipeline: Commit → Build → Test → Package → Deploy. If any step fails, the pipeline stops and notifies the developer.", "tr": "CI/CD hattı: Commit → Build → Test → Package → Deploy. Herhangi bir adım başarısız olursa hat durur ve geliştiriciye haber verilir."}, {"en": "CI (Continuous Integration) automatically builds and tests code on every push. CD (Continuous Delivery / Deployment) delivers or releases passing builds.", "tr": "CI (Sürekli Entegrasyon) her push işleminde kodu otomatik derler ve test eder. CD (Sürekli Teslimat/Dağıtım) geçen sürümleri otomatik teslim eder veya yayınlar."}, {"en": "GitHub Actions (.github/workflows/test.yml): on: [push] runs python -m pytest on a fresh ubuntu-latest Linux runner and shows a green tick or red cross.", "tr": "GitHub Actions (.github/workflows/test.yml): her push'ta temiz bir ubuntu-latest Linux makinesinde pytest çalıştırır ve yeşil tik veya kırmızı çarpı gösterir."}], "terms": [{"en": "Pull request (PR)", "simple": "Ask team to review before merge", "tr": "Çekme / inceleme isteği"}, {"en": "Code review", "simple": "Second eyes check 4 qualities", "tr": "Kod incelemesi"}, {"en": "DevOps", "simple": "Dev + Ops unified with automation", "tr": "DevOps kültürü"}, {"en": "CI (Continuous Integration)", "simple": "Auto build & test on every push", "tr": "Sürekli entegrasyon"}, {"en": "CD (Continuous Delivery)", "simple": "Auto deliver/release passing builds", "tr": "Sürekli teslimat/dağıtım"}, {"en": "GitHub Actions", "simple": "Runs CI tests via YAML workflow", "tr": "GitHub Actions"}]}, {"num": 7, "badge": "Card 7 · Slayt 26–27", "title": "GitHub Flow & Modern Dev Culture", "subtitle": "Daily team habits and blameless learning", "sentences": [{"en": "GitHub Flow (6 steps): (1) Branch from main, (2) Small clear commits, (3) Open a PR, (4) Review + automatic CI tests, (5) Fix & merge, (6) Deploy.", "tr": "GitHub Flow (6 adım): (1) main'den dal aç, (2) Küçük net commit'ler at, (3) PR aç, (4) İnceleme + otomatik CI, (5) Düzelt ve birleştir, (6) Yayınla."}, {"en": "The golden rule of GitHub Flow: main ALWAYS stays deployable.", "tr": "GitHub Flow altın kuralı: main dalı HER ZAMAN yayınlanabilir durumda kalır."}, {"en": "Collaboration over heroics: code review, pair programming, and shared ownership of code.", "tr": "Kahramanlık yerine iş birliği: kod incelemesi, eşli programlama (pair programming) ve ortak kod sahipliği."}, {"en": "Small, frequent changes are easier to review and safer to undo. Automate repetitive build/test/deploy tasks.", "tr": "Küçük ve sık değişiklikleri incelemek daha kolay, geri almak daha güvenlidir. Tekrarlı işleri otomatikleştir."}, {"en": "Blameless post-mortems & retrospectives: fix the process, NOT the person.", "tr": "Suçlamasız olay incelemeleri (blameless post-mortem) ve retrospektifler: kişiyi değil, SÜRECİ düzelt."}, {"en": "Open source (always check licences!), clear READMEs so others can join, and continuous learning (tools change, fundamentals do not).", "tr": "Açık kaynak (lisansları mutlaka kontrol et!), başkalarının katılması için net README'ler ve sürekli öğrenme (araçlar değişir, temeller değişmez)."}], "terms": [{"en": "GitHub Flow", "simple": "Branch, PR, review+CI, merge, deploy", "tr": "GitHub akışı"}, {"en": "Pair programming", "simple": "Two devs coding together", "tr": "Eşli programlama"}, {"en": "Blameless post-mortem", "simple": "Fix the process, not the person", "tr": "Suçlamasız analiz"}, {"en": "Shared ownership", "simple": "Whole team cares for all code", "tr": "Ortak kod sahipliği"}, {"en": "README", "simple": "Starter guide for a repository", "tr": "Proje tanıtım dosyası"}, {"en": "Deployable main", "simple": "main branch always ready to ship", "tr": "Yayınlanabilir main"}]}, {"num": 8, "badge": "Card 8 · Slayt 28–29", "title": "Technical Debt & 4 Maintenance Types", "subtitle": "Shortcuts, refactoring, and keeping software alive", "sentences": [{"en": "Technical debt = taking a shortcut now (quick hack, no tests, no docs) like a loan: saves time today, pays interest later.", "tr": "Teknik borç = şimdi kısa yol seçmek (hızlı yama, testsiz/dokümansız kod) bir kredi gibidir: bugün zaman kazandırır, sonra faiz ödetir."}, {"en": "Sources: rushed deadlines, missing tests, outdated libraries, copy-pasted code. Symptoms: changes get slow & risky; fixing 1 bug creates 2.", "tr": "Kaynaklar: acele teslim tarihleri, eksik testler, eski kütüphaneler, kopyala-yapıştır kod. Belirtiler: her değişiklik yavaş/risklidir; 1 hatayı çözmek 2 yeni hata üretir."}, {"en": "How to repay it: refactoring — improving code structure WITHOUT changing what it does — safely backed by tests.", "tr": "Nasıl ödenir: refactoring — kodun davranışını DEĞİŞTİRMEDEN yapısını iyileştirmek — testlerin güvencesiyle yapılır."}, {"en": "1. Corrective maintenance: fix bugs found after release. 2. Adaptive maintenance: adjust to a new environment (new OS or new law).", "tr": "1. Düzeltici (Corrective) bakım: sürüm sonrası çıkan hataları düzeltmek. 2. Uyarlayıcı (Adaptive) bakım: yeni ortama (yeni OS/yasa) uyum."}, {"en": "3. Perfective maintenance: add new features and improve performance.", "tr": "3. Geliştirici/Mükemmelleştirici (Perfective) bakım: yeni özellik eklemek ve hızı/performansı artırmak."}, {"en": "4. Preventive maintenance: refactor today to avoid future problems and pay back technical debt.", "tr": "4. Önleyici (Preventive) bakım: gelecekteki sorunları önlemek için refactoring yapmak ve teknik borcu ödemek."}], "terms": [{"en": "Technical debt", "simple": "Cost of quick shortcuts later", "tr": "Teknik borç"}, {"en": "Refactoring", "simple": "Cleaner code, same behaviour", "tr": "Yeniden düzenleme"}, {"en": "Corrective", "simple": "Fix bugs after release", "tr": "Düzeltici bakım"}, {"en": "Adaptive", "simple": "Adjust to new OS or law", "tr": "Uyarlayıcı bakım"}, {"en": "Perfective", "simple": "Add features, boost speed", "tr": "Geliştirici bakım"}, {"en": "Preventive", "simple": "Refactor to avoid future issues", "tr": "Önleyici bakım"}]}, {"num": 9, "badge": "Card 9 · Slayt 30–31", "title": "AI-Assisted Coding & Responsible Use", "subtitle": "Copilot, vibe coding risks, and 5 engineer rules", "sentences": [{"en": "AI assistants (Copilot, Cursor, chat tools) help with completing/generating code, explaining errors, drafting tests/docs, and suggesting refactorings.", "tr": "YZ asistanları (Copilot, Cursor, sohbet araçları) kod tamamlama/üretme, hata açıklama, test/doküman taslağı ve refactoring önermede yardım eder."}, {"en": "Risks: plausible but wrong code (hallucination), security holes, outdated practices, licence/copyright issues, and over-trust where nobody understands the code.", "tr": "Riskler: mantıklı görünen ama hatalı kod (halüsinasyon), güvenlik açığı, eski yöntemler, lisans/telif sorunları ve kimsenin kodu anlamadığı aşırı güven."}, {"en": "\"Vibe coding\" = accepting AI code with little review. OK for a throw-away prototype, DANGEROUS for anything that matters.", "tr": "\"Vibe coding\" = YZ kodunu neredeyse hiç incelemeden kabul etmek. Atılacak bir prototipte olabilir ama önemli her işte TEHLİKELİDİR."}, {"en": "Rule 1–2: Read every line you accept (if you cannot explain it, do not ship it) and run tests as an objective check.", "tr": "Kural 1–2: Kabul ettiğin her satırı oku (açıklayamıyorsan yayınlama) ve nesnel bir kontrol için testleri çalıştır."}, {"en": "Rule 3–5: Review it like a teammate's PR, never paste passwords/keys/private data, and remember YOU are the author responsible for correctness.", "tr": "Kural 3–5: Takım arkadaşının PR'ı gibi incele, asla şifre/anahtar/özel veri yapıştırma ve doğruluk sorumluluğunun SENDE olduğunu unutma."}, {"en": "What never changes: understanding the problem, design decisions, verifying quality, and taking responsibility.", "tr": "Asla değişmeyenler: problemi anlamak, tasarım kararları, kaliteyi doğrulamak ve sorumluluk almak."}], "terms": [{"en": "Vibe coding", "simple": "Accepting AI code with little review", "tr": "İncelemesiz YZ kodlama"}, {"en": "Over-trust", "simple": "Shipping code nobody understands", "tr": "Aşırı güven"}, {"en": "Objective check", "simple": "Running automated tests", "tr": "Nesnel test kontrolü"}, {"en": "PR mindset", "simple": "Review AI code like teammate PR", "tr": "PR inceleme bakışı"}, {"en": "Secret hygiene", "simple": "Never paste keys into prompts", "tr": "Gizli anahtar koruması"}, {"en": "Author ownership", "simple": "Engineer stays responsible", "tr": "Yazar sorumluluğu"}]}, {"num": 10, "badge": "Card 10 · Slayt 32–33", "title": "Activities 1–2 & 4 Official Q&As", "subtitle": "Student event app, edge-case testing, and exam checks", "sentences": [{"en": "Activity 1 plans a \"student event\" app: write 5 user stories, prioritise the top 3, plan a 2-week sprint, draw a Kanban board, pick PO & Scrum Master.", "tr": "Aktivite 1 bir \"öğrenci etkinliği\" uygulaması planlar: 5 kullanıcı hikâyesi yaz, en değerli 3'ünü seç, 2 haftalık sprint ve Kanban panosu kur, PO ve Scrum Master seç."}, {"en": "Activity 2 asks you to \"break\" average(numbers) on paper by listing edge cases — engineers think about failure just as much as success.", "tr": "Aktivite 2 average(numbers) fonksiyonunu kâğıt üzerinde uç durumlarla \"kırmanı\" ister — mühendisler kodun nasıl bozulacağını çalışması kadar düşünür."}, {"en": "Review the 4 official Check Your Understanding questions: sprint, CI/CD, waterfall risk, and unit test.", "tr": "4 resmi kontrol sorusunu mutlaka tekrar et: sprint, CI/CD, şelale modeli riski ve birim test."}, {"en": "Bonus check: compare Scrum vs Kanban and recall all 4 types of software maintenance.", "tr": "Ek kontrol: Scrum vs Kanban farkını ve 4 yazılım bakım türünü hatırla."}], "reveals": [{"q": "Activity 1: Example user story for the \"student event\" app", "a": "As a student, I want to filter events by date and topic, so that I can find club events easily. Leave nice-to-have extras out of sprint 1 to deliver core value first.", "tr": "Bir öğrenci olarak etkinlikleri tarih ve konuya göre filtrelemek istiyorum, böylece kulüp etkinliklerini kolayca bulurum. İlk sprint'te temel değeri vermek için ikincil özellikleri sonraya bırak."}, {"q": "Activity 2: Which 6 tests should you write for average(numbers)?", "a": "Normal case ([2,4,6]→4), single element ([5]→5), negative numbers ([-2,2]→0), empty list ([] → crash / ZeroDivisionError!), very large numbers, and list containing text (TypeError).", "tr": "Normal durum, tek eleman, negatif sayılar, boş liste ([] → sıfıra bölme hatası!), çok büyük sayılar ve metin içeren liste (TypeError)."}, {"q": "Official Q1: What is a sprint in Agile/Scrum?", "a": "A short, fixed-length iteration (typically 1–4 weeks) in which a set of features is built and delivered.", "tr": "Belirli bir grup özelliğin geliştirilip teslim edildiği kısa, sabit süreli döngü (genelde 1–4 hafta)."}, {"q": "Official Q2: What do CI/CD stand for, and what does CI do?", "a": "Continuous Integration / Continuous Delivery (or Deployment). CI builds and tests the code automatically on every push.", "tr": "Sürekli Entegrasyon / Sürekli Teslimat (veya Dağıtım). CI her push işleminde kodu otomatik derler ve test eder."}, {"q": "Official Q3: Why can the waterfall model be risky?", "a": "Users see the product only at the end, so wrong requirements are found late and are expensive to fix.", "tr": "Kullanıcılar ürünü yalnızca en sonda gördüğü için yanlış gereksinimler geç bulunur ve düzeltilmesi pahalıdır."}, {"q": "Official Q4: Which test level checks one function in isolation?", "a": "Unit test.", "tr": "Birim testi (Unit test)."}, {"q": "Compare: Scrum vs Kanban in one line", "a": "Scrum uses time-boxed sprints (1–4 weeks) with roles; Kanban uses continuous flow with WIP limits.", "tr": "Scrum sabit süreli sprint'ler ve roller kullanır; Kanban ise WIP limiti olan sürekli akış kullanır."}, {"q": "Quick Recall: Name all 4 maintenance types", "a": "Corrective (bugs), Adaptive (new OS/law), Perfective (features/speed), Preventive (refactoring / paying technical debt).", "tr": "Düzeltici (hata), Uyarlayıcı (yeni OS/yasa), Geliştirici (özellik/hız), Önleyici (refactoring / teknik borç)."}], "terms": [{"en": "Agile Manifesto", "simple": "agilemanifesto.org (1 page)", "tr": "Çevik Manifesto sitesi"}, {"en": "The Scrum Guide", "simple": "scrumguides.org (free, short)", "tr": "Scrum Rehberi"}, {"en": "GitHub Actions", "simple": "docs.github.com CI docs", "tr": "GitHub Actions belgeleri"}, {"en": "The Pragmatic Programmer", "simple": "Classic engineering book", "tr": "Klasik mühendislik kitabı"}]}], "quizUnits": [{"id": 1, "name": "Ünite 1: Temeller, Vakalar & SDLC", "icon": "🏗️", "desc": "Kart 1–2 · 8 soru"}, {"id": 2, "name": "Ünite 2: Agile, Scrum & Kanban", "icon": "🔄", "desc": "Kart 3–4 · 8 soru"}, {"id": 3, "name": "Ünite 3: Test, DevOps & CI/CD", "icon": "🧪", "desc": "Kart 5–6 · 8 soru"}, {"id": 4, "name": "Ünite 4: Kültür, Borç & YZ Kodlama", "icon": "🛠️", "desc": "Kart 7–10 · 8 soru"}], "quizQuestions": [{"unit": 1, "type": "mcq", "prompt": "What caused the Ariane 5 rocket (1996) to self-destruct after ~37 seconds?", "tr": "Ariane 5 roketi (1996) neden yaklaşık 37 saniye sonra kendini imha etti?", "options": ["A DDoS attack", "A 16-bit integer overflow in untested reused code", "Too many Scrum meetings", "Missing README file"], "answer": 1, "explain": "Eski Ariane 4 kodu yeni roket için test edilmeden yeniden kullanıldı (16-bit taşma)."}, {"unit": 1, "type": "mcq", "prompt": "Why was the Mars Climate Orbiter (1999) lost?", "tr": "Mars Climate Orbiter (1999) neden kayboldu?", "options": ["One team used metric units, another imperial", "It ran out of tokens", "It used Kanban instead of Scrum", "No salt on passwords"], "answer": 0, "explain": "İki ekip farklı birim sistemleri (metrik vs emperyal) kullandı."}, {"unit": 1, "type": "fillbank", "prompt": "Complete the software equation:", "sentence": "Software is not just one program: it is programs + data + ___.", "tr": "Yazılım tek bir program değildir: programlar + veri + ___ bütünüdür.", "bank": ["documentation", "hardware", "routers", "passwords"], "answer": "documentation", "explain": "Software = programs + data + documentation."}, {"unit": 1, "type": "tf", "prompt": "True or False: Maintenance is usually the LARGEST share of a program's lifetime cost.", "tr": "Doğru mu Yanlış mı: Bakım genelde bir programın yaşam boyu maliyetinin EN BÜYÜK payıdır.", "options": ["True", "False"], "answer": 0, "explain": "Doğru! Bu yüzden değişime uygun tasarım yapılır."}, {"unit": 1, "type": "tf", "prompt": "True or False: Quality can easily be \"tested in\" right at the very end.", "tr": "Doğru mu Yanlış mı: Kalite en sonda kolayca \"test edilerek\" eklenebilir.", "options": ["True", "False"], "answer": 1, "explain": "Yanlış! Kalite tüm süreç boyunca inşa edilir."}, {"unit": 1, "type": "mcq", "prompt": "Why can the Waterfall model be risky on real projects?", "tr": "Şelale (Waterfall) modeli gerçek projelerde neden riskli olabilir?", "options": ["Users see the product only at the end", "It uses too many short sprints", "It skips documentation", "It forbids testing"], "answer": 0, "explain": "Yanlış gereksinimler çok geç fark edilir ve düzeltmek çok pahalı olur."}, {"unit": 1, "type": "match", "prompt": "Match the 3 classic SDLC models:", "tr": "3 klasik SDLC modelini özellikleriyle eşleştir:", "pairs": [{"term": "Waterfall", "def": "Linear phases; clear stable needs"}, {"term": "V-Model", "def": "Pairs design phases with tests"}, {"term": "Spiral", "def": "Risk analysis at the centre"}, {"term": "Maintenance", "def": "Keeping software alive after release"}], "explain": "V-Model'de requirements ↔ acceptance test eşleşir; Spiral risk merkezlidir."}, {"unit": 1, "type": "mcq", "prompt": "In the V-Model, what matches the Requirements phase?", "tr": "V-Modelinde Gereksinimler (Requirements) aşaması hangisiyle eşleşir?", "options": ["Acceptance test", "Sprint planning", "Daily stand-up", "GitHub Actions"], "answer": 0, "explain": "Gereksinimler ↔ Kabul testi (acceptance test)."}, {"unit": 2, "type": "match", "prompt": "Match the 4 Agile Manifesto (2001) preferences:", "tr": "Agile Manifestosu'nun (2001) 4 tercihini eşleştir:", "pairs": [{"term": "Individuals & interactions", "def": "over processes and tools"}, {"term": "Working software", "def": "over comprehensive documentation"}, {"term": "Customer collaboration", "def": "over contract negotiation"}, {"term": "Responding to change", "def": "over following a plan"}], "explain": "Sağdaki maddeler de değerlidir; ama soldakilere daha çok değer verilir."}, {"unit": 2, "type": "tf", "prompt": "True or False: Agile means \"no planning\" and \"no documentation\".", "tr": "Doğru mu Yanlış mı: Agile \"hiç plan ve dokümantasyon yok\" demektir.", "options": ["True", "False"], "answer": 1, "explain": "Yanlış! Plan ve doküman hâlâ önemlidir, sadece çalışan yazılım ve uyum öndedir."}, {"unit": 2, "type": "mcq", "prompt": "What is a \"sprint\" in Agile/Scrum?", "tr": "Agile/Scrum'da \"sprint\" nedir?", "options": ["A fixed-length iteration (1–4 weeks)", "A 15-minute daily meeting", "A type of unit test", "A database index"], "answer": 0, "explain": "Sprint tipik olarak 1–4 haftalık sabit süreli geliştirme döngüsüdür."}, {"unit": 2, "type": "mcq", "prompt": "Which Scrum role decides WHAT to build and in which order?", "tr": "Hangi Scrum rolü NE geliştirileceğine ve öncelik sırasına karar verir?", "options": ["Scrum Master", "Product Owner", "CI Server", "End User"], "answer": 1, "explain": "Product Owner = ürün listesi ve öncelik; Scrum Master = süreç ve engel kaldırma."}, {"unit": 2, "type": "fillbank", "prompt": "Complete the Kanban rule:", "sentence": "Kanban sets a ___ limit so teammates finish tasks before starting new ones.", "tr": "Kanban, yeni işe başlamadan eldekini bitirmek için ___ limiti koyar.", "bank": ["WIP", "CPU", "SQL", "MFA"], "answer": "WIP", "explain": "WIP = Work-In-Progress (sürmekte olan iş) limiti."}, {"unit": 2, "type": "mcq", "prompt": "What is the main difference between Scrum and Kanban?", "tr": "Scrum ile Kanban arasındaki temel fark nedir?", "options": ["Scrum = time-boxed sprints; Kanban = continuous flow", "Scrum has no team; Kanban has no board", "Kanban is only for hardware", "Scrum is a programming language"], "answer": 0, "explain": "Scrum süreli sprint'lerle, Kanban sürekli akışla çalışır."}, {"unit": 2, "type": "mcq", "prompt": "Which manufacturing company inspired Lean thinking and Kanban?", "tr": "Yalın düşünce (Lean) ve Kanban hangi şirketten esinlenmiştir?", "options": ["Toyota", "Boeing", "Amazon", "Meta"], "answer": 0, "explain": "Lean ve Kanban Toyota yalın üretim sisteminden gelir (israfı yok et)."}, {"unit": 2, "type": "tf", "prompt": "True or False: \"Iterative\" means refining existing work; \"incremental\" means adding new pieces.", "tr": "Doğru mu Yanlış mı: \"Iterative\" var olanı iyileştirmek, \"incremental\" yeni parça eklemektir.", "options": ["True", "False"], "answer": 0, "explain": "Doğru! İkisi birlikte kısa döngülerde çalışan yazılım üretir."}, {"unit": 3, "type": "mcq", "prompt": "Which test level checks ONE function or class in isolation?", "tr": "Hangi test seviyesi TEK bir fonksiyonu veya sınıfı tek başına kontrol eder?", "options": ["Unit test", "Integration test", "System test", "Acceptance test"], "answer": 0, "explain": "Unit test piramidin en altındadır: çok sayıda ve çok hızlıdır."}, {"unit": 3, "type": "tf", "prompt": "True or False: Passing all tests proves a program has ZERO bugs.", "tr": "Doğru mu Yanlış mı: Tüm testlerin geçmesi programda SIFIR hata olduğunu kanıtlar.", "options": ["True", "False"], "answer": 1, "explain": "Yanlış! Test hata varlığını gösterebilir, yokluğunu asla kanıtlayamaz."}, {"unit": 3, "type": "mcq", "prompt": "What happens when you call average([]) in the slide's Python example?", "tr": "Slayttaki Python örneğinde average([]) çağrılırsa ne olur?", "options": ["Returns 0 safely", "Crashes with division by zero", "Deletes the file", "Sends a pull request"], "answer": 1, "explain": "Boş liste ([]), len=0 nedeniyle sıfıra bölme hatası (edge case) çıkarır."}, {"unit": 3, "type": "match", "prompt": "Match the software metrics with their meanings:", "tr": "Yazılım metriklerini anlamlarıyla eşleştir:", "pairs": [{"term": "Cyclomatic complexity", "def": "Number of independent code paths"}, {"term": "Code coverage", "def": "Share of code run by tests"}, {"term": "MTTF", "def": "Mean time to failure"}, {"term": "MTTR", "def": "Mean time to repair"}], "explain": "Daha fazla bağımsız yol = test edilmesi daha zor kod."}, {"unit": 3, "type": "mcq", "prompt": "What does CI stand for, and what does it do?", "tr": "CI neyin kısaltmasıdır ve ne yapar?", "options": ["Continuous Integration — auto build & test on push", "Code Inspection — deletes branches", "Central Input — manages RAM", "Cloud Index — speeds up SQL"], "answer": 0, "explain": "CI her push işleminde kodu otomatik derler ve test eder."}, {"unit": 3, "type": "fillbank", "prompt": "Complete the CI/CD pipeline order:", "sentence": "Commit → Build → ___ → Package → Deploy.", "tr": "CI/CD hattı: Commit → Build → ___ → Package → Deploy.", "bank": ["Test", "Sleep", "Print", "Delete"], "answer": "Test", "explain": "Herhangi bir adım (ör. Test) başarısız olursa hat durur ve geliştirici uyarılır."}, {"unit": 3, "type": "mcq", "prompt": "In GitHub Actions (.github/workflows/test.yml), what does runs-on: ubuntu-latest mean?", "tr": "GitHub Actions'ta runs-on: ubuntu-latest ne anlama gelir?", "options": ["Run tests on a fresh Linux runner", "Save code on a USB stick", "Skip pytest completely", "Disable pull requests"], "answer": 0, "explain": "Her push'ta temiz bir Linux makinesinde (container/VM) testler çalıştırılır."}, {"unit": 3, "type": "tf", "prompt": "True or False: DevOps unites development and operations through automation.", "tr": "Doğru mu Yanlış mı: DevOps geliştirme ve operasyonu otomasyonla birleştirir.", "options": ["True", "False"], "answer": 0, "explain": "Doğru! Koddan canlı ortama tek kültür ve otomasyon sağlar."}, {"unit": 4, "type": "tf", "prompt": "True or False: In GitHub Flow, the main branch should always stay deployable.", "tr": "Doğru mu Yanlış mı: GitHub Flow'da main dalı her zaman yayınlanabilir kalmalıdır.", "options": ["True", "False"], "answer": 0, "explain": "Doğru! Tüm işler branch + PR + review + CI sonrası main'e birleşir."}, {"unit": 4, "type": "mcq", "prompt": "What does a \"blameless post-mortem\" focus on after an outage?", "tr": "Bir kesinti sonrası \"suçlamasız olay incelemesi\" (blameless post-mortem) neye odaklanır?", "options": ["Firing one developer", "Fixing the process, not the person", "Hiding the bug from users", "Removing automated tests"], "answer": 1, "explain": "Modern geliştirme kültürü kişiyi suçlamak yerine süreci düzeltir."}, {"unit": 4, "type": "fillbank", "prompt": "Complete the technical debt repayment:", "sentence": "To repay technical debt safely, use ___ backed by tests.", "tr": "Teknik borcu güvenle ödemek için test destekli ___ yapılır.", "bank": ["refactoring", "copy-pasting", "ignoring", "guessing"], "answer": "refactoring", "explain": "Refactoring: davranış değişmeden kodun yapısını iyileştirmektir."}, {"unit": 4, "type": "match", "prompt": "Match the 4 types of software maintenance:", "tr": "4 yazılım bakım türünü eşleştir:", "pairs": [{"term": "Corrective", "def": "Fix bugs found after release"}, {"term": "Adaptive", "def": "Adjust to new OS or new law"}, {"term": "Perfective", "def": "Add features & boost speed"}, {"term": "Preventive", "def": "Refactor to pay technical debt"}], "explain": "Bu 4 bakım türü sınavda doğrudan eşleştirme/boşluk sorusu olur."}, {"unit": 4, "type": "mcq", "prompt": "What is \"vibe coding\" as described in Week 12?", "tr": "Hafta 12'de anlatılan \"vibe coding\" nedir?", "options": ["Accepting AI code with little review", "Writing unit tests before code", "Using dark mode in VS Code", "Fixing bugs in a 15-min stand-up"], "answer": 0, "explain": "Atılacak hızlı prototiplerde olabilir ama önemli yazılımda tehlikelidir."}, {"unit": 4, "type": "mcq", "prompt": "If an AI assistant writes code you cannot explain, what should you do?", "tr": "Bir YZ asistanı açıklayamadığın bir kod yazarsa ne yapmalısın?", "options": ["Push it directly to main", "Do not ship it — read & verify first", "Delete all tests", "Paste your API key for help"], "answer": 1, "explain": "Açıklayamadığın kodu yayınlama; sorumluluk her zaman mühendisin üzerindedir."}, {"unit": 4, "type": "mcq", "prompt": "Which Scrum event is a 15-minute daily team sync?", "tr": "Hangi Scrum etkinliği 15 dakikalık günlük ekip senkronizasyonudur?", "options": ["Daily scrum", "Sprint review", "Retrospective", "Release deploy"], "answer": 0, "explain": "Daily scrum = günlük 15 dk senkronizasyon; Retrospective = süreci iyileştirme."}, {"unit": 4, "type": "tf", "prompt": "True or False: In Activity 1, you should cram every single feature into Sprint 1.", "tr": "Doğru mu Yanlış mı: Aktivite 1'de tüm özellikleri ilk sprint'e sığdırmaya çalışmalısın.", "options": ["True", "False"], "answer": 1, "explain": "Yanlış! Önceliklendirip en çok değer veren ilk birkaç hikâyeyle başlanır."}], "blankQuestions": [{"id": 1, "cat": "Temeller & SDLC", "before": "Software = programs + data + ___.", "tr_sentence": "Yazılım = programlar + veri + ___.", "answers": ["documentation", "docs"], "simple_en": "Guides and specs for users/devs", "tr_term": "Dokümantasyon"}, {"id": 2, "cat": "Temeller & SDLC", "before": "In Ariane 5 (1996), a 16-bit integer ___ crashed the rocket.", "tr_sentence": "Ariane 5'te (1996) 16-bit tamsayı ___ roketi düşürdü.", "answers": ["overflow"], "simple_en": "Number too big for variable", "tr_term": "Taşma"}, {"id": 3, "cat": "Temeller & SDLC", "before": "The largest share of a program's lifetime cost is usually ___.", "tr_sentence": "Bir programın yaşam boyu en büyük maliyeti genelde ___ maliyetidir.", "answers": ["maintenance"], "simple_en": "Keeping software alive later", "tr_term": "Bakım"}, {"id": 4, "cat": "Temeller & SDLC", "before": "The linear model where users see the app only at the end is ___.", "tr_sentence": "Kullanıcının ürünü sadece sonda gördüğü doğrusal model ___ modelidir.", "answers": ["waterfall"], "simple_en": "Step-by-step water drop model", "tr_term": "Şelale"}, {"id": 5, "cat": "Temeller & SDLC", "before": "In the V-Model, requirements pair with the ___ test.", "tr_sentence": "V-Modelinde gereksinimler ___ testi ile eşleşir.", "answers": ["acceptance"], "simple_en": "Checks customer needs at end", "tr_term": "Kabul"}, {"id": 6, "cat": "Temeller & SDLC", "before": "The Spiral model puts ___ analysis at its centre.", "tr_sentence": "Spiral model merkezine ___ analizini koyar.", "answers": ["risk"], "simple_en": "Checking what could go wrong", "tr_term": "Risk"}, {"id": 7, "cat": "Temeller & SDLC", "before": "Software that keeps working when things go wrong has high ___.", "tr_sentence": "Sorunlar olsa da çalışmayı sürdüren yazılımın ___ yüksektir.", "answers": ["reliability"], "simple_en": "Dependable operation", "tr_term": "Güvenilirlik"}, {"id": 8, "cat": "Agile & Scrum", "before": "Agile values working ___ over comprehensive documentation.", "tr_sentence": "Agile kapsamlı dokümantasyon yerine çalışan ___ değer verir.", "answers": ["software"], "simple_en": "Running code/app", "tr_term": "Yazılıma"}, {"id": 9, "cat": "Agile & Scrum", "before": "Repeat and refine what already exists = ___.", "tr_sentence": "Var olanı tekrarlayıp iyileştirmek = ___.", "answers": ["iterative"], "simple_en": "Refining in rounds", "tr_term": "Yinelemeli"}, {"id": 10, "cat": "Agile & Scrum", "before": "Grow piece by piece adding new working parts = ___.", "tr_sentence": "Parça parça yeni çalışan bölümler eklemek = ___.", "answers": ["incremental"], "simple_en": "Adding pieces step by step", "tr_term": "Artımlı"}, {"id": 11, "cat": "Agile & Scrum", "before": "A fixed 1–4 week cycle in Scrum is called a ___.", "tr_sentence": "Scrum'da sabit 1–4 haftalık döngüye ___ denir.", "answers": ["sprint"], "simple_en": "Short Scrum iteration", "tr_term": "Sprint"}, {"id": 12, "cat": "Agile & Scrum", "before": "The Scrum role that removes obstacles is the Scrum ___.", "tr_sentence": "Engelleri kaldıran Scrum rolü Scrum ___ rolüdür.", "answers": ["master"], "simple_en": "Process guide in Scrum", "tr_term": "Master"}, {"id": 13, "cat": "Agile & Scrum", "before": "Kanban limits how many items are in progress using a ___ limit.", "tr_sentence": "Kanban aynı anda yapılan iş sayısını ___ limiti ile sınırlar.", "answers": ["WIP"], "simple_en": "Work-In-Progress acronym", "tr_term": "WIP"}, {"id": 14, "cat": "Agile & Scrum", "before": "User story: \"As a student, I want..., ___ that...\"", "tr_sentence": "Kullanıcı hikâyesi: \"Bir öğrenci olarak..., istiyorum, ___...\"", "answers": ["so"], "simple_en": "2-letter word before 'that'", "tr_term": "so (böylece)"}, {"id": 15, "cat": "Test & CI/CD", "before": "Testing one function in isolation is a ___ test.", "tr_sentence": "Tek bir fonksiyonu izole test etmeye ___ testi denir.", "answers": ["unit"], "simple_en": "Bottom layer of test pyramid", "tr_term": "Birim"}, {"id": 16, "cat": "Test & CI/CD", "before": "Testing if different parts work together is an ___ test.", "tr_sentence": "Farklı parçaların birlikte çalışmasını test etmeye ___ testi denir.", "answers": ["integration"], "simple_en": "Middle layer of test pyramid", "tr_term": "Entegrasyon"}, {"id": 17, "cat": "Test & CI/CD", "before": "The share of code executed by tests is code ___.", "tr_sentence": "Testler tarafından çalıştırılan kod oranına kod ___ denir.", "answers": ["coverage"], "simple_en": "How much code tests touch", "tr_term": "Kapsamı"}, {"id": 18, "cat": "Test & CI/CD", "before": "MTTR stands for mean time to ___.", "tr_sentence": "MTTR, ortalama ___ süresi demektir.", "answers": ["repair", "recovery"], "simple_en": "Fixing after failure", "tr_term": "Onarım"}, {"id": 19, "cat": "Test & CI/CD", "before": "Asking teammates to check your branch before merge is a ___ request.", "tr_sentence": "Birleştirme öncesi arkadaşlardan kontrol istemeye ___ request denir.", "answers": ["pull"], "simple_en": "PR on GitHub", "tr_term": "Pull (çekme)"}, {"id": 20, "cat": "Test & CI/CD", "before": "In CI/CD, CI stands for Continuous ___.", "tr_sentence": "CI/CD içinde CI, Sürekli ___ anlamına gelir.", "answers": ["integration"], "simple_en": "Auto build & test on push", "tr_term": "Entegrasyon"}, {"id": 21, "cat": "Test & CI/CD", "before": "The popular Python test runner shown in Week 12 is ___.", "tr_sentence": "Hafta 12'de gösterilen popüler Python test aracı ___ aracıdır.", "answers": ["pytest"], "simple_en": "py + test", "tr_term": "pytest"}, {"id": 22, "cat": "Kültür, Borç & YZ", "before": "In GitHub Flow, the ___ branch must always stay deployable.", "tr_sentence": "GitHub Flow'da ___ dalı her zaman yayınlanabilir kalmalıdır.", "answers": ["main"], "simple_en": "Default Git branch", "tr_term": "main"}, {"id": 23, "cat": "Kültür, Borç & YZ", "before": "A ___ post-mortem fixes the process, not the person.", "tr_sentence": "___ bir olay incelemesi kişiyi değil süreci düzeltir.", "answers": ["blameless"], "simple_en": "Without blaming anyone", "tr_term": "Suçlamasız"}, {"id": 24, "cat": "Kültür, Borç & YZ", "before": "Taking quick shortcuts now creates technical ___.", "tr_sentence": "Şimdi hızlı kısa yollar seçmek teknik ___ oluşturur.", "answers": ["debt"], "simple_en": "Paid back with interest later", "tr_term": "Borç"}, {"id": 25, "cat": "Kültür, Borç & YZ", "before": "Improving code structure without changing behaviour is ___.", "tr_sentence": "Davranışı değiştirmeden kod yapısını iyileştirmeye ___ denir.", "answers": ["refactoring", "refactor"], "simple_en": "Cleaning up code safely", "tr_term": "Yeniden düzenleme"}, {"id": 26, "cat": "Kültür, Borç & YZ", "before": "Maintenance that fixes bugs found after release is ___.", "tr_sentence": "Sürüm sonrası bulunan hataları düzelten bakım ___ bakımdır.", "answers": ["corrective"], "simple_en": "Fixing errors", "tr_term": "Düzeltici"}, {"id": 27, "cat": "Kültür, Borç & YZ", "before": "Maintenance that adjusts to a new OS or law is ___.", "tr_sentence": "Yeni bir işletim sistemi veya yasaya uyum sağlayan bakım ___ bakımdır.", "answers": ["adaptive"], "simple_en": "Adapting to environment", "tr_term": "Uyarlayıcı"}, {"id": 28, "cat": "Kültür, Borç & YZ", "before": "Accepting AI code with little review is called ___ coding.", "tr_sentence": "YZ kodunu neredeyse hiç incelemeden kabul etmeye ___ coding denir.", "answers": ["vibe"], "simple_en": "Risky for serious projects", "tr_term": "Vibe"}], "flashcards": [{"en": "Software", "alt": "", "simple": "Programs + data + documentation.", "tr": "Yazılım"}, {"en": "Software engineering", "alt": "", "simple": "Systematic team approach over years.", "tr": "Yazılım mühendisliği"}, {"en": "Correctness", "alt": "", "simple": "Matches what requirements say.", "tr": "Doğruluk"}, {"en": "Reliability", "alt": "", "simple": "Keeps working despite problems.", "tr": "Güvenilirlik"}, {"en": "Maintainability", "alt": "", "simple": "Easy to understand & update.", "tr": "Sürdürülebilirlik"}, {"en": "SDLC", "alt": "", "simple": "7-phase software life cycle.", "tr": "Yazılım yaşam döngüsü"}, {"en": "Waterfall model", "alt": "", "simple": "Linear; product shown at end.", "tr": "Şelale modeli"}, {"en": "V-Model", "alt": "", "simple": "Each build step has a test step.", "tr": "V-Modeli"}, {"en": "Spiral model", "alt": "", "simple": "Risk analysis at the centre.", "tr": "Spiral model"}, {"en": "Agile", "alt": "", "simple": "Short cycles & fast feedback.", "tr": "Çevik yaklaşım"}, {"en": "Iterative", "alt": "", "simple": "Repeat & refine existing work.", "tr": "Yinelemeli"}, {"en": "Incremental", "alt": "", "simple": "Add new working pieces each round.", "tr": "Artımlı"}, {"en": "Product backlog", "alt": "", "simple": "Prioritised list of features.", "tr": "Ürün iş listesi"}, {"en": "Sprint", "alt": "", "simple": "Fixed 1–4 week Scrum cycle.", "tr": "Sprint"}, {"en": "Product Owner", "alt": "", "simple": "Decides what & in which order.", "tr": "Ürün Sahibi"}, {"en": "Scrum Master", "alt": "", "simple": "Guides process, removes blockers.", "tr": "Scrum Master"}, {"en": "Retrospective", "alt": "", "simple": "Meeting to improve how team works.", "tr": "Retrospektif"}, {"en": "Kanban", "alt": "", "simple": "Continuous flow + WIP limits.", "tr": "Kanban"}, {"en": "Lean thinking", "alt": "", "simple": "Cut waste (Toyota roots).", "tr": "Yalın düşünce"}, {"en": "User story", "alt": "", "simple": "As a..., I want..., so that...", "tr": "Kullanıcı hikâyesi"}, {"en": "Unit test", "alt": "", "simple": "Checks one function in isolation.", "tr": "Birim testi"}, {"en": "Integration test", "alt": "", "simple": "Checks parts working together.", "tr": "Entegrasyon testi"}, {"en": "End-to-end test", "alt": "", "simple": "Tests whole app like a user.", "tr": "Uçtan uca test"}, {"en": "Cyclomatic complexity", "alt": "", "simple": "Count of independent code paths.", "tr": "Siklomatik karmaşıklık"}, {"en": "Code coverage", "alt": "", "simple": "Share of code run by tests.", "tr": "Kod kapsamı"}, {"en": "MTTF / MTTR", "alt": "", "simple": "Mean time to failure / repair.", "tr": "Arıza / onarım süresi"}, {"en": "Pull request (PR)", "alt": "", "simple": "Request review before merging.", "tr": "İnceleme isteği"}, {"en": "DevOps", "alt": "", "simple": "Dev + Ops unified via automation.", "tr": "DevOps"}, {"en": "CI/CD", "alt": "", "simple": "Auto build, test & delivery.", "tr": "Sürekli entegrasyon/teslimat"}, {"en": "Blameless post-mortem", "alt": "", "simple": "Fix the process, not the person.", "tr": "Suçlamasız olay analizi"}, {"en": "Technical debt", "alt": "", "simple": "Shortcut loan paid back later.", "tr": "Teknik borç"}, {"en": "Refactoring", "alt": "", "simple": "Cleaner structure, same behaviour.", "tr": "Yeniden düzenleme"}, {"en": "Corrective / Adaptive", "alt": "", "simple": "Bug fixes / new OS or law.", "tr": "Düzeltici / Uyarlayıcı"}, {"en": "Perfective / Preventive", "alt": "", "simple": "New features / refactoring.", "tr": "Geliştirici / Önleyici"}, {"en": "Vibe coding", "alt": "", "simple": "Accepting AI code unreviewed.", "tr": "İncelemesiz YZ kodlama"}]};
+
+    const LS_KEY = 'cen105_w12_simple_v1';
+    let state = { xp: 0, streak: 0, readCards: [], termStatus: {}, sound: true };
+    try {
+      const s = JSON.parse(localStorage.getItem(LS_KEY) || 'null');
+      if (s && typeof s === 'object') state = { ...state, ...s };
+    } catch (e) {}
+
+    function saveState() {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+      document.getElementById('hdr-xp').textContent = state.xp;
+      document.getElementById('hdr-streak').textContent = state.streak;
+      document.getElementById('hdr-cards').textContent = state.readCards.length;
+      document.getElementById('btn-sound').textContent = state.sound ? '🔊' : '🔇';
+    }
+    function addXP(n) { state.xp += n; state.streak += 1; saveState(); }
+    function breakStreak() { state.streak = 0; saveState(); }
+
+    let audioCtx = null;
+    function beep(f, d, type = 'sine', delay = 0) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + d);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + delay); o.stop(audioCtx.currentTime + delay + d);
+      } catch (e) {}
+    }
+    const sfxOk = () => { beep(523, 0.12); beep(659, 0.12, 'sine', 0.09); beep(784, 0.18, 'sine', 0.18); };
+    const sfxBad = () => { beep(220, 0.16, 'sawtooth'); beep(175, 0.22, 'sawtooth', 0.12); };
+    const sfxClick = () => beep(500, 0.04, 'triangle');
+    function toggleSound() { state.sound = !state.sound; saveState(); }
+
+    function shuffle(a) {
+      const r = a.slice();
+      for (let i = r.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [r[i], r[j]] = [r[j], r[i]];
+      }
+      return r;
+    }
+
+    // ---- TABS ----
+    let activeTab = 'cards10';
+    function switchTab(name) {
+      sfxClick();
+      activeTab = name;
+      ['cards10', 'duo', 'blanks', 'terms'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      if (name === 'blanks' && !blankInited) initBlanks();
+      if (name === 'terms' && !termsInited) initTerms();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ---- TAB 1: 10 SHORT CARDS ----
+    let c10Idx = 0;
+    let allTrOpen = false;
+
+    function renderC10() {
+      const c = DATA.cards[c10Idx];
+      allTrOpen = false;
+      document.getElementById('c10-all-tr').textContent = '🇹🇷 Tüm Türkçeleri Aç';
+      document.getElementById('c10-badge').textContent = c.badge;
+      document.getElementById('c10-title').textContent = c.title;
+      document.getElementById('c10-sub').textContent = c.subtitle;
+      document.getElementById('c10-num').textContent = `${c.num} / ${DATA.cards.length}`;
+
+      document.getElementById('c10-sentences').innerHTML = c.sentences.map((s, i) => `
+        <div class="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
+          <div class="flex items-start justify-between gap-2.5">
+            <p class="text-sm sm:text-base font-semibold text-slate-900 leading-relaxed">${s.en}</p>
+            <button class="tr-btn" data-sidx="${i}" onclick="toggleLineTr(${i}, this)">🇹🇷 TR</button>
+          </div>
+          <div id="c10-tr-${i}" class="hidden mt-2 pt-2 border-t border-amber-200 text-xs sm:text-sm text-amber-950 bg-amber-50/90 -mx-3 -mb-3 px-3 py-2 rounded-b-xl font-medium">
+            ${s.tr}
+          </div>
+        </div>
+      `).join('');
+
+      const rev = document.getElementById('c10-reveals');
+      if (c.reveals && c.reveals.length) {
+        rev.innerHTML = `<div class="text-xs font-black text-emerald-800 uppercase tracking-wider pt-2">🎯 Aktivite &amp; Resmi Soru-Cevaplar</div>` +
+          c.reveals.map((item, i) => `
+            <div class="border border-slate-200 rounded-xl overflow-hidden">
+              <button onclick="document.getElementById('rev-a-${i}').classList.toggle('hidden')" class="w-full text-left px-3.5 py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-950 font-bold text-xs sm:text-sm flex justify-between items-center gap-2">
+                <span>${item.q}</span>
+                <span class="text-[11px] bg-white px-2 py-0.5 rounded border border-emerald-200 text-emerald-700 shrink-0">Cevap</span>
+              </button>
+              <div id="rev-a-${i}" class="hidden px-3.5 py-2.5 bg-white text-xs sm:text-sm space-y-1.5">
+                <div class="flex items-start justify-between gap-2">
+                  <span class="font-semibold text-slate-900">${item.a}</span>
+                  <button class="tr-btn" onclick="this.parentElement.nextElementSibling.classList.toggle('hidden'); this.classList.toggle('on');">🇹🇷 TR</button>
+                </div>
+                <div class="hidden text-amber-950 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 font-medium">${item.tr}</div>
+              </div>
+            </div>
+          `).join('');
+      } else {
+        rev.innerHTML = '';
+      }
+
+      document.getElementById('c10-terms').innerHTML = c.terms.map(t => `
+        <tr class="bg-white">
+          <td class="p-2 font-bold text-indigo-900">${t.en}</td>
+          <td class="p-2 text-slate-700">${t.simple}</td>
+          <td class="p-2 font-semibold text-emerald-800">${t.tr}</td>
+        </tr>
+      `).join('');
+
+      const done = state.readCards.includes(c.num);
+      const db = document.getElementById('c10-done-btn');
+      db.textContent = done ? '✓ Tamamlandı' : '☐ Tamam';
+      db.className = done
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-500 text-white transition'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-700 hover:bg-slate-600 text-white transition';
+
+      document.getElementById('c10-prev').disabled = c10Idx === 0;
+      document.getElementById('c10-next').textContent = c10Idx === DATA.cards.length - 1 ? '🦉 Quize Geç' : 'Sonraki →';
+
+      const pct = Math.round((state.readCards.length / DATA.cards.length) * 100);
+      document.getElementById('c10-prog-txt').textContent = `${state.readCards.length} / ${DATA.cards.length} kart (${pct}%)`;
+      document.getElementById('c10-prog-bar').style.width = pct + '%';
+
+      document.getElementById('c10-dots').innerHTML = DATA.cards.map((cd, i) => {
+        const isDone = state.readCards.includes(cd.num);
+        const isCur = i === c10Idx;
+        const cls = isCur
+          ? 'bg-indigo-600 text-white ring-2 ring-indigo-300'
+          : isDone ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-700 hover:bg-slate-300';
+        return `<button onclick="goC10(${i})" class="px-2.5 h-8 rounded-lg text-xs font-bold transition ${cls}">${cd.num}</button>`;
+      }).join('');
+    }
+
+    function toggleLineTr(i, btn) {
+      const box = document.getElementById('c10-tr-' + i);
+      const open = !box.classList.toggle('hidden');
+      btn.classList.toggle('on', open);
+      sfxClick();
+    }
+
+    function toggleAllTr() {
+      allTrOpen = !allTrOpen;
+      sfxClick();
+      const c = DATA.cards[c10Idx];
+      c.sentences.forEach((_, i) => {
+        const box = document.getElementById('c10-tr-' + i);
+        if (box) box.classList.toggle('hidden', !allTrOpen);
+      });
+      document.querySelectorAll('#c10-sentences .tr-btn').forEach(b => b.classList.toggle('on', allTrOpen));
+      document.getElementById('c10-all-tr').textContent = allTrOpen ? '🇹🇷 Tüm Türkçeleri Kapat' : '🇹🇷 Tüm Türkçeleri Aç';
+    }
+
+    function toggleCardRead() {
+      const num = DATA.cards[c10Idx].num;
+      const idx = state.readCards.indexOf(num);
+      if (idx >= 0) state.readCards.splice(idx, 1);
+      else { state.readCards.push(num); sfxOk(); }
+      saveState();
+      renderC10();
+    }
+
+    function goC10(i) { c10Idx = i; sfxClick(); renderC10(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    function moveC10(d) {
+      if (d > 0) {
+        const num = DATA.cards[c10Idx].num;
+        if (!state.readCards.includes(num)) { state.readCards.push(num); saveState(); }
+      }
+      if (c10Idx + d >= DATA.cards.length) { switchTab('duo'); return; }
+      if (c10Idx + d < 0) return;
+      goC10(c10Idx + d);
+    }
+
+    // ---- TAB 2: DUOLINGO QUIZ ----
+    let currentDuoUnit = 1, duoQueue = [], duoTotal = 0, duoHearts = 5, duoPractice = false;
+    let duoFirstOk = 0, duoWrong = 0, duoState = 'answering', duoSelected = null, duoMatch = null;
+
+    function initDuoLobby() {
+      document.getElementById('duo-units-grid').innerHTML = DATA.quizUnits.map(u => `
+        <button onclick="startDuo(${u.id})" class="text-left p-4 rounded-2xl bg-white border-2 border-slate-200 hover:border-lime-500 hover:bg-lime-50/40 shadow-sm transition flex items-center gap-3.5">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 flex items-center justify-center text-2xl shrink-0">${u.icon}</div>
+          <div>
+            <div class="font-black text-slate-900 text-sm">${u.name}</div>
+            <div class="text-xs text-slate-500">${u.desc}</div>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function startDuo(unitId) {
+      sfxClick();
+      currentDuoUnit = unitId;
+      const pool = unitId === 0
+        ? shuffle(DATA.quizQuestions).slice(0, 15)
+        : shuffle(DATA.quizQuestions.filter(q => q.unit === unitId));
+      duoQueue = pool.map(q => ({ ...q, _retried: false }));
+      duoTotal = duoQueue.length; duoHearts = 5; duoPractice = false;
+      duoFirstOk = 0; duoWrong = 0;
+      document.getElementById('duo-lobby').classList.add('hidden');
+      document.getElementById('duo-result').classList.add('hidden');
+      document.getElementById('duo-arena').classList.remove('hidden');
+      renderDuoQ();
+    }
+
+    function exitDuo() {
+      document.getElementById('duo-arena').classList.add('hidden');
+      document.getElementById('duo-result').classList.add('hidden');
+      document.getElementById('duo-lobby').classList.remove('hidden');
+    }
+
+    function toggleDuoTr() {
+      const box = document.getElementById('duo-tr-box');
+      const open = !box.classList.toggle('hidden');
+      document.getElementById('duo-tr-btn').classList.toggle('on', open);
+      sfxClick();
+    }
+
+    function renderDuoQ() {
+      if (!duoQueue.length) {
+        document.getElementById('duo-arena').classList.add('hidden');
+        document.getElementById('duo-result').classList.remove('hidden');
+        const acc = Math.round((duoFirstOk / duoTotal) * 100);
+        document.getElementById('duo-res-stats').innerHTML = `
+          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200"><div class="text-xl font-black text-emerald-700">%${acc}</div><div class="font-bold">İlk Deneme</div></div>
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200"><div class="text-xl font-black text-amber-700">${state.xp}</div><div class="font-bold">Toplam XP</div></div>
+          <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200"><div class="text-xl font-black text-indigo-700">${duoWrong}</div><div class="font-bold">Tekrar</div></div>
+        `;
+        sfxOk();
+        return;
+      }
+      const q = duoQueue[0];
+      duoState = 'answering'; duoSelected = null;
+      const done = duoTotal - duoQueue.length;
+      document.getElementById('duo-bar').style.width = Math.max(5, Math.round((done / duoTotal) * 100)) + '%';
+      document.getElementById('duo-counter').textContent = `${Math.min(done + 1, duoTotal)}/${duoTotal}`;
+      document.getElementById('duo-hearts').textContent = duoPractice ? '∞' : duoHearts;
+      document.getElementById('duo-feedback').classList.add('hidden');
+      document.getElementById('duo-tr-box').classList.add('hidden');
+      document.getElementById('duo-tr-box').textContent = q.tr || '';
+      document.getElementById('duo-tr-btn').classList.remove('on');
+
+      const ab = document.getElementById('duo-action-btn');
+      ab.textContent = 'Kontrol Et';
+      ab.className = 'btn-3d btn-green px-6 py-2.5 rounded-xl text-sm font-black';
+      ab.disabled = true;
+
+      const labels = { mcq: 'ÇOKTAN SEÇMELİ', tf: 'DOĞRU / YANLIŞ', fillbank: 'BOŞLUK DOLDURMA', match: 'EŞLEŞTİRME' };
+      document.getElementById('duo-type-badge').textContent = labels[q.type] + (q._retried ? ' · 🔁 TEKRAR' : '');
+      document.getElementById('duo-prompt').textContent = q.prompt;
+
+      const c = document.getElementById('duo-content');
+      if (q.type === 'mcq' || q.type === 'tf') {
+        c.innerHTML = `<div class="${q.type === 'tf' ? 'grid grid-cols-2 gap-3' : 'space-y-2.5'}">` + q.options.map((opt, i) => `
+          <button onclick="selectDuoOpt(${i}, this)" class="duo-choice w-full text-left px-4 py-3 rounded-xl text-sm font-semibold flex items-center gap-3">
+            <span class="w-6 h-6 rounded-lg bg-slate-100 text-slate-600 text-xs font-black flex items-center justify-center shrink-0">${String.fromCharCode(65 + i)}</span>
+            <span>${opt}</span>
+          </button>
+        `).join('') + `</div>`;
+      } else if (q.type === 'fillbank') {
+        const parts = q.sentence.split('___');
+        c.innerHTML = `
+          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 text-base sm:text-lg font-bold text-slate-900">
+            ${parts[0]}<span id="fb-slot" class="inline-block min-w-[85px] text-center border-b-4 border-indigo-500 px-2 mx-1 text-indigo-700">_____</span>${parts[1] || ''}
+          </div>
+          <div class="flex flex-wrap gap-2 justify-center pt-1">
+            ${shuffle(q.bank).map(w => `<button onclick="pickChip('${w.replace(/'/g, "\\'")}', this)" class="chip px-4 py-2 rounded-xl text-sm font-bold">${w}</button>`).join('')}
+          </div>
+        `;
+      } else if (q.type === 'match') {
+        duoMatch = { t: null, d: null, matched: new Set(), mistakes: 0, total: q.pairs.length };
+        c.innerHTML = `
+          <div class="grid sm:grid-cols-2 gap-3">
+            <div class="space-y-2">${shuffle(q.pairs.map((p, i) => ({ i, text: p.term }))).map(x =>
+              `<button data-side="t" onclick="clickMatch('t', ${x.i}, this)" class="duo-choice w-full px-3.5 py-2.5 rounded-xl text-sm font-bold text-left">${x.text}</button>`
+            ).join('')}</div>
+            <div class="space-y-2">${shuffle(q.pairs.map((p, i) => ({ i, text: p.def }))).map(x =>
+              `<button data-side="d" onclick="clickMatch('d', ${x.i}, this)" class="duo-choice w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-medium text-left">${x.text}</button>`
+            ).join('')}</div>
+          </div>
+        `;
+        ab.textContent = 'Eşleştirmeleri Tamamla';
+      }
+    }
+
+    function selectDuoOpt(i, btn) {
+      if (duoState !== 'answering') return;
+      sfxClick(); duoSelected = i;
+      document.querySelectorAll('#duo-content .duo-choice').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('duo-action-btn').disabled = false;
+    }
+
+    function pickChip(w, btn) {
+      if (duoState !== 'answering') return;
+      sfxClick(); duoSelected = w;
+      document.getElementById('fb-slot').textContent = w;
+      document.querySelectorAll('#duo-content .chip').forEach(b => b.classList.remove('picked'));
+      btn.classList.add('picked');
+      document.getElementById('duo-action-btn').disabled = false;
+    }
+
+    function clickMatch(side, i, btn) {
+      if (duoState !== 'answering' || duoMatch.matched.has(i)) return;
+      sfxClick();
+      document.querySelectorAll(`#duo-content [data-side="${side}"]`).forEach(b => { if (!b.classList.contains('correct')) b.classList.remove('selected'); });
+      btn.classList.add('selected');
+      duoMatch[side] = { i, btn };
+      if (duoMatch.t && duoMatch.d) {
+        const a = duoMatch.t, b = duoMatch.d;
+        if (a.i === b.i) {
+          sfxOk();
+          a.btn.classList.remove('selected'); b.btn.classList.remove('selected');
+          a.btn.classList.add('correct', 'locked'); b.btn.classList.add('correct', 'locked');
+          duoMatch.matched.add(a.i);
+          duoMatch.t = null; duoMatch.d = null;
+          if (duoMatch.matched.size === duoMatch.total) finishDuo(duoMatch.mistakes === 0, duoQueue[0]);
+        } else {
+          sfxBad(); duoMatch.mistakes += 1;
+          a.btn.classList.add('wrong'); b.btn.classList.add('wrong');
+          setTimeout(() => { a.btn.classList.remove('wrong', 'selected'); b.btn.classList.remove('wrong', 'selected'); }, 400);
+          duoMatch.t = null; duoMatch.d = null;
+        }
+      }
+    }
+
+    function duoAction() {
+      if (duoState === 'feedback') { duoQueue.shift(); renderDuoQ(); return; }
+      const q = duoQueue[0];
+      let ok = false;
+      if (q.type === 'mcq' || q.type === 'tf') {
+        ok = duoSelected === q.answer;
+        document.querySelectorAll('#duo-content .duo-choice').forEach((b, i) => {
+          b.classList.add('locked');
+          if (i === q.answer) b.classList.add('correct');
+          else if (i === duoSelected && !ok) b.classList.add('wrong');
+        });
+      } else if (q.type === 'fillbank') {
+        ok = String(duoSelected).toLowerCase() === String(q.answer).toLowerCase();
+        const sl = document.getElementById('fb-slot');
+        if (ok) sl.classList.add('text-emerald-700', 'border-emerald-500');
+        else { sl.textContent = `${duoSelected} → ${q.answer}`; sl.classList.add('text-rose-700', 'border-rose-500'); }
+      }
+      finishDuo(ok, q);
+    }
+
+    function finishDuo(ok, q) {
+      duoState = 'feedback';
+      const fb = document.getElementById('duo-feedback');
+      fb.classList.remove('hidden');
+      if (ok) {
+        sfxOk(); addXP(q._retried ? 5 : 10);
+        if (!q._retried) duoFirstOk += 1;
+        fb.className = 'mt-4 p-4 rounded-2xl border-2 border-emerald-400 bg-emerald-50 text-emerald-950 drawer-up';
+        fb.innerHTML = `<div class="font-black text-emerald-800 mb-1">✅ Doğru! +${q._retried ? 5 : 10} XP</div><div class="text-xs sm:text-sm">${q.explain}</div>`;
+      } else {
+        sfxBad(); breakStreak(); duoWrong += 1;
+        if (!duoPractice) { duoHearts = Math.max(0, duoHearts - 1); document.getElementById('duo-hearts').textContent = duoHearts; }
+        duoQueue.push({ ...q, _retried: true });
+        let note = '';
+        if (!duoPractice && duoHearts === 0) {
+          duoPractice = true;
+          document.getElementById('duo-hearts').textContent = '∞';
+          note = `<div class="mt-2 p-2 rounded-lg bg-white border border-rose-200 text-xs font-bold">❤️ Canlar bitti — <strong>Alıştırma Modu (∞)</strong> açıldı, devam edebilirsin!</div>`;
+        }
+        fb.className = 'mt-4 p-4 rounded-2xl border-2 border-rose-400 bg-rose-50 text-rose-950 drawer-up';
+        fb.innerHTML = `<div class="font-black text-rose-800 mb-1">❌ Tur sonunda tekrar sorulacak!</div><div class="text-xs sm:text-sm">${q.explain}</div>${note}`;
+      }
+      const ab = document.getElementById('duo-action-btn');
+      ab.disabled = false;
+      ab.textContent = duoQueue.length === 1 ? 'Sonuçları Gör' : 'Devam Et →';
+      ab.className = ok ? 'btn-3d btn-green px-6 py-2.5 rounded-xl text-sm font-black' : 'btn-3d bg-rose-600 text-white px-6 py-2.5 rounded-xl text-sm font-black';
+    }
+
+    // ---- TAB 3: TYPED EN BLANKS ----
+    let blankInited = false, currentBlankCat = 'Tümü', blankList = [], blankIdx = 0;
+    let blankOk = 0, blankBad = 0, blankWrong = [], blankHintLvl = 0, blankDone = false;
+
+    const UK_US = [
+      ['minimisation', 'minimization'], ['anonymised', 'anonymized'],
+      ['licence', 'license'], ['licences', 'licenses'],
+      ['prioritised', 'prioritized'], ['visualise', 'visualize'], ['centre', 'center'],
+      ['behaviour', 'behavior'], ['organisation', 'organization'],
+      ['organisations', 'organizations'], ['authorisation', 'authorization'],
+      ['prioritise', 'prioritize'], ['emphasise', 'emphasize'],
+      ['labelled', 'labeled'], ['defence', 'defense'], ['analyse', 'analyze'],
+    ];
+
+    function normAns(s) {
+      let x = String(s || '').toLowerCase().trim().replace(/['"`’“”.,;:!?€$%]/g, '').replace(/\s+/g, ' ');
+      for (const [uk, us] of UK_US) x = x.replace(new RegExp('\\b' + uk + '\\b', 'g'), us);
+      return x;
+    }
+
+    function initBlanks() {
+      blankInited = true;
+      const cats = ['Tümü', ...Array.from(new Set(DATA.blankQuestions.map(q => q.cat)))];
+      document.getElementById('blank-cats').innerHTML = cats.map(c =>
+        `<button onclick="resetBlanks('${c}')" data-bcat="${c}" class="px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50">${c}</button>`
+      ).join('');
+      resetBlanks('Tümü');
+    }
+
+    function resetBlanks(cat, custom = null) {
+      currentBlankCat = cat;
+      blankList = custom || (cat === 'Tümü' ? DATA.blankQuestions.slice() : DATA.blankQuestions.filter(q => q.cat === cat));
+      blankIdx = 0; blankOk = 0; blankBad = 0; blankWrong = [];
+      document.querySelectorAll('#blank-cats button').forEach(b => {
+        b.className = b.dataset.bcat === cat
+          ? 'px-2.5 py-1 rounded-lg text-xs font-bold border border-indigo-600 bg-indigo-600 text-white'
+          : 'px-2.5 py-1 rounded-lg text-xs font-bold border border-slate-200 bg-slate-50 text-slate-700 hover:bg-indigo-50';
+      });
+      document.getElementById('blank-card').classList.remove('hidden');
+      document.getElementById('blank-summary').classList.add('hidden');
+      const words = shuffle(Array.from(new Set(blankList.map(q => q.answers[0]))));
+      document.getElementById('blank-wb-chips').innerHTML = words.map(w =>
+        `<button onclick="fillBlank('${w.replace(/'/g, "\\'")}')" class="chip px-2.5 py-1 rounded-lg text-xs font-bold">${w}</button>`
+      ).join('');
+      renderBlank();
+    }
+
+    function toggleWordBank() {
+      document.getElementById('blank-wordbank').classList.toggle('hidden', !document.getElementById('wb-toggle').checked);
+    }
+    function fillBlank(w) {
+      const inp = document.getElementById('bl-input');
+      if (inp && !blankDone) { inp.value = w; inp.focus(); sfxClick(); }
+    }
+    function toggleBlankTr() {
+      const box = document.getElementById('bl-tr-box');
+      const open = !box.classList.toggle('hidden');
+      document.getElementById('bl-tr-btn').classList.toggle('on', open);
+      sfxClick();
+    }
+
+    function renderBlank() {
+      if (blankIdx >= blankList.length) {
+        document.getElementById('blank-card').classList.add('hidden');
+        document.getElementById('blank-summary').classList.remove('hidden');
+        document.getElementById('bl-sum-text').textContent = `${blankList.length} soruda ${blankOk} doğru, ${blankBad} yanlış.`;
+        document.getElementById('bl-retry-wrong').classList.toggle('hidden', blankWrong.length === 0);
+        return;
+      }
+      const q = blankList[blankIdx];
+      blankHintLvl = 0; blankDone = false;
+      document.getElementById('bl-hint-lvl').textContent = '0';
+      document.getElementById('bl-hint-box').classList.add('hidden');
+      document.getElementById('bl-feedback').classList.add('hidden');
+      document.getElementById('bl-tr-box').classList.add('hidden');
+      document.getElementById('bl-tr-box').textContent = q.tr_sentence;
+      document.getElementById('bl-tr-btn').classList.remove('on');
+      document.getElementById('bl-check-btn').classList.remove('hidden');
+      document.getElementById('bl-next-btn').classList.add('hidden');
+      document.getElementById('bl-cat-badge').textContent = q.cat;
+      document.getElementById('bl-ok').textContent = blankOk;
+      document.getElementById('bl-bad').textContent = blankBad;
+      document.getElementById('bl-pos').textContent = blankIdx + 1;
+      document.getElementById('bl-total').textContent = blankList.length;
+
+      document.getElementById('bl-sentence').innerHTML = q.before.replace('___',
+        `<input id="bl-input" type="text" autocomplete="off" spellcheck="false" class="blank-input mx-1" placeholder="write here…">`
+      );
+      const inp = document.getElementById('bl-input');
+      inp.focus();
+      inp.addEventListener('keydown', e => {
+        if (e.key === 'Enter') { e.preventDefault(); blankDone ? nextBlank() : checkBlank(); }
+      });
+    }
+
+    function showBlankHint() {
+      if (blankDone) return;
+      const q = blankList[blankIdx];
+      const target = q.answers[0];
+      blankHintLvl = Math.min(2, blankHintLvl + 1);
+      document.getElementById('bl-hint-lvl').textContent = blankHintLvl;
+      const chars = [...target];
+      const rev = blankHintLvl === 1 ? 1 : Math.ceil(chars.length / 2);
+      const mask = chars.map((ch, i) => (ch === ' ' || ch === '-' || i < rev) ? ch : '_').join(' ');
+      const box = document.getElementById('bl-hint-box');
+      box.classList.remove('hidden');
+      box.innerHTML = `<div><strong>Simple EN:</strong> ${q.simple_en}</div><div><strong>🇹🇷 Türkçe:</strong> ${q.tr_term}</div><div class="font-mono font-bold text-indigo-800">Harfler (${chars.length}): ${mask}</div>`;
+      sfxClick();
+    }
+
+    function revealBlankAnswer() {
+      if (blankDone) return;
+      const q = blankList[blankIdx], inp = document.getElementById('bl-input');
+      inp.value = q.answers[0]; inp.classList.add('bad'); inp.readOnly = true;
+      blankBad += 1; blankWrong.push(q); blankDone = true; breakStreak();
+      const fb = document.getElementById('bl-feedback');
+      fb.className = 'p-3.5 rounded-xl border-2 border-amber-400 bg-amber-50 text-amber-950 text-sm font-semibold';
+      fb.innerHTML = `ℹ️ Cevap: <code class="bg-white px-2 py-0.5 rounded border border-amber-300">${q.answers[0]}</code> — ${q.tr_term}`;
+      fb.classList.remove('hidden');
+      document.getElementById('bl-check-btn').classList.add('hidden');
+      document.getElementById('bl-next-btn').classList.remove('hidden');
+      document.getElementById('bl-bad').textContent = blankBad;
+    }
+
+    function checkBlank() {
+      if (blankDone) return;
+      const q = blankList[blankIdx], inp = document.getElementById('bl-input');
+      const val = normAns(inp.value);
+      if (!val) { inp.focus(); return; }
+      const ok = q.answers.map(normAns).includes(val);
+      blankDone = true; inp.readOnly = true;
+      const fb = document.getElementById('bl-feedback');
+      fb.classList.remove('hidden');
+      if (ok) {
+        sfxOk(); const pts = blankHintLvl === 0 ? 15 : 8; addXP(pts); blankOk += 1;
+        inp.classList.add('ok');
+        fb.className = 'p-3.5 rounded-xl border-2 border-emerald-400 bg-emerald-50 text-emerald-950 text-sm font-semibold';
+        fb.innerHTML = `✅ Doğru! (+${pts} XP) — <strong>${q.answers[0]}</strong> (${q.tr_term})`;
+      } else {
+        sfxBad(); breakStreak(); blankBad += 1; blankWrong.push(q);
+        inp.classList.add('bad');
+        fb.className = 'p-3.5 rounded-xl border-2 border-rose-400 bg-rose-50 text-rose-950 text-sm font-semibold';
+        fb.innerHTML = `❌ Doğru cevap: <code class="bg-white px-2 py-0.5 rounded border border-rose-300">${q.answers[0]}</code> — ${q.tr_term} (${q.simple_en})`;
+      }
+      document.getElementById('bl-ok').textContent = blankOk;
+      document.getElementById('bl-bad').textContent = blankBad;
+      document.getElementById('bl-check-btn').classList.add('hidden');
+      document.getElementById('bl-next-btn').classList.remove('hidden');
+      document.getElementById('bl-next-btn').focus();
+    }
+
+    function nextBlank() { blankIdx += 1; sfxClick(); renderBlank(); }
+    function retryWrongBlanks() { resetBlanks(currentBlankCat, blankWrong.slice()); }
+
+    // ---- TAB 4: 3-LAYER FLASHCARDS ----
+    let termsInited = false, termFilter = 'all', termIdx = 0;
+
+    function initTerms() { termsInited = true; renderTermCard(); renderTermList(); }
+    function getTerms() {
+      return termFilter === 'all' ? DATA.flashcards : DATA.flashcards.filter(t => state.termStatus[t.en] === termFilter);
+    }
+    function setTermView(v) {
+      document.getElementById('tm-deck-view').classList.toggle('hidden', v !== 'deck');
+      document.getElementById('tm-list-view').classList.toggle('hidden', v !== 'list');
+      document.getElementById('tv-deck').className = v === 'deck' ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700';
+      document.getElementById('tv-list').className = v === 'list' ? 'px-3 py-1.5 rounded-lg bg-indigo-600 text-white' : 'px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700';
+      if (v === 'list') renderTermList();
+    }
+    function setTermFilter(f) {
+      termFilter = f; termIdx = 0;
+      ['all', 'review', 'known'].forEach(k => {
+        document.getElementById('tf-' + k).className = k === f ? 'px-2.5 py-1 rounded-lg bg-slate-800 text-white' : 'px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700';
+      });
+      renderTermCard();
+    }
+    function renderTermCard() {
+      const list = getTerms();
+      document.getElementById('tm-card').classList.remove('flipped');
+      if (!list.length) {
+        document.getElementById('tm-en').textContent = 'Bu filtrede kart yok';
+        document.getElementById('tm-alt').classList.add('hidden');
+        document.getElementById('tm-simple').textContent = '—';
+        document.getElementById('tm-tr').textContent = '—';
+        document.getElementById('tm-counter').textContent = '0 / 0';
+        return;
+      }
+      if (termIdx >= list.length) termIdx = 0;
+      if (termIdx < 0) termIdx = list.length - 1;
+      const t = list[termIdx];
+      document.getElementById('tm-en').textContent = t.en;
+      document.getElementById('tm-alt').textContent = t.alt || '';
+      document.getElementById('tm-alt').classList.toggle('hidden', !t.alt);
+      document.getElementById('tm-simple').textContent = t.simple;
+      document.getElementById('tm-tr').textContent = t.tr;
+      document.getElementById('tm-counter').textContent = `${termIdx + 1} / ${list.length}`;
+    }
+    function moveTerm(d) { termIdx += d; sfxClick(); renderTermCard(); }
+    function markTerm(st) {
+      const list = getTerms();
+      if (!list.length) return;
+      state.termStatus[list[termIdx].en] = st;
+      saveState(); st === 'known' ? sfxOk() : sfxClick();
+      termIdx += 1; renderTermCard();
+    }
+    function renderTermList() {
+      const q = (document.getElementById('tm-search').value || '').toLowerCase().trim();
+      const rows = DATA.flashcards.filter(t => !q || t.en.toLowerCase().includes(q) || t.simple.toLowerCase().includes(q) || t.tr.toLowerCase().includes(q));
+      document.getElementById('tm-tbody').innerHTML = rows.map(t => {
+        const st = state.termStatus[t.en];
+        const b = st === 'known' ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">✓</span>'
+          : st === 'review' ? '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">↻</span>' : '—';
+        return `<tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-bold text-indigo-900">${t.en}${t.alt ? ` <span class="text-[10px] font-mono text-amber-700">(${t.alt})</span>` : ''}</td>
+          <td class="p-2.5 text-slate-700">${t.simple}</td>
+          <td class="p-2.5 font-semibold text-emerald-800">${t.tr}</td>
+          <td class="p-2.5 text-center">${b}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      saveState();
+      renderC10();
+      initDuoLobby();
+    });
+  </script>
+</body>
+</html>
