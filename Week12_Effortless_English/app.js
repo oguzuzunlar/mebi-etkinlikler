@@ -14,9 +14,52 @@
     quickCheck: "Quick Check"
   };
 
+  const POV_TENSE_META = [
+    ["past", "Past"],
+    ["present", "Present"],
+    ["future", "Future"],
+    ["perfect", "Present Perfect"],
+    ["continuous", "Continuous"],
+    ["modals", "Modals"],
+    ["conditional", "Conditionals"],
+    ["passive", "Passive"]
+  ];
+
   const LESSONS = []
     .concat(window.EE_LESSONS_PART1 || [])
     .concat(window.EE_LESSONS_PART2 || []);
+
+  if (window.EE_POV_EXTRA) {
+    LESSONS.forEach((l) => {
+      const extra = window.EE_POV_EXTRA[l.id];
+      if (extra && l.pov && l.pov.tenses) {
+        Object.keys(extra).forEach((k) => {
+          l.pov.tenses[k] = extra[k];
+        });
+      }
+    });
+  }
+
+  function getOrderedPovKeys(lesson) {
+    const tenses = (lesson && lesson.pov && lesson.pov.tenses) || {};
+    const ordered = [];
+    POV_TENSE_META.forEach(([k]) => {
+      if (tenses[k]) ordered.push(k);
+    });
+    Object.keys(tenses).forEach((k) => {
+      if (!ordered.includes(k)) ordered.push(k);
+    });
+    return ordered;
+  }
+
+  function ensureValidPovTense(lesson) {
+    const keys = getOrderedPovKeys(lesson);
+    if (!keys.length) return "past";
+    if (!keys.includes(state.povTense)) {
+      state.povTense = keys[0];
+    }
+    return state.povTense;
+  }
 
   if (!LESSONS.length) {
     document.body.innerHTML = "<p style='padding:24px;font-family:sans-serif;'>Error: Lesson data files failed to load.</p>";
@@ -272,7 +315,7 @@
     if (state.track === "mainTalk") return lesson.mainTalk;
     if (state.track === "vocab") return lesson.vocab;
     if (state.track === "miniStory") return lesson.miniStory.beats;
-    if (state.track === "pov") return lesson.pov.tenses[state.povTense].segments;
+    if (state.track === "pov") return lesson.pov.tenses[ensureValidPovTense(lesson)].segments;
     if (state.track === "quickCheck") return lesson.quickCheck;
     return [];
   }
@@ -766,7 +809,68 @@
       startMp3Playback(fromIndex, playAllPov);
       return;
     }
+    if (state.track === "pov" && playAllPov) {
+      await runAllPovTtsSequence();
+      return;
+    }
     await startTtsPlayback(fromIndex);
+  }
+
+  async function runAllPovTtsSequence() {
+    const lesson = getLesson();
+    const keys = getOrderedPovKeys(lesson);
+    if (!keys.length) return;
+
+    stopPlayback(false);
+    const sessionId = state.playbackSessionId;
+    state.isPlaying = true;
+    state.povPlayAll = true;
+
+    for (let ki = 0; ki < keys.length; ki += 1) {
+      if (sessionId !== state.playbackSessionId) return;
+      const tKey = keys[ki];
+      const tObj = lesson.pov.tenses[tKey];
+      state.povTense = tKey;
+      state.activeIndex = -1;
+      state.activePhase = "speaking";
+      renderSectionToolbar();
+      renderTrackStage();
+      updatePlayerUI();
+
+      const okHead = await speakText(tObj.label, sessionId);
+      if (!okHead) return;
+      const okGap = await waitMs(420, sessionId);
+      if (!okGap) return;
+
+      for (let i = 0; i < tObj.segments.length; i += 1) {
+        if (sessionId !== state.playbackSessionId) return;
+        state.activeIndex = i;
+        state.activePhase = "speaking";
+        updatePlayerUI();
+        highlightActiveCard(true);
+        const okSeg = await speakText(tObj.segments[i].en, sessionId);
+        if (!okSeg) return;
+        if (i < tObj.segments.length - 1) {
+          const okMid = await waitMs(360, sessionId);
+          if (!okMid) return;
+        }
+      }
+
+      if (ki < keys.length - 1) {
+        const okBetween = await waitMs(700, sessionId);
+        if (!okBetween) return;
+      }
+    }
+
+    if (sessionId === state.playbackSessionId) {
+      markTrackComplete(state.lessonId, "pov", true);
+      state.isPlaying = false;
+      state.povPlayAll = false;
+      state.activePhase = "idle";
+      updatePlayerUI();
+      highlightActiveCard(false);
+      showToast("All " + keys.length + " POV stories finished!");
+    }
   }
 
   async function startTtsPlayback(fromIndex) {
@@ -1230,18 +1334,20 @@
       });
       right.appendChild(chimeBtn);
     } else if (state.track === "pov") {
-      // Tense selector
+      const lesson = getLesson();
+      const activeKey = ensureValidPovTense(lesson);
+      const keys = getOrderedPovKeys(lesson);
+      const labelMap = {};
+      POV_TENSE_META.forEach(([k, lbl]) => { labelMap[k] = lbl; });
+
+      // Dynamic wrap-friendly tense/modal/voice selector
       const tenseGroup = document.createElement("div");
-      tenseGroup.className = "seg-btn-group";
-      [
-        ["past", "Past"],
-        ["present", "Present"],
-        ["future", "Future"]
-      ].forEach(([key, label]) => {
+      tenseGroup.className = "pov-tense-pills";
+      keys.forEach((key) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "seg-btn" + (state.povTense === key ? " active" : "");
-        b.textContent = label;
+        b.className = "pov-pill" + (activeKey === key ? " active" : "");
+        b.textContent = labelMap[key] || (lesson.pov.tenses[key] && lesson.pov.tenses[key].label) || key;
         b.addEventListener("click", () => {
           stopPlayback(true);
           state.povTense = key;
@@ -1266,14 +1372,12 @@
       });
       right.appendChild(hlBtn);
 
-      if (isMp3TrackActive()) {
-        const allTensesBtn = document.createElement("button");
-        allTensesBtn.type = "button";
-        allTensesBtn.className = "btn-secondary";
-        allTensesBtn.textContent = "Play All 3 Tenses";
-        allTensesBtn.addEventListener("click", () => startPlayback(0, true));
-        left.appendChild(allTensesBtn);
-      }
+      const allTensesBtn = document.createElement("button");
+      allTensesBtn.type = "button";
+      allTensesBtn.className = "btn-secondary";
+      allTensesBtn.textContent = "Play All " + keys.length + " POVs";
+      allTensesBtn.addEventListener("click", () => startPlayback(0, true));
+      right.appendChild(allTensesBtn);
     } else if (state.track === "quickCheck") {
       const toggleAll = document.createElement("button");
       toggleAll.type = "button";
@@ -1600,11 +1704,12 @@
         stage.appendChild(card);
       });
     } else if (state.track === "pov") {
-      const tenseObj = lesson.pov.tenses[state.povTense];
+      const activePovKey = ensureValidPovTense(lesson);
+      const tenseObj = lesson.pov.tenses[activePovKey];
       stage.appendChild(
         createIntroNote(
           "Point of View — " + tenseObj.label,
-          lesson.pov.intro,
+          "Listen to the same story across 8 tenses, modals, conditionals, and passive voice. Notice how the highlighted verbs shift naturally!",
           lesson.pov.introTr + " (" + tenseObj.trLabel + ")",
           getTrKey("introPov", 0)
         )
