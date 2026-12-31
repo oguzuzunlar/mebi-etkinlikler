@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Bir web sitesindeki 43 temel ve ileri teknik terimi gerçek demo arayüz üzerinde tıklayarak keşfedin; HTML, CSS ve JS kodlarını görüp canlı düzenleyin." />
+  <title>Web Anatomi Stüdyosu — Etkileşimli Web Geliştirici Terimleri Rehberi</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M10 11l-4 5 4 5M22 11l4 5-4 5M18 9l-4 14' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== ÜST STÜDYO ARAÇ ÇUBUĞU ==================== -->
+  <header class="studio-topbar" aria-label="Stüdyo araç çubuğu">
+    <div class="studio-brand">
+      <span class="studio-brand-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 18 22 12 16 6"></polyline>
+          <polyline points="8 6 2 12 8 18"></polyline>
+        </svg>
+      </span>
+      <div class="studio-brand-text">
+        <strong>Web Anatomi Stüdyosu</strong>
+        <span>43 Canlı Geliştirici Terimi</span>
+      </div>
+    </div>
+
+    <div class="studio-toolbar" role="toolbar" aria-label="İnceleme kontrolleri">
+      <button type="button" id="btnDrawer" class="st-btn" aria-expanded="false" aria-controls="termDrawer" title="Terim dizinini aç/kapat">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        <span>Terimler</span>
+      </button>
+      <button type="button" id="btnInspect" class="st-btn is-on" aria-pressed="true" title="İnceleme modunu aç/kapat">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <span>İncele</span>
+      </button>
+      <button type="button" id="btnPins" class="st-btn" aria-pressed="false" title="Tüm terim etiketlerini site üzerinde göster">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <span>Pinler</span>
+      </button>
+      <button type="button" id="btnXray" class="st-btn" aria-pressed="false" title="Kutu, padding, grid ve flex çizgilerini göster">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/></svg>
+        <span>Röntgen</span>
+      </button>
+      <button type="button" id="btnTourNext" class="st-btn" title="Rehberli turda sonraki terime git">
+        <span>Sıradaki →</span>
+      </button>
+      <button type="button" id="btnQuiz" class="st-btn st-btn-accent" title="Terim bilgini mini testle sına">
+        <span>Mini Test</span>
+      </button>
+    </div>
+
+    <div class="studio-progress" aria-live="polite" title="Keşfedilen terim sayısı">
+      <div class="sp-meta">
+        <span>Keşif</span>
+        <strong id="progressLabel">0 / 43</strong>
+      </div>
+      <div class="sp-track"><div id="progressBarFill" class="sp-fill"></div></div>
+    </div>
+  </header>
+
+  <!-- ==================== ANA STÜDYO İSKELETİ ==================== -->
+  <div class="studio-shell">
+    <!-- SOL AÇILIR TERİM DİZİNİ -->
+    <aside id="termDrawer" class="term-drawer" aria-label="Teknik terimler dizini" aria-hidden="true">
+      <div class="drawer-head">
+        <div>
+          <h2>Terim Dizini</h2>
+          <p id="drawerCount">43 terim listeleniyor</p>
+        </div>
+        <button type="button" id="btnDrawerClose" class="icon-close-btn" aria-label="Terim listesini kapat">×</button>
+      </div>
+      <div class="drawer-search-wrap">
+        <input id="drawerSearch" type="search" placeholder="Terim, etiket veya kavram ara..." aria-label="Terim ara" />
+      </div>
+      <div id="drawerFilters" class="drawer-filters" role="group" aria-label="Kategori filtresi"></div>
+      <div id="drawerList" class="drawer-list" role="list"></div>
+    </aside>
+
+    <!-- ORTA SAHNE: SİMÜLE TARAYICI + DEMO WEB SİTESİ -->
+    <main id="demoCanvas" class="demo-canvas" aria-label="Etkileşimli demo web sitesi alanı">
+      <div class="canvas-hint-bar">
+        <span class="hint-dot"></span>
+        <span>Demo web sitesindeki <strong>herhangi bir öğeye tıklayın</strong>: açıklama, HTML/CSS/JS kodu ve canlı düzenleyici açılır.</span>
+        <span id="vpReadout" class="vp-readout">Masaüstü · 100%</span>
+      </div>
+
+      <div id="browserFrame" class="browser-frame vp-desktop">
+        <!-- Tarayıcı Sekme Çubuğu -->
+        <div class="browser-chrome">
+          <div class="chrome-dots" aria-hidden="true">
+            <span class="cd-red"></span>
+            <span class="cd-yellow"></span>
+            <span class="cd-green"></span>
+          </div>
+
+          <div class="browser-tabs">
+            <div class="browser-tab" data-term="favicon" role="button" tabindex="0">
+              <span class="tab-favicon-mark" aria-hidden="true">N</span>
+              <span class="tab-title-text">NovaWeb Akademi — Modern Web</span>
+              <span class="tab-close" aria-hidden="true">×</span>
+            </div>
+            <button type="button" class="seo-badge" data-term="seo-meta" title="Meta, SEO ve Open Graph etiketlerini incele">
+              <span>&lt;head&gt;</span> SEO · OG
+            </button>
+          </div>
+
+          <div class="viewport-controls" data-term="viewport" role="group" aria-label="Ekran boyutu simülasyonu">
+            <button type="button" class="vp-btn is-active" data-vp="desktop" title="Masaüstü (%100)">Masaüstü</button>
+            <button type="button" class="vp-btn" data-vp="tablet" title="Tablet (768px)">768px</button>
+            <button type="button" class="vp-btn" data-vp="mobile" title="Mobil (390px)">390px</button>
+          </div>
+        </div>
+
+        <!-- Adres Çubuğu (URL Anatomisi) -->
+        <div class="browser-address-row">
+          <div class="nav-arrows" aria-hidden="true">
+            <span>←</span><span>→</span><span>↻</span>
+          </div>
+          <div class="url-bar" data-term="url-anatomy" id="demoUrlBar" role="button" tabindex="0">
+            <span class="url-lock" aria-hidden="true">🔒</span>
+            <span class="url-protocol">https://</span><span class="url-sub">akademi.</span><span class="url-domain">novaweb.dev</span><span class="url-path">/kurslar/frontend</span><span id="demoUrlQuery" class="url-query">?seviye=temel&amp;siralama=populer</span><span class="url-hash">#bilesenler</span>
+          </div>
+        </div>
+
+        <!-- ====== GERÇEKÇİ DEMO WEB SİTESİ ("NOVAWEB AKADEMİ") ====== -->
+        <div id="demoSite" class="demo-site">
+          <!-- 1. Duyuru Şeridi -->
+          <div class="demo-announcement" data-term="announcement-bar" role="region" aria-label="Duyuru şeridi">
+            <span>🚀 Yeni Dönem: Canlı CSS Flexbox &amp; Grid Atölyesi açıldı!</span>
+            <a href="#kurslar" class="demo-ann-link">Müfredatı İncele →</a>
+          </div>
+
+          <!-- 2. Sabit Üst Menü (Header & Navbar) -->
+          <header class="demo-navbar" data-term="header-navbar">
+            <a href="#ust" class="demo-brand" data-term="brand-logo" aria-label="NovaWeb Ana Sayfa">
+              <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                <rect width="32" height="32" rx="9" fill="#4f46e5" />
+                <path d="M9 22V10l14 12V10" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <span>NovaWeb</span>
+            </a>
+
+            <nav class="demo-nav-links" data-term="nav-links" aria-label="Demo site ana menü">
+              <a href="#kurslar" class="demo-nav-link is-active" aria-current="page">Kurslar</a>
+              <a href="#sss" class="demo-nav-link">SSS</a>
+              <a href="#altyapi" class="demo-nav-link">Altyapı</a>
+            </nav>
+
+            <!-- Dropdown Menü -->
+            <div class="demo-dropdown" data-term="dropdown-menu">
+              <button type="button" id="demoDdBtn" class="demo-dd-trigger" aria-expanded="false" aria-haspopup="menu">
+                Kaynaklar <span class="dd-caret" aria-hidden="true">▾</span>
+              </button>
+              <div id="demoDdPanel" class="demo-dd-panel" role="menu" hidden>
+                <a role="menuitem" href="#kurslar">CSS Seçici Rehberi</a>
+                <a role="menuitem" href="#altyapi">DOM &amp; API Notları</a>
+                <a role="menuitem" href="#sss">Erişilebilirlik Kontrol Listesi</a>
+              </div>
+            </div>
+
+            <div class="demo-nav-actions">
+              <div class="demo-search-wrap" data-term="search-bar" role="search">
+                <span class="demo-search-icon" aria-hidden="true">⌕</span>
+                <input id="demoSearchInput" type="search" placeholder="Ders ara..." aria-label="Demo sitede ders ara" />
+              </div>
+
+              <button type="button" id="demoThemeBtn" class="demo-theme-btn" data-term="theme-toggle" aria-label="Demo site temasını değiştir" aria-pressed="false">
+                <span id="demoThemeIcon" aria-hidden="true">🌙</span>
+                <span class="theme-label">Tema</span>
+              </button>
+
+              <div class="demo-avatar" data-term="avatar-profile" role="button" tabindex="0" aria-label="Kullanıcı profili: Oğuz (Çevrimiçi)">
+                <span>OA</span>
+                <i class="demo-status-dot" aria-hidden="true"></i>
+              </div>
+            </div>
+          </header>
+
+          <!-- 3. Breadcrumb -->
+          <div class="demo-inner-pad">
+            <nav class="demo-breadcrumb" data-term="breadcrumb" aria-label="Breadcrumb">
+              <ol>
+                <li><a href="#ust">Ana Sayfa</a></li>
+                <li><a href="#kurslar">Eğitimler</a></li>
+                <li aria-current="page">Modern Web Geliştirme</li>
+              </ol>
+            </nav>
+          </div>
+
+          <!-- 4. Above the Fold & Hero Section -->
+          <section class="demo-above-fold" data-term="above-the-fold" id="ust">
+            <div class="demo-hero" data-term="hero-section">
+              <div class="demo-hero-copy">
+                <span class="demo-badge-pill" data-term="badge-pill">✨ İnteraktif Geliştirici Rehberi</span>
+                <div class="demo-typo-block" data-term="typography">
+                  <h1 class="demo-h1">Modern Web Arayüzlerini Görerek Öğrenin</h1>
+                  <p class="demo-lead">Bir web sitesini oluşturan tüm teknik terimleri canlı örneklere tıklayarak inceleyin, kodunu kopyalayın ve stilini anında değiştirin.</p>
+                </div>
+                <div class="demo-hero-btns">
+                  <button type="button" class="demo-cta-btn" data-term="cta-button">Ücretsiz Başla →</button>
+                  <button type="button" class="demo-ghost-btn" data-term="secondary-button">Müfredatı İncele</button>
+                  <span class="demo-tooltip-wrap" data-term="tooltip-trigger">
+                    <button type="button" class="demo-tip-btn" aria-describedby="demoTipBubble" aria-label="Ücretsiz kullanım açıklaması">?</button>
+                    <span id="demoTipBubble" class="demo-tooltip-bubble" role="tooltip">Tüm örnekler tarayıcınızda çalışır; kurulum gerekmez.</span>
+                  </span>
+                </div>
+              </div>
+
+              <!-- Glassmorphism Vitrin Kartı -->
+              <div class="demo-glass-card" data-term="glass-card">
+                <div class="glass-card-top">
+                  <span class="glass-dot"></span>
+                  <span>Canlı Tasarım Sistemi</span>
+                </div>
+                <div class="glass-metrics">
+                  <div>
+                    <strong>43</strong>
+                    <span>Terim</span>
+                  </div>
+                  <div>
+                    <strong>5</strong>
+                    <span>Kategori</span>
+                  </div>
+                  <div>
+                    <strong>100%</strong>
+                    <span>Canlı Kod</span>
+                  </div>
+                </div>
+                <div class="glass-code-preview">
+                  <code>backdrop-filter: blur(14px);</code>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 5. Container: Ana Sütun + Yan Sütun (Sidebar) -->
+          <div class="demo-container" data-term="container" id="kurslar">
+            <div class="demo-main-col">
+              <!-- Flexbox Şeridi -->
+              <div class="demo-flex-bar" data-term="flexbox">
+                <div class="flex-bar-title">
+                  <strong>Popüler Modüller</strong>
+                  <span>(Flexbox hizalama)</span>
+                </div>
+                <div class="flex-chip-group">
+                  <span class="flex-chip is-active">Tümü</span>
+                  <span class="flex-chip">HTML5</span>
+                  <span class="flex-chip">CSS3</span>
+                  <span class="flex-chip">JavaScript</span>
+                </div>
+              </div>
+
+              <!-- CSS Grid + 3 Kart Bileşeni -->
+              <section class="demo-card-grid" data-term="css-grid" aria-label="Kurs kartları">
+                <!-- Kart 1: Lazy Image + Progress Bar -->
+                <article class="demo-card" data-term="card-component">
+                  <div class="demo-img-box" data-term="lazy-image">
+                    <svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" aria-label="Duyarlı görsel ve oran diyagramı">
+                      <defs>
+                        <linearGradient id="cardGrad1" x1="0" y1="0" x2="1" y2="1">
+                          <stop offset="0%" stop-color="#4f46e5" />
+                          <stop offset="100%" stop-color="#06b6d4" />
+                        </linearGradient>
+                      </defs>
+                      <rect width="320" height="180" fill="url(#cardGrad1)" />
+                      <circle cx="262" cy="40" r="36" fill="rgba(255,255,255,0.16)" />
+                      <rect x="24" y="42" width="140" height="14" rx="7" fill="rgba(255,255,255,0.9)" />
+                      <rect x="24" y="66" width="96" height="10" rx="5" fill="rgba(255,255,255,0.55)" />
+                      <rect x="24" y="102" width="180" height="50" rx="10" fill="rgba(15,23,42,0.28)" />
+                      <text x="38" y="132" fill="#ffffff" font-family="monospace" font-size="14">loading="lazy" · 16:9</text>
+                    </svg>
+                    <span class="img-tag">16:9 · Lazy</span>
+                  </div>
+                  <h3>Duyarlı HTML &amp; CSS</h3>
+                  <p>Görsel oranlarını bozmadan her cihaza uyum sağlayan kart tasarımları.</p>
+                  <div class="demo-progress-meta">
+                    <span>Kurs İlerlemesi</span>
+                    <strong id="demoProgressText">%68</strong>
+                  </div>
+                  <div class="demo-progress-track" data-term="progress-bar" role="progressbar" aria-label="Kurs ilerlemesi" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68">
+                    <div class="demo-progress-fill" style="width: 68%;"></div>
+                  </div>
+                </article>
+
+                <!-- Kart 2: Box Model Örneği -->
+                <article class="demo-card" data-term="card-component">
+                  <div class="box-model-showcase">
+                    <span class="bm-margin-tag">margin</span>
+                    <div class="demo-box-target" data-term="box-model">
+                      <span class="bm-inner-content">Content</span>
+                      <span class="bm-inner-sub">padding + border</span>
+                    </div>
+                  </div>
+                  <h3>CSS Kutu Modeli</h3>
+                  <p>İçerik, iç boşluk, kenarlık ve dış boşluk katmanlarını canlı ayarlayın.</p>
+                  <span class="demo-mini-tag">box-sizing: border-box</span>
+                </article>
+
+                <!-- Kart 3: Skeleton Loader -->
+                <article class="demo-card" id="demoSkeletonCard" data-term="skeleton-loader" aria-busy="true">
+                  <div id="skeletonView" class="sk-view">
+                    <div class="sk-block sk-media"></div>
+                    <div class="sk-block sk-heading"></div>
+                    <div class="sk-block sk-line"></div>
+                    <div class="sk-block sk-line short"></div>
+                    <span class="sk-caption">Skeleton Shimmer (yükleniyor...)</span>
+                  </div>
+                  <div id="skeletonLoadedView" class="sk-loaded" hidden>
+                    <div class="sk-loaded-badge">✓ Veri Geldi (HTTP 200)</div>
+                    <h3>Asenkron Kart İçeriği</h3>
+                    <p>API yanıtı tamamlandığında iskelet kaldırılır ve gerçek DOM içeriği çizilir.</p>
+                    <span class="demo-mini-tag">aria-busy="false"</span>
+                  </div>
+                </article>
+              </section>
+
+              <!-- Sekmeler (Tabs) -->
+              <section class="demo-panel" data-term="tabs-component" aria-label="Kurs detay sekmeleri">
+                <div class="demo-tablist" role="tablist" aria-label="Sekme seçici">
+                  <button type="button" class="demo-tab-btn is-active" role="tab" aria-selected="true" data-demo-tab="overview">Genel Bakış</button>
+                  <button type="button" class="demo-tab-btn" role="tab" aria-selected="false" data-demo-tab="curriculum">Müfredat</button>
+                  <button type="button" class="demo-tab-btn" role="tab" aria-selected="false" data-demo-tab="resources">Kaynaklar</button>
+                </div>
+                <div class="demo-tab-panels">
+                  <div role="tabpanel" data-demo-panel="overview">
+                    <p>Bu modülde HTML5 anlamsal yapısı, CSS Grid/Flexbox düzenleri ve modern JavaScript DOM teknikleri uygulamalı olarak ele alınır.</p>
+                  </div>
+                  <div role="tabpanel" data-demo-panel="curriculum" hidden>
+                    <p><strong>1. Hafta:</strong> URL, SEO ve Anlamsal HTML · <strong>2. Hafta:</strong> Kutu Modeli ve Grid · <strong>3. Hafta:</strong> Formlar, Modal ve API Fetch.</p>
+                  </div>
+                  <div role="tabpanel" data-demo-panel="resources" hidden>
+                    <p>MDN Web Docs, WCAG 2.2 Erişilebilirlik Rehberi ve interaktif kod şablonlarına doğrudan buradan ulaşabilirsiniz.</p>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Akordiyon / SSS -->
+              <section class="demo-accordion-group" id="sss" data-term="accordion" aria-label="Sıkça sorulan sorular">
+                <details class="demo-acc-item" open>
+                  <summary>Tüm terimlere nasıl hızlıca ulaşabilirim?</summary>
+                  <p>Üst çubuktaki <strong>Terimler</strong> butonuyla dizin çekmecesini açabilir, kategoriye göre filtreleyebilir veya arama yapabilirsiniz.</p>
+                </details>
+                <details class="demo-acc-item">
+                  <summary>Yaptığım canlı CSS değişiklikleri gerçek kodu etkiler mi?</summary>
+                  <p>Evet! Sağ paneldeki <em>Canlı Düzenle</em> sekmesinden yaptığınız her değişiklik demo sitedeki öğeye anında uygulanır ve üretilen CSS satırları listelenir.</p>
+                </details>
+                <details class="demo-acc-item">
+                  <summary>İlerleme durumum tarayıcıda saklanıyor mu?</summary>
+                  <p>Keşfettiğiniz terimler <code>localStorage</code> üzerinde saklanır; sayfayı yenileseniz bile ilerleme çubuğunuz korunur.</p>
+                </details>
+              </section>
+
+              <!-- Form & Doğrulama + Toggle Switch -->
+              <form id="demoSignupForm" class="demo-panel demo-form" data-term="form-validation" novalidate>
+                <div class="demo-form-head">
+                  <h3>Bülten &amp; Erken Erişim Formu</h3>
+                  <span>Canlı doğrulama aktif</span>
+                </div>
+                <div class="demo-form-grid">
+                  <div class="demo-field">
+                    <label for="demoEmail">E-posta Adresi</label>
+                    <input id="demoEmail" type="email" required placeholder="gelistirici@novaweb.dev" autocomplete="email" />
+                  </div>
+                  <div class="demo-field">
+                    <label for="demoPassword">Şifre (en az 6 karakter)</label>
+                    <input id="demoPassword" type="password" minlength="6" required placeholder="••••••" autocomplete="new-password" />
+                  </div>
+                </div>
+                <label class="demo-switch" data-term="toggle-switch">
+                  <input type="checkbox" id="demoSwitchInput" role="switch" checked />
+                  <span class="demo-switch-track" aria-hidden="true"></span>
+                  <span>Haftalık yeni teknik ipuçlarını gönder</span>
+                </label>
+                <div class="demo-form-footer">
+                  <span id="demoFormMsg" class="demo-form-msg" role="alert"></span>
+                  <button type="submit" class="demo-submit-btn">Kaydı Doğrula</button>
+                </div>
+              </form>
+
+              <!-- Pagination (Sayfalama) -->
+              <nav class="demo-pagination" data-term="pagination" aria-label="Demo sayfalama">
+                <button type="button" class="pg-btn pg-prev" disabled>‹ Önceki</button>
+                <button type="button" class="pg-btn pg-num is-active" data-page="1" aria-current="page">1</button>
+                <button type="button" class="pg-btn pg-num" data-page="2">2</button>
+                <button type="button" class="pg-btn pg-num" data-page="3">3</button>
+                <button type="button" class="pg-btn pg-next">Sonraki ›</button>
+              </nav>
+            </div>
+
+            <!-- SAĞ YAN SÜTUN (SIDEBAR) -->
+            <aside class="demo-sidebar" data-term="sidebar" aria-label="Yardımcı bileşenler">
+              <!-- Z-Index Katman Demosu -->
+              <div class="demo-side-card">
+                <h3 class="side-card-title">Katman Sırası (z-index)</h3>
+                <div class="stack-demo" data-term="z-index-stack">
+                  <div class="stack-layer stack-layer-a">A · z:1</div>
+                  <div class="stack-layer stack-layer-b">B · z:2</div>
+                  <div class="stack-layer stack-layer-c">C · z:3</div>
+                </div>
+                <p class="side-card-note">Sağ panelden her katmanın <code>z-index</code> değerini değiştirerek öne alın.</p>
+              </div>
+
+              <!-- Modal & Toast Tetikleyiciler -->
+              <div class="demo-side-card">
+                <h3 class="side-card-title">Üst Katman Bileşenleri</h3>
+                <div class="demo-overlay-box" data-term="modal-dialog">
+                  <p>Odağı tek bir işlemde toplar (<code>::backdrop</code>).</p>
+                  <button type="button" id="demoOpenModalBtn" class="demo-open-modal-btn">Modalı Aç</button>
+                </div>
+                <div class="demo-overlay-box" data-term="toast-notification">
+                  <p>İş akışını bölmeden geçici bilgi gösterir.</p>
+                  <button type="button" id="demoToastBtn" class="demo-toast-btn">Toast Gönder</button>
+                </div>
+              </div>
+
+              <!-- Erişilebilirlik (a11y & ARIA) -->
+              <div class="demo-side-card demo-a11y-card" data-term="a11y-aria">
+                <div class="a11y-badge">WCAG AA ✓ 4.5:1+</div>
+                <h3 class="side-card-title">Erişilebilirlik (a11y)</h3>
+                <p class="side-card-note">Doğru etiket, görünür odak halkası ve <code>aria-label</code> tüm kullanıcılar için erişim sağlar.</p>
+                <button type="button" id="demoA11yFocusBtn" class="demo-a11y-btn">Klavye Odağı Testi</button>
+              </div>
+            </aside>
+          </div>
+
+          <!-- 6. Teknik Altyapı Laboratuvarı (DOM, API, Web Storage) -->
+          <section class="demo-infra-strip" id="altyapi" aria-label="Teknik altyapı örnekleri">
+            <div class="infra-grid">
+              <!-- DOM Tree -->
+              <div class="infra-card" data-term="dom-tree">
+                <div class="infra-card-head">
+                  <strong>DOM Ağacı (Tree)</strong>
+                  <span class="infra-chip">document</span>
+                </div>
+                <ul id="demoDomList" class="dom-tree-list">
+                  <li>&lt;html lang="tr"&gt;</li>
+                  <li class="indent-1">&lt;header&gt; navbar &lt;/header&gt;</li>
+                  <li class="indent-1">&lt;main&gt; hero + grid &lt;/main&gt;</li>
+                  <li class="indent-1">&lt;footer&gt; sitemap &lt;/footer&gt;</li>
+                </ul>
+                <button type="button" id="demoDomAddBtn" class="infra-btn">+ Yeni &lt;section&gt; Düğümü Ekle</button>
+              </div>
+
+              <!-- REST API Fetch -->
+              <div class="infra-card" data-term="api-fetch">
+                <div class="infra-card-head">
+                  <strong>REST API &amp; JSON</strong>
+                  <span id="demoApiStatus" class="infra-chip chip-idle">Hazır</span>
+                </div>
+                <pre id="demoApiOutput" class="infra-pre">// "İstek Gönder" ile mock JSON yanıtını görün</pre>
+                <button type="button" id="demoApiBtn" class="infra-btn">GET /api/v1/kurslar</button>
+              </div>
+
+              <!-- Web Storage -->
+              <div class="infra-card" data-term="web-storage">
+                <div class="infra-card-head">
+                  <strong>Web Storage</strong>
+                  <span class="infra-chip">localStorage</span>
+                </div>
+                <div id="demoStorageOutput" class="storage-output">Kayıtlı demo veri yok.</div>
+                <div class="infra-btn-row">
+                  <button type="button" id="demoStorageSaveBtn" class="infra-btn">Örnek Kaydet</button>
+                  <button type="button" id="demoStorageClearBtn" class="infra-btn infra-btn-ghost">Temizle</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- 7. Footer & Sitemap -->
+          <footer class="demo-footer" data-term="footer">
+            <div class="demo-footer-grid">
+              <div>
+                <strong>NovaWeb Akademi</strong>
+                <p>Web geliştiricilerin bilmesi gereken arayüz, CSS ve tarayıcı mimarisi terimleri için etkileşimli referans.</p>
+              </div>
+              <div>
+                <h4>Bölümler</h4>
+                <a href="#ust">Hero Alanı</a>
+                <a href="#kurslar">Kurs Kartları</a>
+                <a href="#altyapi">DOM &amp; API</a>
+              </div>
+              <div>
+                <h4>Standartlar</h4>
+                <a href="#sss">HTML5 Semantik</a>
+                <a href="#sss">CSS Grid &amp; Flex</a>
+                <a href="#sss">WCAG 2.2 AA</a>
+              </div>
+            </div>
+            <div class="demo-footer-bottom">
+              <span>© <span id="demoYear">2026</span> NovaWeb Akademi — Örnek Eğitim Arayüzü</span>
+              <span>Tüm hakları saklıdır · Harita · Gizlilik</span>
+            </div>
+          </footer>
+
+          <!-- Demo İçi Gerçek Modal -->
+          <div id="demoModalBackdrop" class="demo-modal-backdrop" hidden>
+            <div class="demo-modal-box" role="dialog" aria-modal="true" aria-labelledby="demoModalTitle">
+              <div class="demo-modal-head">
+                <h3 id="demoModalTitle">Örnek Modal Penceresi</h3>
+                <button type="button" id="demoModalCloseBtn" class="demo-modal-x" aria-label="Modalı kapat">×</button>
+              </div>
+              <p>Bu pencere, arka planı karartıp (<code>backdrop</code>) odağı tek bir eylemde toplar. <strong>Escape</strong> tuşuna basarak veya dış alana tıklayarak kapatabilirsiniz.</p>
+              <div class="demo-modal-actions">
+                <button type="button" id="demoModalCancel" class="demo-ghost-btn">Vazgeç</button>
+                <button type="button" id="demoModalConfirm" class="demo-cta-btn">Onayla</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Demo İçi Toast Bildirim Yığını -->
+          <div id="demoToastStack" class="demo-toast-stack" role="status" aria-live="polite" aria-atomic="true"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SAĞ İNCELEME & CANLI KOD PANELİ -->
+    <aside id="inspectorPanel" class="inspector-panel" aria-label="Seçili terim inceleme paneli">
+      <div id="inspectorEmpty" class="inspector-empty">
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <h2>Bir öğeye tıklayın</h2>
+        <p>Soldaki simüle web sitesinde herhangi bir bileşenin üzerine gelin ve tıklayın. Teknik açıklamasını, HTML/CSS/JS kodunu ve canlı stil ayarlarını hemen göreceksiniz.</p>
+        <div class="quick-picks">
+          <span class="qp-label">Hızlı Başlangıç</span>
+          <div id="quickPickChips" class="qp-chips"></div>
+        </div>
+        <div class="empty-tips">
+          <div><strong>Röntgen:</strong> Padding, grid ve kutu sınırlarını açar.</div>
+          <div><strong>Pinler:</strong> 43 terimin tamamını sitede etiketler.</div>
+          <div><strong>Kısayol:</strong> <kbd>Esc</kbd> seçimi/modalları kapatır.</div>
+        </div>
+      </div>
+
+      <div id="inspectorDetail" class="inspector-detail" hidden>
+        <div class="insp-head">
+          <div class="insp-meta-row">
+            <span id="inspCatBadge" class="insp-badge">Yerleşim</span>
+            <span id="inspLevelBadge" class="insp-level">Temel</span>
+            <button type="button" id="btnInspPrev" class="insp-nav-btn" title="Önceki terim" aria-label="Önceki terim">‹</button>
+            <button type="button" id="btnInspNext" class="insp-nav-btn" title="Sonraki terim" aria-label="Sonraki terim">›</button>
+          </div>
+          <h2 id="inspTitleEn">Hero Section</h2>
+          <div id="inspTitleTr" class="insp-title-tr">Ana Tanıtım Bölümü</div>
+          <code id="inspTagHint" class="insp-tag-hint">&lt;section class="hero"&gt;</code>
+          <div id="inspHierarchy" class="insp-hierarchy" aria-label="Bileşen hiyerarşisi"></div>
+        </div>
+
+        <div class="insp-tabs" role="tablist" aria-label="İnceleme sekmeleri">
+          <button type="button" class="insp-tab is-active" role="tab" aria-selected="true" data-insp-tab="explain">Açıklama</button>
+          <button type="button" class="insp-tab" role="tab" aria-selected="false" data-insp-tab="code">Kodlar</button>
+          <button type="button" class="insp-tab" role="tab" aria-selected="false" data-insp-tab="playground">Canlı Düzenle</button>
+        </div>
+
+        <div class="insp-body">
+          <!-- Sekme 1: Açıklama -->
+          <div id="inspPaneExplain" class="insp-pane" role="tabpanel">
+            <p id="inspSummary" class="insp-summary"></p>
+            <div class="insp-section">
+              <h3>Nasıl Çalışır?</h3>
+              <p id="inspExplanation" class="insp-text"></p>
+            </div>
+            <!-- Kutu Modeli İnteraktif Şeması (box-model seçilince görünür) -->
+            <div id="inspBoxDiagram" class="insp-section" hidden>
+              <h3>Canlı CSS Kutu Modeli Şeması</h3>
+              <div class="bm-diagram">
+                <div class="bm-d-margin">
+                  <span class="bm-d-label">margin: <b id="bmMarginVal">6px</b></span>
+                  <div class="bm-d-border">
+                    <span class="bm-d-label">border: <b id="bmBorderVal">3px</b></span>
+                    <div class="bm-d-padding">
+                      <span class="bm-d-label">padding: <b id="bmPaddingVal">14px</b></span>
+                      <div class="bm-d-content">CONTENT</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="insp-section">
+              <h3>Nerede Kullanılır?</h3>
+              <ul id="inspUseCases" class="insp-list"></ul>
+            </div>
+            <div class="insp-section">
+              <h3>En İyi Pratikler</h3>
+              <ul id="inspBestPractices" class="insp-list insp-list-good"></ul>
+            </div>
+            <div class="insp-section">
+              <h3>İlgili Terimler</h3>
+              <div id="inspRelated" class="insp-related"></div>
+            </div>
+          </div>
+
+          <!-- Sekme 2: Kodlar -->
+          <div id="inspPaneCode" class="insp-pane" role="tabpanel" hidden>
+            <div class="code-toolbar">
+              <div class="code-lang-tabs" role="tablist" aria-label="Kod dili">
+                <button type="button" class="lang-tab is-active" data-lang="html">HTML</button>
+                <button type="button" class="lang-tab" data-lang="css">CSS</button>
+                <button type="button" class="lang-tab" data-lang="js">JS</button>
+              </div>
+              <button type="button" id="btnCopyCode" class="copy-btn">Kopyala</button>
+            </div>
+            <pre class="code-block"><code id="inspCodeContent"></code></pre>
+
+            <div class="insp-section">
+              <h3>Temel Özellikler Rehberi</h3>
+              <div class="props-table-wrap">
+                <table class="props-table">
+                  <thead>
+                    <tr>
+                      <th>Özellik</th>
+                      <th>Örnek Değer</th>
+                      <th>Ne İşe Yarar?</th>
+                    </tr>
+                  </thead>
+                  <tbody id="inspPropsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sekme 3: Canlı Düzenle -->
+          <div id="inspPanePlayground" class="insp-pane" role="tabpanel" hidden>
+            <p class="pg-intro">Aşağıdaki kontroller demo sitedeki bu bileşenin gerçek stilini anında değiştirir.</p>
+            <div id="inspControls" class="pg-controls"></div>
+            <div class="insp-section">
+              <div class="live-css-head">
+                <h3>Üretilen Canlı CSS</h3>
+                <button type="button" id="btnCopyLiveCss" class="copy-btn copy-btn-sm">CSS Kopyala</button>
+              </div>
+              <pre class="code-block code-block-sm"><code id="inspLiveCss">/* Henüz değişiklik yapılmadı */</code></pre>
+            </div>
+            <div class="pg-reset-row">
+              <button type="button" id="btnResetTerm" class="reset-btn">Bu Öğeyi Sıfırla</button>
+              <button type="button" id="btnResetAll" class="reset-btn reset-btn-muted">Tümünü Sıfırla</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== VURGU & PİN KATMANLARI ==================== -->
+  <div id="overlayLayer" class="overlay-layer" aria-hidden="true">
+    <div id="hoverBox" class="inspect-box hover-box" hidden>
+      <span id="hoverLabel" class="inspect-label"></span>
+    </div>
+    <div id="selectedBox" class="inspect-box selected-box" hidden>
+      <span id="selectedLabel" class="inspect-label selected-label"></span>
+    </div>
+  </div>
+  <div id="pinLayer" class="pin-layer" hidden aria-label="Terim pinleri"></div>
+
+  <!-- ==================== MİNİ TEST (QUİZ) MODALI ==================== -->
+  <div id="quizModal" class="quiz-modal-backdrop" hidden>
+    <div class="quiz-modal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+      <div class="quiz-head">
+        <div>
+          <h2 id="quizTitle">Geliştirici Terimleri Mini Testi</h2>
+          <p id="quizSub">8 soruluk hızlı bilgi kontrolü</p>
+        </div>
+        <button type="button" id="btnQuizClose" class="icon-close-btn" aria-label="Testi kapat">×</button>
+      </div>
+      <div id="quizBody" class="quiz-body"></div>
+    </div>
+  </div>
+
+  <!-- Classic scripts: file:// uyumlu -->
+  <script src="terms-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
