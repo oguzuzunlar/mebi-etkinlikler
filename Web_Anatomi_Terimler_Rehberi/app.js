@@ -14,6 +14,7 @@
 
   /* ---------- Uygulama Durumu ---------- */
   const state = {
+    sourceMode: 'demo', // 'demo' | 'custom'
     inspectMode: true,
     pinsVisible: false,
     xrayActive: false,
@@ -30,7 +31,17 @@
     skeletonLoaded: false,
     domExtraCount: 0,
     viewport: 'desktop',
-    quiz: null
+    quiz: null,
+
+    // Kendi HTML'im modu
+    customLoaded: false,
+    customFileName: '',
+    customHeadInfo: null,
+    customDetectedMap: Object.create(null),
+    customSelectedEl: null,
+    customSelectedMatches: [],
+    customOverrides: new Map(), // Element -> { origInline: Map<prop, val>, changes: Object }
+    customOrigText: new WeakMap()
   };
 
   /* ---------- DOM Referansları ---------- */
@@ -38,6 +49,9 @@
   const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
   const dom = {
+    btnModeDemo: $('#btnModeDemo'),
+    btnModeCustom: $('#btnModeCustom'),
+    btnLoadNewHtml: $('#btnLoadNewHtml'),
     btnDrawer: $('#btnDrawer'),
     btnDrawerClose: $('#btnDrawerClose'),
     btnInspect: $('#btnInspect'),
@@ -50,15 +64,33 @@
 
     termDrawer: $('#termDrawer'),
     drawerCount: $('#drawerCount'),
+    drawerCustomNotice: $('#drawerCustomNotice'),
     drawerSearch: $('#drawerSearch'),
     drawerFilters: $('#drawerFilters'),
     drawerList: $('#drawerList'),
 
     demoCanvas: $('#demoCanvas'),
     browserFrame: $('#browserFrame'),
+    tabTitleText: $('.tab-title-text'),
     vpReadout: $('#vpReadout'),
     demoSite: $('#demoSite'),
+    demoUrlBar: $('#demoUrlBar'),
     demoUrlQuery: $('#demoUrlQuery'),
+
+    customSiteWrap: $('#customSiteWrap'),
+    customEmptyState: $('#customEmptyState'),
+    customDropzone: $('#customDropzone'),
+    customFileInput: $('#customFileInput'),
+    btnPickHtmlFile: $('#btnPickHtmlFile'),
+    btnLoadSampleCustom: $('#btnLoadSampleCustom'),
+    customHtmlInput: $('#customHtmlInput'),
+    btnRenderPasted: $('#btnRenderPasted'),
+    customFrameWrap: $('#customFrameWrap'),
+    customFileLabel: $('#customFileLabel'),
+    customStatsLabel: $('#customStatsLabel'),
+    customHeadChips: $('#customHeadChips'),
+    btnChangeCustomFile: $('#btnChangeCustomFile'),
+    customFrame: $('#customFrame'),
 
     demoDdBtn: $('#demoDdBtn'),
     demoDdPanel: $('#demoDdPanel'),
@@ -88,6 +120,7 @@
     inspTitleEn: $('#inspTitleEn'),
     inspTitleTr: $('#inspTitleTr'),
     inspTagHint: $('#inspTagHint'),
+    inspDetectedTags: $('#inspDetectedTags'),
     inspHierarchy: $('#inspHierarchy'),
     btnInspPrev: $('#btnInspPrev'),
     btnInspNext: $('#btnInspNext'),
@@ -96,6 +129,8 @@
     inspPaneCode: $('#inspPaneCode'),
     inspPanePlayground: $('#inspPanePlayground'),
     inspSummary: $('#inspSummary'),
+    inspElemMetaBox: $('#inspElemMetaBox'),
+    inspElemMetaGrid: $('#inspElemMetaGrid'),
     inspExplanation: $('#inspExplanation'),
     inspBoxDiagram: $('#inspBoxDiagram'),
     bmMarginVal: $('#bmMarginVal'),
@@ -277,7 +312,19 @@
       btn.type = 'button';
       btn.className = 'qp-chip';
       btn.textContent = t.termEn;
-      btn.addEventListener('click', () => selectTerm(id, { scroll: true }));
+      btn.addEventListener('click', () => {
+        if (state.sourceMode === 'custom' && state.customLoaded) {
+          const matches = state.customDetectedMap[id] || [];
+          if (matches.length > 0) {
+            matches[0].scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+            selectCustomElement(matches[0], id);
+          } else {
+            showToast(`"${t.termEn}" terimi bu sayfada bulunamadı; Demo modunda inceleyebilirsin.`);
+          }
+        } else {
+          selectTerm(id, { scroll: true });
+        }
+      });
       dom.quickPickChips.appendChild(btn);
     });
   }
@@ -308,7 +355,11 @@
       return normTr(`${t.termEn} ${t.termTr} ${t.tagHint} ${t.summary}`).includes(q);
     });
 
-    dom.drawerCount.textContent = `${filtered.length} / ${TERMS.length} terim listeleniyor`;
+    const isCustomLoaded = state.sourceMode === 'custom' && state.customLoaded;
+    dom.drawerCustomNotice.hidden = !isCustomLoaded;
+    dom.drawerCount.textContent = isCustomLoaded
+      ? `${filtered.length} terim · ${Object.keys(state.customDetectedMap).length} terim bu sayfada bulundu`
+      : `${filtered.length} / ${TERMS.length} terim listeleniyor`;
     dom.drawerList.innerHTML = '';
 
     if (filtered.length === 0) {
@@ -320,6 +371,7 @@
     }
 
     filtered.forEach((t) => {
+      const customMatches = isCustomLoaded ? (state.customDetectedMap[t.id] || []) : [];
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'dl-item'
@@ -330,9 +382,20 @@
         <span class="dl-info">
           <span class="dl-en">${escapeHtml(t.termEn)}</span>
           <span class="dl-tr">${escapeHtml(t.termTr)}</span>
-        </span>`;
+        </span>
+        ${customMatches.length ? `<span class="dl-count-pill" title="Bu sayfada ${customMatches.length} öğe eşleşti">${customMatches.length}</span>` : ''}`;
       btn.addEventListener('click', () => {
-        selectTerm(t.id, { scroll: true });
+        if (isCustomLoaded) {
+          if (customMatches.length > 0) {
+            const firstEl = customMatches[0];
+            firstEl.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+            selectCustomElement(firstEl, t.id);
+          } else {
+            showToast(`"${t.termEn}" terimi bu sayfada doğrudan tespit edilmedi.`);
+          }
+        } else {
+          selectTerm(t.id, { scroll: true });
+        }
         if (window.innerWidth < 900) toggleDrawer(false);
       });
       dom.drawerList.appendChild(btn);
@@ -382,6 +445,9 @@
     dom.inspTitleEn.textContent = term.termEn;
     dom.inspTitleTr.textContent = term.termTr;
     dom.inspTagHint.textContent = term.tagHint;
+    dom.inspDetectedTags.hidden = true;
+    dom.inspElemMetaBox.hidden = true;
+    updateCodeTabLabels('demo');
 
     renderHierarchy(term);
     renderExplainTab(term);
@@ -395,8 +461,12 @@
   function clearSelection() {
     state.selectedId = null;
     state.selectedEl = null;
+    state.customSelectedEl = null;
+    state.customSelectedMatches = [];
     dom.inspectorDetail.hidden = true;
     dom.inspectorEmpty.hidden = false;
+    dom.inspDetectedTags.hidden = true;
+    dom.inspElemMetaBox.hidden = true;
     dom.selectedBox.hidden = true;
     dom.hoverBox.hidden = true;
     renderDrawerList();
@@ -819,23 +889,869 @@
     }
   }
 
+  /* =====================================================================
+     KENDİ HTML'İM MODU — YÜKLEME, OTOMATİK TESPİT & EVRENSEL EDİTÖR
+     ===================================================================== */
+  const SAMPLE_CUSTOM_HTML = `<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Kendi HTML'im modunu test etmek için örnek geliştirici portföy sayfası." />
+  <title>Deniz Kaya — Frontend Geliştirici Portföyü</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f8fafc; color: #0f172a; }
+    .banner { background: #0f172a; color: #38bdf8; text-align: center; padding: 8px 16px; font-size: 12px; font-weight: 600; }
+    header { position: sticky; top: 0; z-index: 20; display: flex; justify-content: space-between; align-items: center; padding: 14px 28px; background: rgba(255,255,255,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid #e2e8f0; }
+    .logo { font-weight: 800; font-size: 18px; color: #4f46e5; text-decoration: none; }
+    nav { display: flex; gap: 16px; }
+    nav a { text-decoration: none; color: #475569; font-size: 14px; font-weight: 600; }
+    main { max-width: 980px; margin: 0 auto; padding: 32px 20px; }
+    .hero { display: grid; grid-template-columns: 1.3fr 0.7fr; gap: 24px; align-items: center; padding: 36px; border-radius: 20px; background: linear-gradient(135deg, #eef2ff, #ecfeff); border: 1px solid #c7d2fe; margin-bottom: 28px; }
+    .badge { display: inline-block; padding: 4px 12px; border-radius: 999px; background: #4f46e5; color: #fff; font-size: 11px; font-weight: 700; margin-bottom: 12px; }
+    h1 { margin: 0 0 12px; font-size: 32px; line-height: 1.15; }
+    .hero p { margin: 0 0 20px; color: #475569; line-height: 1.55; }
+    .cta { display: inline-block; padding: 11px 22px; border-radius: 10px; border: none; background: #4f46e5; color: #fff; font-weight: 700; cursor: pointer; box-shadow: 0 8px 20px -6px rgba(79,70,229,0.5); }
+    .ghost { margin-left: 8px; padding: 10px 18px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: transparent; color: #0f172a; font-weight: 600; cursor: pointer; }
+    .hero-card { background: rgba(255,255,255,0.75); backdrop-filter: blur(12px); border: 1px solid #fff; border-radius: 16px; padding: 20px; box-shadow: 0 14px 30px -12px rgba(15,23,42,0.16); }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 18px; box-shadow: 0 4px 12px rgba(15,23,42,0.04); }
+    .card h3 { margin: 0 0 8px; font-size: 16px; }
+    .card p { margin: 0; font-size: 13px; color: #64748b; line-height: 1.5; }
+    progress { width: 100%; height: 10px; margin-top: 12px; accent-color: #4f46e5; }
+    details { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 16px; margin-bottom: 10px; }
+    summary { font-weight: 700; cursor: pointer; }
+    form { background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px; margin-top: 24px; display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+    .field { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 12px; font-weight: 600; color: #475569; }
+    input { padding: 9px 12px; border-radius: 8px; border: 1px solid #cbd5e1; font-size: 13px; }
+    footer { background: #0f172a; color: #94a3b8; text-align: center; padding: 24px; margin-top: 32px; font-size: 12px; }
+    @media (max-width: 680px) { .hero, .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="banner" role="region" aria-label="Duyuru">🚀 Bu örnek sayfa üzerinde herhangi bir öğeye tıklayarak gerçek HTML ve CSS kodunu incele!</div>
+  <header>
+    <a href="#" class="logo">Deniz.dev</a>
+    <nav aria-label="Ana menü">
+      <a href="#projeler">Projeler</a>
+      <a href="#sss">SSS</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <div>
+        <span class="badge">Açık Kaynak</span>
+        <h1>Kullanıcı Odaklı Web Arayüzleri Üretiyorum</h1>
+        <p>Bu şablon kendi HTML dosyalarını nasıl tarayacağımızı göstermek için oluşturuldu. Canlı Düzenle sekmesinden renkleri, boşlukları ve grid sütunlarını anında değiştir!</p>
+        <button class="cta" type="button">Projeleri Gör</button>
+        <button class="ghost" type="button">CV İndir</button>
+      </div>
+      <aside class="hero-card">
+        <h3>Özet Metrikler</h3>
+        <p>18 tamamlanan proje · WCAG AA uyumlu tasarım sistemi.</p>
+        <progress value="82" max="100"></progress>
+      </aside>
+    </section>
+
+    <section id="projeler" class="grid">
+      <article class="card">
+        <h3>E-Ticaret Arayüzü</h3>
+        <p>CSS Grid, filtreleme çubuğu ve responsive ürün kartları.</p>
+      </article>
+      <article class="card">
+        <h3>Analitik Paneli</h3>
+        <p>Flexbox araç çubukları, koyu tema ve erişilebilir grafikler.</p>
+      </article>
+      <article class="card">
+        <h3>Tasarım Sistemi</h3>
+        <p>Tekrar kullanılabilir buton, rozet, modal ve form kütüphanesi.</p>
+      </article>
+    </section>
+
+    <section id="sss">
+      <details open>
+        <summary>Kendi CSS dosyam varsa nasıl yüklerim?</summary>
+        <p>Dosya Seç penceresinde <code>.html</code> dosyanla birlikte <code>.css</code> ve <code>.js</code> dosyalarını da seçersen otomatik olarak sayfa içine gömülür.</p>
+      </details>
+      <details>
+        <summary>Yaptığım değişiklikler orijinal dosyamı bozar mı?</summary>
+        <p>Hayır. Tüm değişiklikler yalnızca tarayıcı belleğindeki önizlemede uygulanır.</p>
+      </details>
+    </section>
+
+    <form id="iletisim">
+      <div class="field">
+        <label for="mail">E-posta</label>
+        <input id="mail" type="email" placeholder="merhaba@ornek.com" required />
+      </div>
+      <button class="cta" type="submit">Mesaj Gönder</button>
+    </form>
+  </main>
+  <footer>© 2026 Deniz Kaya — Kendi HTML'im Örnek Şablonu</footer>
+</body>
+</html>`;
+
+  function updateCodeTabLabels(mode) {
+    const labels = mode === 'custom'
+      ? { html: 'Gerçek HTML', css: 'Hesaplanan CSS', js: 'Referans Kod' }
+      : { html: 'HTML', css: 'CSS', js: 'JS' };
+    $$('.lang-tab').forEach((btn) => {
+      if (labels[btn.dataset.lang]) btn.textContent = labels[btn.dataset.lang];
+    });
+  }
+
+  function setSourceMode(mode) {
+    state.sourceMode = mode;
+    const isCustom = mode === 'custom';
+
+    dom.btnModeDemo.classList.toggle('is-active', !isCustom);
+    dom.btnModeDemo.setAttribute('aria-pressed', String(!isCustom));
+    dom.btnModeCustom.classList.toggle('is-active', isCustom);
+    dom.btnModeCustom.setAttribute('aria-pressed', String(isCustom));
+
+    dom.demoSite.hidden = isCustom;
+    dom.customSiteWrap.hidden = !isCustom;
+    dom.btnLoadNewHtml.hidden = !(isCustom && state.customLoaded);
+
+    if (isCustom) {
+      dom.tabTitleText.textContent = state.customLoaded
+        ? (state.customHeadInfo?.title || state.customFileName)
+        : 'Kendi HTML Sayfanı Yükle';
+      dom.demoUrlBar.innerHTML = `<span class="url-lock" aria-hidden="true">📄</span><span class="url-protocol">local://</span><span class="url-domain">${escapeHtml(state.customFileName || 'dosya-sec.html')}</span>`;
+      updateCodeTabLabels('custom');
+    } else {
+      dom.tabTitleText.textContent = 'NovaWeb Akademi — Modern Web';
+      dom.demoUrlBar.innerHTML = `<span class="url-lock" aria-hidden="true">🔒</span><span class="url-protocol">https://</span><span class="url-sub">akademi.</span><span class="url-domain">novaweb.dev</span><span class="url-path">/kurslar/frontend</span><span id="demoUrlQuery" class="url-query">${state.urlQueryAlt ? '?sayfa=2&amp;tema=koyu&amp;filtre=css' : '?seviye=temel&amp;siralama=populer'}</span><span class="url-hash">#bilesenler</span>`;
+      dom.demoUrlQuery = $('#demoUrlQuery');
+      updateCodeTabLabels('demo');
+    }
+
+    clearSelection();
+    renderDrawerList();
+    if (state.pinsVisible) renderPins();
+  }
+
+  function inlineExternalAssets(htmlText, assetMap) {
+    let result = String(htmlText || '');
+    // <link rel="stylesheet" href="..."> -> <style>...</style>
+    result = result.replace(/<link\b[^>]*rel=["']?stylesheet["']?[^>]*href=["']([^"']+)["'][^>]*\/?>/gi, (full, href) => {
+      const base = href.split(/[?#]/)[0].split('/').pop().toLowerCase();
+      if (assetMap.css[base]) {
+        return `<style data-inlined="${escapeHtml(base)}">\n${assetMap.css[base]}\n</style>`;
+      }
+      return full;
+    });
+    // href önce gelmiş olabilir
+    result = result.replace(/<link\b[^>]*href=["']([^"']+)["'][^>]*rel=["']?stylesheet["']?[^>]*\/?>/gi, (full, href) => {
+      const base = href.split(/[?#]/)[0].split('/').pop().toLowerCase();
+      if (assetMap.css[base]) {
+        return `<style data-inlined="${escapeHtml(base)}">\n${assetMap.css[base]}\n</style>`;
+      }
+      return full;
+    });
+    // <script src="..."></script> -> inline script
+    result = result.replace(/<script\b[^>]*src=["']([^"']+)["'][^>]*>\s*<\/script>/gi, (full, src) => {
+      const base = src.split(/[?#]/)[0].split('/').pop().toLowerCase();
+      if (assetMap.js[base]) {
+        const safeJs = assetMap.js[base].replace(/<\/script/gi, '<\\/script');
+        return `<script data-inlined="${escapeHtml(base)}">\n${safeJs}\n<\/script>`;
+      }
+      return full;
+    });
+    return result;
+  }
+
+  async function loadCustomFiles(fileList) {
+    const files = Array.from(fileList || []);
+    if (files.length === 0) return;
+
+    const htmlFile = files.find((f) => /\.html?$/i.test(f.name));
+    if (!htmlFile) {
+      showToast('Lütfen en az bir .html veya .htm dosyası seçin.');
+      return;
+    }
+
+    const assetMap = { css: Object.create(null), js: Object.create(null) };
+    let inlinedCount = 0;
+
+    for (const f of files) {
+      const lower = f.name.toLowerCase();
+      if (/\.css$/.test(lower)) {
+        assetMap.css[lower] = await f.text();
+        inlinedCount++;
+      } else if (/\.js$/.test(lower)) {
+        assetMap.js[lower] = await f.text();
+        inlinedCount++;
+      }
+    }
+
+    let htmlText = await htmlFile.text();
+    if (inlinedCount > 0) {
+      htmlText = inlineExternalAssets(htmlText, assetMap);
+    }
+
+    loadCustomHtml(htmlText, htmlFile.name);
+    if (inlinedCount > 0) {
+      showToast(`${htmlFile.name} + ${inlinedCount} ek dosya (CSS/JS) yüklendi.`);
+    }
+  }
+
+  function showCustomEmptyState() {
+    dom.customEmptyState.hidden = false;
+    dom.customFrameWrap.hidden = true;
+    dom.btnLoadNewHtml.hidden = true;
+    clearSelection();
+  }
+
+  function loadCustomHtml(rawHtml, fileName) {
+    if (!rawHtml || !rawHtml.trim()) {
+      showToast('Lütfen geçerli bir HTML içeriği girin.');
+      return;
+    }
+
+    state.customFileName = fileName || 'yapistirilan-sayfa.html';
+    state.customLoaded = true;
+    state.customOverrides = new Map();
+    state.customOrigText = new WeakMap();
+    state.customDetectedMap = Object.create(null);
+
+    setSourceMode('custom');
+    dom.customEmptyState.hidden = true;
+    dom.customFrameWrap.hidden = false;
+    dom.btnLoadNewHtml.hidden = false;
+    dom.customFileLabel.textContent = state.customFileName;
+
+    dom.customFrame.onload = () => {
+      try {
+        const doc = dom.customFrame.contentDocument;
+        const win = dom.customFrame.contentWindow;
+        if (!doc || !win) {
+          showToast('Sayfa içeriğine erişilemedi.');
+          return;
+        }
+        attachCustomFrame(doc, win);
+        scanCustomDocument(doc, win);
+        syncCustomXray();
+        syncOverlays();
+        if (state.pinsVisible) renderPins();
+      } catch (err) {
+        showToast('HTML tarama hatası: ' + err.message);
+      }
+    };
+
+    dom.customFrame.srcdoc = rawHtml;
+  }
+
+  function analyzeCustomElement(el, win) {
+    if (!el || el.nodeType !== 1) return ['dom-tree'];
+    const matches = [];
+    const add = (id) => { if (TERM_MAP[id] && !matches.includes(id)) matches.push(id); };
+
+    const tag = el.tagName.toUpperCase();
+    const clsId = normTr(`${typeof el.className === 'string' ? el.className : ''} ${el.id || ''}`);
+    const role = (el.getAttribute('role') || '').toLowerCase();
+    const cs = win.getComputedStyle(el);
+
+    // 1. Semantik HTML5 etiketleri
+    if (tag === 'HEADER') add('header-navbar');
+    if (tag === 'NAV') add('nav-links');
+    if (tag === 'ASIDE') add('sidebar');
+    if (tag === 'FOOTER') add('footer');
+    if (tag === 'DETAILS' || tag === 'SUMMARY') add('accordion');
+    if (tag === 'DIALOG' || role === 'dialog' || role === 'alertdialog') add('modal-dialog');
+    if (tag === 'PROGRESS' || role === 'progressbar') add('progress-bar');
+    if (tag === 'FORM') add('form-validation');
+    if (tag === 'IMG' || tag === 'PICTURE') add('lazy-image');
+    if (tag === 'SVG' || tag === 'svg') add('brand-logo');
+    if (/^H[1-6]$/.test(tag) || tag === 'P' || tag === 'BLOCKQUOTE') add('typography');
+
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA' || tag === 'LABEL') {
+      const inpType = (el.getAttribute('type') || '').toLowerCase();
+      if (inpType === 'search' || role === 'search') add('search-bar');
+      else if (role === 'switch') add('toggle-switch');
+      else add('form-validation');
+    }
+
+    if (tag === 'BUTTON' || (tag === 'A' && /btn|button|cta/.test(clsId))) {
+      if (/ghost|secondary|outline/.test(clsId)) add('secondary-button');
+      else add('cta-button');
+    } else if (tag === 'A') {
+      if (el.closest('nav')) add('nav-links');
+      const href = el.getAttribute('href') || '';
+      if (href.startsWith('http') || href.includes('?') || href.includes('#')) add('url-anatomy');
+    }
+
+    // 2. ARIA & erişilebilirlik ipuçları
+    if (role === 'tablist' || role === 'tab' || role === 'tabpanel') add('tabs-component');
+    if (role === 'tooltip') add('tooltip-trigger');
+    if (role === 'status' || el.getAttribute('aria-live')) add('toast-notification');
+    if (role === 'search') add('search-bar');
+    if (el.hasAttribute('aria-expanded') || el.hasAttribute('aria-haspopup')) add('dropdown-menu');
+    if (el.hasAttribute('aria-label') || el.hasAttribute('aria-labelledby') || el.hasAttribute('aria-describedby') || el.hasAttribute('aria-current') || el.hasAttribute('role')) {
+      add('a11y-aria');
+    }
+
+    // 3. Sınıf / ID desenleri
+    if (/announcement|banner|topbar/.test(clsId)) add('announcement-bar');
+    if (/breadcrumb/.test(clsId)) add('breadcrumb');
+    if (/hero|jumbotron/.test(clsId)) add('hero-section');
+    if (/container|wrapper/.test(clsId)) add('container');
+    if (/avatar|profile-pic/.test(clsId)) add('avatar-profile');
+    if (/badge|pill|chip|tag/.test(clsId)) add('badge-pill');
+    if (/card/.test(clsId)) add('card-component');
+    if (/dropdown|menu/.test(clsId)) add('dropdown-menu');
+    if (/tooltip/.test(clsId)) add('tooltip-trigger');
+    if (/skeleton|shimmer/.test(clsId)) add('skeleton-loader');
+    if (/toast|snackbar|notif/.test(clsId)) add('toast-notification');
+    if (/modal|popup|dialog/.test(clsId)) add('modal-dialog');
+    if (/pagination|pager/.test(clsId)) add('pagination');
+    if (/switch|toggle/.test(clsId)) add('toggle-switch');
+    if (/theme/.test(clsId)) add('theme-toggle');
+    if (/logo|brand/.test(clsId)) add('brand-logo');
+    if (/sidebar|drawer/.test(clsId)) add('sidebar');
+
+    // 4. Hesaplanmış CSS desenleri
+    if (cs.display === 'grid' || cs.display === 'inline-grid') add('css-grid');
+    if (cs.display === 'flex' || cs.display === 'inline-flex') add('flexbox');
+    if (cs.position === 'sticky' || cs.position === 'fixed') add('header-navbar');
+    if (cs.zIndex && cs.zIndex !== 'auto' && Number(cs.zIndex) > 0) add('z-index-stack');
+    if (cs.backdropFilter && cs.backdropFilter !== 'none') add('glass-card');
+    if (cs.animationName && cs.animationName !== 'none' && /shimmer|skeleton|pulse|load/.test(cs.animationName)) add('skeleton-loader');
+    if (cs.maxWidth && cs.maxWidth !== 'none' && (cs.marginLeft === cs.marginRight) && parseFloat(cs.maxWidth) >= 500) add('container');
+    if (tag === 'DIV' || tag === 'SECTION' || tag === 'ARTICLE' || tag === 'MAIN') {
+      const hasShadowOrBorder = (cs.boxShadow && cs.boxShadow !== 'none') || parseFloat(cs.borderRadius) >= 8;
+      if (hasShadowOrBorder && el.children.length > 0 && matches.length === 0) add('card-component');
+    }
+
+    // Fallback
+    if (matches.length === 0) {
+      if (el.children.length === 0 && (el.textContent || '').trim()) add('typography');
+      add('box-model');
+      add('dom-tree');
+    }
+    return matches;
+  }
+
+  function scanCustomDocument(doc, win) {
+    const head = doc.head;
+    const htmlEl = doc.documentElement;
+    const headInfo = {
+      title: (doc.title || '').trim(),
+      hasViewport: Boolean(head && head.querySelector('meta[name="viewport"]')),
+      hasDescription: Boolean(head && head.querySelector('meta[name="description"]')),
+      hasOg: Boolean(head && head.querySelector('meta[property^="og:"]')),
+      hasFavicon: Boolean(head && head.querySelector('link[rel*="icon"]')),
+      lang: (htmlEl && htmlEl.getAttribute('lang')) || ''
+    };
+    state.customHeadInfo = headInfo;
+    dom.tabTitleText.textContent = headInfo.title || state.customFileName;
+
+    const map = Object.create(null);
+    const pushMap = (id, el) => {
+      if (!TERM_MAP[id]) return;
+      if (!map[id]) map[id] = [];
+      if (map[id].length < 40) map[id].push(el);
+    };
+
+    if (headInfo.hasFavicon || headInfo.title) pushMap('favicon', doc.body);
+    if (headInfo.hasDescription || headInfo.hasOg) pushMap('seo-meta', doc.body);
+    if (headInfo.hasViewport) pushMap('viewport', doc.body);
+
+    const allEls = doc.body ? Array.from(doc.body.querySelectorAll('*')) : [];
+    const skip = new Set(['SCRIPT', 'STYLE', 'META', 'LINK', 'NOSCRIPT', 'BR', 'HR', 'SOURCE', 'PATH', 'RECT', 'CIRCLE', 'LINE', 'POLYLINE', 'POLYGON', 'DEFS', 'LINEARGRADIENT', 'STOP']);
+    let scanned = 0;
+
+    for (const el of allEls) {
+      if (scanned >= 800) break;
+      if (skip.has(el.tagName.toUpperCase())) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width === 0 || r.height === 0) continue;
+      scanned++;
+      const matched = analyzeCustomElement(el, win);
+      matched.forEach((id) => pushMap(id, el));
+    }
+
+    state.customDetectedMap = map;
+    const foundTermCount = Object.keys(map).length;
+    dom.customStatsLabel.textContent = `${foundTermCount} terim · ${scanned} öğe tarandı`;
+
+    const chips = [
+      { label: 'title', ok: Boolean(headInfo.title) },
+      { label: 'lang', ok: Boolean(headInfo.lang) },
+      { label: 'viewport', ok: headInfo.hasViewport },
+      { label: 'meta desc', ok: headInfo.hasDescription },
+      { label: 'og:*', ok: headInfo.hasOg },
+      { label: 'favicon', ok: headInfo.hasFavicon }
+    ];
+    dom.customHeadChips.innerHTML = chips
+      .map((c) => `<span class="hc-chip ${c.ok ? 'is-ok' : 'is-miss'}" title="<head> içinde ${c.label} ${c.ok ? 'bulundu' : 'eksik'}">${c.ok ? '✓' : '×'} ${c.label}</span>`)
+      .join('');
+
+    renderDrawerList();
+  }
+
+  function syncCustomXray() {
+    const doc = dom.customFrame && dom.customFrame.contentDocument;
+    if (!doc || !doc.head) return;
+    const existing = doc.getElementById('__wa_xray_style');
+    if (state.xrayActive) {
+      if (!existing) {
+        const st = doc.createElement('style');
+        st.id = '__wa_xray_style';
+        st.textContent = 'body * { outline: 1px dashed rgba(34, 211, 238, 0.65) !important; outline-offset: -1px; }';
+        doc.head.appendChild(st);
+      }
+    } else if (existing) {
+      existing.remove();
+    }
+  }
+
+  function getIframeOffsetRect(el) {
+    const fr = dom.customFrame.getBoundingClientRect();
+    const er = el.getBoundingClientRect();
+    return {
+      top: fr.top + er.top,
+      left: fr.left + er.left,
+      width: er.width,
+      height: er.height,
+      bottom: fr.top + er.bottom,
+      right: fr.left + er.right
+    };
+  }
+
+  function attachCustomFrame(doc, win) {
+    doc.addEventListener('mousemove', (e) => {
+      if (state.sourceMode !== 'custom' || !state.inspectMode) {
+        dom.hoverBox.hidden = true;
+        return;
+      }
+      let target = e.target;
+      if (!target || target === doc.documentElement || target === doc.body || target.nodeType !== 1) {
+        dom.hoverBox.hidden = true;
+        return;
+      }
+      if (target.closest && target.closest('svg') && target.tagName.toUpperCase() !== 'SVG') {
+        target = target.closest('svg');
+      }
+      const matches = analyzeCustomElement(target, win);
+      const primary = TERM_MAP[matches[0]];
+      const r = getIframeOffsetRect(target);
+      dom.hoverBox.hidden = false;
+      dom.hoverBox.style.top = `${r.top}px`;
+      dom.hoverBox.style.left = `${r.left}px`;
+      dom.hoverBox.style.width = `${r.width}px`;
+      dom.hoverBox.style.height = `${r.height}px`;
+      dom.hoverLabel.textContent = `${primary ? primary.termEn : 'DOM'} · ${formatElementSelector(target, true)}`;
+    }, { passive: true });
+
+    doc.addEventListener('mouseleave', () => {
+      dom.hoverBox.hidden = true;
+    });
+
+    doc.addEventListener('click', (e) => {
+      if (state.sourceMode !== 'custom' || !state.inspectMode) return;
+      let target = e.target;
+      if (!target || target === doc.documentElement || target === doc.body || target.nodeType !== 1) return;
+      if (target.closest && target.closest('svg') && target.tagName.toUpperCase() !== 'SVG') {
+        target = target.closest('svg');
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      selectCustomElement(target);
+    }, true);
+
+    win.addEventListener('scroll', syncOverlays, { passive: true });
+    win.addEventListener('resize', syncOverlays, { passive: true });
+  }
+
+  function formatElementSelector(el, shortMode = false) {
+    if (!el) return '';
+    let s = el.tagName.toLowerCase();
+    if (el.id) s += `#${el.id}`;
+    const cls = typeof el.className === 'string'
+      ? el.className.trim().split(/\s+/).filter(Boolean).slice(0, shortMode ? 1 : 2)
+      : [];
+    if (cls.length) s += '.' + cls.join('.');
+    return s;
+  }
+
+  function prettyOuterHtml(el) {
+    const raw = el.outerHTML || '';
+    const trimmed = raw.length > 2400 ? raw.slice(0, 2400) + '\n<!-- ... devamı kısaltıldı ... -->' : raw;
+    return trimmed;
+  }
+
+  function getComputedCssSnippet(el, win) {
+    const cs = win.getComputedStyle(el);
+    const props = [
+      'display', 'position', 'width', 'height',
+      'padding', 'margin', 'border', 'border-radius',
+      'font-family', 'font-size', 'font-weight', 'line-height',
+      'color', 'background-color', 'box-shadow', 'z-index'
+    ];
+    if (cs.display.includes('flex')) props.push('flex-direction', 'justify-content', 'align-items', 'gap');
+    if (cs.display.includes('grid')) props.push('grid-template-columns', 'align-items', 'gap');
+    const lines = props
+      .map((p) => `  ${p}: ${cs.getPropertyValue(p)};`)
+      .filter((l) => !/:\s*(none|auto|normal|0px);\s*$/.test(l) || /display|padding|margin/.test(l));
+    return `${formatElementSelector(el)} {\n${lines.join('\n')}\n}`;
+  }
+
+  function selectCustomElement(el, forcedTermId) {
+    const win = dom.customFrame.contentWindow;
+    if (!el || !win) return;
+
+    const matches = analyzeCustomElement(el, win);
+    const termId = (forcedTermId && matches.includes(forcedTermId))
+      ? forcedTermId
+      : (forcedTermId && TERM_MAP[forcedTermId] ? forcedTermId : matches[0]);
+    const term = TERM_MAP[termId] || TERM_MAP['dom-tree'];
+
+    state.customSelectedEl = el;
+    state.customSelectedMatches = matches.includes(term.id) ? matches : [term.id, ...matches];
+    state.selectedId = term.id;
+    state.selectedEl = el;
+
+    if (!state.visited.has(term.id)) {
+      state.visited.add(term.id);
+      saveVisited();
+      updateProgress();
+    }
+
+    dom.inspectorEmpty.hidden = true;
+    dom.inspectorDetail.hidden = false;
+
+    const cat = CATEGORIES[term.category] || { label: term.category, color: '#818cf8' };
+    dom.inspCatBadge.textContent = cat.label;
+    dom.inspCatBadge.style.color = cat.color;
+    dom.inspLevelBadge.textContent = term.level;
+    dom.inspTitleEn.textContent = term.termEn;
+    dom.inspTitleTr.textContent = term.termTr;
+    dom.inspTagHint.textContent = `<${formatElementSelector(el)}>`;
+
+    // Tespit edilen tüm terim çipleri
+    dom.inspDetectedTags.hidden = false;
+    dom.inspDetectedTags.innerHTML = '';
+    state.customSelectedMatches.forEach((mid) => {
+      const mt = TERM_MAP[mid];
+      if (!mt) return;
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'det-chip' + (mid === term.id ? ' is-active' : '');
+      chip.textContent = mt.termEn;
+      chip.addEventListener('click', () => selectCustomElement(el, mid));
+      dom.inspDetectedTags.appendChild(chip);
+    });
+
+    updateCodeTabLabels('custom');
+    renderCustomHierarchy(el);
+    renderExplainTab(term);
+    renderCustomElemMeta(el, win);
+    dom.inspBoxDiagram.hidden = false;
+    renderCustomBoxDiagram(el, win);
+    renderCustomCodeTab(el, term, win);
+    renderCustomPlaygroundTab(el, win);
+    renderDrawerList();
+    syncOverlays();
+    if (state.pinsVisible) renderPins();
+  }
+
+  function renderCustomHierarchy(el) {
+    dom.inspHierarchy.innerHTML = '';
+    const parents = [];
+    let p = el.parentElement;
+    while (p && p.tagName !== 'HTML' && parents.length < 4) {
+      parents.unshift(p);
+      p = p.parentElement;
+    }
+    parents.forEach((pel) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hier-link';
+      b.textContent = `↑ ${formatElementSelector(pel, true)}`;
+      b.addEventListener('click', () => selectCustomElement(pel));
+      dom.inspHierarchy.appendChild(b);
+    });
+    const children = Array.from(el.children).slice(0, 3);
+    if (children.length > 0) {
+      const sep = document.createElement('span');
+      sep.textContent = 'Alt:';
+      dom.inspHierarchy.appendChild(sep);
+      children.forEach((cel) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'hier-link';
+        b.textContent = formatElementSelector(cel, true);
+        b.addEventListener('click', () => selectCustomElement(cel));
+        dom.inspHierarchy.appendChild(b);
+      });
+    }
+  }
+
+  function renderCustomElemMeta(el, win) {
+    const r = el.getBoundingClientRect();
+    const cs = win.getComputedStyle(el);
+    const a11yAttrs = ['role', 'alt', 'type', 'aria-label', 'aria-expanded', 'aria-current']
+      .filter((a) => el.hasAttribute(a))
+      .map((a) => `${a}="${el.getAttribute(a)}"`);
+
+    dom.inspElemMetaBox.hidden = false;
+    dom.inspElemMetaGrid.innerHTML = `
+      <div class="em-item em-full"><span class="em-key">Seçici</span><span class="em-val">${escapeHtml(formatElementSelector(el))}</span></div>
+      <div class="em-item"><span class="em-key">Boyut</span><span class="em-val">${Math.round(r.width)} × ${Math.round(r.height)} px</span></div>
+      <div class="em-item"><span class="em-key">Display</span><span class="em-val">${escapeHtml(cs.display)}</span></div>
+      <div class="em-item"><span class="em-key">Position</span><span class="em-val">${escapeHtml(cs.position)}</span></div>
+      <div class="em-item"><span class="em-key">Z-Index</span><span class="em-val">${escapeHtml(cs.zIndex)}</span></div>
+      ${a11yAttrs.length ? `<div class="em-item em-full"><span class="em-key">Erişilebilirlik / Nitelikler</span><span class="em-val">${escapeHtml(a11yAttrs.join(' · '))}</span></div>` : ''}`;
+  }
+
+  function renderCustomBoxDiagram(el, win) {
+    const cs = win.getComputedStyle(el);
+    dom.bmMarginVal.textContent = cs.marginTop;
+    dom.bmBorderVal.textContent = cs.borderTopWidth;
+    dom.bmPaddingVal.textContent = cs.paddingTop;
+  }
+
+  function renderCustomCodeTab(el, term, win) {
+    $$('.lang-tab').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.dataset.lang === state.codeLang);
+    });
+    let text = '';
+    let highlightLang = state.codeLang;
+    if (state.codeLang === 'html') {
+      text = prettyOuterHtml(el);
+    } else if (state.codeLang === 'css') {
+      text = getComputedCssSnippet(el, win);
+    } else {
+      text = `/* Eşleşen Terim: ${term.termEn} (${term.termTr}) */\n\n` + (term.code.js || term.code.css || '');
+      highlightLang = 'js';
+    }
+    dom.inspCodeContent.innerHTML = highlightCode(text, highlightLang);
+    dom.inspPropsBody.innerHTML = (term.propertiesGuide || []).map((p) => `
+      <tr>
+        <td>${escapeHtml(p.prop)}</td>
+        <td>${escapeHtml(p.values)}</td>
+        <td>${escapeHtml(p.desc)}</td>
+      </tr>`).join('');
+  }
+
+  function ensureCustomOverrideRecord(el) {
+    if (!state.customOverrides.has(el)) {
+      state.customOverrides.set(el, { origInline: new Map(), changes: Object.create(null) });
+    }
+    return state.customOverrides.get(el);
+  }
+
+  function applyCustomStyle(el, cssProp, value) {
+    const rec = ensureCustomOverrideRecord(el);
+    if (!rec.origInline.has(cssProp)) {
+      rec.origInline.set(cssProp, el.style[cssProp] || '');
+    }
+    el.style[cssProp] = value;
+    rec.changes[camelToKebab(cssProp)] = value;
+    const win = dom.customFrame.contentWindow;
+    if (win) renderCustomBoxDiagram(el, win);
+    renderCustomLiveCss(el);
+    syncOverlays();
+  }
+
+  function renderCustomLiveCss(el) {
+    const rec = state.customOverrides.get(el);
+    if (!rec || Object.keys(rec.changes).length === 0) {
+      dom.inspLiveCss.textContent = '/* Henüz değişiklik yapılmadı */';
+      return;
+    }
+    const lines = Object.entries(rec.changes).map(([k, v]) => `  ${k}: ${v};`);
+    const css = `${formatElementSelector(el)} {\n${lines.join('\n')}\n}`;
+    dom.inspLiveCss.innerHTML = highlightCode(css, 'css');
+  }
+
+  function renderCustomPlaygroundTab(el, win) {
+    dom.inspControls.innerHTML = '';
+    const cs = win.getComputedStyle(el);
+
+    const addRange = (label, cssProp, unit, min, max, step, startVal) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'pg-ctrl';
+      const valSpan = document.createElement('span');
+      valSpan.className = 'pg-val';
+      valSpan.textContent = `${startVal}${unit}`;
+      const row = document.createElement('div');
+      row.className = 'pg-ctrl-row';
+      row.innerHTML = `<span>${escapeHtml(label)}</span>`;
+      row.appendChild(valSpan);
+      const input = document.createElement('input');
+      input.type = 'range';
+      input.min = min;
+      input.max = max;
+      input.step = step;
+      input.value = startVal;
+      input.addEventListener('input', () => {
+        valSpan.textContent = `${input.value}${unit}`;
+        applyCustomStyle(el, cssProp, `${input.value}${unit}`);
+      });
+      wrap.appendChild(row);
+      wrap.appendChild(input);
+      dom.inspControls.appendChild(wrap);
+    };
+
+    const addColor = (label, cssProp, startVal) => {
+      const hex = rgbToHex(startVal);
+      const wrap = document.createElement('div');
+      wrap.className = 'pg-ctrl';
+      const valSpan = document.createElement('span');
+      valSpan.className = 'pg-val';
+      valSpan.textContent = hex;
+      const row = document.createElement('div');
+      row.className = 'pg-ctrl-row';
+      row.innerHTML = `<span>${escapeHtml(label)}</span>`;
+      row.appendChild(valSpan);
+      const input = document.createElement('input');
+      input.type = 'color';
+      input.value = hex;
+      input.addEventListener('input', () => {
+        valSpan.textContent = input.value;
+        applyCustomStyle(el, cssProp, input.value);
+      });
+      wrap.appendChild(row);
+      wrap.appendChild(input);
+      dom.inspControls.appendChild(wrap);
+    };
+
+    const addSelect = (label, cssProp, options, startVal) => {
+      const wrap = document.createElement('div');
+      wrap.className = 'pg-ctrl';
+      const row = document.createElement('div');
+      row.className = 'pg-ctrl-row';
+      row.innerHTML = `<span>${escapeHtml(label)}</span>`;
+      const sel = document.createElement('select');
+      options.forEach((opt) => {
+        const o = document.createElement('option');
+        o.value = opt.value;
+        o.textContent = opt.label;
+        if (opt.value === startVal) o.selected = true;
+        sel.appendChild(o);
+      });
+      sel.addEventListener('change', () => applyCustomStyle(el, cssProp, sel.value));
+      wrap.appendChild(row);
+      wrap.appendChild(sel);
+      dom.inspControls.appendChild(wrap);
+    };
+
+    // Metin düzenleme (yalnızca yaprak metin öğelerinde)
+    if (el.children.length === 0 && (el.textContent || '').trim()) {
+      if (!state.customOrigText.has(el)) state.customOrigText.set(el, el.textContent);
+      const wrap = document.createElement('div');
+      wrap.className = 'pg-ctrl';
+      wrap.innerHTML = `<div class="pg-ctrl-row"><span>İçerik Metni (textContent)</span></div>`;
+      const txt = document.createElement('input');
+      txt.type = 'text';
+      txt.className = 'pg-text-input';
+      txt.value = el.textContent.trim();
+      txt.addEventListener('input', () => {
+        el.textContent = txt.value;
+        syncOverlays();
+      });
+      wrap.appendChild(txt);
+      dom.inspControls.appendChild(wrap);
+    }
+
+    // Evrensel kutu & tipografi kontrolleri
+    addRange('Padding (İç Boşluk)', 'padding', 'px', 0, 64, 2, Math.min(64, Math.round(parseFloat(cs.paddingTop) || 0)));
+    addRange('Margin (Dış Boşluk)', 'margin', 'px', 0, 64, 2, Math.min(64, Math.round(parseFloat(cs.marginTop) || 0)));
+    addRange('Köşe Yuvarlaklığı', 'borderRadius', 'px', 0, 48, 2, Math.min(48, Math.round(parseFloat(cs.borderTopLeftRadius) || 0)));
+    addRange('Kenarlık Kalınlığı', 'borderWidth', 'px', 0, 12, 1, Math.min(12, Math.round(parseFloat(cs.borderTopWidth) || 0)));
+    addRange('Yazı Boyutu', 'fontSize', 'px', 10, 56, 1, Math.min(56, Math.round(parseFloat(cs.fontSize) || 14)));
+    addRange('Opaklık', 'opacity', '', 0.1, 1, 0.05, Number(parseFloat(cs.opacity || 1).toFixed(2)));
+    addColor('Yazı Rengi', 'color', cs.color);
+    addColor('Arka Plan Rengi', 'backgroundColor', cs.backgroundColor);
+    addColor('Kenarlık Rengi', 'borderColor', cs.borderTopColor);
+
+    // Flex veya Grid ise bağlamsal kontroller
+    if (cs.display.includes('flex')) {
+      addRange('Flex Boşluk (gap)', 'gap', 'px', 0, 48, 2, Math.min(48, Math.round(parseFloat(cs.gap) || 0)));
+      addSelect('Yön (flex-direction)', 'flexDirection', [
+        { label: 'row (Yatay)', value: 'row' },
+        { label: 'column (Dikey)', value: 'column' },
+        { label: 'row-reverse', value: 'row-reverse' }
+      ], cs.flexDirection);
+      addSelect('Yatay Hiza (justify-content)', 'justifyContent', [
+        { label: 'flex-start', value: 'flex-start' },
+        { label: 'center', value: 'center' },
+        { label: 'space-between', value: 'space-between' },
+        { label: 'flex-end', value: 'flex-end' }
+      ], cs.justifyContent);
+    } else if (cs.display.includes('grid')) {
+      addRange('Grid Boşluk (gap)', 'gap', 'px', 0, 48, 2, Math.min(48, Math.round(parseFloat(cs.gap) || 0)));
+      addSelect('Sütun Sayısı', 'gridTemplateColumns', [
+        { label: '1 Sütun', value: '1fr' },
+        { label: '2 Eşit Sütun', value: 'repeat(2, minmax(0, 1fr))' },
+        { label: '3 Eşit Sütun', value: 'repeat(3, minmax(0, 1fr))' },
+        { label: '4 Eşit Sütun', value: 'repeat(4, minmax(0, 1fr))' }
+      ], cs.gridTemplateColumns);
+    }
+
+    renderCustomLiveCss(el);
+  }
+
+  function resetCustomElement(el) {
+    if (!el) return;
+    const rec = state.customOverrides.get(el);
+    if (rec) {
+      rec.origInline.forEach((origVal, prop) => { el.style[prop] = origVal; });
+      state.customOverrides.delete(el);
+    }
+    if (state.customOrigText.has(el)) {
+      el.textContent = state.customOrigText.get(el);
+    }
+    const win = dom.customFrame.contentWindow;
+    if (win && state.customSelectedEl === el) {
+      renderCustomBoxDiagram(el, win);
+      renderCustomPlaygroundTab(el, win);
+    }
+    syncOverlays();
+  }
+
+  function resetAllCustomStyles() {
+    Array.from(state.customOverrides.keys()).forEach((el) => {
+      const rec = state.customOverrides.get(el);
+      if (rec) rec.origInline.forEach((origVal, prop) => { el.style[prop] = origVal; });
+      if (state.customOrigText.has(el)) el.textContent = state.customOrigText.get(el);
+    });
+    state.customOverrides.clear();
+    if (state.customSelectedEl && dom.customFrame.contentWindow) {
+      renderCustomBoxDiagram(state.customSelectedEl, dom.customFrame.contentWindow);
+      renderCustomPlaygroundTab(state.customSelectedEl, dom.customFrame.contentWindow);
+    }
+    syncOverlays();
+    showToast('Özel sayfadaki tüm değişiklikler sıfırlandı.');
+  }
+
   /* ---------- Vurgu Kutuları & Pinler ---------- */
   let rafId = 0;
   function syncOverlays() {
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(() => {
       rafId = 0;
-      if (state.selectedId && state.selectedEl) {
-        const r = state.selectedEl.getBoundingClientRect();
-        const canvasRect = dom.demoCanvas.getBoundingClientRect();
-        const visible = r.width > 0 && r.height > 0 && r.bottom > canvasRect.top - 10 && r.top < canvasRect.bottom + 10;
+      const isCustom = state.sourceMode === 'custom';
+      const targetEl = isCustom ? state.customSelectedEl : state.selectedEl;
+
+      if (state.selectedId && targetEl) {
+        const r = isCustom ? getIframeOffsetRect(targetEl) : targetEl.getBoundingClientRect();
+        const bounds = isCustom ? dom.customFrame.getBoundingClientRect() : dom.demoCanvas.getBoundingClientRect();
+        const visible = r.width > 0 && r.height > 0 && r.bottom > bounds.top - 6 && r.top < bounds.bottom + 6;
         if (visible) {
           dom.selectedBox.hidden = false;
           dom.selectedBox.style.top = `${r.top}px`;
           dom.selectedBox.style.left = `${r.left}px`;
           dom.selectedBox.style.width = `${r.width}px`;
           dom.selectedBox.style.height = `${r.height}px`;
-          dom.selectedLabel.textContent = TERM_MAP[state.selectedId].termEn;
+          dom.selectedLabel.textContent = isCustom
+            ? `${TERM_MAP[state.selectedId].termEn} · ${formatElementSelector(targetEl, true)}`
+            : TERM_MAP[state.selectedId].termEn;
         } else {
           dom.selectedBox.hidden = true;
         }
@@ -853,11 +1769,16 @@
       dom.pinLayer.hidden = true;
       return;
     }
+    const isCustom = state.sourceMode === 'custom';
+    if (isCustom && !state.customLoaded) {
+      dom.pinLayer.hidden = true;
+      return;
+    }
     dom.pinLayer.hidden = false;
 
     TERMS.forEach((term, idx) => {
-      const el = findTermElement(term.id);
-      if (!el) return;
+      const el = isCustom ? (state.customDetectedMap[term.id] && state.customDetectedMap[term.id][0]) : findTermElement(term.id);
+      if (!el || (isCustom && el === dom.customFrame.contentDocument?.body)) return;
       const pin = document.createElement('button');
       pin.type = 'button';
       pin.className = 'term-pin'
@@ -869,7 +1790,12 @@
       pin.setAttribute('aria-label', `${term.termEn} terimini incele`);
       pin.addEventListener('click', (e) => {
         e.stopPropagation();
-        selectTerm(term.id, { scroll: true, element: el });
+        if (isCustom) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+          selectCustomElement(el, term.id);
+        } else {
+          selectTerm(term.id, { scroll: true, element: el });
+        }
       });
       dom.pinLayer.appendChild(pin);
     });
@@ -877,19 +1803,22 @@
   }
 
   function updatePinPositions() {
-    const canvasRect = dom.demoCanvas.getBoundingClientRect();
+    const isCustom = state.sourceMode === 'custom';
+    const bounds = isCustom ? dom.customFrame.getBoundingClientRect() : dom.demoCanvas.getBoundingClientRect();
     $$('.term-pin', dom.pinLayer).forEach((pin) => {
-      const el = findTermElement(pin.dataset.pinTerm);
+      const el = isCustom
+        ? (state.customDetectedMap[pin.dataset.pinTerm] && state.customDetectedMap[pin.dataset.pinTerm][0])
+        : findTermElement(pin.dataset.pinTerm);
       if (!el) { pin.style.display = 'none'; return; }
-      const r = el.getBoundingClientRect();
-      const inView = r.width > 0 && r.height > 0 && r.top > canvasRect.top - 4 && r.top < canvasRect.bottom - 4 && r.right > canvasRect.left && r.left < canvasRect.right;
+      const r = isCustom ? getIframeOffsetRect(el) : el.getBoundingClientRect();
+      const inView = r.width > 0 && r.height > 0 && r.top > bounds.top - 4 && r.top < bounds.bottom - 4 && r.right > bounds.left && r.left < bounds.right;
       if (!inView) {
         pin.style.display = 'none';
         return;
       }
       pin.style.display = 'grid';
-      const x = Math.min(canvasRect.right - 14, Math.max(canvasRect.left + 14, r.left + Math.min(r.width - 10, 14)));
-      const y = Math.min(canvasRect.bottom - 14, Math.max(canvasRect.top + 14, r.top + 10));
+      const x = Math.min(bounds.right - 14, Math.max(bounds.left + 14, r.left + Math.min(r.width - 10, 14)));
+      const y = Math.min(bounds.bottom - 14, Math.max(bounds.top + 14, r.top + 10));
       pin.style.left = `${x}px`;
       pin.style.top = `${y}px`;
     });
@@ -1008,6 +1937,37 @@
 
   /* ---------- Olay Bağlantıları ---------- */
   function bindEvents() {
+    // Kaynak Modu Anahtarı (Demo Site / Kendi HTML'im)
+    dom.btnModeDemo.addEventListener('click', () => setSourceMode('demo'));
+    dom.btnModeCustom.addEventListener('click', () => setSourceMode('custom'));
+    dom.btnLoadNewHtml.addEventListener('click', showCustomEmptyState);
+    dom.btnChangeCustomFile.addEventListener('click', showCustomEmptyState);
+
+    // Kendi HTML'im Dosya Yükleme, Sürükle-Bırak ve Yapıştırma
+    dom.btnPickHtmlFile.addEventListener('click', () => dom.customFileInput.click());
+    dom.customFileInput.addEventListener('change', (e) => {
+      loadCustomFiles(e.target.files);
+      e.target.value = '';
+    });
+    dom.btnLoadSampleCustom.addEventListener('click', () => loadCustomHtml(SAMPLE_CUSTOM_HTML, 'ornek-portfoy.html'));
+    dom.btnRenderPasted.addEventListener('click', () => loadCustomHtml(dom.customHtmlInput.value, 'yapistirilan-sayfa.html'));
+
+    ['dragenter', 'dragover'].forEach((evt) => {
+      dom.customDropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dom.customDropzone.classList.add('is-dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach((evt) => {
+      dom.customDropzone.addEventListener(evt, (e) => {
+        e.preventDefault();
+        dom.customDropzone.classList.remove('is-dragover');
+      });
+    });
+    dom.customDropzone.addEventListener('drop', (e) => {
+      if (e.dataTransfer && e.dataTransfer.files) loadCustomFiles(e.dataTransfer.files);
+    });
+
     // Üst araç çubuğu
     dom.btnDrawer.addEventListener('click', () => toggleDrawer());
     dom.btnDrawerClose.addEventListener('click', () => toggleDrawer(false));
@@ -1032,9 +1992,22 @@
       document.body.classList.toggle('xray-active', state.xrayActive);
       dom.btnXray.classList.toggle('is-on', state.xrayActive);
       dom.btnXray.setAttribute('aria-pressed', String(state.xrayActive));
+      syncCustomXray();
     });
 
     dom.btnTourNext.addEventListener('click', () => {
+      if (state.sourceMode === 'custom' && state.customLoaded) {
+        const ids = Object.keys(state.customDetectedMap);
+        if (ids.length === 0) return;
+        const curIdx = state.selectedId ? ids.indexOf(state.selectedId) : -1;
+        const nextId = ids[(curIdx + 1) % ids.length];
+        const el = state.customDetectedMap[nextId][0];
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+          selectCustomElement(el, nextId);
+        }
+        return;
+      }
       const nextUnvisited = TERMS.find((t) => !state.visited.has(t.id));
       if (nextUnvisited) {
         selectTerm(nextUnvisited.id, { scroll: true });
@@ -1059,12 +2032,36 @@
 
     // Önceki / Sonraki terim butonları
     dom.btnInspPrev.addEventListener('click', () => {
+      if (state.sourceMode === 'custom' && state.customLoaded) {
+        const ids = Object.keys(state.customDetectedMap);
+        if (ids.length === 0) return;
+        const curIdx = state.selectedId ? Math.max(0, ids.indexOf(state.selectedId)) : 0;
+        const prevId = ids[(curIdx - 1 + ids.length) % ids.length];
+        const el = state.customDetectedMap[prevId][0];
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+          selectCustomElement(el, prevId);
+        }
+        return;
+      }
       const curIdx = state.selectedId ? TERM_MAP[state.selectedId].index : 0;
       const prevTerm = TERMS[(curIdx - 1 + TERMS.length) % TERMS.length];
       selectTerm(prevTerm.id, { scroll: true });
     });
 
     dom.btnInspNext.addEventListener('click', () => {
+      if (state.sourceMode === 'custom' && state.customLoaded) {
+        const ids = Object.keys(state.customDetectedMap);
+        if (ids.length === 0) return;
+        const curIdx = state.selectedId ? ids.indexOf(state.selectedId) : -1;
+        const nextId = ids[(curIdx + 1) % ids.length];
+        const el = state.customDetectedMap[nextId][0];
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
+          selectCustomElement(el, nextId);
+        }
+        return;
+      }
       const curIdx = state.selectedId ? TERM_MAP[state.selectedId].index : -1;
       const nextTerm = TERMS[(curIdx + 1) % TERMS.length];
       selectTerm(nextTerm.id, { scroll: true });
@@ -1079,11 +2076,19 @@
     $$('.lang-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.codeLang = btn.dataset.lang;
-        if (state.selectedId) renderCodeTab(TERM_MAP[state.selectedId]);
+        if (state.sourceMode === 'custom' && state.customSelectedEl && dom.customFrame.contentWindow) {
+          renderCustomCodeTab(state.customSelectedEl, TERM_MAP[state.selectedId] || TERM_MAP['dom-tree'], dom.customFrame.contentWindow);
+        } else if (state.selectedId) {
+          renderCodeTab(TERM_MAP[state.selectedId]);
+        }
       });
     });
 
     dom.btnCopyCode.addEventListener('click', () => {
+      if (state.sourceMode === 'custom' && state.customSelectedEl) {
+        copyText(dom.inspCodeContent.textContent || '', dom.btnCopyCode, 'Kopyala');
+        return;
+      }
       const term = TERM_MAP[state.selectedId];
       if (!term) return;
       copyText(term.code[state.codeLang] || '', dom.btnCopyCode, 'Kopyala');
@@ -1094,17 +2099,25 @@
     });
 
     dom.btnResetTerm.addEventListener('click', () => {
+      if (state.sourceMode === 'custom' && state.customSelectedEl) {
+        resetCustomElement(state.customSelectedEl);
+        showToast('Seçili öğe varsayılan stiline döndü.');
+        return;
+      }
       if (state.selectedId) {
         resetTermStyles(state.selectedId);
         showToast('Seçili öğe varsayılan stiline döndü.');
       }
     });
 
-    dom.btnResetAll.addEventListener('click', resetAllStyles);
+    dom.btnResetAll.addEventListener('click', () => {
+      if (state.sourceMode === 'custom') resetAllCustomStyles();
+      else resetAllStyles();
+    });
 
     // Demo Hover & Tıklama (Inspect motoru)
     dom.browserFrame.addEventListener('mousemove', (e) => {
-      if (!state.inspectMode) {
+      if (!state.inspectMode || e.target.closest('#customSiteWrap')) {
         dom.hoverBox.hidden = true;
         return;
       }
@@ -1130,6 +2143,7 @@
     });
 
     dom.browserFrame.addEventListener('click', (e) => {
+      if (e.target.closest('#customSiteWrap')) return;
       const anchor = e.target.closest('a');
       if (anchor) e.preventDefault();
 

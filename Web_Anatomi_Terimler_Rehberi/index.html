@@ -25,6 +25,13 @@
     </div>
 
     <div class="studio-toolbar" role="toolbar" aria-label="İnceleme kontrolleri">
+      <div class="mode-switch" role="group" aria-label="İnceleme kaynağı">
+        <button type="button" id="btnModeDemo" class="mode-btn is-active" aria-pressed="true">Demo Site</button>
+        <button type="button" id="btnModeCustom" class="mode-btn" aria-pressed="false">Kendi HTML'im</button>
+      </div>
+      <button type="button" id="btnLoadNewHtml" class="st-btn" hidden title="Yeni bir HTML dosyası yükle veya kod yapıştır">
+        <span>HTML Yükle</span>
+      </button>
       <button type="button" id="btnDrawer" class="st-btn" aria-expanded="false" aria-controls="termDrawer" title="Terim dizinini aç/kapat">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         <span>Terimler</span>
@@ -66,6 +73,7 @@
         <div>
           <h2>Terim Dizini</h2>
           <p id="drawerCount">43 terim listeleniyor</p>
+          <p id="drawerCustomNotice" class="drawer-custom-notice" hidden>Bu sayfada tespit edilen terimler işaretlendi.</p>
         </div>
         <button type="button" id="btnDrawerClose" class="icon-close-btn" aria-label="Terim listesini kapat">×</button>
       </div>
@@ -510,6 +518,56 @@
           <!-- Demo İçi Toast Bildirim Yığını -->
           <div id="demoToastStack" class="demo-toast-stack" role="status" aria-live="polite" aria-atomic="true"></div>
         </div>
+
+        <!-- ====== KULLANICININ KENDİ HTML SAYFASI MODU ====== -->
+        <div id="customSiteWrap" class="custom-site-wrap" hidden>
+          <div id="customEmptyState" class="custom-empty-state">
+            <div id="customDropzone" class="custom-dropzone">
+              <div class="dz-icon" aria-hidden="true">
+                <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="12" y1="18" x2="12" y2="12"/>
+                  <line x1="9" y1="15" x2="12" y2="12"/>
+                  <line x1="15" y1="15" x2="12" y2="12"/>
+                </svg>
+              </div>
+              <h2>Kendi HTML Sayfanı Yükle ve İncele</h2>
+              <p>Bir <code>.html</code> dosyasını buraya sürükleyip bırak ya da bilgisayarından seç. Tüm öğeler otomatik taranıp teknik terimlerle eşleştirilir.</p>
+              <input type="file" id="customFileInput" multiple accept=".html,.htm,.css,.js" hidden />
+              <div class="dz-actions">
+                <button type="button" id="btnPickHtmlFile" class="dz-primary-btn">Dosya Seç (.html / .css / .js)</button>
+                <button type="button" id="btnLoadSampleCustom" class="dz-ghost-btn">Örnek Sayfa Yükle</button>
+              </div>
+              <small class="dz-hint">İpucu: Tek dosyalı bir <code>.html</code> seçebilir veya aynı klasördeki <code>.html + .css + .js</code> dosyalarını birlikte seçebilirsin; harici CSS ve JS otomatik olarak satır içi gömülür.</small>
+            </div>
+
+            <div class="custom-paste-box">
+              <div class="cp-head">
+                <label for="customHtmlInput">Veya HTML Kodunu Yapıştır</label>
+                <span>Canlı önizleme tamamen yerel çalışır</span>
+              </div>
+              <textarea id="customHtmlInput" spellcheck="false" placeholder="<!doctype html>&#10;<html lang=&quot;tr&quot;>&#10;  <head><title>Sayfam</title></head>&#10;  <body>&#10;    <header>...</header>&#10;    <main>...</main>&#10;  </body>&#10;</html>"></textarea>
+              <div class="cp-foot">
+                <button type="button" id="btnRenderPasted" class="dz-primary-btn">Sayfayı Yükle ve İncele</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="customFrameWrap" class="custom-frame-wrap" hidden>
+            <div id="customScanBanner" class="custom-scan-banner">
+              <div class="csb-left">
+                <strong id="customFileLabel">ozel-sayfa.html</strong>
+                <span id="customStatsLabel" class="csb-stats">0 terim tespit edildi</span>
+                <div id="customHeadChips" class="csb-head-chips" aria-label="Head SEO ve yapı kontrolleri"></div>
+              </div>
+              <div class="csb-actions">
+                <button type="button" id="btnChangeCustomFile" class="csb-btn">Başka Dosya Yükle</button>
+              </div>
+            </div>
+            <iframe id="customFrame" class="custom-frame" title="Kullanıcı HTML önizlemesi" sandbox="allow-scripts allow-same-origin allow-forms allow-modals"></iframe>
+          </div>
+        </div>
       </div>
     </main>
 
@@ -543,6 +601,7 @@
           <h2 id="inspTitleEn">Hero Section</h2>
           <div id="inspTitleTr" class="insp-title-tr">Ana Tanıtım Bölümü</div>
           <code id="inspTagHint" class="insp-tag-hint">&lt;section class="hero"&gt;</code>
+          <div id="inspDetectedTags" class="insp-detected-tags" hidden aria-label="Öğede tespit edilen terimler"></div>
           <div id="inspHierarchy" class="insp-hierarchy" aria-label="Bileşen hiyerarşisi"></div>
         </div>
 
@@ -556,6 +615,11 @@
           <!-- Sekme 1: Açıklama -->
           <div id="inspPaneExplain" class="insp-pane" role="tabpanel">
             <p id="inspSummary" class="insp-summary"></p>
+            <!-- Gerçek Öğe Teknik Özeti (Kendi HTML'im modunda görünür) -->
+            <div id="inspElemMetaBox" class="insp-section" hidden>
+              <h3>Gerçek Öğe Özellikleri</h3>
+              <div id="inspElemMetaGrid" class="elem-meta-grid"></div>
+            </div>
             <div class="insp-section">
               <h3>Nasıl Çalışır?</h3>
               <p id="inspExplanation" class="insp-text"></p>
