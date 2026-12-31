@@ -23,6 +23,8 @@
     return;
   }
 
+  const HAS_MP3_PACK = Boolean(window.EE_MP3_TIMINGS && window.EE_MP3_TIMINGS.lessons);
+
   /* -------------------- Persistent State -------------------- */
   function createDefaultProgress() {
     const lessons = {};
@@ -32,6 +34,7 @@
     return {
       lessons,
       lastLessonId: LESSONS[0].id,
+      audioMode: HAS_MP3_PACK ? "mp3" : "tts",
       speed: 1,
       pauseSec: 3,
       chimeOn: true,
@@ -93,8 +96,16 @@
     skipPauseResolver: null,
     audioCtx: null,
     toastTimer: null,
-    voiceBannerDismissed: false
+    voiceBannerDismissed: false,
+    povPlayAll: false,
+    mp3LoadedFile: "",
+    mp3SyncTimer: null,
+    mp3ActivePauseBeat: -1,
+    mp3StopAt: null
   };
+
+  const mp3Audio = new Audio();
+  mp3Audio.preload = "metadata";
 
   /* -------------------- DOM Refs -------------------- */
   const el = {
@@ -135,6 +146,11 @@
 
     playerTrackName: document.getElementById("playerTrackName"),
     playerStatus: document.getElementById("playerStatus"),
+    playerTimeline: document.getElementById("playerTimeline"),
+    currentTimeLabel: document.getElementById("currentTimeLabel"),
+    seekBar: document.getElementById("seekBar"),
+    durationLabel: document.getElementById("durationLabel"),
+    audioModeBtn: document.getElementById("audioModeBtn"),
     prevBtn: document.getElementById("prevBtn"),
     playPauseBtn: document.getElementById("playPauseBtn"),
     stopBtn: document.getElementById("stopBtn"),
@@ -194,6 +210,61 @@
     if (state.track === "pov") return lesson.pov.tenses[state.povTense].segments;
     if (state.track === "quickCheck") return lesson.quickCheck;
     return [];
+  }
+
+  function formatTime(sec) {
+    if (!Number.isFinite(sec) || sec < 0) return "0:00";
+    const s = Math.floor(sec);
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return m + ":" + (r < 10 ? "0" + r : r);
+  }
+
+  function getMp3Meta(lessonId, track) {
+    if (!HAS_MP3_PACK) return null;
+    const lObj = window.EE_MP3_TIMINGS.lessons[String(lessonId || state.lessonId)];
+    if (!lObj) return null;
+    return lObj[track || state.track] || null;
+  }
+
+  function isMp3TrackActive() {
+    if (progress.audioMode !== "mp3") return false;
+    if (state.track === "quickCheck") return false;
+    if (state.track === "miniStory" && progress.miniMode === "manual") return false;
+    return Boolean(getMp3Meta());
+  }
+
+  function getMp3SegmentsForCurrent() {
+    const meta = getMp3Meta();
+    if (!meta) return [];
+    if (state.track === "pov") {
+      return (meta.tenses && meta.tenses[state.povTense] && meta.tenses[state.povTense].segments) || [];
+    }
+    return meta.segments || [];
+  }
+
+  function updateAudioModeUI() {
+    const usingMp3 = isMp3TrackActive();
+    if (el.audioModeBtn) {
+      el.audioModeBtn.classList.toggle("hidden", !HAS_MP3_PACK);
+      el.audioModeBtn.textContent = progress.audioMode === "mp3" ? "Natural MP3" : "Browser TTS";
+      el.audioModeBtn.classList.toggle("tts-mode", progress.audioMode !== "mp3");
+    }
+    if (el.voiceSelect) {
+      el.voiceSelect.classList.toggle("hidden", usingMp3);
+    }
+    if (el.playerTimeline) {
+      el.playerTimeline.classList.toggle("hidden", !usingMp3);
+    }
+    if (usingMp3) {
+      const meta = getMp3Meta();
+      if (meta && el.durationLabel && !state.isPlaying && state.mp3LoadedFile !== meta.file) {
+        el.currentTimeLabel.textContent = "0:00";
+        el.durationLabel.textContent = formatTime(meta.duration);
+        el.seekBar.max = String(meta.duration || 100);
+        el.seekBar.value = "0";
+      }
+    }
   }
 
   /* -------------------- Gentle Web Audio Chime -------------------- */
@@ -304,9 +375,23 @@
     el.speakBanner.classList.add("hidden");
   }
 
+  function stopMp3SyncTimer() {
+    if (state.mp3SyncTimer) {
+      clearInterval(state.mp3SyncTimer);
+      state.mp3SyncTimer = null;
+    }
+    state.mp3ActivePauseBeat = -1;
+    state.mp3StopAt = null;
+  }
+
   function stopPlayback(resetIndex) {
     state.playbackSessionId += 1;
     clearPauseTimers();
+    stopMp3SyncTimer();
+    try {
+      mp3Audio.pause();
+      if (resetIndex) mp3Audio.currentTime = 0;
+    } catch (_err) {}
     if ("speechSynthesis" in window) {
       try {
         window.speechSynthesis.cancel();
@@ -314,9 +399,175 @@
     }
     state.isPlaying = false;
     state.activePhase = "idle";
+    state.povPlayAll = false;
     if (resetIndex) state.activeIndex = -1;
+    updateAudioModeUI();
     updatePlayerUI();
     highlightActiveCard(false);
+  }
+
+  function syncMp3Ui() {
+    if (!isMp3TrackActive()) return;
+    const meta = getMp3Meta();
+    if (!meta || state.mp3LoadedFile !== meta.file) return;
+
+    const t = mp3Audio.currentTime || 0;
+    const dur = Number.isFinite(mp3Audio.duration) && mp3Audio.duration > 0 ? mp3Audio.duration : meta.duration;
+    el.seekBar.max = String(dur || 100);
+    el.seekBar.value = String(Math.min(t, dur || 100));
+    el.currentTimeLabel.textContent = formatTime(t);
+    el.durationLabel.textContent = formatTime(dur);
+
+    // For POV single-tense mode, stop cleanly at end of current tense
+    if (state.track === "pov" && !state.povPlayAll && state.mp3StopAt !== null && t >= state.mp3StopAt) {
+      stopPlayback(false);
+      markTrackComplete(state.lessonId, "pov", true);
+      showToast("Finished " + state.povTense.toUpperCase() + " tense!");
+      return;
+    }
+
+    // For POV Play-All mode, auto-switch active tense tab as audio progresses
+    if (state.track === "pov" && state.povPlayAll && meta.tenses) {
+      for (const tKey of ["past", "present", "future"]) {
+        const tObj = meta.tenses[tKey];
+        if (tObj && t >= tObj.start - 0.1 && t <= tObj.end + 0.5 && state.povTense !== tKey) {
+          state.povTense = tKey;
+          state.activeIndex = -1;
+          renderSectionToolbar();
+          renderTrackStage();
+          break;
+        }
+      }
+    }
+
+    const segs = getMp3SegmentsForCurrent();
+    let foundIdx = -1;
+    let newPhase = "speaking";
+    let pauseBeat = null;
+
+    for (let i = 0; i < segs.length; i += 1) {
+      const s = segs[i];
+      if (t >= s.start - 0.05 && t <= s.end + 0.35) {
+        foundIdx = s.index;
+        if (state.track === "miniStory" && s.type === "qa") {
+          if (t < s.pauseStart) {
+            newPhase = "question";
+          } else if (t >= s.pauseStart && t < s.pauseEnd) {
+            newPhase = "pause";
+            pauseBeat = s;
+          } else {
+            newPhase = "answer";
+            const ansKey = getBeatKey(s.index);
+            if (!state.revealedAnswers.has(ansKey)) {
+              state.revealedAnswers.add(ansKey);
+              renderTrackStage();
+            }
+          }
+        }
+        break;
+      }
+    }
+
+    if (pauseBeat) {
+      const total = Math.max(0.1, pauseBeat.pauseEnd - pauseBeat.pauseStart);
+      const remain = Math.max(0, pauseBeat.pauseEnd - t);
+      const ratio = remain / total;
+      const circumference = 157.08;
+      const beatObj = getLesson().miniStory.beats[pauseBeat.index];
+      el.speakBannerQuestion.textContent = state.earsOnly
+        ? "Answer out loud before the answer plays!"
+        : (beatObj ? beatObj.q : "Answer out loud!");
+      el.countdownNum.textContent = String(Math.ceil(remain) || 1);
+      el.countdownCircle.style.strokeDashoffset = String(circumference * (1 - ratio));
+      el.speakCountdownFill.style.width = String(ratio * 100) + "%";
+      el.speakBanner.classList.remove("hidden");
+      state.mp3ActivePauseBeat = pauseBeat.index;
+    } else {
+      el.speakBanner.classList.add("hidden");
+      state.mp3ActivePauseBeat = -1;
+    }
+
+    const idxChanged = foundIdx !== -1 && foundIdx !== state.activeIndex;
+    const phaseChanged = newPhase !== state.activePhase;
+    if (foundIdx !== -1) state.activeIndex = foundIdx;
+    state.activePhase = newPhase;
+    if (idxChanged || phaseChanged) {
+      highlightActiveCard(idxChanged);
+      updatePlayerUI();
+    }
+  }
+
+  function startMp3Playback(fromIndex, playAllPov) {
+    const meta = getMp3Meta();
+    if (!meta) return false;
+
+    stopPlayback(false);
+    state.povPlayAll = Boolean(playAllPov && state.track === "pov");
+
+    const fileChanged = state.mp3LoadedFile !== meta.file;
+    if (fileChanged) {
+      state.mp3LoadedFile = meta.file;
+      mp3Audio.src = meta.file;
+    }
+
+    const segs = getMp3SegmentsForCurrent();
+    let targetTime = 0;
+    if (state.track === "pov" && state.povPlayAll) {
+      targetTime = 0;
+      state.mp3StopAt = null;
+    } else if (state.track === "pov") {
+      const tObj = meta.tenses[state.povTense];
+      state.mp3StopAt = tObj ? tObj.end + 0.15 : null;
+      if (typeof fromIndex === "number" && segs[fromIndex]) {
+        targetTime = segs[fromIndex].start;
+      } else if (tObj) {
+        targetTime = tObj.start;
+      }
+    } else if (typeof fromIndex === "number" && segs[fromIndex]) {
+      targetTime = segs[fromIndex].start;
+      state.mp3StopAt = null;
+    } else if (state.activeIndex >= 0 && segs[state.activeIndex]) {
+      targetTime = mp3Audio.currentTime || segs[state.activeIndex].start;
+      state.mp3StopAt = null;
+    } else {
+      targetTime = mp3Audio.currentTime || 0;
+      state.mp3StopAt = null;
+    }
+
+    const applyAndPlay = () => {
+      try {
+        mp3Audio.playbackRate = Number(progress.speed) || 1;
+        mp3Audio.currentTime = Math.max(0, targetTime);
+      } catch (_err) {}
+      state.isPlaying = true;
+      state.activePhase = "speaking";
+      if (typeof fromIndex === "number") state.activeIndex = fromIndex;
+      updateAudioModeUI();
+      updatePlayerUI();
+      highlightActiveCard(true);
+
+      state.mp3SyncTimer = setInterval(syncMp3Ui, 75);
+      mp3Audio.play().catch(() => {
+        stopPlayback(false);
+        showToast("MP3 unavailable — switching to Browser TTS");
+        progress.audioMode = "tts";
+        saveProgress();
+        updateAudioModeUI();
+        startTtsPlayback(fromIndex || 0);
+      });
+    };
+
+    if (fileChanged && mp3Audio.readyState < 1) {
+      const onLoaded = () => {
+        mp3Audio.removeEventListener("loadedmetadata", onLoaded);
+        applyAndPlay();
+      };
+      mp3Audio.addEventListener("loadedmetadata", onLoaded);
+      mp3Audio.load();
+    } else {
+      applyAndPlay();
+    }
+    return true;
   }
 
   function speakText(text, sessionId) {
@@ -445,7 +696,15 @@
     return item.en || "";
   }
 
-  async function startPlayback(fromIndex) {
+  async function startPlayback(fromIndex, playAllPov) {
+    if (isMp3TrackActive()) {
+      startMp3Playback(fromIndex, playAllPov);
+      return;
+    }
+    await startTtsPlayback(fromIndex);
+  }
+
+  async function startTtsPlayback(fromIndex) {
     const items = getTrackItems();
     if (!items.length) return;
 
@@ -633,6 +892,10 @@
   }
 
   function playSingleIndex(idx) {
+    if (isMp3TrackActive()) {
+      startMp3Playback(idx, false);
+      return;
+    }
     if (state.track === "miniStory" && progress.miniMode === "auto") {
       startPlayback(idx);
       return;
@@ -821,8 +1084,19 @@
     playAllBtn.type = "button";
     playAllBtn.className = "btn-primary";
     playAllBtn.innerHTML = "&#9654; Play " + escapeHtml(TRACK_LABELS[state.track]);
-    playAllBtn.addEventListener("click", () => startPlayback(0));
+    playAllBtn.addEventListener("click", () => startPlayback(0, false));
     left.appendChild(playAllBtn);
+
+    const mp3Meta = getMp3Meta();
+    if (mp3Meta) {
+      const dl = document.createElement("a");
+      dl.className = "download-mp3-btn";
+      dl.href = mp3Meta.file;
+      dl.setAttribute("download", mp3Meta.file.split("/").pop());
+      dl.innerHTML = "&#11015; Download MP3 (" + formatTime(mp3Meta.duration) + ")";
+      dl.title = "Save this natural human-voice MP3 for offline phone listening";
+      right.appendChild(dl);
+    }
 
     if (state.track === "miniStory") {
       // Auto vs Manual mode
@@ -837,6 +1111,7 @@
           progress.miniMode = m;
           saveProgress();
           stopPlayback(false);
+          updateAudioModeUI();
           renderSectionToolbar();
           showToast(m === "auto" ? "Mini-Story: Hands-Free Auto-Play" : "Mini-Story: Manual Step Mode");
         });
@@ -925,6 +1200,15 @@
         renderTrackStage();
       });
       right.appendChild(hlBtn);
+
+      if (isMp3TrackActive()) {
+        const allTensesBtn = document.createElement("button");
+        allTensesBtn.type = "button";
+        allTensesBtn.className = "btn-secondary";
+        allTensesBtn.textContent = "Play All 3 Tenses";
+        allTensesBtn.addEventListener("click", () => startPlayback(0, true));
+        left.appendChild(allTensesBtn);
+      }
     } else if (state.track === "quickCheck") {
       const toggleAll = document.createElement("button");
       toggleAll.type = "button";
@@ -1448,6 +1732,7 @@
   function selectLesson(lessonId) {
     if (state.lessonId === lessonId) return;
     stopPlayback(true);
+    state.mp3LoadedFile = "";
     state.lessonId = lessonId;
     progress.lastLessonId = lessonId;
     saveProgress();
@@ -1456,6 +1741,7 @@
     renderTrackTabs();
     renderSectionToolbar();
     renderTrackStage();
+    updateAudioModeUI();
     updatePlayerUI();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -1463,16 +1749,22 @@
   function selectTrack(track) {
     if (!TRACK_ORDER.includes(track) || state.track === track) return;
     stopPlayback(true);
+    state.mp3LoadedFile = "";
     state.track = track;
     renderTrackTabs();
     renderSectionToolbar();
     renderTrackStage();
+    updateAudioModeUI();
     updatePlayerUI();
   }
 
   function handlePlayPause() {
     if (state.isPlaying) {
       stopPlayback(false);
+      return;
+    }
+    if (isMp3TrackActive()) {
+      startMp3Playback(state.activeIndex >= 0 ? undefined : 0, false);
       return;
     }
     if (state.track === "miniStory" && progress.miniMode === "manual" && state.activePhase === "awaitManual") {
@@ -1531,7 +1823,62 @@
     });
 
     el.skipPauseBtn.addEventListener("click", () => {
+      if (isMp3TrackActive() && state.mp3ActivePauseBeat >= 0) {
+        const segs = getMp3SegmentsForCurrent();
+        const beatTiming = segs.find((s) => s.index === state.mp3ActivePauseBeat);
+        if (beatTiming && Number.isFinite(beatTiming.aStart)) {
+          mp3Audio.currentTime = beatTiming.aStart;
+          syncMp3Ui();
+        }
+        return;
+      }
       if (state.skipPauseResolver) state.skipPauseResolver();
+    });
+
+    if (el.audioModeBtn) {
+      el.audioModeBtn.addEventListener("click", () => {
+        stopPlayback(false);
+        progress.audioMode = progress.audioMode === "mp3" ? "tts" : "mp3";
+        saveProgress();
+        updateAudioModeUI();
+        renderSectionToolbar();
+        updatePlayerUI();
+        showToast(progress.audioMode === "mp3" ? "Audio: Natural Neural MP3" : "Audio: Browser TTS");
+      });
+    }
+
+    if (el.seekBar) {
+      el.seekBar.addEventListener("input", () => {
+        if (!isMp3TrackActive()) return;
+        const val = Number(el.seekBar.value) || 0;
+        el.currentTimeLabel.textContent = formatTime(val);
+      });
+      el.seekBar.addEventListener("change", () => {
+        if (!isMp3TrackActive()) return;
+        const meta = getMp3Meta();
+        if (!meta) return;
+        if (state.mp3LoadedFile !== meta.file) {
+          state.mp3LoadedFile = meta.file;
+          mp3Audio.src = meta.file;
+        }
+        try {
+          mp3Audio.currentTime = Number(el.seekBar.value) || 0;
+          syncMp3Ui();
+        } catch (_err) {}
+      });
+    }
+
+    mp3Audio.addEventListener("ended", () => {
+      stopMp3SyncTimer();
+      clearPauseTimers();
+      if (state.isPlaying) {
+        markTrackComplete(state.lessonId, state.track, true);
+        state.isPlaying = false;
+        state.activePhase = "idle";
+        updatePlayerUI();
+        highlightActiveCard(false);
+        showToast("Track finished! Marked as listened.");
+      }
     });
 
     el.playPauseBtn.addEventListener("click", handlePlayPause);
@@ -1542,6 +1889,9 @@
     el.speedSelect.value = String(progress.speed || 1);
     el.speedSelect.addEventListener("change", () => {
       progress.speed = Number(el.speedSelect.value) || 1;
+      try {
+        mp3Audio.playbackRate = progress.speed;
+      } catch (_err) {}
       saveProgress();
       showToast("Speed: " + progress.speed + "x");
     });
@@ -1570,6 +1920,7 @@
 
     el.confirmResetBtn.addEventListener("click", () => {
       stopPlayback(true);
+      state.mp3LoadedFile = "";
       progress = createDefaultProgress();
       saveProgress();
       el.resetModal.classList.add("hidden");
@@ -1580,6 +1931,7 @@
       renderSectionToolbar();
       renderTrackStage();
       renderTrackCompleteBar();
+      updateAudioModeUI();
       el.speedSelect.value = String(progress.speed);
       showToast("All progress reset.");
     });
@@ -1628,6 +1980,7 @@
     renderTrackTabs();
     renderSectionToolbar();
     renderTrackStage();
+    updateAudioModeUI();
     updatePlayerUI();
     bindEvents();
   }
