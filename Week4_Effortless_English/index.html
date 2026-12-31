@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CEN105 Week 4 · Effortless English Studio (Linux &amp; Terminal Basics I)</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Desktop Sidebar -->
+    <aside class="sidebar" aria-label="Lesson navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">EE</div>
+        <div class="brand-text">
+          <h1>Effortless Studio</h1>
+          <p>CEN105 · Week 4 (B1)</p>
+        </div>
+      </div>
+
+      <section class="overall-progress" aria-label="Course progress">
+        <div class="overall-progress-head">
+          <span>7-Day Deep Learning</span>
+          <strong id="overallPercent">0%</strong>
+        </div>
+        <div class="progress-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="overallProgressBar">
+          <div class="progress-bar-fill" id="overallProgressFill"></div>
+        </div>
+        <div class="overall-meta" id="overallMeta">0 / 35 lesson days completed</div>
+      </section>
+
+      <div>
+        <div class="sidebar-label">5 Lesson Sets</div>
+        <nav class="lesson-nav" id="lessonNav"></nav>
+      </div>
+
+      <details class="rules-card">
+        <summary>
+          <span>7 Effortless Rules</span>
+          <span aria-hidden="true">&#9662;</span>
+        </summary>
+        <ol>
+          <li>Learn phrases, not single words.</li>
+          <li>Do not study grammar rules.</li>
+          <li>Learn with your ears first.</li>
+          <li>Deep learning: repeat 7 days.</li>
+          <li>Use Point of View stories.</li>
+          <li>Listen to natural English.</li>
+          <li>Use Listen &amp; Answer Mini-Stories.</li>
+        </ol>
+      </details>
+
+      <button type="button" class="sidebar-reset" id="resetProgressBtn">Reset All Progress</button>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="main-area">
+      <!-- Mobile Lesson Bar -->
+      <nav class="mobile-lesson-bar" id="mobileLessonBar" aria-label="Lessons"></nav>
+
+      <div class="content-wrap">
+        <!-- Voice Warning Banner -->
+        <div class="status-banner hidden" id="voiceWarningBanner" role="status">
+          <span id="voiceWarningText">No English speech voice detected in your browser yet. You can still read all lessons, use TR hints, and practice Mini-Stories manually.</span>
+          <button type="button" class="btn-secondary" id="dismissVoiceWarningBtn">OK</button>
+        </div>
+
+        <!-- Lesson Hero -->
+        <header class="hero-card" id="heroCard">
+          <div class="hero-top">
+            <div>
+              <div class="hero-badges">
+                <span class="pill-badge" id="lessonBadge">Lesson 1 of 5</span>
+                <span class="pill-badge neutral" id="slideRangeBadge">Slides 1–17</span>
+                <span class="pill-badge emerald">B1 · Complete Lecture</span>
+              </div>
+              <h2 class="hero-title" id="lessonTitle">Lesson Title</h2>
+              <p class="hero-subtitle" id="lessonSubtitle">Lesson Subtitle</p>
+            </div>
+
+            <div class="global-toggles">
+              <button type="button" class="toggle-chip ears-chip" id="earsOnlyBtn" aria-pressed="false" title="Blur English text to train your ears first (Rule #3)">
+                <span aria-hidden="true">&#127911;</span>
+                <span>Ears-Only</span>
+              </button>
+              <button type="button" class="toggle-chip tr-chip" id="globalTrBtn" aria-pressed="false" title="Show or hide all Turkish hints">
+                <span aria-hidden="true">TR</span>
+                <span>TR Destek</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="tracker-row">
+            <div class="tracker-info">
+              <strong>Deep Learning Rule #4:</strong> Listen to this lesson for 7 days (<span id="lessonDayCount">0/7</span>)
+            </div>
+            <div class="day-circles" id="dayCircles" aria-label="7-day completion tracker"></div>
+          </div>
+        </header>
+
+        <!-- Track Tabs -->
+        <nav class="track-tabs" id="trackTabs" role="tablist" aria-label="Lesson parts">
+          <button type="button" class="track-tab active" role="tab" data-track="mainTalk" aria-selected="true">
+            <span>Main Talk</span>
+            <span class="track-done-dot hidden" id="dot-mainTalk" title="Completed"></span>
+          </button>
+          <button type="button" class="track-tab" role="tab" data-track="vocab" aria-selected="false">
+            <span>Vocab Phrases</span>
+            <span class="track-done-dot hidden" id="dot-vocab" title="Completed"></span>
+          </button>
+          <button type="button" class="track-tab" role="tab" data-track="miniStory" aria-selected="false">
+            <span>Mini-Story (Q&amp;A)</span>
+            <span class="track-done-dot hidden" id="dot-miniStory" title="Completed"></span>
+          </button>
+          <button type="button" class="track-tab" role="tab" data-track="pov" aria-selected="false">
+            <span>Point of View</span>
+            <span class="track-done-dot hidden" id="dot-pov" title="Completed"></span>
+          </button>
+          <button type="button" class="track-tab" role="tab" data-track="quickCheck" aria-selected="false">
+            <span>Quick Check</span>
+            <span class="track-done-dot hidden" id="dot-quickCheck" title="Completed"></span>
+          </button>
+        </nav>
+
+        <!-- Dynamic Track Controls -->
+        <div class="section-toolbar" id="sectionToolbar"></div>
+
+        <!-- Mini-Story Live Speaking Countdown Banner -->
+        <div class="speak-banner hidden" id="speakBanner" role="status" aria-live="polite">
+          <div class="speak-banner-left">
+            <div class="countdown-ring" aria-hidden="true">
+              <svg viewBox="0 0 60 60">
+                <circle class="bg" cx="30" cy="30" r="25"></circle>
+                <circle class="fg" id="countdownCircle" cx="30" cy="30" r="25" stroke-dasharray="157.08" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="countdown-num" id="countdownNum">3</div>
+            </div>
+            <div>
+              <p class="speak-banner-title">YOUR TURN — SPEAK OUT LOUD!</p>
+              <p class="speak-banner-sub" id="speakBannerQuestion">Answer the question fast!</p>
+            </div>
+          </div>
+          <div style="min-width:160px; flex:0 1 220px; display:flex; flex-direction:column; gap:8px;">
+            <div class="speak-countdown-bar">
+              <div class="speak-countdown-fill" id="speakCountdownFill"></div>
+            </div>
+            <button type="button" class="btn-secondary" id="skipPauseBtn" style="align-self:flex-end; padding:5px 11px; font-size:12px;">Hear Answer Now</button>
+          </div>
+        </div>
+
+        <!-- Track Content Stage -->
+        <section class="track-stage" id="trackStage" aria-live="polite"></section>
+
+        <!-- Track Completion Footer -->
+        <div class="track-complete-bar" id="trackCompleteBar">
+          <p id="trackCompleteText">Finished this part? Mark it as listened for today.</p>
+          <button type="button" class="btn-primary btn-emerald" id="markTrackBtn">Mark Part Listened</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Sticky Bottom Audio Player -->
+  <footer class="player-bar" aria-label="Audio playback controls">
+    <div class="player-info">
+      <div class="player-track-name" id="playerTrackName">Lesson 1 · Main Talk</div>
+      <div class="player-status" id="playerStatus">Ready to play</div>
+    </div>
+
+    <div class="player-center">
+      <div class="player-controls">
+        <button type="button" class="p-btn" id="prevBtn" title="Previous segment (Left Arrow)" aria-label="Previous segment">&#9198;</button>
+        <button type="button" class="p-btn play-main" id="playPauseBtn" title="Play / Pause (Space)" aria-label="Play or pause">&#9654;</button>
+        <button type="button" class="p-btn" id="stopBtn" title="Stop playback" aria-label="Stop">&#9632;</button>
+        <button type="button" class="p-btn" id="nextBtn" title="Next segment (Right Arrow)" aria-label="Next segment">&#9197;</button>
+      </div>
+      <div class="player-timeline" id="playerTimeline">
+        <span class="time-label" id="currentTimeLabel">0:00</span>
+        <input type="range" class="seek-bar" id="seekBar" min="0" max="100" step="0.1" value="0" aria-label="Audio seek bar">
+        <span class="time-label" id="durationLabel">0:00</span>
+      </div>
+    </div>
+
+    <div class="player-settings">
+      <button type="button" class="audio-mode-btn" id="audioModeBtn" title="Switch between Natural MP3 and Browser TTS">Natural MP3</button>
+      <select class="player-select" id="speedSelect" aria-label="Playback speed" title="Speech speed">
+        <option value="0.75">0.75x (Slow)</option>
+        <option value="0.9">0.9x (Clear)</option>
+        <option value="1" selected>1.0x (Normal)</option>
+        <option value="1.15">1.15x (Brisk)</option>
+        <option value="1.25">1.25x (Fast)</option>
+      </select>
+      <select class="player-select" id="voiceSelect" aria-label="English voice" title="Select English voice">
+        <option value="">Loading voices...</option>
+      </select>
+      <span class="kbd-hint" title="Space: Play/Pause, Arrows: Prev/Next">Space · &#8592;/&#8594;</span>
+    </div>
+  </footer>
+
+  <!-- Confirm Reset Modal -->
+  <div class="modal-backdrop hidden" id="resetModal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
+    <div class="modal-card">
+      <h3 id="resetModalTitle">Reset All Progress?</h3>
+      <p>This will clear all 7-day checkmarks and completed track badges across all 5 lessons. This cannot be undone.</p>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="cancelResetBtn">Cancel</button>
+        <button type="button" class="btn-danger" id="confirmResetBtn">Reset Progress</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="lessons-part1.js"></script>
+  <script src="lessons-part2.js"></script>
+  <script src="mp3/timings.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
